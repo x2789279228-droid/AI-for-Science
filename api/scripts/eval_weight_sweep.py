@@ -26,8 +26,8 @@ os_set = __import__("os")
 if "SCHOLAR_DATA_DIR" not in os_set.environ:
     os_set.environ["SCHOLAR_DATA_DIR"] = str(Path(__file__).resolve().parents[1] / "data" / "seed_mem")
 
-from app.config import settings  # noqa: E402
-from app.memory import retrieve, store  # noqa: E402
+from app.config import settings
+from app.memory import retrieve, store
 
 END_TS = time.time()
 TOPK_CANDIDATES = [3, 5]
@@ -88,7 +88,6 @@ def _timeline_for(question: str, *, top_k: int, max_events: int = 8) -> list[str
 
 
 def main() -> int:
-    from app.memory import graph as _graph
     from app.db import tx
 
     # 基线重置（同 eval_ab_longterm 口径）：清除评测期抽取写入的 ab_* 会话事件——

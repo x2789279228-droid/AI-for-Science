@@ -19,11 +19,11 @@ from fastapi.responses import JSONResponse
 from . import db, jobs, threads_store
 from .agents import recovery
 from .agents import tracker as tracker_worker
+from .api_routes.annotation_routes import router as annotation_router
 from .api_routes.copilot_routes import router as copilot_router
 from .api_routes.discover_routes import router as discover_router
 from .api_routes.export_routes import router as export_router
 from .api_routes.graph_routes import router as graph_router
-from .api_routes.annotation_routes import router as annotation_router
 from .api_routes.memory_routes import router as memory_router
 from .api_routes.recommend_routes import router as recommend_router
 from .api_routes.routes import router
