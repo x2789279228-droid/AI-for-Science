@@ -62,6 +62,13 @@ const CLAIM_BARS: [string, string, string][] = [
   ["absent", "缺", "var(--ink-3)"],
 ];
 
+function report_weights_default(k: string): number {
+  // 兜底权重（OrbitDial 提示用）：与后端健康分固定权重一致
+  const W: Record<string, number> = { reliability: 0.2, answer: 0.2, coverage: 0.05,
+    retrieval: 0.15, parse: 0.15, perf: 0.15, hygiene: 0.1 };
+  return W[k] ?? 0;
+}
+
 function pct(v: number | null | undefined, digits = 1): string {
   return v == null ? "暂无数据" : `${(v * 100).toFixed(digits)}%`;
 }
@@ -70,6 +77,42 @@ function pct(v: number | null | undefined, digits = 1): string {
 function scoreColor(v: number): string {
   return v >= 0.9 ? "var(--ok)" : v >= 0.75 ? "var(--accent)"
     : v >= 0.6 ? "var(--warn)" : "var(--danger)";
+}
+
+
+/** 浑天仪（子午星图 P4）：七子分行星入轨图——角度均分、三环错位，
+ *  色=scoreColor、缺失=空心；纯装饰（各子分数字以下方卡片为准）。 */
+function OrbitDial({ scores, missing }: {
+  scores: Record<string, HealthScore | undefined>; missing: string[];
+}) {
+  const RINGS = [52, 70, 88];
+  return (
+    <svg className="h-orbit" viewBox="0 0 200 200" aria-hidden="true">
+      {RINGS.map((r) => (
+        <circle key={r} cx="100" cy="100" r={r} fill="none"
+          stroke="var(--line)" strokeDasharray="2 4" />
+      ))}
+      {ORDER.map((k, i) => {
+        const sc = scores[k];
+        const ang = (-90 + (i * 360) / ORDER.length) * (Math.PI / 180);
+        const r = RINGS[i % RINGS.length];
+        const cx = 100 + Math.cos(ang) * r;
+        const cy = 100 + Math.sin(ang) * r;
+        const isMissing = missing.includes(k);
+        const color = sc ? scoreColor(sc.value) : "var(--line-strong)";
+        const pr = 4 + (sc?.weight ?? report_weights_default(k)) * 16;
+        return (
+          <circle key={k} cx={cx} cy={cy} r={pr}
+            fill={isMissing ? "var(--surface)" : color}
+            fillOpacity={isMissing ? 1 : 0.85}
+            stroke={isMissing ? "var(--line-strong)" : color}
+            strokeWidth="1.2">
+            <title>{`${SUB_TITLES[k]} ${sc ? (sc.value * 100).toFixed(1) : "缺失"} · 权重 ${Math.round((sc?.weight ?? report_weights_default(k)) * 100)}%`}</title>
+          </circle>
+        );
+      })}
+    </svg>
+  );
 }
 
 function ScoreCard({ name, s, missing }: {
@@ -165,6 +208,7 @@ export default function HealthPage() {
                   缺失 {missing.length} 项 · 工程快照见下方（不计分）
                 </p>
               </div>
+              <OrbitDial scores={scores} missing={missing} />
               <div className="h-total-bar" aria-hidden>
                 {ORDER.map((k) => {
                   const s = scores[k];

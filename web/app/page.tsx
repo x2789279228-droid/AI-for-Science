@@ -10,6 +10,7 @@ import { useIsland } from "@/lib/island";
 import { useShell } from "@/components/ShellContext";
 import ThemeIllust from "@/components/ThemeIllust";
 import { WorkbenchStats, WorkbenchPulse } from "@/components/home/Workbench";
+import ObservatoryHero from "@/components/home/ObservatoryHero";
 import { Alert, Upload } from "@/components/icons";
 
 type Phase = "uploading" | "parsing" | "done" | "reused" | "error";
@@ -302,6 +303,7 @@ export default function LibraryPage() {
     <div className="page">
       <div className="page-inner" style={{ maxWidth: 1080 }}>
         {/* 研究工作台:数据带 + Pulse 双卡(§3 首页叙事层)——学术向，普通模式不渲染 */}
+        {!isGeneral && <ObservatoryHero paperCount={papers.length} />}
         {!isGeneral && <WorkbenchStats paperCount={papers.length} />}
         {!isGeneral && <WorkbenchPulse />}
 

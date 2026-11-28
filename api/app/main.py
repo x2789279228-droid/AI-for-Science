@@ -23,6 +23,7 @@ from .api_routes.copilot_routes import router as copilot_router
 from .api_routes.discover_routes import router as discover_router
 from .api_routes.export_routes import router as export_router
 from .api_routes.graph_routes import router as graph_router
+from .api_routes.annotation_routes import router as annotation_router
 from .api_routes.memory_routes import router as memory_router
 from .api_routes.recommend_routes import router as recommend_router
 from .api_routes.routes import router
@@ -159,6 +160,7 @@ app.include_router(threads_router)
 app.include_router(translate_router)
 app.include_router(discover_router)
 app.include_router(graph_router)
+app.include_router(annotation_router)
 app.include_router(export_router)
 app.include_router(tracking_router)
 app.include_router(recommend_router)

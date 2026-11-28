@@ -13,6 +13,7 @@ import {
 } from "@/lib/api";
 import { useShell } from "@/components/ShellContext";
 import MemoryGraph, { KIND_COLOR, KIND_LABEL } from "@/components/memory/MemoryGraph";
+import StarTrail from "@/components/memory/StarTrail";
 
 const STATUS_LABEL: Record<string, string> = {
   proposed: "提出", active: "验证中", supported: "已支持",
@@ -79,6 +80,17 @@ export default function MemoryPage() {
           <div className="kv" style={{ color: "var(--danger)" }}>
             记忆端点不可用——请确认 API 已启动后刷新。
           </div>
+        )}
+
+        {/* 星轨纪年（子午星图 P4）：事件按时间横向排布，泳道=kind */}
+        {tl && tl.events.length > 0 && (
+          <section className="card-in" style={{ padding: "var(--space-3)",
+            marginBottom: "var(--space-3)" }}>
+            <b style={{ display: "block", marginBottom: "var(--space-1)" }}>
+              星轨纪年 · {tl.events.length} 条事件的时间排布（泳道=类型，悬停看明细）
+            </b>
+            <StarTrail events={tl.events} />
+          </section>
         )}
 
         <div style={{ display: "grid", gridTemplateColumns: "1.05fr 1fr",

@@ -2085,3 +2085,122 @@ h1, h2, h3, p { margin: 0; }
 .claim-mini-row:last-of-type { border-bottom: 0; }
 .claim-mini-row .badge { flex-shrink: 0; }
 .claim-mini-text { flex: 1; min-width: 0; color: var(--ink); }
+
+
+/* ============================================================
+ * 子午星图 P4：导览星路 / 记忆星轨 / 健康浑天仪 / 首页观星台
+ * ============================================================ */
+/* ---- 导览星路图（纯 CSS：编号星点 + 轨道竖线） ---- */
+.judge-route {
+  position: relative;
+  padding-left: 52px;
+  counter-reset: judge-step;
+}
+.judge-route::before {
+  content: "";
+  position: absolute; left: 16px; top: 22px; bottom: 22px;
+  width: 1px;
+  background: linear-gradient(var(--accent-border), var(--line-strong));
+}
+.judge-step { position: relative; }
+.judge-step::before {
+  counter-increment: judge-step;
+  content: counter(judge-step);
+  position: absolute; left: -52px; top: 14px;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-data); font-size: 11px;
+}
+.judge-step:hover::before {
+  color: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 10px var(--glow-soft);
+}
+
+/* ---- 健康浑天仪（总分卡右上角的七行星入轨图） ---- */
+.h-total { position: relative; }
+.h-orbit {
+  position: absolute; right: 20px; top: 50%;
+  transform: translateY(-50%);
+  width: 148px; height: 148px;
+  opacity: 0.9;
+  pointer-events: none;
+}
+@media (max-width: 900px) { .h-orbit { display: none; } }
+
+/* ---- 首页观星台首屏 ---- */
+.obs-hero {
+  position: relative;
+  margin: calc(-1 * var(--space-6)) calc(50% - 50vw) var(--space-5);
+  width: 100vw;
+  min-height: clamp(460px, 62vh, 700px);
+  overflow: hidden;
+  background: #12101c;
+  border-bottom: 1px solid var(--line-strong);
+}
+.obs-hero-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.obs-hero-inner {
+  position: relative; z-index: 1;
+  max-width: 1080px; margin: 0 auto;
+  padding: clamp(28px, 6vh, 64px) var(--space-6) var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-3);
+  min-height: clamp(460px, 62vh, 700px);
+  box-sizing: border-box;
+}
+.obs-hero-brand { display: flex; align-items: baseline; gap: var(--space-3); }
+.obs-wordmark {
+  font-family: var(--font-display-en), "Playfair Display", serif;
+  font-size: 20px; font-weight: 600; letter-spacing: 0.28em;
+  color: #f6e3a6;
+}
+.obs-hero-badge { font-size: var(--text-sm); color: rgba(237, 230, 214, 0.62); }
+.obs-eyebrow {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-data); font-size: 11px;
+  letter-spacing: 0.24em; color: #d9a93c;
+}
+.obs-title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display-cn);
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 600; line-height: 1.3;
+  color: #f6e3a6;
+  max-width: 22em;
+}
+.obs-sub {
+  margin: var(--space-2) 0 0;
+  max-width: 40em;
+  font-size: var(--text-md); line-height: 1.8;
+  color: rgba(237, 230, 214, 0.72);
+}
+.obs-stats { display: flex; gap: var(--space-6); margin: var(--space-4) 0 0; flex-wrap: wrap; }
+.obs-stat { display: flex; flex-direction: column; gap: 2px; }
+.obs-stat-num {
+  font-family: var(--font-display-en), "Playfair Display", serif;
+  font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; line-height: 1;
+  background: linear-gradient(180deg, #f6e3a6 0%, #d9a93c 55%, #a97b22 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.obs-stat span { font-size: var(--text-xs); color: rgba(237, 230, 214, 0.6); letter-spacing: 0.08em; }
+.obs-gates { display: flex; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; }
+.obs-gate.primary {
+  background: linear-gradient(180deg, #e8bd58, #d9a93c);
+  border-color: transparent; color: #16130f; font-weight: 600;
+}
+.obs-gate { border-radius: var(--radius-full); padding: 0 18px; height: 38px;
+  display: inline-flex; align-items: center; }
+.obs-gate:not(.primary) {
+  border: 1px solid rgba(217, 169, 60, 0.3); color: #ede6d6; background: rgba(22, 19, 15, 0.6);
+}
+.obs-gate:not(.primary):hover { border-color: #d9a93c; color: #f6e3a6; }
+.obs-cue {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  font-family: var(--font-data); font-size: 11px; letter-spacing: 0.18em;
+  color: rgba(237, 230, 214, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-hero, .obs-hero * { animation: none !important; transition: none !important; }
+}
