@@ -101,6 +101,31 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
 
+## 子午星图 v2（前端重构 2026-11-28 落地，分支 redesign/starmap）
+
+> 设计样张：`../原型/`（可交互原型 + 无限画布）；设计系统：`../design-system/meridian.md`。
+
+- **P1 星图**：/graph 3D 星图（three + 3d-force-graph 惰性加载，确定性 3D 布局——
+  社区方位环 + 黄金角螺旋 + 背景星钉引用质心，`fx/fy/fz` 钉死免收敛）；
+  WebGL 不可用自动回落平面 G6；e2e 锚点全保留
+- **P1 后端**：`GET /api/graph/sky`——references 按 title_norm 聚合成"被 ≥2 篇
+  库内文献共同引用的外部条目"（背景星野，如实数据，无 title_norm 计 unresolved）
+- **P2 首页**：观星台首屏（夜空星野 canvas + 品牌 + 三数字 + 三门闸）；
+  图谱速览换 StarMapMini 零依赖 canvas（不再加载 G6）
+- **P3 问天**：溯源面板「执行 / 证据包 / 论断」三分页（证据包点击直达原文浮层，
+  与正文 [E#] 同链路）；执行管线星轨化；chart_spec → ECharts 真渲染
+  （ChartCard，动态加载 + CANVAS 主题 + CSS 条兜底）
+- **P4 叙事**：观星台首屏（ObservatoryHero）；/judge 星路图；/memory 星轨纪年
+  （StarTrail 泳道时间线）；/health 浑天仪（OrbitDial 七行星入轨）
+- **P5 注释层**：annotations 表 + `/api/annotations` CRUD（X-User-Id 分桶）；
+  读书台划词浮窗「划线」按钮 → DocIR 块锚点入库；文本视图块级鎏金高亮 +
+  删除 badge；PDF 视图淡金矩形
+- **P0-lite**：⌘K 星门（CommandPalette：跳页面/打开文献）；舞台令牌组
+  `--stage-*`（v1.7，classic/玄墨双组，画布组件随皮肤换装）
+- 门禁：tsc 0 · lint 过 · NEXT_DIST_DIR=.next-prod build 绿 · e2e 22/22 ·
+  pytest 全量过（+graph/sky 3 +annotations 3）；⚠ dev 运行期间生产构建必须
+  走 `NEXT_DIST_DIR=.next-prod`（共写 .next 会导致 dev 全站 500）
+
 ## 证据与可复现（自动生成）
 
 > 页面上所有测试/评测/语料数字不再手写：先跑门禁把日志落到 `docs/acceptance/latest-verify/`，

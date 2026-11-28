@@ -1,6 +1,8 @@
-# Meridian 设计令牌标准 v1.6
+# Meridian 设计令牌标准 v1.7
 
 > 全部 UI 的唯一取值依据。定义于 `web/app/tokens.css`，组件样式**只准引用 Semantic / Component 层**，禁止写死色值、字号、圆角。新增 token 必须先改本文档再改代码。
+
+> **v1.7 变更**（子午星图 P6）：新增**舞台令牌组** `--stage-bg / --stage-ring / --stage-glow / --stage-seal`——仅供舞台面（3D 星图、观星台首屏、星轨等）使用，工作面（数据密集区）禁用。玄墨皮肤取 wx-gold/wx-cinnabar 同源值；classic（`:root:not([data-theme])`）覆盖为深空海军夜 + 天蓝环 + 品牌蓝章。画布组件（StarMap3D/ObservatoryHero）经 `getComputedStyle` 读取，随皮肤自动换装。
 >
 > **v1.6 变更**（皮肤体系保守优化）：① 新增 `--hl-border` 语义令牌（强调描边，classic=天蓝，三工作肤随母题换金/橙）；② `CANVAS` 画布色板新增 `text/textSoft/axisLine/splitLine` 四字段，ECharts 图例/轴文字完成深色适配（修 wuxia 图表文字隐形）；③ wuxia 补 `--shadow-sm/md/lg` 深色阴影覆盖（修深色下卡片失浮）；④ 主题知识收敛为单一清单 `web/lib/theme-registry.ts`（Theme/THEMES/CANVAS/mermaid 映射），`theme-palettes.ts` 降级为 re-export shim；⑤ 新增对比度门禁 `scripts/audit_theme_contrast.py`（FAIL <3.0 拦截 / WARN 3.0–4.5 记录，产出 `docs/acceptance/latest-verify/contrast.log`）。
 >

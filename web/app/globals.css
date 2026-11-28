@@ -2204,3 +2204,20 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .obs-hero, .obs-hero * { animation: none !important; transition: none !important; }
 }
+
+/* ---- 读书台注释层（子午星图 P5） ---- */
+.block-item.annotated {
+  border-left: 3px solid var(--stage-ring, #d9a93c) !important;
+  background: linear-gradient(90deg, rgba(217, 169, 60, 0.08), transparent 60%);
+  padding-left: 8px;
+}
+.anno-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  margin-top: var(--space-1);
+  font-size: 11px; color: var(--ink-2);
+  background: rgba(217, 169, 60, 0.12);
+  border: 1px solid rgba(217, 169, 60, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px; cursor: pointer;
+}
+.anno-badge:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }

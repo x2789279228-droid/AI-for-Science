@@ -30,6 +30,8 @@ interface Props {
   /** Round4 反向联动：可点击的块热点（bbox 归一化），点击回调块 id（PDF→译文方向） */
   blocks?: { id: string; bbox: number[] }[];
   onBlockClick?: (bid: string) => void;
+  /** 子午星图 P5：注释层划线矩形（块级 bbox，多层淡金，只读展示） */
+  highlights?: { id: string; bbox: number[]; quote?: string }[];
 }
 
 // ---- 模块级 doc 缓存（跨组件实例共享；EvidenceModal/阅读器同篇复用） ----
@@ -64,7 +66,7 @@ async function getDoc(paperId: string): Promise<PDFDocumentProxy> {
 }
 
 export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseUp,
-                                      blocks, onBlockClick }: Props) {
+                                      blocks, onBlockClick, highlights }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   const tokenRef = useRef(0);
@@ -171,6 +173,21 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
           animation: "bboxPulse 1.6s ease-in-out 3",
         }} />
       )}
+      {/* 子午星图 P5：注释划线矩形（多层淡金，块级 bbox） */}
+      {(highlights ?? []).filter((hl) => hl.bbox?.length === 4).map((hl) => (
+        <div key={hl.id} title={hl.quote ? `划线：${hl.quote.slice(0, 60)}` : "划线"}
+          style={{
+            position: "absolute",
+            left: `${hl.bbox[0] * 100}%`,
+            top: `${hl.bbox[1] * 100}%`,
+            width: `${(hl.bbox[2] - hl.bbox[0]) * 100}%`,
+            height: `${(hl.bbox[3] - hl.bbox[1]) * 100}%`,
+            background: "rgba(217, 169, 60, 0.16)",
+            border: "1px solid rgba(217, 169, 60, 0.45)",
+            borderRadius: 2,
+            pointerEvents: "none",
+          }} />
+      ))}
       {/* Round4 反向联动：块级透明热点（虚线极淡指示可点）→ onBlockClick(bid) */}
       {ready && (blocks ?? []).filter((b) => b.bbox?.length === 4).map((b) => (
         <div key={b.id} data-pdf-bid={b.id} onClick={() => onBlockClick?.(b.id)}

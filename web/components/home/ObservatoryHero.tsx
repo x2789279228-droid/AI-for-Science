@@ -46,10 +46,12 @@ export default function ObservatoryHero({ paperCount }: { paperCount: number }) 
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      // 深空底：夜空舞台（P6 起读 --stage-bg 舞台令牌，此处先径向渐变兜底）
+      // 深空底：读舞台令牌 --stage-bg（随皮肤换装；fallback 玄墨）
+      const stageBg = getComputedStyle(document.documentElement)
+        .getPropertyValue("--stage-bg").trim() || "#16130f";
       const g = ctx.createRadialGradient(w * 0.62, h * 0.4, h * 0.05, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
-      g.addColorStop(0, "#1a1626");
-      g.addColorStop(0.55, "#12101c");
+      g.addColorStop(0, stageBg);
+      g.addColorStop(0.55, stageBg);
       g.addColorStop(1, "#0a0912");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
