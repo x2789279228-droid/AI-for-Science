@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Anchor, EvidenceEvent, FinalEvent, PlanEvent, ToolCallEvent, ToolResultEvent,
+  Anchor, Claim, EvidenceEvent, FinalEvent, PlanEvent, ToolCallEvent, ToolResultEvent,
   TraceCard, TLEvent, VerifierEvent,
 } from "@/lib/api";
 import { ChevronRight } from "@/components/icons";
@@ -100,7 +100,7 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
   const rows = useMemo(() => buildRows(tl), [tl]);
   const [openSteps, setOpenSteps] = useState<Set<string>>(new Set());
   const bodyRef = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<"run" | "ev">("run");
+  const [tab, setTab] = useState<"run" | "ev" | "claims">("run");
   // 证据包数据源：final.anchors（E# → 块级锚点）；自然序（E2 先于 E10）
   const anchorEntries = useMemo(() => {
     const es = Object.entries(final?.anchors ?? {});
@@ -135,6 +135,11 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
           onClick={() => setTab("ev")}>
           证据包{anchorEntries.length > 0 ? ` ${anchorEntries.length}` : ""}
         </button>
+        <button type="button" role="tab" aria-selected={tab === "claims"}
+          className={`trace-tab-btn${tab === "claims" ? " on" : ""}`}
+          onClick={() => setTab("claims")}>
+          论断{final?.claims?.length ? ` ${final.claims.length}` : ""}
+        </button>
       </div>
       <div className="trace-body" ref={bodyRef} style={{ display: tab === "run" ? undefined : "none" }}>
         {rows.length === 0 && (
@@ -159,6 +164,28 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
           </div>
         )}
       </div>
+      {tab === "claims" && (
+        <div className="trace-body ev-pane">
+          {(final?.claims?.length ?? 0) === 0 && (
+            <p className="kv">回答完成后，这里逐条列出 ClaimTrace 校验的论断与结论。</p>
+          )}
+          {(final?.claims ?? []).map((c: Claim, i: number) => (
+            <div key={i} className="claim-mini-row">
+              {c.status === "supported" && <span className="badge ok">已验证</span>}
+              {c.status === "needs_check" && <span className="badge warn">需核对</span>}
+              {c.status === "absent" && <span className="badge">未涉及</span>}
+              {c.status === "unsupported" && <span className="badge warn">未验证</span>}
+              <span className="claim-mini-text">{c.text.length > 96 ? `${c.text.slice(0, 96)}…` : c.text}</span>
+              <span className="kv">{c.support.length > 0 ? `${c.support.length} 条支撑` : ""}</span>
+            </div>
+          ))}
+          {(final?.claims?.length ?? 0) > 0 && (
+            <p className="kv" style={{ marginTop: "var(--space-2)", fontSize: 11, color: "var(--ink-3)" }}>
+              L1-L4 逐条校验口径见回答内「逐论断溯源」展开块。
+            </p>
+          )}
+        </div>
+      )}
       {tab === "ev" && (
         <div className="trace-body ev-pane">
           {anchorEntries.length === 0 && (

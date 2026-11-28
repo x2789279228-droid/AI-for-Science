@@ -15,6 +15,7 @@ import { useShell } from "@/components/ShellContext";
 import { useIsland } from "@/lib/island";
 import Stamp from "@/components/Stamp";
 import TracePanel from "@/components/chat/TracePanel";
+import ChartCard from "@/components/chat/ChartCard";
 import PdfAnchored from "@/components/PdfAnchored";
 import ThinkingBlock from "@/components/chat/ThinkingBlock";
 import MarkdownWithCitations from "@/components/chat/MarkdownWithCitations";
@@ -1145,32 +1146,9 @@ function GraphView({ graph }: { graph: GraphData }) {
 
 /** Viz Agent 声明式图表：零依赖 CSS 条形渲染（ECharts 升级预留），图下强制标注数据来源。 */
 function ChartView({ spec }: { spec: ChartSpec }) {
-  const max = Math.max(...spec.data.map((d) => Math.abs(d.value)), 0.0001);
-  const prov = spec.provenance;
-  return (
-    <div style={{ marginTop: "var(--space-3)", border: "1px dashed var(--line)",
-      borderRadius: "var(--radius-md)", padding: "var(--space-3)" }}>
-      <p className="kv" style={{ margin: "0 0 var(--space-2)" }}>
-        <b>{spec.title || "数据图表"}</b>（{spec.type} · chart_spec 声明式下发）
-      </p>
-      {spec.data.map((d, i) => (
-        <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-          <span className="kv" style={{ width: 120, overflow: "hidden",
-            textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right" }}>{d.label}</span>
-          <div style={{ flex: 1, height: 14, background: "var(--surface-2)", borderRadius: 3 }}>
-            <div style={{ width: `${Math.round((Math.abs(d.value) / max) * 100)}%`,
-              height: "100%", background: "var(--accent)", borderRadius: 3 }} />
-          </div>
-          <span className="kv" style={{ minWidth: 48 }}>{d.value}</span>
-        </div>
-      ))}
-      <p className="kv" style={{ margin: "var(--space-2) 0 0" }}>
-        横轴「{spec.x_label}」 · 纵轴「{spec.y_label}」
-        {prov && ` · 来源 p${prov.page ?? 1} 表${prov.table_id ?? ""}`
-          + (prov.skipped_rows ? ` · 非数值行已剔除 ${prov.skipped_rows}` : "")}
-      </p>
-    </div>
-  );
+  // 子午星图 P3：chart_spec → ECharts 真渲染（components/chat/ChartCard.tsx，
+  // 主题取 CANVAS[theme]；echarts 动态加载不进首包；失败回落原 CSS 条）
+  return <ChartCard spec={spec} />;
 }
 
 /** Compare Agent 维度对齐表：维度行 × 论文列，空格如实标注「未找到」；格子 chip 可点击溯源。 */
