@@ -16,6 +16,7 @@ import { useIsland } from "@/lib/island";
 import Stamp from "@/components/Stamp";
 import TracePanel from "@/components/chat/TracePanel";
 import ChartCard from "@/components/chat/ChartCard";
+import GraphConstellation from "@/components/chat/GraphConstellation";
 import PdfAnchored from "@/components/PdfAnchored";
 import ThinkingBlock from "@/components/chat/ThinkingBlock";
 import MarkdownWithCitations from "@/components/chat/MarkdownWithCitations";
@@ -1110,41 +1111,23 @@ function OutlineView({ outline }: { outline: Outline }) {
 
 /** Graph Agent 引用图谱摘要：节点/边/Top PageRank（G6 全图渲染预留 D7）。 */
 function GraphView({ graph }: { graph: GraphData }) {
-  const top = (graph.metrics?.nodes ?? []).slice(0, 3);
-  const maxPr = Math.max(...top.map((t) => t.pagerank), 0.0001);
+  // 子午星图 P4：graph_data → 迷你星座（StarMapMini 复用），Top PageRank 条保留
   return (
     <div style={{ marginTop: "var(--space-3)", border: "1px dashed var(--line)",
       borderRadius: "var(--radius-md)", padding: "var(--space-3)" }}>
-      <p className="kv" style={{ margin: "0 0 var(--space-2)", display: "flex", gap: 8,
-        alignItems: "center", flexWrap: "wrap" }}>
+      <p className="kv" style={{ margin: "0 0 var(--space-2)" }}>
         <span>
           <b>引用图谱</b>（Graph Agent · 仅由 references 元数据建边 ·
           {graph.nodes.length} 节点 · {graph.metrics?.edge_count ?? 0} 边
           {graph.external_count ? ` · 外部引用 ${graph.external_count} 条` : ""}
           · backend {graph.metrics?.backend}）
         </span>
-        <Link className="chip accent" style={{ fontSize: 11 }} href="/graph">
-          在图谱中心打开 →（G6 交互 · 社区综述 · 研究缝隙）
-        </Link>
       </p>
-      {top.map((t) => (
-        <div key={t.paper_id} style={{ marginBottom: 6 }}>
-          <div className="kv" style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>{t.title.slice(0, 30)}</span>
-            <span>PageRank {t.pagerank} · 被引 {t.in_degree} · 引出 {t.out_degree}</span>
-          </div>
-          <div style={{ height: 6, background: "var(--surface-2)", borderRadius: 3 }}>
-            <div style={{ width: `${Math.round((t.pagerank / maxPr) * 100)}%`, height: "100%",
-              background: "var(--accent)", borderRadius: 3 }} />
-          </div>
-        </div>
-      ))}
-      {top.length === 0 && <p className="kv">库内暂无引用边。</p>}
+      <GraphConstellation graph={graph} />
     </div>
   );
 }
 
-/** Viz Agent 声明式图表：零依赖 CSS 条形渲染（ECharts 升级预留），图下强制标注数据来源。 */
 function ChartView({ spec }: { spec: ChartSpec }) {
   // 子午星图 P3：chart_spec → ECharts 真渲染（components/chat/ChartCard.tsx，
   // 主题取 CANVAS[theme]；echarts 动态加载不进首包；失败回落原 CSS 条）

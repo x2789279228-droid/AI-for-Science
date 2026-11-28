@@ -1,6 +1,6 @@
 # 皮肤对比度审计（自动生成，请勿手改）
 
-- 生成时间：2026-11-16 14:28 +08
+- 生成时间：2026-11-28 22:34 +08
 - 取值源：web/app/tokens.css
 - 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）
 
@@ -16,8 +16,11 @@
 | --ink-3 | --surface | 2.58:1 | ⚠️ WARN | 占位弱化文字/卡片 |
 | --ink-3 | --bg | 2.42:1 | ⚠️ WARN | 占位弱化文字/主底 |
 | --claim-absent | --surface | 5.47:1 | ✅ PASS | absent 中性徽章/卡片 |
+| --stage-ring | --stage-bg | 11.23:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
+| --stage-seal | --stage-bg | 3.16:1 | ⚠️ WARN | 证章朱砂/夜空舞台 |
+| --stage-glow | --stage-bg | 2.37:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
 
-小计：FAIL=0 · WARN=2 · PASS=6
+小计：FAIL=0 · WARN=4 · PASS=7
 
 ## riso
 
@@ -31,8 +34,11 @@
 | --ink-3 | --surface | 2.94:1 | ⚠️ WARN | 占位弱化文字/卡片 |
 | --ink-3 | --bg | 2.75:1 | ⚠️ WARN | 占位弱化文字/主底 |
 | --claim-absent | --surface | 4.87:1 | ✅ PASS | absent 中性徽章/卡片 |
+| --stage-ring | --stage-bg | 5.96:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
+| --stage-seal | --stage-bg | 5.96:1 | ✅ PASS | 证章朱砂/夜空舞台 |
+| --stage-glow | --stage-bg | 1.93:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
 
-小计：FAIL=0 · WARN=2 · PASS=6
+小计：FAIL=0 · WARN=3 · PASS=8
 
 ## majorelle
 
@@ -46,8 +52,11 @@
 | --ink-3 | --surface | 2.85:1 | ⚠️ WARN | 占位弱化文字/卡片 |
 | --ink-3 | --bg | 2.53:1 | ⚠️ WARN | 占位弱化文字/主底 |
 | --claim-absent | --surface | 5.26:1 | ✅ PASS | absent 中性徽章/卡片 |
+| --stage-ring | --stage-bg | 9.16:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
+| --stage-seal | --stage-bg | 4.90:1 | ✅ PASS | 证章朱砂/夜空舞台 |
+| --stage-glow | --stage-bg | 2.49:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
 
-小计：FAIL=0 · WARN=2 · PASS=6
+小计：FAIL=0 · WARN=3 · PASS=8
 
 ## wuxia
 
@@ -61,9 +70,12 @@
 | --ink-3 | --surface | 3.47:1 | ⚠️ WARN | 占位弱化文字/卡片 |
 | --ink-3 | --bg | 3.75:1 | ⚠️ WARN | 占位弱化文字/主底 |
 | --claim-absent | --surface | 4.34:1 | ⚠️ WARN | absent 中性徽章/卡片 |
+| --stage-ring | --stage-bg | 8.54:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
+| --stage-seal | --stage-bg | 5.37:1 | ✅ PASS | 证章朱砂/夜空舞台 |
+| --stage-glow | --stage-bg | 2.36:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
 
-小计：FAIL=0 · WARN=3 · PASS=5
+小计：FAIL=0 · WARN=4 · PASS=7
 
 == 汇总 ==
 
-FAIL=0 · WARN=9 → ✅ 门禁通过
+FAIL=0 · WARN=14 → ✅ 门禁通过

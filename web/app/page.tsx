@@ -11,6 +11,7 @@ import { useShell } from "@/components/ShellContext";
 import ThemeIllust from "@/components/ThemeIllust";
 import { WorkbenchStats, WorkbenchPulse } from "@/components/home/Workbench";
 import ObservatoryHero from "@/components/home/ObservatoryHero";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { Alert, Upload } from "@/components/icons";
 
 type Phase = "uploading" | "parsing" | "done" | "reused" | "error";
@@ -284,8 +285,13 @@ export default function LibraryPage() {
               onClick={() => rowActions(p, "rename")}>重命名</button>
             <button className="mini-btn" disabled={busyId === p.id}
               onClick={() => rowActions(p, "reparse")}>重新解析</button>
-            <button className="mini-btn danger" disabled={busyId === p.id}
-              onClick={() => rowActions(p, "delete")}>删除</button>
+            <ConfirmDialog danger
+              title="彻底删除这篇文献？"
+              desc={`《${p.title || p.id}》的文件与全部索引将被清理，不可恢复。`}
+              confirmLabel="彻底删除"
+              onConfirm={() => { void rowActions(p, "delete"); }}>
+              <button className="mini-btn danger" disabled={busyId === p.id}>删除</button>
+            </ConfirmDialog>
           </div>
         </div>
         {active && job && (
@@ -505,13 +511,17 @@ export default function LibraryPage() {
                         try { await restorePaper(p.id); await refresh(); }
                         finally { setBusyId(""); }
                       }}>恢复</button>
-                    <button className="mini-btn danger" disabled={busyId === p.id}
-                      onClick={async () => {
-                        if (!window.confirm(`彻底删除《${p.title}》？不可恢复。`)) return;
+                    <ConfirmDialog danger
+                      title="彻底删除这篇归档文献？"
+                      desc={`《${p.title}》不可恢复。`}
+                      confirmLabel="彻底删除"
+                      onConfirm={async () => {
                         setBusyId(p.id);
                         try { await deletePaper(p.id); await refresh(); }
                         finally { setBusyId(""); }
-                      }}>彻底删除</button>
+                      }}>
+                      <button className="mini-btn danger" disabled={busyId === p.id}>彻底删除</button>
+                    </ConfirmDialog>
                   </div>
                 </div>
               ))}

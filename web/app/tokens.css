@@ -231,6 +231,10 @@
 }
 
 [data-theme="riso"] {
+  --stage-bg: #17161a;
+  --stage-ring: #ff5f3c;
+  --stage-glow: rgba(255, 95, 60, 0.4);
+  --stage-seal: #ff5f3c;
   --bg: var(--riso-cream);
   --surface: var(--riso-paper);
   --surface-2: var(--riso-cream-2);
@@ -265,6 +269,10 @@
  * 母题见 docs/design-tokens.md v1.3 §5；classic（无 data-theme）不受影响
  * ============================================================ */
 [data-theme="majorelle"] {
+  --stage-bg: #1d1430;
+  --stage-ring: #e8b33c;
+  --stage-glow: rgba(232, 179, 60, 0.4);
+  --stage-seal: #c96f4a;
   --bg: var(--maj-sand);
   --surface: var(--maj-surface);
   --surface-2: var(--maj-sand-deep);

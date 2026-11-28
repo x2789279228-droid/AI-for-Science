@@ -440,6 +440,7 @@ function ReaderInner() {
   const [refsOpen, setRefsOpen] = useState(false);                        // References 手风琴
   const [tocDrawer, setTocDrawer] = useState(false);                      // 沉浸态浮动目录抽屉
   const [moreOpen, setMoreOpen] = useState(false);                        // §6.1 ⋯ 菜单
+  const [sideOpen, setSideOpen] = useState(true);                         // 子午星图 P5：右栏（批注/图表）
   const [searchMode, setSearchMode] = useState<"page" | "full">("page");  // D：页内过滤 / 全文 FTS
   const [searchHits, setSearchHits] = useState<SearchHit[] | null>(null); // D：null=未查询
   const [searching, setSearching] = useState(false);                      // D
@@ -1345,7 +1346,7 @@ function ReaderInner() {
         </button>
       </div>
       <div className="page">
-        <div className="reader-grid">
+        <div className={`reader-grid${sideOpen ? " with-side" : ""}`}>
           <div className="card toc-panel" style={{ marginBottom: 0, maxHeight: "100%" }}>
             {tocBody}
           </div>
@@ -1732,6 +1733,60 @@ function ReaderInner() {
               </AccCard>
             ))}
           </div>
+
+          {/* 子午星图 P5：右栏（批注 / 图表索引，可收起） */}
+          <aside className={`reader-side${sideOpen ? "" : " closed"}`}
+            aria-label="批注与图表索引">
+            <div className="card" style={{ marginBottom: 0 }}>
+              <h2 style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 0 }}>
+                批注与划线
+                <span className="chip num" style={{ marginLeft: "auto", fontSize: 10 }}>
+                  {annos.length}
+                </span>
+                <button type="button" className="mini-btn" style={{ marginLeft: 4 }}
+                  title={sideOpen ? "收起右栏" : "展开右栏"}
+                  onClick={() => setSideOpen((v) => !v)}>
+                  {sideOpen ? "›" : "‹"}
+                </button>
+              </h2>
+              {annos.length === 0 && (
+                <p className="kv muted">选中文本 → 划词浮窗「划线」，即可收藏到此（点条目跳块，✕ 删除）。</p>
+              )}
+              {[...annos].reverse().map((a) => (
+                <button key={a.id} type="button" className="anno-item"
+                  onClick={() => {
+                    if (a.page !== page) { setPage(a.page); }
+                    setPendingBid(a.block_id || null);
+                  }}
+                  title={(a.quote || a.note || "").slice(0, 80)}>
+                  <b className="kv" style={{ minWidth: 40 }}>[p{a.page}]</b>
+                  <span style={{ flex: 1, fontSize: 12, overflow: "hidden",
+                    textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {a.note || a.quote || "(无文本)"}
+                  </span>
+                  <span className="anno-del"
+                    onClick={(e) => { e.stopPropagation(); removeHighlight(a.id); }}>✕</span>
+                </button>
+              ))}
+            </div>
+            <div className="card">
+              <h2 style={{ marginTop: 0 }}>图表索引（{outline.figures.length}）</h2>
+              {outline.figures.length === 0 && <p className="kv muted">本文档未解析出图表。</p>}
+              <div style={{ maxHeight: 260, overflowY: "auto" }}>
+                {outline.figures.map((f) => (
+                  <button key={f.id} type="button" className="anno-item"
+                    onClick={() => { if (f.page + 1 !== page) setPage(f.page + 1); }}
+                    title={f.caption || f.id}>
+                    <b className="kv" style={{ minWidth: 40 }}>[p{f.page + 1}]</b>
+                    <span style={{ flex: 1, fontSize: 12, overflow: "hidden",
+                      textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {f.caption || f.id}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
 

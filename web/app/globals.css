@@ -1030,7 +1030,9 @@ h1, h2, h3, p { margin: 0; }
 
 /* 阅读器：TOC 列收拢 + 浮动目录抽屉 */
 .reader-grid { transition: grid-template-columns .35s var(--ease-spring); }
-.app.immersive .reader-grid { grid-template-columns: 0 1fr; }
+.app.immersive .reader-grid { grid-template-columns: 0 minmax(0, 1fr); }
+.app.immersive .reader-grid.with-side { grid-template-columns: 0 minmax(0, 1fr) 0; }
+.app.immersive .reader-side { display: none; }
 .app.immersive .reader-grid > .toc-panel { opacity: 0; padding: 0; border-color: transparent;
   pointer-events: none; overflow: hidden; }
 .toc-panel { transition: opacity .25s; }
@@ -2221,3 +2223,49 @@ h1, h2, h3, p { margin: 0; }
   padding: 1px 7px; cursor: pointer;
 }
 .anno-badge:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+
+/* ---- 读书台右栏（子午星图 P5：批注/图表索引，可收起三栏） ---- */
+.reader-grid.with-side { grid-template-columns: 300px minmax(0, 1fr) 280px; }
+.reader-side {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  min-height: 0; overflow-y: auto;
+  transition: opacity .25s var(--ease-spring);
+}
+.reader-side.closed { display: none; }
+.reader-side .card { padding: var(--space-3); }
+.reader-side h2 { font-size: var(--text-sm); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.anno-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; padding: var(--space-2);
+  background: none; border: 0;
+  border-bottom: 1px dashed var(--line);
+  cursor: pointer; text-align: left;
+}
+.anno-item:hover { background: var(--accent-soft); }
+.anno-item:last-child { border-bottom: 0; }
+.anno-del {
+  flex-shrink: 0; color: var(--ink-3); font-size: 11px;
+  padding: 2px 4px; border-radius: var(--radius-sm);
+}
+.anno-del:hover { color: var(--danger); background: var(--danger-soft); }
+@media (max-width: 1200px) { .reader-grid.with-side { grid-template-columns: 260px minmax(0, 1fr) 240px; } }
+@media (max-width: 1000px) { .reader-grid.with-side { grid-template-columns: 300px minmax(0, 1fr); }
+  .reader-side { display: none; } }
+@media (prefers-reduced-motion: reduce) { .reader-side { transition: none; } }
+
+/* ---- ui/ConfirmDialog（Radix，shadcn 风格令牌化） ---- */
+.ui-dialog {
+  position: fixed; left: 50%; top: 24vh; transform: translateX(-50%);
+  width: min(420px, calc(100vw - 40px)); z-index: 96;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-5);
+}
+.ui-dialog:focus { outline: none; }
+.ui-dialog-title { font-size: var(--text-lg); font-weight: 600; color: var(--ink); }
+.ui-dialog-desc { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: 1.7; color: var(--ink-2); }
+.ui-dialog-acts { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+.ui-dialog .btn.danger { background: var(--danger); color: var(--accent-contrast); border-color: transparent; }
+.ui-dialog .btn.danger:hover { background: var(--danger); opacity: 0.9; }

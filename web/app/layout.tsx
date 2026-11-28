@@ -10,6 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        {/* Tailwind v4 工具层（CLI 预构建 public/tw.css，见 scripts.tw；无 Preflight） */}
+        <link rel="stylesheet" href="/tw.css" />
+      </head>
       <body>
         {/* 防主题闪烁:首帧同步读取皮肤存档(classic 不写 data-theme,ShellContext 挂载后接管)。
             ⚠ 皮肤字面量同步点：本脚本水合前执行、无法 import TS，皮肤集合以

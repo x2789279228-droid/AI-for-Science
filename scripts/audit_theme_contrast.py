@@ -43,6 +43,17 @@ SOFT_PAIRS = [
 ]
 THEMES = ["classic", "riso", "majorelle", "wuxia"]   # 与 web/lib/theme-registry.ts 同步
 
+# 舞台令牌对（v1.7 子午星图）：金环/证章在夜空舞台上需可辨（design-tokens.md §舞台令牌）
+# 轨道线与星表标签是舞台上的"文字级"元素——按核心对 3.0 门禁
+STAGE_PAIRS = [
+    ("--stage-ring", "--stage-bg", "金环与轨道线/夜空舞台"),
+    ("--stage-seal", "--stage-bg", "证章朱砂/夜空舞台"),
+]
+# 光晕是 0.4 alpha 的装饰辉光（WCAG 非文字）——仅 WARN 可见性记录
+STAGE_SOFT_PAIRS = [
+    ("--stage-glow", "--stage-bg", "鎏金光晕（0.4 alpha 装饰）/夜空舞台"),
+]
+
 
 # ---------- CSS 解析 ----------
 
@@ -65,6 +76,10 @@ def parse_tokens(text: str) -> tuple[dict, dict[str, dict]]:
     themes = {}
     for m in re.finditer(r'\[data-theme="([\w-]+)"\]\s*\{([^{}]*)\}', text):
         themes[m.group(1)] = _parse_block(m.group(2))
+    # classic 覆盖块：`:root:not([data-theme])`（v1.7 舞台令牌等，仅 classic 生效）
+    m = re.search(r":root:not\(\[data-theme\]\)\s*\{([^{}]*)\}", text)
+    if m:
+        themes["classic"] = {**themes.get("classic", {}), **_parse_block(m.group(1))}
     return root, themes
 
 
@@ -147,7 +162,9 @@ def audit(tokens_path: Path) -> tuple[str, int]:
         lines.append("|---|---|---|---|---|")
         fail_n = warn_n = 0
         pairs = [(f, b, "核心") + (p,) for f, b, p in CORE_PAIRS] + \
-                [(f, b, "弱化") + (p,) for f, b, p in SOFT_PAIRS]
+                [(f, b, "弱化") + (p,) for f, b, p in SOFT_PAIRS] + \
+                [(f, b, "核心") + (p,) for f, b, p in STAGE_PAIRS] + \
+                [(f, b, "弱化") + (p,) for f, b, p in STAGE_SOFT_PAIRS]
         for fg_name, bg_name, kind, purpose in pairs:
             fg, bg = resolve(fg_name, table), resolve(bg_name, table)
             fg_c, bg_c = parse_color(fg), parse_color(bg)
