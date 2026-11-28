@@ -969,7 +969,8 @@ export default function ChatPage() {
             <button className="topbar-icon" onClick={flipTrace} title="收起">✕</button>
           </div>
           <div className="trace-drawer-body">
-            <TracePanel tl={lastTurn?.tl ?? []} busy={busy} final={lastTurn?.final ?? null} />
+            <TracePanel tl={lastTurn?.tl ?? []} busy={busy} final={lastTurn?.final ?? null}
+              onEvidence={(eid, a) => setEvidence({ eid, anchor: a })} />
           </div>
         </div>
       </div>

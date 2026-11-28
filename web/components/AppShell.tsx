@@ -13,6 +13,7 @@ import { RisoFlagGlyph } from "./Illustrations";
 import { MedinaArchGlyph } from "./MedinaIllustrations";
 import { SwordGlyph } from "./WuxiaIllustrations";
 import WuxiaTagline from "./WuxiaTagline";
+import CommandPalette from "./shell/CommandPalette";
 import { SIDE_MOTTO } from "@/lib/wuxia-quotes";
 import { ShellProvider, useShell } from "./ShellContext";
 import AppearancePanel from "./AppearancePanel";
@@ -87,6 +88,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const [skinOpen, setSkinOpen] = useState(false);      // 外观面板开合(v1.3)
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConv, setActiveConv] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);   // ⌘K 星门（子午星图 P0-lite）
 
   // 数据规模行 refs 数:C2 首页工作台拉取图谱统计后写入 sessionStorage,侧栏读缓存(零额外请求)
   useEffect(() => {
@@ -157,9 +159,14 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     llmPrev.current = avail;
   }, [health, island]);
 
-  // 快捷键 [ 折叠侧边栏(输入控件聚焦时不拦截)
+  // 快捷键 [ 折叠侧边栏(输入控件聚焦时不拦截)；⌘K/Ctrl+K 星门开合
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
       const t = e.target as HTMLElement | null;
       const inInput = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"
         || t.tagName === "SELECT" || t.isContentEditable);
@@ -344,6 +351,9 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
             title={health
               ? `LLM ${health.llm.available ? `就绪(${health.llm.model})` : "不可用·抽取式降级"} · Dense ${health.dense ? "开" : "关"}`
               : "后端未连接"} />
+          <button type="button" className="side-kbd" data-testid="cmdk-open"
+            title="命令面板（Ctrl/⌘ K）：跳页面、打开文献"
+            onClick={() => setPaletteOpen(true)}>⌘K</button>
           {/* 外观面板唤起钮(v1.3 恢复切换器):Palette 图标 + 相对定位锚点 */}
           <div className="skin-anchor">
             <button className="mini-btn" data-testid="appearance-btn"
@@ -371,6 +381,10 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         <WuxiaTagline />
         {children}
       </main>
+
+      <CommandPalette open={paletteOpen}
+        pages={NAV.map(({ href, label }) => ({ href, label }))}
+        onClose={() => setPaletteOpen(false)} />
 
       {immersive && (
         <button className="immersive-exit" data-testid="immersive-exit"

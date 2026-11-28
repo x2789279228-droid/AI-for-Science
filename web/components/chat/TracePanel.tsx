@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  EvidenceEvent, FinalEvent, PlanEvent, ToolCallEvent, ToolResultEvent,
+  Anchor, EvidenceEvent, FinalEvent, PlanEvent, ToolCallEvent, ToolResultEvent,
   TraceCard, TLEvent, VerifierEvent,
 } from "@/lib/api";
 import { ChevronRight } from "@/components/icons";
@@ -90,14 +90,23 @@ const DOT_CLS: Record<StepStatus, string> = {
   degraded: "tl-warn", failed: "tl-fail",
 };
 
-export default function TracePanel({ tl, busy, final }: {
+export default function TracePanel({ tl, busy, final, onEvidence }: {
   tl: TLEvent[];
   busy: boolean;
   final: FinalEvent | null;
+  /** 子午星图 P3-lite：证据包行点击 → 原文浮层（与正文 [E#] 同一链路） */
+  onEvidence?: (eid: string, a: Anchor) => void;
 }) {
   const rows = useMemo(() => buildRows(tl), [tl]);
   const [openSteps, setOpenSteps] = useState<Set<string>>(new Set());
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<"run" | "ev">("run");
+  // 证据包数据源：final.anchors（E# → 块级锚点）；自然序（E2 先于 E10）
+  const anchorEntries = useMemo(() => {
+    const es = Object.entries(final?.anchors ?? {});
+    es.sort((a, b) => (parseInt(a[0].slice(1), 10) || 0) - (parseInt(b[0].slice(1), 10) || 0));
+    return es as [string, Anchor][];
+  }, [final]);
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
@@ -117,7 +126,17 @@ export default function TracePanel({ tl, busy, final }: {
           {final ? "已完成" : busy ? "执行中" : "待命"}
         </span>
       </div>
-      <div className="trace-body" ref={bodyRef}>
+      <div className="trace-tabs" role="tablist" aria-label="溯源面板分页">
+        <button type="button" role="tab" aria-selected={tab === "run"}
+          className={`trace-tab-btn${tab === "run" ? " on" : ""}`}
+          onClick={() => setTab("run")}>执行</button>
+        <button type="button" role="tab" aria-selected={tab === "ev"}
+          className={`trace-tab-btn${tab === "ev" ? " on" : ""}`}
+          onClick={() => setTab("ev")}>
+          证据包{anchorEntries.length > 0 ? ` ${anchorEntries.length}` : ""}
+        </button>
+      </div>
+      <div className="trace-body" ref={bodyRef} style={{ display: tab === "run" ? undefined : "none" }}>
         {rows.length === 0 && (
           <p className="kv">等待首次提问 · 提问后这里逐步点亮</p>
         )}
@@ -140,6 +159,26 @@ export default function TracePanel({ tl, busy, final }: {
           </div>
         )}
       </div>
+      {tab === "ev" && (
+        <div className="trace-body ev-pane">
+          {anchorEntries.length === 0 && (
+            <p className="kv">回答完成后，这里列出全部 [E#] 证据锚点——点击直达原文。</p>
+          )}
+          {anchorEntries.map(([eid, a]) => (
+            <button key={eid} type="button" className="ev-row"
+              onClick={() => onEvidence?.(eid, a)}
+              disabled={!onEvidence}
+              title={`第 ${a.page} 页 · §${a.section_path}`}>
+              <span className="chip anchor-chip num" style={{ fontSize: 11 }}>{eid}</span>
+              <span className="ev-meta">
+                <b>{a.paper_label}</b>
+                <span className="kv">第 {a.page} 页 · §{a.section_path}</span>
+              </span>
+              <ChevronRight size={12} className="pipe-caret" style={{ color: "var(--ink-3)" }} />
+            </button>
+          ))}
+        </div>
+      )}
     </aside>
   );
 }

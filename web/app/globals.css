@@ -1962,3 +1962,115 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--accent-border, var(--accent));
   background: var(--accent-soft);
 }
+
+
+/* ============================================================
+ * 子午星图 P3-lite / P0-lite（样张语言落地的第一批，v1.7）
+ * ============================================================ */
+/* ---- 执行管线星轨化：芯片=发光星点，箭头=轨迹（纯样式，结构不动） ---- */
+.pipeline .chip {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  box-shadow: 0 0 10px var(--glow-soft);
+}
+.pipeline .chip::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--glow);
+  vertical-align: 1px;
+}
+.pipeline .pipe-arrow {
+  color: var(--accent-border);
+  text-shadow: 0 0 6px var(--glow-soft);
+}
+
+/* ---- 溯源面板分页（执行 / 证据包） ---- */
+.trace-tabs {
+  display: flex; gap: 2px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.trace-tab-btn {
+  position: relative;
+  height: 30px; padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--ink-2); background: none; border: 0; cursor: pointer;
+}
+.trace-tab-btn.on { color: var(--ink); font-weight: 600; }
+.trace-tab-btn.on::after {
+  content: "";
+  position: absolute; left: 10px; right: 10px; bottom: -1px;
+  height: 2px; border-radius: 2px;
+  background: var(--accent);
+}
+.ev-row {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; padding: var(--space-2) 0;
+  background: none; border: 0;
+  border-bottom: 1px dashed var(--line);
+  cursor: pointer; text-align: left;
+}
+.ev-row:last-child { border-bottom: 0; }
+.ev-row .ev-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.ev-row .ev-meta b {
+  font-size: var(--text-xs); color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ev-row:hover .ev-meta b { color: var(--accent); }
+
+/* ---- ⌘K 星门（命令面板） ---- */
+.cmdk-overlay {
+  position: fixed; inset: 0; z-index: 97;
+  background: var(--overlay-heavy);
+  backdrop-filter: blur(2px);
+}
+.cmdk {
+  position: fixed; left: 50%; top: 13vh; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 40px)); z-index: 98;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.cmdk-input {
+  width: 100%; height: 46px; padding: 0 var(--space-4);
+  border: 0; outline: 0; background: none;
+  color: var(--ink); font-size: var(--text-lg);
+}
+.cmdk-list {
+  max-height: 46vh; overflow-y: auto;
+  border-top: 1px solid var(--line);
+  padding: var(--space-1) 0;
+}
+.cmdk-group {
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  font-size: 11px; letter-spacing: .12em;
+  color: var(--ink-3);
+}
+.cmdk-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; padding: var(--space-2) var(--space-4);
+  background: none; border: 0; cursor: pointer;
+  text-align: left; font-size: var(--text-sm); color: var(--ink);
+}
+.cmdk-item.on, .cmdk-item:hover { background: var(--accent-soft); }
+.cmdk-item .kv { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
+.cmdk-hint {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: 11px; color: var(--ink-3);
+  display: flex; gap: var(--space-3);
+}
+.side-kbd {
+  font-family: var(--font-data); font-size: 10px; color: var(--ink-2);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 1px 5px; cursor: pointer; background: none;
+}
+.side-kbd:hover { border-color: var(--accent-border); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .pipeline .chip::before { box-shadow: none; } }
