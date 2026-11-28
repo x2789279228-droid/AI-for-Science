@@ -177,8 +177,10 @@ h1, h2, h3, p { margin: 0; }
 .topbar-title { font-size: var(--text-lg); font-weight: 600; }
 
 .page { flex: 1; overflow-y: auto; padding: var(--space-6); }
-/* v1.5 质感包：classic 页面顶部淡蓝渐变洗（仅经典皮肤；其他皮肤不叠加） */
-body:not([data-theme]) .page {
+/* v1.5 质感包：classic 页面顶部淡蓝渐变洗（仅经典皮肤；其他皮肤不叠加）
+   （修复：data-theme 挂在 <html>，旧选择器 body:not([data-theme]) 恒真，
+    导致另外三套皮肤也被叠上 classic 顶部渐变——改为 :root 判定） */
+:root:not([data-theme]) .page {
   background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg) 340px);
 }
 .page-inner { max-width: 880px; margin: 0 auto; }

@@ -6,16 +6,14 @@
  * - WorkbenchPulse：左卡最近问答（/api/qa/recent）+ 右卡引用图谱只读缩略（G6 关交互）
  * 三区独立加载、失败静默降级为空态/插画（首页不是操作台，不弹错误横幅）。
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { Graph as G6Graph } from "@antv/g6";
-import { loadG6 } from "@/lib/g6-loader";
 import {
-  fetchGraph, fetchHealth, fetchQaRecent, FullGraph, Health, QaRecentItem,
+  fetchGraph, fetchGraphSky, fetchHealth, fetchQaRecent, FullGraph, GraphSky, Health, QaRecentItem,
 } from "@/lib/api";
 import ThemeIllust from "@/components/ThemeIllust";
 import { useShell } from "@/components/ShellContext";
-import { canvasTheme } from "@/lib/theme-palettes";
+import StarMapMini from "@/components/stage/StarMapMini";
 
 function relTimeClient(ts: number): string {
   const s = Date.now() / 1000 - ts;
@@ -135,55 +133,34 @@ export function WorkbenchPulse() {
   );
 }
 
-/** G6 只读缩略卡：关交互/无标签/无动画;失败降级插画。 */
+/** 星图速览卡（子午星图 P2）：StarMapMini 零依赖 canvas——确定性布局 + 背景星野，
+ *  替换此前"近乎空白"的 G6 只读缩略；不再向首页引入 G6 首包。失败降级插画不变。 */
 function GraphThumbCard() {
-  const boxRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useShell();
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
-  const [meta, setMeta] = useState<{ nodes: number; edges: number; q: number | null } | null>(null);
+  const [data, setData] = useState<{ graph: FullGraph; sky: GraphSky | null } | null>(null);
+  const [meta, setMeta] = useState<{ nodes: number; edges: number; q: number | null; sky: number } | null>(null);
 
   useEffect(() => {
     let dead = false;
-    let inst: G6Graph | null = null;
-    const pal = canvasTheme(theme);          // 缩略图色随皮肤切换
-    // G6 动态加载（性能修复：约 500kB 库不进首页首包），与图谱数据并行取
-    Promise.all([fetchGraph(), loadG6()]).then(([g, { Graph }]) => {
-      if (dead || !boxRef.current) return;
-      setMeta({ nodes: g.nodes.length, edges: g.edge_count, q: g.modularity ?? null });
-      inst = new Graph({
-        container: boxRef.current,
-        autoFit: "view",
-        padding: 8,
-        animation: false,                       // 缩略图关动画
-        data: {
-          nodes: g.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
-          edges: g.edges.map((e, i) => ({ id: `e${i}`, source: e.source, target: e.target })),
-        },
-        node: {
-          style: {
-            size: (d) => {
-              const n = (d as { data?: { pagerank?: number } }).data;
-              return 6 + Math.min(16, (n?.pagerank ?? 0) * 90);
-            },
-            fill: pal.community[0],
-            labelText: "",                       // 缩略图隐藏标签
-          },
-        },
-        edge: { style: { stroke: pal.edgeMid, lineWidth: 0.8, endArrow: false } },
-        layout: { type: "d3-force", linkDistance: 60, nodeStrength: -180 },
-        behaviors: [],                           // 只读
-      });
-      inst.render().then(() => setState("ok")).catch(() => setState("fail"));
+    // 图谱与星野并行取；星野失败不阻塞（速览只剩库内星）
+    Promise.all([fetchGraph(), fetchGraphSky().catch(() => null)]).then(([g, s]) => {
+      if (dead) return;
+      setMeta({ nodes: g.nodes.length, edges: g.edge_count, q: g.modularity ?? null, sky: s?.refs.length ?? 0 });
+      setData({ graph: g, sky: s });
+      setState("ok");
     }).catch(() => !dead && setState("fail"));
-    return () => { dead = true; inst?.destroy(); };
-  }, [theme]);
+    return () => { dead = true; };
+  }, []);
 
   return (
     <Link className="card wb-card wb-graph" href="/graph" data-testid="wb-graph">
       <div className="wb-card-head">
         <h2>引用图谱速览</h2>
         <span className="chip num" style={{ fontSize: 10 }}>
-          {meta ? `${meta.nodes} 节点 · ${meta.edges} 边${meta.q != null ? ` · Q=${meta.q.toFixed(4)}` : ""}` : "…"}
+          {meta
+            ? `${meta.nodes} 节点 · ${meta.edges} 边${meta.q != null ? ` · Q=${meta.q.toFixed(4)}` : ""}${meta.sky ? ` · 背景星 ${meta.sky}` : ""}`
+            : "…"}
         </span>
       </div>
       <div className="wb-graph-stage">
@@ -194,7 +171,9 @@ function GraphThumbCard() {
             <p className="kv">图谱暂不可用——去图谱页重试。</p>
           </div>
         )}
-        <div ref={boxRef} style={{ width: "100%", height: 160, display: state === "ok" ? "block" : "none" }} />
+        {state === "ok" && data && (
+          <StarMapMini graph={data.graph} sky={data.sky} theme={theme} height={168} />
+        )}
       </div>
     </Link>
   );

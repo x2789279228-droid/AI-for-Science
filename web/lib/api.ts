@@ -1264,6 +1264,31 @@ export async function fetchGraph(paperIds?: string[]): Promise<FullGraph> {
   return cachedJSON<FullGraph>(`${API}/api/graph${q}`, 120000);
 }
 
+// ---- 子午星图：参考文献星野（背景星层，只读聚合 /api/graph/sky） ----
+
+/** 一颗背景星 = 被 ≥min_cited 篇库内文献共同引用的外部条目（title_norm 聚合）。 */
+export interface SkyRef {
+  k: string;              // 聚合键（title_norm）
+  title: string;
+  year: number | null;    // 0 视为未知 → null
+  arxiv_id: string;
+  doi: string;
+  n: number;              // 被多少篇所选论文引用
+  cited_by: string[];     // 引用它的所选论文 id 列表
+}
+
+export interface GraphSky {
+  refs: SkyRef[];
+  stats: { papers: number; total_refs: number; multi_cited: number; unresolved: number; min_cited: number };
+  cached?: boolean;
+  cache_age?: number;
+}
+
+export async function fetchGraphSky(paperIds?: string[]): Promise<GraphSky> {
+  const q = paperIds?.length ? `?paper_ids=${paperIds.join(",")}` : "";
+  return cachedJSON<GraphSky>(`${API}/api/graph/sky${q}`, 120000);
+}
+
 // ---- 模块五：整批领域综述 / 外部进展核查 ----
 
 export interface SurveySection {

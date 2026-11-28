@@ -91,6 +91,74 @@ def _build_graph(ids: list[str], weighted: bool) -> dict:
     return g
 
 
+def _build_sky(ids: list[str], min_cited: int, limit: int) -> dict:
+    """参考文献星野（星图背景层，子午星图 P1）：把所选论文的 references 按
+    title_norm 聚合成「被库内文献共同引用的外部条目」。
+
+    只读聚合，不写库、不改既有端点：
+    - k         聚合键（title_norm）
+    - n         被多少篇所选论文引用（≥min_cited 才成星）
+    - cited_by  引用它的所选论文 id 列表
+    - 无 title_norm 的条目计入 stats.unresolved，如实返回、不编造节点
+    """
+    from .. import db
+
+    ph = ",".join("?" * len(ids))
+    rows = db.query(
+        f'SELECT title_norm AS k, MAX(title) AS title, MAX(year) AS year, '
+        f'MAX(arxiv_id) AS arxiv_id, MAX(doi) AS doi, COUNT(*) AS n, '
+        f'GROUP_CONCAT(paper_id) AS cited_by '
+        f'FROM "references" WHERE paper_id IN ({ph}) GROUP BY title_norm',
+        tuple(ids),
+    )
+    total_refs = 0
+    unresolved = 0
+    stars: list[dict] = []
+    for r in rows:
+        total_refs += int(r["n"])
+        k = (r["k"] or "").strip()
+        if not k:
+            unresolved += int(r["n"])
+            continue
+        if int(r["n"]) < min_cited:
+            continue
+        stars.append({
+            "k": k,
+            "title": r["title"] or k,
+            "year": int(r["year"] or 0) or None,
+            "arxiv_id": r["arxiv_id"] or "",
+            "doi": r["doi"] or "",
+            "n": int(r["n"]),
+            "cited_by": sorted({p for p in (r["cited_by"] or "").split(",") if p}),
+        })
+    stars.sort(key=lambda s: (-s["n"], s["k"]))
+    stars = stars[: max(0, limit)]
+    return {
+        "refs": stars,
+        "stats": {
+            "papers": len(ids),
+            "total_refs": total_refs,
+            "multi_cited": len(stars),
+            "unresolved": unresolved,
+            "min_cited": min_cited,
+        },
+    }
+
+
+@router.get("/graph/sky")
+def get_graph_sky(request: Request, paper_ids: str | None = None,
+                  min_cited: int = 2, limit: int = 800):
+    """参考文献星野（只读聚合）：给前端星图提供背景星层。
+
+    缓存：与 /api/graph 同一份 TTL 缓存（键含 min_cited/limit + data_revision）。"""
+    ids = _parse_paper_ids(paper_ids)
+    if not ids:
+        raise HTTPException(400, "文献库为空")
+    key = cache.rev_key("graph_sky", tuple(sorted(ids)), min_cited, limit)
+    g, age, hit = _graph_cache.get_or_build(key, lambda: _build_sky(ids, min_cited, limit))
+    return _etag_json({**g, "cached": hit, "cache_age": round(age, 2)}, request)
+
+
 class SummaryBody(BaseModel):
     paper_ids: list[str]
     community_id: int

@@ -12,8 +12,9 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Graph as G6Graph } from "@antv/g6";
 import { loadG6 } from "@/lib/g6-loader";
+import StarMap3D from "@/components/stage/StarMap3D";
 import {
-  FullGraph, FutureCheckItem, GraphNode, IdeaItem, fetchGraph, listPapers,
+  FullGraph, FutureCheckItem, GraphNode, GraphSky, IdeaItem, fetchGraph, fetchGraphSky, listPapers,
   streamCommunitySummary, streamFutureChecks, streamIdeas, streamSurvey, SurveySection,
 } from "@/lib/api";
 import type { HullOptions } from "@antv/g6/lib/plugins/hull/index";
@@ -86,6 +87,19 @@ export default function GraphPage() {
   const [showPicker, setShowPicker] = useState(false);
   const [infoOpen, setInfoOpen] = useState(true);   // 图谱信息 popover(默认展开,保持统计可见)
 
+  // 子午星图 P1：3D 星图 / 平面（G6）双模式；WebGL 不可用自动回落平面（e2e ⑬ 同一画布契约）
+  const [mode3d, setMode3d] = useState(true);
+  const [webglOk, setWebglOk] = useState<boolean | null>(null);   // null=未探测
+  const [sky, setSky] = useState<GraphSky | null>(null);
+  const use2D = webglOk === false || !mode3d;
+
+  useEffect(() => {
+    try {
+      const c = document.createElement("canvas");
+      setWebglOk(!!(c.getContext("webgl2") || c.getContext("webgl")));
+    } catch { setWebglOk(false); }
+  }, []);
+
   // 整批领域综述
   const [surveySections, setSurveySections] = useState<SurveySection[]>([]);
   const [surveyNote, setSurveyNote] = useState("");
@@ -117,6 +131,7 @@ export default function GraphPage() {
   useEffect(() => {
     setGraph(null);
     setSelected(null);
+    setSky(null);
     fetchGraph(pickedIds.length ? pickedIds : undefined).then((g) => {
       // 修复「主体图缩成小团」：无引用边的孤立节点（如普通文档/测试页）会被
       // d3-force 的多体斥力推到几千像素外，撑爆包围盒——fitView 为装下它们
@@ -130,10 +145,11 @@ export default function GraphPage() {
       setGraph(cleaned);
       if (cleaned.communities.length) setCommId(cleaned.communities[0].id);
     }).catch((e) => setErr(String(e)));
+    fetchGraphSky(pickedIds.length ? pickedIds : undefined).then(setSky).catch(() => setSky(null));
   }, [pickedIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!graph || !containerRef.current) return;
+    if (use2D || !graph || !containerRef.current) return;
     let disposed = false;
     let cleanup: () => void = () => {};
     // G6 动态加载（性能修复：约 500kB 的库不进首包），就绪后再建画布
@@ -352,7 +368,7 @@ export default function GraphPage() {
     ro.observe(containerRef.current);
     });
     return () => { disposed = true; cleanup(); };
-  }, [graph, theme]);
+  }, [graph, theme, use2D]);
 
   const runSummary = () => {
     if (summarizing || !graph) return;
@@ -509,7 +525,25 @@ export default function GraphPage() {
                   onClick={() => setInfoOpen((v) => !v)}>
                   ⓘ 图谱信息
                 </button>
-                <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <span className="seg" style={{ display: "inline-flex", padding: 2, border: "1px solid var(--line)", borderRadius: 8 }}>
+                    <button className={`chip ${!use2D ? "accent" : ""}`} style={{ cursor: "pointer", border: 0 }}
+                      data-testid="mode-star"
+                      title="3D 星图（three 惰性加载 · WebGL 不可用自动回落平面）"
+                      onClick={() => {
+                        if (webglOk === false) {
+                          island.emit({ key: "starmap", kind: "info", title: "WebGL 不可用 · 已回落平面图谱" });
+                          return;
+                        }
+                        setMode3d(true);
+                      }}>
+                      3D 星图
+                    </button>
+                    <button className={`chip ${use2D ? "accent" : ""}`} style={{ cursor: "pointer", border: 0 }}
+                      data-testid="mode-2d" onClick={() => setMode3d(false)}>
+                      平面
+                    </button>
+                  </span>
                   <button className={`chip ${showPicker ? "accent" : ""}`} style={{ cursor: "pointer" }}
                     onClick={() => setShowPicker((v) => !v)}>
                     选择论文（{pickedIds.length || "全部"}）
@@ -543,6 +577,11 @@ export default function GraphPage() {
                 <div className="graph-info-pop" data-testid="graph-info-pop">
                   <span className="chip num">{graph.nodes.length} 节点 · {graph.edge_count} 边</span>
                   <span className="chip num">外部引用 {graph.external_count} 条</span>
+                  {sky && (
+                    <span className="chip num" title="被 ≥2 篇库内文献共同引用的外部参考文献（/api/graph/sky 聚合，如实数据）">
+                      背景星 {sky.refs.length} 颗
+                    </span>
+                  )}
                   <span className="chip num">backend {graph.backend}</span>
                   {graph.modularity != null && (
                     <span className="chip num">模块度 Q={graph.modularity}</span>
@@ -667,13 +706,23 @@ export default function GraphPage() {
               // 遮罩只罩画布以外的页面区域。z-92 介于遮罩(90)与抽屉(95)之间。
               zIndex: selected ? 92 : undefined,
             }}>
-              <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
+              <div ref={containerRef} style={{ width: "100%", height: "100%", display: use2D ? "block" : "none" }} />
+              {!use2D && (
+                <div style={{ position: "absolute", inset: 0 }}>
+                  <StarMap3D graph={graph} sky={sky} theme={theme}
+                    onSelect={(n) => {
+                      setSelected(n);
+                      setSelectedEdges(n ? graph.edges.filter((e) => e.source === n.paper_id || e.target === n.paper_id) : []);
+                    }} />
+                </div>
+              )}
               <div className="graph-legend">
                 <span>● 大小=PageRank</span>
                 <span>◐ 颜色=社区</span>
                 <span>证=已验证</span>
                 <span>基=基石论文</span>
                 <span>— 边粗=含金量</span>
+                <span>背景星=共同引用的外部文献</span>
               </div>
               <div style={{ position: "absolute", right: 12, bottom: 10, fontSize: 11, opacity: 0.6 }}>
                 （红边=基石 / 绿边=边缘衍生）· 点击节点 → 详情抽屉
