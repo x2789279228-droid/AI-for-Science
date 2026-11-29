@@ -101,6 +101,23 @@ function MarkdownWithCitationsImpl({ text, anchors, onEvidence, onMemory, stream
         rehypePlugins={plugins.rehype}
         components={{
           a: (p) => <a {...p} target="_blank" rel="noreferrer" />,
+          // 时序生态（第 5 步）：按 data-eid 查锚点，超窗/有新版/被更晚引用的引用 chip
+          // 加 data-fresh 与说明（悬停可读）；视觉只加 6px 圆点（数据密集区不加装饰）
+          span: (p: React.ClassAttributes<HTMLSpanElement>
+            & React.HTMLAttributes<HTMLSpanElement>
+            & { node?: unknown; "data-eid"?: string }) => {
+            const eid = String(p["data-eid"] ?? "").replace(/^\[|\]$/g, "");
+            const a = eid && !eid.startsWith("M") ? anchors?.[eid] : undefined;
+            const fresh = a && (a.in_window === false
+              || !!a.superseded_by || (a.cited_by_newer ?? 0) > 0);
+            if (!fresh) return <span {...p} />;
+            const note = a!.in_window === false
+              ? "发表年份超出所问时间窗"
+              : a!.superseded_by
+                ? "该论文有新版本"
+                : `库内 ${a!.cited_by_newer} 篇更晚论文引用了它`;
+            return <span {...p} data-fresh={note} title={note}>{p.children}</span>;
+          },
         }}
       >
         {text}

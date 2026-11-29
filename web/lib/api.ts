@@ -229,6 +229,13 @@ export interface BriefItem {
   confidence: number;
   evidence: BriefEvidence[];
   transitions_applied?: string[];
+  // 时序生态（第 5 步）：证据时效画像（只陈述事实；无清单时缺省，前端行隐藏）
+  evidence_freshness?: {
+    n_papers: number;
+    years: [number, number] | null;
+    newer_cited: { title: string; cited_by_newer: number }[];
+    superseded: { title: string }[];
+  };
 }
 
 export interface BriefEvidence {
@@ -765,6 +772,7 @@ export interface PlanEvent {
   round: number;
   mode: string;
   steps: PlanStep[];
+  time_window?: { label?: string; mode: string };   // 时序生态（第 2 步）：规划卡时间窗
 }
 
 export interface ToolCallEvent {

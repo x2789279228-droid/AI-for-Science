@@ -93,12 +93,25 @@ def _spawn_memory_extraction(final: dict, question: str, thread_id: str,
     anchors = final.get("anchors") or {}
     e_refs = sorted({str(k) for k in anchors},
                     key=lambda s: int(re.sub(r"\D", "", s) or 0))
+    # 时序生态（第 5 步）：e_papers = 本轮**被引用** E#（claims[].support[].eid）对应
+    # 的论文 id 与年份——跨会话简报时效行的事实来源；未被引用的证据不入清单。
+    e_papers: list[dict] = []
+    _seen_pids: set[str] = set()
+    for c in final.get("claims") or []:
+        for s in (c.get("support") or []):
+            a = anchors.get(str(s.get("eid", ""))) or {}
+            pid = a.get("paper_id") or ""
+            if not pid or pid in _seen_pids:
+                continue
+            _seen_pids.add(pid)
+            e_papers.append({"paper_id": pid, "year": a.get("year")})
 
     def _run() -> None:
         try:
             out = extract_turn(question, final.get("answer", ""),
                                conversation_id=conversation_id or "",
-                               turn=turn or 0, thread_id=thread_id, e_refs=e_refs)
+                               turn=turn or 0, thread_id=thread_id, e_refs=e_refs,
+                               e_papers=e_papers)
             if out.get("error"):
                 db.log_qa(module="memory", question=question[:200],
                           guardrail=f"memory_extract_error:{out['error'][:120]}")

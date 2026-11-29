@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "katex/dist/katex.min.css";
 import {
-  Anchor, ChartSpec, Claim, CompareCell, CompareTable, ConversationInfo, FinalEvent, GraphData, Hit,
+  Anchor, BriefItem, ChartSpec, Claim, CompareCell, CompareTable, ConversationInfo, FinalEvent, GraphData, Hit,
   MemoryAnchor, MemoryBriefEvent, Outline, Paper, TLEvent, TraceCard, TurnRecord,
   convKeyFor, copyText, uuid,
   fetchQaTraceOrNull, getConversationTurns, getPaper, listConversations, listPapers,
@@ -20,6 +20,7 @@ import GraphConstellation from "@/components/chat/GraphConstellation";
 import PdfAnchored from "@/components/PdfAnchored";
 import ThinkingBlock from "@/components/chat/ThinkingBlock";
 import MarkdownWithCitations from "@/components/chat/MarkdownWithCitations";
+import EvidenceTimeBand from "@/components/chat/EvidenceTimeBand";
 
 /** 证据浮层定位：anchor（paper/page/bbox）+ 可选引文与编号。 */
 interface EvidenceLoc {
@@ -833,6 +834,10 @@ export default function ChatPage() {
                           {turn.final?.chart_spec && (turn.final.chart_spec.data?.length ?? 0) > 0 && (
                             <ChartView spec={turn.final.chart_spec} />
                           )}
+                          {turn.final && (
+                            <EvidenceTimeBand final={turn.final} papers={papers}
+                              onEvidence={showEvidence} />
+                          )}
                           {turn.final && <FinalMeta final={turn.final} />}
                         </div>
                         );
@@ -1343,6 +1348,22 @@ function Claims({ claims, anchors, hits, onEvidence }: {
 
 /** 模块七：开场研究简报卡（memory_brief SSE / 挂载取数；{empty:true} 不渲染）。
  *  verdict 徽章如实区分判定源；证据 chip 点击 → M# 会话轮次回放浮层。 */
+/** 时序生态（第 5 步）：简报时效行文案——只陈述事实（年份范围/更晚引用/有新版）。 */
+function freshnessText(f: NonNullable<BriefItem["evidence_freshness"]>): string {
+  const parts: string[] = [];
+  parts.push(f.years
+    ? `该假设依据的论文发表于 ${f.years[0]}–${f.years[1]} 年（${f.n_papers} 篇）`
+    : `该假设依据 ${f.n_papers} 篇年份未知的论文`);
+  if (f.newer_cited.length > 0) {
+    parts.push(`库内有更晚论文引用了它们：${f.newer_cited
+      .map((x) => `${x.title.slice(0, 18)}（+${x.cited_by_newer}）`).join("、")}`);
+  }
+  if (f.superseded.length > 0) {
+    parts.push(`有新版本：${f.superseded.map((x) => x.title.slice(0, 18)).join("、")}`);
+  }
+  return parts.join(" · ");
+}
+
 function MemoryBriefCard({ brief, onReplay }: {
   brief: MemoryBriefEvent | null;
   onReplay: (mid: string, a: MemoryAnchor) => void;
@@ -1386,6 +1407,13 @@ function MemoryBriefCard({ brief, onReplay }: {
             </div>
             {it.reasoning && (
               <div className="kv muted" style={{ marginTop: 2 }}>{it.reasoning}</div>
+            )}
+            {it.evidence_freshness && (
+              <div className="kv muted" data-testid="memory-brief-freshness"
+                style={{ marginTop: 2, fontSize: 12 }}
+                title="时序生态：依据论文年份与库内引用边陈述事实（不参与假设判定）">
+                {freshnessText(it.evidence_freshness)}
+              </div>
             )}
             {it.evidence.length > 0 && (
               <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 4,

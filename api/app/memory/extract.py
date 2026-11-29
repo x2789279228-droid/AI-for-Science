@@ -122,11 +122,14 @@ def _llm_extract(question: str, answer: str) -> list[dict] | None:
 
 def extract_turn(question: str, answer: str, *, conversation_id: str = "", turn: int = 0,
                  thread_id: str = "", user_id: str = "local",
-                 e_refs: list[str] | None = None) -> dict:
+                 e_refs: list[str] | None = None,
+                 e_papers: list[dict] | None = None) -> dict:
     """抽取总入口（永不抛异常）。返回 {"created": [...], "engine": llm|rule, "error": ""}。
 
     e_refs：本轮 Evidence Pack 的 [E#] 编号列表（清单 §2.8）——记入每条事件 meta，
-    构成 M#↔E# 同源双链。"""
+    构成 M#↔E# 同源双链。
+    e_papers（时序生态第 5 步）：本轮**被引用** E# 对应的论文清单（[{paper_id, year}]），
+    记入事件 meta 供简报时效行（evidence_freshness）跨会话陈述——只记事实不参与判定。"""
     created: list[dict] = []
     engine, error = "rule", ""
     try:
@@ -148,7 +151,8 @@ def extract_turn(question: str, answer: str, *, conversation_id: str = "", turn:
                 thread_id=thread_id, user_id=user_id, subject=c["subject"],
                 entities=c["entities"], importance=c["importance"],
                 source="llm" if engine == "llm" else "rule",
-                meta={"e_refs": e_refs or []})
+                meta={"e_refs": e_refs or [],
+                      **({"e_papers": e_papers} if e_papers else {})})
             created.append(ev)
     except Exception as e:  # noqa: BLE001 —— 记忆抽取失败绝不影响问答闭环
         error = f"{type(e).__name__}: {e}"

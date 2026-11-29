@@ -201,6 +201,19 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
                 <b>{a.paper_label}</b>
                 <span className="kv">第 {a.page} 页 · §{a.section_path}</span>
               </span>
+              {/* 时序生态（第 5 步）：年份芯片 + 超窗/有新版标记（旧锚点无字段自动隐藏） */}
+              {a.year != null && <span className="chip num" style={{ fontSize: 10 }}>{a.year}</span>}
+              {a.in_window === false && (
+                <span className="chip warn" style={{ fontSize: 10 }}
+                  title="发表年份超出所问时间窗">超窗</span>
+              )}
+              {a.superseded_by ? (
+                <span className="chip warn" style={{ fontSize: 10 }}
+                  title={`有新版本 ${a.superseded_by}`}>有新版</span>
+              ) : (a.cited_by_newer ?? 0) > 0 ? (
+                <span className="chip" style={{ fontSize: 10 }}
+                  title="库内更晚论文引用了它">+{a.cited_by_newer}</span>
+              ) : null}
               <ChevronRight size={12} className="pipe-caret" style={{ color: "var(--ink-3)" }} />
             </button>
           ))}
@@ -230,6 +243,12 @@ function RowView({ row, open, toggle }: {
             <span className="tl-dot tl-done" />
             <b>{row.plan.round > 1 ? `补检索 · 第 ${row.plan.round} 轮计划` : "检索计划"}</b>
             {row.plan.round > 1 && <span className="badge warn">Verifier 打回</span>}
+            {/* 时序生态（第 2 步）：规划卡时间窗（无窗问题不下发，行自动隐藏） */}
+            {row.plan.time_window?.label && (
+              <span className="badge" style={{ color: "var(--accent)", borderColor: "var(--accent)" }}>
+                🕘 时间窗 {row.plan.time_window.label}
+              </span>
+            )}
             <span className="kv">{row.plan.steps.length} 步</span>
           </div>
           {row.steps.map((s) => (

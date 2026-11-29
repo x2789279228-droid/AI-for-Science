@@ -652,3 +652,58 @@ test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 
   await page.getByTestId("tm-reset").click();
   await expect(stats).toHaveText(initial ?? "");
 });
+
+function sseChatMock(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {
+  return async (route) => {
+    const answer = "方法来自先前工作 [E1]，后续改进见 [E2]。";
+    const frames = [
+      `event: delta\ndata: ${JSON.stringify({ text: answer })}\n`,
+      `event: final\ndata: ${JSON.stringify({
+        answer, claims: [], mode: "generative", guardrails: [],
+        anchors, thread_id: "t-mock-fresh", conversation_id: "c-mock-fresh",
+      })}\n`,
+      "event: done\ndata: {}\n",
+    ].join("");
+    await route.fulfill({ status: 200,
+      headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      body: frames });
+  };
+}
+
+const FRESH_ANCHORS = {
+  E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c1", block_ids: [], year: 2018, in_window: false,
+        version: "v1", superseded_by: "p_new", cited_by_newer: 0 },
+  E2: { page: 2, section_path: "s", paper_id: "p2", paper_label: "P2", bbox: [],
+        chunk_id: "c2", block_ids: [], year: 2021, in_window: true, cited_by_newer: 3 },
+};
+const PLAIN_ANCHORS = {
+  E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c1", block_ids: [] },
+};
+
+test("㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要", async ({ page }) => {
+  // 场景 A：final.anchors 带两个不同年份（E1 超窗+有新版 / E2 被更晚引用）
+  await page.route("**/api/chat**", sseChatMock(FRESH_ANCHORS));
+  await page.goto("/chat");
+  const first = page.getByTestId("demo-q-0");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.click();
+  const band = page.getByTestId("evidence-time-band");
+  await expect(band).toBeVisible({ timeout: 20_000 });
+  await expect(band).toContainText("2018");
+  await expect(band).toContainText("2021");
+  // 引用 chip 的时效圆点：E1（超窗/有新版）+ E2（被更晚引用）→ 2 个
+  await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(2);
+
+  // 场景 B：锚点不带年份（旧会话形态）→ 时效条与圆点都不出现
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", sseChatMock(PLAIN_ANCHORS));
+  await page.reload();
+  const first2 = page.getByTestId("demo-q-0");
+  await expect(first2).toBeVisible({ timeout: 20_000 });
+  await first2.click();
+  await expect(page.locator(".answer-card").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("evidence-time-band")).toHaveCount(0);
+  await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(0);
+});

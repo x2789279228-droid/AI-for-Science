@@ -100,6 +100,74 @@ def collect_new_evidence(hyp: dict, *, user_id: str = "local") -> list[dict]:
     return out
 
 
+# ---------- 证据时效（时序生态第 5 步：跨会话简报衔接，只陈述事实） ----------
+
+def _hypothesis_papers(hyp: dict) -> list[dict]:
+    """假设关联论文（meta.e_papers）：新事件带论文 id+年份；旧事件无 e_papers 时经
+    trace_store.get_trace(thread_id) 回查 final.anchors（诚实回查，查不到就空）。"""
+    meta = hyp.get("meta") or {}
+    papers = meta.get("e_papers")
+    if isinstance(papers, list) and papers:
+        return [p for p in papers if isinstance(p, dict) and p.get("paper_id")]
+    tid = hyp.get("thread_id") or ""
+    if not tid:
+        return []
+    try:
+        from .. import trace_store
+        trace = trace_store.get_trace(tid)
+        if not trace:
+            return []
+        final = next((ev.get("data") for ev in reversed(trace.get("events") or [])
+                      if ev.get("kind") == "final"), None) or {}
+        out: list[dict] = []
+        seen: set[str] = set()
+        for a in (final.get("anchors") or {}).values():
+            pid = a.get("paper_id") or ""
+            if not pid or pid in seen:
+                continue
+            seen.add(pid)
+            out.append({"paper_id": pid, "year": a.get("year")})
+        return out[:4]
+    except Exception as e:  # noqa: BLE001 —— 回查失败按无清单处理（时效行自动隐藏）
+        log.info("e_papers trace 回查失败: %s", type(e).__name__)
+        return []
+
+
+def _evidence_freshness(papers: list[dict]) -> dict | None:
+    """论文批次时效画像（简报 evidence_freshness）：只陈述事实，不参与判定，
+    不推进假设状态机。字段：年份范围 / 库内更晚引用（标题 ≤3）/ 有新版本的论文。"""
+    if not papers:
+        return None
+    try:
+        from ..rag.timewindow import freshness_for
+        fresh = freshness_for([p["paper_id"] for p in papers])
+    except Exception as e:  # noqa: BLE001 —— 画像失败不阻断简报
+        log.info("evidence_freshness 计算失败: %s", type(e).__name__)
+        return None
+    if not fresh:
+        return None
+    years = sorted({f["year"] for f in fresh.values() if f.get("year")})
+    ph = ",".join("?" * len(fresh))
+    titles: dict[str, str] = {}
+    try:
+        for r in db_query(f"SELECT id, title FROM papers WHERE id IN ({ph})", tuple(fresh)):
+            titles[r["id"]] = (r["title"] or "").strip()
+    except Exception:  # noqa: BLE001, S110 —— 标题缺失时只报 id
+        pass
+    newer_cited = sorted(
+        ({"title": titles.get(pid, pid), "cited_by_newer": f["cited_by_newer"]}
+         for pid, f in fresh.items() if f.get("cited_by_newer")),
+        key=lambda x: -x["cited_by_newer"])[:3]
+    superseded = [{"title": titles.get(pid, pid)}
+                  for pid, f in fresh.items() if f.get("superseded_by")][:3]
+    return {
+        "n_papers": len(fresh),
+        "years": [years[0], years[-1]] if years else None,
+        "newer_cited": newer_cited,
+        "superseded": superseded,
+    }
+
+
 def _judge_rule(hyp: dict, evidence: list[dict]) -> tuple[str, str, str]:
     """规则判定：图谱边优先（evidence 源），其次中性（rule 源），无证据 unverified。"""
     relations = {e.get("relation") for e in evidence if e.get("relation")}
@@ -184,7 +252,7 @@ def build_brief(*, conversation_id: str = "", user_id: str = "local",
         transitions = _apply_verdict_transition(hyp, verdict) if v_source in ("evidence", "judge") \
             else []
         cur = store.get_event(hyp["id"]) or hyp
-        items.append({
+        item = {
             "hypothesis": {"id": hyp["id"], "content": hyp["content"],
                            "subject": hyp.get("subject") or "",
                            "status": cur["status"], "ts": hyp["ts"], "ts_iso": _iso(hyp["ts"]),
@@ -193,7 +261,13 @@ def build_brief(*, conversation_id: str = "", user_id: str = "local",
             "verdict": verdict, "verdict_source": v_source,
             "reasoning": reasoning, "confidence": round(confidence, 2),
             "evidence": evidence, "transitions_applied": transitions,
-        })
+        }
+        # 时序生态（第 5 步）：证据时效行（只陈述事实；无清单/计算失败 → 字段缺省，
+        # 前端行自动隐藏——旧会话回放零影响）
+        fresh = _evidence_freshness(_hypothesis_papers(hyp))
+        if fresh:
+            item["evidence_freshness"] = fresh
+        items.append(item)
     # 终态假设摘要（被推翻/被取代的历史——信念演化史，THEANINE 前提）
     past = [h for h in store.list_events(kind="hypothesis", limit=100)
             if h["user_id"] == user_id and h["status"] in ("refuted", "superseded")]

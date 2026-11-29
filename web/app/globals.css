@@ -439,6 +439,10 @@ h1, h2, h3, p { margin: 0; }
 .md-body .anchor-chip { margin: 0 2px; }
 .md-body .anchor-chip.md-cite { cursor: pointer; }
 .md-body:not(.ready) .anchor-chip.md-cite { opacity: .55; }
+/* 时序生态（第 5 步）：超窗/有新版/被更晚引用的引用 chip —— 6px 圆点（悬停有说明） */
+.md-body .anchor-chip[data-fresh]::after { content: ""; display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--warn);
+  margin-left: 3px; vertical-align: middle; }
 
 /* ---- 打字光标（ChatGLM ▍） ---- */
 .type-cursor {
