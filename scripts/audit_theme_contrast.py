@@ -11,6 +11,9 @@ WCAG 对比度，产出 docs/acceptance/latest-verify/contrast.log。
               --accent/--accent-contrast、--accent/--surface）→ 拦截
   WARN  <4.5  弱化/占位文字对（--ink-3 系、--claim-absent，WCAG 豁免弱化文字）→ 记录不拦截
   PASS  >=4.5
+  结构检查：.tm-year/.tm-stats（星图时间机文字，评审整改 B2）的 color 只允许引用
+  --stage-ring/--stage-seal——这对文字坐在 --stage-bg 舞台上，--ink-2 在 classic/riso
+  仅 ~2.4:1 不可读；引用其他令牌 → FAIL。
 
 改 Semantic 取值或新增皮肤后必须复跑；退出码非 0 不得合入。
 """
@@ -24,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # scholar-agent/
 DEFAULT_TOKENS = ROOT / "web" / "app" / "tokens.css"
+DEFAULT_GLOBALS = ROOT / "web" / "app" / "globals.css"
 DEFAULT_OUT = ROOT / "docs" / "acceptance" / "latest-verify" / "contrast.log"
 
 # 核心文字对：FAIL <3.0 拦截（4.5:1 为 WCAG AA 正文标准，此处门禁线取 3.0，
@@ -53,6 +57,14 @@ STAGE_PAIRS = [
 STAGE_SOFT_PAIRS = [
     ("--stage-glow", "--stage-bg", "鎏金光晕（0.4 alpha 装饰）/夜空舞台"),
 ]
+
+# 时间机文字（评审整改 B2）：globals.css 里这两类的 color 只允许舞台令牌——
+# 它们坐在 --stage-bg 上，对比度按 STAGE_PAIRS 同口径把关（四皮肤 ≥5.9:1）。
+TM_TEXT_SELECTORS = [
+    (".tm-year", "时间机年份数字"),
+    (".tm-stats", "时间机统计行"),
+]
+TM_ALLOWED_VARS = {"--stage-ring", "--stage-seal"}
 
 
 # ---------- CSS 解析 ----------
@@ -141,7 +153,34 @@ def contrast(fg: tuple, bg: tuple) -> float:
 
 # ---------- 逐肤审计 ----------
 
-def audit(tokens_path: Path) -> tuple[str, int]:
+def audit_tm_text(css_path: Path) -> tuple[list[str], int]:
+    """时间机文字颜色结构检查（评审整改 B2）：.tm-year/.tm-stats 的 color 只允许
+    引用 --stage-ring/--stage-seal。返回 (报告行, FAIL 数)。"""
+    text = re.sub(r"/\*.*?\*/", "", css_path.read_text(encoding="utf-8"), flags=re.S)
+    lines: list[str] = []
+    fails = 0
+    for sel, purpose in TM_TEXT_SELECTORS:
+        m = re.search(re.escape(sel) + r"\s*\{([^{}]*)\}", text)
+        color = None
+        if m:
+            cm = re.search(r"(?:^|[;{])\s*color\s*:\s*([^;}]+)", m.group(1))
+            color = cm.group(1).strip() if cm else None
+        refs = set(re.findall(r"var\(\s*(--[\w-]+)", color or ""))
+        if not color:
+            verdict, fails = "❌ FAIL", fails + 1
+            detail = "未找到 color 声明"
+        elif not refs or not refs.issubset(TM_ALLOWED_VARS):
+            verdict, fails = "❌ FAIL", fails + 1
+            detail = (f"color={color} 引用了 {sorted(refs - TM_ALLOWED_VARS) or '无常量'}"
+                      f"（只允许 {sorted(TM_ALLOWED_VARS)}）")
+        else:
+            verdict = "✅ PASS"
+            detail = f"color={color}"
+        lines.append(f"| `{sel}` | --stage-bg | {detail} | {verdict} | {purpose} |")
+    return lines, fails
+
+
+def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
     """返回 (报告全文, FAIL 计数)。"""
     root, theme_blocks = parse_tokens(tokens_path.read_text(encoding="utf-8"))
     lines = [
@@ -149,7 +188,8 @@ def audit(tokens_path: Path) -> tuple[str, int]:
         "",
         f"- 生成时间：{datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M +08')}",
         f"- 取值源：{tokens_path.relative_to(ROOT).as_posix()}",
-        "- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）",
+        "- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；"
+        "时间机文字只允许 --stage-ring/--stage-seal（结构检查）",
         "",
     ]
     fail_total, warn_total = 0, 0
@@ -183,6 +223,24 @@ def audit(tokens_path: Path) -> tuple[str, int]:
         lines.append(f"小计：FAIL={fail_n} · WARN={warn_n} · PASS={len(pairs) - fail_n - warn_n}")
         lines.append("")
         fail_total, warn_total = fail_total + fail_n, warn_total + warn_n
+    # 时间机文字结构检查（评审整改 B2）：不计对比度比值，按 color 引用令牌白名单判定
+    if globals_path.exists():
+        lines.append("## 时间机文字（globals.css · B2 检查项）")
+        lines.append("")
+        lines.append("| 选择器 | 所在背景 | color | 结论 | 用途 |")
+        lines.append("|---|---|---|---|---|")
+        tm_lines, tm_fails = audit_tm_text(globals_path)
+        lines.extend(tm_lines)
+        lines.append("")
+        lines.append(f"小计：FAIL={tm_fails}（时间机文字，{len(TM_TEXT_SELECTORS)} 项）")
+        lines.append("")
+        fail_total += tm_fails
+    else:
+        lines.append("## 时间机文字（globals.css · B2 检查项）")
+        lines.append("")
+        lines.append(f"❌ FAIL：找不到 {globals_path}，检查项无法执行")
+        lines.append("")
+        fail_total += 1
     verdict = "✅ 门禁通过" if fail_total == 0 else "❌ 门禁拦截（存在核心文字对 FAIL）"
     lines.append("== 汇总 ==")
     lines.append("")
@@ -193,13 +251,15 @@ def audit(tokens_path: Path) -> tuple[str, int]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="皮肤对比度门禁（WCAG，逐肤校验 tokens.css）")
     ap.add_argument("--tokens", type=Path, default=DEFAULT_TOKENS, help="tokens.css 路径")
+    ap.add_argument("--globals", type=Path, default=DEFAULT_GLOBALS,
+                    help="globals.css 路径（时间机文字 B2 检查项）")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="报告输出路径，- 表示仅 stdout")
     args = ap.parse_args()
 
     if not args.tokens.exists():
         print(f"[contrast] tokens 不存在：{args.tokens}", file=sys.stderr)
         return 1
-    report, fails = audit(args.tokens)
+    report, fails = audit(args.tokens, args.globals)
 
     if args.out == Path("-"):
         print(report, end="")

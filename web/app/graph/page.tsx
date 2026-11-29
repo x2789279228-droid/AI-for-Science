@@ -12,8 +12,9 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Graph as G6Graph } from "@antv/g6";
 import { loadG6 } from "@/lib/g6-loader";
-import StarMap3D, { type WindowStats } from "@/components/stage/StarMap3D";
+import StarMap3D from "@/components/stage/StarMap3D";
 import TimeMachine from "@/components/graph/TimeMachine";
+import { computeWindowStats, type WindowStats } from "@/lib/tm-stats";
 import {
   FullGraph, FutureCheckItem, GraphNode, GraphSky, IdeaItem, fetchGraph, fetchGraphSky, listPapers,
   streamCommunitySummary, streamFutureChecks, streamIdeas, streamSurvey, SurveySection,
@@ -100,11 +101,16 @@ export default function GraphPage() {
   // 同一规则过滤数据，滑块提交后防抖 200ms 重建（tmDebounced）。
   const [tmRange, setTmRange] = useState<[number | null, number | null]>([null, null]);
   const [tmDebounced, setTmDebounced] = useState<[number | null, number | null]>([null, null]);
-  const [tmStats, setTmStats] = useState<WindowStats | null>(null);
   useEffect(() => {
     const t = setTimeout(() => setTmDebounced(tmRange), 200);
     return () => clearTimeout(t);
   }, [tmRange]);
+  // B3：窗口统计由页面按 lib/tm-stats 纯函数统一计算（数据/星野/区间任一变化即重算），
+  // 3D 与平面共用同一结果——此前只有 3D 回传，平面模式 tm-stats 恒为 —/—。
+  const tmStats = useMemo<WindowStats | null>(
+    () => (graph ? computeWindowStats(graph, sky, tmRange) : null),
+    [graph, sky, tmRange],
+  );
   const tmBounds = useMemo<[number | null, number | null]>(() => {
     if (!graph) return [null, null];
     const ys: number[] = [];
@@ -770,7 +776,6 @@ export default function GraphPage() {
                 <div style={{ position: "absolute", inset: 0 }}>
                   <StarMap3D graph={graph} sky={sky} theme={theme}
                     yearRange={tmRange}
-                    onWindowStats={setTmStats}
                     onSelect={(n) => {
                       setSelected(n);
                       setSelectedEdges(n ? graph.edges.filter((e) => e.source === n.paper_id || e.target === n.paper_id) : []);

@@ -1430,7 +1430,10 @@ h1, h2, h3, p { margin: 0; }
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   border-radius: 6px; padding: 3px 9px; pointer-events: none; }
 
-/* ---------- 星图时间机（时序生态第 4 步）：底部居中，舞台令牌（四皮肤已过门禁） ---------- */
+/* ---------- 星图时间机（时序生态第 4 步）：底部居中，舞台令牌。
+   .tm-year/.tm-stats 文字在 --stage-bg 舞台上，颜色只允许引用 --stage-ring/--stage-seal
+   （四皮肤对舞台底均 ≥5.9:1；--ink-2 在 classic/riso 仅 ~2.4:1 不可读）——
+   scripts/audit_theme_contrast.py 的时间机检查项对此把关，改色须复跑门禁 ---------- */
 .time-machine { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
   z-index: 6; display: flex; align-items: center; gap: 8px;
   max-width: min(86%, 760px);
@@ -1441,10 +1444,10 @@ h1, h2, h3, p { margin: 0; }
 .tm-btn { flex: none; font-size: 11px; }
 .tm-sliders { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
 .tm-row { display: flex; align-items: center; gap: 6px; }
-.tm-year { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-2);
+.tm-year { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--stage-ring);
   min-width: 34px; text-align: right; }
 .tm-row input[type="range"] { width: 160px; accent-color: var(--stage-ring); height: 14px; }
-.tm-stats { flex: none; font-size: 11px; color: var(--ink-2); white-space: nowrap;
+.tm-stats { flex: none; font-size: 11px; color: var(--stage-ring); white-space: nowrap;
   font-variant-numeric: tabular-nums; }
 @media (max-width: 1100px) {
   /* 通栏 + 图例上移：窄屏时时间机占满画布底边，图例不再与其叠放 */

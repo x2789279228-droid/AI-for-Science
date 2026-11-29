@@ -635,21 +635,31 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
 });
 
-test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 重置复原", async ({ page }) => {
-  test.setTimeout(120_000);
+test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 重置复原 → 播放到顶自动停", async ({ page }) => {
+  test.setTimeout(180_000);
   await page.goto("/graph");
   const tm = page.getByTestId("time-machine");
   await expect(tm).toBeVisible({ timeout: 60_000 });
   const stats = page.getByTestId("tm-stats");
   // 把 tm-max 拉到最小年份（窗收窄到单年）→ 统计离开默认口径，画布仍在（不重建不白屏）
   const maxSlider = page.getByTestId("tm-max");
-  const min = await maxSlider.getAttribute("min");
+  const min = Number(await maxSlider.getAttribute("min"));
+  const max = Number(await maxSlider.getAttribute("max"));
   await maxSlider.fill(String(min));
   await expect(stats).not.toContainText("全部年份");
   await expect(page.locator("canvas").first()).toBeVisible();
   // 重置 → 默认视图（统计回到「全部年份」口径）
   await page.getByTestId("tm-reset").click();
   await expect(stats).toContainText("全部年份");
+
+  // B7 播放闭环：默认状态播放 → 起点钉在最小年份 → 逐年 +1 到最大年份自动停止 → 按钮回 ▶
+  const play = page.getByTestId("tm-play");
+  const maxLabel = page.getByTestId("tm-max-label");
+  await play.click();
+  await expect(maxLabel).not.toHaveText(String(max), { timeout: 5_000 });   // 已离开默认全显（起点=最小年）
+  await expect(maxLabel).toHaveText(String(max), { timeout: (max - min) * 420 + 2_000 });   // 逐年推进到顶
+  await expect(play).toHaveAttribute("aria-pressed", "false");              // 自动停止
+  await expect(play).not.toContainText("⏸");                                // 按钮回到 ▶
 });
 
 function sseChatMock(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {
@@ -681,9 +691,22 @@ const PLAIN_ANCHORS = {
         chunk_id: "c1", block_ids: [] },
 };
 
+/** B7：路由拦截只匹配 POST /api/chat 本体——其余方法/路径（history 等 GET）放行，
+ *  避免会话加载等请求被 SSE mock 误拦。 */
+function routeChatPost(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {
+  const handler = sseChatMock(anchors);
+  return async (route) => {
+    const req = route.request();
+    if (req.method() !== "POST" || new URL(req.url()).pathname.replace(/\/+$/, "") !== "/api/chat") {
+      return route.fallback();
+    }
+    return handler(route);
+  };
+}
+
 test("㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要", async ({ page }) => {
   // 场景 A：final.anchors 带两个不同年份（E1 超窗+有新版 / E2 被更晚引用）
-  await page.route("**/api/chat**", sseChatMock(FRESH_ANCHORS));
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
   await page.goto("/chat");
   const first = page.getByTestId("demo-q-0");
   await expect(first).toBeVisible({ timeout: 20_000 });
@@ -697,12 +720,15 @@ test("㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数�
 
   // 场景 B：锚点不带年份（旧会话形态）→ 时效条与圆点都不出现
   await page.unroute("**/api/chat**");
-  await page.route("**/api/chat**", sseChatMock(PLAIN_ANCHORS));
+  await page.route("**/api/chat**", routeChatPost(PLAIN_ANCHORS));
   await page.reload();
   const first2 = page.getByTestId("demo-q-0");
   await expect(first2).toBeVisible({ timeout: 20_000 });
   await first2.click();
-  await expect(page.locator(".answer-card").first()).toBeVisible({ timeout: 20_000 });
+  // 反向断言先等回答渲染完成（正文与引用 chip 都已出）再判断，避免 final 尚未到达时的假通过
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".answer-card").first()).toContainText("后续改进见", { timeout: 20_000 });
+  await expect(page.locator(".md-body .anchor-chip").first()).toBeVisible();
   await expect(page.getByTestId("evidence-time-band")).toHaveCount(0);
   await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(0);
 });

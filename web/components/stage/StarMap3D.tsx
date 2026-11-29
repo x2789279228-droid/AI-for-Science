@@ -16,6 +16,7 @@ import { useEffect, useRef } from "react";
 import type { FullGraph, GraphSky, GraphNode } from "@/lib/api";
 import { canvasTheme, type Theme } from "@/lib/theme-registry";
 import { loadStarMap } from "@/lib/three-loader";
+import { paperEffectiveYear, starVisible, type YearRange } from "@/lib/tm-stats";
 
 interface SmNode {
   id: string;
@@ -33,18 +34,7 @@ interface SmLink { source: string; target: string; kind: "cite" | "ref"; w: numb
 
 type FG3D = InstanceType<(typeof import("3d-force-graph"))["default"]>;
 
-type YearRange = [number | null, number | null];
-
 const texCache = new Map<string, HTMLCanvasElement>();
-
-/** 时序生态：可见性判定。effectiveYear=null（未知/入库年）恒显；窗口默认全开。 */
-function starVisible(effectiveYear: number | null | undefined, range: YearRange): boolean {
-  if (range[0] == null && range[1] == null) return true;
-  if (effectiveYear == null) return true;
-  if (range[0] != null && effectiveYear < range[0]) return false;
-  if (range[1] != null && effectiveYear > range[1]) return false;
-  return true;
-}
 
 function hexToRgba(hex: string, a: number): string {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
@@ -102,23 +92,17 @@ function hash01(s: string): number {
   return (h >>> 0) / 4294967295;
 }
 
-export interface WindowStats {
-  visible: number;
-  total: number;
-  papersVisible: number;
-  refsVisible: number;
-}
-
 export default function StarMap3D({ graph, sky, theme, paused, onSelect,
-                                     yearRange, onWindowStats }: {
+                                     yearRange }: {
   graph: FullGraph;
   sky: GraphSky | null;
   theme: Theme;
   paused?: boolean;
   onSelect: (n: GraphNode | null) => void;
   yearRange?: YearRange;                       // 时间机窗口（[null,null]=默认全显）
-  onWindowStats?: (s: WindowStats) => void;    // 可见性统计（时间机统计行数据源）
 }) {
+  // 窗口统计不再由本组件回传（B3）：页面用 lib/tm-stats 的纯函数统一计算，
+  // 3D 与平面共用同一结果——平面模式不再依赖 3D 回传。
   const boxRef = useRef<HTMLDivElement | null>(null);
   const fgRef = useRef<FG3D | null>(null);
   const selectRef = useRef(onSelect);
@@ -130,8 +114,6 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
   const visRef = useRef<Set<string> | null>(null);      // 当前可见 id 集（点击/悬停守卫）
   const yearRangeRef = useRef<YearRange>(yearRange ?? [null, null]);
   yearRangeRef.current = yearRange ?? [null, null];
-  const statsRef = useRef(onWindowStats);
-  statsRef.current = onWindowStats;
   const prevVisRef = useRef<Set<string> | null>(null);   // 上一窗口可见集（新亮起星检测）
 
   useEffect(() => {
@@ -153,7 +135,7 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
       const paperEffYear = new Map<string, number | null>();
       for (const n of graph.nodes) {
         const ys: string = n.year_source ?? "unknown";
-        const eff = ys === "created" ? null : n.year;
+        const eff = paperEffectiveYear(n);
         paperEffYear.set(n.paper_id, eff);
         nodes.push({ id: n.paper_id, kind: "paper", title: n.title, pagerank: n.pagerank,
           community: n.community, role: n.role, year: n.year, yearSource: ys, n: 1 });
@@ -234,6 +216,9 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
       // 俯角取景：让三个社区环呈现错落的立体感（用户仍可自由环绕/缩放）
       try { fg.cameraPosition({ x: 0, y: 240, z: 430 }); } catch { /* 忽略 */ }
       fg.graphData({ nodes, links });
+      // B4：节点基准尺寸表（id → 建图时的 scale）——亮起动画从这里取基准，
+      // 600ms 内隐藏再显示时不再把动画中途的尺寸当基准（星体此后一直偏大的根因）。
+      const baseScale = new Map<string, number>();
       fg.nodeThreeObject((raw: object) => {
         const nd = raw as SmNode;
         const color = nd.kind === "paper" ? communityColor(nd.community) : pal.edgeMid;
@@ -245,6 +230,7 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
           ? 9 + Math.min(26, nd.pagerank * 110)
           : 1.9 + Math.min(2.6, nd.n * 0.6);
         star.scale.set(s, s, 1);
+        let obj: import("three").Object3D = star;
         if (nd.role === "cornerstone") {
           const ring = new THREE.Sprite(new THREE.SpriteMaterial({
             map: new THREE.CanvasTexture(glowCanvas(stageRing, true)),
@@ -254,9 +240,10 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
           const g = new THREE.Group();
           g.add(star);
           g.add(ring);
-          return g;
+          obj = g;
         }
-        return star;
+        baseScale.set(nd.id, obj.scale.x);
+        return obj;
       });
       fg.nodeLabel((raw: object) => {
         const nd = raw as SmNode;
@@ -294,25 +281,34 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
       fg.onEngineStop(() => { try { fgRef.current?.zoomToFit(700, 48); } catch { /* 忽略 */ } });
       fg.onNodeClick((raw: object) => {
         const nd = raw as SmNode;
+        // B5：不可见星（含背景星）点击不响应——与悬停守卫共用 visRef 同一可见集
+        if (visRef.current && !visRef.current.has(nd.id)) return;
         if (nd.kind !== "paper") { selectRef.current(null); return; }
-        if (visRef.current && !visRef.current.has(nd.id)) return;   // 不可见节点不响应点击
         selectRef.current(graph.nodes.find((x) => x.paper_id === nd.id) ?? null);
       });
       fg.onBackgroundClick(() => selectRef.current(null));
 
       // ---- 时序生态（第 4 步）：时间机可见性应用器（yearRange effect 经 ref 调用） ----
       const effYearOf = (nd: SmNode): number | null => {
-        if (nd.kind === "paper") return nd.yearSource === "created" ? null : nd.year;
+        if (nd.kind === "paper") return paperEffectiveYear(nd);
         return nd.year ?? nd.appearYear ?? null;   // 背景星无年份随最早引用论文出现
+      };
+      // B4：亮起动画同一时刻只允许一个 rAF 循环——新循环先取消旧批并把尺寸复位到
+      // 基准表（建图尺寸），防止两批循环同写一颗星、中途尺寸污染基准。
+      type PulseObj = NonNullable<(SmNode & {
+        __threeObj?: { scale: { x: number; setScalar: (v: number) => void } } })["__threeObj"]>;
+      let pulseRafId: number | null = null;
+      let pulseObjs: { id: string; obj: PulseObj }[] = [];
+      const cancelPulse = () => {
+        if (pulseRafId != null) { cancelAnimationFrame(pulseRafId); pulseRafId = null; }
+        for (const { id, obj } of pulseObjs) obj.scale.setScalar(baseScale.get(id) ?? obj.scale.x);
+        pulseObjs = [];
       };
       const applyVis = (range: YearRange) => {
         const vis = new Set<string>();
-        let papersVisible = 0;
-        let refsVisible = 0;
         for (const nd of nodes) {
           if (!starVisible(effYearOf(nd), range)) continue;
           vis.add(nd.id);
-          if (nd.kind === "paper") papersVisible++; else refsVisible++;
         }
         visRef.current = vis;
         try {
@@ -328,30 +324,40 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
               return vis.has(sid) && vis.has(tid);
             });
         } catch { /* 运行时不支持 → 退回全显（默认视图语义不变） */ }
-        statsRef.current?.({ visible: vis.size, total: nodes.length, papersVisible, refsVisible });
-        // 新出现的星：一次 600ms 亮起（独立 rAF 驱动；prefers-reduced-motion 时关闭）
+        // 新出现的星：一次 600ms 亮起（rAF 驱动；prefers-reduced-motion 时关闭）。
+        // 统计改由页面按 lib/tm-stats 纯函数计算（B3），此处不再回传。
         const prev = prevVisRef.current;
         prevVisRef.current = vis;
         const reduceMotion = typeof window !== "undefined"
           && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        if (prev && !reduceMotion) {
-          const dataNodes = fg.graphData().nodes as (SmNode & { __threeObj?: {
-            scale: { x: number; setScalar: (v: number) => void } } })[];
-          const objs = [...vis].filter((id) => !prev.has(id))
-            .map((id) => dataNodes.find((n) => n.id === id)?.__threeObj)
-            .filter((o): o is NonNullable<typeof o> => !!o);
-          if (objs.length) {
-            const bases = objs.map((o) => o.scale.x);
+        const incoming = prev && !reduceMotion
+          ? [...vis].filter((id) => !prev.has(id))
+          : [];
+        cancelPulse();
+        if (incoming.length) {
+          const dataNodes = fg.graphData().nodes as (SmNode & { __threeObj?: PulseObj })[];
+          const objById = new Map(dataNodes.map((n) => [n.id, n.__threeObj]));   // 集合查找，免 O(n²) 扫描
+          const batch = incoming
+            .map((id) => ({ id, obj: objById.get(id) }))
+            .filter((x): x is { id: string; obj: PulseObj } => !!x.obj);
+          if (batch.length) {
+            pulseObjs = batch;
             const t0 = performance.now();
             const pulse = (t: number) => {
               const k = Math.min(1, (t - t0) / 600);
-              for (let i = 0; i < objs.length; i++) {
-                objs[i].scale.setScalar(bases[i] * (1 + 0.6 * Math.sin(Math.PI * k)));
+              for (const { id, obj } of pulseObjs) {
+                const base = baseScale.get(id) ?? obj.scale.x;
+                obj.scale.setScalar(base * (1 + 0.6 * Math.sin(Math.PI * k)));
               }
-              if (k < 1) requestAnimationFrame(pulse);
-              else for (let i = 0; i < objs.length; i++) objs[i].scale.setScalar(bases[i]);
+              if (k < 1) {
+                pulseRafId = requestAnimationFrame(pulse);
+              } else {
+                for (const { id, obj } of pulseObjs) obj.scale.setScalar(baseScale.get(id) ?? obj.scale.x);
+                pulseObjs = [];
+                pulseRafId = null;
+              }
             };
-            requestAnimationFrame(pulse);
+            pulseRafId = requestAnimationFrame(pulse);
           }
         }
       };
@@ -393,6 +399,10 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
         document.removeEventListener("visibilitychange", onVis);
         ro.disconnect();
         io.disconnect();
+        cancelPulse();                        // B4：卸载/重建取消亮起循环并复位尺寸
+        applyVisRef.current = null;           // B5：清空重建期残留（应用器/可见集/上一窗口集）
+        visRef.current = null;
+        prevVisRef.current = null;
         try { fgRef.current?.pauseAnimation(); } catch { /* 忽略 */ }
         try { fgRef.current?._destructor(); } catch { /* 忽略 */ }
         fgRef.current = null;
