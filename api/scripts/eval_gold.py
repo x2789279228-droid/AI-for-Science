@@ -194,12 +194,15 @@ def retrieval_metrics(paper_id: str) -> dict:
 
 
 def qa_round(client, paper_id: str, question: str, agent: str = "reader") -> tuple[dict, str]:
+    """use_memory=False（评测硬化）：评测自身先前的问答会写入记忆事件，词面重叠
+    （门槛 0.1）会让记忆问答分流劫持后续语料题（实测：rubric 事实题被记忆时间线
+    整题代答）——金标测的是文献问答链路，记忆注入/分流属模块七自身评测域。"""
     conv = f"gold_{uuid.uuid4().hex[:8]}"
     final = None
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [paper_id],
                              "conversation_id": conv, "agent": agent,
-                             "doc_mode": "paper"}) as r:
+                             "doc_mode": "paper", "use_memory": False}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -565,7 +568,8 @@ def _compare_round(client, att: str, bert: str, question: str) -> dict:
     final = None
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [att, bert],
-                             "conversation_id": conv, "agent": "compare"}) as r:
+                             "conversation_id": conv, "agent": "compare",
+                             "use_memory": False}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
