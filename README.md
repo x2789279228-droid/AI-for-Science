@@ -126,6 +126,32 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
   pytest 全量过（+graph/sky 3 +annotations 3）；⚠ dev 运行期间生产构建必须
   走 `NEXT_DIST_DIR=.next-prod`（共写 .next 会导致 dev 全站 500）
 
+## 时序生态（2026-11-29 落地，分支 feat/time-ecosystem）
+
+> 把记忆层已有的时序能力延伸到文献检索 / 引用图谱 / 证据链 / 3D 星图；方案与逐项对照见
+> `docs/时序生态-改造清单.md`。零新增依赖；无窗问题链路逐字节一致；默认视图与改造前一致。
+
+- **参考文献年份修复（第 1 步）**：`_ref_year` arXiv 编号定年优先（`1907.11692`→2019，
+  旧正则误记 1907 年）；`scripts/backfill_ref_years.py` 回填（dry-run 默认；live 库与
+  data-real 演示库 1901–1912 误解析 151+ 条已清零）
+- **时间窗问答（第 2 步）**：`rag/timewindow.py` 解析发表时间窗（`2019 年及以后`/
+  `截至 2018 年`/`2019 到 2020 年间`/`近三年`/since/until/between…；裸年份与「最新/近期」
+  不触发）→ 三层防线：检索分支降权 → 重排后稳定划分 + 窗内回捞 → 回答模型证据标签带
+  年份 + `time_window_note` 提示词槽位（qa.yaml v2.4.0）；引用后验 `time_check` 与
+  `time_window_mismatch` guardrail 如实提示窗外引用
+- **图谱时序化（第 3 步）**：`/api/graph` 节点带 `year_source`（arxiv/pub_year/created/
+  unknown，入库年按未知口径）、边带 `year`（引用方年份）
+- **星图时间机（第 4 步）**：/graph 双滑块年份窗 + 播放（420ms/年，累计/区间）+ 重置 +
+  统计行；`nodeVisibility/linkVisibility` 切换（不重建图、镜头不跳）；背景星无年份随
+  最早引用它的论文出现；抽屉「谱系」块（更早的=它引用的 / 更晚的=引用它的）
+- **证据时效（第 5 步）**：回答下方时效条（时间窗摘要 + 证据年份带，≥2 个年份才画带）；
+  引用 chip 超窗/有新版 6px 圆点提示；跨会话简报 `evidence_freshness` 时效行
+  （只陈述事实，不参与假设判定）
+- **时序金标（第 2 步）**：`scripts/goldset_temporal.json`（9 正例 + 2 反例）+
+  `eval_gold.py --goldset` 三门禁：`window_parse_acc==1.0`、`negative_no_window==1.0`、
+  多篇范围题 `in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1`
+  改动前基线对照）
+
 ## 证据与可复现（自动生成）
 
 > 页面上所有测试/评测/语料数字不再手写：先跑门禁把日志落到 `docs/acceptance/latest-verify/`，

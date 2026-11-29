@@ -194,6 +194,22 @@ event: done        → {}
 - `POST /api/future-checks` — `{paper_ids}` 外部最新进展核查 SSE（S2 证据；verdict 含 open_unverified；结果落 future_checks）
 - `POST /api/graph/summary`、`POST /api/ideas` — 社区综述 / 库内 Future Work（原有）
 
+## 时序生态（feat/time-ecosystem）
+
+- `GET /api/graph` 增量字段：节点 `year_source`（arxiv|pub_year|created|unknown——
+  created=入库年，时间语义按未知）；边 `year`（引用方年份）。其余键不变。
+- `POST /api/chat`（SSE）final 事件增量字段：
+  - `time_window`：`{expr, mode: since|until|range|recent, y_from, y_to, label, papers:{in,outside,undated}}`
+    （问题带发表时间窗时下发；general 模式不解析；`SCHOLAR_DISABLE_TIME_WINDOW=1` 全局关闭）
+  - `time_check`：`{outside: [E#], undated: [E#]}`——回答实际引用的编号级时间后验；
+    有窗外引用时 guardrails 增 `time_window_mismatch:E2,E5`
+  - `anchors[E#]` 增可选键：`year / in_window / version / superseded_by / cited_by_newer`
+    （带窗打标/时效画像时出现；旧会话回放无这些键）
+- `GET /api/memory/brief`（研究简报）item 增可选 `evidence_freshness`：
+  `{n_papers, years:[min,max]|null, newer_cited:[{title,cited_by_newer}]≤3, superseded:[{title}]≤3}`
+  ——依据论文年份范围与库内引用边陈述事实，不参与判定、不推进假设状态机
+- `plan` SSE 事件增可选 `time_window`（规划卡时间窗标签）
+
 ## Copilot（模块六）
 
 - `POST /api/copilot/writing` — `{idea, paper_ids, sections?}` 无幻觉论文框架 SSE（References 白名单后验；guardrails 审计；结果落 writing_drafts）
