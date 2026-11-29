@@ -1,8 +1,8 @@
 # 皮肤对比度审计（自动生成，请勿手改）
 
-- 生成时间：2026-11-29 16:48 +08
+- 生成时间：2026-11-29 23:15 +08
 - 取值源：web/app/tokens.css
-- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）
+- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；时间机文字只允许 --stage-ring/--stage-seal（结构检查）
 
 ## classic
 
@@ -75,6 +75,15 @@
 | --stage-glow | --stage-bg | 2.36:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
 
 小计：FAIL=0 · WARN=4 · PASS=7
+
+## 时间机文字（globals.css · B2 检查项）
+
+| 选择器 | 所在背景 | color | 结论 | 用途 |
+|---|---|---|---|---|
+| `.tm-year` | --stage-bg | color=var(--stage-ring) | ✅ PASS | 时间机年份数字 |
+| `.tm-stats` | --stage-bg | color=var(--stage-ring) | ✅ PASS | 时间机统计行 |
+
+小计：FAIL=0（时间机文字，2 项）
 
 == 汇总 ==
 
