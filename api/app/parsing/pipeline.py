@@ -345,13 +345,33 @@ def _ref_block_texts(blocks: list[dict], start: int) -> list[str]:
     return out
 
 
+def _ref_year(raw: str, arxiv_match: re.Match | None) -> int:
+    """参考文献年份（时序生态第 1 步，修复「arXiv 编号被当年份」误解析）。
+
+    - 有 arXiv 编号：新制编号 YYMM.NNNNN 的前两位即年份后两位——`1907.11692`
+      是 2019 年的 RoBERTa，旧正则会把编号首段 "1907" 记成 1907 年；
+    - 无编号：剔除 arXiv/DOI 片段后取**最后一个**落在 1990…明年 的年份
+      （学术引用条目年份惯例在尾部，取最后避免条目内提及的旧文献年份抢先）；
+    - 都不满足记 0（未知；时序语义里未知按未知处理，绝不猜入库年）。
+    """
+    if arxiv_match:
+        return 2000 + int(arxiv_match.group(1)[:2])
+    import datetime
+    max_year = datetime.date.today().year + 1
+    cleaned = _DOI.sub(" ", _ARXIV_ID.sub(" ", raw))
+    years = [int(m.group(0)) for m in re.finditer(r"(?<!\d)(?:19|20)\d{2}(?!\d)", cleaned)]
+    years = [y for y in years if 1990 <= y <= max_year]
+    return years[-1] if years else 0
+
+
 def _parse_references(ref_text: str) -> list[dict]:
     """References 切分 + 字段抽取。
 
     Phase 0 升级：① `[n]` 任意位置切分（合并巨块根因修复）；② 单条 > 3×中位长
     打 anomaly 标记（脏块可被质量指标暴露，不再假阳性满分）；③ 抽 authors
     （title 前段作者跨度）/venue（尾段载体名清洗）/title_norm（归一标题，供
-    图谱匹配与写作 References 白名单去重）。year 沿用原年份正则。
+    图谱匹配与写作 References 白名单去重）。year 走 `_ref_year`（arXiv 编号
+    定年优先，误解析修复见该函数 docstring）。
     """
     items = _split_ref_items(ref_text)
     lengths = sorted(len(s) for _, s in items)
@@ -362,7 +382,6 @@ def _parse_references(ref_text: str) -> list[dict]:
         raw = re.sub(r"\s+", " ", raw).strip()
         m = _ARXIV_ID.search(raw)
         doi = _DOI.search(raw)
-        year_m = re.search(r"(19|20)\d{2}", raw)
         # 标题稳健化（P0）：". " 切段后长度<4 的碎段（缩写名 "Y."/"Le" 类）并回前段，
         # 去掉首段（作者）与尾段（年份/载体）后取最长中段；不足 8 字回退 raw 前 120 字
         segs = [s.strip() for s in raw.split(". ") if s.strip()]
@@ -395,7 +414,7 @@ def _parse_references(ref_text: str) -> list[dict]:
                     "venue": venue,
                     "arxiv_id": (m.group(1) + (m.group(2) or "")) if m else "",
                     "doi": doi.group(0) if doi else "",
-                    "year": int(year_m.group(0)) if year_m else 0,
+                    "year": _ref_year(raw, m),
                     "anomaly": bool(len(raw) > max(_REF_ANOMALY_RATIO * med, 400))})
     return out
 
