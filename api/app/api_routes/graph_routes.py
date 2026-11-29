@@ -88,6 +88,12 @@ def _build_graph(ids: list[str], weighted: bool) -> dict:
     if weighted:
         g["insights"]["class_stat"] = g["class_stat"]
         g["insights"]["mention_count"] = g["mention_count"]
+    # 时序生态（第 3 步）：每条边带引用方年份（enrich 后节点已带 year，含金量合并
+    # 会重建边对象，故最后统一装饰）——前端星图时间机/谱系由 edge.year 推演，不新增端点。
+    _node_year = {(n.get("paper_id") or n.get("id")): n.get("year")
+                  for n in g.get("nodes", [])}
+    for _e in g.get("edges", []):
+        _e["year"] = _node_year.get(_e.get("source"))
     return g
 
 

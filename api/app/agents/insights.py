@@ -73,14 +73,16 @@ def _load_docir(paper_id: str) -> dict:
         return {}
 
 
-def _year_of(paper: dict) -> int | None:
-    """发表年份：arXiv YYMM → pub_year（1900..当前年+1 合理区间）→ created_at。
+def _year_info(paper: dict) -> tuple[int | None, str]:
+    """(year, year_source)：arXiv YYMM → pub_year（1900..当前年+1 合理区间）→ created_at。
 
-    真实语料实证：UDL 教材无 arXiv，原实现只看 created_at 变成 2026（下载入库年）；
-    pub_year 由元数据层抽取（2023），必须优先于 created_at。"""
+    year_source ∈ arxiv | pub_year | created | unknown——「created」是入库年，
+    时间语义里按未知处理（时序生态口径，前端时间机据此刻画常显/隐藏）。
+    真实语料实证：UDL 教材无 arXiv，旧实现只看 created_at 变成 2026（下载入库年）；
+    pub_year 由元数据层抽取，必须优先于 created_at。"""
     m = _YEAR_RE.match(paper.get("arxiv_id") or "")
     if m:
-        return 2000 + int(m.group(1))   # YY（前两位）为年份后两位，MM 为月份
+        return 2000 + int(m.group(1)), "arxiv"   # YY（前两位）为年份后两位，MM 为月份
     import datetime
     max_year = datetime.date.today().year + 1
     try:
@@ -88,11 +90,19 @@ def _year_of(paper: dict) -> int | None:
     except (TypeError, ValueError):
         pub = 0
     if 1900 <= pub <= max_year:
-        return pub
+        return pub, "pub_year"
     created = paper.get("created_at")
     if created:
-        return datetime.datetime.fromtimestamp(created).year
-    return None
+        try:
+            return datetime.datetime.fromtimestamp(created).year, "created"
+        except (ValueError, OSError, OverflowError):
+            pass
+    return None, "unknown"
+
+
+def _year_of(paper: dict) -> int | None:
+    """发表年份薄封装（时序生态第 3 步：拆出 `_year_info` 供 year_source 口径复用）。"""
+    return _year_info(paper)[0]
 
 
 # ---------- 图谱增强：社区 / 时间 / 角色 ----------
@@ -176,7 +186,10 @@ def enrich(graph: dict) -> dict:
     edges = graph.get("edges", [])
     papers = {r["id"]: dict(r) for r in db.query(
         "SELECT id,title,arxiv_id,created_at,pub_year FROM papers WHERE status='active'")}
-    years = {n["id"]: _year_of(papers.get(n["id"], {})) for n in nodes}
+    # 时序生态（第 3 步）：年份 + 来源口径（arxiv/pub_year/created/unknown）——
+    # created=入库年在时间语义按未知处理，前端时间机据此决定论文星的常显/年检。
+    year_info = {n["id"]: _year_info(papers.get(n["id"], {})) for n in nodes}
+    years = {pid: y for pid, (y, _s) in year_info.items()}
 
     communities: dict[str, int] = {}
     modularity = None
@@ -258,7 +271,8 @@ def enrich(graph: dict) -> dict:
                                f"被引 {m['in_degree']} ≤ P30({p30_in}) · "
                                f"跨社区邻居占比 {cross_ratio.get(pid, 0):.0%} → 边缘衍生")
         fused = round(m["pagerank"] * math.log10(2 + ext_n), 4) if ext_n else m["pagerank"]
-        out_nodes.append({**m, "year": year, "community": cid, "role": role,
+        out_nodes.append({**m, "year": year, "year_source": year_info.get(pid, (None, "unknown"))[1],
+                          "community": cid, "role": role,
                           "role_reason": role_reason,
                           "external_citations": ext_n,
                           "fused_score": fused,
