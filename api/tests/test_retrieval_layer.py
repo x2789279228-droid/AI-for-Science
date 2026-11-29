@@ -197,3 +197,118 @@ def test_hybrid_search_sweep_params(monkeypatch):
     assert [h["chunk_id"] for h in res["hits"]] == ["b1", "d1"], "缺省同分稳定序"
     res = indexing.hybrid_search(["p"], "q", top_k=2, dense_weight=2.0)
     assert [h["chunk_id"] for h in res["hits"]] == ["d1", "b1"], "dense 加权反超"
+
+
+# ---------------- 评审 G1：dense_search 重复 paper_ids 去重 ----------------
+
+def test_dense_search_dedups_paper_ids(monkeypatch):
+    """评审 G1：重复论文 id 不产生重复命中——结果与单 id 调用完全相同。"""
+    for cid, vec in [("c_x1", [1.0, 0.0, 0.0, 0.0]), ("c_x2", [0.0, 1.0, 0.0, 0.0])]:
+        _insert_chunk("p_dup", cid, cid, vec)
+    monkeypatch.setattr(indexing, "_query_vector", lambda q: [1.0, 0.0, 0.0, 0.0])
+    single = indexing.dense_search(["p_dup"], "q", top_k=10)
+    dup = indexing.dense_search(["p_dup", "p_dup", "p_dup"], "q", top_k=10)
+    assert [h["chunk_id"] for h in dup] == ["c_x1", "c_x2"], "每块只出现一次"
+    assert [(h["chunk_id"], h["score"]) for h in dup] \
+        == [(h["chunk_id"], h["score"]) for h in single], "与单 id 调用逐项相同"
+
+
+# ---------------- 评审 G3：rerank_hits 边界处理 ----------------
+
+class _FakeRespIdx:
+    """按预设 index/score 返回的假 rerank 响应。"""
+    def __init__(self, results):
+        self._results = results
+        self.status_code = 200
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"results": self._results}
+
+
+def test_rerank_documents_length_mismatch_returns_none(monkeypatch):
+    """评审 G3：documents 长度与 hits 不一致 → None + 日志（不静默错位）。"""
+    warnings: list[str] = []
+    monkeypatch.setattr(indexing.logger, "warning", lambda msg, **k: warnings.append(msg))
+    monkeypatch.setattr(indexing.httpx, "post",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("不应发请求")))
+    monkeypatch.setattr(indexing.settings, "rerank_api_key", "test-key")
+    hits = [{"chunk_id": "a", "text": "x"}, {"chunk_id": "b", "text": "y"}]
+    out = indexing.rerank_hits("q", hits, top_k=2, documents=["only-one"])
+    assert out is None
+    assert any("长度不符" in w for w in warnings)
+
+
+def test_rerank_skips_hits_without_text(monkeypatch):
+    """评审 G3：缺省路径缺失 text 的命中跳过（不发空文本）；返回索引映射回原 hits。"""
+    captured = {}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured.update(payload=json)
+        return _FakeRespIdx([{"index": 0, "relevance_score": 0.7},
+                             {"index": 1, "relevance_score": 0.6}])
+
+    monkeypatch.setattr(indexing.httpx, "post", fake_post)
+    monkeypatch.setattr(indexing.settings, "rerank_api_key", "test-key")
+    hits = [{"chunk_id": "a", "text": ""}, {"chunk_id": "b", "text": "real"}]
+    out = indexing.rerank_hits("q", hits, top_k=2)
+    assert captured["payload"]["documents"] == ["real"], "空文本块不进重排输入"
+    assert [h["chunk_id"] for h in out or []] == ["b"], "结果按索引映射回原命中"
+
+
+def test_rerank_resets_last_error_on_success(monkeypatch):
+    """评审 G3：失败置 _RERANK_LAST_ERROR；成功后复位（此前成功时一直挂着旧错误）。"""
+    monkeypatch.setattr(indexing.settings, "rerank_api_key", "test-key")
+
+    def fail_post(*a, **k):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(indexing.httpx, "post", fail_post)
+    indexing.rerank_hits("q", [{"chunk_id": "a", "text": "x"}], top_k=1)
+    assert indexing._RERANK_LAST_ERROR, "失败时记录错误"
+    monkeypatch.setattr(indexing.httpx, "post", lambda *a, **k: _FakeRespIdx([]))
+    indexing.rerank_hits("q", [{"chunk_id": "a", "text": "x"}], top_k=1)
+    assert indexing._RERANK_LAST_ERROR == "", "成功后复位"
+
+
+# ---------------- 评审 G4：等价性测试加严（截断/并列分/重复 id/混维度） ----------------
+
+def test_dense_equivalence_ties_duplicates_mixed_dims(monkeypatch):
+    """评审 G4：新实现与旧全量实现在四种压力形态下逐项比对顺序——
+    ① 行数 > top_k（截断生效）②并列分数（稳定排序可复现）
+    ③重复论文 id（G1 去重）④混合维度（脏行跳过）。"""
+    vecs = [("p_g1", "c_g1a", [0.9, 0.1, 0.0, 0.0]),
+            ("p_g1", "c_g1b", [0.9, 0.1, 0.0, 0.0]),   # 与 a 并列（同向量）
+            ("p_g1", "c_g1c", [0.1, 0.9, 0.0, 0.0]),
+            ("p_g2", "c_g2a", [0.5, 0.5, 0.0, 0.0]),
+            ("p_g2", "c_g2b", [0.5, 0.5, 0.0, 0.0]),   # 跨论文并列
+            ("p_g2", "c_g2c", [0.05, 0.95, 0.0, 0.0])]
+    for pid, cid, vec in vecs:
+        _insert_chunk(pid, cid, cid, vec)
+    _insert_chunk("p_g3", "c_g3bad", "bad", [0.3, 0.3, 0.3])   # 3 维脏论文
+    monkeypatch.setattr(indexing, "_query_vector", lambda q: [1.0, 0.0, 0.0, 0.0])
+    qv = np.asarray([1.0, 0.0, 0.0, 0.0], dtype="float32")
+    qv /= (np.linalg.norm(qv) + 1e-9)
+
+    # 旧实现复刻（改造前：一次查全量 → stack → argsort；混维度论文在旧实现会炸，
+    # 故旧复刻只取维度相符的行——这正是 G1/G4 修复口径的一部分）
+    rows = [r for r in db.query("SELECT id AS chunk_id,paper_id,text,page,bbox_json,"
+                                "section_path,block_ids,kind,vec FROM chunks "
+                                "WHERE paper_id IN ('p_g1','p_g2','p_g3') AND vec IS NOT NULL")
+            if len(r["vec"]) == 16]
+    mat = np.stack([np.frombuffer(r["vec"], dtype="<f4") for r in rows]).astype("float32")
+    mat /= (np.linalg.norm(mat, axis=1, keepdims=True) + 1e-9)
+    sims = mat @ qv
+    legacy = [(rows[i]["chunk_id"], round(float(sims[i]), 4))
+              for i in np.argsort(-sims)[:4]]          # 行数 6 > top_k=4 → 截断
+
+    new = indexing.dense_search(["p_g1", "p_g1", "p_g2"], "q", top_k=4)   # 重复 id
+    assert [(h["chunk_id"], h["score"]) for h in new] == legacy, "四种形态下逐项一致"
+    # 并列分数：同向量同分——顺序稳定（不随 hash 抖动）
+    scores = [h["score"] for h in new]
+    assert scores[0] == scores[1] and scores[2] == scores[3], "并列分数如预期成对"
+    # 重复 id：与去重后调用完全一致
+    assert [(h["chunk_id"], h["score"]) for h in new] \
+        == [(h["chunk_id"], h["score"]) for h in indexing.dense_search(["p_g1", "p_g2"], "q", top_k=4)]

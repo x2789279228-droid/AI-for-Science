@@ -275,7 +275,11 @@ def dense_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
     §三.2 矩阵缓存：逐论文取归一化矩阵（_paper_dense_block）拼相似度——省掉每次
     查询的读库、两次拷贝与重新归一化；结果与旧全量实现一致（同分块旧实现
     argsort 不稳定，现按稳定排序）。维度与查询不符的论文跳过并记日志（旧实现
-    整路静默返回空，混维度还会 np.stack 抛异常）。"""
+    整路静默返回空，混维度还会 np.stack 抛异常）。
+
+    评审 G1：paper_ids 去重保序——重复 id 此前会让同篇论文的块重复计分入选
+    （同块出现两次占两个名额）。"""
+    paper_ids = list(dict.fromkeys(paper_ids or []))
     if not paper_ids:
         return []
     qv_raw = _query_vector(q)
@@ -350,13 +354,30 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
     v2.3.0 起默认端点为智谱 open.bigmodel.cn 的 rerank 模型，实测响应字段同名兼容）。
 
     model / documents 为可选覆盖（检索层小改 §三.1，A/B 工具逐配置扫描用）；
-    缺省请求体与旧版逐字节一致。"""
+    缺省请求体与旧版逐字节一致。
+
+    评审 G3 边界处理：documents 长度与 hits 不一致 → 记日志返回 None（索引映射
+    已失义，静默错位比降级更危险）；缺省路径缺失 text 的命中跳过（空文本块进
+    重排是纯噪声）；成功时复位 _RERANK_LAST_ERROR。"""
     global _RERANK_LAST_ERROR
     if not hits:
         return []
     if not settings.rerank_api_key:
         return None
-    docs = documents if documents is not None else build_rerank_docs(hits)
+    if documents is not None:
+        if len(documents) != len(hits):
+            logger.warning(f"rerank_hits documents 长度不符（{len(documents)} != "
+                           f"{len(hits)}）→ 降级融合排序", module="rerank")
+            return None
+        docs = documents
+        idx_map = list(range(len(hits)))
+    else:
+        usable = [(i, h) for i, h in enumerate(hits) if (h.get("text") or "").strip()]
+        if not usable:
+            logger.warning("rerank_hits 全部命中缺失 text → 降级融合排序", module="rerank")
+            return None
+        docs = build_rerank_docs([h for _, h in usable])
+        idx_map = [i for i, _ in usable]
     try:
         resp = httpx.post(
             f"{settings.rerank_base_url.rstrip('/')}/rerank",
@@ -367,6 +388,7 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
         )
         resp.raise_for_status()
         results = resp.json().get("results") or []
+        _RERANK_LAST_ERROR = ""   # 评审 G3：成功复位（此前失败态会一直挂着）
     except Exception as e:  # noqa: BLE001 —— rerank 属增强项，失败静默降级
         _RERANK_LAST_ERROR = f"{type(e).__name__}: {e}"[:200]
         logger.warning(f"rerank 失败 → 降级融合排序: {_RERANK_LAST_ERROR}", module="rerank")
@@ -374,13 +396,13 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
     out: list[dict] = []
     for item in results:
         idx = item.get("index")
-        if not isinstance(idx, int) or not (0 <= idx < len(hits)):
+        if not isinstance(idx, int) or not (0 <= idx < len(idx_map)):
             continue
         # 兼容字段名：智谱/SiliconFlow 用 relevance_score，部分兼容端点用 score
         score = item.get("relevance_score")
         if score is None:
             score = item.get("score", 0.0)
-        h = {**hits[idx], "rerank": round(float(score or 0.0), 4)}
+        h = {**hits[idx_map[idx]], "rerank": round(float(score or 0.0), 4)}
         out.append(h)
         if len(out) >= top_k:
             break

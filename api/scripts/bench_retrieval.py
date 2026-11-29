@@ -2,14 +2,19 @@
 
 对金标题组目标论文（Attention Is All You Need）循环 15 道内置题（复用
 eval_gold 题组），分别计时：
-- query_vec   ：查询向量往返（每次清 LRU → 真实 embedding API 往返）
-- dense_cold  ：dense_search 冷（每次清全部缓存 → 读库 + 查询向量）
-- dense_warm  ：dense_search 热（缓存全暖；矩阵缓存落地后这里应明显下降）
-- hybrid_warm ：hybrid_search 热（BM25+dense+RRF 全链）
-- rerank_20   ：rerank_hits（20 块候选，top_k=8，与生产 fuse_node 口径一致）
+- query_vec_cold ：查询向量往返（每次清 LRU → 真实 embedding API 往返）
+- query_vec_warm ：查询向量已缓存（评审 G2 单列相位：LRU 命中，微秒级）
+- dense_cold     ：dense_search 冷（每次清全部缓存 → 读库 + 查询向量）
+- dense_warm     ：dense_search 热（评审 G2：每次迭代**先清查询向量缓存并断言
+                   为空**，计时前预热当次查询向量——计时段只测矩阵缓存命中，
+                   不再混入冷启动嵌入往返）
+- hybrid_warm    ：hybrid_search 热（同 G2 口径：计时前预热查询向量）
+- rerank_20      ：rerank_hits（20 块候选，top_k=8，与生产 fuse_node 口径一致）
 
+每个热相位的 JSON 报告带 `query_cache_asserted: true`（清空断言已执行）——
+「微基准前后对比」的语义：热相位测的是缓存机制本身，不是embedding API。
 输出 p50/p95/mean/min/max + 失败数，外加库侧画像（chunk 数 / vec IS NULL 数 /
-向量维度分布）——「微基准前后对比」的前后两份 JSON 各跑一次本脚本即可。
+向量维度分布）——前后两份 JSON 各跑一次本脚本即可。
 
 用法：cd api && ./.venv/Scripts/python scripts/bench_retrieval.py \
         --out ../docs/acceptance/<轮次>/bench_before.json
@@ -77,11 +82,22 @@ def main() -> int:
         cache.clear_all()                     # TTL 缓存（矩阵缓存落地后也在此）
         indexing._query_vec_cache.clear()     # 查询向量 LRU（非 TTLCache，手动清）
 
+    def _warm_query_vec(q: str) -> None:
+        """评审 G2：热相位每次迭代先清查询向量缓存、断言为空，再在计时外预热
+        当次查询向量——计时段只测缓存命中路径，不混入冷启动嵌入往返。"""
+        indexing._query_vec_cache.clear()
+        assert not indexing._query_vec_cache, "查询向量缓存清空断言失败"
+        vec = indexing._query_vector(q)
+        assert vec is not None, f"查询向量预热失败: {q[:30]}"
+        key = f"{settings.embedding_model}::{q}"   # 缓存键带模型前缀（_query_vector 口径）
+        assert key in indexing._query_vec_cache, "预热后查询向量应已入缓存"
+
     timings: dict[str, dict] = {}
     report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id,
                     "runs": args.runs, "queries": len(queries),
                     "embedding_model": settings.embedding_model,
-                    "rerank_model": settings.rerank_model}
+                    "rerank_model": settings.rerank_model,
+                    "query_cache_assert": True}   # 评审 G2：热相位清空断言已启用
 
     # --- 查询向量往返（冷：每次清 LRU） ---
     ms, fails = [], 0
@@ -95,23 +111,44 @@ def main() -> int:
     print(f"  query_vec_cold   p50={timings['query_vec_cold']['p50']}ms "
           f"p95={timings['query_vec_cold']['p95']}ms fail={fails}")
 
-    # --- dense_search 冷/热 ---
-    for name, clear in (("dense_cold", True), ("dense_warm", False)):
-        ms, fails = [], 0
-        for i in range(args.runs):
-            if clear:
-                _clear_caches()
-            t0 = time.perf_counter()
-            hits = indexing.dense_search([paper_id], queries[i % len(queries)], top_k=10)
-            ms.append((time.perf_counter() - t0) * 1000)
-            fails += not hits
-        timings[name] = _stats(ms, fails)
-        print(f"  {name:<16} p50={timings[name]['p50']}ms p95={timings[name]['p95']}ms fail={fails}")
+    # --- 查询向量已缓存（评审 G2 单列相位：LRU 命中，不发生任何网络往返） ---
+    _warm_query_vec(queries[0])
+    ms = []
+    for _ in range(args.runs):
+        t0 = time.perf_counter()
+        indexing._query_vector(queries[0])
+        ms.append((time.perf_counter() - t0) * 1000)
+    timings["query_vec_warm"] = _stats(ms, 0)
+    print(f"  query_vec_warm   p50={timings['query_vec_warm']['p50']}ms "
+          f"p95={timings['query_vec_warm']['p95']}ms")
 
-    # --- hybrid_search 热（查询向量已暖；每问不同文本 → 各自一次嵌入） ---
-    _clear_caches()
+    # --- dense_search 冷/热（热相位按 G2 口径：清空断言 + 计时外预热查询向量） ---
     ms, fails = [], 0
     for i in range(args.runs):
+        _clear_caches()
+        t0 = time.perf_counter()
+        hits = indexing.dense_search([paper_id], queries[i % len(queries)], top_k=10)
+        ms.append((time.perf_counter() - t0) * 1000)
+        fails += not hits
+    timings["dense_cold"] = _stats(ms, fails)
+    print(f"  dense_cold       p50={timings['dense_cold']['p50']}ms "
+          f"p95={timings['dense_cold']['p95']}ms fail={fails}")
+
+    ms, fails = [], 0
+    for i in range(args.runs):
+        _warm_query_vec(queries[i % len(queries)])   # 清空断言 + 计时外预热
+        t0 = time.perf_counter()
+        hits = indexing.dense_search([paper_id], queries[i % len(queries)], top_k=10)
+        ms.append((time.perf_counter() - t0) * 1000)
+        fails += not hits
+    timings["dense_warm"] = _stats(ms, fails)
+    print(f"  dense_warm       p50={timings['dense_warm']['p50']}ms "
+          f"p95={timings['dense_warm']['p95']}ms fail={fails}")
+
+    # --- hybrid_search 热（同 G2 口径：计时前预热查询向量；每问一次 BM25+RRF 全链） ---
+    ms, fails = [], 0
+    for i in range(args.runs):
+        _warm_query_vec(queries[i % len(queries)])
         t0 = time.perf_counter()
         res = indexing.hybrid_search([paper_id], queries[i % len(queries)], top_k=10)
         ms.append((time.perf_counter() - t0) * 1000)
