@@ -634,3 +634,21 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await expect(page.getByTestId("memory-loc-content")).toContainText("推翻");
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
 });
+
+test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 重置复原", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/graph");
+  const tm = page.getByTestId("time-machine");
+  await expect(tm).toBeVisible({ timeout: 60_000 });
+  const stats = page.getByTestId("tm-stats");
+  const initial = await stats.textContent();
+  // 把 tm-max 拉到最小年份（窗收窄到单年）→ 统计文本变化，画布仍在（不重建不白屏）
+  const maxSlider = page.getByTestId("tm-max");
+  const min = await maxSlider.getAttribute("min");
+  await maxSlider.fill(String(min));
+  await expect(stats).not.toHaveText(initial ?? "");
+  await expect(page.locator("canvas").first()).toBeVisible();
+  // 重置 → 默认视图（统计文本复原）
+  await page.getByTestId("tm-reset").click();
+  await expect(stats).toHaveText(initial ?? "");
+});

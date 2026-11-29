@@ -145,6 +145,12 @@ export interface Anchor {
   bbox: number[];
   chunk_id: string;
   block_ids: string[];
+  // 时序生态（第 2 步）：仅命中带窗打标/时效画像时出现（旧会话回放无这些键）
+  year?: number | null;          // 证据所在论文的发表年份
+  in_window?: boolean | null;    // 是否落在所问时间窗内（null=未知年份，中性）
+  version?: string;              // 论文版本
+  superseded_by?: string;        // 有新版时的后继论文 id
+  cited_by_newer?: number;       // 库内更晚论文引用它的边数
 }
 
 export interface TraceCard {
@@ -175,6 +181,19 @@ export interface FinalEvent {
   chart_spec?: ChartSpec;
   // 模块七：M# → 会话轮次回放锚点（点击跳"你当时说了什么"）
   memory_anchors?: Record<string, MemoryAnchor>;
+  // 时序生态（第 2 步）：有窗问题才下发
+  time_window?: TimeWindowInfo;   // 时间窗 + 本轮论文窗内/窗外/未知清单
+  time_check?: { outside: string[]; undated: string[] };   // 引用后验（E# 级）
+}
+
+/** final.time_window：解析出的发表时间窗与论文清单。 */
+export interface TimeWindowInfo {
+  expr: string;
+  mode: "since" | "until" | "range" | "recent";
+  y_from: number | null;
+  y_to: number | null;
+  label?: string;                 // 展示口径（2019→ / →2018 / 2019–2023 / 近3年 2024→）
+  papers?: { in: string[]; outside: string[]; undated: string[] };
 }
 
 /** 模块七：记忆锚点（M# 回放数据源；memory_events 行的溯源投影）。 */
@@ -1242,9 +1261,11 @@ export interface GraphNode {
   paper_id: string; title: string; pagerank: number; in_degree: number; out_degree: number;
   betweenness: number; year: number | null; community: number; role: string;
   time_rank?: number | null;
+  year_source?: "arxiv" | "pub_year" | "created" | "unknown";   // 时序生态（第 3 步）：created=入库年，时间语义按未知
 }
 export interface GraphEdgeW {
   source: string; target: string; weight: number;
+  year?: number | null;   // 时序生态（第 3 步）：引用方年份
   examples?: { sentence: string; section: string; cls: string; w: number }[];
 }
 export interface GraphCommunity { id: number; size: number; top_paper: string | null }

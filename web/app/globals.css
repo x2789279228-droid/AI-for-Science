@@ -1425,6 +1425,30 @@ h1, h2, h3, p { margin: 0; }
   font-size: 11px; color: var(--ink-2);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   border-radius: 6px; padding: 3px 9px; pointer-events: none; }
+
+/* ---------- 星图时间机（时序生态第 4 步）：底部居中，舞台令牌（四皮肤已过门禁） ---------- */
+.time-machine { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  z-index: 6; display: flex; align-items: center; gap: 8px;
+  max-width: min(86%, 760px);
+  background: color-mix(in srgb, var(--stage-bg) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stage-ring) 45%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--stage-glow) 55%, transparent);
+  border-radius: 10px; padding: 6px 10px; backdrop-filter: blur(4px); }
+.tm-btn { flex: none; font-size: 11px; }
+.tm-sliders { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.tm-row { display: flex; align-items: center; gap: 6px; }
+.tm-year { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-2);
+  min-width: 34px; text-align: right; }
+.tm-row input[type="range"] { width: 160px; accent-color: var(--stage-ring); height: 14px; }
+.tm-stats { flex: none; font-size: 11px; color: var(--ink-2); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+@media (max-width: 1100px) {
+  /* 通栏 + 图例上移：窄屏时时间机占满画布底边，图例不再与其叠放 */
+  .time-machine { left: 8px; right: 8px; transform: none; max-width: none; }
+  .tm-sliders { flex: 1; min-width: 0; }
+  .tm-row input[type="range"] { width: 100%; }
+  .graph-canvas-card .graph-legend { bottom: 64px; }
+}
 .drawer { width: min(340px, 92vw); }
 
 /* ---------- 阅读器工具栏分组(§6.1):分段控件 + ⋯ 菜单 ---------- */

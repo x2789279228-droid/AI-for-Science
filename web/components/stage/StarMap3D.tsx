@@ -8,6 +8,9 @@
  *             舞台底色/鎏金读 CSS 舞台令牌 --stage-bg / --stage-ring（随皮肤换装）
  * - 生命周期：不可见/切后台/暂停 prop → 停动画；卸载 _destructor() 防 WebGL 上下文泄漏
  * - 交互    ：点库内星 → onSelect(节点)（图谱页据此开星档抽屉）；点空白 → onSelect(null)
+ * - 时序生态（第 4 步）：yearRange 时间机窗口 → nodeVisibility/linkVisibility 切换
+ *   （不重建图、不触发力导向重排）；入库年(created)/未知年份论文恒显；背景星无年份
+ *   随最早引用它的论文出现；边两端可见才显示；新出现的星一次 600ms 亮起。
  */
 import { useEffect, useRef } from "react";
 import type { FullGraph, GraphSky, GraphNode } from "@/lib/api";
@@ -22,13 +25,26 @@ interface SmNode {
   community: number;
   role: string;
   year: number | null;
+  yearSource?: string;      // 时序生态：arxiv/pub_year/created/unknown（created=入库年→按未知）
+  appearYear?: number | null; // 背景星无年份时随最早引用它的论文出现
   n: number;
 }
 interface SmLink { source: string; target: string; kind: "cite" | "ref"; w: number }
 
 type FG3D = InstanceType<(typeof import("3d-force-graph"))["default"]>;
 
+type YearRange = [number | null, number | null];
+
 const texCache = new Map<string, HTMLCanvasElement>();
+
+/** 时序生态：可见性判定。effectiveYear=null（未知/入库年）恒显；窗口默认全开。 */
+function starVisible(effectiveYear: number | null | undefined, range: YearRange): boolean {
+  if (range[0] == null && range[1] == null) return true;
+  if (effectiveYear == null) return true;
+  if (range[0] != null && effectiveYear < range[0]) return false;
+  if (range[1] != null && effectiveYear > range[1]) return false;
+  return true;
+}
 
 function hexToRgba(hex: string, a: number): string {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
@@ -86,12 +102,22 @@ function hash01(s: string): number {
   return (h >>> 0) / 4294967295;
 }
 
-export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
+export interface WindowStats {
+  visible: number;
+  total: number;
+  papersVisible: number;
+  refsVisible: number;
+}
+
+export default function StarMap3D({ graph, sky, theme, paused, onSelect,
+                                     yearRange, onWindowStats }: {
   graph: FullGraph;
   sky: GraphSky | null;
   theme: Theme;
   paused?: boolean;
   onSelect: (n: GraphNode | null) => void;
+  yearRange?: YearRange;                       // 时间机窗口（[null,null]=默认全显）
+  onWindowStats?: (s: WindowStats) => void;    // 可见性统计（时间机统计行数据源）
 }) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const fgRef = useRef<FG3D | null>(null);
@@ -99,6 +125,14 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
   selectRef.current = onSelect;
   const pausedRef = useRef(paused);
   pausedRef.current = !!paused;
+  // 时序生态：可见性应用器由建图 effect 注册；yearRange effect 经 ref 调用（零重建切换）
+  const applyVisRef = useRef<((r: YearRange) => void) | null>(null);
+  const visRef = useRef<Set<string> | null>(null);      // 当前可见 id 集（点击/悬停守卫）
+  const yearRangeRef = useRef<YearRange>(yearRange ?? [null, null]);
+  yearRangeRef.current = yearRange ?? [null, null];
+  const statsRef = useRef(onWindowStats);
+  statsRef.current = onWindowStats;
+  const prevVisRef = useRef<Set<string> | null>(null);   // 上一窗口可见集（新亮起星检测）
 
   useEffect(() => {
     let dead = false;
@@ -115,9 +149,14 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
       const nodes: SmNode[] = [];
       const links: SmLink[] = [];
       const ids = new Set<string>();
+      // 时序生态：论文星的有效年份（入库年 created 按未知口径 → null，恒显）
+      const paperEffYear = new Map<string, number | null>();
       for (const n of graph.nodes) {
+        const ys: string = n.year_source ?? "unknown";
+        const eff = ys === "created" ? null : n.year;
+        paperEffYear.set(n.paper_id, eff);
         nodes.push({ id: n.paper_id, kind: "paper", title: n.title, pagerank: n.pagerank,
-          community: n.community, role: n.role, year: n.year, n: 1 });
+          community: n.community, role: n.role, year: n.year, yearSource: ys, n: 1 });
         ids.add(n.paper_id);
       }
       for (const e of graph.edges) links.push({ source: e.source, target: e.target, kind: "cite", w: e.weight });
@@ -125,7 +164,12 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
         const id = `ref:${r.k}`;
         if (ids.has(id)) continue;
         ids.add(id);
-        nodes.push({ id, kind: "ref", title: r.title, pagerank: 0, community: -1, role: "", year: r.year, n: r.n });
+        // 背景星无年份 → 随最早引用它的论文出现（引用论文年份也未知时恒显）
+        const citedYears = r.cited_by
+          .map((p) => paperEffYear.get(p))
+          .filter((y): y is number => y != null);
+        nodes.push({ id, kind: "ref", title: r.title, pagerank: 0, community: -1, role: "",
+          year: r.year, appearYear: citedYears.length ? Math.min(...citedYears) : null, n: r.n });
         // 星野默认不画线（归属见悬停提示与抽屉）；仅高共引星留一条"星座锚线"
         if (r.n >= 6) for (const p of r.cited_by) if (ids.has(p)) links.push({ source: p, target: id, kind: "ref", w: 0 });
       }
@@ -216,6 +260,8 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
       });
       fg.nodeLabel((raw: object) => {
         const nd = raw as SmNode;
+        // 时序生态：不可见节点不响应悬停（可见性集合守卫）
+        if (visRef.current && !visRef.current.has(nd.id)) return "";
         const meta = nd.kind === "paper"
           ? [nd.year ? String(nd.year) : "", `PageRank ${nd.pagerank}`,
              nd.role === "cornerstone" ? "基石" : ""].filter(Boolean).join(" · ")
@@ -249,9 +295,68 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
       fg.onNodeClick((raw: object) => {
         const nd = raw as SmNode;
         if (nd.kind !== "paper") { selectRef.current(null); return; }
+        if (visRef.current && !visRef.current.has(nd.id)) return;   // 不可见节点不响应点击
         selectRef.current(graph.nodes.find((x) => x.paper_id === nd.id) ?? null);
       });
       fg.onBackgroundClick(() => selectRef.current(null));
+
+      // ---- 时序生态（第 4 步）：时间机可见性应用器（yearRange effect 经 ref 调用） ----
+      const effYearOf = (nd: SmNode): number | null => {
+        if (nd.kind === "paper") return nd.yearSource === "created" ? null : nd.year;
+        return nd.year ?? nd.appearYear ?? null;   // 背景星无年份随最早引用论文出现
+      };
+      const applyVis = (range: YearRange) => {
+        const vis = new Set<string>();
+        let papersVisible = 0;
+        let refsVisible = 0;
+        for (const nd of nodes) {
+          if (!starVisible(effYearOf(nd), range)) continue;
+          vis.add(nd.id);
+          if (nd.kind === "paper") papersVisible++; else refsVisible++;
+        }
+        visRef.current = vis;
+        try {
+          // nodeVisibility/linkVisibility：只切换可见性，不重建图、不触发力导向重排
+          // （重建/重排会破坏确定性布局，且 onEngineStop 会再次 zoomToFit 使镜头每年跳）
+          (fg as unknown as { nodeVisibility: (f: (n: object) => boolean) => unknown })
+            .nodeVisibility((raw: object) => vis.has((raw as SmNode).id));
+          (fg as unknown as { linkVisibility: (f: (l: object) => boolean) => unknown })
+            .linkVisibility((raw: object) => {
+              const l = raw as SmLink;
+              const sid = typeof l.source === "object" ? (l.source as unknown as SmNode).id : String(l.source);
+              const tid = typeof l.target === "object" ? (l.target as unknown as SmNode).id : String(l.target);
+              return vis.has(sid) && vis.has(tid);
+            });
+        } catch { /* 运行时不支持 → 退回全显（默认视图语义不变） */ }
+        statsRef.current?.({ visible: vis.size, total: nodes.length, papersVisible, refsVisible });
+        // 新出现的星：一次 600ms 亮起（独立 rAF 驱动；prefers-reduced-motion 时关闭）
+        const prev = prevVisRef.current;
+        prevVisRef.current = vis;
+        const reduceMotion = typeof window !== "undefined"
+          && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (prev && !reduceMotion) {
+          const dataNodes = fg.graphData().nodes as (SmNode & { __threeObj?: {
+            scale: { x: number; setScalar: (v: number) => void } } })[];
+          const objs = [...vis].filter((id) => !prev.has(id))
+            .map((id) => dataNodes.find((n) => n.id === id)?.__threeObj)
+            .filter((o): o is NonNullable<typeof o> => !!o);
+          if (objs.length) {
+            const bases = objs.map((o) => o.scale.x);
+            const t0 = performance.now();
+            const pulse = (t: number) => {
+              const k = Math.min(1, (t - t0) / 600);
+              for (let i = 0; i < objs.length; i++) {
+                objs[i].scale.setScalar(bases[i] * (1 + 0.6 * Math.sin(Math.PI * k)));
+              }
+              if (k < 1) requestAnimationFrame(pulse);
+              else for (let i = 0; i < objs.length; i++) objs[i].scale.setScalar(bases[i]);
+            };
+            requestAnimationFrame(pulse);
+          }
+        }
+      };
+      applyVisRef.current = applyVis;
+      applyVis(yearRangeRef.current);
 
       // 尺寸自适应（抽屉开合 / 沉浸切换 / 窗口变化）
       const fit = () => {
@@ -296,6 +401,11 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect }: {
     })();
     return () => { dead = true; cleanup?.(); };
   }, [graph, sky, theme]);
+
+  // 时序生态（第 4 步）：时间机窗口变化 → 可见性切换（不重建图、镜头不跳）
+  useEffect(() => {
+    applyVisRef.current?.(yearRange ?? [null, null]);
+  }, [yearRange, graph, sky]);
 
   return <div ref={boxRef} style={{ width: "100%", height: "100%" }} />;
 }

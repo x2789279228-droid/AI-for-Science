@@ -7,12 +7,13 @@
  * - 整批领域综述（五节结构，SSE 流式，[E#] 锚点 + ClaimTrace 校验，缓存复用）
  * - 外部最新进展核查（S2 证据，open_unverified 诚实态）+ PNG/JSON 导出
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Graph as G6Graph } from "@antv/g6";
 import { loadG6 } from "@/lib/g6-loader";
-import StarMap3D from "@/components/stage/StarMap3D";
+import StarMap3D, { type WindowStats } from "@/components/stage/StarMap3D";
+import TimeMachine from "@/components/graph/TimeMachine";
 import {
   FullGraph, FutureCheckItem, GraphNode, GraphSky, IdeaItem, fetchGraph, fetchGraphSky, listPapers,
   streamCommunitySummary, streamFutureChecks, streamIdeas, streamSurvey, SurveySection,
@@ -93,6 +94,64 @@ export default function GraphPage() {
   const [sky, setSky] = useState<GraphSky | null>(null);
   const use2D = webglOk === false || !mode3d;
 
+  // ---- 时序生态（第 4 步）：星图时间机 ----
+  // tmRange=[null,null] 为默认（与今天渲染一致）；上/下界取自 graph.nodes 与 sky.refs
+  //（入库年 created 按未知口径不参与边界）。3D 走可见性切换（零重建）；平面模式按
+  // 同一规则过滤数据，滑块提交后防抖 200ms 重建（tmDebounced）。
+  const [tmRange, setTmRange] = useState<[number | null, number | null]>([null, null]);
+  const [tmDebounced, setTmDebounced] = useState<[number | null, number | null]>([null, null]);
+  const [tmStats, setTmStats] = useState<WindowStats | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setTmDebounced(tmRange), 200);
+    return () => clearTimeout(t);
+  }, [tmRange]);
+  const tmBounds = useMemo<[number | null, number | null]>(() => {
+    if (!graph) return [null, null];
+    const ys: number[] = [];
+    for (const n of graph.nodes) {
+      if (n.year_source !== "created" && n.year != null) ys.push(n.year);
+    }
+    for (const r of sky?.refs ?? []) if (r.year != null) ys.push(r.year);
+    if (!ys.length) return [null, null];
+    return [Math.min(...ys), Math.max(...ys)];
+  }, [graph, sky]);
+  // 平面模式（G6）时间过滤：与 3D 同一可见性规则（created/未知年份恒显）
+  const graph2d = useMemo(() => {
+    if (!graph) return graph;
+    const [lo, hi] = tmDebounced;
+    if (lo == null && hi == null) return graph;
+    const inR = (y: number | null | undefined, unknownish: boolean) => {
+      if (unknownish || y == null) return true;
+      if (lo != null && y < lo) return false;
+      if (hi != null && y > hi) return false;
+      return true;
+    };
+    const vis = new Set<string>();
+    for (const n of graph.nodes) {
+      if (inR(n.year, n.year_source === "created")) vis.add(n.paper_id);
+    }
+    return { ...graph,
+      nodes: graph.nodes.filter((n) => vis.has(n.paper_id)),
+      edges: graph.edges.filter((e) => vis.has(e.source) && vis.has(e.target)),
+    };
+  }, [graph, tmDebounced]);
+  // 谱系（抽屉块）：更早的（它引用的）/ 更晚的（引用它的），带年份（edge.year=引用方年份）
+  const lineage = useMemo(() => {
+    if (!graph || !selected) return null;
+    const meta = new Map(graph.nodes.map((n) => [n.paper_id, n]));
+    const earlier = graph.edges.filter((e) => e.source === selected.paper_id)
+      .map((e) => ({ id: e.target, year: meta.get(e.target)?.year ?? null,
+                     title: meta.get(e.target)?.title ?? e.target }))
+      .filter((x) => x.year != null)
+      .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
+    const later = graph.edges.filter((e) => e.target === selected.paper_id)
+      .map((e) => ({ id: e.source, year: e.year ?? meta.get(e.source)?.year ?? null,
+                     title: meta.get(e.source)?.title ?? e.source }))
+      .filter((x) => x.year != null)
+      .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
+    return { earlier, later };
+  }, [graph, selected]);
+
   useEffect(() => {
     try {
       const c = document.createElement("canvas");
@@ -149,7 +208,7 @@ export default function GraphPage() {
   }, [pickedIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (use2D || !graph || !containerRef.current) return;
+    if (use2D || !graph2d || !containerRef.current) return;
     let disposed = false;
     let cleanup: () => void = () => {};
     // G6 动态加载（性能修复：约 500kB 的库不进首包），就绪后再建画布
@@ -163,7 +222,7 @@ export default function GraphPage() {
     const hullPlugins = (() => {
       try {
         const byComm = new Map<number, string[]>();
-        for (const n of graph.nodes) {
+        for (const n of graph2d.nodes) {
           const arr = byComm.get(n.community) ?? [];
           arr.push(n.paper_id);
           byComm.set(n.community, arr);
@@ -187,9 +246,9 @@ export default function GraphPage() {
       inst.on("node:click", (evt: any) => {
         const id = evt?.target?.id as string | undefined;
         if (!id) return;
-        const n = graph.nodes.find((x) => x.paper_id === id);
+        const n = graph2d.nodes.find((x) => x.paper_id === id);
         setSelected(n ?? null);
-        setSelectedEdges(graph.edges.filter((e) => e.source === id || e.target === id));
+        setSelectedEdges(graph2d.edges.filter((e) => e.source === id || e.target === id));
       });
       inst.on("canvas:click", () => setSelected(null));
     };
@@ -200,8 +259,8 @@ export default function GraphPage() {
         padding: 20,
         plugins: hullPlugins,
       data: {
-        nodes: graph.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
-        edges: graph.edges.map((e, i) => ({
+        nodes: graph2d.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
+        edges: graph2d.edges.map((e, i) => ({
           id: `e${i}`, source: e.source, target: e.target,
           data: { weight: e.weight, examples: e.examples },
         })),
@@ -258,8 +317,8 @@ export default function GraphPage() {
       const g6b = new Graph({
         container: containerRef.current, autoFit: "view", padding: 20,
         data: {
-          nodes: graph.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
-          edges: graph.edges.map((e, i) => ({
+          nodes: graph2d.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
+          edges: graph2d.edges.map((e, i) => ({
             id: `e${i}`, source: e.source, target: e.target,
             data: { weight: e.weight, examples: e.examples },
           })),
@@ -305,8 +364,8 @@ export default function GraphPage() {
       const g6b = new Graph({
         container: containerRef.current, autoFit: "view", padding: 20,
         data: {
-          nodes: graph.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
-          edges: graph.edges.map((e, i) => ({
+          nodes: graph2d.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
+          edges: graph2d.edges.map((e, i) => ({
             id: `e${i}`, source: e.source, target: e.target,
             data: { weight: e.weight, examples: e.examples },
           })),
@@ -368,7 +427,7 @@ export default function GraphPage() {
     ro.observe(containerRef.current);
     });
     return () => { disposed = true; cleanup(); };
-  }, [graph, theme, use2D]);
+  }, [graph2d, theme, use2D]);
 
   const runSummary = () => {
     if (summarizing || !graph) return;
@@ -710,12 +769,17 @@ export default function GraphPage() {
               {!use2D && (
                 <div style={{ position: "absolute", inset: 0 }}>
                   <StarMap3D graph={graph} sky={sky} theme={theme}
+                    yearRange={tmRange}
+                    onWindowStats={setTmStats}
                     onSelect={(n) => {
                       setSelected(n);
                       setSelectedEdges(n ? graph.edges.filter((e) => e.source === n.paper_id || e.target === n.paper_id) : []);
                     }} />
                 </div>
               )}
+              {/* 时序生态（第 4 步）：星图时间机——底部居中；≤1100px 通栏（globals.css） */}
+              <TimeMachine minYear={tmBounds[0]} maxYear={tmBounds[1]}
+                range={tmRange} onRange={setTmRange} stats={tmStats} />
               <div className="graph-legend">
                 <span>● 大小=PageRank</span>
                 <span>◐ 颜色=社区</span>
@@ -771,6 +835,33 @@ export default function GraphPage() {
                           background: "var(--surface-2)", borderRadius: 6, padding: "6px 8px" }}>
                           🧭 {selected.role_reason}
                         </p>
+                      )}
+                      {/* 时序生态（第 4 步）：谱系——沿引用边的先后链（更早的=它引用的 /
+                          更晚的=引用它的），带年份；库内边稀疏时只列直接邻居 */}
+                      {lineage && (lineage.earlier.length > 0 || lineage.later.length > 0) && (
+                        <div data-testid="graph-lineage" style={{ marginTop: 12 }}>
+                          <h2 style={{ fontSize: 13 }}>谱系</h2>
+                          {lineage.earlier.length > 0 && (
+                            <p className="kv" style={{ fontSize: 12, lineHeight: 1.9 }}>
+                              <b>更早的（它引用的）：</b>
+                              {lineage.earlier.map((x) => (
+                                <span key={x.id} className="chip" style={{ fontSize: 11, marginRight: 4 }}>
+                                  {nodeLabel(x.title)} {x.year}
+                                </span>
+                              ))}
+                            </p>
+                          )}
+                          {lineage.later.length > 0 && (
+                            <p className="kv" style={{ fontSize: 12, lineHeight: 1.9 }}>
+                              <b>更晚的（引用它的）：</b>
+                              {lineage.later.map((x) => (
+                                <span key={x.id} className="chip" style={{ fontSize: 11, marginRight: 4 }}>
+                                  {nodeLabel(x.title)} {x.year}
+                                </span>
+                              ))}
+                            </p>
+                          )}
+                        </div>
                       )}
                       <h2 style={{ fontSize: 13, marginTop: 12 }}>引用明细（实质性引用句）</h2>
                       {selectedEdges.flatMap((e) => e.examples ?? []).length === 0 && (
