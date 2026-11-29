@@ -284,6 +284,10 @@ def _push_success(q, final: dict, question: str, t0: float,
                         if final.get("chart_spec") else {}),
                      **({"memory_anchors": final["memory_anchors"]}
                         if final.get("memory_anchors") else {}),   # 模块七：M# → 会话回放
+                     **({"time_window": final["time_window"]}
+                        if final.get("time_window") else {}),      # 时序生态：窗内/窗外/未知清单
+                     **({"time_check": final["time_check"]}
+                        if final.get("time_check") else {}),       # 时序生态：引用后验（E# 级）
                      "thread_id": thread_id, "conversation_id": conversation_id}))
     done_evt = ("done", {"temperature": settings.llm_temperature})
     if defer_done:

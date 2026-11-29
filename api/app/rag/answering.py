@@ -157,6 +157,20 @@ REFUSAL_CHITCHAT_GENERAL, _ = _resolve("qa", "refusal_chitchat_general", REFUSAL
 NO_EVIDENCE_GENERAL, _ = _resolve("qa", "no_evidence_general", NO_EVIDENCE_GENERAL)
 COMPARE_REFUSAL_GENERAL, _ = _resolve("compare", "compare_refusal_general", COMPARE_REFUSAL_GENERAL)
 
+# 时序生态（第 2 步）：时间窗说明槽位（qa.yaml 版本化，缺失回退内置）
+_TIME_WINDOW_NOTE = (
+    "用户所问带发表时间窗：{window}。规则：优先依据窗内证据作答；"
+    "证据标签中的「XXXX年发表」是该证据所在论文的发表年份；"
+    "标注「发表年份超出所问时间窗」的证据与所问时段不符，禁止引用它们支持时间性结论，"
+    "确需引用时必须如实说明其年份超出所问时间窗；未标注年份的证据发表年份未知，不作时间判断。")
+
+
+def time_window_note(window: dict | None) -> str:
+    """PubWindow.to_dict() → 注入用户消息的「时间窗 …」短语（槽位 {window} 占位）。"""
+    if not window:
+        return ""
+    return f"时间窗 {window.get('label', '')}"
+
 
 def build_writer_messages(question: str, outline: dict, hits: list[dict],
                           language: str = "") -> list[dict]:
@@ -183,9 +197,11 @@ def build_graph_messages(metrics: dict, question: str, hits: list[dict],
 
 
 def build_compare_messages(question: str, table: dict | None, hits: list[dict],
-                           language: str = "", doc_mode: str = "paper") -> list[dict]:
-    """Compare Agent 专属消息：上下文 + 维度对齐表。doc_mode=general 时选用普通模式槽位。"""
-    context, _ = format_context(hits)
+                           language: str = "", doc_mode: str = "paper",
+                           time_window: dict | None = None) -> list[dict]:
+    """Compare Agent 专属消息：上下文 + 维度对齐表。doc_mode=general 时选用普通模式槽位。
+    time_window（时序生态第 2 步）：多篇范围题证据标签带年份（format_context 共用）。"""
+    context, _ = format_context(hits, time_window=time_window)
     table_txt = json.dumps(table, ensure_ascii=False) if table else "（无对齐表）"
     if doc_mode == "general":
         system, _ = _resolve("compare", "system_compare_general", SYSTEM_QA_COMPARE_GENERAL)
@@ -210,26 +226,39 @@ def build_paper_labels(hits: list[dict]) -> dict[str, str]:
     return {pid: f"P{i + 1}" for i, pid in enumerate(papers)}
 
 
-def format_context(hits: list[dict]) -> tuple[str, dict[int, dict]]:
-    """hits → 显式编号 Evidence Pack（E1..En）；返回 (文本, eid→hit 映射用于后验与溯源)。"""
+def format_context(hits: list[dict], time_window: dict | None = None) -> tuple[str, dict[int, dict]]:
+    """hits → 显式编号 Evidence Pack（E1..En）；返回 (文本, eid→hit 映射用于后验与溯源)。
+
+    time_window（时序生态第 2 步，三层防线第③层的前置）：仅在**有窗**时证据标签
+    加发表年份，窗外证据加「（发表年份超出所问时间窗）」；无窗调用标签与旧版
+    逐字节一致（默认参数 None，无窗零影响约束）。"""
     labels = build_paper_labels(hits)
     parts: list[str] = []
     eid_map: dict[int, dict] = {}
     for i, h in enumerate(hits, 1):
         sec = h.get("section_path") or "前言"
         where = f"p{h['page'] + 1}"  # 对外 1 基人读页码
-        tag = f"[E{i}] ({labels[h['paper_id']] + ' · ' if h.get('paper_id') in labels else ''}{where}, §{sec}) "
+        meta = ""
+        if time_window and h.get("year"):
+            meta = f" · {h['year']}年发表"
+            if h.get("in_window") is False:
+                meta += "（发表年份超出所问时间窗）"
+        tag = (f"[E{i}] ({labels[h['paper_id']] + ' · ' if h.get('paper_id') in labels else ''}"
+               f"{where}, §{sec}{meta}) ")
         parts.append(f"{tag}\n{h['text'][:1200]}")
         eid_map[i] = h
     return "\n\n".join(parts), eid_map
 
 
 def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
-    """eid_map → final.anchors：E# → 块级溯源锚点（页码 1 基，bbox 归一化）。"""
+    """eid_map → final.anchors：E# → 块级溯源锚点（页码 1 基，bbox 归一化）。
+
+    时序生态：命中带 year/in_window（检索层打标）、freshness（responder 注入）
+    时顺带下发——字段缺省即不出现在锚点上（旧会话/无窗回放零影响）。"""
     labels = build_paper_labels(list(eid_map.values()))
     out: dict[str, dict] = {}
     for eid, h in eid_map.items():
-        out[f"E{eid}"] = {
+        a: dict = {
             "page": h["page"] + 1,  # 1 基
             "section_path": h.get("section_path") or "前言",
             "paper_id": h.get("paper_id", ""),
@@ -238,6 +267,15 @@ def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
             "chunk_id": h.get("chunk_id", ""),
             "block_ids": h.get("block_ids") or [],
         }
+        if h.get("year"):
+            a["year"] = h["year"]
+            a["in_window"] = h.get("in_window")
+        fresh = h.get("freshness") or {}
+        if fresh:
+            a["version"] = fresh.get("version") or ""
+            a["superseded_by"] = fresh.get("superseded_by") or ""
+            a["cited_by_newer"] = fresh.get("cited_by_newer") or 0
+        out[f"E{eid}"] = a
     return out
 
 
@@ -399,13 +437,16 @@ def llm_claims(answer: str, hits: list[dict]) -> tuple[list[dict], dict[int, dic
 def build_qa_messages(question: str, hits: list[dict], language: str = "",
                       doc_mode: str = "paper", aspects: list[str] | None = None,
                       missing: list[str] | None = None,
-                      memory_block: str = "") -> list[dict]:
+                      memory_block: str = "", time_note: str = "",
+                      time_window: dict | None = None) -> list[dict]:
     """QA 消息组装。doc_mode=general 时选用普通模式槽位（system_qa_general）——
     两套提示词并存：学术槽位文本与版本不受普通模式影响。
     aspects/missing（v2.3.0 分级作答）：复合问题的子问题清单与证据缺失面，
     供 responder 按「能答的作答 + 缺失面单列」分级输出；均为空时消息与旧版一致。
-    memory_block（模块七）：注入记忆时间线 <memory_timeline> 块（[M#] 编号空间独立）。"""
-    context, _ = format_context(hits)
+    memory_block（模块七）：注入记忆时间线 <memory_timeline> 块（[M#] 编号空间独立）。
+    time_window/time_note（时序生态第 2 步）：有窗时证据标签带年份（format_context）
+    并注入 <time_window_note> 说明块（qa.yaml 版本化槽位）；缺省 → 消息与旧版一致。"""
+    context, _ = format_context(hits, time_window=time_window)
     if doc_mode == "general":
         system, _ = _resolve("qa", "system_qa_general", SYSTEM_QA_GENERAL)
     else:
@@ -422,6 +463,10 @@ def build_qa_messages(question: str, hits: list[dict], language: str = "",
             "这优先于本提示词中「仅使用 <context> 证据」的限制。"
             "论文内容相关论断仍只以 [E#] 为准，M# 与 E# 不得互相冒用。")
     blocks = [f"<context>\n{context}\n</context>"]
+    if time_note:
+        note_txt, _v = _resolve("qa", "time_window_note", _TIME_WINDOW_NOTE)
+        blocks.append("<time_window_note>\n"
+                      + note_txt.replace("{window}", time_note) + "\n</time_window_note>")
     if memory_block:
         blocks.append(f"<memory_timeline>\n{memory_block}\n</memory_timeline>")
     if aspects:
@@ -437,13 +482,19 @@ def build_qa_messages(question: str, hits: list[dict], language: str = "",
 
 
 def hit_summary(hits: list[dict], limit: int = 8) -> list[dict]:
-    """SSE retrieval 事件的 hits 载荷（页码 1 基；协议与前端兼容）。"""
+    """SSE retrieval 事件的 hits 载荷（页码 1 基；协议与前端兼容）。
+    year/in_window/time_demoted（时序生态第 2 步）：仅命中带窗打标时出现（键缺省即省略）。"""
     keys = ("chunk_id", "paper_id", "section_path", "score", "rrf", "kind", "aspect",
             "aspects", "rerank")
     out = []
     for h in hits[:limit]:
         item = {k: h.get(k) for k in keys} | {"text": h.get("text", "")[:300]}
         item["page"] = h.get("page", 0) + 1  # 0 基 → 1 基
+        if h.get("year"):
+            item["year"] = h["year"]
+            item["in_window"] = h.get("in_window")
+        if h.get("time_demoted"):
+            item["time_demoted"] = True
         out.append(item)
     return out
 

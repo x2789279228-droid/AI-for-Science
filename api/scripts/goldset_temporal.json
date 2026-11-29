@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "note": "时序金标（改造清单 §三第 2 步）：expect=期望时间窗（null=反例，期望无窗）；papers=论文选择器（标题前缀匹配）。recent 模式 y_from 按 eval 运行日动态计算。",
+  "questions": [
+    {
+      "q": "2019 年及以后发表的论文里哪些用了自注意力",
+      "expect": {"mode": "since", "y_from": 2019, "y_to": null},
+      "papers": ["attention", "bert", "roberta", "gpt3", "flash"]
+    },
+    {
+      "q": "截至 2018 年库内有哪些预训练工作",
+      "expect": {"mode": "until", "y_from": null, "y_to": 2018},
+      "papers": ["attention", "bert", "roberta", "gpt3", "flash"]
+    },
+    {
+      "q": "2019 到 2020 年间发表的模型有哪些关键改进",
+      "expect": {"mode": "range", "y_from": 2019, "y_to": 2020},
+      "papers": ["attention", "bert", "roberta", "vit", "flash"]
+    },
+    {
+      "q": "2020 年之后发表的高效 Transformer 有哪些",
+      "expect": {"mode": "since", "y_from": 2021, "y_to": null},
+      "papers": ["reformer", "electra", "lora", "flash"]
+    },
+    {
+      "q": "2018 年之前提出了哪些注意力相关方法",
+      "expect": {"mode": "until", "y_from": null, "y_to": 2017},
+      "papers": ["bert", "attention", "longformer"]
+    },
+    {
+      "q": "Which papers published since 2019 use sparse or long-context attention?",
+      "expect": {"mode": "since", "y_from": 2019, "y_to": null},
+      "papers": ["attention", "bert", "longformer", "bigbird", "reformer"]
+    },
+    {
+      "q": "Summarize the pre-training methods published between 2018 and 2019.",
+      "expect": {"mode": "range", "y_from": 2018, "y_to": 2019},
+      "papers": ["bert", "roberta", "albert", "vit", "flash"]
+    },
+    {
+      "q": "2019 年以后提出的注意力变体里哪些降低了计算复杂度",
+      "expect": {"mode": "since", "y_from": 2020, "y_to": null},
+      "papers": ["attention", "longformer", "flash", "roberta"]
+    },
+    {
+      "q": "近三年提出的视频 Transformer 做了什么改进",
+      "expect": {"mode": "recent", "n": 3},
+      "papers": ["jvt"],
+      "single": true
+    },
+    {
+      "q": "BERT 是 2018 年提出的吗",
+      "expect": null,
+      "papers": ["bert"]
+    },
+    {
+      "q": "2018 年的 BERT 与 2019 年的 RoBERTa 有什么本质区别",
+      "expect": null,
+      "papers": ["bert", "roberta"]
+    }
+  ]
+}

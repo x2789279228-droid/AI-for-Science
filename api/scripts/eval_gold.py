@@ -710,6 +710,194 @@ def compare_metrics(client) -> dict:
             "questions_detail": qs_detail}
 
 
+# ---------- 时序金标（时序生态第 2 步：goldset_temporal.json + 三项门禁） ----------
+# window_parse_acc==1.0 / negative_no_window==1.0 / 多篇范围题 in_window_evidence_ratio>=0.8，
+# 并以 SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组作为「改动前基线」对照（清单 §三）。
+# 论文年份口径：library_years（arXiv 编号定年 / pub_year / 入库年=未知）；评测侧按
+# 证据包论文 id 自算窗内/窗外——度量检索结果构成本身，不依赖管线打标，基线可比。
+
+_PAPER_SELECTORS = {
+    "attention": "attention is all you need", "bert": "bert:", "roberta": "roberta",
+    "xlnet": "xlnet", "albert": "albert", "electra": "electra", "bart": "bart",
+    "gpt3": "language models are few-shot", "vit": "an image is worth",
+    "lora": "lora", "flash": "flashattention", "longformer": "longformer",
+    "bigbird": "big bird", "reformer": "reformer", "scaling": "scaling laws",
+    "preln": "layer normalization", "megatron": "megatron", "jvt": "jvt:",
+    "udl": "understanding deep learning",
+}
+
+
+def _resolve_temporal_papers(selectors: list[str]) -> list[str]:
+    """选择器 → 库内 paper_id 列表（标题前缀匹配，找不到如实跳过并记录）。"""
+    from app import db
+    rows = db.query("SELECT id, title FROM papers WHERE status='active' "
+                    "AND docir_path IS NOT NULL AND docir_path != ''")
+    out: list[str] = []
+    _missing: list[str] = []
+    for sel in selectors:
+        want = _PAPER_SELECTORS.get(sel, sel).lower()
+        hit = next((r["id"] for r in rows if (r["title"] or "").lower().startswith(want)), "")
+        if hit:
+            out.append(hit)
+        else:
+            _missing.append(sel)
+    if _missing:
+        print(f"  [GOLD-T] 语料缺失: {_missing}（对应题降级为缺语料）")
+    return out
+
+
+def _expect_to_window(expect: dict | None) -> object:
+    """金标 expect → PubWindow（recent 的 y_from 按评测日动态算）。"""
+    from app.rag.timewindow import PubWindow
+    if not expect:
+        return None
+    mode = expect.get("mode")
+    if mode == "recent":
+        import datetime
+        y = datetime.date.today().year - int(expect.get("n", 3)) + 1
+        return PubWindow("", "recent", y, None, n=int(expect.get("n", 3)))
+    return PubWindow("", mode, expect.get("y_from"), expect.get("y_to"))
+
+
+def _temporal_round(client, paper_ids: list[str], question: str) -> tuple[dict, list[dict]]:
+    """单轮时序问答：捕获 final + retrieval 事件（证据包构成比 final.anchors 更直接）。
+
+    use_memory=False：时序金标关闭记忆注入——评测自身先前的问答会写入记忆事件，
+    词面重叠（门槛 0.1）会让记忆问答分流劫持后续语料题（实测复现），干扰时序指标。"""
+    import uuid as _uuid
+    conv = f"gold_t_{_uuid.uuid4().hex[:8]}"
+    # agent=auto：多选走项目自身路由规则（>1 篇 → qa_compare）——reader 强制指定会
+    # 触发范围锁定（只精读首篇），时序多篇题必须让 Compare/Reader 按语义自选
+    final, retr = None, []
+    with client.stream("POST", "/api/chat",
+                       json={"question": question, "paper_ids": paper_ids,
+                             "conversation_id": conv, "agent": "auto",
+                             "doc_mode": "paper", "use_memory": False}) as r:
+        assert r.status_code == 200, f"HTTP {r.status_code}"
+        event = ""
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                event = line[7:].strip()
+            elif line.startswith("data: ") and event:
+                d = json.loads(line[6:])
+                if event == "final":
+                    final = d
+                elif event == "retrieval":
+                    retr = d.get("hits", [])
+    return final or {}, retr
+
+
+def _evidence_window_ratio(retr_hits: list[dict], window) -> tuple[float | None, int, int]:
+    """证据包（top-8）窗内占比：in/(in+out)；未知年份论文不计入分母（中性口径）。"""
+    from app.rag.timewindow import library_years
+    if window is None:
+        return None, 0, 0
+    years = library_years()
+    in_n = out_n = 0
+    for h in retr_hits[:8]:
+        y = years.get(h.get("paper_id", ""), (None, ""))[0]
+        v = window.contains(y)
+        if v is True:
+            in_n += 1
+        elif v is False:
+            out_n += 1
+    total = in_n + out_n
+    return (round(in_n / total, 3) if total else None), in_n, out_n
+
+
+def temporal_metrics(client, goldset_path: str) -> dict:
+    """时序金标三项指标 + 改动前基线（SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组）。"""
+    import os as _os
+
+    from app.rag.timewindow import parse_pub_window
+
+    data = json.loads(Path(goldset_path).read_text(encoding="utf-8"))
+    questions = data.get("questions", [])
+    parse_ok = neg_ok = 0
+    n_pos = n_neg = 0
+    ratios: list[float] = []
+    detail: list[dict] = []
+
+    def _run_rounds() -> list[dict]:
+        rounds = []
+        for spec in questions:
+            q = spec["q"]
+            sels = spec.get("papers", [])
+            pids = _resolve_temporal_papers(sels)
+            if not pids:
+                rounds.append({"q": q, "skipped": "corpus_missing"})
+                continue
+            final, retr = _temporal_round(client, pids, q)
+            rounds.append({"q": q, "spec": spec, "final": final, "retr": retr})
+        return rounds
+
+    def _score(rounds: list[dict], *, feature_on: bool) -> tuple[int, int, int, int, list[float], list[dict]]:
+        parse_ok_ = neg_ok_ = n_pos_ = n_neg_ = 0
+        ratios_ = []
+        det = []
+        for rnd in rounds:
+            if rnd.get("skipped"):
+                det.append({"q": rnd["q"], "skipped": True})
+                continue
+            spec = rnd["spec"]
+            q = rnd["q"]
+            expect = spec.get("expect")
+            window = _expect_to_window(expect)
+            parsed = parse_pub_window(q)
+            if expect is None:
+                n_neg_ += 1
+                ok = parsed is None and not rnd["final"].get("time_window")
+                neg_ok_ += int(ok)
+                det.append({"q": q, "kind": "negative", "pass": bool(ok),
+                            "parsed": parsed.to_dict() if parsed else None})
+                continue
+            n_pos_ += 1
+            p_ok = (parsed is not None and parsed.mode == window.mode
+                    and parsed.y_from == window.y_from and parsed.y_to == window.y_to)
+            parse_ok_ += int(p_ok)
+            ratio, in_n, out_n = _evidence_window_ratio(rnd["retr"], window)
+            final_has_tw = bool(rnd["final"].get("time_window"))
+            if ratio is not None:
+                ratios_.append(ratio)
+            det.append({"q": q, "kind": "positive", "window_parse": bool(p_ok),
+                        "parsed": parsed.to_dict() if parsed else None,
+                        "expect": expect, "ratio": ratio, "in": in_n, "out": out_n,
+                        "final_time_window": final_has_tw,
+                        "time_check": rnd["final"].get("time_check"),
+                        **({"outside": rnd["final"].get("time_check", {}).get("outside")}
+                           if rnd["final"].get("time_check") else {})})
+        return parse_ok_, neg_ok_, n_pos_, n_neg_, ratios_, det
+
+    # ---- 特性开启（现状链路）----
+    rounds_on = _run_rounds()
+    parse_ok, neg_ok, n_pos, n_neg, ratios, detail = _score(rounds_on, feature_on=True)
+    # ---- 改动前基线：关闭时序特性重跑同题组 ----
+    _os.environ["SCHOLAR_DISABLE_TIME_WINDOW"] = "1"
+    try:
+        rounds_off = _run_rounds()
+    finally:
+        _os.environ.pop("SCHOLAR_DISABLE_TIME_WINDOW", None)
+    _, _, _, _, ratios_off, _ = _score(rounds_off, feature_on=False)
+
+    parse_acc = round(parse_ok / n_pos, 2) if n_pos else 0.0
+    neg_acc = round(neg_ok / n_neg, 2) if n_neg else 0.0
+    mean_ratio = round(sum(ratios) / len(ratios), 2) if ratios else None
+    mean_ratio_off = round(sum(ratios_off) / len(ratios_off), 2) if ratios_off else None
+    for d, d_off in zip(detail, [x for x in
+                                 [item for item in _score(rounds_off, feature_on=False)[5]
+                                  if item.get("kind") == "positive"]]):
+        if d.get("kind") == "positive" and d_off.get("ratio") is not None:
+            d["ratio_baseline"] = d_off["ratio"]
+    print(f"  [GOLD-T] window_parse_acc={parse_acc} ({parse_ok}/{n_pos}) · "
+          f"negative_no_window={neg_acc} ({neg_ok}/{n_neg}) · "
+          f"in_window_evidence_ratio={mean_ratio}（基线 {mean_ratio_off}）")
+    return {"questions": detail, "positive": n_pos, "negative": n_neg,
+            "window_parse_acc": parse_acc, "negative_no_window": neg_acc,
+            "in_window_evidence_ratio": mean_ratio,
+            "in_window_evidence_ratio_baseline": mean_ratio_off,
+            "per_question_ratios": ratios}
+
+
 def replay_race(client, paper_id: str, rounds: int = 10) -> dict:
     """gate 8：问答 → 立即回放 连跑 N 次全部 200。"""
     ok = 0
@@ -757,6 +945,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="金标评测 + 证据采集")
     ap.add_argument("--out", default="")
     ap.add_argument("--skip-llm", action="store_true", help="只跑检索/拒答（无 LLM 环境）")
+    ap.add_argument("--goldset", default="",
+                    help="时序金标 JSON 路径（scripts/goldset_temporal.json）；"
+                         "提供时跑时序门禁：window_parse_acc / negative_no_window / "
+                         "in_window_evidence_ratio（含改动前基线对照）")
     args = ap.parse_args()
 
     from fastapi.testclient import TestClient
@@ -810,6 +1002,14 @@ def main() -> int:
             gates["compare_missing_honest==1.0"] = float(cmp_.get("missing_honest", 0)) >= 1.0
             gates["compare_cell_quote>=0.8"] = float(cmp_.get("cell_quote_provenance", 0)) >= 0.8
             gates["compare_unsupported<=0.15"] = float(cmp_.get("unsupported_ratio", 1)) <= 0.15
+    if args.goldset:
+        report["temporal"] = temporal_metrics(client, args.goldset)
+        t_ = report["temporal"]
+        # 时序门禁（改造清单 §五.2）：解析/反例全对，多篇范围题证据包窗内占比 ≥0.8
+        gates["temporal_window_parse_acc==1.0"] = float(t_.get("window_parse_acc", 0)) == 1.0
+        gates["temporal_negative_no_window==1.0"] = float(t_.get("negative_no_window", 0)) == 1.0
+        gates["temporal_in_window_evidence_ratio>=0.8"] = \
+            float(t_.get("in_window_evidence_ratio") or 0) >= 0.8
     report["gates"] = gates
     print("\n== 金标门禁 ==")
     for k, v in gates.items():

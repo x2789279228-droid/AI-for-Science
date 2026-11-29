@@ -56,6 +56,8 @@ class Step(TypedDict):
 class Plan(TypedDict, total=False):
     steps: list[Step]
     mode: Literal["single", "compare", "summary"]
+    time_window: dict[str, Any] | None   # 发表时间窗（时序生态第 2 步；general 模式不解析；
+                                         # PubWindow.to_dict() JSON 安全投影，随 Send 载荷下发）
 
 
 class AgentState(TypedDict, total=False):
@@ -90,6 +92,9 @@ class AgentState(TypedDict, total=False):
     # 分级作答（v2.3.0）：复合问题子问题覆盖状态（verifier 产出，responder 消费）
     aspect_verdicts: dict[str, Any] | None                    # LLM 可答性 judge：{"answerable": {面: [E#]}, "unanswerable": [...]}
     partial_missing: list[str]                                # 证据缺失面清单（final 下发前端「部分回答」徽标）
+    # 时序生态（第 2 步）：responder 产出，final 事件下发
+    time_window: dict[str, Any]                               # 时间窗 + 本轮论文窗内/窗外/未知清单
+    time_check: dict[str, Any]                                # 引用后验：{"outside": [E#], "undated": [E#]}
     # 防线与轨迹
     guardrails: Annotated[list[str], operator.add]
     trace: Annotated[list[dict[str, Any]], operator.add]

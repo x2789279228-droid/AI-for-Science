@@ -12,6 +12,7 @@ state.trace 同步累积（最终随 final 事件整体下发，前端以其为�
 from __future__ import annotations
 
 import json
+import os
 import queue as queue_mod
 import re
 import time
@@ -45,6 +46,7 @@ from ..rag.answering import (
     validate_citations,
     validate_memory_citations,
 )
+from ..rag.timewindow import PubWindow, freshness_for, library_years, parse_pub_window
 from ..rag.verify import verify_claims
 from . import cancel as cancel_mod
 from .state import (
@@ -319,13 +321,26 @@ def planner_node(state: AgentState, config=None) -> dict:
     for i, s in enumerate(steps, 1):
         s["step_id"] = f"s{round_no}-{i}"
     plan = {"steps": steps, "mode": mode}
+    # 发表时间窗（时序生态第 2 步）：学术模式解析问题 → plan.time_window；
+    # general 模式不解析（普通文档年份全是入库年，按未知处理，解析必然误导）。
+    # 无窗问题的 plan 键集合不变——下游读不到即零影响（逐字节一致约束）。
+    time_window = None
+    # SCHOLAR_DISABLE_TIME_WINDOW=1：时序特性 A/B 开关（评测改动前基线用——关掉后
+    # 计划不解析时间窗，检索降权/划分/标签/引用后验全部不触发，链路回到 2.3.x）
+    if not is_general and os.environ.get("SCHOLAR_DISABLE_TIME_WINDOW") != "1":
+        time_window = parse_pub_window(question)
+    if time_window is not None:
+        plan["time_window"] = time_window.to_dict()
+    tw_label = f" · 时间窗 {time_window.label()}" if time_window else ""
     title = "任务规划" + ("（重规划）" if retries > 0 else "")
     card = trace_card("planner", title, f"{len(steps)} 步 · {len(paper_ids)} 篇 × {len(aspects)} 面"
-                      + (" · 扇出已截断" if "fanout_truncated" in guardrails else ""),
-                      {"steps": steps, "truncated": "fanout_truncated" in guardrails})
+                      + (" · 扇出已截断" if "fanout_truncated" in guardrails else "") + tw_label,
+                      {"steps": steps, "truncated": "fanout_truncated" in guardrails,
+                       **({"time_window": plan["time_window"]} if time_window else {})})
     _emit(config, card)
     _emit_event(config, "plan", {"round": round_no, "mode": mode,
-                                 "steps": [_plan_step(s) for s in steps]})
+                                 "steps": [_plan_step(s) for s in steps],
+                                 **({"time_window": plan["time_window"]} if time_window else {})})
     return {"plan": plan, "trace": [card], "guardrails": guardrails}
 
 
@@ -336,12 +351,16 @@ def executor_entry_node(state: AgentState) -> dict:
 
 
 def fan_out(state: AgentState):
-    """显式 Send 并行扇出：每条 step 一路检索。空计划直接进 fuse。"""
+    """显式 Send 并行扇出：每条 step 一路检索。空计划直接进 fuse。
+
+    时序生态：Send 载荷带 plan.time_window（executor_node 传子图的键里 plan
+    已整体透传——零 schema 改动；此处显式下发到每路分支）。"""
     steps = state.get("plan", {}).get("steps", [])
     if not steps:
         return "executor_fuse"
     return [Send("retrieve_task", {"step": s, "retries": state.get("retries", 0),
-                                   "question": state.get("question", "")})
+                                   "question": state.get("question", ""),
+                                   "time_window": state.get("plan", {}).get("time_window")})
             for s in steps]
 
 
@@ -408,11 +427,29 @@ def retrieve_task_node(payload: dict, config=None) -> dict:
         search["hits"] = ([h for h in search["hits"] if not is_boilerplate_hit(h.get("text") or "")]
                           + _boil)
         search["channels"] = sorted(set(search.get("channels", []) + ["references"]))
+    # 时间窗降权（时序生态第 2 步，三层防线第①层）：命中打 year/in_window（整支
+    # 同篇论文 → 全组同值）；窗外命中移到分支尾部并标 time_demoted（沿用上方样板
+    # 降级先例——只重排不删除，无更好候选时窗外证据仍可入池）；未知年份中性不降权。
+    # 无窗时完全跳过——无窗问题检索链路逐字节一致（约束）。
+    window = PubWindow.from_dict(payload.get("time_window"))
+    tw_demoted = False
+    if window is not None:
+        py, _ysrc = library_years().get(step["paper_id"], (None, "unknown"))
+        in_win = window.contains(py)
+        search["hits"] = [{**h, "year": py, "in_window": in_win} for h in search["hits"]]
+        if in_win is False:
+            in_part = [h for h in search["hits"] if h.get("in_window") is not False]
+            out_part = [h for h in search["hits"] if h.get("in_window") is False]
+            search["hits"] = in_part + [{**h, "time_demoted": True} for h in out_part]
+            guardrails.append("time_window_demoted")
+            tw_demoted = True
     tagged = [{**h, "aspect": step["aspect"], "query": step["query"]} for h in search["hits"]]
     stat = {"paper_id": step["paper_id"], "query": step["query"], "aspect": step["aspect"],
             "hits": len(tagged), "channels": search["channels"],
             "bm25": search["bm25_count"], "dense": search["dense_count"]}
-    degraded = "（BM25 降级）" if guardrails else ""
+    degraded = "（BM25 降级）" if "retrieval_degraded:bm25_only" in guardrails else ""
+    if tw_demoted:
+        degraded += " · 窗外降权"
     card = trace_card("retrieve_task", "并行检索",
                       f"{step['query'][:26]}… → {len(tagged)} 块{degraded}" if len(step["query"]) > 26
                       else f"{step['query']} → {len(tagged)} 块{degraded}",
@@ -420,7 +457,7 @@ def retrieve_task_node(payload: dict, config=None) -> dict:
     _emit(config, card)
     _emit_event(config, "tool_result", {
         "step_id": step_id, "ok": True,
-        **({"degraded": "bm25_only"} if guardrails else {}),
+        **({"degraded": "bm25_only"} if "retrieval_degraded:bm25_only" in guardrails else {}),
         "summary": f"{step['query']} → {len(tagged)} 块{degraded}",
         "refs": [h.get("chunk_id", "") for h in tagged],
         "elapsed_ms": int((time.time() - t_call) * 1000),
@@ -485,6 +522,7 @@ def fuse_node(state: AgentState, config=None) -> dict:
             if is_compare:
                 rest = [h for h in rest if h.get("chunk_id") not in seen_cids]
         # 四层防御①最后一环：bge-reranker 全局精排（每问 1 次调用），失败降级回融合排序
+        _pool = list(fused)   # 重排池快照（时序「窗内回捞」候选来源）
         fused_final: list[dict] | None = None
         if indexing.rerank_available():
             fused_final = indexing.rerank_hits(state.get("question", ""), fused, top_k=8)
@@ -498,6 +536,23 @@ def fuse_node(state: AgentState, config=None) -> dict:
         else:
             fused = fused[:8]
             rerank_note = "rerank 降级/未配置 → 融合排序截断"
+        # 时间窗划分（时序生态第 2 步，三层防线第②层）：cross-encoder 只看文本不知道
+        # 年份，会把窗外证据捞回前 8——重排之后做稳定划分：in_window is False 的排到
+        # 后面，窗内与未知年份保持重排顺序；窗内候选若只停在重排池（未进前 8）则
+        # 回捞补位占掉窗外名额；每面保底补位仍在最后执行（下方 floor）。
+        if (state.get("plan", {}) or {}).get("time_window"):
+            _in_w = [h for h in fused if h.get("in_window") is not False]
+            _out_w = [h for h in fused if h.get("in_window") is False]
+            if _out_w:
+                _chosen = {h.get("chunk_id") for h in fused}
+                _rescue = [h for h in _pool if h.get("in_window") is True
+                           and h.get("chunk_id") not in _chosen]
+                if _rescue:
+                    fused = _in_w + _rescue[:len(_out_w)] + _out_w[len(_rescue):]
+                    rerank_note += " · 窗内回捞"
+                else:
+                    fused = _in_w + _out_w
+                    rerank_note += " · 窗外后置"
         if floor:
             # rerank/截断后仍保证每面最优在场（按 chunk_id 去重补位，Evidence 不重复）
             missing = [g for g in floor
@@ -757,7 +812,10 @@ def recover_node(state: AgentState, config=None) -> dict:
         for i, s in enumerate(steps, 1):
             s["step_id"] = f"s{round_no}-{i}"
         upd.update({"plan": {"steps": steps,
-                             "mode": state.get("plan", {}).get("mode", "single")},
+                             "mode": state.get("plan", {}).get("mode", "single"),
+                             # 时间窗随重检索计划保留（时序生态：重规划不丢窗）
+                             **({"time_window": state["plan"]["time_window"]}
+                                if state.get("plan", {}).get("time_window") else {})},
                     "retries": retries, "re_retrieve_count": re_retrieve,
                     "recover_route": "executor",
                     "guardrails": [f"insufficient_evidence:{re_retrieve}"] + guardrails_r1})
@@ -767,7 +825,9 @@ def recover_node(state: AgentState, config=None) -> dict:
                           {"strategy": "re_retrieve", "missing": missing, "rewrites": rewrites,
                            "truncated": bool(guardrails_r1)})
         plan_evt = {"round": round_no, "mode": state.get("plan", {}).get("mode", "single"),
-                    "steps": [_plan_step(s) for s in steps]}
+                    "steps": [_plan_step(s) for s in steps],
+                    **({"time_window": state["plan"]["time_window"]}
+                       if state.get("plan", {}).get("time_window") else {})}
 
     elif kind == "tool_failure":
         # ---- 策略②：工具失败降级 ----
@@ -858,6 +918,13 @@ def responder_node(state: AgentState, config=None) -> dict:
     no_evidence = NO_EVIDENCE_GENERAL if is_general else NO_EVIDENCE
     # 分级作答（v2.3.0）：子问题清单 + 证据缺失面（qa 路径消费；compare/writer/graph 自有覆盖机制）
     plan_aspects, missing_aspects = _aspect_coverage(state)
+    # 时序生态（第 2 步）：时间窗与时效画像提前就绪（finish 闭包在任何早退路径可用）。
+    # 有窗才计算——无窗问题链路逐字节一致；freshness 只在有窗时注入锚点。
+    window = PubWindow.from_dict((state.get("plan", {}) or {}).get("time_window"))
+    ev_hits = state.get("evidence", [])
+    if window is not None and ev_hits:
+        _fresh = freshness_for([h.get("paper_id", "") for h in ev_hits])
+        ev_hits = [{**h, "freshness": _fresh.get(h.get("paper_id", ""))} for h in ev_hits]
     # 模块七：记忆时间线注入（qa 路径消费；提前占位保证 finish 闭包在任何早退路径可用）
     memory_block, m_anchors = "", {}
     if state.get("use_memory", True):
@@ -867,8 +934,36 @@ def responder_node(state: AgentState, config=None) -> dict:
     else:
         m_gate = {"trigger": False}
 
+    def _time_outputs(answer: str) -> tuple[dict, list[str]]:
+        """有窗时的 final 附件：(time_window/time_check 载荷, 追加 guardrails)。
+
+        time_check 按回答实际引用的 E# 判（claims 之前的引用后验已完成——剔除非法
+        编号后仍可能引用窗外证据）；papers 按 Evidence Pack 去重后的论文清单分组。"""
+        if window is None:
+            return {}, []
+        cited = sorted({int(n) for n in re.findall(r"\[E(\d+)\]", answer or "")})
+        ev = {i: h for i, h in enumerate(ev_hits, 1)}
+        outside = [f"E{n}" for n in cited if ev.get(n, {}).get("in_window") is False]
+        undated = [f"E{n}" for n in cited if not ev.get(n, {}).get("year")]
+        papers: dict[str, list[str]] = {"in": [], "outside": [], "undated": []}
+        seen_pids: set[str] = set()
+        for h in ev_hits:
+            pid = h.get("paper_id", "")
+            if not pid or pid in seen_pids:
+                continue
+            seen_pids.add(pid)
+            iw = h.get("in_window")
+            key = "outside" if iw is False else ("undated" if iw is None else "in")
+            papers[key].append(pid)
+        payload = {**window.to_dict(), "papers": papers}
+        guards = [f"time_window_mismatch:{','.join(outside)}"] if outside else []
+        return {"time_window": payload,
+                "time_check": {"outside": outside, "undated": undated}}, guards
+
     def finish(answer: str, claims: list[dict], mode: str, summary: str,
                partial_missing: list[str] | None = None) -> dict:
+        tw_out, tw_guards = _time_outputs(answer)
+        guardrails.extend(tw_guards)
         card = trace_card("responder", "生成回答", summary,
                           {"mode": mode, "claims": len(claims), "agent": agent,
                            **({"partial_missing": partial_missing} if partial_missing else {})})
@@ -876,11 +971,13 @@ def responder_node(state: AgentState, config=None) -> dict:
         out: dict = {"answer": answer, "claims": claims, "mode": mode,
                      "guardrails": guardrails, "trace": [card], "retry_prompt": "",
                      "anchors": build_anchors({i: h for i, h in
-                                               enumerate(state.get("evidence", []), 1)})}
+                                               enumerate(ev_hits, 1)})}
         if m_anchors:
             out["memory_anchors"] = m_anchors   # M# → 会话轮次回放锚点（final 下发前端）
         if partial_missing:
             out["partial_missing"] = partial_missing
+        if tw_out:
+            out.update(tw_out)
         if is_compare:
             out["compare_table"] = state.get("compare_table") or {}
         return out
@@ -955,7 +1052,7 @@ def responder_node(state: AgentState, config=None) -> dict:
         return finish(WRITER_REFUSAL.format(n=len(hits), m=WRITER_MIN_EVIDENCE),
                       [], "refusal", f"Writer · 证据池 {len(hits)}/{WRITER_MIN_EVIDENCE} → 拒写")
 
-    eid_map = format_context(hits)[1]
+    eid_map = format_context(ev_hits, time_window=window.to_dict() if window else None)[1]
 
     # Graph：图谱证据在元数据层，无 LLM/降级时输出确定性指标摘要（不冒充生成）
     if agent == "graph" and (state.get("degraded") or not llm.available()):
@@ -1005,7 +1102,8 @@ def responder_node(state: AgentState, config=None) -> dict:
     if is_compare:
         messages = build_compare_messages(question, state.get("compare_table"), hits,
                                           language=language,
-                                          doc_mode=state.get("doc_mode", "paper"))
+                                          doc_mode=state.get("doc_mode", "paper"),
+                                          time_window=window.to_dict() if window else None)
     elif agent == "writer":
         # Writer：大纲先行（artifact 下发），正文随后按同一大纲流式生成
         aspects = list(dict.fromkeys(
@@ -1022,7 +1120,9 @@ def responder_node(state: AgentState, config=None) -> dict:
                                      doc_mode=state.get("doc_mode", "paper"),
                                      aspects=plan_aspects or None,
                                      missing=missing_aspects or None,
-                                     memory_block=memory_block)
+                                     memory_block=memory_block,
+                                     time_note=f"时间窗 {window.label()}" if window else "",
+                                     time_window=window.to_dict() if window else None)
     if retry_prompt and prev_answer:
         # recover 注入的纠错反馈：上一轮答案 + 具体违规点，定向修复而非盲重试
         messages += [{"role": "assistant", "content": prev_answer},
