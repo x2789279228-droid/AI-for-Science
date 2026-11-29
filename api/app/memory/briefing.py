@@ -102,9 +102,13 @@ def collect_new_evidence(hyp: dict, *, user_id: str = "local") -> list[dict]:
 
 # ---------- 证据时效（时序生态第 5 步：跨会话简报衔接，只陈述事实） ----------
 
-def _hypothesis_papers(hyp: dict) -> list[dict]:
+def _hypothesis_papers(hyp: dict, memo: dict[str, list[dict]] | None = None) -> list[dict]:
     """假设关联论文（meta.e_papers）：新事件带论文 id+年份；旧事件无 e_papers 时经
-    trace_store.get_trace(thread_id) 回查 final.anchors（诚实回查，查不到就空）。"""
+    trace_store.get_trace(thread_id) 回查 final（诚实回查，查不到就空）。
+
+    评审 D3：回查只取**被引用**的 E#（claims[].support[].eid）对应的锚点——与
+    runner._e_papers_of_final 同口径（看过 ≠ 引用了，全部锚点会高估论文面）；
+    memo 按 thread_id 记忆化，一次简报构建内同一会话只查一次。"""
     meta = hyp.get("meta") or {}
     papers = meta.get("e_papers")
     if isinstance(papers, list) and papers:
@@ -112,59 +116,100 @@ def _hypothesis_papers(hyp: dict) -> list[dict]:
     tid = hyp.get("thread_id") or ""
     if not tid:
         return []
+    if memo is not None and tid in memo:
+        return memo[tid]
     try:
         from .. import trace_store
         trace = trace_store.get_trace(tid)
         if not trace:
+            if memo is not None:
+                memo[tid] = []   # 空结果同样记忆化——缺失 trace 不反复回查
             return []
         final = next((ev.get("data") for ev in reversed(trace.get("events") or [])
                       if ev.get("kind") == "final"), None) or {}
+        anchors = final.get("anchors") or {}
+        claimed: list[str] = []
+        for c in final.get("claims") or []:
+            for s in (c.get("support") or []):
+                eid = str(s.get("eid", ""))
+                if eid and eid not in claimed:
+                    claimed.append(eid)
+        # claims 为空（抽取式回答/更老会话）：无「被引用」语义，回退全锚点
+        # （最多 4 篇）——有 claims 时严格取被引用的 E#（与 runner 同口径）
+        eids = claimed or [str(k) for k in anchors]
         out: list[dict] = []
         seen: set[str] = set()
-        for a in (final.get("anchors") or {}).values():
+        for eid in eids:
+            a = anchors.get(eid) or {}
             pid = a.get("paper_id") or ""
             if not pid or pid in seen:
                 continue
             seen.add(pid)
             out.append({"paper_id": pid, "year": a.get("year")})
-        return out[:4]
+        out = out[:4]
+        if memo is not None:
+            memo[tid] = out
+        return out
     except Exception as e:  # noqa: BLE001 —— 回查失败按无清单处理（时效行自动隐藏）
         log.info("e_papers trace 回查失败: %s", type(e).__name__)
         return []
 
 
-def _evidence_freshness(papers: list[dict]) -> dict | None:
-    """论文批次时效画像（简报 evidence_freshness）：只陈述事实，不参与判定，
-    不推进假设状态机。字段：年份范围 / 库内更晚引用（标题 ≤3）/ 有新版本的论文。"""
-    if not papers:
-        return None
+def _evidence_freshness_map(paper_ids: list[str]) -> dict[str, dict]:
+    """论文并集 → 时效画像 map（id → 时效字段）。评审 D3：一次简报内对**并集**
+    只调用一次 freshness_for（其内部按数据版本缓存引用图谱边）。"""
+    if not paper_ids:
+        return {}
     try:
         from ..rag.timewindow import freshness_for
-        fresh = freshness_for([p["paper_id"] for p in papers])
+        return freshness_for(paper_ids)
     except Exception as e:  # noqa: BLE001 —— 画像失败不阻断简报
         log.info("evidence_freshness 计算失败: %s", type(e).__name__)
-        return None
-    if not fresh:
-        return None
-    years = sorted({f["year"] for f in fresh.values() if f.get("year")})
-    ph = ",".join("?" * len(fresh))
+        return {}
+
+
+def _paper_titles(paper_ids: list[str]) -> dict[str, str]:
+    """批次标题（一次查询；失败时只报 id，不阻断简报）。"""
+    if not paper_ids:
+        return {}
+    ph = ",".join("?" * len(paper_ids))
     titles: dict[str, str] = {}
     try:
-        for r in db_query(f"SELECT id, title FROM papers WHERE id IN ({ph})", tuple(fresh)):
+        for r in db_query(f"SELECT id, title FROM papers WHERE id IN ({ph})",
+                          tuple(paper_ids)):
             titles[r["id"]] = (r["title"] or "").strip()
     except Exception:  # noqa: BLE001, S110 —— 标题缺失时只报 id
         pass
+    return titles
+
+
+def _evidence_freshness(papers: list[dict], fresh_map: dict[str, dict],
+                        titles: dict[str, str]) -> dict | None:
+    """单假设时效行（从并集画像中取该假设的论文子集）：只陈述事实，不参与判定，
+    不推进假设状态机。字段：年份范围 / 库内更晚引用（标题 ≤3）/ 有新版本的论文。
+
+    评审 D4：n_papers 只统计**有年份**的论文，无年份单列 n_papers_undated；
+    「有新版」按论文去重（fresh_map 按 id 键天然去重，此处保底再并集一次）。"""
+    if not papers or not fresh_map:
+        return None
+    fresh = {pid: f for p in papers
+             for pid, f in ((p["paper_id"], fresh_map.get(p["paper_id"])),) if f}
+    if not fresh:
+        return None
+    dated = {pid: f for pid, f in fresh.items() if f.get("year")}
+    years = sorted({f["year"] for f in dated.values()})
     newer_cited = sorted(
         ({"title": titles.get(pid, pid), "cited_by_newer": f["cited_by_newer"]}
          for pid, f in fresh.items() if f.get("cited_by_newer")),
         key=lambda x: -x["cited_by_newer"])[:3]
-    superseded = [{"title": titles.get(pid, pid)}
-                  for pid, f in fresh.items() if f.get("superseded_by")][:3]
+    superseded_ids = list(dict.fromkeys(
+        pid for pid, f in fresh.items() if f.get("superseded_by")))[:3]
     return {
-        "n_papers": len(fresh),
+        "n_papers": len(dated),
+        "n_papers_undated": len(fresh) - len(dated),
         "years": [years[0], years[-1]] if years else None,
         "newer_cited": newer_cited,
-        "superseded": superseded,
+        "superseded": [{"title": titles.get(pid, pid)} for pid in superseded_ids],
     }
 
 
@@ -238,6 +283,20 @@ def build_brief(*, conversation_id: str = "", user_id: str = "local",
     hyps = [h for h in store.list_events(kind="hypothesis", limit=100)
             if h["user_id"] == user_id and h["status"] in ACTIVE_STATUSES
             and (not conversation_id or h["conversation_id"] == conversation_id)]
+    # 时效批处理（评审 D3）：所有假设的论文并集只做一次 freshness_for 与一次标题
+    # 查询（此前逐假设两次全表查询 + 逐个画像——20 个假设就是 40+ 次查询）；
+    # trace 回查按 thread_id 记忆化（同一会话一次构建只查一次）。
+    papers_by_hyp: dict[str, list[dict]] = {}
+    union: dict[str, dict] = {}
+    trace_memo: dict[str, list[dict]] = {}
+    for hyp in hyps:
+        papers = _hypothesis_papers(hyp, trace_memo)
+        papers_by_hyp[hyp["id"]] = papers
+        for p in papers:
+            union.setdefault(p["paper_id"], p)
+    union_ids = list(union)
+    fresh_map = _evidence_freshness_map(union_ids)
+    titles = _paper_titles(list(fresh_map))
     items: list[dict] = []
     engine = "rule"
     for hyp in hyps:
@@ -263,8 +322,9 @@ def build_brief(*, conversation_id: str = "", user_id: str = "local",
             "evidence": evidence, "transitions_applied": transitions,
         }
         # 时序生态（第 5 步）：证据时效行（只陈述事实；无清单/计算失败 → 字段缺省，
-        # 前端行自动隐藏——旧会话回放零影响）
-        fresh = _evidence_freshness(_hypothesis_papers(hyp))
+        # 前端行自动隐藏——旧会话回放零影响）。评审 D3：无 e_papers 且无被引用
+        # 证据（回查为空）的假设不产出时效字段。
+        fresh = _evidence_freshness(papers_by_hyp.get(hyp["id"]) or [], fresh_map, titles)
         if fresh:
             item["evidence_freshness"] = fresh
         items.append(item)

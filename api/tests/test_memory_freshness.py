@@ -106,3 +106,126 @@ def test_brief_no_papers_field_absent():
     brief = briefing.build_brief(user_id=U, use_judge=False)
     item = next(i for i in brief["items"] if i["hypothesis"]["id"] == hyp["id"])
     assert "evidence_freshness" not in item
+
+
+# ---------------- 评审 D3：回查只取被引用 E# / thread 记忆化 / 查询批处理 ----------------
+
+def _anchor(pid: str, year: int | None) -> dict:
+    return {"paper_id": pid, "year": year, "page": 1, "section_path": "s",
+            "paper_label": "", "bbox": [], "chunk_id": "", "block_ids": []}
+
+
+def test_trace_lookup_cited_only():
+    """评审 D3 验收 3：trace 中只有 E2 被引用时，回查结果只含 E2 的论文。"""
+    from app.agents.runner import _e_papers_of_final
+    final = {"anchors": {"E1": {"paper_id": "fpA", "year": 2017},
+                         "E2": {"paper_id": "fpB", "year": 2018}},
+             "claims": [{"support": [{"eid": "E2"}]},
+                        {"support": [{"eid": "E1"}, {"eid": "E2"}]}]}
+    # runner 同口径：claims 里 E1、E2 都被引用 → 两篇都入清单（对照基准）
+    assert {p["paper_id"] for p in _e_papers_of_final(final)} == {"fpA", "fpB"}
+
+    final2 = {"anchors": {"E1": {"paper_id": "fpA", "year": 2017},
+                          "E2": {"paper_id": "fpB", "year": 2018}},
+              "claims": [{"support": [{"eid": "E2"}]}]}
+    hyp = store.add_event("hypothesis", "我假设回查只统计被引用的证据",
+                          user_id="u_d3", conversation_id="d3", turn=1,
+                          thread_id="d3:1", source="rule")
+    trace_store.append_trace(
+        "d3:1", "d3", 1, "问题", "done",
+        [("final", {"anchors": {k: {**_anchor(a["paper_id"], a["year"]), "paper_id": a["paper_id"],
+                                    "year": a["year"]}
+                                for k, a in final2["anchors"].items()},
+                    "answer": "x", "claims": final2["claims"], "mode": "generative"})])
+    papers = briefing._hypothesis_papers(hyp, {})
+    assert [p["paper_id"] for p in papers] == ["fpB"], "只取被引用的 E2 → 只有 fpB"
+
+
+def test_trace_lookup_memoized_per_thread():
+    """评审 D3：同一 thread_id 在一次构建内只查一次 trace。"""
+    calls = {"n": 0}
+    real_get = trace_store.get_trace
+
+    def counting(tid):
+        calls["n"] += 1
+        return real_get(tid)
+
+    u = "u_memo"
+    for i in range(2):   # 同一会话两个假设（turn 1/2），thread_id 相同
+        store.add_event("hypothesis", f"我假设记忆化第{i}条",
+                        user_id=u, conversation_id="d3m", turn=i + 1,
+                        thread_id="d3m:1", source="rule")
+    import app.memory.briefing as bf
+    orig = bf._hypothesis_papers
+
+    def memo_wrapped(hyp, memo=None):
+        return orig(hyp, memo if memo is not None else {})
+
+    # 直接驱动 build 内部路径：两个假设共享 thread_id → memo 命中 1 次
+    bf_trace = {"n": 0}
+    def counting2(tid):
+        bf_trace["n"] += 1
+        return real_get(tid)
+    monkey_trace = counting2
+    from unittest import mock
+    with mock.patch.object(trace_store, "get_trace", monkey_trace):
+        hyps = [h for h in store.list_events(kind="hypothesis", limit=100) if h["user_id"] == u]
+        memo: dict[str, list[dict]] = {}
+        papers = [bf._hypothesis_papers(h, memo) for h in hyps]
+    assert bf_trace["n"] == 1, "同 thread_id 只回查一次"
+    assert papers[0] == papers[1]
+
+
+def test_freshness_query_count_batched(monkeypatch):
+    """评审 D3 验收 1：假设数 1 与 20 时，时效相关 db.query 次数相同且 ≤ 6
+    （引用图谱缓存预热属冷启动成本，先完成再计数）。"""
+    briefing._evidence_freshness_map(["fpA", "fpB"])   # 预热（库内边缓存按数据版本）
+    import app.db as app_db
+    real_query = app_db.query
+    counter = {"n": 0}
+
+    def counting(sql, *a, **k):
+        if "FROM papers" in sql or '"references"' in sql:
+            counter["n"] += 1
+        return real_query(sql, *a, **k)
+
+    monkeypatch.setattr(app_db, "query", counting)
+    monkeypatch.setattr(briefing, "db_query", counting)
+
+    h1 = store.add_event("hypothesis", "我假设批处理查询一",
+                         user_id="u_q", conversation_id="d3q", turn=1,
+                         thread_id="d3q:1", source="rule",
+                         meta={"e_papers": [{"paper_id": "fpA", "year": 2017}]})
+    briefing.build_brief(user_id="u_q", use_judge=False)
+    n1 = counter["n"]
+    counter["n"] = 0
+    for i in range(20):
+        store.add_event("hypothesis", f"我假设批处理查询二十之{i}",
+                        user_id="u_q", conversation_id="d3q", turn=i + 2,
+                        thread_id=f"d3q:{i + 2}", source="rule",
+                        meta={"e_papers": [{"paper_id": "fpA", "year": 2017}]})
+    brief20 = briefing.build_brief(user_id="u_q", use_judge=False)
+    n20 = counter["n"]
+    assert n1 == n20, f"查询次数与假设数无关（{n1} vs {n20}）"
+    assert n20 <= 6, f"时效查询次数 ≤ 6（实测 {n20}）"
+    item = next(i for i in brief20["items"] if i["hypothesis"]["id"] == h1["id"])
+    assert item["evidence_freshness"]["n_papers"] == 1
+
+
+# ---------------- 评审 D4：n_papers 口径（只计有年份）+ n_papers_undated ----------------
+
+def test_freshness_dated_and_undated_counts():
+    """评审 D4：n_papers 只统计有年份论文；无年份单列 n_papers_undated。"""
+    from app import db
+    with db.tx() as c:
+        c.execute("INSERT OR REPLACE INTO papers(id,title,file_path,file_hash,arxiv_id,"
+                  "created_at,meta_json) VALUES"
+                  "('fpU','Undated For Brief','','hU','',1700000000,'{}')")
+    fresh_map = briefing._evidence_freshness_map(["fpA", "fpU"])
+    titles = briefing._paper_titles(["fpA", "fpU"])
+    fr = briefing._evidence_freshness(
+        [{"paper_id": "fpA", "year": 2017}, {"paper_id": "fpU", "year": None}],
+        fresh_map, titles)
+    assert fr and fr["n_papers"] == 1, "只统计有年份的论文"
+    assert fr["n_papers_undated"] == 1
+    assert fr["years"] == [2017, 2017]

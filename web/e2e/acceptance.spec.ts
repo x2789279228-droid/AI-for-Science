@@ -690,6 +690,12 @@ const PLAIN_ANCHORS = {
   E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
         chunk_id: "c1", block_ids: [] },
 };
+const SINGLE_YEAR_ANCHORS = {
+  E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c1", block_ids: [], year: 2017, in_window: null, cited_by_newer: 0 },
+  E2: { page: 2, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c2", block_ids: [], year: 2017, in_window: null, cited_by_newer: 2 },
+};
 
 /** B7：路由拦截只匹配 POST /api/chat 本体——其余方法/路径（history 等 GET）放行，
  *  避免会话加载等请求被 SSE mock 误拦。 */
@@ -731,4 +737,18 @@ test("㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数�
   await expect(page.locator(".md-body .anchor-chip").first()).toBeVisible();
   await expect(page.getByTestId("evidence-time-band")).toHaveCount(0);
   await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(0);
+
+  // 场景 C（评审 D1）：锚点全为同一年份、无时间窗 → 摘要行仍显示（单篇问答不静默）；
+  // E2 被更晚引用（cited_by_newer=2）→ 同篇论文按 id 去重后计 1 篇
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", routeChatPost(SINGLE_YEAR_ANCHORS));
+  await page.reload();
+  const first3 = page.getByTestId("demo-q-0");
+  await expect(first3).toBeVisible({ timeout: 20_000 });
+  await first3.click();
+  const band3 = page.getByTestId("evidence-time-band");
+  await expect(band3).toBeVisible({ timeout: 20_000 });
+  await expect(band3).toContainText("证据均来自 2017 年的论文（2 条）");
+  await expect(band3).toContainText("其中 1 篇被库内更晚的论文引用");
+  await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(1);
 });

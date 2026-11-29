@@ -74,10 +74,52 @@ interface Props {
   streaming?: boolean;
 }
 
+/** react-markdown 传给自定义组件的附加属性（node 不得透传到 DOM）。 */
+type MdComponentProps<P> = P & { node?: unknown };
+
+/** 外链（模块级稳定组件，评审 D2）：node 剔除后再展开，避免未知属性进 DOM。 */
+function ExternalLink({ node: _node, ...rest }: MdComponentProps<
+  React.ClassAttributes<HTMLAnchorElement> & React.HTMLAttributes<HTMLAnchorElement>>) {
+  return <a {...rest} target="_blank" rel="noreferrer" />;
+}
+
+type FreshSpanProps = MdComponentProps<
+  React.ClassAttributes<HTMLSpanElement> & React.HTMLAttributes<HTMLSpanElement>
+  & { "data-eid"?: string }>
+  & { anchorsRef?: React.RefObject<Record<string, Anchor> | undefined> };
+
+/** 引用 chip（模块级稳定组件，评审 D2）：此前该组件在渲染函数内定义，每次渲染
+ * 身份都变，流式输出时正文里所有 span（含 KaTeX 公式输出）被反复重挂载（闪烁）；
+ * anchors 经 ref 读取（流式增量不换组件身份）。 */
+function FreshSpan({ node: _node, anchorsRef, children, ...rest }: FreshSpanProps) {
+  // 时序生态（第 5 步）：按 data-eid 查锚点，超窗/有新版/被更晚引用的引用 chip
+  // 加 data-fresh 与说明（悬停可读）；视觉只加 6px 圆点（数据密集区不加装饰）
+  const eid = String(rest["data-eid"] ?? "").replace(/^\[|\]$/g, "");
+  const anchors = anchorsRef?.current;
+  const a = eid && !eid.startsWith("M") ? anchors?.[eid] : undefined;
+  const fresh = a && (a.in_window === false
+    || !!a.superseded_by || (a.cited_by_newer ?? 0) > 0);
+  if (!fresh) return <span {...rest}>{children}</span>;
+  const note = a!.in_window === false
+    ? "发表年份超出所问时间窗"
+    : a!.superseded_by
+      ? "该论文有新版本"
+      : `库内 ${a!.cited_by_newer} 篇更晚论文引用了它`;
+  return <span {...rest} data-fresh={note} title={note}>{children}</span>;
+}
+
 function MarkdownWithCitationsImpl({ text, anchors, onEvidence, onMemory, streaming }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const hasAnchors = !!anchors && Object.keys(anchors).length > 0;
   const plugins = useMemo(() => ({ remark: [remarkGfm, remarkMath], rehype: [rehypeKatex, rehypeCitations] }), []);
+  // 评审 D2：组件表一次构建（恒等稳定），anchors 最新值经 ref 进入 FreshSpan
+  const anchorsRef = useRef(anchors);
+  anchorsRef.current = anchors;
+  const components = useMemo(() => ({
+    a: ExternalLink,
+    span: (p: FreshSpanProps) => <FreshSpan {...p} anchorsRef={anchorsRef} />,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), []);
 
   // 事件委托：点击 [E#] chip → 原文浮层；[M#] chip → 会话回放（模块七）。
   // 无锚点数据（流式中/降级）时 chip 灰显不可点。
@@ -99,26 +141,7 @@ function MarkdownWithCitationsImpl({ text, anchors, onEvidence, onMemory, stream
       <ReactMarkdown
         remarkPlugins={plugins.remark}
         rehypePlugins={plugins.rehype}
-        components={{
-          a: (p) => <a {...p} target="_blank" rel="noreferrer" />,
-          // 时序生态（第 5 步）：按 data-eid 查锚点，超窗/有新版/被更晚引用的引用 chip
-          // 加 data-fresh 与说明（悬停可读）；视觉只加 6px 圆点（数据密集区不加装饰）
-          span: (p: React.ClassAttributes<HTMLSpanElement>
-            & React.HTMLAttributes<HTMLSpanElement>
-            & { node?: unknown; "data-eid"?: string }) => {
-            const eid = String(p["data-eid"] ?? "").replace(/^\[|\]$/g, "");
-            const a = eid && !eid.startsWith("M") ? anchors?.[eid] : undefined;
-            const fresh = a && (a.in_window === false
-              || !!a.superseded_by || (a.cited_by_newer ?? 0) > 0);
-            if (!fresh) return <span {...p} />;
-            const note = a!.in_window === false
-              ? "发表年份超出所问时间窗"
-              : a!.superseded_by
-                ? "该论文有新版本"
-                : `库内 ${a!.cited_by_newer} 篇更晚论文引用了它`;
-            return <span {...p} data-fresh={note} title={note}>{p.children}</span>;
-          },
-        }}
+        components={components}
       >
         {text}
       </ReactMarkdown>
