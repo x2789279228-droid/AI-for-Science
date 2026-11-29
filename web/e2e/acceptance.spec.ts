@@ -641,28 +641,27 @@ test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 
   const tm = page.getByTestId("time-machine");
   await expect(tm).toBeVisible({ timeout: 60_000 });
   const stats = page.getByTestId("tm-stats");
-  const initial = await stats.textContent();
-  // 把 tm-max 拉到最小年份（窗收窄到单年）→ 统计文本变化，画布仍在（不重建不白屏）
+  // 把 tm-max 拉到最小年份（窗收窄到单年）→ 统计离开默认口径，画布仍在（不重建不白屏）
   const maxSlider = page.getByTestId("tm-max");
   const min = await maxSlider.getAttribute("min");
   await maxSlider.fill(String(min));
-  await expect(stats).not.toHaveText(initial ?? "");
+  await expect(stats).not.toContainText("全部年份");
   await expect(page.locator("canvas").first()).toBeVisible();
-  // 重置 → 默认视图（统计文本复原）
+  // 重置 → 默认视图（统计回到「全部年份」口径）
   await page.getByTestId("tm-reset").click();
-  await expect(stats).toHaveText(initial ?? "");
+  await expect(stats).toContainText("全部年份");
 });
 
 function sseChatMock(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {
   return async (route) => {
     const answer = "方法来自先前工作 [E1]，后续改进见 [E2]。";
     const frames = [
-      `event: delta\ndata: ${JSON.stringify({ text: answer })}\n`,
+      `event: delta\ndata: ${JSON.stringify({ text: answer })}\n\n`,
       `event: final\ndata: ${JSON.stringify({
         answer, claims: [], mode: "generative", guardrails: [],
         anchors, thread_id: "t-mock-fresh", conversation_id: "c-mock-fresh",
-      })}\n`,
-      "event: done\ndata: {}\n",
+      })}\n\n`,
+      "event: done\ndata: {}\n\n",
     ].join("");
     await route.fulfill({ status: 200,
       headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
