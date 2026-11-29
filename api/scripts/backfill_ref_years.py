@@ -1,15 +1,17 @@
-"""references.year 回填（时序生态第 1 步）：按 `raw` 重算年份，修复历史误解析。
+"""references.year 回填（时序生态第 1 步 + 评审 E1 规则）：按 `raw` 重算年份，修复历史误解析。
 
 实测基线（2026-11-29，scholar.db 2500 条）：旧正则把 arXiv 编号首段当年份——
 `1907.11692`（RoBERTa, 2019）被记成 1907 年，1901–1912 误解析 151 条、
 2001–2012 误解析 153 条（多为 2001–2022 年论文编号首段）；year>0 仅 51%。
 
-规则与 parsing.pipeline._ref_year 同源：arXiv 编号前两位定年优先；否则剔除
-arXiv/DOI 片段后取最后一个落在 1990…明年的年份；都不满足记 0。
+规则与 parsing.pipeline._ref_year 同源（评审 E1 后：全部编号形态剔除 + 下界 1900）：
+arXiv 编号前两位定年优先；否则剔除全部编号形态/DOI 片段后取最后一个落在
+1900…明年的年份；都不满足记 0。
 
 幂等：只改 `year` 一个字段；计算结果与现值相同的行不写。
 默认 dry-run（只输出修改计数），加 --apply 才落库；DocIR JSON 带
-`references[].year` 一并回填（同一规则，同幂等语义）。
+`references[].year` 一并回填（同一规则，同幂等语义；评审 E2：按文件加异常
+保护，失败时如实报告已改与未改的文件数）。
 
 用法：cd api && uv run python scripts/backfill_ref_years.py [--apply]
 """
@@ -67,30 +69,35 @@ def main() -> int:
                 c.execute('UPDATE "references" SET year=? WHERE id=?', (year, rid))
     print(f"已回填 {len(updates)} 条 references.year")
 
-    # DocIR JSON：references[].year 同一规则回填（幂等；无 references 键的文件跳过）
+    # DocIR JSON：references[].year 同一规则回填（幂等；无 references 键的文件跳过）。
+    # 评审 E2：逐文件异常保护——单个文件读/写失败不中断整批，结束如实报告
+    # 已改与未改（失败）文件数。
     docir_files = sorted(Path(DOCIR_DIR).glob("*.json"))
-    n_files = n_refs = 0
+    n_files = n_refs = n_failed = 0
     for p in docir_files:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
-        except (ValueError, OSError):
-            continue
-        refs = data.get("references")
-        if not isinstance(refs, list) or not refs:
-            continue
-        touched = False
-        for ref in refs:
-            if not isinstance(ref, dict) or "raw" not in ref:
+            refs = data.get("references")
+            if not isinstance(refs, list) or not refs:
                 continue
-            new = _calc(ref.get("raw") or "")
-            if new != int(ref.get("year") or 0):
-                ref["year"] = new
-                n_refs += 1
-                touched = True
-        if touched:
-            p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            n_files += 1
-    print(f"DocIR：扫 {len(docir_files)} 个 JSON，改 {n_refs} 条 references[].year（{n_files} 个文件）")
+            touched = False
+            for ref in refs:
+                if not isinstance(ref, dict) or "raw" not in ref:
+                    continue
+                new = _calc(ref.get("raw") or "")
+                if new != int(ref.get("year") or 0):
+                    ref["year"] = new
+                    n_refs += 1
+                    touched = True
+            if touched:
+                p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                n_files += 1
+        except (ValueError, OSError, TypeError) as e:
+            n_failed += 1
+            print(f"DocIR 文件失败 {p.name}: {type(e).__name__}: {e}")
+            continue
+    print(f"DocIR：扫 {len(docir_files)} 个 JSON，改 {n_refs} 条 references[].year"
+          f"（{n_files} 个文件）" + (f" · 失败 {n_failed} 个文件（未改）" if n_failed else ""))
     return 0
 
 

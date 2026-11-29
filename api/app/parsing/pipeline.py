@@ -38,6 +38,19 @@ _VENUE_OPENERS = {"in", "proceedings", "advances", "journal", "conference", "int
                   "iclr", "cvpr", "acl", "emnlp", "naacl", "foundations", "trends"}
 _REF_ANOMALY_RATIO = 4.0  # 单条长度 > max(4×中位, 400字) → anomaly（脏块暴露，降噪声）
 _ARXIV_ID = re.compile(r"arxiv[:\s]*(\d{4}\.\d{4,5})(v\d+)?", re.IGNORECASE)
+# 评审 E1：年份扫描前剔除**全部** arXiv 编号形态——带或不带前缀（"arXiv:1907.11692"
+# / "ArXiv, abs/2004.04012"）、arxiv.org/abs|pdf/…、带 vN；裸编号也剥（无前缀形态
+# 同样会被当成年份）。老式 cs/0703100 无点号不匹配，不影响年份扫描。
+# 第一种形态容许编号点号后断行/空格（"…/abs/1905. 11946" URL 换行残片——
+# 不剥则 "1905" 落在真实年份之后被当「最后一个年份」误选）。
+_ARXIV_ANY = re.compile(
+    r"(?:arxiv\.org/(?:abs|pdf)/|abs/)\s*\d{4}\.\s?\d{4,5}(?:v\d+)?\b"
+    r"|(?:arxiv\s*[:\s,]*\s*(?:abs/)?|eprint\s*:?\s*)?\b\d{4}\.\d{4,5}(?:v\d+)?\b",
+    re.IGNORECASE)
+# 页码区间剔除（评审 E2 门禁 1901–1912=0 的根因修复）：起点非年份形态的
+# "1877– 1901" 型页码范围——起点是 1–3 位数字或 18xx；起点本身是年份形态
+# （如 2019–2021）的年份区间不动。
+_PAGE_RANGE = re.compile(r"\b(?:\d{1,3}|1[0-8]\d{2})\s*[–—-]\s*(?:19|20)\d{2}\b")
 _DOI = re.compile(r"10\.\d{4,9}/[\w.\-/:]+", re.IGNORECASE)
 _APPENDIX_HEAD = re.compile(r"^(?:[a-zA-Z]\s+)?(appendices|appendix|附录|附錄)\b", re.IGNORECASE)
 _BACKMATTER_HEAD = re.compile(r"^(index|notation|glossary|acknowledg|author index|subject index)", re.IGNORECASE)
@@ -348,19 +361,24 @@ def _ref_block_texts(blocks: list[dict], start: int) -> list[str]:
 def _ref_year(raw: str, arxiv_match: re.Match | None) -> int:
     """参考文献年份（时序生态第 1 步，修复「arXiv 编号被当年份」误解析）。
 
-    - 有 arXiv 编号：新制编号 YYMM.NNNNN 的前两位即年份后两位——`1907.11692`
-      是 2019 年的 RoBERTa，旧正则会把编号首段 "1907" 记成 1907 年；
-    - 无编号：剔除 arXiv/DOI 片段后取**最后一个**落在 1990…明年 的年份
-      （学术引用条目年份惯例在尾部，取最后避免条目内提及的旧文献年份抢先）；
+    - 有 arXiv 编号（`arxiv[:…]` 前缀形态，_ARXIV_ID）：新制编号 YYMM.NNNNN 的
+      前两位即年份后两位——`1907.11692` 是 2019 年的 RoBERTa，旧正则会把编号
+      首段 "1907" 记成 1907 年；
+    - 无编号：剔除**全部编号形态**（评审 E1：带/不带前缀、arxiv.org/abs|pdf、
+      "ArXiv, abs/2004.04012"；老式 "cs/0703100" 无点号不匹配、不误伤）与 DOI
+      片段后，取**最后一个**落在 1900…明年 的年份（下界 1900：1953 年 Taylor
+      Cloze 等经典文献是真实年份，此前 1990 下界把它们丢了；学术引用条目年份
+      惯例在尾部，取最后避免条目内提及的旧文献年份抢先）；
     - 都不满足记 0（未知；时序语义里未知按未知处理，绝不猜入库年）。
     """
     if arxiv_match:
         return 2000 + int(arxiv_match.group(1)[:2])
     import datetime
     max_year = datetime.date.today().year + 1
-    cleaned = _DOI.sub(" ", _ARXIV_ID.sub(" ", raw))
+    cleaned = _DOI.sub(" ", _ARXIV_ANY.sub(" ", raw))
+    cleaned = _PAGE_RANGE.sub(" ", cleaned)
     years = [int(m.group(0)) for m in re.finditer(r"(?<!\d)(?:19|20)\d{2}(?!\d)", cleaned)]
-    years = [y for y in years if 1990 <= y <= max_year]
+    years = [y for y in years if 1900 <= y <= max_year]
     return years[-1] if years else 0
 
 
