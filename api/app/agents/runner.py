@@ -81,6 +81,24 @@ def _resume_doc_mode(paper_ids_json: str) -> None:
     set_doc_mode("paper")
 
 
+def _e_papers_of_final(final: dict) -> list[dict]:
+    """时序生态（第 5 步）：e_papers = 本轮**被引用** E#（claims[].support[].eid）
+    对应的论文 id 与年份——跨会话简报时效行的事实来源；未被引用的证据不入清单。
+    （评审 C5：抽成纯函数，行为可测。）"""
+    anchors = final.get("anchors") or {}
+    e_papers: list[dict] = []
+    _seen_pids: set[str] = set()
+    for c in final.get("claims") or []:
+        for s in (c.get("support") or []):
+            a = anchors.get(str(s.get("eid", ""))) or {}
+            pid = a.get("paper_id") or ""
+            if not pid or pid in _seen_pids:
+                continue
+            _seen_pids.add(pid)
+            e_papers.append({"paper_id": pid, "year": a.get("year")})
+    return e_papers
+
+
 def _spawn_memory_extraction(final: dict, question: str, thread_id: str,
                              conversation_id: str | None, turn: int | None,
                              use_memory: bool = True) -> None:
@@ -93,18 +111,7 @@ def _spawn_memory_extraction(final: dict, question: str, thread_id: str,
     anchors = final.get("anchors") or {}
     e_refs = sorted({str(k) for k in anchors},
                     key=lambda s: int(re.sub(r"\D", "", s) or 0))
-    # 时序生态（第 5 步）：e_papers = 本轮**被引用** E#（claims[].support[].eid）对应
-    # 的论文 id 与年份——跨会话简报时效行的事实来源；未被引用的证据不入清单。
-    e_papers: list[dict] = []
-    _seen_pids: set[str] = set()
-    for c in final.get("claims") or []:
-        for s in (c.get("support") or []):
-            a = anchors.get(str(s.get("eid", ""))) or {}
-            pid = a.get("paper_id") or ""
-            if not pid or pid in _seen_pids:
-                continue
-            _seen_pids.add(pid)
-            e_papers.append({"paper_id": pid, "year": a.get("year")})
+    e_papers = _e_papers_of_final(final)
 
     def _run() -> None:
         try:

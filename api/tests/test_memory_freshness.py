@@ -30,7 +30,10 @@ def _seed():
     with db.tx() as c:
         c.execute("INSERT OR REPLACE INTO papers(id,title,file_path,file_hash,arxiv_id,"
                   "created_at,meta_json) VALUES"
-                  "('fpA','Fresh Core Paper','','hA','1706.99999',1700000000,'{}'),"
+                  # arXiv 基 id 须与其他测试模块错开（如 test_graph_temporal 的
+                  # 1706.99999）——_citation_graph 的版本族 canonical 合并按「最新
+                  # created_at 胜出」，同基 id 会让本模块的论文被并族重映射（评审 C3）
+                  "('fpA','Fresh Core Paper','','hA','1712.00003',1700000000,'{}'),"
                   "('fpB','Fresh Successor','','hB','1810.00001',1700000000,'{}')")
     yield
     with db.tx() as c:

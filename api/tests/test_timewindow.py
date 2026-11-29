@@ -85,6 +85,51 @@ def test_zh_recent():
     assert w is not None and w.mode == "recent" and w.y_from == 2025 and w.n == 2
 
 
+def test_zh_recent_composite_numerals():
+    """评审 C1：中文复合数词完整解析（一~九十九）——此前数词表只有单字，
+    「近二十年」解析出 y_from=2027 的空窗，全部证据被判窗外。"""
+    cases = [("近二十年", 20, 2007), ("近十五年", 15, 2012),
+             ("近一两年", 2, 2025), ("近十年", 10, 2017),
+             ("近三十年", 30, 1997), ("近二十三年", 23, 2004)]
+    for q, n, y_from in cases:
+        w = win(f"{q}的研究进展")
+        assert w is not None, q
+        assert w.mode == "recent" and w.n == n and w.y_from == y_from, q
+
+
+def test_zh_recent_ji_unknown_no_window():
+    """评审 C1：「几」= 数量未知 → 不触发时间窗，绝不猜（近几年/近十几年）。"""
+    for q in ("近几年有哪些重要进展", "近几十年的变化", "近十几年提出的方法"):
+        assert win(q) is None, q
+
+
+def test_zh_recent_random_invariant():
+    """评审 C1 验收 4：随机数词表达（固定种子 ≥100 条）——凡返回窗口，
+    必包含当年（y_from ≤ 当年且上界无界），y_from ≤ y_to。"""
+    import random
+    rng = random.Random(20261129)
+    digits = "一二两三四五六七八九十"
+
+    def numeral() -> str:
+        form = rng.random()
+        if form < 0.4:
+            return rng.choice(digits)                      # 一~九
+        if form < 0.6:
+            return "十" + (rng.choice(digits) if rng.random() < 0.5 else "")   # 十/十几
+        tens = rng.choice("二三四五六七八九")
+        return tens + "十" + (rng.choice(digits) if rng.random() < 0.5 else "")  # 二十~九十九
+
+    texts = [f"近{numeral()}年" for _ in range(120)]
+    assert any(win(t) is not None for t in texts), "随机池里应有可解析表达"
+    for t in texts:
+        w = win(t)
+        if w is None:
+            continue
+        assert w.y_from is not None and w.y_from <= 2026, f"{t} → {w.to_dict()}"
+        assert w.y_to is None or w.y_from <= w.y_to, f"{t} → {w.to_dict()}"
+        assert w.contains(2026) is not False, f"近 N 年窗口必包含当年: {t}"
+
+
 def test_zh_recent_injected_now_changes_anchor():
     # 可注入 now：2024 年问「近三年」→ 2022 起
     w = win("近三年有哪些进展", now=datetime.datetime(2024, 5, 1, tzinfo=_TZ8).timestamp())
@@ -120,6 +165,39 @@ def test_en_recent():
     assert w is not None and w.mode == "recent" and w.y_from == 2024 and w.n == 3
     w = win("progress in past 5 years")
     assert w is not None and w.mode == "recent" and w.y_from == 2022 and w.n == 5
+
+
+# ---------------- 评审 C2：其余解析缺口 ----------------
+
+def test_zh_qi_range():
+    """「从 X 年起到 Y 年」保留上界成 range（此前「起」截断后到不了第二条规则）。"""
+    w = win("从 2019 年起到 2021 年的研究都有哪些")
+    assert w is not None and w.mode == "range" and w.y_from == 2019 and w.y_to == 2021
+    w = win("自 2019 年起至 2021 年的工作")
+    assert w is not None and w.mode == "range" and w.y_from == 2019 and w.y_to == 2021
+
+
+def test_zh_fullwidth_tilde_range():
+    """全角「～」「〜」作为范围分隔符。"""
+    for q in ("2019～2021 年的论文", "2019〜2021 年的论文"):
+        w = win(q)
+        assert w is not None and w.mode == "range" and w.y_from == 2019 and w.y_to == 2021, q
+
+
+def test_en_number_word_recent():
+    """英文数词：last five years → since 2022；组合数词 twenty years。"""
+    w = win("What changed in the last five years?")
+    assert w is not None and w.mode == "recent" and w.y_from == 2022 and w.n == 5
+    w = win("progress over the past twenty years")
+    assert w is not None and w.mode == "recent" and w.y_from == 2007 and w.n == 20
+
+
+def test_year_before_exclusive_and_relative_no_window():
+    """「2020 年前」= 不含 2020 的截至窗（仅四位年份）；「三年前」相对表达不触发。"""
+    w = win("2020 年前的论文里有哪些方法")
+    assert w is not None and w.mode == "until" and w.y_to == 2019
+    assert win("三年前的实验是怎么做的") is None
+    assert win("三年前的方法") is None
 
 
 # ---------------- 触发边界：不触发 ----------------

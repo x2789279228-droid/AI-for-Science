@@ -427,9 +427,11 @@ def retrieve_task_node(payload: dict, config=None) -> dict:
         search["hits"] = ([h for h in search["hits"] if not is_boilerplate_hit(h.get("text") or "")]
                           + _boil)
         search["channels"] = sorted(set(search.get("channels", []) + ["references"]))
-    # 时间窗降权（时序生态第 2 步，三层防线第①层）：命中打 year/in_window（整支
-    # 同篇论文 → 全组同值）；窗外命中移到分支尾部并标 time_demoted（沿用上方样板
-    # 降级先例——只重排不删除，无更好候选时窗外证据仍可入池）；未知年份中性不降权。
+    # 时间窗打标（时序生态第 2 步，三层防线第①层）：命中打 year/in_window（整支
+    # 同篇论文 → 全组同值）。口径澄清（评审 C5）：每路分支只含单篇论文，全部命中
+    # 同属窗内或窗外，此处的「移到分支尾部」不改变任何块的实际次序——真正起作用的
+    # 窗外后置在 fuse 的重排后稳定划分（第②层）；本层职责是打标，把年份与窗内外
+    # 判定递给下游（划分 / format_context 标签 / 锚点字段）。未知年份中性。
     # 无窗时完全跳过——无窗问题检索链路逐字节一致（约束）。
     window = PubWindow.from_dict(payload.get("time_window"))
     tw_demoted = False

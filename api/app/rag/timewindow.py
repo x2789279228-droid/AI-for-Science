@@ -11,7 +11,7 @@
 触发边界：
 - 裸年份不触发（"BERT 是 2018 年提出的吗" 无窗）；
 - 「最新/近期」这类无明确边界的表达不触发（需单独的近因排序策略，见清单 §六）；
-- 「近几年」的「几」按 3 处理（代码内注释的约定值，测试锁定）。
+- 含「几」的数量未知表达（近几年/近十几年）不触发——绝不猜（评审 C1）。
 
 边界语义（测试锁定）：「及以后/以来/起/since/from/until/by/截至」含边界年；
 「之后/以后/after/之前/以前/before」不含边界年（严格读法）。
@@ -24,9 +24,17 @@ from dataclasses import dataclass
 
 from .. import cache, db
 
-# 中文数字（「近 N 年」支持 一~十/两/几；几=3 为约定值）
-_CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
-           "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "几": 3}
+# ---------- 数词解析（评审 C1：中文完整数词 一~九十九；约数绝不猜） ----------
+_CN_DIGIT = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+             "六": 6, "七": 7, "八": 8, "九": 9}
+_EN_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+           "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+           "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+           "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+           "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+           "seventy": 70, "eighty": 80, "ninety": 90}
+# 长词优先（防 "two" 抢先匹配 "twenty" 的前缀位置——交替按长度降序排列）
+_EN_NUM_ALT = "|".join(sorted(_EN_NUM, key=len, reverse=True))
 
 _Y = r"(?:19|20)\d{2}"
 
@@ -78,11 +86,47 @@ class PubWindow:
             return None
 
 
-def _num(m: re.Match) -> int:
-    s = m.group("n")
+def _cn_to_int(s: str) -> int | None:
+    """中文数词 → 整数（一~九十九，含 十/十五/二十/二十三 等组合）。
+
+    约数口径（评审 C1，绝不猜）：
+    - 含「几」→ None（数量未知：近几年/近十几年不触发时间窗）；
+    - 「一两」→ 2（近一两年 = 2 年窗，测试锁定）。
+    """
     if s.isdigit():
         return int(s)
-    return _CN_NUM.get(s, 0)
+    if "几" in s:
+        return None
+    if s == "一两":
+        return 2
+    if "十" in s:
+        head, _, tail = s.partition("十")
+        tens = 1 if not head else _CN_DIGIT.get(head)
+        ones = 0 if not tail else _CN_DIGIT.get(tail)
+        if tens is None or ones is None:
+            return None
+        return tens * 10 + ones
+    return _CN_DIGIT.get(s)
+
+
+def _en_to_int(s: str) -> int | None:
+    """英文数词（one~ninety 及 twenty-one 型组合）→ 整数；未知词 → None。"""
+    total = 0
+    for part in s.lower().replace("-", " ").split():
+        v = _EN_NUM.get(part)
+        if v is None:
+            return None
+        total += v
+    return total or None
+
+
+def _num(s: str) -> int | None:
+    """数词统一入口：阿拉伯数字 / 中文 / 英文；无法确定 → None（绝不猜）。"""
+    if s.isdigit():
+        return int(s)
+    if re.search(r"[\u4e00-\u9fff]", s):
+        return _cn_to_int(s)
+    return _en_to_int(s)
 
 
 def _since(y: int, expr: str, inclusive: bool = True) -> PubWindow:
@@ -108,8 +152,11 @@ def _until_g(m: re.Match, inclusive: bool = True) -> PubWindow:
     return _until(int(m.group(1)), m.group(0), inclusive)
 
 
-def _recent(m: re.Match, now_year: int) -> PubWindow:
-    n = _num(m)
+def _recent(m: re.Match, now_year: int) -> PubWindow | None:
+    """近 N 年 → [now−N+1, ∞)。N 未知（含「几」）→ None：不触发时间窗（评审 C1）。"""
+    n = _num(m.group("n"))
+    if not n or n <= 0:
+        return None
     return PubWindow(m.group(0), "recent", now_year - n + 1, None, n=n)
 
 
@@ -123,9 +170,12 @@ class _NowYear:
 
 # 规则表：(正则, 构造器(match, now_year))。顺序即优先级：range 最具体最先；
 # 含边界（及以后/以来/起/截至）先于严格读法（之后/以前），防「及以后」被「以后」抢匹配。
-_RULES: list[tuple[re.Pattern, Callable[..., PubWindow]]] = [
+_RULES: list[tuple[re.Pattern, Callable[..., PubWindow | None]]] = [
     # ---------- 中文 ----------
-    (re.compile(rf"(?<!\d)({_Y})\s*年?\s*(?:到|至|—|–|~|－|-)\s*({_Y})\s*年?"),
+    (re.compile(rf"(?<!\d)({_Y})\s*年?\s*(?:到|至|—|–|~|～|〜|－|-)\s*({_Y})\s*年?"),
+     lambda m, ny: _range(m)),
+    # 「从 X 年起到 Y 年」：全角「起」+ 到 至（评审 C2 补），保留上界成 range
+    (re.compile(rf"(?:从|自)\s*({_Y})\s*年\s*起\s*(?:到|至|—|–|~|～|〜|－|-)?\s*({_Y})\s*年?"),
      lambda m, ny: _range(m)),
     (re.compile(rf"(?:自|从)?\s*({_Y})\s*年\s*(?:及以后|及之后|及其后|以来|起)"),
      lambda m, ny: _since_g(m, inclusive=True)),
@@ -137,14 +187,19 @@ _RULES: list[tuple[re.Pattern, Callable[..., PubWindow]]] = [
      lambda m, ny: _since_g(m, inclusive=True)),
     (re.compile(rf"({_Y})\s*年\s*(?:之前|以前)"),
      lambda m, ny: _until_g(m, inclusive=False)),
+    # 「2020 年前」= 不含 2020 的截至窗（评审 C2：仅限四位年份——「三年前」这类
+    # 相对表达因 {_Y} 限定不触发，与「X 年之前」同语义）
+    (re.compile(rf"({_Y})\s*年前"),
+     lambda m, ny: _until_g(m, inclusive=False)),
     (re.compile(rf"({_Y})\s*年\s*(?:之后|以后)"),
      lambda m, ny: _since_g(m, inclusive=False)),
-    (re.compile(r"(?:近|最近|过去)\s*(?P<n>[一二两三四五六七八九十\d]+)\s*个?年"),
+    # 数词含「几」→ _recent 返回 None（数量未知不触发）；「一两」按 2（评审 C1）
+    (re.compile(r"(?:近|最近|过去)\s*(?P<n>[一二两三四五六七八九十几\d]+)\s*个?年"),
      lambda m, ny: _recent(m, ny.year)),
     # ---------- 英文 ----------
     (re.compile(rf"\bbetween\s+({_Y})\s+and\s+({_Y})\b", re.IGNORECASE),
      lambda m, ny: _range(m)),
-    (re.compile(rf"(?<!\d)({_Y})\s*(?:-|–|—|~|to|through)\s*({_Y})(?!\d)", re.IGNORECASE),
+    (re.compile(rf"(?<!\d)({_Y})\s*(?:-|–|—|~|～|〜|to|through)\s*({_Y})(?!\d)", re.IGNORECASE),
      lambda m, ny: _range(m)),
     (re.compile(rf"\b(?:since|from)\s+({_Y})\b", re.IGNORECASE),
      lambda m, ny: _since_g(m, inclusive=True)),
@@ -154,7 +209,9 @@ _RULES: list[tuple[re.Pattern, Callable[..., PubWindow]]] = [
      lambda m, ny: _until_g(m, inclusive=True)),
     (re.compile(rf"\bbefore\s+({_Y})\b", re.IGNORECASE),
      lambda m, ny: _until_g(m, inclusive=False)),
-    (re.compile(r"\b(?:last|past|recent)\s+(?P<n>\d+)\s+years?\b", re.IGNORECASE),
+    # 英文数词（评审 C2）：last/past/recent + one~ninety（含 twenty-one 型组合）
+    (re.compile(rf"\b(?:last|past|recent)\s+(?P<n>\d+|(?:{_EN_NUM_ALT})(?:[\s\-](?:{_EN_NUM_ALT}))?)\s+years?\b",
+                re.IGNORECASE),
      lambda m, ny: _recent(m, ny.year)),
 ]
 
@@ -163,6 +220,8 @@ def parse_pub_window(text: str, now: float | None = None) -> PubWindow | None:
     """问题文本 → 发表时间窗；无命中返回 None（裸年份/模糊表达不触发，绝不猜）。
 
     now：可注入当前时刻（epoch 秒；缺省取真实当天），供测试固定「近 N 年」。
+    不变量守卫（评审 C1）：返回窗必须满足 y_from ≤ 当年，且同时有上下界时
+    y_from ≤ y_to——违例说明解析器自身出错（如数词解析错），记日志放弃该窗。
     """
     import datetime
     if now is not None:
@@ -174,8 +233,16 @@ def parse_pub_window(text: str, now: float | None = None) -> PubWindow | None:
         m = pat.search(text or "")
         if m:
             w = build(m, ny)
-            if w.y_from is not None or w.y_to is not None:
-                return w
+            if w is None or (w.y_from is None and w.y_to is None):
+                continue   # 数量未知（含「几」）等：该规则放弃，继续尝试后续规则
+            bad = ((w.y_from is not None and w.y_from > now_year)
+                   or (w.y_from is not None and w.y_to is not None and w.y_from > w.y_to))
+            if bad:
+                from ..log import logger
+                logger.warning(f"parse_pub_window 不变量违例 → 放弃该窗: "
+                               f"{w.to_dict()} (now={now_year})", module="timewindow")
+                continue
+            return w
     return None
 
 
@@ -197,16 +264,23 @@ def _paper_year_info(row) -> tuple[int | None, str]:
     return None, "unknown"
 
 
-# id → (year, year_source)，键 = data_revision（写路径 bump 自然失效）
-_years_cache: dict[int, dict[str, tuple[int | None, str]]] = {}
+# id → (year, year_source)，键 = data_revision（写路径 bump 自然失效）。
+# 用注册型 TTLCache（而非裸 dict）：conftest 的 autouse 缓存隔离 fixture 走
+# cache.clear_all() 清注册缓存——裸 dict 跨测试存活会把上一个用例的年份漏给
+# 后续用例（评审 C3 实测复现：共享测试库逐用例补种论文 → 陈旧年份/陈旧边）。
+_years_cache = cache.TTLCache(maxsize=8, ttl=300.0)
 
 
 def library_years() -> dict[str, tuple[int | None, str]]:
-    """全库 active 论文 id → (year, year_source)。按数据版本缓存。"""
+    """全库 active 论文 id → (year, year_source)。按数据版本缓存。
+
+    读库失败（评审 C4）：返回空且**不写缓存**——数据库恢复后的下一次调用立即
+    拿到真实年份，不会把失败结果钉在缓存里直到数据版本变化。
+    """
     rev = cache.get_revision()
     hit = _years_cache.get(rev)
     if hit is not None:
-        return hit
+        return hit[0]
     out: dict[str, tuple[int | None, str]] = {}
     try:
         rows = db.query("SELECT id, arxiv_id, pub_year FROM papers WHERE status='active'")
@@ -214,18 +288,42 @@ def library_years() -> dict[str, tuple[int | None, str]]:
             out[r["id"]] = _paper_year_info(r)
     except Exception as e:  # noqa: BLE001 —— 读库失败按全未知处理，不阻断问答
         from ..log import logger
-        logger.warning(f"library_years 读库失败 → 全未知: {type(e).__name__}", module="timewindow")
-    _years_cache.clear()
-    _years_cache[rev] = out
+        logger.warning(f"library_years 读库失败 → 全未知（不写缓存）: {type(e).__name__}",
+                       module="timewindow")
+        return {}
+    _years_cache.set(rev, out)
     return out
+
+
+# 库内引用边缓存（评审 C3）：键 = data_revision，写路径 bump 自然失效
+_cg_cache = cache.TTLCache(maxsize=8, ttl=300.0)
+
+
+def _library_citation_edges() -> list[dict]:
+    """全库引用边（source=引用方, target=被引方）。惰性复用引用图谱的匹配逻辑
+    （agents.tools._citation_graph：arXiv id / 标题小写两侧同口径 / 版本族 canonical
+    合并），按数据版本缓存——cited_by_newer 与 /api/graph 的边口径一致。
+
+    此前 freshness_for 自带一套匹配（一侧用 references.title_norm 去标点、另一侧用
+    papers.title 原文小写），口径不一致漏计 4 条边（27 vs 31，评审 C3）。
+    """
+    rev = cache.get_revision()
+    hit = _cg_cache.get(rev)
+    if hit is not None:
+        return hit[0]
+    from ..agents.tools import _citation_graph  # 惰性导入（避免 rag→agents 环）
+    ids = [r["id"] for r in db.query("SELECT id FROM papers WHERE status='active'")]
+    graph = _citation_graph(ids) if ids else {"edges": []}
+    _cg_cache.set(rev, graph["edges"])
+    return graph["edges"]
 
 
 def freshness_for(paper_ids: list[str]) -> dict[str, dict]:
     """论文批次时效画像（回答锚点/简报时效共用）：id → 时效字段。
 
     - year / version / superseded_by：papers 表现值（year 口径同 library_years）；
-    - cited_by_newer：库内发表年份**更晚**的论文引用它的边数（沿库内引用匹配：
-      arXiv id / 归一标题；引用方年份未知不计入——不猜更晚）。
+    - cited_by_newer：库内发表年份**更晚**的论文引用它的边数（沿引用图谱的库内
+      边匹配，见 _library_citation_edges；引用方年份未知不计入——不猜更晚）。
     """
     ids = [p for p in dict.fromkeys(paper_ids or []) if p]
     if not ids:
@@ -241,27 +339,12 @@ def freshness_for(paper_ids: list[str]) -> dict[str, dict]:
                          "superseded_by": r["superseded_by"] or "",
                          "cited_by_newer": 0}
     # 库内引用边 → cited_by_newer（仅当被引方年份可信时才计数）
-    rows_all = db.query("SELECT id, arxiv_id, title FROM papers WHERE status='active'")
-    by_arxiv: dict[str, str] = {}
-    by_title: dict[str, str] = {}
-    for r in rows_all:
-        if r["arxiv_id"]:
-            by_arxiv[r["arxiv_id"]] = r["id"]
-        if r["title"]:
-            by_title[r["title"].strip().lower()] = r["id"]
-    citing_years = {r["id"]: years.get(r["id"], (None, ""))[0] for r in rows_all}
-    refs = db.query('SELECT paper_id, title_norm, arxiv_id FROM "references"')
     newer: dict[str, set[str]] = {}
-    for ref in refs:
-        citing_pid = ref["paper_id"]
-        target = None
-        if ref["arxiv_id"] and ref["arxiv_id"] in by_arxiv:
-            target = by_arxiv[ref["arxiv_id"]]
-        elif ref["title_norm"] and ref["title_norm"] in by_title:
-            target = by_title[ref["title_norm"]]
-        if target is None or target not in info or target == citing_pid:
+    for e in _library_citation_edges():
+        citing_pid, target = e["source"], e["target"]
+        if target not in info or target == citing_pid:
             continue
-        ty = citing_years.get(citing_pid)
+        ty = years.get(citing_pid, (None, ""))[0]
         t_year = info[target]["year"]
         if ty and t_year and ty > t_year:
             newer.setdefault(target, set()).add(citing_pid)
