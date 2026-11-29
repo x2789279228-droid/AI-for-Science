@@ -1,29 +1,38 @@
-"""重排 A/B 评测（方案 §三 第 1 步）：把重排变成可度量的环节。
+"""重排 A/B 评测（方案 §三 第 1 步 + 评审 F2）：把重排变成可度量的环节。
 
 现有评测的确定性指标只调 hybrid_search（重排不执行）——换重排模型在现有门禁上
-零变化。本工具把「hybrid top-20 候选 → 逐配置重排 → 排序质量」放到同一把尺子下：
+零变化。本工具把「hybrid 候选 → 逐配置重排 → 排序质量」放到同一把尺子下：
 
 - 题池：goldset_47q.json 的 questions 字段 + eval_gold 内置 15 题（import 复用，
   按题面去重）；金标匹配复用 eval_gold._strict_hit。
-- 候选：每题 hybrid_search top-20；逐配置重排取 top-10。
+- 候选（评审 F2.1）：每题 hybrid_search top-`--depth`（默认 10，对齐生产每步
+  深度）；对照与重排使用**同一份候选 id 列表**（脚本内断言）——此前候选取
+  top-20 而对照/融合基线取 top-10，两组数字不在同一深度。20 作为次级口径：
+  --depth 20 另跑一轮。
 - 配置矩阵：模型 × {章节前缀 开/关} × {截断 600/1200}，外加不重排对照。
-  模型列表按实际供应商探测（--models 可覆盖；智谱 → rerank/rerank-pro，
-  SiliconFlow → bge/Qwen3 系列）——方案 §六：型号列表必须对照实际端点。
+  模型列表按实际供应商探测（--models 可覆盖）——方案 §六：型号列表必须对照
+  实际端点。
 - 指标：Recall@5 / 严格命中@5（及 @10 参照）/ MRR@5 / nDCG@10 + 每次调用
-  p50/p95 延迟、失败数、超时数（失败原因从 indexing._RERANK_LAST_ERROR 归类）。
+  p50/p95 延迟、失败数、超时数。
+- 配对统计（评审 F2.2）：每个候选对不重排对照的胜/负/平、符号检验 p 值、
+  倒数排名差均值与 95% 置信区间；p ≥ 0.05 输出「差异不显著」。
+- 失败处理（评审 F2.3）：429/5xx 指数退避重试；最终失败条目计数并**从指标
+  分母剔除**（此前静默按融合序计分，掩盖失败）。
 - 融合侧扫描（只扫参数、不加开关）：RRF k × dense 通道权重；summary_rrf_weight
   开关候选一并扫描（kind=summary 概览块融合后降权——方案 §三.3）。
-- 决策：按方案 §三.4 预先写死的规则给出建议（并列保留现模型），连同报告归档
-  docs/acceptance/<轮次>/rerank_ab.json。
+- 决策：按方案 §三.4 预先写死的规则给出建议（并列保留现模型）；开关判定
+  （评审 F2.4）前缀与截断长度**分开比较**（此前截断档把前缀状态混在一起）、
+  取最优 MRR、enable 如实写入。
 
 用法：cd api && ./.venv/Scripts/python scripts/eval_rerank_ab.py \
         --out ../docs/acceptance/<轮次>/rerank_ab.json
-可选：--limit N（题池前 N 题冒烟）/ --models a,b / --skip-fusion-sweep / --skip-rerank
+可选：--limit N（题池前 N 题冒烟）/ --models a,b / --depth 20 / --skip-fusion-sweep / --skip-rerank
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 import time
@@ -35,6 +44,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import eval_gold
+
+# 429/5xx 退避重试（评审 F2.3）：最多 2 次重试，指数退避
+_RETRY_DELAYS_S = (2.0, 6.0)
+_TRANSIENT = re.compile(r"\(4\d\d\)|\(5\d\d\)|429|Timeout|timed out|RemoteProtocol", re.IGNORECASE)
 
 # ---------- 题池 ----------
 
@@ -87,12 +100,13 @@ def score_ranking(golds: tuple[str, ...], hits: list[dict]) -> dict:
 
 
 def _agg(rows: list[dict]) -> dict:
-    n = len(rows) or 1
-    return {"recall_at5": round(sum(r["hit5"] for r in rows) / n, 3),
-            "strict_at5": round(sum(r["strict5"] for r in rows) / n, 3),
-            "strict_at10": round(sum(r["strict10"] for r in rows) / n, 3),
-            "mrr_at5": round(sum(r["rr5"] for r in rows) / n, 3),
-            "ndcg_at10": round(sum(r["ndcg10"] for r in rows) / n, 3)}
+    n = len(rows)
+    return {"n": n,   # 评审 F2.3：指标分母 = 成功条目数（失败已剔除并如实计数）
+            "recall_at5": round(sum(r["hit5"] for r in rows) / n, 3) if n else 0.0,
+            "strict_at5": round(sum(r["strict5"] for r in rows) / n, 3) if n else 0.0,
+            "strict_at10": round(sum(r["strict10"] for r in rows) / n, 3) if n else 0.0,
+            "mrr_at5": round(sum(r["rr5"] for r in rows) / n, 3) if n else 0.0,
+            "ndcg_at10": round(sum(r["ndcg10"] for r in rows) / n, 3) if n else 0.0}
 
 
 def _pct(sorted_ms: list[float], p: float) -> float:
@@ -101,6 +115,60 @@ def _pct(sorted_ms: list[float], p: float) -> float:
     k = (len(sorted_ms) - 1) * p
     lo, hi = int(k), min(int(k) + 1, len(sorted_ms) - 1)
     return round(sorted_ms[lo] + (sorted_ms[hi] - sorted_ms[lo]) * (k - lo), 1)
+
+
+def _rerank_with_retry(q: str, cand: list[dict], *, model: str | None,
+                       documents: list[str] | None, top_k: int,
+                       failed: list[dict]) -> list[dict] | None:
+    """重排调用 + 429/5xx/超时指数退避重试（评审 F2.3）。最终失败：计入 failed
+    清单（如实报告）并返回 None——由调用方把该题**从指标分母剔除**，不再静默
+    按融合序计分。"""
+    from app.rag import indexing
+    for attempt in range(len(_RETRY_DELAYS_S) + 1):
+        try:
+            out = indexing.rerank_hits(q, cand, top_k=top_k, model=model,
+                                       documents=documents)
+        finally:
+            pass
+        if out is not None:
+            return out
+        err = indexing._RERANK_LAST_ERROR or ""
+        transient = bool(_TRANSIENT.search(err))
+        if attempt < len(_RETRY_DELAYS_S) and transient:
+            delay = _RETRY_DELAYS_S[attempt]
+            print(f"    [重试 {attempt + 1}] {q[:40]} {err[:80]} → {delay}s 后重试")
+            time.sleep(delay)
+            continue
+        break
+    failed.append({"q": q, "error": err[:200]})
+    return None
+
+
+def paired_stats(rr_cand: list[float], rr_base: list[float]) -> dict:
+    """配对统计（评审 F2.2）：胜/负/平、符号检验 p（双侧，纯 math 实现）、
+    倒数排名差均值与 95% 置信区间（正态近似）。"""
+    wins = sum(1 for a, b in zip(rr_cand, rr_base) if a > b)
+    losses = sum(1 for a, b in zip(rr_cand, rr_base) if a < b)
+    ties = sum(1 for a, b in zip(rr_cand, rr_base) if a == b)
+    n = wins + losses
+    if n == 0:
+        p_value = 1.0
+    else:
+        tail = sum(math.comb(n, k) for k in range(min(wins, losses) + 1)) / 2 ** n
+        p_value = min(1.0, 2 * tail)
+    diffs = [a - b for a, b in zip(rr_cand, rr_base)]
+    mean = sum(diffs) / len(diffs) if diffs else 0.0
+    if len(diffs) > 1:
+        var = sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1)
+        half = 1.96 * math.sqrt(var) / math.sqrt(len(diffs))
+    else:
+        half = 0.0
+    return {"n": len(diffs), "wins": wins, "losses": losses, "ties": ties,
+            "sign_test_p": round(p_value, 4),
+            "rr_diff_mean": round(mean, 4),
+            "rr_diff_ci95": [round(mean - half, 4), round(mean + half, 4)],
+            "significant": p_value < 0.05,
+            "note": "" if p_value < 0.05 else "差异不显著（p ≥ 0.05）"}
 
 
 # ---------- 重排配置矩阵 ----------
@@ -123,14 +191,17 @@ def _classify_failure() -> str:
 
 
 def run_rerank_sweep(pool: list[dict], paper_id: str, models: list[str],
-                     title_of: dict[str, str]) -> tuple[list[dict], dict[str, list[dict]], dict[str, str]]:
-    """逐配置重排 + 不重排对照；返回配置结果列表、每题候选缓存、型号探测结果。"""
+                     title_of: dict[str, str], depth: int = 10) -> tuple[list[dict], dict[str, list[dict]], dict[str, str]]:
+    """逐配置重排 + 不重排对照（评审 F2.1：候选与对照同一深度同一份 id 列表）。
+
+    失败条目从指标分母剔除并如实计数（评审 F2.3）；每个候选输出对不重排对照的
+    配对统计块（评审 F2.2）。"""
     from app.rag import indexing
 
     hits_by_q: dict[str, list[dict]] = {}
     for item in pool:
         q = item["q"]
-        res = indexing.hybrid_search([paper_id], q, top_k=20)
+        res = indexing.hybrid_search([paper_id], q, top_k=depth)
         hits_by_q[q] = res.get("hits", [])
         print(f"  [候选] {len(hits_by_q[q]):>2} 块  {q[:56]}")
 
@@ -147,56 +218,80 @@ def run_rerank_sweep(pool: list[dict], paper_id: str, models: list[str],
             probe[m] = indexing._RERANK_LAST_ERROR or "unavailable"
         print(f"  [探测] {m}: {probe[m][:80]}")
 
-    configs: list[dict] = []
-    # 不重排对照：hybrid 融合序直接截断
-    rows = []
-    for item in pool:
-        rows.append(score_ranking(item["golds"], hits_by_q[item["q"]][:10]))
-    configs.append({"id": "no_rerank", "model": None, "doc_context": None,
-                    "doc_chars": None, "metrics": _agg(rows), "per_question": rows,
-                    "latency_ms": {"calls": 0, "failures": 0, "timeouts": 0,
-                                   "p50": 0.0, "p95": 0.0, "mean": 0.0}})
+    # 不重排对照：hybrid 融合序直接截断（与重排同一份候选、同一深度）
+    control_rows = {item["q"]: {**score_ranking(item["golds"], hits_by_q[item["q"]][:depth]),
+                                "q": item["q"]}
+                    for item in pool}
+    configs: list[dict] = [{
+        "id": "no_rerank", "model": None, "doc_context": None, "doc_chars": None,
+        "depth": depth, "metrics": _agg(list(control_rows.values())),
+        "per_question": [control_rows[item["q"]] for item in pool],
+        "latency_ms": {"calls": 0, "failures": 0, "timeouts": 0,
+                       "p50": 0.0, "p95": 0.0, "mean": 0.0}}]
 
     for m in usable:
         for ctx in (False, True):
             for chars in (600, 1200):
                 ms: list[float] = []
                 fails = timeouts = 0
-                rows = []
+                failed: list[dict] = []
+                rows: list[dict] = []
+                rr_by_q: dict[str, float] = {}
                 for item in pool:
                     q, cand = item["q"], hits_by_q[item["q"]]
                     docs = indexing.build_rerank_docs(cand, chars=chars, with_context=ctx,
                                                       title_of=title_of)
                     t0 = time.perf_counter()
-                    out = indexing.rerank_hits(q, cand, top_k=10, model=m, documents=docs)
+                    out = _rerank_with_retry(q, cand, model=m, documents=docs,
+                                             top_k=depth, failed=failed)
                     dt = (time.perf_counter() - t0) * 1000
+                    ms.append(dt)
                     if out is None:
-                        ms.append(dt)
                         fails += 1
                         timeouts += _classify_failure() == "timeout"
-                        rows.append(score_ranking(item["golds"], cand[:10]))  # 降级=融合序
-                        continue
-                    ms.append(dt)
-                    rows.append(score_ranking(item["golds"], out))
+                        continue    # 失败条目不进指标（分母剔除，如实计数）
+                    # 评审 F2.1 断言：重排输出必须来自与对照同一份候选 id 列表
+                    cand_ids = {h["chunk_id"] for h in cand}
+                    assert all(h["chunk_id"] in cand_ids for h in out), \
+                        "重排结果出现了候选列表之外的 chunk（对照与重排不同源）"
+                    rr = score_ranking(item["golds"], out)
+                    rr["q"] = q   # 配对统计按题面对齐（失败剔除后仍可对齐）
+                    rows.append(rr)
+                    rr_by_q[q] = rr["rr5"]
                 s = sorted(ms)
+                # 配对统计（评审 F2.2）：对不重排对照，只取两侧都成功的题
+                paired_qs = [item["q"] for item in pool
+                             if item["q"] in rr_by_q and item["q"] in control_rows]
+                paired = paired_stats([rr_by_q[q] for q in paired_qs],
+                                      [control_rows[q]["rr5"] for q in paired_qs])
                 configs.append({
                     "id": f"rerank::{m}::ctx={'on' if ctx else 'off'}::chars={chars}",
                     "model": m, "doc_context": ctx, "doc_chars": chars,
+                    "depth": depth,
                     "metrics": _agg(rows), "per_question": rows,
                     "latency_ms": {"calls": len(ms), "failures": fails, "timeouts": timeouts,
                                    "p50": _pct(s, 0.5), "p95": _pct(s, 0.95),
                                    "mean": round(sum(s) / len(s), 1) if s else 0.0},
+                    "failures_detail": failed,
+                    "paired": paired,
                 })
                 c = configs[-1]
                 print(f"  [配置] {c['id']}: mrr@5={c['metrics']['mrr_at5']} "
                       f"r@5={c['metrics']['recall_at5']} strict@5={c['metrics']['strict_at5']} "
-                      f"p95={c['latency_ms']['p95']}ms fail={fails}")
+                      f"p95={c['latency_ms']['p95']}ms fail={fails} "
+                      f"(n={c['metrics'].get('n', len(rows))}) "
+                      f"vs对照 w/l/t={paired['wins']}/{paired['losses']}/{paired['ties']} "
+                      f"p={paired['sign_test_p']}{(' · ' + paired['note']) if paired['note'] else ''}")
+    # 对照块也补 paired（对自身 = 全平，p=1 差异不显著）
+    configs[0]["paired"] = paired_stats(
+        [control_rows[item["q"]]["rr5"] for item in pool],
+        [control_rows[item["q"]]["rr5"] for item in pool])
     return configs, hits_by_q, probe
 
 
 # ---------- 融合侧扫描（RRF k / dense 权重 / summary 降权） ----------
 
-def run_fusion_sweep(pool: list[dict], paper_id: str) -> list[dict]:
+def run_fusion_sweep(pool: list[dict], paper_id: str, depth: int = 10) -> list[dict]:
     from app.rag import indexing
 
     grid = ([{"rrf_k": k, "dense_weight": w, "summary_weight": 1.0}
@@ -207,12 +302,14 @@ def run_fusion_sweep(pool: list[dict], paper_id: str) -> list[dict]:
     for g in grid:
         rows = []
         for item in pool:
-            res = indexing.hybrid_search([paper_id], item["q"], top_k=10, rrf_k=g["rrf_k"],
+            res = indexing.hybrid_search([paper_id], item["q"], top_k=depth,
+                                         rrf_k=g["rrf_k"],
                                          dense_weight=g["dense_weight"],
                                          summary_weight=g["summary_weight"])
-            rows.append(score_ranking(item["golds"], res.get("hits", [])))
+            rows.append({**score_ranking(item["golds"], res.get("hits", [])), "q": item["q"]})
         rec = {"id": (f"fusion::k={g['rrf_k']}::dw={g['dense_weight']}"
-                      f"::sw={g['summary_weight']}"), **g, "metrics": _agg(rows)}
+                      f"::sw={g['summary_weight']}"), **g, "metrics": _agg(rows),
+               "per_question": rows}
         out.append(rec)
         print(f"  [融合] {rec['id']}: mrr@5={rec['metrics']['mrr_at5']} "
               f"r@5={rec['metrics']['recall_at5']}")
@@ -257,46 +354,97 @@ def decide(configs: list[dict]) -> dict:
 
 
 def decide_switches(configs: list[dict], fusion: list[dict], current_model: str) -> dict:
-    """开关候选生效判定（默认全部保持关闭，除非同模型内严格更优）：
-    rerank_doc_context / rerank_doc_chars——同模型下 MRR@5 提升且 r@5、strict@5 不降；
-    summary_rrf_weight——融合侧 MRR@5 提升且 r@5、strict@5 不降（对照 k=60/dw=1.0/sw=1.0）。"""
+    """开关候选生效判定（默认全部保持关闭，除非同模型内显著更优）。
+
+    评审 F2.4：前缀与截断长度**分开比较**——前缀档只在截断 1200（生产口径）下
+    判定，截断档只在前缀关（生产口径）下判定，避免互相混入对方的收益。
+    评审 F2.3：enable 要求候选对**基线配置**的配对符号检验显著（p < 0.05）——
+    未开启时也如实记录最优候选的配对证据（「差异不显著」要有数字支撑）。
+    采纳配置取指标条件满足者中 MRR@5 最优的一个，enable/proposed_value 如实写入。
+    summary_rrf_weight 同口径（对照 k=60/dw=1.0/sw=1.0 的融合基线）。"""
     cur_model_cfgs = [c for c in configs if c["model"] == current_model]
     base = next((c for c in cur_model_cfgs if c["doc_context"] is False
                  and c["doc_chars"] == 1200), None)
     out: dict[str, dict] = {}
     if base:
         bm = base["metrics"]
+        base_rr = {r["q"]: r["rr5"] for r in base.get("per_question", []) if "q" in r}
 
-        def _better(m: dict) -> bool:
-            return (m["mrr_at5"] > bm["mrr_at5"]
-                    and m["recall_at5"] >= bm["recall_at5"]
-                    and m["strict_at5"] >= bm["strict_at5"])
+        def _paired_vs_base(c: dict) -> dict:
+            rr = {r["q"]: r["rr5"] for r in c.get("per_question", []) if "q" in r}
+            common = [q for q in rr if q in base_rr]
+            return paired_stats([rr[q] for q in common], [base_rr[q] for q in common])
 
-        best_ctx = [c for c in cur_model_cfgs if c["doc_context"] and _better(c["metrics"])]
-        out["rerank_doc_context"] = {
-            "enable": bool(best_ctx),
-            "evidence": max((c["metrics"]["mrr_at5"] for c in best_ctx), default=bm["mrr_at5"]),
-            "baseline_mrr": bm["mrr_at5"]}
-        best_chars = [c for c in cur_model_cfgs if c["doc_chars"] == 600 and _better(c["metrics"])]
-        out["rerank_doc_chars"] = {
-            "enable": bool(best_chars), "proposed_value": 600,
-            "evidence": max((c["metrics"]["mrr_at5"] for c in best_chars), default=bm["mrr_at5"]),
-            "baseline_mrr": bm["mrr_at5"]}
+        def _verdict(cands: list[dict]) -> dict:
+            """指标条件（MRR@5 严格提升且 r@5/strict@5 不降）满足者中取最优 MRR；
+            enable 还要求配对显著。未开启时记录最优候选与其配对证据。"""
+            best = max(cands, key=lambda c: c["metrics"]["mrr_at5"], default=None)
+            if best is None:
+                return {"enable": False, "config_id": None,
+                        "evidence": bm["mrr_at5"], "baseline_mrr": bm["mrr_at5"]}
+            paired = _paired_vs_base(best)
+            return {"enable": bool(paired["significant"]),
+                    "config_id": best["id"],
+                    "evidence": best["metrics"]["mrr_at5"],
+                    "baseline_mrr": bm["mrr_at5"],
+                    "paired_vs_baseline": paired,
+                    "note": "" if paired["significant"]
+                            else f"最优候选 {best['id']} MRR +{round(best['metrics']['mrr_at5'] - bm['mrr_at5'], 3)}，"
+                                 f"但配对 {paired['note']}，保持默认"}
+
+        # 前缀开关：只在生产截断（1200）档内比较；截断开关：只在前缀关档内比较
+        ctx_cands = [c for c in cur_model_cfgs
+                     if c["doc_context"] and c["doc_chars"] == 1200
+                     and c["metrics"]["mrr_at5"] > bm["mrr_at5"]
+                     and c["metrics"]["recall_at5"] >= bm["recall_at5"]
+                     and c["metrics"]["strict_at5"] >= bm["strict_at5"]]
+        out["rerank_doc_context"] = _verdict(ctx_cands)
+        chars_cands = [c for c in cur_model_cfgs
+                       if c["doc_context"] is False and c["doc_chars"] == 600
+                       and c["metrics"]["mrr_at5"] > bm["mrr_at5"]
+                       and c["metrics"]["recall_at5"] >= bm["recall_at5"]
+                       and c["metrics"]["strict_at5"] >= bm["strict_at5"]]
+        v = _verdict(chars_cands)
+        v["proposed_value"] = 600
+        out["rerank_doc_chars"] = v
     fb = next((g for g in fusion if g["rrf_k"] == 60 and g["dense_weight"] == 1.0
                and g["summary_weight"] == 1.0), None)
     if fb:
         fm = fb["metrics"]
-        cands = [g for g in fusion if g["summary_weight"] < 1.0
-                 and g["rrf_k"] == 60 and g["dense_weight"] == 1.0
-                 and g["metrics"]["mrr_at5"] > fm["mrr_at5"]
-                 and g["metrics"]["recall_at5"] >= fm["recall_at5"]
-                 and g["metrics"]["strict_at5"] >= fm["strict_at5"]]
-        best_sw = min((g["summary_weight"] for g in cands), default=None)
-        out["summary_rrf_weight"] = {
-            "enable": bool(cands), "proposed_value": best_sw,
-            "baseline_mrr": fm["mrr_at5"],
-            "evidence": max((g["metrics"]["mrr_at5"] for g in cands), default=fm["mrr_at5"])}
-    out["_rule"] = ("同模型/同融合基线下 MRR@5 严格提升且 Recall@5、严格@5 不降才打开；"
+        fb_rr = {r["q"]: r["rr5"] for r in fb.get("per_question", []) if "q" in r}
+
+        def _sw_paired(g: dict) -> dict:
+            rr = {r["q"]: r["rr5"] for r in g.get("per_question", []) if "q" in r}
+            common = [q for q in rr if q in fb_rr]
+            return paired_stats([rr[q] for q in common], [fb_rr[q] for q in common])
+
+        sw_cands = [g for g in fusion if g["summary_weight"] < 1.0
+                    and g["rrf_k"] == 60 and g["dense_weight"] == 1.0
+                    and g["metrics"]["mrr_at5"] > fm["mrr_at5"]
+                    and g["metrics"]["recall_at5"] >= fm["recall_at5"]
+                    and g["metrics"]["strict_at5"] >= fm["strict_at5"]]
+        best_sw = max(sw_cands, key=lambda g: g["metrics"]["mrr_at5"], default=None)
+        if best_sw is None:
+            out["summary_rrf_weight"] = {"enable": False, "config_id": None,
+                                         "proposed_value": None,
+                                         "evidence": fm["mrr_at5"],
+                                         "baseline_mrr": fm["mrr_at5"]}
+        else:
+            paired = _sw_paired(best_sw)
+            out["summary_rrf_weight"] = {
+                "enable": bool(paired["significant"]),
+                "config_id": best_sw["id"],
+                "proposed_value": best_sw["summary_weight"],
+                "evidence": best_sw["metrics"]["mrr_at5"],
+                "baseline_mrr": fm["mrr_at5"],
+                "paired_vs_baseline": paired,
+                "note": "" if paired["significant"]
+                        else f"最优档 sw={best_sw['summary_weight']} MRR "
+                             f"+{round(best_sw['metrics']['mrr_at5'] - fm['mrr_at5'], 3)}，"
+                             f"但配对 {paired['note']}，保持默认"}
+    out["_rule"] = ("同模型/同融合基线下 MRR@5 严格提升、Recall@5 与严格@5 不降、"
+                    "且对基线配置的配对符号检验显著（p < 0.05）才打开；"
+                    "前缀与截断分开比较、取最优 MRR 档（评审 F2.3/F2.4）；"
                     "否则保持默认（方案 §三.3「A/B 证明有效才打开」）")
     return out
 
@@ -307,6 +455,8 @@ def main() -> int:
     ap.add_argument("--paper", default="")
     ap.add_argument("--models", default="", help="逗号分隔候选型号（默认按端点探测）")
     ap.add_argument("--limit", type=int, default=0, help="题池前 N 题（冒烟用）")
+    ap.add_argument("--depth", type=int, default=10,
+                    help="候选深度（评审 F2.1：默认 10 对齐生产每步深度；20 为次级口径另跑）")
     ap.add_argument("--skip-fusion-sweep", action="store_true")
     ap.add_argument("--skip-rerank", action="store_true", help="只跑融合侧扫描")
     args = ap.parse_args()
@@ -324,7 +474,7 @@ def main() -> int:
     title_of = {r["id"]: (r["title"] or "") for r in db.query("SELECT id, title FROM papers")}
 
     report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id,
-                    "pool_meta": meta, "pool_used": len(pool),
+                    "pool_meta": meta, "pool_used": len(pool), "depth": args.depth,
                     "rerank_base_url": settings.rerank_base_url,
                     "rerank_model_current": settings.rerank_model,
                     "embedding_model": settings.embedding_model}
@@ -333,16 +483,17 @@ def main() -> int:
     if not args.skip_rerank:
         models = ([m.strip() for m in args.models.split(",") if m.strip()]
                   or _default_models(settings.rerank_base_url, settings.rerank_model))
-        print(f"重排候选型号：{models}")
-        configs, _, probe = run_rerank_sweep(pool, paper_id, models, title_of)
+        print(f"重排候选型号：{models} · 候选深度 {args.depth}")
+        configs, _, probe = run_rerank_sweep(pool, paper_id, models, title_of,
+                                             depth=args.depth)
         report["rerank_configs"] = configs
         report["model_probe"] = probe   # 型号可用性对照实际供应商（方案 §六）
         report["decision"] = decide(configs)
 
     fusion: list[dict] = []
     if not args.skip_fusion_sweep:
-        print("融合侧扫描（RRF k / dense 权重 / summary 降权）…")
-        fusion = run_fusion_sweep(pool, paper_id)
+        print(f"融合侧扫描（RRF k / dense 权重 / summary 降权 · 深度 {args.depth}）…")
+        fusion = run_fusion_sweep(pool, paper_id, depth=args.depth)
         report["fusion_sweep"] = fusion
 
     if configs:
@@ -354,9 +505,22 @@ def main() -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"已写出：{out}")
+    # 已知限制（评审整改 F3 登记）：向量矩阵缓存 TTL 120s 在 API 进程内——进程外
+    # 回填 references 或重建向量后，运行中的 API 最多 120s 后才反映新数据。
+    print("提示：若在服务运行期间做过进程外回填/重建，检索矩阵缓存最多 120 秒后"
+          "才反映新数据；需要立即生效请重启 API。")
     if report.get("decision"):
         d = report["decision"]
-        print(f"\n== 重排决策 ==\n  基线 {d['baseline']}\n  采纳 {d['adopted']}（{d['reason']}）")
+        print(f"\n== 重排决策 ==\n  基线 {d.get('baseline', '（缺失）')}\n"
+              f"  采纳 {d.get('adopted')}（{d.get('reason', '')}）")
+        # 评审 F2.3：结论文字与配对统计一致——现模型 vs 不重排对照的显著性如实陈述
+        cur_cfg = next((c for c in configs if c["id"] == d.get("baseline")), None)
+        if cur_cfg and cur_cfg.get("paired"):
+            p = cur_cfg["paired"]
+            verdict = "显著" if p["significant"] else "差异不显著"
+            print(f"  现模型 vs 不重排对照：胜/负/平 {p['wins']}/{p['losses']}/{p['ties']}"
+                  f" · 符号检验 p={p['sign_test_p']} → {verdict}"
+                  f" · RR差均值 {p['rr_diff_mean']}（95% CI {p['rr_diff_ci95']}）")
     return 0
 
 

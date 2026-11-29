@@ -714,8 +714,9 @@ def compare_metrics(client) -> dict:
             "questions_detail": qs_detail}
 
 
-# ---------- 时序金标（时序生态第 2 步：goldset_temporal.json + 三项门禁） ----------
-# window_parse_acc==1.0 / negative_no_window==1.0 / 多篇范围题 in_window_evidence_ratio>=0.8，
+# ---------- 时序金标（时序生态第 2 步：goldset_temporal.json + 门禁） ----------
+# window_pipeline_acc==1.0（管线窗逐题全对，评审 F1）/ negative_no_window==1.0 /
+# 多篇范围题 in_window_evidence_ratio>=0.8（单篇题占比单列不进均值），
 # 并以 SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组作为「改动前基线」对照（清单 §三）。
 # 论文年份口径：library_years（arXiv 编号定年 / pub_year / 入库年=未知）；评测侧按
 # 证据包论文 id 自算窗内/窗外——度量检索结果构成本身，不依赖管线打标，基线可比。
@@ -810,15 +811,22 @@ def _evidence_window_ratio(retr_hits: list[dict], window) -> tuple[float | None,
 
 
 def temporal_metrics(client, goldset_path: str) -> dict:
-    """时序金标三项指标 + 改动前基线（SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组）。"""
+    """时序金标指标 + 改动前基线（SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组）。
+
+    评审 F1：
+    - 新门禁 window_pipeline_acc：逐题比对 **final.time_window**（管线实际下发，
+      planner→SSE 全链）的 mode/y_from/y_to 与期望——离线解析器结果仅作明细，
+      链路断了也能过的问题（window_parse_acc）不再充当门禁；
+    - in_window_evidence_ratio 只在**多篇**题上计算（题面 "single": true 的单篇题
+      的占比单独报告为 in_window_evidence_ratio_single）；
+    - 删除死参数 feature_on；环境变量保存旧值后恢复（运行前后保持原值）。
+    """
     import os as _os
 
     from app.rag.timewindow import parse_pub_window
 
     data = json.loads(Path(goldset_path).read_text(encoding="utf-8"))
     questions = data.get("questions", [])
-    parse_ok = neg_ok = 0
-    n_pos = n_neg = 0
     ratios: list[float] = []
     detail: list[dict] = []
 
@@ -835,10 +843,11 @@ def temporal_metrics(client, goldset_path: str) -> dict:
             rounds.append({"q": q, "spec": spec, "final": final, "retr": retr})
         return rounds
 
-    def _score(rounds: list[dict], *, feature_on: bool) -> tuple[int, int, int, int, list[float], list[dict]]:
-        parse_ok_ = neg_ok_ = n_pos_ = n_neg_ = 0
-        ratios_ = []
-        det = []
+    def _score(rounds: list[dict]) -> tuple[int, int, int, int, list[float], list[dict], list[float]]:
+        parse_ok_ = neg_ok_ = n_pos_ = n_neg_ = pipe_ok_ = 0
+        ratios_: list[float] = []
+        singles_: list[float] = []
+        det: list[dict] = []
         for rnd in rounds:
             if rnd.get("skipped"):
                 det.append({"q": rnd["q"], "skipped": True})
@@ -848,57 +857,78 @@ def temporal_metrics(client, goldset_path: str) -> dict:
             expect = spec.get("expect")
             window = _expect_to_window(expect)
             parsed = parse_pub_window(q)
+            final_tw = rnd["final"].get("time_window") or {}
             if expect is None:
                 n_neg_ += 1
-                ok = parsed is None and not rnd["final"].get("time_window")
+                ok = parsed is None and not final_tw
                 neg_ok_ += int(ok)
                 det.append({"q": q, "kind": "negative", "pass": bool(ok),
                             "parsed": parsed.to_dict() if parsed else None})
                 continue
             n_pos_ += 1
+            # 管道门禁（F1.1）：final.time_window 逐字段比对期望——这才是链路门禁
+            pipe_ok = (final_tw.get("mode") == window.mode
+                       and final_tw.get("y_from") == window.y_from
+                       and final_tw.get("y_to") == window.y_to)
+            pipe_ok_ += int(pipe_ok)
+            # 离线解析器（仅明细）：等同单测，链路断了它照样过
             p_ok = (parsed is not None and parsed.mode == window.mode
                     and parsed.y_from == window.y_from and parsed.y_to == window.y_to)
             parse_ok_ += int(p_ok)
             ratio, in_n, out_n = _evidence_window_ratio(rnd["retr"], window)
-            final_has_tw = bool(rnd["final"].get("time_window"))
             if ratio is not None:
-                ratios_.append(ratio)
+                if spec.get("single"):
+                    singles_.append(ratio)   # F1.2：单篇题单独报告，不进均值
+                else:
+                    ratios_.append(ratio)
             det.append({"q": q, "kind": "positive", "window_parse": bool(p_ok),
+                        "window_pipeline": bool(pipe_ok),
+                        "final_time_window": {k: final_tw.get(k) for k in ("mode", "y_from", "y_to")},
                         "parsed": parsed.to_dict() if parsed else None,
                         "expect": expect, "ratio": ratio, "in": in_n, "out": out_n,
-                        "final_time_window": final_has_tw,
+                        "single": bool(spec.get("single")),
                         "time_check": rnd["final"].get("time_check"),
                         **({"outside": rnd["final"].get("time_check", {}).get("outside")}
                            if rnd["final"].get("time_check") else {})})
-        return parse_ok_, neg_ok_, n_pos_, n_neg_, ratios_, det
+        return parse_ok_, neg_ok_, n_pos_, n_neg_, ratios_, det, singles_
 
     # ---- 特性开启（现状链路）----
     rounds_on = _run_rounds()
-    parse_ok, neg_ok, n_pos, n_neg, ratios, detail = _score(rounds_on, feature_on=True)
-    # ---- 改动前基线：关闭时序特性重跑同题组 ----
+    parse_ok, neg_ok, n_pos, n_neg, ratios, detail, singles = _score(rounds_on)
+    # ---- 改动前基线：关闭时序特性重跑同题组（评审 F1：保存旧值，运行后恢复） ----
+    prev_switch = _os.environ.get("SCHOLAR_DISABLE_TIME_WINDOW")
     _os.environ["SCHOLAR_DISABLE_TIME_WINDOW"] = "1"
     try:
         rounds_off = _run_rounds()
     finally:
-        _os.environ.pop("SCHOLAR_DISABLE_TIME_WINDOW", None)
-    _, _, _, _, ratios_off, _ = _score(rounds_off, feature_on=False)
+        if prev_switch is None:
+            _os.environ.pop("SCHOLAR_DISABLE_TIME_WINDOW", None)
+        else:
+            _os.environ["SCHOLAR_DISABLE_TIME_WINDOW"] = prev_switch
+    _, _, _, _, ratios_off, _, _ = _score(rounds_off)
 
     parse_acc = round(parse_ok / n_pos, 2) if n_pos else 0.0
+    pipe_acc = round(sum(1 for d in detail if d.get("window_pipeline"))
+                     / max(1, sum(1 for d in detail if d.get("kind") == "positive")), 2)
     neg_acc = round(neg_ok / n_neg, 2) if n_neg else 0.0
     mean_ratio = round(sum(ratios) / len(ratios), 2) if ratios else None
+    mean_single = round(sum(singles) / len(singles), 2) if singles else None
     mean_ratio_off = round(sum(ratios_off) / len(ratios_off), 2) if ratios_off else None
-    for d, d_off in zip(detail, [x for x in
-                                 [item for item in _score(rounds_off, feature_on=False)[5]
-                                  if item.get("kind") == "positive"]]):
+    for d, d_off in zip(detail, [x for x in _score(rounds_off)[5]
+                                 if x.get("kind") == "positive"]):
         if d.get("kind") == "positive" and d_off.get("ratio") is not None:
             d["ratio_baseline"] = d_off["ratio"]
-    print(f"  [GOLD-T] window_parse_acc={parse_acc} ({parse_ok}/{n_pos}) · "
+    print(f"  [GOLD-T] window_pipeline_acc={pipe_acc} · "
+          f"window_parse_acc={parse_acc} ({parse_ok}/{n_pos}) · "
           f"negative_no_window={neg_acc} ({neg_ok}/{n_neg}) · "
-          f"in_window_evidence_ratio={mean_ratio}（基线 {mean_ratio_off}）")
+          f"in_window_evidence_ratio={mean_ratio}（基线 {mean_ratio_off}）"
+          + (f" · 单篇题={mean_single}" if mean_single is not None else ""))
     return {"questions": detail, "positive": n_pos, "negative": n_neg,
+            "window_pipeline_acc": pipe_acc,
             "window_parse_acc": parse_acc, "negative_no_window": neg_acc,
             "in_window_evidence_ratio": mean_ratio,
             "in_window_evidence_ratio_baseline": mean_ratio_off,
+            "in_window_evidence_ratio_single": mean_single,
             "per_question_ratios": ratios}
 
 
@@ -951,8 +981,8 @@ def main() -> int:
     ap.add_argument("--skip-llm", action="store_true", help="只跑检索/拒答（无 LLM 环境）")
     ap.add_argument("--goldset", default="",
                     help="时序金标 JSON 路径（scripts/goldset_temporal.json）；"
-                         "提供时跑时序门禁：window_parse_acc / negative_no_window / "
-                         "in_window_evidence_ratio（含改动前基线对照）")
+                         "提供时跑时序门禁：window_pipeline_acc（管线窗逐题全对）/ "
+                         "negative_no_window / in_window_evidence_ratio（含改动前基线对照）")
     args = ap.parse_args()
 
     from fastapi.testclient import TestClient
@@ -1009,8 +1039,10 @@ def main() -> int:
     if args.goldset:
         report["temporal"] = temporal_metrics(client, args.goldset)
         t_ = report["temporal"]
-        # 时序门禁（改造清单 §五.2）：解析/反例全对，多篇范围题证据包窗内占比 ≥0.8
-        gates["temporal_window_parse_acc==1.0"] = float(t_.get("window_parse_acc", 0)) == 1.0
+        # 时序门禁（改造清单 §五.2 + 评审 F1）：管线窗逐题全对（final.time_window
+        # 与期望一致——链路门禁）/ 反例不触发 / 多篇题证据包窗内占比 ≥0.8
+        gates["temporal_window_pipeline_acc==1.0"] = \
+            float(t_.get("window_pipeline_acc", 0)) == 1.0
         gates["temporal_negative_no_window==1.0"] = float(t_.get("negative_no_window", 0)) == 1.0
         gates["temporal_in_window_evidence_ratio>=0.8"] = \
             float(t_.get("in_window_evidence_ratio") or 0) >= 0.8

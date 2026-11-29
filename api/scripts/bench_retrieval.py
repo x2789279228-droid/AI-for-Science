@@ -181,6 +181,11 @@ def main() -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"已写出：{out}")
+    # 已知限制（评审整改 F3 登记）：向量矩阵缓存 TTL 120s + 查询向量 LRU 都在
+    # API 进程内——进程外回填 references 或重建向量后，运行中的 API 最多 120s
+    # 后才反映新数据；要立即生效请重启 API。
+    print("提示：若在服务运行期间做过进程外回填/重建，矩阵缓存最多 120 秒后才"
+          "反映新数据；需要立即生效请重启 API（uvicorn 未开 --reload）。")
     return 0
 
 
