@@ -1,0 +1,199 @@
+"""检索层小改（docs/检索层小改-方案.md）测试：向量矩阵缓存 / rerank 可选参数 /
+默认关闭的三开关 / RRF 通道权重。缓存测试重点：与旧实现逐项一致、二次调用不查库、
+bump 后失效、维度不符跳过（旧实现混维度 np.stack 抛异常）。"""
+from __future__ import annotations
+
+import struct
+
+import numpy as np
+
+from app import cache, db
+from app.rag import indexing
+
+
+def _insert_chunk(paper_id: str, cid: str, text: str, vec: list[float], kind: str = "detail") -> None:
+    with db.tx() as c:
+        c.execute("INSERT INTO chunks(id,paper_id,seq,text,text_cjk,page,bbox_json,"
+                  "section_path,block_ids,kind,vec) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                  (cid, paper_id, 0, text, "", 0, "[]", "s", "[]", kind,
+                   struct.pack(f"<{len(vec)}f", *vec)))
+
+
+# ---------------- 向量矩阵缓存（§三.2） ----------------
+
+def test_dense_matrix_cache_no_db_on_second_call_and_bump(monkeypatch):
+    """二次调用不再查库；bump 数据版本后失效重查；结果两次一致。"""
+    _insert_chunk("p_c1", "c_a", "alpha", [1.0, 0.1, 0.0, 0.0])
+    _insert_chunk("p_c1", "c_b", "beta", [0.2, 1.0, 0.0, 0.0])
+    monkeypatch.setattr(indexing, "_query_vector", lambda q: [1.0, 0.0, 0.0, 0.0])
+    calls: list[str] = []
+    real = db.query
+
+    def counting(sql, params=()):
+        calls.append(sql)
+        return real(sql, params)
+
+    monkeypatch.setattr(db, "query", counting)
+    hits1 = indexing.dense_search(["p_c1"], "q", top_k=5)
+    n_after_first = len(calls)
+    hits2 = indexing.dense_search(["p_c1"], "q", top_k=5)
+    assert len(calls) == n_after_first, "二次调用不应再查库"
+    assert [(h["chunk_id"], h["score"]) for h in hits1] == [(h["chunk_id"], h["score"]) for h in hits2]
+
+    cache.bump_revision()   # 数据版本 bump → rev_key 变化 → 矩阵缓存失效
+    indexing.dense_search(["p_c1"], "q", top_k=5)
+    assert len(calls) == n_after_first + 1, "bump 后必须重新查库"
+
+    indexing.index_chunks("p_c1", [])   # 重索引（空块=清空）→ 内部 bump → 再失效
+    assert indexing.dense_search(["p_c1"], "q", top_k=5) == []
+
+
+def test_dense_dim_mismatch_skip_and_mixed_dims(monkeypatch):
+    """维度与查询不符的论文跳过并返回空（不炸）；混维度脏行逐行跳过；
+    旧实现跨论文混维度 np.stack 直接抛异常。"""
+    _insert_chunk("p_d3", "c_3", "three", [1.0, 0.0, 0.0])            # 3 维（换过模型的脏数据）
+    _insert_chunk("p_d4", "c_4", "four", [1.0, 0.0, 0.0, 0.0])       # 4 维
+    monkeypatch.setattr(indexing, "_query_vector", lambda q: [1.0, 0.0, 0.0, 0.0])
+    hits = indexing.dense_search(["p_d3", "p_d4"], "q", top_k=5)
+    assert [h["chunk_id"] for h in hits] == ["c_4"], "3 维论文应跳过，4 维正常出"
+    assert indexing.dense_search(["p_d3"], "q", top_k=5) == []
+
+    _insert_chunk("p_mix", "c_m4", "mix4", [1.0, 0.0, 0.0, 0.0])
+    _insert_chunk("p_mix", "c_m3", "mix3", [0.5, 0.5, 0.5])           # 同篇混维度脏行
+    hits = indexing.dense_search(["p_mix"], "q", top_k=5)
+    assert [h["chunk_id"] for h in hits] == ["c_m4"]
+
+
+def test_dense_result_matches_legacy_impl(monkeypatch):
+    """与旧全量实现（一次查库→整体 stack→argsort）逐项一致。"""
+    for pid, cid, vec in [("p_l1", "c_1a", [0.9, 0.1, 0.0, 0.0]),
+                          ("p_l1", "c_1b", [0.0, 1.0, 0.0, 0.0]),
+                          ("p_l2", "c_2a", [0.5, 0.5, 0.0, 0.0]),
+                          ("p_l2", "c_2b", [0.1, 0.8, 0.1, 0.0])]:
+        _insert_chunk(pid, cid, cid, vec)
+    monkeypatch.setattr(indexing, "_query_vector", lambda q: [1.0, 0.0, 0.0, 0.0])
+    qv = np.asarray([1.0, 0.0, 0.0, 0.0], dtype="float32")
+    qv /= (np.linalg.norm(qv) + 1e-9)
+
+    # 旧实现（dense_search 矩阵缓存改造前）内联复刻
+    rows = db.query("SELECT id AS chunk_id,paper_id,text,page,bbox_json,section_path,"
+                    "block_ids,kind,vec FROM chunks WHERE paper_id IN ('p_l1','p_l2')"
+                    " AND vec IS NOT NULL")
+    mat = np.stack([np.frombuffer(r["vec"], dtype="<f4") for r in rows]).astype("float32")
+    mat /= (np.linalg.norm(mat, axis=1, keepdims=True) + 1e-9)
+    sims = mat @ qv
+    legacy = [(rows[i]["chunk_id"], round(float(sims[i]), 4))
+              for i in np.argsort(-sims)[:5]]
+
+    new = indexing.dense_search(["p_l1", "p_l2"], "q", top_k=5)
+    assert [(h["chunk_id"], h["score"]) for h in new] == legacy
+
+
+# ---------------- rerank 可选参数（§三.1） ----------------
+
+class _FakeResp:
+    status_code = 200
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"results": [{"index": 0, "relevance_score": 0.9},
+                            {"index": 1, "relevance_score": 0.8}]}
+
+
+def test_rerank_hits_model_documents_override(monkeypatch):
+    """model / documents 显式覆盖请求体；缺省请求体与旧版逐字节一致。"""
+    captured = {}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured.update(url=url, payload=json)
+        return _FakeResp()
+
+    monkeypatch.setattr(indexing.httpx, "post", fake_post)
+    monkeypatch.setattr(indexing.settings, "rerank_api_key", "test-key")
+    hits = [{"chunk_id": "a", "text": "甲" * 1300}, {"chunk_id": "b", "text": "乙"}]
+
+    out = indexing.rerank_hits("q", hits, top_k=2, model="m-x", documents=["D1", "D2"])
+    assert captured["payload"]["model"] == "m-x"
+    assert captured["payload"]["documents"] == ["D1", "D2"]
+    assert out[0]["rerank"] == 0.9
+
+    indexing.rerank_hits("q", hits, top_k=2)   # 缺省
+    assert captured["payload"]["model"] == indexing.settings.rerank_model
+    assert captured["payload"]["documents"] == ["甲" * 1200, "乙"], "缺省截断 1200、无前缀"
+
+
+# ---------------- 三个默认关闭的开关（§三.3） ----------------
+
+def test_rerank_doc_context_and_chars_switch(monkeypatch):
+    hit = {"chunk_id": "c", "paper_id": "p_t", "section_path": "3 Method", "text": "x" * 2000}
+    # 显式参数（A/B 扫描口径）：截断 600 +「论文标题 › 章节路径」前缀
+    docs = indexing.build_rerank_docs([hit], chars=600, with_context=True,
+                                      title_of={"p_t": "Attention"})
+    assert docs[0] == "Attention › 3 Method\n" + "x" * 600
+    # 缺省 = 旧版逐字节一致
+    assert indexing.build_rerank_docs([hit]) == ["x" * 1200]
+    # settings 开关驱动（生产口径）：标题走 papers 表
+    with db.tx() as c:
+        c.execute("INSERT INTO papers (id,title,file_path,file_hash,created_at)"
+                  " VALUES ('p_t','Attention','t.pdf','h_t',0)")
+    monkeypatch.setattr(indexing.settings, "rerank_doc_context", True)
+    monkeypatch.setattr(indexing.settings, "rerank_doc_chars", 10)
+    assert indexing.build_rerank_docs([hit]) == ["Attention › 3 Method\n" + "x" * 10]
+    # 无 section_path 的块（如去重对打分）：开关不改变其输入
+    assert indexing.build_rerank_docs([{"text": "d"}]) == ["d"]
+
+
+def test_summary_rrf_weight_demotes_overview_blocks(monkeypatch):
+    """kind=summary 概览块融合后降权沉底（稳定排序，非概览块相对序不变）；
+    默认 weight=1.0 零行为变化。"""
+    def fake_fts(paper_ids, q, top_k=20):
+        return [{"chunk_id": f"c{i}", "paper_id": "p", "text": f"t{i}", "page": 0,
+                 "bbox": [], "section_path": "s", "block_ids": [],
+                 "score": 0.5 - i * 0.01, "kind": k}
+                for i, k in enumerate(["summary", "table", "summary", "detail"])]
+
+    monkeypatch.setattr(indexing, "fts_search", fake_fts)
+    res = indexing.hybrid_search(["p"], "q", top_k=4)
+    assert [h["chunk_id"] for h in res["hits"]] == ["c0", "c1", "c2", "c3"], "默认零行为变化"
+
+    res = indexing.hybrid_search(["p"], "q", top_k=4, summary_weight=0.0)
+    assert [h["chunk_id"] for h in res["hits"]] == ["c1", "c3", "c0", "c2"]
+
+    monkeypatch.setattr(indexing.settings, "summary_rrf_weight", 0.0)
+    res = indexing.hybrid_search(["p"], "q", top_k=4)
+    assert [h["chunk_id"] for h in res["hits"]] == ["c1", "c3", "c0", "c2"], "settings 驱动同效"
+
+
+# ---------------- RRF 通道权重 / 融合扫描参数（§三.3 附） ----------------
+
+def test_rrf_fuse_channel_weights_default_unchanged():
+    a = [{"chunk_id": "c1", "paper_id": "p", "text": "x", "score": 1.0}]
+    b = [{"chunk_id": "c3", "paper_id": "p", "text": "z", "score": 0.9}]
+    # 缺省：两路各 rank0 → 1/61 同分 → 稳定序（bm25 先）；rff 值与手算一致
+    fused = indexing.rrf_fuse(("bm25", a), ("dense", b), top_k=3)
+    assert [h["chunk_id"] for h in fused] == ["c1", "c3"]
+    assert fused[0]["rrf"] == round(1 / 61, 6)
+    # dense 通道降权 0.0 → c3 沉底；加倍 2.0 → c3 反超
+    fused = indexing.rrf_fuse(("bm25", a), ("dense", b), top_k=3,
+                              channel_weights={"dense": 0.0})
+    assert [h["chunk_id"] for h in fused] == ["c1", "c3"] and fused[1]["rrf"] == 0.0
+    fused = indexing.rrf_fuse(("bm25", a), ("dense", b), top_k=3,
+                              channel_weights={"dense": 2.0})
+    assert [h["chunk_id"] for h in fused] == ["c3", "c1"]
+
+
+def test_hybrid_search_sweep_params(monkeypatch):
+    """rrf_k / dense_weight 透传到融合（评测扫描用；缺省=旧版行为）。"""
+    monkeypatch.setattr(indexing.settings, "embedding_backend", "api")
+    monkeypatch.setattr(indexing.settings, "embedding_api_key", "k")
+    monkeypatch.setattr(indexing, "fts_search", lambda pids, q, top_k=20:
+                        [{"chunk_id": "b1", "paper_id": "p", "text": "x", "score": 1.0}])
+    monkeypatch.setattr(indexing, "dense_search", lambda pids, q, top_k=20:
+                        [{"chunk_id": "d1", "paper_id": "p", "text": "y", "score": 0.9}])
+    res = indexing.hybrid_search(["p"], "q", top_k=2)
+    assert res["channels"] == ["bm25", "dense"]
+    assert [h["chunk_id"] for h in res["hits"]] == ["b1", "d1"], "缺省同分稳定序"
+    res = indexing.hybrid_search(["p"], "q", top_k=2, dense_weight=2.0)
+    assert [h["chunk_id"] for h in res["hits"]] == ["d1", "b1"], "dense 加权反超"

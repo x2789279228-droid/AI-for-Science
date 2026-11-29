@@ -49,6 +49,15 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 查询时零重算；无 key 时 `EMBEDDING_BACKEND=local` 走 fastembed 本地 BGE-M3，
 或纯 BM25 单路降级，检索管线不变。
 
+检索层小改（2026-11-29，方案见 `docs/检索层小改-方案.md`）：dense 向量矩阵按论文
+TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B 工具 `scripts/eval_rerank_ab.py`
+把重排变成可度量环节（55 题金标池 × 模型/前缀/截断矩阵 + RRF k/dense 权重/概览块降权扫描）。
+A/B 实测（`docs/acceptance/retr-20261129-r1/rerank_ab.json`）：三项输入侧开关均未达
+MRR@5 +0.03 采纳线（`SUMMARY_RRF_WEIGHT=0.25` 仅 +0.012，噪声级，保持默认关闭）；
+重排型号维持现配置（智谱端点无 rerank-pro/Qwen3 系列，探测如实入册）；意外发现
+**不重排对照（RRF 融合序）在金标池上反而优于现重排模型**（MRR@5 0.77 vs 0.735），
+留待下轮以更大题池复核。可调开关与判定口径见 `.env.example` 注释。
+
 ## 当前模块状态（模块三~六已按赛题要求补齐；下列 ✅ = 端到端可用且带自动化测试）
 
 | 模块 | 状态 | 说明 |

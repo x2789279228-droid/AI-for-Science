@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     rerank_api_key: str = ""
     rerank_base_url: str = "https://api.siliconflow.cn/v1"
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    # 重排输入侧开关（docs/检索层小改-方案.md §三.3；默认=旧版行为，A/B 证实有效才打开）
+    rerank_doc_context: bool = False   # 重排输入每块前加「论文标题 › 章节路径」
+    rerank_doc_chars: int = 1200       # 重排输入截断字符数
+    summary_rrf_weight: float = 1.0    # kind=summary 章节概览块融合后乘权（1.0=不加权）
 
     # 多模态兜底
     dashscope_api_key: str = ""

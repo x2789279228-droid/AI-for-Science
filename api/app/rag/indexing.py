@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 import numpy as np
 
-from .. import db
+from .. import cache, db
 from ..config import settings
 from ..log import logger
 from .cjk import cjk_bigram
@@ -155,6 +155,7 @@ def index_chunks(paper_id: str, chunks: list[dict]) -> int:
             )
             c.execute("INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
                       (cid, paper_id, cjk_bigram(ch["text"])))
+    cache.bump_revision()   # 重索引即失效 dense 矩阵缓存（jobs 解析链路末尾另有一 bump）
     return len(chunks)
 
 
@@ -231,8 +232,50 @@ def _query_vector(q: str) -> list[float] | None:
             ev_done.set()   # 唤醒等待者（失败时等待者读到无缓存→自行重试）
 
 
+# 按论文缓存的归一化向量矩阵（检索层小改 §三.2：零行为变化的清理）。
+# 键含数据版本——重新解析/重索引 bump 后自然失效；进程外回填（backfill_embeddings.py）
+# 靠 120s TTL 兜底。value=(去向量的行, 归一化 float32 矩阵)；无向量的论文不缓存。
+_DENSE_BLOCK_CACHE: cache.TTLCache = cache.TTLCache(maxsize=64, ttl=120)
+
+
+def _paper_dense_block(paper_id: str) -> tuple[list[dict], np.ndarray] | None:
+    """取单篇的（去向量行, 归一化矩阵），带缓存。无向量 → None（不缓存）。"""
+    key = cache.rev_key("dense_block", settings.embedding_model, paper_id)
+    hit = _DENSE_BLOCK_CACHE.get(key)
+    if hit is not None:
+        return hit[0]
+    rows = db.query("SELECT id AS chunk_id,paper_id,text,page,bbox_json,section_path,block_ids,kind,vec"
+                    " FROM chunks WHERE paper_id=? AND vec IS NOT NULL", (paper_id,))
+    if not rows:
+        return None
+    dim = len(_unpack(rows[0]["vec"]))
+    keep: list[dict] = []
+    vecs: list[np.ndarray] = []
+    for r in rows:
+        v = _unpack(r["vec"])
+        if len(v) != dim:   # 同篇内混维度（换过模型的脏数据）：逐行跳过，不炸 np.stack
+            logger.warning(f"dense 跳过脏向量 chunk={r['chunk_id']} dim={len(v)}!={dim}",
+                           module="retrieval")
+            continue
+        vecs.append(v)
+        row = dict(zip(r.keys(), r))   # sqlite3.Row：keys() 出列名、迭代出值
+        row.pop("vec", None)           # 缓存行去掉向量（矩阵已归一化留存）
+        keep.append(row)
+    if not keep:
+        return None
+    mat = np.stack(vecs).astype("float32")
+    mat /= (np.linalg.norm(mat, axis=1, keepdims=True) + 1e-9)
+    _DENSE_BLOCK_CACHE.set(key, (keep, mat))
+    return keep, mat
+
+
 def dense_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
-    """Dense 检索：query 向量 × 库内落库向量（索引时已算好，查询零重算）。"""
+    """Dense 检索：query 向量 × 库内落库向量（索引时已算好，查询零重算）。
+
+    §三.2 矩阵缓存：逐论文取归一化矩阵（_paper_dense_block）拼相似度——省掉每次
+    查询的读库、两次拷贝与重新归一化；结果与旧全量实现一致（同分块旧实现
+    argsort 不稳定，现按稳定排序）。维度与查询不符的论文跳过并记日志（旧实现
+    整路静默返回空，混维度还会 np.stack 抛异常）。"""
     if not paper_ids:
         return []
     qv_raw = _query_vector(q)
@@ -241,18 +284,22 @@ def dense_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
     qv = np.asarray(qv_raw, dtype="float32")
     qv /= (np.linalg.norm(qv) + 1e-9)
 
-    ph = ",".join("?" * len(paper_ids))
-    rows = db.query(f"SELECT id AS chunk_id,paper_id,text,page,bbox_json,section_path,block_ids,kind,vec"
-                    f" FROM chunks WHERE paper_id IN ({ph}) AND vec IS NOT NULL", tuple(paper_ids))
-    if not rows:
+    scored: list[tuple[float, dict]] = []
+    for pid in paper_ids:
+        block = _paper_dense_block(pid)
+        if block is None:
+            continue
+        rows, mat = block
+        if mat.shape[1] != len(qv):   # 换过 embedding 模型：该篇维度不匹配 → 跳过
+            logger.warning(f"dense 跳过维度不符论文 {pid}: mat {mat.shape[1]} != query {len(qv)}",
+                           module="retrieval")
+            continue
+        sims = mat @ qv
+        scored.extend((float(sims[i]), rows[i]) for i in range(len(rows)))
+    if not scored:
         return []
-    mat = np.stack([_unpack(r["vec"]) for r in rows]).astype("float32")
-    if mat.shape[1] != len(qv):  # 换过 embedding 模型：维度不匹配 → 关 dense
-        return []
-    mat /= (np.linalg.norm(mat, axis=1, keepdims=True) + 1e-9)
-    sims = mat @ qv
-    order = np.argsort(-sims)[:top_k]
-    return [_row_to_hit(rows[i], score=float(sims[i])) for i in order]
+    scored.sort(key=lambda t: -t[0])
+    return [_row_to_hit(r, score=s) for s, r in scored[:top_k]]
 
 
 # ---------- Rerank（bge-reranker，OpenAI 兼容 /rerank） ----------
@@ -262,24 +309,59 @@ def rerank_available() -> bool:
     return bool(settings.rerank_api_key)
 
 
-def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5.0) -> list[dict] | None:
+def _paper_titles(paper_ids: list[str]) -> dict[str, str]:
+    if not paper_ids:
+        return {}
+    ph = ",".join("?" * len(paper_ids))
+    return {r["id"]: (r["title"] or "")
+            for r in db.query(f"SELECT id, title FROM papers WHERE id IN ({ph})", tuple(paper_ids))}
+
+
+def build_rerank_docs(hits: list[dict], *, chars: int | None = None,
+                      with_context: bool | None = None,
+                      title_of: dict[str, str] | None = None) -> list[str]:
+    """重排输入构造（§三.3 开关的唯一实现点）：截断 rerank_doc_chars +
+    可选「论文标题 › 章节路径」前缀 rerank_doc_context。显式 chars/with_context
+    覆盖 settings（A/B 工具扫描用，与 rerank_hits 的 documents 参数配套）；
+    缺省与旧版逐字节一致（1200 截断、无前缀）。"""
+    n = settings.rerank_doc_chars if chars is None else chars
+    ctx = settings.rerank_doc_context if with_context is None else with_context
+    titles = title_of
+    if ctx and titles is None:
+        titles = _paper_titles(list({h.get("paper_id") for h in hits if h.get("paper_id")}))
+    docs = []
+    for h in hits:
+        text = (h.get("text") or "")[:n]
+        if ctx:
+            parts = [p for p in ((titles or {}).get(h.get("paper_id") or "", ""),
+                                 h.get("section_path") or "") if p]
+            if parts:
+                text = " › ".join(parts) + "\n" + text
+        docs.append(text)
+    return docs
+
+
+def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5.0,
+                model: str | None = None, documents: list[str] | None = None) -> list[dict] | None:
     """精排：query × 候选块相关性重排。失败返回 None（调用方降级回融合排序）。
 
     接口：POST {rerank_base_url}/rerank {"model", "query", "top_n", "documents"}
     → results[{index, relevance_score}]（智谱 BigModel / SiliconFlow / Jina 兼容格式；
     v2.3.0 起默认端点为智谱 open.bigmodel.cn 的 rerank 模型，实测响应字段同名兼容）。
-    """
+
+    model / documents 为可选覆盖（检索层小改 §三.1，A/B 工具逐配置扫描用）；
+    缺省请求体与旧版逐字节一致。"""
     global _RERANK_LAST_ERROR
     if not hits:
         return []
     if not settings.rerank_api_key:
         return None
-    docs = [h["text"][:1200] for h in hits]
+    docs = documents if documents is not None else build_rerank_docs(hits)
     try:
         resp = httpx.post(
             f"{settings.rerank_base_url.rstrip('/')}/rerank",
             headers={"Authorization": f"Bearer {settings.rerank_api_key}"},
-            json={"model": settings.rerank_model, "query": query[:1000],
+            json={"model": model or settings.rerank_model, "query": query[:1000],
                   "top_n": top_k, "documents": docs},
             timeout=timeout,
         )
@@ -334,19 +416,24 @@ def _boost_table_hits(hits: list[dict]) -> list[dict]:
 
 # ---------- RRF 融合 ----------
 
-def rrf_fuse(*channel_lists: tuple[str, list[dict]], k: int = 60, top_k: int = 20) -> list[dict]:
+def rrf_fuse(*channel_lists: tuple[str, list[dict]], k: int = 60, top_k: int = 20,
+             channel_weights: dict[str, float] | None = None) -> list[dict]:
     """Reciprocal Rank Fusion：多路检索结果按 rank 融合，保留元数据与来源通道。
 
     v2.3.0 多面归并：同一 chunk 被多个检索面分支命中时聚合 `aspects`（sorted 去重），
     `aspect` 保留首分支值向后兼容——修复「一块证据只归属一个检索面」造成的
     机械性覆盖误判（该块实际同时支撑两个面时，另一面被误记缺失）。
+
+    channel_weights（检索层小改 §三）：通道分数权重，缺省全 1.0=旧版行为；
+    仅评测扫描传入（dense 通道权重），生产不传。
     """
     scores: dict[str, float] = {}
     meta: dict[str, dict] = {}
     for channel, lst in channel_lists:
+        w = (channel_weights or {}).get(channel, 1.0)
         for rank, hit in enumerate(lst):
             cid = hit["chunk_id"]
-            scores[cid] = scores.get(cid, 0.0) + 1.0 / (k + rank + 1)
+            scores[cid] = scores.get(cid, 0.0) + w * 1.0 / (k + rank + 1)
             if cid not in meta:
                 meta[cid] = {**hit, "sources": []}
             else:
@@ -385,12 +472,41 @@ def _table_only_search(paper_ids: list[str], top_k: int = 3) -> list[dict]:
     return [_row_to_hit(r, score=0.5) for r in rows]
 
 
-def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20) -> dict:
-    """混合检索入口：BM25 +（可选）Dense → RRF。返回 hits + 诊断信息。"""
+def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
+    """章节概览块（kind=summary）融合后乘 weight 再稳定排序（§三.3 开关）。
+
+    现象（_table_only_search 注释实证）：概览块在 RRF 均值化下挤掉真正含数据的
+    表/正文块——降权让位。weight=1.0 时零行为变化；排序稳定（同分保持原相对序）。"""
+    if weight == 1.0 or not hits:
+        return hits
+    scaled = []
+    for h in hits:
+        h = dict(h)
+        if h.get("kind") == "summary":
+            key = "rrf" if h.get("rrf") is not None else "score"
+            h[key] = round(float(h[key] or 0.0) * weight, 6)
+        scaled.append(h)
+    return sorted(scaled, key=lambda h: -float(h.get("rrf") or h.get("score") or 0.0))
+
+
+def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
+                  rrf_k: int = 60, dense_weight: float = 1.0,
+                  summary_weight: float | None = None) -> dict:
+    """混合检索入口：BM25 +（可选）Dense → RRF。返回 hits + 诊断信息。
+
+    rrf_k / dense_weight / summary_weight 仅评测扫描用（scripts/eval_rerank_ab.py）；
+    缺省与旧版逐序一致，生产调用不传即行为不变。"""
     bm25 = fts_search(paper_ids, q, top_k)
     dense = dense_search(paper_ids, q, top_k) if settings.dense_enabled else []
     channels = ["bm25"] + (["dense"] if dense else [])
-    hits = rrf_fuse(("bm25", bm25), ("dense", dense), top_k=top_k) if dense else bm25
+    if dense:
+        hits = rrf_fuse(("bm25", bm25), ("dense", dense), k=rrf_k, top_k=top_k,
+                        channel_weights={"dense": dense_weight} if dense_weight != 1.0 else None)
+    else:
+        hits = bm25
+    sw = settings.summary_rrf_weight if summary_weight is None else summary_weight
+    if sw != 1.0:
+        hits = _apply_summary_weight(hits, sw)[:top_k]
     # Round5：中文超参词（层数/参数量…）与 d_model 类标识符同触发表块加权——
     # 「模型层数与参数量」维度此前 dense 泛相似正文块压过 Table 1（eval 实证）
     is_table_query = bool(_IDENT_TOKEN.search(q or "") or _TABLE_HINT_ZH.search(q or ""))
