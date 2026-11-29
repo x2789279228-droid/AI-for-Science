@@ -57,3 +57,6 @@ api/tests/_[a-z]*_[0-9a-f]*/
 api/fgv_*/
 api/pytest-of-*/
 api/tmp_*/
+
+# 运行期服务日志（持续增长，不入仓库；验收日志另行归档）
+docs/acceptance/uvicorn.log
