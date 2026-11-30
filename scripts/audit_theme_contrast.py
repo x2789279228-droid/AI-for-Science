@@ -11,9 +11,10 @@ WCAG 对比度，产出 docs/acceptance/latest-verify/contrast.log。
               --accent/--accent-contrast、--accent/--surface）→ 拦截
   WARN  <4.5  弱化/占位文字对（--ink-3 系、--claim-absent，WCAG 豁免弱化文字）→ 记录不拦截
   PASS  >=4.5
-  结构检查：.tm-year/.tm-stats（星图时间机文字，评审整改 B2）的 color 只允许引用
-  --stage-ring/--stage-seal——这对文字坐在 --stage-bg 舞台上，--ink-2 在 classic/riso
-  仅 ~2.4:1 不可读；引用其他令牌 → FAIL。
+  时间机文字：.tm-year/.tm-stats（星图时间机文字，评审整改 B2）的全部 color 声明
+  （含伪类/分组选择器与 @media 内的覆盖）只允许引用 --stage-ring/--stage-seal，
+  且逐皮肤对 --stage-bg 的比值 ≥3.0——这对文字坐在 --stage-bg 舞台上，--ink-2 在
+  classic/riso 仅 ~2.4:1 不可读；引用其他令牌或比值 <3.0 → FAIL，<4.5 → WARN。
 
 改 Semantic 取值或新增皮肤后必须复跑；退出码非 0 不得合入。
 """
@@ -73,7 +74,7 @@ TM_ALLOWED_VARS = {"--stage-ring", "--stage-seal"}
 
 def parse_tokens(text: str) -> tuple[dict, dict[str, dict]]:
     """tokens.css → (:root 令牌表, {主题: 覆盖表})。剥注释后按块提取声明。"""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     decl = r"--[\w-]+\s*:\s*[^;{}]+;"
 
     def _parse_block(body: str) -> dict:
@@ -155,26 +156,66 @@ def contrast(fg: tuple, bg: tuple) -> float:
 
 # ---------- 逐肤审计 ----------
 
-def audit_tm_text(css_text: str, root: dict, theme_blocks: dict[str, dict]) -> tuple[list[str], int]:
-    """时间机文字检查（B2 + 复检低10）：.tm-year/.tm-stats 的**全部** color 出现点
-    （含媒体查询覆盖），引用令牌 ∈ 白名单，且逐皮肤对 --stage-bg 的比值 ≥3.0
-    （<4.5 记 WARN 不拦截）。返回 (报告行, FAIL 数)。"""
-    text = re.sub(r"/\*.*?\*/", "", css_text, flags=re.S)
+def _iter_css_rules(text: str):
+    """遍历叶子规则 → (selector, body)：先剥注释；@media/@supports 等嵌套块下钻，
+    所以媒体查询里的覆盖规则同样被扫到。"""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    i, n = 0, len(text)
+    while i < n:
+        b = text.find("{", i)
+        if b < 0:
+            return
+        selector = text[i:b].rsplit(";", 1)[-1].strip()   # 跳过 @import …; 之类的前导语句
+        depth, j = 1, b + 1
+        while j < n and depth:
+            depth += {"{": 1, "}": -1}.get(text[j], 0)
+            j += 1
+        body = text[b + 1:j - 1]
+        if selector.startswith("@") and "{" in body:
+            yield from _iter_css_rules(body)
+        else:
+            yield selector, body
+        i = j
+
+
+def _tm_declarations(css_text: str) -> dict[str, list[tuple[str, str]]]:
+    """时间机文字选择器的全部 color 声明：{选择器: [(完整选择器文本, color 值), …]}。
+
+    命中规则：选择器列表里任一处出现该类名的孤立类记号——`.tm-year`、`span.tm-year`、
+    `.tm-year:hover`、`.tm-year, .x` 都算；同一条规则里写多个 color 也逐个列出
+    （后者覆盖前者，只看第一个会漏掉实际生效的覆盖值）。"""
+    out = {sel: [] for sel, _ in TM_TEXT_SELECTORS}
+    for selector, body in _iter_css_rules(css_text):
+        for sel, found in out.items():
+            # 类记号 = 点号 + 类名 + 非标识符边界：`.tm-year`、`span.tm-year`、`.tm-year:hover`
+            # 都命中；`.tm-year-old` 不命中（点号前不设限制——`span.tm-year` 是合法写法）
+            if not re.search(re.escape(sel) + r"(?![\w-])", selector):
+                continue
+            for decl in body.split(";"):
+                name, _, value = decl.partition(":")
+                # CSS 属性名大小写不敏感：`COLOR :` 与 `color:` 同义
+                if name.strip().lower() == "color" and value.strip():
+                    found.append((selector, value.strip()))
+    return out
+
+
+def audit_tm_text(css_text: str, root: dict, theme_blocks: dict[str, dict]) -> tuple[list[str], int, int]:
+    """时间机文字检查（B2 + 复检低10）：.tm-year/.tm-stats 的**全部** color 声明
+    （含伪类/分组选择器与媒体查询里的覆盖），引用令牌 ∈ 白名单，且逐皮肤对 --stage-bg
+    的比值 ≥3.0（<4.5 记 WARN 不拦截）。返回 (报告行, FAIL 数, WARN 数)。"""
     lines: list[str] = []
-    fails = 0
+    fails = warns = 0
+    decls = _tm_declarations(css_text)
     for sel, purpose in TM_TEXT_SELECTORS:
-        blocks = re.findall(r"(?<![\w.-])" + re.escape(sel) + r"\s*\{([^{}]*)\}", text)
-        colors = []
-        for body in blocks:
-            cm = re.search(r"(?:^|[;{])\s*color\s*:\s*([^;}]+)", body)
-            if cm:
-                colors.append(cm.group(1).strip())
-        if not colors:
+        found = decls[sel]
+        if not found:
             lines.append(f"| `{sel}` | --stage-bg | 未找到 color 声明 | ❌ FAIL | {purpose} |")
             fails += 1
             continue
-        for i, color in enumerate(colors, 1):
-            where = f"（第{i}处）" if len(colors) > 1 else ""
+        for i, (selector, color) in enumerate(found, 1):
+            where = "" if selector == sel else f"（`{selector}`）"
+            if len(found) > 1:
+                where = f"（第{i}处{' `' + selector + '`' if selector != sel else ''}）"
             refs = set(re.findall(r"var\(\s*(--[\w-]+)", color or ""))
             if not refs or not refs.issubset(TM_ALLOWED_VARS):
                 lines.append(f"| `{sel}`{where} | --stage-bg | color={color} "
@@ -205,10 +246,11 @@ def audit_tm_text(css_text: str, root: dict, theme_blocks: dict[str, dict]) -> t
             elif worst[1] < 4.5:
                 lines.append(f"| `{sel}`{where} | --stage-bg | color={color} → 最差皮肤 "
                              f"{worst[0]} {worst[1]:.2f}:1 | ⚠️ WARN | {purpose} |")
+                warns += 1
             else:
                 lines.append(f"| `{sel}`{where} | --stage-bg | color={color} → 最差皮肤 "
                              f"{worst[0]} {worst[1]:.2f}:1 | ✅ PASS | {purpose} |")
-    return lines, fails
+    return lines, fails, warns
 
 
 def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
@@ -219,8 +261,8 @@ def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
         "",
         f"- 生成时间：{datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M +08')}",
         f"- 取值源：{tokens_path.relative_to(ROOT).as_posix()}",
-        "- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；"
-        "时间机文字只允许 --stage-ring/--stage-seal（结构检查）",
+        ("- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；"
+         "时间机文字：只允许 --stage-ring/--stage-seal 且逐皮肤比值 ≥3.0（<4.5 记 WARN）"),
         "",
     ]
     fail_total, warn_total = 0, 0
@@ -254,26 +296,38 @@ def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
         lines.append(f"小计：FAIL={fail_n} · WARN={warn_n} · PASS={len(pairs) - fail_n - warn_n}")
         lines.append("")
         fail_total, warn_total = fail_total + fail_n, warn_total + warn_n
-    # 时间机文字检查（评审整改 B2 + 复检低10）：白名单 + 全出现点 + 逐皮肤比值门禁
+    core_fail = fail_total   # 令牌色对的 FAIL（时间机文字的 FAIL 单列，失败信息按类别陈述）
+    # 时间机文字检查（评审整改 B2 + 复检低10）：白名单 + 全部声明 + 逐皮肤比值门禁
+    tm_fail = tm_warn = 0
     if globals_path.exists():
         lines.append("## 时间机文字（globals.css · B2 检查项）")
         lines.append("")
         lines.append("| 选择器 | 所在背景 | color（最差皮肤比值） | 结论 | 用途 |")
         lines.append("|---|---|---|---|---|")
-        tm_lines, tm_fails = audit_tm_text(globals_path.read_text(encoding="utf-8"),
-                                           root, theme_blocks)
+        tm_lines, tm_fail, tm_warn = audit_tm_text(globals_path.read_text(encoding="utf-8"),
+                                                   root, theme_blocks)
         lines.extend(tm_lines)
         lines.append("")
-        lines.append(f"小计：FAIL={tm_fails}（时间机文字，{len(TM_TEXT_SELECTORS)} 项全部出现点）")
+        lines.append(f"小计：FAIL={tm_fail} · WARN={tm_warn}（时间机文字，"
+                     f"{len(TM_TEXT_SELECTORS)} 个选择器的全部 color 声明）")
         lines.append("")
-        fail_total += tm_fails
     else:
         lines.append("## 时间机文字（globals.css · B2 检查项）")
         lines.append("")
         lines.append(f"❌ FAIL：找不到 {globals_path}，检查项无法执行")
         lines.append("")
-        fail_total += 1
-    verdict = "✅ 门禁通过" if fail_total == 0 else "❌ 门禁拦截（存在核心文字对 FAIL）"
+        tm_fail = 1
+    fail_total += tm_fail
+    warn_total += tm_warn
+    if fail_total == 0:
+        verdict = "✅ 门禁通过"
+    else:
+        parts: list[str] = []
+        if core_fail:
+            parts.append(f"核心文字对 FAIL={core_fail}")
+        if tm_fail:
+            parts.append(f"时间机文字 FAIL={tm_fail}")
+        verdict = "❌ 门禁拦截（" + " · ".join(parts) + "）"
     lines.append("== 汇总 ==")
     lines.append("")
     lines.append(f"FAIL={fail_total} · WARN={warn_total} → {verdict}")
