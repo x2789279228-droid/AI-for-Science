@@ -104,3 +104,9 @@
 **复检轮回归**：pytest **618 passed / 1 skipped**（+6 新用例：reimport 3 + 重试 3）；ruff 0 问题；
 tsc/eslint 0 新增；对比度门禁 FAIL=0（含新比值门禁）；e2e ㉓ 重写后通过。
 「7 个工作包全部落地」的表述随 #3/#7 的补齐成立（D4 前端文案、D3 回退口径偏离已按方案收口）。
+
+**复检轮开发库效应（如实）**：中7 严格口径落地后，/api/memory/brief 带 evidence_freshness
+的条目由 6 → 3——减少的 3 条是依赖「trace 无 claims 时回退全锚点」的旧事件，其锚点并无
+被引用证据（看过 ≠ 引用了），按方案 D3「没有 e_papers 且无被引用证据时不产出时效字段」
+如实隐藏，前端行自动消失。带 meta.e_papers 的事件不受影响（n_papers/n_papers_undated
+字段正常下发，前端文案已对齐）。
