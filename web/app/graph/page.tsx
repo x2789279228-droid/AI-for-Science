@@ -14,7 +14,7 @@ import type { Graph as G6Graph } from "@antv/g6";
 import { loadG6 } from "@/lib/g6-loader";
 import StarMap3D from "@/components/stage/StarMap3D";
 import TimeMachine from "@/components/graph/TimeMachine";
-import { computeWindowStats, type WindowStats } from "@/lib/tm-stats";
+import { computeWindowStats, paperEffectiveYear, starVisible, type WindowStats } from "@/lib/tm-stats";
 import {
   FullGraph, FutureCheckItem, GraphNode, GraphSky, IdeaItem, fetchGraph, fetchGraphSky, listPapers,
   streamCommunitySummary, streamFutureChecks, streamIdeas, streamSurvey, SurveySection,
@@ -121,20 +121,14 @@ export default function GraphPage() {
     if (!ys.length) return [null, null];
     return [Math.min(...ys), Math.max(...ys)];
   }, [graph, sky]);
-  // 平面模式（G6）时间过滤：与 3D 同一可见性规则（created/未知年份恒显）
+  // 平面模式（G6）时间过滤：与 3D/统计同一口径（lib/tm-stats 的 paperEffectiveYear +
+  // starVisible：created/未知年份恒显）——不再内联等价规则，避免两处口径分叉
   const graph2d = useMemo(() => {
     if (!graph) return graph;
-    const [lo, hi] = tmDebounced;
-    if (lo == null && hi == null) return graph;
-    const inR = (y: number | null | undefined, unknownish: boolean) => {
-      if (unknownish || y == null) return true;
-      if (lo != null && y < lo) return false;
-      if (hi != null && y > hi) return false;
-      return true;
-    };
+    if (tmDebounced[0] == null && tmDebounced[1] == null) return graph;
     const vis = new Set<string>();
     for (const n of graph.nodes) {
-      if (inR(n.year, n.year_source === "created")) vis.add(n.paper_id);
+      if (starVisible(paperEffectiveYear(n), tmDebounced)) vis.add(n.paper_id);
     }
     return { ...graph,
       nodes: graph.nodes.filter((n) => vis.has(n.paper_id)),
@@ -771,7 +765,11 @@ export default function GraphPage() {
               // 遮罩只罩画布以外的页面区域。z-92 介于遮罩(90)与抽屉(95)之间。
               zIndex: selected ? 92 : undefined,
             }}>
-              <div ref={containerRef} style={{ width: "100%", height: "100%", display: use2D ? "block" : "none" }} />
+              {/* data-visible-nodes/edges：平面模式实际渲染的节点/边数（e2e 据此断言过滤与统计同口径） */}
+              <div ref={containerRef} data-testid="graph-2d"
+                data-visible-nodes={graph2d?.nodes.length ?? 0}
+                data-visible-edges={graph2d?.edges.length ?? 0}
+                style={{ width: "100%", height: "100%", display: use2D ? "block" : "none" }} />
               {!use2D && (
                 <div style={{ position: "absolute", inset: 0 }}>
                   <StarMap3D graph={graph} sky={sky} theme={theme}

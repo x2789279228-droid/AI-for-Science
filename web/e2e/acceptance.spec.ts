@@ -635,7 +635,7 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
 });
 
-test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 重置复原 → 播放序列逐年无重复 → 平面模式统计一致", async ({ page }) => {
+test("㉓ 星图时间机：拉窄年份窗 → 3D 可见星数=统计数 → 平面模式实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/graph");
   const tm = page.getByTestId("time-machine");
@@ -648,16 +648,32 @@ test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 
   await maxSlider.fill(String(min));
   await expect(stats).not.toContainText("全部年份");
   await expect(page.locator("canvas").first()).toBeVisible();
-  // B3（复检低13）：同一区间切到平面模式，统计数字与 3D 完全一致（共用纯函数）
-  const stats3d = await stats.textContent();
+  // 3D：StarMap3D 把实际可见星数写在 DOM 上，必须等于统计行的可见数——两处口径分叉即失败
+  // （复检高2 的 yearSource/year_source 字段名不一致正是这类分叉，当时没有任何自动化能发现）
+  const visibleOf = (t: string | null) => Number(/可见 (\d+)\//.exec(t ?? "")?.[1]);
+  const vis3d = page.locator("[data-visible-stars]").first();
+  await expect(vis3d).toHaveAttribute("data-visible-stars", String(visibleOf(await stats.textContent())));
+
+  // 平面模式（B3）：按接口数据**独立**推算可见论文数（入库年/未知年份恒显），断言 G6 实际
+  // 渲染的节点数等于它。此前的「切模式后统计与 3D 逐字一致」对模式不敏感（统计不随模式
+  // 变），永远不会失败，证明不了平面过滤与统计同口径
+  const g = await (await fetch(`${API}/api/graph`)).json();
+  const linked = (g.nodes as any[]).filter((n) =>
+    (g.edges as any[]).some((e) => e.source === n.paper_id || e.target === n.paper_id));
+  const expectPapers = (lo: number | null, hi: number | null) => linked.filter((n) =>
+    n.year_source === "created" || n.year == null
+    || ((lo == null || n.year >= lo) && (hi == null || n.year <= hi))).length;
   await page.getByTestId("mode-2d").click();
-  await expect(stats).toHaveText(stats3d ?? "", { timeout: 15_000 });
-  // 平面模式下拖滑块 → 统计随之变化（复检低13：㉓ 原本从不切平面，B3.1 无自动化证据）
+  const g2d = page.getByTestId("graph-2d");
+  await expect(g2d).toHaveAttribute("data-visible-nodes", String(expectPapers(min, min)), { timeout: 30_000 });
   const statsBefore = await stats.textContent();
-  await page.getByTestId("tm-max").fill(String(min + 1 > max ? min : min + 1));
+  const second = min + 1 > max ? min : min + 1;
+  await maxSlider.fill(String(second));
   await expect(stats).not.toHaveText(statsBefore ?? "");
+  await expect(g2d).toHaveAttribute("data-visible-nodes", String(expectPapers(min, second)), { timeout: 30_000 });
   await page.getByTestId("tm-reset").click();
   await expect(stats).toContainText("全部年份");
+  await expect(g2d).toHaveAttribute("data-visible-nodes", String(linked.length), { timeout: 30_000 });
   await page.getByTestId("mode-star").click();   // 播放段回 3D（2D 每年 tick 会重建 G6）
 
   // B7 播放闭环（复检低9）：MutationObserver 记录 tm-max-label 全序列——
@@ -675,8 +691,9 @@ test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 
   });
   const play = page.getByTestId("tm-play");
   await play.click();
+  // 播放需要 (max−min+1) 个 tick：种子帧落在最小年，之后每年一帧到顶；再留 3D 重建余量
   await expect(play).toHaveAttribute("aria-pressed", "false",   // 播完自动停止
-    { timeout: (max - min) * 420 + 2_000 });
+    { timeout: (max - min + 2) * 420 + 4_000 });
   await expect(play).not.toContainText("⏸");                    // 按钮回到 ▶
   const seq = await page.evaluate(() => (window as unknown as { __tmSeq?: string[] }).__tmSeq);
   expect(seq?.[0], "播放起点必须钉在最小年份").toBe(String(min));
@@ -777,4 +794,39 @@ test("㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数�
   await expect(band3).toContainText("证据均来自 2017 年的论文（2 条）");
   await expect(band3).toContainText("其中 1 篇被库内更晚的论文引用");
   await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(1);
+});
+
+test("㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四种形态如实陈述", async ({ page }) => {
+  // 拦截挂载取数通道（POST /api/memory/brief），用四种载荷形态驱动同一渲染函数——
+  // 复检高3 的回归（n_papers 只数有年份论文后，全未知假设显示「0 篇」）自此有自动化证据
+  const hyp = (id: string, content: string) => ({ id, content, subject: "", status: "active",
+    ts_iso: "2026-11-01T00:00:00+08:00", conversation_id: "c", turn: 1, thread_id: `c:${id}` });
+  const brief = { generated_at: "2026-11-30T00:00:00+08:00", engine: "rule", past_hypotheses: [],
+    drift_hint: "", items: [
+      { hypothesis: hyp("h1", "有年份假设"), verdict: "neutral", verdict_source: "rule", reasoning: "", confidence: 0.3, evidence: [],
+        evidence_freshness: { n_papers: 2, n_papers_undated: 0, years: [2019, 2021],
+          newer_cited: [{ title: "Longformer: The Long-Document Transformer", cited_by_newer: 2 }], superseded: [] } },
+      { hypothesis: hyp("h2", "混合假设"), verdict: "neutral", verdict_source: "rule", reasoning: "", confidence: 0.3, evidence: [],
+        evidence_freshness: { n_papers: 1, n_papers_undated: 2, years: [2020, 2020],
+          newer_cited: [], superseded: [{ title: "Old Paper" }] } },
+      { hypothesis: hyp("h3", "全未知假设"), verdict: "unverified", verdict_source: "", reasoning: "", confidence: 0, evidence: [],
+        evidence_freshness: { n_papers: 0, n_papers_undated: 3, years: null, newer_cited: [], superseded: [] } },
+      // 旧载荷：无 n_papers_undated 键（300s 内的内存简报缓存 / 新旧前后端错位）
+      { hypothesis: hyp("h4", "旧载荷假设"), verdict: "unverified", verdict_source: "", reasoning: "", confidence: 0, evidence: [],
+        evidence_freshness: { n_papers: 2, years: null, newer_cited: [], superseded: [] } },
+    ] };
+  await page.route("**/api/memory/brief", (route) => route.fulfill({ status: 200,
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(brief) }));
+  await page.goto("/chat");
+  const card = page.getByTestId("memory-brief-card");
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const rows = card.getByTestId("memory-brief-freshness");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toContainText("发表于 2019–2021 年（2 篇）");
+  await expect(rows.nth(0)).toContainText("库内有更晚论文引用了它们：Longformer");
+  await expect(rows.nth(1)).toContainText("2020–2020 年（1 篇，另有 2 篇年份未知）");
+  await expect(rows.nth(1)).toContainText("有新版本：Old Paper");
+  await expect(rows.nth(2)).toHaveText(/依据 3 篇年份未知的论文/);
+  await expect(rows.nth(3)).toHaveText(/依据 2 篇年份未知的论文/);   // 旧载荷不得显示「0 篇」
+  await expect(card).not.toContainText("0 篇");
 });

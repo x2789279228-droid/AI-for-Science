@@ -324,6 +324,9 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
           vis.add(nd.id);
         }
         visRef.current = vis;
+        // 可见星数写到 DOM：e2e 据此断言「3D 实际可见数 = 页面统计数」——两处口径
+        // 分叉时（如此前 yearSource/year_source 字段名不一致导致入库年论文被隐藏）可被自动化发现
+        if (boxRef.current) boxRef.current.dataset.visibleStars = String(vis.size);
         try {
           // nodeVisibility/linkVisibility：只切换可见性，不重建图、不触发力导向重排
           // （重建/重排会破坏确定性布局，且 onEngineStop 会再次 zoomToFit 使镜头每年跳）

@@ -1353,7 +1353,9 @@ function Claims({ claims, anchors, hits, onEvidence }: {
  *  n_papers_undated——前端文案必须带上，否则全未知假设显示「0 篇」、混合情况丢数量。 */
 function freshnessText(f: NonNullable<BriefItem["evidence_freshness"]>): string {
   const parts: string[] = [];
-  const undated = f.n_papers_undated ?? 0;
+  // 旧载荷（无 n_papers_undated 键：新旧前后端错位，或 300s 内的内存简报缓存）当时把
+  // 全部论文计入 n_papers——无年份时那 N 篇即「年份未知」，不得显示成 0 篇
+  const undated = f.n_papers_undated ?? (f.years ? 0 : f.n_papers);
   if (f.years && f.n_papers > 0) {
     parts.push(`该假设依据的论文发表于 ${f.years[0]}–${f.years[1]} 年（${f.n_papers} 篇`
       + (undated > 0 ? `，另有 ${undated} 篇年份未知）` : `）`));

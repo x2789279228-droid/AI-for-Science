@@ -232,7 +232,7 @@ export interface BriefItem {
   // 时序生态（第 5 步）：证据时效画像（只陈述事实；无清单时缺省，前端行隐藏）
   evidence_freshness?: {
     n_papers: number;          // 只统计有年份的论文（评审 D4）
-    n_papers_undated?: number; // 年份未知数量单列（旧简报缓存无此键 → 视为 0）
+    n_papers_undated?: number; // 年份未知数量单列（旧载荷无此键：无年份时前端按 n_papers 计）
     years: [number, number] | null;
     newer_cited: { title: string; cited_by_newer: number }[];
     superseded: { title: string }[];
