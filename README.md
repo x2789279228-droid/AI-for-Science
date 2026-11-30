@@ -52,10 +52,11 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 检索层小改（2026-11-29，方案见 `docs/检索层小改-方案.md`）：dense 向量矩阵按论文
 TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B 工具 `scripts/eval_rerank_ab.py`
 把重排变成可度量环节（55 题金标池 × 模型/前缀/截断矩阵 + RRF k/dense 权重/概览块降权扫描，
-候选深度 `--depth` 默认 10 对齐生产每步深度）。A/B 实测（整改复跑
-`docs/acceptance/retr-20261129-r2/rerank_ab.json`，同深度同候选配对统计）：三项输入侧
-开关均未达采纳线且配对符号检验全部不显著（如 `SUMMARY_RRF_WEIGHT=0.25` MRR +0.012、
-p=1.0，噪声级，保持默认关闭）；重排型号维持现配置（智谱端点无 rerank-pro/Qwen3 系列，
+候选深度 `--depth` 默认 10 对齐生产每步深度）。A/B 实测（收尾轮由代码重跑生成
+`docs/acceptance/retr-20261130-r3/rerank_ab.json`，同深度同候选配对统计；与 r2 记录数字一致）：
+三项输入侧开关均未达采纳线（生效 = MRR@5 绝对提升 ≥0.03 **且** 配对符号检验显著，门槛见
+`--switch-min-gain`；如 `SUMMARY_RRF_WEIGHT=0.25` MRR +0.012、配对 2/0/53 p=0.5，保持默认
+关闭）；重排型号维持现配置（智谱端点无 rerank-pro/Qwen3 系列，
 探测如实入册）；现重排模型 vs 不重排对照胜/负/平 5/6/44、符号检验 p=1.0、RR 差均值
 −0.002（95% CI [−0.071, 0.066]）——「不重排对照（RRF 融合序）在金标池上优于现重排模型」
 是**待更大题池复核的信号**，不是已证实的差距。可调开关与判定口径见 `.env.example` 注释。
@@ -174,6 +175,8 @@ p=1.0，噪声级，保持默认关闭）；重排型号维持现配置（智谱
 
 ```bash
 cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（342 用例，HTTP 全 mock；含 qa/recent 轻接口 3 例）
+cd web && node --test lib/__tests__/tm-stats.test.ts   # 前端纯函数单测（Node ≥23.6 内置运行器，零依赖）：
+                                    #   星图时间机共享口径——入库年/未知年份恒显、背景星随最早引用论文、窗口统计
 cd web && pnpm e2e                  # Playwright UI 验收 19 条：双语滚动同步 / [n]→References /
                                     #   CSV 出图+图注 / 多源搜索 / G6 / PDF↔译文 bbox 双向（⑦反向）/ 
                                     #   discover 含金量可逆过滤 / 滚动同步中线块锚定量化 / 拓扑四格式渲染
