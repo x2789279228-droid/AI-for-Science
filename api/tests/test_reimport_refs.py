@@ -33,8 +33,8 @@ def ri_paper() -> str:
                   "('ri_keep2','ri_p',2,'old raw 2','T2',0)")
     yield "ri_p"
     with db.tx() as c:
-        c.execute('DELETE FROM "references" WHERE paper_id="ri_p"'.replace('"ri_p"', "'ri_p'"))
-        c.execute("DELETE FROM papers WHERE id='ri_p'")
+        c.execute('DELETE FROM "references" WHERE paper_id=?', ("ri_p",))
+        c.execute("DELETE FROM papers WHERE id=?", ("ri_p",))
 
 
 def _docir_ref(idx: int, raw: str) -> dict:
@@ -85,7 +85,8 @@ def test_sync_from_empty_docir_is_skipped_by_main_guard(ri_paper, monkeypatch):
         refs_before = db.query('SELECT COUNT(*) n FROM "references" WHERE paper_id=?',
                                (ri_paper,))[0]["n"]
         assert refs_before == 2
-        _sys.argv = ["reimport_refs_from_docir.py", "ri_p", "--apply"]
+        # monkeypatch 恢复 sys.argv——避免污染 pytest 进程的全局 argv
+        monkeypatch.setattr(_sys, "argv", ["reimport_refs_from_docir.py", "ri_p", "--apply"])
         with contextlib.redirect_stdout(io.StringIO()) as f:
             ri.main()
         out = f.getvalue()

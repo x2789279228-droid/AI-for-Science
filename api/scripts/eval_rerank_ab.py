@@ -129,11 +129,8 @@ def _rerank_with_retry(q: str, cand: list[dict], *, model: str | None,
     按融合序计分。"""
     from app.rag import indexing
     for attempt in range(len(_RETRY_DELAYS_S) + 1):
-        try:
-            out = indexing.rerank_hits(q, cand, top_k=top_k, model=model,
-                                       documents=documents)
-        finally:
-            pass
+        out = indexing.rerank_hits(q, cand, top_k=top_k, model=model,
+                                   documents=documents)
         if out is not None:
             return out
         err = indexing._RERANK_LAST_ERROR or ""
