@@ -144,3 +144,29 @@ def test_library_years_cache_invalidated_on_revision_bump(monkeypatch, fn_papers
     cache.bump_revision()
     years2 = timewindow.library_years()
     assert years2["p23"] == (2024, "pub_year"), "bump 后新读到的 pub_year 生效"
+
+
+def test_citation_graph_reads_references_once(fn_papers, monkeypatch):
+    """N+1 收口：_citation_graph 取多篇时 references 只查一次（≤400 篇一块），
+    且结果与原「逐篇 ORDER BY idx」实现逐行一致（顺序含在内）。"""
+    from app.agents import tools
+
+    ids = list(fn_papers)
+    real = db.query
+    seen = {"refs": 0}
+
+    def counting(sql, *a, **k):
+        if 'FROM "references"' in sql:
+            seen["refs"] += 1
+        return real(sql, *a, **k)
+
+    monkeypatch.setattr(db, "query", counting)
+    tools._citation_graph(ids)
+    assert seen["refs"] == 1, f"references 查询应为 1 次（实测 {seen['refs']}）"
+
+    fetched = tools._reference_rows_by_paper(ids)
+    for pid in ids:   # 对照：旧的逐篇查询
+        legacy = [(r["paper_id"], r["title"], r["arxiv_id"]) for r in real(
+            'SELECT paper_id, title, arxiv_id FROM "references" WHERE paper_id=? ORDER BY idx',
+            (pid,))]
+        assert [(r["paper_id"], r["title"], r["arxiv_id"]) for r in fetched.get(pid, [])] == legacy

@@ -183,6 +183,21 @@ def _align_dimension(evidence: list[dict], paper_ids: list[str]) -> dict:
 _ARXIV_RE = re.compile(r"arXiv:(\d{4}\.\d{4,5})", re.IGNORECASE)
 
 
+def _reference_rows_by_paper(paper_ids: list[str]) -> dict[str, list[dict]]:
+    """按论文取 references 行（title / arxiv_id，idx 升序）：一次 IN 查询取全，分块
+    避开 SQLite 变量个数上限。此前逐篇一次查询——freshness_for 经 _citation_graph
+    取全库时是 N+1（每次时效画像随论文数线性增加查询次数）。"""
+    out: dict[str, list[dict]] = {}
+    ids = list(dict.fromkeys(p for p in paper_ids if p))
+    for i in range(0, len(ids), 400):
+        chunk = ids[i:i + 400]
+        ph = ",".join("?" * len(chunk))
+        for r in db.query(f'SELECT paper_id, title, arxiv_id FROM "references" '
+                          f'WHERE paper_id IN ({ph}) ORDER BY paper_id, idx', tuple(chunk)):
+            out.setdefault(r["paper_id"], []).append(r)
+    return out
+
+
 def _citation_graph(paper_ids: list[str]) -> dict:
     """从 references 表建库内引用图：仅保留能对回 library 论文的边（arXiv id / 精确标题）。
 
@@ -233,11 +248,12 @@ def _citation_graph(paper_ids: list[str]) -> dict:
              for pid in canonical_pids]
     edges: list[dict] = []
     external_count = 0
+    # 一次取全（替代逐篇查询）：结果与逐篇 ORDER BY idx 完全一致
+    ref_rows = _reference_rows_by_paper([pid for pid in paper_ids if pid in papers])
     for pid in paper_ids:
         if pid not in papers:
             continue
-        refs = db.query('SELECT title,arxiv_id FROM "references" WHERE paper_id=? ORDER BY idx',
-                        (pid,))
+        refs = ref_rows.get(pid, [])
         for ref in refs:
             target = None
             if ref["arxiv_id"] and ref["arxiv_id"] in by_arxiv:

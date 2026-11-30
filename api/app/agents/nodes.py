@@ -926,8 +926,8 @@ def responder_node(state: AgentState, config=None) -> dict:
     ev_hits = state.get("evidence", [])
     if window is not None and ev_hits:
         # 复检中6：freshness_for 的读库失败**不得炸回答节点**——「不阻断问答」的
-        # 承诺此前只覆盖 library_years 层；这里失败时降级为无时效画像（锚点缺
-        # freshness 字段 = 未知口径，前端自动隐藏时效行）。
+        # 承诺此前只覆盖 library_years 层；这里失败时降级为无时效画像（锚点
+        # freshness=None = 未知口径，前端自动隐藏时效行）。
         try:
             _fresh = freshness_for([h.get("paper_id", "") for h in ev_hits])
         except Exception as e:  # noqa: BLE001 —— 画像失败不影响作答主链路

@@ -342,6 +342,7 @@ def test_ab_retry_on_5xx_then_success(monkeypatch):
     """前两次 500 → 第三次成功：退避重试真实生效（sleep 已 monkeypatch）。"""
     ab = _load_ab_tool()
     import app.rag.indexing as idx
+    monkeypatch.setattr(idx, "_RERANK_LAST_ERROR", "")   # 经 monkeypatch 设初值 → 用例结束自动还原
     calls = {"n": 0}
 
     def flaky(*a, **k):
@@ -365,6 +366,7 @@ def test_ab_retry_exhausted_records_failure(monkeypatch):
     """持续 5xx → 重试耗尽后如实记入 failed 清单（从指标分母剔除的入口）。"""
     ab = _load_ab_tool()
     import app.rag.indexing as idx
+    monkeypatch.setattr(idx, "_RERANK_LAST_ERROR", "")   # 经 monkeypatch 设初值 → 用例结束自动还原
 
     def always_fail(*a, **k):
         idx._RERANK_LAST_ERROR = "HTTPStatusError: Server error '503 Service Unavailable' for url 'x'"
@@ -375,3 +377,55 @@ def test_ab_retry_exhausted_records_failure(monkeypatch):
     out = ab._rerank_with_retry("q", [{"chunk_id": "a", "text": "x"}], model="m",
                                 documents=None, top_k=1, failed=failed)
     assert out is None and len(failed) == 1 and "503" in failed[0]["error"]
+
+
+def test_ab_stale_error_without_new_error_is_not_retried(monkeypatch):
+    """残留的旧 5xx 文案 + 本次调用无错误信息（真实路径：未配置 key / 无候选时
+    rerank_hits 返回 None 且不写错误）→ 不得误判为可重试：零 sleep、失败一次、
+    归因为非瞬时。"""
+    ab = _load_ab_tool()
+    import app.rag.indexing as idx
+    monkeypatch.setattr(idx, "_RERANK_LAST_ERROR",
+                        "HTTPStatusError: Server error '500 Internal Server Error' for url 'x'")
+    monkeypatch.setattr(idx, "rerank_hits", lambda *a, **k: None)
+    sleeps: list[float] = []
+    monkeypatch.setattr(ab.time, "sleep", lambda s: sleeps.append(s))
+    failed: list[dict] = []
+    out = ab._rerank_with_retry("q", [{"chunk_id": "a", "text": "x"}], model="m",
+                                documents=None, top_k=1, failed=failed)
+    assert out is None and sleeps == [] and len(failed) == 1
+    assert "非瞬时" in failed[0]["error"]
+
+
+def test_paired_stats_empty_sample_has_no_p_value():
+    """空样本：p=None、标注无配对证据；全平样本：p=1.0（0 个不一致对时的正确值）。"""
+    ab = _load_ab_tool()
+    p = ab.paired_stats([], [])
+    assert p["n"] == 0 and p["sign_test_p"] is None and p["significant"] is False
+    assert "无配对证据" in p["note"]
+    p2 = ab.paired_stats([1.0, 0.5], [1.0, 0.5])
+    assert p2["sign_test_p"] == 1.0 and p2["ties"] == 2 and p2["significant"] is False
+
+
+def _sw_cfg(cid: str, ctx: bool, chars: int, rr: list[float]) -> dict:
+    return {"id": cid, "model": "m", "doc_context": ctx, "doc_chars": chars,
+            "metrics": {"mrr_at5": round(sum(rr) / len(rr), 4), "recall_at5": 0.8,
+                        "strict_at5": 0.8, "ndcg_at10": 0.7},
+            "per_question": [{"q": f"q{i}", "rr5": v} for i, v in enumerate(rr)]}
+
+
+def test_switch_needs_min_gain_and_significance():
+    """开关生效 = 配对显著 且 MRR 绝对提升 ≥ min_gain（默认 0.03，与文档引用的
+    有效性门槛同值；门槛此前只在重排型号的 decide() 里，开关判定未落代码）。"""
+    ab = _load_ab_tool()
+    base = _sw_cfg("m::off::1200", False, 1200, [0.5] * 8)
+    sig_small = _sw_cfg("m::on::1200", True, 1200, [0.51] * 8)   # 显著（8 胜 0 负）但 +0.01
+    sig_big = _sw_cfg("m::on::1200", True, 1200, [0.6] * 8)      # 显著且 +0.10
+    v = ab.decide_switches([base, sig_small], [], "m")["rerank_doc_context"]
+    assert v["enable"] is False and v["mrr_gain"] == 0.01
+    assert "低于 0.03 有效性门槛" in v["note"]
+    v2 = ab.decide_switches([base, sig_big], [], "m")["rerank_doc_context"]
+    assert v2["enable"] is True and v2["min_gain"] == 0.03
+    # 门槛可调：0.005 时 +0.01 也生效（门槛取值随判定如实写入）
+    v3 = ab.decide_switches([base, sig_small], [], "m", min_gain=0.005)["rerank_doc_context"]
+    assert v3["enable"] is True and v3["min_gain"] == 0.005

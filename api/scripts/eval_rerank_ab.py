@@ -128,12 +128,21 @@ def _rerank_with_retry(q: str, cand: list[dict], *, model: str | None,
     清单（如实报告）并返回 None——由调用方把该题**从指标分母剔除**，不再静默
     按融合序计分。"""
     from app.rag import indexing
+    err = ""
     for attempt in range(len(_RETRY_DELAYS_S) + 1):
+        # 每次调用前清掉上一题的残留错误：rerank_hits 的部分返回路径（未配置 key /
+        # 无候选 / 对齐检查拒绝）不写 _RERANK_LAST_ERROR，残留的旧 5xx 文案会把
+        # 非瞬时失败误判成可重试 → 无谓退避 + 错误的失败归因
+        indexing._RERANK_LAST_ERROR = ""
         out = indexing.rerank_hits(q, cand, top_k=top_k, model=model,
                                    documents=documents)
         if out is not None:
             return out
         err = indexing._RERANK_LAST_ERROR or ""
+        if not err:
+            # 无错误信息 = 非瞬时失败（未配置 key / 无候选 / 结果为空）：重试无意义
+            err = "rerank 返回 None 且无错误信息（非瞬时失败，不重试）"
+            break
         transient = bool(_TRANSIENT.search(err))
         if attempt < len(_RETRY_DELAYS_S) and transient:
             delay = _RETRY_DELAYS_S[attempt]
@@ -362,7 +371,8 @@ def decide(configs: list[dict]) -> dict:
             "adopted": adopted, "reason": reason, "candidates": rows}
 
 
-def decide_switches(configs: list[dict], fusion: list[dict], current_model: str) -> dict:
+def decide_switches(configs: list[dict], fusion: list[dict], current_model: str,
+                    min_gain: float = 0.03) -> dict:
     """开关候选生效判定（默认全部保持关闭，除非同模型内显著更优）。
 
     评审 F2.4：前缀与截断长度**分开比较**——前缀档只在截断 1200（生产口径）下
@@ -370,6 +380,8 @@ def decide_switches(configs: list[dict], fusion: list[dict], current_model: str)
     评审 F2.3：enable 要求候选对**基线配置**的配对符号检验显著（p < 0.05）——
     未开启时也如实记录最优候选的配对证据（「差异不显著」要有数字支撑）。
     采纳配置取指标条件满足者中 MRR@5 最优的一个，enable/proposed_value 如实写入。
+    enable 还要求 MRR@5 绝对提升 ≥ min_gain（默认 0.03，与方案 §三.4 的有效性门槛
+    同值——此前该门槛只在重排型号的 decide() 里，开关判定未落代码而文档已引用）。
     summary_rrf_weight 同口径（对照 k=60/dw=1.0/sw=1.0 的融合基线）。"""
     cur_model_cfgs = [c for c in configs if c["model"] == current_model]
     base = next((c for c in cur_model_cfgs if c["doc_context"] is False
@@ -392,14 +404,21 @@ def decide_switches(configs: list[dict], fusion: list[dict], current_model: str)
                 return {"enable": False, "config_id": None,
                         "evidence": bm["mrr_at5"], "baseline_mrr": bm["mrr_at5"]}
             paired = _paired_vs_base(best)
-            return {"enable": bool(paired["significant"]),
+            gain = round(best["metrics"]["mrr_at5"] - bm["mrr_at5"], 3)
+            enough = gain >= min_gain
+            return {"enable": bool(paired["significant"]) and enough,
                     "config_id": best["id"],
                     "evidence": best["metrics"]["mrr_at5"],
                     "baseline_mrr": bm["mrr_at5"],
+                    "mrr_gain": gain,
+                    "min_gain": min_gain,
                     "paired_vs_baseline": paired,
-                    "note": "" if paired["significant"]
-                            else f"最优候选 {best['id']} MRR +{round(best['metrics']['mrr_at5'] - bm['mrr_at5'], 3)}，"
-                                 f"但配对 {paired['note']}，保持默认"}
+                    "note": "" if (paired["significant"] and enough)
+                            else (f"最优候选 {best['id']} MRR +{gain}"
+                                  + ("" if enough else f" 低于 {min_gain} 有效性门槛")
+                                  + ("" if paired["significant"]
+                                     else f"，配对 {paired['note']}")
+                                  + "，保持默认")}
 
         # 前缀开关：只在生产截断（1200）档内比较；截断开关：只在前缀关档内比较
         ctx_cands = [c for c in cur_model_cfgs
@@ -440,18 +459,24 @@ def decide_switches(configs: list[dict], fusion: list[dict], current_model: str)
                                          "baseline_mrr": fm["mrr_at5"]}
         else:
             paired = _sw_paired(best_sw)
+            gain = round(best_sw["metrics"]["mrr_at5"] - fm["mrr_at5"], 3)
+            enough = gain >= min_gain
             out["summary_rrf_weight"] = {
-                "enable": bool(paired["significant"]),
+                "enable": bool(paired["significant"]) and enough,
                 "config_id": best_sw["id"],
                 "proposed_value": best_sw["summary_weight"],
                 "evidence": best_sw["metrics"]["mrr_at5"],
                 "baseline_mrr": fm["mrr_at5"],
+                "mrr_gain": gain,
+                "min_gain": min_gain,
                 "paired_vs_baseline": paired,
-                "note": "" if paired["significant"]
-                        else f"最优档 sw={best_sw['summary_weight']} MRR "
-                             f"+{round(best_sw['metrics']['mrr_at5'] - fm['mrr_at5'], 3)}，"
-                             f"但配对 {paired['note']}，保持默认"}
-    out["_rule"] = ("同模型/同融合基线下 MRR@5 严格提升、Recall@5 与严格@5 不降、"
+                "note": "" if (paired["significant"] and enough)
+                        else (f"最优档 sw={best_sw['summary_weight']} MRR +{gain}"
+                              + ("" if enough else f" 低于 {min_gain} 有效性门槛")
+                              + ("" if paired["significant"]
+                                 else f"，配对 {paired['note']}")
+                              + "，保持默认")}
+    out["_rule"] = (f"同模型/同融合基线下 MRR@5 绝对提升 ≥ {min_gain}、Recall@5 与严格@5 不降、"
                     "且对基线配置的配对符号检验显著（p < 0.05）才打开；"
                     "前缀与截断分开比较、取最优 MRR 档（评审 F2.3/F2.4）；"
                     "否则保持默认（方案 §三.3「A/B 证明有效才打开」）")
@@ -468,6 +493,8 @@ def main() -> int:
                     help="候选深度（评审 F2.1：默认 10 对齐生产每步深度；20 为次级口径另跑）")
     ap.add_argument("--skip-fusion-sweep", action="store_true")
     ap.add_argument("--skip-rerank", action="store_true", help="只跑融合侧扫描")
+    ap.add_argument("--switch-min-gain", type=float, default=0.03,
+                    help="开关生效的 MRR@5 绝对提升门槛（默认 0.03，与方案 §三.4 有效性门槛同值）")
     args = ap.parse_args()
 
     from app import db
@@ -506,27 +533,33 @@ def main() -> int:
         report["fusion_sweep"] = fusion
 
     if configs:
+        report["switch_min_gain"] = args.switch_min_gain
         report["switch_verdicts"] = decide_switches(
-            configs, fusion, settings.rerank_model)
+            configs, fusion, settings.rerank_model, min_gain=args.switch_min_gain)
 
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"已写出：{out}")
-    # 已知限制（评审整改 F3 登记）：向量矩阵缓存 TTL 120s 在 API 进程内——进程外
-    # 回填 references 或重建向量后，运行中的 API 最多 120s 后才反映新数据。
-    print("提示：若在服务运行期间做过进程外回填/重建，检索矩阵缓存最多 120 秒后"
-          "才反映新数据；需要立即生效请重启 API。")
+    # 已知限制（评审整改 F3 登记）：缓存都在 API 进程内——进程外回填/重建后，运行中的
+    # API 要等缓存过期才反映新数据（年份/图谱缓存 TTL 300s、向量矩阵缓存 TTL 120s；
+    # 引用含金量缓存 TTL 600s）。
+    print("提示：若在服务运行期间做过进程外回填/重建，年份/图谱缓存（TTL 300s）与"
+          "矩阵缓存（TTL 120s）最多 300 秒后才反映新数据；需要立即生效请重启 API。")
     if report.get("decision"):
         d = report["decision"]
         print(f"\n== 重排决策 ==\n  基线 {d.get('baseline', '（缺失）')}\n"
               f"  采纳 {d.get('adopted')}（{d.get('reason', '')}）")
-        # 评审 F2.3：结论文字与配对统计一致——现模型 vs 不重排对照的显著性如实陈述
+        # 评审 F2.3：结论文字与配对统计一致——现模型 vs 不重排对照的显著性如实陈述；
+        # 样本为空（p=None）时不得印成「差异不显著」
         cur_cfg = next((c for c in configs if c["id"] == d.get("baseline")), None)
         if cur_cfg and cur_cfg.get("paired"):
             p = cur_cfg["paired"]
-            verdict = "显著" if p["significant"] else "差异不显著"
+            if p.get("sign_test_p") is None:
+                verdict = "无配对证据（样本为空）"
+            else:
+                verdict = "显著" if p["significant"] else "差异不显著"
             print(f"  现模型 vs 不重排对照：胜/负/平 {p['wins']}/{p['losses']}/{p['ties']}"
                   f" · 符号检验 p={p['sign_test_p']} → {verdict}"
                   f" · RR差均值 {p['rr_diff_mean']}（95% CI {p['rr_diff_ci95']}）")

@@ -81,17 +81,19 @@ def main() -> int:
             if not isinstance(refs, list) or not refs:
                 continue
             touched = False
+            n_here = 0
             for ref in refs:
                 if not isinstance(ref, dict) or "raw" not in ref:
                     continue
                 new = _calc(ref.get("raw") or "")
                 if new != int(ref.get("year") or 0):
                     ref["year"] = new
-                    n_refs += 1
+                    n_here += 1
                     touched = True
             if touched:
                 p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
                 n_files += 1
+                n_refs += n_here   # 写入成功后才计数（此前先计数：写失败会虚报）
         except (ValueError, OSError, TypeError) as e:
             n_failed += 1
             print(f"DocIR 文件失败 {p.name}: {type(e).__name__}: {e}")

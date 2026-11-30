@@ -168,12 +168,7 @@ def test_trace_lookup_cited_only():
 
 def test_trace_lookup_memoized_per_thread():
     """评审 D3：同一 thread_id 在一次构建内只查一次 trace。"""
-    calls = {"n": 0}
     real_get = trace_store.get_trace
-
-    def counting(tid):
-        calls["n"] += 1
-        return real_get(tid)
 
     u = "u_memo"
     for i in range(2):   # 同一会话两个假设（turn 1/2），thread_id 相同
@@ -181,19 +176,16 @@ def test_trace_lookup_memoized_per_thread():
                         user_id=u, conversation_id="d3m", turn=i + 1,
                         thread_id="d3m:1", source="rule")
     import app.memory.briefing as bf
-    orig = bf._hypothesis_papers
-
-    def memo_wrapped(hyp, memo=None):
-        return orig(hyp, memo if memo is not None else {})
 
     # 直接驱动 build 内部路径：两个假设共享 thread_id → memo 命中 1 次
     bf_trace = {"n": 0}
+
     def counting2(tid):
         bf_trace["n"] += 1
         return real_get(tid)
-    monkey_trace = counting2
+
     from unittest import mock
-    with mock.patch.object(trace_store, "get_trace", monkey_trace):
+    with mock.patch.object(trace_store, "get_trace", counting2):
         hyps = [h for h in store.list_events(kind="hypothesis", limit=100) if h["user_id"] == u]
         memo: dict[str, list[dict]] = {}
         papers = [bf._hypothesis_papers(h, memo) for h in hyps]
