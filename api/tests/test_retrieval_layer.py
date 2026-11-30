@@ -327,7 +327,7 @@ def _load_ab_tool():
 
 
 def test_ab_transient_matches_unbracketed_5xx():
-    """复检中5：httpx 的状态码文案不带括号（Server error '500 ...' for url）——
+    r"""复检中5：httpx 的状态码文案不带括号（Server error '500 ...' for url）——
     此前只匹配 \(5\d\d\) 导致 5xx 实际不重试。"""
     ab = _load_ab_tool()
     assert ab._TRANSIENT.search("HTTPStatusError: Server error '500 Internal Server Error' for url 'http://x/rerank'")
@@ -368,7 +368,6 @@ def test_ab_retry_exhausted_records_failure(monkeypatch):
 
     def always_fail(*a, **k):
         idx._RERANK_LAST_ERROR = "HTTPStatusError: Server error '503 Service Unavailable' for url 'x'"
-        return None
 
     monkeypatch.setattr(idx, "rerank_hits", always_fail)
     monkeypatch.setattr(ab.time, "sleep", lambda s: None)
