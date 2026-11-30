@@ -47,7 +47,11 @@ import eval_gold
 
 # 429/5xx 退避重试（评审 F2.3）：最多 2 次重试，指数退避
 _RETRY_DELAYS_S = (2.0, 6.0)
-_TRANSIENT = re.compile(r"\(4\d\d\)|\(5\d\d\)|429|Timeout|timed out|RemoteProtocol", re.IGNORECASE)
+# 可重试错误（复检中5）：httpx 的 HTTPStatusError 文案是「Server error '500 Internal
+# Server Error' for url …」——状态码不带括号，此前只匹配 \(5\d\d\) 导致 5xx 实际不重试。
+# \b\d{3}\b 限定三位数字（不会误吞 5000/1450 这类数字），429/5xx/超时/连接中断可重试。
+_TRANSIENT = re.compile(r"\b(?:429|5\d\d)\b|Timeout|timed out|RemoteProtocol|ConnectError|ReadError|WriteError",
+                        re.IGNORECASE)
 
 # ---------- 题池 ----------
 
@@ -146,18 +150,26 @@ def _rerank_with_retry(q: str, cand: list[dict], *, model: str | None,
 
 def paired_stats(rr_cand: list[float], rr_base: list[float]) -> dict:
     """配对统计（评审 F2.2）：胜/负/平、符号检验 p（双侧，纯 math 实现）、
-    倒数排名差均值与 95% 置信区间（正态近似）。"""
-    wins = sum(1 for a, b in zip(rr_cand, rr_base) if a > b)
-    losses = sum(1 for a, b in zip(rr_cand, rr_base) if a < b)
-    ties = sum(1 for a, b in zip(rr_cand, rr_base) if a == b)
+    倒数排名差均值与 95% 置信区间（正态近似）。
+
+    复检中4：样本为空（无共同题）→ p=None 且如实标注「无配对证据」——
+    此前空样本算出 p=1.0 被当「差异不显著」的证据引用，是不成立的。
+    非空但无不一致对（全平）→ p=1.0（符号检验在 0 个不一致对时的正确值）。"""
+    diffs = [a - b for a, b in zip(rr_cand, rr_base)]
+    if not diffs:
+        return {"n": 0, "wins": 0, "losses": 0, "ties": 0, "sign_test_p": None,
+                "rr_diff_mean": None, "rr_diff_ci95": None,
+                "significant": False, "note": "样本为空，无配对证据（不能引用 p 值）"}
+    wins = sum(1 for d in diffs if d > 0)
+    losses = sum(1 for d in diffs if d < 0)
+    ties = sum(1 for d in diffs if d == 0)
     n = wins + losses
     if n == 0:
         p_value = 1.0
     else:
         tail = sum(math.comb(n, k) for k in range(min(wins, losses) + 1)) / 2 ** n
         p_value = min(1.0, 2 * tail)
-    diffs = [a - b for a, b in zip(rr_cand, rr_base)]
-    mean = sum(diffs) / len(diffs) if diffs else 0.0
+    mean = sum(diffs) / len(diffs)
     if len(diffs) > 1:
         var = sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1)
         half = 1.96 * math.sqrt(var) / math.sqrt(len(diffs))

@@ -635,7 +635,7 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
 });
 
-test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 重置复原 → 播放到顶自动停", async ({ page }) => {
+test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 重置复原 → 播放序列逐年无重复 → 平面模式统计一致", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/graph");
   const tm = page.getByTestId("time-machine");
@@ -648,18 +648,44 @@ test("㉓ 星图时间机：拉窄年份窗 → 统计变化且画布仍在 → 
   await maxSlider.fill(String(min));
   await expect(stats).not.toContainText("全部年份");
   await expect(page.locator("canvas").first()).toBeVisible();
-  // 重置 → 默认视图（统计回到「全部年份」口径）
+  // B3（复检低13）：同一区间切到平面模式，统计数字与 3D 完全一致（共用纯函数）
+  const stats3d = await stats.textContent();
+  await page.getByTestId("mode-2d").click();
+  await expect(stats).toHaveText(stats3d ?? "", { timeout: 15_000 });
+  // 平面模式下拖滑块 → 统计随之变化（复检低13：㉓ 原本从不切平面，B3.1 无自动化证据）
+  const statsBefore = await stats.textContent();
+  await page.getByTestId("tm-max").fill(String(min + 1 > max ? min : min + 1));
+  await expect(stats).not.toHaveText(statsBefore ?? "");
   await page.getByTestId("tm-reset").click();
   await expect(stats).toContainText("全部年份");
+  await page.getByTestId("mode-star").click();   // 播放段回 3D（2D 每年 tick 会重建 G6）
 
-  // B7 播放闭环：默认状态播放 → 起点钉在最小年份 → 逐年 +1 到最大年份自动停止 → 按钮回 ▶
+  // B7 播放闭环（复检低9）：MutationObserver 记录 tm-max-label 全序列——
+  // 断言起点=最小年份、逐年 +1、无重复（每个年份只触发一次 onRange）、终值=最大年份
+  await page.evaluate(() => {
+    const w = window as unknown as { __tmSeq?: string[] };
+    w.__tmSeq = [];
+    const el = document.querySelector("[data-testid=tm-max-label]");
+    if (!el) return;
+    new MutationObserver(() => {
+      const t = el.textContent ?? "";
+      const seq = (window as unknown as { __tmSeq?: string[] }).__tmSeq ?? [];
+      if (seq[seq.length - 1] !== t) seq.push(t);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
   const play = page.getByTestId("tm-play");
-  const maxLabel = page.getByTestId("tm-max-label");
   await play.click();
-  await expect(maxLabel).not.toHaveText(String(max), { timeout: 5_000 });   // 已离开默认全显（起点=最小年）
-  await expect(maxLabel).toHaveText(String(max), { timeout: (max - min) * 420 + 2_000 });   // 逐年推进到顶
-  await expect(play).toHaveAttribute("aria-pressed", "false");              // 自动停止
-  await expect(play).not.toContainText("⏸");                                // 按钮回到 ▶
+  await expect(play).toHaveAttribute("aria-pressed", "false",   // 播完自动停止
+    { timeout: (max - min) * 420 + 2_000 });
+  await expect(play).not.toContainText("⏸");                    // 按钮回到 ▶
+  const seq = await page.evaluate(() => (window as unknown as { __tmSeq?: string[] }).__tmSeq);
+  expect(seq?.[0], "播放起点必须钉在最小年份").toBe(String(min));
+  expect(seq?.[seq.length - 1], "终值=最大年份后自动停").toBe(String(max));
+  const nums = (seq ?? []).map(Number);
+  for (let i = 1; i < nums.length; i++) {
+    expect(nums[i], `序列必须逐年 +1（${nums[i - 1]}→${nums[i]}）`).toBe(nums[i - 1] + 1);
+  }
+  expect(new Set(nums).size, "每个年份只触发一次 onRange（无重复）").toBe(nums.length);
 });
 
 function sseChatMock(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {

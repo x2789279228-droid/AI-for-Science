@@ -36,10 +36,14 @@ def _seed():
                   "('fpA','Fresh Core Paper','','hA','1712.00003',1700000000,'{}'),"
                   "('fpB','Fresh Successor','','hB','1810.00001',1700000000,'{}')")
     yield
+    # teardown（复检低12）：清掉本模块种子的全部行——含 D3 复检新增的 fpU 论文、
+    # u_d3/u_memo/u_q 用户的事件与 d3* 会话的 trace，不往共享测试库留数据。
     with db.tx() as c:
-        c.execute("DELETE FROM papers WHERE id IN ('fpA','fpB')")
-        c.execute("DELETE FROM memory_events WHERE user_id=?", (U,))
-        c.execute("DELETE FROM trace_events WHERE conversation_id LIKE ?", (f"{CONV}%",))
+        c.execute("DELETE FROM papers WHERE id IN ('fpA','fpB','fpU')")
+        c.execute('DELETE FROM "references" WHERE paper_id IN (\'fpA\',\'fpB\',\'fpU\')')
+        c.execute("DELETE FROM memory_events WHERE user_id IN (?, 'u_d3', 'u_memo', 'u_q')", (U,))
+        c.execute("DELETE FROM trace_events WHERE conversation_id LIKE ? OR conversation_id LIKE 'd3%'",
+                  (f"{CONV}%",))
 
 
 def test_extract_turn_writes_e_papers_meta():
@@ -82,20 +86,41 @@ def test_brief_evidence_freshness_fact_only():
 
 
 def test_brief_old_event_trace_lookup():
-    """旧事件无 e_papers → 经 trace_store 回查 final.anchors（含年份）。"""
+    """旧事件无 e_papers → 经 trace_store 回查 final：
+    有 claims 时只取**被引用** E#（复检中7，方案 D3 严格口径）；
+    claims 为空（抽取式/老会话）→ 无被引用证据 → 不产出时效字段（不回退全锚点）。"""
     hyp = store.add_event("hypothesis", "我假设回查链路可以覆盖旧会话事件",
                           user_id=U, conversation_id=CONV, turn=2,
                           thread_id=f"{CONV}:2", source="rule")   # 无 meta.e_papers
     trace_store.append_trace(
         f"{CONV}:2", CONV, 2, "回查问题", "done",
-        [("final", {"anchors": {"E1": {"paper_id": "fpA", "year": 2017,
-                                       "page": 1, "section_path": "s", "paper_label": "",
-                                       "bbox": [], "chunk_id": "", "block_ids": []}},
+        [("final", {"anchors": {"E1": {**_anchor("fpA", 2017), "paper_id": "fpA",
+                                       "year": 2017},
+                                "E2": {**_anchor("fpB", 2018), "paper_id": "fpB",
+                                       "year": 2018}},
                     "answer": "x", "claims": [], "mode": "generative"})])
     brief = briefing.build_brief(user_id=U, use_judge=False)
     item = next(i for i in brief["items"] if i["hypothesis"]["id"] == hyp["id"])
-    fr = item.get("evidence_freshness")
-    assert fr and fr["years"] == [2017, 2017], "旧事件经 trace 回查得到年份画像"
+    assert "evidence_freshness" not in item, "claims 为空 → 无被引用证据 → 不产出时效字段"
+
+    # 同事件补一条带 claims 的 trace（新 thread）：只取被引用的 E2 → 只有 fpB
+    hyp2 = store.add_event("hypothesis", "我假设回查只取被引用的证据",
+                           user_id=U, conversation_id=CONV, turn=3,
+                           thread_id=f"{CONV}:3", source="rule")
+    trace_store.append_trace(
+        f"{CONV}:3", CONV, 3, "回查问题", "done",
+        [("final", {"anchors": {"E1": {**_anchor("fpA", 2017), "paper_id": "fpA",
+                                       "year": 2017},
+                                "E2": {**_anchor("fpB", 2018), "paper_id": "fpB",
+                                       "year": 2018}},
+                    "answer": "x",
+                    "claims": [{"support": [{"eid": "E2"}]}],
+                    "mode": "generative"})])
+    brief2 = briefing.build_brief(user_id=U, use_judge=False)
+    item2 = next(i for i in brief2["items"] if i["hypothesis"]["id"] == hyp2["id"])
+    fr = item2.get("evidence_freshness")
+    assert fr and fr["years"] == [2018, 2018], "claims 只引用 E2 → 年份画像只来自 fpB"
+    assert fr["n_papers"] == 1 and not fr.get("n_papers_undated")
 
 
 def test_brief_no_papers_field_absent():

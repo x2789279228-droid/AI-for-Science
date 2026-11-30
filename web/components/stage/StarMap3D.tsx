@@ -26,7 +26,10 @@ interface SmNode {
   community: number;
   role: string;
   year: number | null;
-  yearSource?: string;      // 时序生态：arxiv/pub_year/created/unknown（created=入库年→按未知）
+  // 时序生态：arxiv/pub_year/created/unknown（created=入库年→按未知）。
+  // 字段名与后端/共享口径（lib/tm-stats.paperEffectiveYear 读 year_source）一致——
+  // 此前叫 yearSource，paperEffectiveYear 读不到，入库年论文失去「恒显」（复检高2）。
+  year_source?: string;
   appearYear?: number | null; // 背景星无年份时随最早引用它的论文出现
   n: number;
 }
@@ -138,7 +141,7 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
         const eff = paperEffectiveYear(n);
         paperEffYear.set(n.paper_id, eff);
         nodes.push({ id: n.paper_id, kind: "paper", title: n.title, pagerank: n.pagerank,
-          community: n.community, role: n.role, year: n.year, yearSource: ys, n: 1 });
+          community: n.community, role: n.role, year: n.year, year_source: ys, n: 1 });
         ids.add(n.paper_id);
       }
       for (const e of graph.edges) links.push({ source: e.source, target: e.target, kind: "cite", w: e.weight });
@@ -293,16 +296,26 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
         if (nd.kind === "paper") return paperEffectiveYear(nd);
         return nd.year ?? nd.appearYear ?? null;   // 背景星无年份随最早引用论文出现
       };
-      // B4：亮起动画同一时刻只允许一个 rAF 循环——新循环先取消旧批并把尺寸复位到
-      // 基准表（建图尺寸），防止两批循环同写一颗星、中途尺寸污染基准。
+      // B4 + 复检低8：亮起动画按「批」管理——同一节点只允许属于一个活跃循环
+      // （新批与旧批**重叠**时才取消旧批并复位尺寸，防两循环同写一颗星污染基准）；
+      // 播放逐年推进时相邻批次节点不相交，旧批动画自然播完，不再每帧被全局截断。
       type PulseObj = NonNullable<(SmNode & {
         __threeObj?: { scale: { x: number; setScalar: (v: number) => void } } })["__threeObj"]>;
-      let pulseRafId: number | null = null;
-      let pulseObjs: { id: string; obj: PulseObj }[] = [];
-      const cancelPulse = () => {
-        if (pulseRafId != null) { cancelAnimationFrame(pulseRafId); pulseRafId = null; }
-        for (const { id, obj } of pulseObjs) obj.scale.setScalar(baseScale.get(id) ?? obj.scale.x);
-        pulseObjs = [];
+      type PulseLoop = { ids: Set<string>; objs: { id: string; obj: PulseObj }[]; raf: number | null };
+      const activePulses: PulseLoop[] = [];
+      const cancelLoop = (loop: PulseLoop) => {
+        if (loop.raf != null) { cancelAnimationFrame(loop.raf); loop.raf = null; }
+        for (const { id, obj } of loop.objs) obj.scale.setScalar(baseScale.get(id) ?? obj.scale.x);
+        const i = activePulses.indexOf(loop);
+        if (i >= 0) activePulses.splice(i, 1);
+      };
+      const cancelOverlappingPulses = (ids: Iterable<string>) => {
+        const set = ids instanceof Set ? ids : new Set(ids);
+        for (const loop of [...activePulses]) {
+          for (const id of set) {
+            if (loop.ids.has(id)) { cancelLoop(loop); break; }
+          }
+        }
       };
       const applyVis = (range: YearRange) => {
         const vis = new Set<string>();
@@ -333,7 +346,7 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
         const incoming = prev && !reduceMotion
           ? [...vis].filter((id) => !prev.has(id))
           : [];
-        cancelPulse();
+        cancelOverlappingPulses(incoming);   // 仅取消与新批重叠的旧循环（复检低8）
         if (incoming.length) {
           const dataNodes = fg.graphData().nodes as (SmNode & { __threeObj?: PulseObj })[];
           const objById = new Map(dataNodes.map((n) => [n.id, n.__threeObj]));   // 集合查找，免 O(n²) 扫描
@@ -341,23 +354,25 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
             .map((id) => ({ id, obj: objById.get(id) }))
             .filter((x): x is { id: string; obj: PulseObj } => !!x.obj);
           if (batch.length) {
-            pulseObjs = batch;
+            const loop: PulseLoop = { ids: new Set(batch.map((b) => b.id)), objs: batch, raf: null };
+            activePulses.push(loop);
             const t0 = performance.now();
             const pulse = (t: number) => {
               const k = Math.min(1, (t - t0) / 600);
-              for (const { id, obj } of pulseObjs) {
+              for (const { id, obj } of loop.objs) {
                 const base = baseScale.get(id) ?? obj.scale.x;
                 obj.scale.setScalar(base * (1 + 0.6 * Math.sin(Math.PI * k)));
               }
               if (k < 1) {
-                pulseRafId = requestAnimationFrame(pulse);
+                loop.raf = requestAnimationFrame(pulse);
               } else {
-                for (const { id, obj } of pulseObjs) obj.scale.setScalar(baseScale.get(id) ?? obj.scale.x);
-                pulseObjs = [];
-                pulseRafId = null;
+                for (const { id, obj } of loop.objs) obj.scale.setScalar(baseScale.get(id) ?? obj.scale.x);
+                loop.raf = null;
+                const i = activePulses.indexOf(loop);
+                if (i >= 0) activePulses.splice(i, 1);
               }
             };
-            pulseRafId = requestAnimationFrame(pulse);
+            loop.raf = requestAnimationFrame(pulse);
           }
         }
       };
@@ -399,7 +414,7 @@ export default function StarMap3D({ graph, sky, theme, paused, onSelect,
         document.removeEventListener("visibilitychange", onVis);
         ro.disconnect();
         io.disconnect();
-        cancelPulse();                        // B4：卸载/重建取消亮起循环并复位尺寸
+        for (const loop of [...activePulses]) cancelLoop(loop);   // B4：卸载/重建取消全部亮起循环并复位尺寸
         applyVisRef.current = null;           // B5：清空重建期残留（应用器/可见集/上一窗口集）
         visRef.current = null;
         prevVisRef.current = null;

@@ -39,8 +39,8 @@ export default function EvidenceTimeBand({ final, papers, onEvidence }: {
     // 评审 D1：被库内更晚论文引用的论文数（按论文去重）与锚点条数
     const newerPapers = [...new Set(entries.filter(([, a]) => (a.cited_by_newer ?? 0) > 0)
       .map(([, a]) => a.paper_id))];
-    return { datedCount: dated.length, years, byYear, outOfWindow, superseded,
-             newerPapers, titleOf, tw: final.time_window };
+    return { datedCount: dated.length, totalCount: entries.length, years, byYear,
+             outOfWindow, superseded, newerPapers, titleOf, tw: final.time_window };
   }, [final, papers]);
 
   const hasBand = data.years.length >= 2;
@@ -62,8 +62,14 @@ export default function EvidenceTimeBand({ final, papers, onEvidence }: {
       {hasEvidenceLine && (
         <div className="kv" style={{ margin: "2px 0 0" }}>
           {data.years.length === 1
-            ? <>证据均来自 {data.years[0]} 年的论文（{data.datedCount} 条）</>
-            : <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}</>}
+            ? (data.datedCount === data.totalCount
+              ? <>证据均来自 {data.years[0]} 年的论文（{data.datedCount} 条）</>
+              // 复检低11：部分锚点无年份时「均来自」说过头了——如实标注覆盖面
+              : <>证据年份 {data.years[0]} 年（带年份 {data.datedCount}/{data.totalCount} 条，其余年份未知）</>)
+            : (data.datedCount === data.totalCount
+              ? <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}</>
+              : <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}
+                （带年份 {data.datedCount}/{data.totalCount} 条）</>)}
           {data.outOfWindow.length > 0 && ` · ${data.outOfWindow.length} 条超窗`}
           {data.superseded.length > 0 && ` · ${data.superseded.length} 篇有新版`}
           {data.newerPapers.length > 0

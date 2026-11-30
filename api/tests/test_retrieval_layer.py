@@ -312,3 +312,67 @@ def test_dense_equivalence_ties_duplicates_mixed_dims(monkeypatch):
     # 重复 id：与去重后调用完全一致
     assert [(h["chunk_id"], h["score"]) for h in new] \
         == [(h["chunk_id"], h["score"]) for h in indexing.dense_search(["p_g1", "p_g2"], "q", top_k=4)]
+
+
+# ---------------- 复检中5：A/B 工具 5xx 退避重试 ----------------
+
+def _load_ab_tool():
+    import sys
+    from pathlib import Path
+    scripts_dir = Path(__file__).parent.parent / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    import eval_rerank_ab as ab
+    return ab
+
+
+def test_ab_transient_matches_unbracketed_5xx():
+    """复检中5：httpx 的状态码文案不带括号（Server error '500 ...' for url）——
+    此前只匹配 \(5\d\d\) 导致 5xx 实际不重试。"""
+    ab = _load_ab_tool()
+    assert ab._TRANSIENT.search("HTTPStatusError: Server error '500 Internal Server Error' for url 'http://x/rerank'")
+    assert ab._TRANSIENT.search("HTTPStatusError: Client error '429 Too Many Requests' for url 'http://x'")
+    assert ab._TRANSIENT.search("ReadTimeout: timed out")
+    # 三位数才命中：5000/1450 不误判；4xx 非 429 不可重试
+    assert not ab._TRANSIENT.search("count=5000 items=1450")
+    assert not ab._TRANSIENT.search("Client error '401 Unauthorized'")
+
+
+def test_ab_retry_on_5xx_then_success(monkeypatch):
+    """前两次 500 → 第三次成功：退避重试真实生效（sleep 已 monkeypatch）。"""
+    ab = _load_ab_tool()
+    import app.rag.indexing as idx
+    calls = {"n": 0}
+
+    def flaky(*a, **k):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            idx._RERANK_LAST_ERROR = ("HTTPStatusError: Server error '500 "
+                                      "Internal Server Error' for url 'http://x'")
+            return None
+        return [{"chunk_id": "a", "rerank": 0.9}]
+
+    monkeypatch.setattr(idx, "rerank_hits", flaky)
+    monkeypatch.setattr(ab.time, "sleep", lambda s: None)
+    failed: list[dict] = []
+    out = ab._rerank_with_retry("q", [{"chunk_id": "a", "text": "x"}], model="m",
+                                documents=None, top_k=1, failed=failed)
+    assert out is not None and calls["n"] == 3, "5xx 必须触发退避重试"
+    assert failed == []
+
+
+def test_ab_retry_exhausted_records_failure(monkeypatch):
+    """持续 5xx → 重试耗尽后如实记入 failed 清单（从指标分母剔除的入口）。"""
+    ab = _load_ab_tool()
+    import app.rag.indexing as idx
+
+    def always_fail(*a, **k):
+        idx._RERANK_LAST_ERROR = "HTTPStatusError: Server error '503 Service Unavailable' for url 'x'"
+        return None
+
+    monkeypatch.setattr(idx, "rerank_hits", always_fail)
+    monkeypatch.setattr(ab.time, "sleep", lambda s: None)
+    failed: list[dict] = []
+    out = ab._rerank_with_retry("q", [{"chunk_id": "a", "text": "x"}], model="m",
+                                documents=None, top_k=1, failed=failed)
+    assert out is None and len(failed) == 1 and "503" in failed[0]["error"]

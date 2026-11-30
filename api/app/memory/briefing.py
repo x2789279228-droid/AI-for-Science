@@ -134,12 +134,13 @@ def _hypothesis_papers(hyp: dict, memo: dict[str, list[dict]] | None = None) -> 
                 eid = str(s.get("eid", ""))
                 if eid and eid not in claimed:
                     claimed.append(eid)
-        # claims 为空（抽取式回答/更老会话）：无「被引用」语义，回退全锚点
-        # （最多 4 篇）——有 claims 时严格取被引用的 E#（与 runner 同口径）
-        eids = claimed or [str(k) for k in anchors]
+        # 复检中7：严格「只取被引用的 E#」（与 runner._e_papers_of_final 同口径）。
+        # claims 为空（抽取式回答/老会话）→ 无被引用证据 → 返回空清单（时效行
+        # 自动隐藏），**不回退全锚点**——看过 ≠ 引用了，回退会高估论文面，
+        # 与方案 D3「没有 e_papers 且无被引用证据时不产出时效字段」矛盾。
         out: list[dict] = []
         seen: set[str] = set()
-        for eid in eids:
+        for eid in claimed:
             a = anchors.get(eid) or {}
             pid = a.get("paper_id") or ""
             if not pid or pid in seen:

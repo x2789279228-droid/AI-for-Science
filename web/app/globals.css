@@ -1431,9 +1431,10 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 6px; padding: 3px 9px; pointer-events: none; }
 
 /* ---------- 星图时间机（时序生态第 4 步）：底部居中，舞台令牌。
-   .tm-year/.tm-stats 文字在 --stage-bg 舞台上，颜色只允许引用 --stage-ring/--stage-seal
-   （四皮肤对舞台底均 ≥5.9:1；--ink-2 在 classic/riso 仅 ~2.4:1 不可读）——
-   scripts/audit_theme_contrast.py 的时间机检查项对此把关，改色须复跑门禁 ---------- */
+   .tm-year/.tm-stats 文字在 --stage-bg 舞台上，颜色只允许引用 --stage-ring/--stage-seal，
+   且逐皮肤比值 ≥3.0（audit_theme_contrast.py 时间机检查项把关）：
+   --stage-ring 实测 5.96~11.23:1；--stage-seal 3.16~5.96:1（classic 3.16 为 WARN 级，
+   达 3.0 门禁但不达 AA——改用 seal 前须复核）。--ink-2 在 classic/riso 仅 ~2.4:1 不可读 ---------- */
 .time-machine { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
   z-index: 6; display: flex; align-items: center; gap: 8px;
   max-width: min(86%, 760px);

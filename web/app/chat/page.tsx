@@ -1348,12 +1348,20 @@ function Claims({ claims, anchors, hits, onEvidence }: {
 
 /** 模块七：开场研究简报卡（memory_brief SSE / 挂载取数；{empty:true} 不渲染）。
  *  verdict 徽章如实区分判定源；证据 chip 点击 → M# 会话轮次回放浮层。 */
-/** 时序生态（第 5 步）：简报时效行文案——只陈述事实（年份范围/更晚引用/有新版）。 */
+/** 时序生态（第 5 步）：简报时效行文案——只陈述事实（年份范围/更晚引用/有新版）。
+ *  复检高3：n_papers 只数有年份的论文（评审 D4 后端口径），年份未知的数量在
+ *  n_papers_undated——前端文案必须带上，否则全未知假设显示「0 篇」、混合情况丢数量。 */
 function freshnessText(f: NonNullable<BriefItem["evidence_freshness"]>): string {
   const parts: string[] = [];
-  parts.push(f.years
-    ? `该假设依据的论文发表于 ${f.years[0]}–${f.years[1]} 年（${f.n_papers} 篇）`
-    : `该假设依据 ${f.n_papers} 篇年份未知的论文`);
+  const undated = f.n_papers_undated ?? 0;
+  if (f.years && f.n_papers > 0) {
+    parts.push(`该假设依据的论文发表于 ${f.years[0]}–${f.years[1]} 年（${f.n_papers} 篇`
+      + (undated > 0 ? `，另有 ${undated} 篇年份未知）` : `）`));
+  } else if (undated > 0) {
+    parts.push(`该假设依据 ${undated} 篇年份未知的论文`);
+  } else {
+    parts.push(`该假设依据 0 篇有年份的论文`);
+  }
   if (f.newer_cited.length > 0) {
     parts.push(`库内有更晚论文引用了它们：${f.newer_cited
       .map((x) => `${x.title.slice(0, 18)}（+${x.cited_by_newer}）`).join("、")}`);

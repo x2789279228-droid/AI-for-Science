@@ -925,7 +925,15 @@ def responder_node(state: AgentState, config=None) -> dict:
     window = PubWindow.from_dict((state.get("plan", {}) or {}).get("time_window"))
     ev_hits = state.get("evidence", [])
     if window is not None and ev_hits:
-        _fresh = freshness_for([h.get("paper_id", "") for h in ev_hits])
+        # 复检中6：freshness_for 的读库失败**不得炸回答节点**——「不阻断问答」的
+        # 承诺此前只覆盖 library_years 层；这里失败时降级为无时效画像（锚点缺
+        # freshness 字段 = 未知口径，前端自动隐藏时效行）。
+        try:
+            _fresh = freshness_for([h.get("paper_id", "") for h in ev_hits])
+        except Exception as e:  # noqa: BLE001 —— 画像失败不影响作答主链路
+            logger.warning(f"responder freshness_for 失败 → 无时效画像: "
+                           f"{type(e).__name__}: {e}", module="respond")
+            _fresh = {}
         ev_hits = [{**h, "freshness": _fresh.get(h.get("paper_id", ""))} for h in ev_hits]
     # 模块七：记忆时间线注入（qa 路径消费；提前占位保证 finish 闭包在任何早退路径可用）
     memory_block, m_anchors = "", {}

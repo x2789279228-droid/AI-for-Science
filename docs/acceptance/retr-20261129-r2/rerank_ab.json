@@ -2478,7 +2478,8 @@
         "strict_at10": 0.782,
         "mrr_at5": 0.723,
         "ndcg_at10": 0.716
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=20::dw=1.0::sw=1.0",
@@ -2492,7 +2493,8 @@
         "strict_at10": 0.836,
         "mrr_at5": 0.721,
         "ndcg_at10": 0.729
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=20::dw=2.0::sw=1.0",
@@ -2506,7 +2508,8 @@
         "strict_at10": 0.855,
         "mrr_at5": 0.739,
         "ndcg_at10": 0.762
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=60::dw=0.5::sw=1.0",
@@ -2520,7 +2523,8 @@
         "strict_at10": 0.782,
         "mrr_at5": 0.723,
         "ndcg_at10": 0.716
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=60::dw=1.0::sw=1.0",
@@ -2534,7 +2538,8 @@
         "strict_at10": 0.836,
         "mrr_at5": 0.721,
         "ndcg_at10": 0.729
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=60::dw=2.0::sw=1.0",
@@ -2548,7 +2553,8 @@
         "strict_at10": 0.855,
         "mrr_at5": 0.739,
         "ndcg_at10": 0.761
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=120::dw=0.5::sw=1.0",
@@ -2562,7 +2568,8 @@
         "strict_at10": 0.782,
         "mrr_at5": 0.723,
         "ndcg_at10": 0.716
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=120::dw=1.0::sw=1.0",
@@ -2576,7 +2583,8 @@
         "strict_at10": 0.836,
         "mrr_at5": 0.721,
         "ndcg_at10": 0.729
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=120::dw=2.0::sw=1.0",
@@ -2590,7 +2598,8 @@
         "strict_at10": 0.855,
         "mrr_at5": 0.739,
         "ndcg_at10": 0.761
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=60::dw=1.0::sw=0.0",
@@ -2604,7 +2613,8 @@
         "strict_at10": 0.836,
         "mrr_at5": 0.524,
         "ndcg_at10": 0.633
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=60::dw=1.0::sw=0.25",
@@ -2618,7 +2628,8 @@
         "strict_at10": 0.836,
         "mrr_at5": 0.733,
         "ndcg_at10": 0.735
-      }
+      },
+      "per_question_absent": true
     },
     {
       "id": "fusion::k=60::dw=1.0::sw=0.5",
@@ -2632,7 +2643,8 @@
         "strict_at10": 0.836,
         "mrr_at5": 0.733,
         "ndcg_at10": 0.735
-      }
+      },
+      "per_question_absent": true
     }
   ],
   "switch_verdicts": {
@@ -2675,18 +2687,15 @@
         "wins": 0,
         "losses": 0,
         "ties": 0,
-        "sign_test_p": 1.0,
-        "rr_diff_mean": 0.0,
-        "rr_diff_ci95": [
-          0.0,
-          0.0
-        ],
+        "sign_test_p": null,
+        "rr_diff_mean": null,
+        "rr_diff_ci95": null,
         "significant": false,
-        "note": "差异不显著（p ≥ 0.05）"
+        "note": "样本为空，无配对证据（不能引用 p 值）"
       },
-      "note": "最优档 sw=0.25 MRR +0.012，但配对 差异不显著（p ≥ 0.05），保持默认"
+      "note": "最优档 sw=0.25 MRR +0.012，但配对 样本为空，无配对证据（不能引用 p 值），保持默认"
     },
     "_rule": "同模型/同融合基线下 MRR@5 严格提升、Recall@5 与严格@5 不降、且对基线配置的配对符号检验显著（p < 0.05）才打开；前缀与截断分开比较、取最优 MRR 档（评审 F2.3/F2.4）；否则保持默认（方案 §三.3「A/B 证明有效才打开」）"
   },
-  "switch_verdicts_note": "r2 落库后按 F2.3 补显著性门控：per_question 行与题池同序（该轮 fail=0）重挂 q 后重算，未重耗 API"
+  "switch_verdicts_note": "复检修正：配对统计空样本不再输出 p=1.0（sign_test_p=null）；r2 轮融合扫描未落 per_question，概览降权开关无逐题配对数据，按指标口径（最优档 +0.012，低于 0.03 采纳线）保持默认。rerank 类开关的配对样本为完整 55 题（该轮 fail=0，与题池同序重挂 q）"
 }

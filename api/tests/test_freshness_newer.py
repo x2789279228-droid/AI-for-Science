@@ -30,6 +30,7 @@ def fn_papers() -> dict[str, str]:
     arXiv 编号避开其他测试模块的真实语料（e2e 用 1706.03762 等走完整解析管线）；
     created_at 取未来大值——_citation_graph 的版本族 canonical 合并「最新 created_at
     胜出」，防止先跑的模块用同 arXiv 基 id 抢走 canonical 导致边被重映射。
+    复检低12：模块结束**清理种子行**——不再往共享测试库留数据。
     """
     import time as _time
     fresh_created = str(_time.time() + 9999.0)
@@ -57,7 +58,15 @@ def fn_papers() -> dict[str, str]:
                      "('r3','pu',1,'…','Older Citer',''),"
                      # p19→p23：引用方更早 → 不计入 cited_by_newer
                      "('r4','p19',1,'…','A Survey of Transformer','')")
-    return {"p17": "2017", "p23": "2023", "pv": "2020", "pu": "unknown", "p19": "2019"}
+    yield {"p17": "2017", "p23": "2023", "pv": "2020", "pu": "unknown", "p19": "2019"}
+    # teardown：清掉本模块种子的论文与引用行（session 库跨模块共享；缓存由
+    # conftest 的 autouse 隔离 fixture 逐测试清空，无需手动 bump）
+    timewindow._years_cache.clear()
+    timewindow._cg_cache.clear()
+    with db.tx() as conn:
+        conn.execute('DELETE FROM "references" WHERE paper_id IN '
+                     "('p17','p23','pv','pu','p19')")
+        conn.execute("DELETE FROM papers WHERE id IN ('p17','p23','pv','pu','p19')")
 
 
 def _fresh_info() -> dict[str, dict]:

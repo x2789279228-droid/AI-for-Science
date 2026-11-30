@@ -58,8 +58,10 @@ STAGE_SOFT_PAIRS = [
     ("--stage-glow", "--stage-bg", "鎏金光晕（0.4 alpha 装饰）/夜空舞台"),
 ]
 
-# 时间机文字（评审整改 B2）：globals.css 里这两类的 color 只允许舞台令牌——
-# 它们坐在 --stage-bg 上，对比度按 STAGE_PAIRS 同口径把关（四皮肤 ≥5.9:1）。
+# 时间机文字（评审整改 B2 + 复检低10）：globals.css 里这两类的 color 只允许舞台令牌，
+# 且逐皮肤解析实际比值——白名单里的 --stage-seal 在 classic 只有 3.16:1（≥3.0 门禁
+# 但为 WARN 级），结构性白名单必须配比值门禁才可信；检查扫描选择器的**全部出现点**
+# （含媒体查询内的后续覆盖），任何一处违例即 FAIL。
 TM_TEXT_SELECTORS = [
     (".tm-year", "时间机年份数字"),
     (".tm-stats", "时间机统计行"),
@@ -153,30 +155,59 @@ def contrast(fg: tuple, bg: tuple) -> float:
 
 # ---------- 逐肤审计 ----------
 
-def audit_tm_text(css_path: Path) -> tuple[list[str], int]:
-    """时间机文字颜色结构检查（评审整改 B2）：.tm-year/.tm-stats 的 color 只允许
-    引用 --stage-ring/--stage-seal。返回 (报告行, FAIL 数)。"""
-    text = re.sub(r"/\*.*?\*/", "", css_path.read_text(encoding="utf-8"), flags=re.S)
+def audit_tm_text(css_text: str, root: dict, theme_blocks: dict[str, dict]) -> tuple[list[str], int]:
+    """时间机文字检查（B2 + 复检低10）：.tm-year/.tm-stats 的**全部** color 出现点
+    （含媒体查询覆盖），引用令牌 ∈ 白名单，且逐皮肤对 --stage-bg 的比值 ≥3.0
+    （<4.5 记 WARN 不拦截）。返回 (报告行, FAIL 数)。"""
+    text = re.sub(r"/\*.*?\*/", "", css_text, flags=re.S)
     lines: list[str] = []
     fails = 0
     for sel, purpose in TM_TEXT_SELECTORS:
-        m = re.search(re.escape(sel) + r"\s*\{([^{}]*)\}", text)
-        color = None
-        if m:
-            cm = re.search(r"(?:^|[;{])\s*color\s*:\s*([^;}]+)", m.group(1))
-            color = cm.group(1).strip() if cm else None
-        refs = set(re.findall(r"var\(\s*(--[\w-]+)", color or ""))
-        if not color:
-            verdict, fails = "❌ FAIL", fails + 1
-            detail = "未找到 color 声明"
-        elif not refs or not refs.issubset(TM_ALLOWED_VARS):
-            verdict, fails = "❌ FAIL", fails + 1
-            detail = (f"color={color} 引用了 {sorted(refs - TM_ALLOWED_VARS) or '无常量'}"
-                      f"（只允许 {sorted(TM_ALLOWED_VARS)}）")
-        else:
-            verdict = "✅ PASS"
-            detail = f"color={color}"
-        lines.append(f"| `{sel}` | --stage-bg | {detail} | {verdict} | {purpose} |")
+        blocks = re.findall(r"(?<![\w.-])" + re.escape(sel) + r"\s*\{([^{}]*)\}", text)
+        colors = []
+        for body in blocks:
+            cm = re.search(r"(?:^|[;{])\s*color\s*:\s*([^;}]+)", body)
+            if cm:
+                colors.append(cm.group(1).strip())
+        if not colors:
+            lines.append(f"| `{sel}` | --stage-bg | 未找到 color 声明 | ❌ FAIL | {purpose} |")
+            fails += 1
+            continue
+        for i, color in enumerate(colors, 1):
+            where = f"（第{i}处）" if len(colors) > 1 else ""
+            refs = set(re.findall(r"var\(\s*(--[\w-]+)", color or ""))
+            if not refs or not refs.issubset(TM_ALLOWED_VARS):
+                lines.append(f"| `{sel}`{where} | --stage-bg | color={color} "
+                             f"引用 {sorted(refs - TM_ALLOWED_VARS) or '非常量'}"
+                             f"（只允许 {sorted(TM_ALLOWED_VARS)}） | ❌ FAIL | {purpose} |")
+                fails += 1
+                continue
+            # 逐皮肤解析实际比值，取最差皮肤判门禁
+            worst: tuple[str, float] | None = None
+            for theme in THEMES:
+                table = dict(root)
+                table.update(theme_blocks.get(theme, {}))
+                fg = parse_color(resolve(next(iter(refs)), table))
+                bg = parse_color(resolve("--stage-bg", table))
+                if fg is None or bg is None:
+                    continue
+                r = contrast(fg, bg)
+                if worst is None or r < worst[1]:
+                    worst = (theme, r)
+            if worst is None:
+                lines.append(f"| `{sel}`{where} | --stage-bg | color={color} "
+                             f"比值无法解析 | ❌ FAIL | {purpose} |")
+                fails += 1
+            elif worst[1] < 3.0:
+                lines.append(f"| `{sel}`{where} | --stage-bg | color={color} → 最差皮肤 "
+                             f"{worst[0]} {worst[1]:.2f}:1（<3.0） | ❌ FAIL | {purpose} |")
+                fails += 1
+            elif worst[1] < 4.5:
+                lines.append(f"| `{sel}`{where} | --stage-bg | color={color} → 最差皮肤 "
+                             f"{worst[0]} {worst[1]:.2f}:1 | ⚠️ WARN | {purpose} |")
+            else:
+                lines.append(f"| `{sel}`{where} | --stage-bg | color={color} → 最差皮肤 "
+                             f"{worst[0]} {worst[1]:.2f}:1 | ✅ PASS | {purpose} |")
     return lines, fails
 
 
@@ -223,16 +254,17 @@ def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
         lines.append(f"小计：FAIL={fail_n} · WARN={warn_n} · PASS={len(pairs) - fail_n - warn_n}")
         lines.append("")
         fail_total, warn_total = fail_total + fail_n, warn_total + warn_n
-    # 时间机文字结构检查（评审整改 B2）：不计对比度比值，按 color 引用令牌白名单判定
+    # 时间机文字检查（评审整改 B2 + 复检低10）：白名单 + 全出现点 + 逐皮肤比值门禁
     if globals_path.exists():
         lines.append("## 时间机文字（globals.css · B2 检查项）")
         lines.append("")
-        lines.append("| 选择器 | 所在背景 | color | 结论 | 用途 |")
+        lines.append("| 选择器 | 所在背景 | color（最差皮肤比值） | 结论 | 用途 |")
         lines.append("|---|---|---|---|---|")
-        tm_lines, tm_fails = audit_tm_text(globals_path)
+        tm_lines, tm_fails = audit_tm_text(globals_path.read_text(encoding="utf-8"),
+                                           root, theme_blocks)
         lines.extend(tm_lines)
         lines.append("")
-        lines.append(f"小计：FAIL={tm_fails}（时间机文字，{len(TM_TEXT_SELECTORS)} 项）")
+        lines.append(f"小计：FAIL={tm_fails}（时间机文字，{len(TM_TEXT_SELECTORS)} 项全部出现点）")
         lines.append("")
         fail_total += tm_fails
     else:
