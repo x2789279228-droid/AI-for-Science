@@ -53,12 +53,44 @@ def _enum_items(text: str) -> list[str]:
     return merged if len(merged) >= 2 else []
 
 
+FIGURE_CAP = 150        # 3.1：每篇图块上限（UDL 403 张图的规模护栏）
+FIGURE_MIN_PX = 200     # 3.1：短边 <200px 的图不索引
+
+_FIG_NUM = re.compile(r"^(?:Figure|Fig\.?|图)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
 
 
+def _figure_pixel_size(path: str) -> tuple[int, int] | None:
+    """图片像素尺寸（PIL 惰性）；文件/库不可用返回 None（不跳过，如实索引）。"""
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.size
+    except Exception:  # noqa: BLE001 —— 尺寸未知不构成跳过理由
+        return None
 
-def chunk_docir(docir: dict[str, Any]) -> list[dict]:
-    """DocIR blocks → chunks。摘要级（level-1 标题下的首段）标记 kind=summary 供章节概览。"""
+
+def _caption_block_ids(docir: dict, caption: str) -> list[str]:
+    """图注 → 块 id（图注前 40 字归一子串匹配；找不到留空）。"""
+    key = re.sub(r"\s+", "", (caption or "")[:40]).lower()
+    if not key:
+        return []
+    for b in docir.get("blocks") or []:
+        txt = re.sub(r"\s+", "", (b.get("text") or "")).lower()
+        if key and key in txt and b.get("id"):
+            return [b["id"]]
+    return []
+
+
+def chunk_docir(docir: dict[str, Any], figure_descs: dict[str, str] | None = None,
+                formula_reads: dict[str, str] | None = None) -> list[dict]:
+    """DocIR blocks → chunks。摘要级（level-1 标题下的首段）标记 kind=summary 供章节概览。
+
+    深挖工程 3.1/3.4：figures → kind="figure" 图块（展示文本带图注与模型描述；
+    描述缺失只出图注行）；含公式块的 chunk 标 has_formula 并把「读法」行注入
+    index_extra（只进索引，展示不变）。figure_descs/formula_reads 由调用方从
+    figure_descs / formula_reads 表取（键：figure_id / block_id）。"""
     blocks = docir.get("blocks", [])
+    # 无 blocks 也继续：图块/表块/公式段各自独立（3.1 纯图版面也应出图块）
     # 按 section 分组，保持阅读顺序
     sections: dict[str, list[dict]] = {}
     order: list[str] = []
@@ -187,6 +219,68 @@ def chunk_docir(docir: dict[str, Any]) -> list[dict]:
                            "section_hier": (t.get("title") or ""),
                            "block_ids": _ids, "kind": "summary"})
 
+    # ---- 3.4 公式：含公式块的 chunk 标 has_formula，读法行只进索引（index_extra）----
+    reads = formula_reads or {}
+    blocks_by_id = {b.get("id"): b for b in docir.get("blocks") or []}
+
+    def _formula_reads_of(block_ids: list[str]) -> list[str]:
+        out = []
+        for bid in block_ids:
+            b = blocks_by_id.get(bid) or {}
+            latex = (b.get("latex") or "").strip()
+            if latex and latex.lower() != "none" and reads.get(bid):
+                out.append(f"读法: {reads[bid]}")
+        return out
+
+    for ch in chunks:
+        freads = _formula_reads_of(ch.get("block_ids") or [])
+        has_f = any(((blocks_by_id.get(bid) or {}).get("latex") or "").strip().lower()
+                    not in ("", "none") for bid in (ch.get("block_ids") or []))
+        ch["has_formula"] = bool(has_f)
+        if freads:
+            ch["index_extra"] = "\n".join(freads)
+
+    # ---- 3.1 图块：figures → kind="figure"（短边 <200px 不索引；每篇上限 150）----
+    descs = figure_descs or {}
+    figs = sorted(docir.get("figures") or [], key=lambda f: (f.get("page", 0), str(f.get("id"))))
+    added = 0
+    for f in figs:
+        if added >= FIGURE_CAP:
+            break
+        path = f.get("image_path") or ""
+        size = _figure_pixel_size(path) if path else None
+        caption_txt = (f.get("caption") or "").strip()
+        # 短边 <200px 的**无图注**小图不索引（图标噪声）；带图注的小线图要索引——
+        # UDL 实测 297 张小图中 139 张带图注（3.7 金标正是它们；图注即文本价值）
+        if size and min(size) < FIGURE_MIN_PX and not caption_txt:
+            continue
+        fid = f.get("id") or ""
+        caption = (f.get("caption") or "").strip()
+        m = _FIG_NUM.match(caption)
+        num = m.group(1) if m else ""
+        sec = _table_section(docir, {"page": f.get("page", 0)}) or "前言"
+        head = f"[图 {num or fid} · p{f.get('page', 0)} · §{sec}]"
+        body = head + (" " + caption if caption else " （无图注）")
+        desc = descs.get(fid)
+        if desc:
+            body += f"\n图说明（模型生成）：{desc}"
+        prev = _table_prev_text(docir, {"page": f.get("page", 0)})
+        bids = _caption_block_ids(docir, caption)
+        chunks.append({
+            "text": body,
+            "page": f.get("page", 0),
+            "pages": [f.get("page", 0)],
+            "bbox": f.get("bbox") or [],
+            "section_path": sec,
+            "section_hier": _table_section_hier(docir, {"page": f.get("page", 0)}) or sec,
+            "block_ids": bids,
+            "kind": "figure",
+            "figure_id": fid,
+            "image_path": path,
+            "has_formula": False,
+            "index_extra": (f"上文：{prev}" if prev else ""),
+        })
+        added += 1
     return chunks
 
 

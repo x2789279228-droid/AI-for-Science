@@ -1,0 +1,14 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Traceback (most recent call last):
+  File "D:\传智杯\scholar-agent\api\scripts\backfill_figure_desc.py", line 76, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "D:\传智杯\scholar-agent\api\scripts\backfill_figure_desc.py", line 56, in main
+    a, s, n = ensure_figure_descs(pid, docir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\传智杯\scholar-agent\api\app\rag\media_desc.py", line 68, in ensure_figure_descs
+    if old and old.get("figure_key") == key and (old.get("descr") or old.get("desc") or ""):
+               ^^^^^^^
+AttributeError: 'sqlite3.Row' object has no attribute 'get'
+exit=1

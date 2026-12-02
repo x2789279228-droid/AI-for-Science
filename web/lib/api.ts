@@ -145,6 +145,9 @@ export interface Anchor {
   bbox: number[];
   chunk_id: string;
   block_ids: string[];
+  // 深挖工程 3.5：图块锚点（kind=figure 时带 figure_id，证据卡出缩略图）
+  kind?: string;
+  figure_id?: string;
   // 时序生态（第 2 步）：仅命中带窗打标/时效画像时出现（旧会话回放无这些键）
   year?: number | null;          // 证据所在论文的发表年份
   in_window?: boolean | null;    // 是否落在所问时间窗内（null=未知年份，中性）

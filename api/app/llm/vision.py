@@ -68,8 +68,14 @@ def _audit(module: str, model: str, question: str, answer: str, latency_ms: int)
 
 def vlm_chat(prompt: str, images_png: list[bytes], *,
              temperature: float = 0.1, max_tokens: int = 3000,
-             module: str = "vlm", audit_prompt: str = "") -> str | None:
-    """视觉问答：页面图 → 结构化 Markdown/JSON。失败返回 None（调用方降级）。"""
+             module: str = "vlm", audit_prompt: str = "",
+             system: str | None = None, thinking: str | None = None) -> str | None:
+    """视觉问答：页面图 → 结构化 Markdown/JSON。失败返回 None（调用方降级）。
+
+    深挖工程 3.2：可选 system 覆盖默认版面识别提示词（图描述等场景）；
+    thinking="disabled"/"enabled" 显式控制思考模式（图描述默认关思考提速，
+    实测 3.1s/张 vs 开思考 12–21s/张且质量未降）。默认值保持现状，
+    扫描件解析链路逐字节不受影响。"""
     ep = _endpoint()
     if not ep:
         return None
@@ -80,12 +86,14 @@ def vlm_chat(prompt: str, images_png: list[bytes], *,
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "你是专业的学术文档版面识别引擎，只输出要求的内容，禁止编造。"},
+            {"role": "system", "content": system or "你是专业的学术文档版面识别引擎，只输出要求的内容，禁止编造。"},
             {"role": "user", "content": content},
         ],
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
+    if thinking in ("disabled", "enabled"):
+        payload["thinking"] = {"type": thinking}
     t0 = time.time()
     text = ""
     err = ""

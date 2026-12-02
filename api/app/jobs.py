@@ -68,6 +68,41 @@ def submit_version_diff(base_id: str, target_id: str) -> str:
     return job_id
 
 
+def submit_figure_desc(paper_id: str) -> str:
+    """深挖工程 3.2：图描述 + 公式读法作业（入库完成后异步触发，不阻塞上传）。
+
+    生成 figure_descs / formula_reads（幂等缓存）后重建该篇索引——描述/读法进
+    索引文本，展示文本不变；作业失败不影响论文入库（job message 如实标注）。"""
+    job_id = db.create_job("figure_desc", paper_id=paper_id)
+    _pool.submit(_run_figure_desc, job_id, paper_id)
+    return job_id
+
+
+def _run_figure_desc(job_id: str, paper_id: str) -> None:
+    try:
+        from .rag.chunking import chunk_docir
+        from .rag.indexing import index_chunks
+        from .rag.media_desc import ensure_figure_descs, ensure_formula_reads
+        db.update_job(job_id, status="running", progress=0.1, message="图描述/公式读法生成中")
+        path = DOCIR_DIR / f"{paper_id}.json"
+        docir = json.loads(path.read_text(encoding="utf-8"))
+        a, s, n = ensure_figure_descs(paper_id, docir)
+        ra, rs, rd = ensure_formula_reads(paper_id, docir)
+        view = _index_view(docir, settings.long_doc_index_pages)             if (docir.get("meta") or {}).get("long_doc") else docir
+        descs = {x["figure_id"]: x["descr"] for x in db.query(
+            "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (paper_id,))}
+        reads = {x["block_id"]: x["reading"] for x in db.query(
+            "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (paper_id,))}
+        chunks = chunk_docir(view, figure_descs=descs, formula_reads=reads)
+        index_chunks(paper_id, chunks)
+        cache.bump_revision()
+        db.update_job(job_id, status="done", progress=1.0,
+                      message=f"图描述 +{a}/跳 {s}/无裁图 {n} · 读法 +{ra}/跳 {rs}/弃 {rd}"
+                              f" · 重建 {len(chunks)} chunks")
+    except Exception as e:  # noqa: BLE001 —— 3.2：失败不影响论文入库，如实标注
+        db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
+
+
 def _run_version_diff(job_id: str, base_id: str, target_id: str) -> None:
     db.update_job(job_id, status="running", progress=0.05, message="加载两版 DocIR")
     try:
@@ -231,6 +266,15 @@ def _run_parse(job_id: str, paper_id: str) -> None:
         db.update_job(job_id, status="done", progress=1.0,
                       message=f"完成：{len(chunks)} chunks{vec_note} / refs {len(docir.get('references', []))}"
                               f" · {docir['meta'].get('parse_engine', '')}{long_note}{empty_note}")
+        # 深挖工程 3.2：入库完成后异步生成图描述/公式读法（不阻塞上传；失败不影响入库）
+        _has_media = bool(docir.get("figures")) or any(
+            (b.get("latex") or "").strip().lower() not in ("", "none")
+            for b in docir.get("blocks") or [])
+        if _has_media and settings.figure_index_enabled:
+            try:
+                submit_figure_desc(paper_id)
+            except Exception as e:  # noqa: BLE001 —— 提交失败不翻转 parse 结果
+                logger.warning(f"figure_desc 作业提交失败（不阻塞 parse）: {e}", module="jobs")
     except ParseCancelled:
         db.update_job(job_id, status="cancelled", message="解析已取消")
     except Exception as e:  # noqa: BLE001
@@ -321,9 +365,12 @@ def _index_view(docir: dict, cap: int) -> dict:
     旧实现只过滤 blocks/tables——chunking 的章节概览块（summary）直接用 docir["toc"] 页码，
     后段章节会产生 page≥cap 的 summary chunk，官方用例 3.2b 的 max(chunk.page)<120 断言失败。
     """
+    # 深挖工程 3.1：figures 一并截断——否则长文档（UDL 541 页）后段的图
+    # 在索引视图里整批丢失（图块永远进不了索引）
     return {**docir,
             "blocks": [b for b in docir["blocks"] if b["page"] < cap],
             "tables": [t for t in docir["tables"] if t["page"] < cap],
+            "figures": [f for f in docir.get("figures", []) if f.get("page", 0) < cap],
             "toc": [t for t in docir.get("toc", []) if t.get("page", 0) < cap]}
 
 

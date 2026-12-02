@@ -10,6 +10,7 @@ import {
   fetchQaTraceOrNull, getConversationTurns, getPaper, listConversations, listPapers,
   postMemoryBrief, resumeChat, stopChat, streamChat,
 } from "@/lib/api";
+import { API } from "@/lib/api";
 import { Activity, ChevronRight, List, Spark } from "@/components/icons";
 import { useShell } from "@/components/ShellContext";
 import { useIsland } from "@/lib/island";
@@ -1224,7 +1225,27 @@ function EvidenceModal({ loc, onClose }: { loc: EvidenceLoc; onClose: () => void
             onClick={onClose}>关闭 ✕</button>
         </div>
         {a.paper_id && a.page > 0 ? (
-          <PdfAnchored paperId={a.paper_id} page={a.page} bbox={a.bbox?.length === 4 ? a.bbox : undefined} />
+          a.kind === "figure" && a.figure_id ? (
+            <div>
+              {/* 深挖工程 3.5：图块证据卡——缩略图 + 图注来源/模型说明标签 */}
+              <img src={`${API}/api/papers/${a.paper_id}/figure/${a.figure_id}`}
+                alt="图缩略图" data-testid="figure-thumb"
+                style={{ maxWidth: "100%", borderRadius: 8, display: "block" }} />
+              <div style={{ display: "flex", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
+                {a.block_ids?.length ? (
+                  <span className="chip ok" title="图注在正文块里可逐字核对">图注来源</span>
+                ) : null}
+                <span className="chip warn"
+                  title="图说明为模型生成；其中读数未经人工核对，不得作为数值依据">模型说明</span>
+              </div>
+              <div style={{ marginTop: "var(--space-2)" }}>
+                <PdfAnchored paperId={a.paper_id} page={a.page}
+                  bbox={a.bbox?.length === 4 ? a.bbox : undefined} />
+              </div>
+            </div>
+          ) : (
+            <PdfAnchored paperId={a.paper_id} page={a.page} bbox={a.bbox?.length === 4 ? a.bbox : undefined} />
+          )
         ) : (
           <div className="evidence"><i>该锚点缺少论文/页码信息，无法渲染原文页。</i></div>
         )}

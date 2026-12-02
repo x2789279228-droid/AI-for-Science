@@ -174,7 +174,11 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
     vecs_ctx_llm = _embed_texts(llm_texts) if (chunks and build_llm) else None
 
     def _vec_at(col_vecs, seq):
-        return col_vecs[seq] if col_vecs is not None else None
+        """图块向量按 figure_vector_mode 合成（3.3）：image/fused 时用图像向量
+        替换/融合文本向量；文本向量缺失而图向量可得时同样落库。"""
+        if col_vecs is None:
+            return _figure_vec(chunks[seq], None)
+        return _figure_vec(chunks[seq], col_vecs[seq])
     with db.tx() as c:
         c.execute("DELETE FROM chunks WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts WHERE paper_id=?", (paper_id,))
@@ -480,6 +484,66 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
 
 # ---------- 图像向量（深挖工程 3.3） ----------
 
+def embed_image(png_bytes: bytes) -> list[float] | None:
+    """多模态图像向量：POST {embedding_base_url}/embeddings/multimodal。
+
+    响应里 `data` 是**单个对象**（data.embedding，实测套餐端点口径），不是文本
+    接口那种列表——解析分开处理。失败返回 None（图块降级为描述文本向量）。"""
+    import base64
+    if not (settings.embedding_api_key and png_bytes):
+        return None
+    try:
+        resp = httpx.post(
+            f"{settings.embedding_base_url.rstrip('/')}/embeddings/multimodal",
+            headers={"Authorization": f"Bearer {settings.embedding_api_key}"},
+            json={"model": settings.embedding_model,
+                  "input": [{"type": "image_url", "image_url": {
+                      "url": "data:image/png;base64," + base64.b64encode(png_bytes).decode()}}]},
+            timeout=60)
+        resp.raise_for_status()
+        data = resp.json().get("data")
+        if isinstance(data, list):
+            data = data[0] if data else None
+        vec = (data or {}).get("embedding")
+        return list(vec) if vec else None
+    except Exception:  # noqa: BLE001 —— 图向量属增强项，失败降级描述文本向量
+        return None
+
+
+def _figure_vec(ch: dict, text_vec: list[float] | None) -> list[float] | None:
+    """图块向量按 figure_vector_mode 合成：desc=文本向量；image=图像向量；
+    fused=两者归一化平均；none=None。"""
+    mode = settings.figure_vector_mode or "desc"
+    if mode == "none" or ch.get("kind") != "figure":
+        return text_vec
+    img_vec = None
+    path = ch.get("image_path") or ""
+    if mode in ("image", "fused") and path:
+        try:
+            with open(path, "rb") as fh:
+                img_vec = embed_image(fh.read())
+        except OSError:
+            img_vec = None
+    if mode == "image":
+        return img_vec if img_vec is not None else text_vec
+    if mode == "fused" and img_vec is not None and text_vec is not None:
+        import numpy as _np
+        a = _np.asarray(img_vec, dtype="float32")
+        b = _np.asarray(text_vec, dtype="float32")
+        if a.shape == b.shape:
+            a = a / (_np.linalg.norm(a) + 1e-9)
+            b = b / (_np.linalg.norm(b) + 1e-9)
+            fused = (a + b) / 2.0
+            return list(fused)
+    return text_vec
+
+
+# ---------- 表块加权（标识符类问题） ----------
+
+# 超参/维度类标识符（d_model、h_ff、d_ff 这类「名字_数字」式 token）
+_IDENT_TOKEN = re.compile(r"[A-Za-z]+_[A-Za-z0-9]+")
+
+
 def _boost_table_hits(hits: list[dict]) -> list[dict]:
     """标识符类问题 → 已命中的表格块加权（×2.5）后重排。
 
@@ -541,6 +605,150 @@ def rrf_fuse(*channel_lists: tuple[str, list[dict]], k: int = 60, top_k: int = 2
 
 
 _TABLE_HINT_ZH = re.compile(r"层数|参数量|参数个数|模型大小|模型规模|隐藏层|维度|头数")
+# 深挖工程 3.5：图/公式提示词（命中才加成；无提示词时图块正常参与竞争）
+_FIGURE_HINT = re.compile(r"图|Figure|Fig\.|架构图|示意图|曲线")
+_FORMULA_HINT = re.compile(r"公式|读法|怎么写|怎么定义|怎么表示|表达式|概率公式|幂律"
+                           r"|式\s*\(|Equation|Eq\.|\frac|\sum|\alpha|\beta")
+
+
+def _rescue_into_top5(hits: list[dict], rescued: list[dict], tag: str,
+                      top_k: int) -> list[dict]:
+    """保位计分插队（3.5）：给补入块略高于第 5 名的分数重排——补入必须落在
+    top5 才算数（top-k 尾部对 top5 指标是空保位，3.7 实证）。"""
+    seen = {h.get("chunk_id") for h in hits}
+    fifth = float(hits[4].get("rrf") or hits[4].get("score") or 0.0) if len(hits) >= 5 else 0.0
+    for i, r in enumerate(rescued):
+        if r["chunk_id"] in seen:
+            continue
+        r = {**r, tag: True, "rrf": round(fifth + 0.001 * (len(rescued) - i), 6)}
+        hits.append(r)
+        seen.add(r["chunk_id"])
+    hits = sorted(hits, key=lambda h: -float(h.get("rrf") or h.get("score") or 0.0))
+    return hits[:top_k]
+
+
+def _boost_kind_hits(hits: list[dict], kind: str = "", has_formula: bool = False,
+                     factor: float = 2.0) -> list[dict]:
+    """图块/公式块加权（×factor）后稳定重排（3.5，与表块加权同一套写法）。"""
+    out: list[dict] = []
+    for h in hits:
+        hit = h
+        if (kind and h.get("kind") == kind) or (has_formula and h.get("has_formula")):
+            key = "rrf" if h.get("rrf") is not None else "score"
+            hit = {**h, key: round(float(h[key] or 0.0) * factor, 6),
+                   f"{kind or 'formula'}_boosted": True}
+        out.append(hit)
+
+    def _s(h: dict) -> float:
+        return float(h.get("rrf") or h.get("score") or 0.0)
+
+    return sorted(out, key=lambda h: -_s(h))
+
+
+def _query_terms(q: str) -> set[str]:
+    """查询词面单元（CJK 双字 + alnum 词 ≥2 + 数字/图号词元），保位打分用。"""
+    terms = {t for t in "".join(ch if ch.isalnum() else " " for ch in cjk_bigram(q)).split()
+             if len(t) >= 2}
+    # 数字词元（"1.4"/"512" 这类）单独保留——图号/公式值定位靠它（1.4 只有 2 字符
+    # 被上面的 ≥2 长度过滤放过，但 "1.4" 的 "." 会被分词拆成 1/4 两个单字符丢掉）
+    terms.update(re.findall(r"\d+(?:\.\d+)*", q or ""))
+    return terms
+
+
+_FIG_NUM_HINT = re.compile(r"(?:图|Figure|Fig\.?)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
+
+
+def _kind_only_search(paper_ids: list[str], q: str = "", kind: str = "",
+                      has_formula: bool = False, top_k: int = 2) -> list[dict]:
+    """保位注入（3.5）：top_k 内无该类命中时补入该类块。
+
+    打分按查询词面命中数（图块看 text（含图注/模型描述）、公式块再并入 formula_reads
+    的「读法」）——230+ 公式块按页序盲补抓不中金标（3.7 实证：formula recall 0.125）；
+    词面全零时回退页序（与旧保位一致）。"""
+    ph = ",".join("?" * len(paper_ids))
+    if has_formula:
+        rows = db.query(f"SELECT id AS chunk_id, paper_id, text, page, bbox_json, "
+                        f"section_path, block_ids, kind, section_hier, pages_json, has_formula, "
+                        f"block_ids AS _bids "
+                        f"FROM chunks WHERE paper_id IN ({ph}) AND has_formula=1 "
+                        f"ORDER BY page LIMIT 200", tuple(paper_ids))
+    else:
+        rows = db.query(f"SELECT id AS chunk_id, paper_id, text, page, bbox_json, "
+                        f"section_path, block_ids, kind, section_hier, pages_json, has_formula, "
+                        f"block_ids AS _bids "
+                        f"FROM chunks WHERE paper_id IN ({ph}) AND kind=? "
+                        f"ORDER BY page LIMIT 400", (*paper_ids, kind))
+    terms = _query_terms(q) if q else set()
+    readings: dict[str, str] = {}
+    if has_formula and terms:
+        for r2 in db.query(f'SELECT block_id, reading FROM formula_reads '
+                           f'WHERE paper_id IN ({ph})', tuple(paper_ids)):
+            readings[r2["block_id"]] = r2["reading"] or ""
+    fig_num = ""
+    if kind == "figure":
+        m = _FIG_NUM_HINT.search(q or "")
+        fig_num = m.group(1) if m else ""
+    # IDF 加权：稀有词（生成器/掩码这类高频读数词会带偏打分——3.7 实证）权重高
+    hays: list[str] = []
+    for r in rows:
+        hay = (r["text"] or "").lower()
+        if has_formula:
+            import json as _json
+            for bid in _json.loads(r["_bids"] or "[]"):
+                hay += " " + (readings.get(bid) or "").lower()
+        hays.append(hay)
+    n_cand = max(1, len(hays))
+    df = {t2: 1 + sum(1 for hay in hays if t2 in hay) for t2 in terms}
+    scored: list[tuple[float, dict]] = []
+    for r, hay in zip(rows, hays):
+        import math as _math
+        # 空白剥离视图：MinerU 的 LaTeX 常把 "min" 写成 "m i n"——去空白后再配
+        hay_ns = re.sub(r"\s+", "", hay)
+        score = sum(1.0 + _math.log(n_cand / df[t2])
+                    for t2 in terms if t2 in hay or t2 in hay_ns)
+        if fig_num and f"[图 {fig_num} " in hay:
+            score += 5.0   # 图号结构化命中（最强信号）
+        scored.append((score, r))
+    scored.sort(key=lambda x: (-x[0], x[1]["page"]))
+    positive = [(s, r) for s, r in scored if s > 0][:top_k]
+    if positive:
+        return [_row_to_hit(r, score=0.5 + s) for s, r in positive]
+    return [_row_to_hit(r, score=0.5) for s, r in scored[:top_k]]
+
+
+def _table_only_search(paper_ids: list[str], top_k: int = 3) -> list[dict]:
+    """Round8：表块保位——直接查 kind=table 的 chunk（跳过 BM25/dense 正文竞争）。
+
+    超参/数值类查询（层数/参数量/d_model…）的关键数据住在 Table 1/3 里，但
+    「章节概览」summary 块与正文块在 RRF 融合中可整体挤掉表块（boost 只作用于
+    已入 top_k 的命中，表块根本不在列表内时无物可加权——Q3 gold 0.67 实证）。
+    中文超参词 BM25 对英文表格内容零命中，dense 不稳——直接按 kind 取表块。
+    """
+    ph = ",".join("?" * len(paper_ids))
+    rows = db.query(f"SELECT id AS chunk_id, paper_id, text, page, bbox_json, "
+                    f"section_path, block_ids, kind FROM chunks "
+                    f"WHERE paper_id IN ({ph}) AND kind='table' "
+                    f"ORDER BY page LIMIT ?", (*paper_ids, top_k))
+    return [_row_to_hit(r, score=0.5) for r in rows]
+
+
+def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
+    """章节概览块（kind=summary）融合后乘 weight 再稳定排序（§三.3 开关）。
+
+    现象（_table_only_search 注释实证）：概览块在 RRF 均值化下挤掉真正含数据的
+    表/正文块——降权让位。weight=1.0 时零行为变化；排序稳定（同分保持原相对序）。"""
+    if weight == 1.0 or not hits:
+        return hits
+    scaled = []
+    for h in hits:
+        h = dict(h)
+        if h.get("kind") == "summary":
+            key = "rrf" if h.get("rrf") is not None else "score"
+            h[key] = round(float(h[key] or 0.0) * weight, 6)
+        scaled.append(h)
+    return sorted(scaled, key=lambda h: -float(h.get("rrf") or h.get("score") or 0.0))
+
+
 def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
                   rrf_k: int = 60, dense_weight: float = 1.0,
                   summary_weight: float | None = None) -> dict:
@@ -575,4 +783,19 @@ def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
                     if r["chunk_id"] not in seen:
                         hits = hits[:-1] + [r] if len(hits) >= top_k else hits + [r]
                 channels = sorted(set(channels + ["table_rescue"]))
+    # 深挖工程 3.5：图提示词 → 图块 ×2.0 + 保位注入（与表块同套写法；保位按
+    # 计分插队进 top5——只挂在 top-k 尾部（第 10 位）对 top5 指标是空保位）
+    if settings.figure_index_enabled and _FIGURE_HINT.search(q or ""):
+        hits = _boost_kind_hits(hits, kind="figure", factor=2.0)[:top_k]
+        rescued = _kind_only_search(paper_ids, q=q, kind="figure", top_k=3)
+        if rescued:
+            hits = _rescue_into_top5(hits, rescued, "figure_rescued", top_k)
+            channels = sorted(set(channels + ["figure_rescue"]))
+    # 深挖工程 3.4/3.5：公式提示词 → 含公式块 ×2.0 + 保位注入（同上）
+    if settings.formula_read_enabled and _FORMULA_HINT.search(q or ""):
+        hits = _boost_kind_hits(hits, has_formula=True, factor=2.0)[:top_k]
+        rescued = _kind_only_search(paper_ids, q=q, has_formula=True, top_k=3)
+        if rescued:
+            hits = _rescue_into_top5(hits, rescued, "formula_rescued", top_k)
+            channels = sorted(set(channels + ["formula_rescue"]))
     return {"hits": hits, "channels": channels, "bm25_count": len(bm25), "dense_count": len(dense)}

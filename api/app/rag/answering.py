@@ -164,6 +164,12 @@ _TIME_WINDOW_NOTE = (
     "标注「发表年份超出所问时间窗」的证据与所问时段不符，禁止引用它们支持时间性结论，"
     "确需引用时必须如实说明其年份超出所问时间窗；未标注年份的证据发表年份未知，不作时间判断。")
 
+# 深挖工程 3.1(3)：图证据的模型读数防洗白约束（图块含「图说明（模型生成）」时注入）
+_FIGURE_READOUT_NOTE = (
+    "证据中的图块带「图说明（模型生成）」——其中的数值是模型从图上读出的读数，"
+    "未经人工核对。回答时：标注为模型读数的数值不得写入答案，除非图注或正文里有同样的数；"
+    "需要给出图上数值时，只引用图注原文或正文报告的数，或如实说明「图上读数未经核对」。")
+
 
 def time_window_note(window: dict | None) -> str:
     """PubWindow.to_dict() → 注入用户消息的「时间窗 …」短语（槽位 {window} 占位）。"""
@@ -267,6 +273,11 @@ def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
             "chunk_id": h.get("chunk_id", ""),
             "block_ids": h.get("block_ids") or [],
         }
+        # 深挖工程 3.5：图块锚点带 kind/figure_id（前端证据卡出缩略图与标签）
+        if h.get("kind"):
+            a["kind"] = h["kind"]
+        if h.get("figure_id"):
+            a["figure_id"] = h["figure_id"]
         if h.get("year"):
             a["year"] = h["year"]
             a["in_window"] = h.get("in_window")
@@ -467,6 +478,10 @@ def build_qa_messages(question: str, hits: list[dict], language: str = "",
         note_txt, _v = _resolve("qa", "time_window_note", _TIME_WINDOW_NOTE)
         blocks.append("<time_window_note>\n"
                       + note_txt.replace("{window}", time_note) + "\n</time_window_note>")
+    if any((h.get("kind") == "figure") for h in hits):
+        # 深挖工程 3.1(3)：图块证据带「图说明（模型生成）」读数时的防洗白约束
+        note_txt, _v = _resolve("qa", "figure_readout_note", _FIGURE_READOUT_NOTE)
+        blocks.append("<figure_readout_note>\n" + note_txt + "\n</figure_readout_note>")
     if memory_block:
         blocks.append(f"<memory_timeline>\n{memory_block}\n</memory_timeline>")
     if aspects:
