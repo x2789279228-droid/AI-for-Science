@@ -1,0 +1,407 @@
+{
+  "label_source": "模型预标",
+  "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；人工标注请填 labels.csv，届时以人工为准",
+  "n": 100,
+  "prelabels": [
+    {
+      "id": "c001",
+      "label": "supported"
+    },
+    {
+      "id": "c002",
+      "label": "supported"
+    },
+    {
+      "id": "c003",
+      "label": "partial"
+    },
+    {
+      "id": "c004",
+      "label": "partial"
+    },
+    {
+      "id": "c005",
+      "label": "supported"
+    },
+    {
+      "id": "c006",
+      "label": "unsupported"
+    },
+    {
+      "id": "c007",
+      "label": "supported"
+    },
+    {
+      "id": "c008",
+      "label": "supported"
+    },
+    {
+      "id": "c009",
+      "label": "partial"
+    },
+    {
+      "id": "c010",
+      "label": "supported"
+    },
+    {
+      "id": "c011",
+      "label": "partial"
+    },
+    {
+      "id": "c012",
+      "label": "supported"
+    },
+    {
+      "id": "c013",
+      "label": "partial"
+    },
+    {
+      "id": "c014",
+      "label": "partial"
+    },
+    {
+      "id": "c015",
+      "label": "supported"
+    },
+    {
+      "id": "c016",
+      "label": "supported"
+    },
+    {
+      "id": "c017",
+      "label": "supported"
+    },
+    {
+      "id": "c018",
+      "label": "supported"
+    },
+    {
+      "id": "c019",
+      "label": "supported"
+    },
+    {
+      "id": "c020",
+      "label": "supported"
+    },
+    {
+      "id": "c021",
+      "label": "partial"
+    },
+    {
+      "id": "c022",
+      "label": "supported"
+    },
+    {
+      "id": "c023",
+      "label": "partial"
+    },
+    {
+      "id": "c024",
+      "label": "supported"
+    },
+    {
+      "id": "c025",
+      "label": "supported"
+    },
+    {
+      "id": "c026",
+      "label": "supported"
+    },
+    {
+      "id": "c027",
+      "label": "supported"
+    },
+    {
+      "id": "c028",
+      "label": "unsupported"
+    },
+    {
+      "id": "c029",
+      "label": "partial"
+    },
+    {
+      "id": "c030",
+      "label": "supported"
+    },
+    {
+      "id": "c031",
+      "label": "supported"
+    },
+    {
+      "id": "c032",
+      "label": "partial"
+    },
+    {
+      "id": "c033",
+      "label": "partial"
+    },
+    {
+      "id": "c034",
+      "label": "partial"
+    },
+    {
+      "id": "c035",
+      "label": "partial"
+    },
+    {
+      "id": "c036",
+      "label": "partial"
+    },
+    {
+      "id": "c037",
+      "label": "partial"
+    },
+    {
+      "id": "c038",
+      "label": "partial"
+    },
+    {
+      "id": "c039",
+      "label": "supported"
+    },
+    {
+      "id": "c040",
+      "label": "supported"
+    },
+    {
+      "id": "c041",
+      "label": "unsupported"
+    },
+    {
+      "id": "c042",
+      "label": "unsupported"
+    },
+    {
+      "id": "c043",
+      "label": "unsupported"
+    },
+    {
+      "id": "c044",
+      "label": "unsupported"
+    },
+    {
+      "id": "c045",
+      "label": "supported"
+    },
+    {
+      "id": "c046",
+      "label": "supported"
+    },
+    {
+      "id": "c047",
+      "label": "partial"
+    },
+    {
+      "id": "c048",
+      "label": "unsupported"
+    },
+    {
+      "id": "c049",
+      "label": "partial"
+    },
+    {
+      "id": "c050",
+      "label": "partial"
+    },
+    {
+      "id": "c051",
+      "label": "unsupported"
+    },
+    {
+      "id": "c052",
+      "label": "supported"
+    },
+    {
+      "id": "c053",
+      "label": "partial"
+    },
+    {
+      "id": "c054",
+      "label": "supported"
+    },
+    {
+      "id": "c055",
+      "label": "supported"
+    },
+    {
+      "id": "c056",
+      "label": "supported"
+    },
+    {
+      "id": "c057",
+      "label": "supported"
+    },
+    {
+      "id": "c058",
+      "label": "partial"
+    },
+    {
+      "id": "c059",
+      "label": "unsupported"
+    },
+    {
+      "id": "c060",
+      "label": "partial"
+    },
+    {
+      "id": "a001",
+      "label": null
+    },
+    {
+      "id": "a002",
+      "label": null
+    },
+    {
+      "id": "a003",
+      "label": null
+    },
+    {
+      "id": "a004",
+      "label": null
+    },
+    {
+      "id": "a005",
+      "label": null
+    },
+    {
+      "id": "a006",
+      "label": null
+    },
+    {
+      "id": "a007",
+      "label": "correct"
+    },
+    {
+      "id": "a008",
+      "label": null
+    },
+    {
+      "id": "a009",
+      "label": null
+    },
+    {
+      "id": "a010",
+      "label": null
+    },
+    {
+      "id": "a011",
+      "label": null
+    },
+    {
+      "id": "a012",
+      "label": null
+    },
+    {
+      "id": "a013",
+      "label": null
+    },
+    {
+      "id": "a014",
+      "label": null
+    },
+    {
+      "id": "a015",
+      "label": "correct"
+    },
+    {
+      "id": "a016",
+      "label": null
+    },
+    {
+      "id": "a017",
+      "label": null
+    },
+    {
+      "id": "a018",
+      "label": null
+    },
+    {
+      "id": "a019",
+      "label": null
+    },
+    {
+      "id": "a020",
+      "label": null
+    },
+    {
+      "id": "a021",
+      "label": null
+    },
+    {
+      "id": "a022",
+      "label": null
+    },
+    {
+      "id": "a023",
+      "label": "correct"
+    },
+    {
+      "id": "a024",
+      "label": null
+    },
+    {
+      "id": "a025",
+      "label": null
+    },
+    {
+      "id": "a026",
+      "label": null
+    },
+    {
+      "id": "a027",
+      "label": null
+    },
+    {
+      "id": "a028",
+      "label": null
+    },
+    {
+      "id": "a029",
+      "label": null
+    },
+    {
+      "id": "a030",
+      "label": null
+    },
+    {
+      "id": "a031",
+      "label": "correct"
+    },
+    {
+      "id": "a032",
+      "label": null
+    },
+    {
+      "id": "a033",
+      "label": null
+    },
+    {
+      "id": "a034",
+      "label": null
+    },
+    {
+      "id": "a035",
+      "label": null
+    },
+    {
+      "id": "a036",
+      "label": null
+    },
+    {
+      "id": "a037",
+      "label": null
+    },
+    {
+      "id": "a038",
+      "label": "correct"
+    },
+    {
+      "id": "a039",
+      "label": null
+    },
+    {
+      "id": "a040",
+      "label": null
+    }
+  ]
+}

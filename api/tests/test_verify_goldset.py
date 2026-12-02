@@ -1,0 +1,61 @@
+r"""深挖工程 0.5：verify_goldset 的变异测试——改坏一条引文必须报错；
+key_points 未覆盖必须报错；正常题库全过。只读 data-real DocIR，不联网。"""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import verify_goldset as vg
+
+DOCIR = Path(__file__).resolve().parents[2] / "data-real" / "docir"
+GOLD = Path(__file__).resolve().parents[1] / "scripts" / "goldset_core.json"
+
+
+def _load() -> list[dict]:
+    data = json.loads(GOLD.read_text(encoding="utf-8"))
+    return data.get("questions", data) if isinstance(data, dict) else data
+
+
+def test_goldset_real_passes():
+    assert vg.verify(_load(), DOCIR) == []
+
+
+def test_mutation_bad_quote_detected():
+    """变异测试：故意改坏一条引文的一个词 → 必须报错。"""
+    entries = copy.deepcopy(_load())
+    victim = next(e for e in entries if e.get("evidence"))
+    victim["evidence"][0]["quote"] = victim["evidence"][0]["quote"] + "（变异注入的假引文）"
+    errors = vg.verify(entries, DOCIR)
+    assert any("引文未逐字命中" in e for e in errors), errors
+
+
+def test_mutation_bad_keypoint_detected():
+    entries = copy.deepcopy(_load())
+    victim = next(e for e in entries
+                  if (e.get("expect") or {}).get("kind") == "answer"
+                  and (e.get("expect") or {}).get("key_points"))
+    victim["expect"]["key_points"] = ["绝不存在的要点XYZ"]
+    errors = vg.verify(entries, DOCIR)
+    assert any("key_point 未被引文/参考答案覆盖" in e for e in errors), errors
+
+
+def test_duplicate_id_detected():
+    entries = copy.deepcopy(_load())
+    entries[1]["id"] = entries[0]["id"]
+    errors = vg.verify(entries, DOCIR)
+    assert any("id 重复" in e for e in errors), errors
+
+
+def test_category_minimum_enforced():
+    entries = [e for e in _load() if e["category"] != "table"]
+    errors = vg.verify(entries, DOCIR)
+    assert any("类别 table" in e for e in errors), errors
+
+
+def test_norm_verify_merges_hyphen_artifacts():
+    assert vg.norm_verify("im- age") == vg.norm_verify("image") == "image"
+    assert vg.norm_verify("A  B\nC") == "a b c"
+    assert vg.norm_verify("self-supervised") == "self-supervised"   # 真连字符保留

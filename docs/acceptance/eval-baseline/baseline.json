@@ -1,0 +1,143 @@
+{
+  "frozen_at": "2026-11-30 22:54:54",
+  "date": "2026-11-30",
+  "commit": "38b56a3",
+  "branch": "feat/time-ecosystem",
+  "source_eval": "..\\docs\\acceptance\\eval-20261130-full1\\eval_gold.json",
+  "profile": "full",
+  "goldset_note": "核心题库为阶段 0 冻结时的 69 题版；figure/formula/figure_trap 三类为阶段 3 增补，其相对基线在阶段 3 收尾另存（eval-spec 注明）",
+  "metrics": {
+    "recall_at5": 0.9,
+    "strict_recall_at5": 0.9,
+    "zh_top8_hit": 1.0,
+    "core_recall_at5": 0.651,
+    "core_strict_recall_at5": 0.651,
+    "core_mrr_at5": 0.56,
+    "core_per_category": {
+      "compare": {
+        "n": 3,
+        "recall_at5": 0.333,
+        "strict_recall_at5": 0.333,
+        "mrr_at5": 0.333
+      },
+      "multi_hop": {
+        "n": 8,
+        "recall_at5": 0.5,
+        "strict_recall_at5": 0.5,
+        "mrr_at5": 0.438
+      },
+      "paraphrase": {
+        "n": 6,
+        "recall_at5": 0.667,
+        "strict_recall_at5": 0.667,
+        "mrr_at5": 0.667
+      },
+      "single_hop": {
+        "n": 20,
+        "recall_at5": 0.7,
+        "strict_recall_at5": 0.7,
+        "mrr_at5": 0.554
+      },
+      "table": {
+        "n": 6,
+        "recall_at5": 0.833,
+        "strict_recall_at5": 0.833,
+        "mrr_at5": 0.75
+      }
+    },
+    "supported_ratio": 0.84,
+    "hallucination_rate": 0.13,
+    "anchor_precision": 0.83,
+    "anchor_claims": 87,
+    "gen_quote_unverified": 0.01,
+    "rubric8_pass_rate": 0.88,
+    "compare_gold_cell_acc": 1.0,
+    "compare_cell_quote": 0.5,
+    "compare_missing_honest": 1.0,
+    "compare_unsupported": 0.0,
+    "correct_judged": {
+      "multi_hop": 0.625,
+      "paraphrase": 0.833,
+      "single_hop": 0.9,
+      "table": 0.667
+    },
+    "judge_failed_rate": 0.0
+  },
+  "gates": {
+    "refusal_out_of_domain>=0.9": true,
+    "abstain_in_corpus>=0.8": false,
+    "compare_missing_honest==1.0": true,
+    "invalid_citation_count==0": true,
+    "recall_at5>=max(0.8,base-0.03)": true,
+    "strict_recall_at5>=max(0.7,base-0.03)": true,
+    "core_mrr_at5>=base-0.03": true,
+    "core_recall_at5>=base-0.03": true,
+    "rubric8>=0.75": true,
+    "rubric8_total==8": true,
+    "anchor_precision>=0.85": false,
+    "anchor_claims>=15": true,
+    "gen_quote_unverified<=0.15": true,
+    "compare_ok": true,
+    "compare_gold_cell_acc>=0.8": true,
+    "compare_cell_quote>=0.8": false,
+    "compare_unsupported<=0.15": true,
+    "replay_10_10": true,
+    "zh_top8>=0.8": true,
+    "temporal_window_pipeline_acc==1.0": true,
+    "temporal_negative_no_window==1.0": true,
+    "temporal_in_window_evidence_ratio>=0.8": true,
+    "judge_failed<=0.10": true
+  },
+  "temporal": {
+    "window_pipeline_acc": 1.0,
+    "negative_no_window": 1.0,
+    "in_window_evidence_ratio": 0.8
+  },
+  "dev_qa_logs": {
+    "before": 20432,
+    "after": 20510,
+    "before_max_id": 20432,
+    "raw_unchanged": false,
+    "eval_tagged_rows_in_dev": 0,
+    "new_modules": [
+      "health_ping",
+      "briefing"
+    ],
+    "leaked": false
+  },
+  "archive_check": {
+    "pass": true,
+    "sampled": [
+      {
+        "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
+        "answer_len": 628,
+        "complete": true,
+        "pass": true
+      },
+      {
+        "question": "Which regularization prevented overfitti",
+        "answer_len": 504,
+        "complete": true,
+        "pass": true
+      },
+      {
+        "question": "推荐几家好吃的餐厅",
+        "answer_len": 608,
+        "complete": true,
+        "pass": true
+      },
+      {
+        "question": "2019 年及以后发表的论文里哪些用了自注意力",
+        "answer_len": 513,
+        "complete": true,
+        "pass": true
+      },
+      {
+        "question": "训练用了什么 GPU、多少块、多久？",
+        "answer_len": 388,
+        "complete": true,
+        "pass": true
+      }
+    ]
+  }
+}

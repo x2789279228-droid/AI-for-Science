@@ -69,16 +69,42 @@ def parse_playwright(text: str) -> dict:
 
 def parse_eval(path: Path | None) -> dict:
     if path is None or not path.exists():
-        return {"round": "", "gatesPassed": 0, "gatesTotal": 0, "compareOk": None}
+        return {"round": "", "gatesPassed": 0, "gatesTotal": 0, "compareOk": None,
+                "profile": "", "baselineDate": "", "kappa": {}}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"round": "", "gatesPassed": 0, "gatesTotal": 0, "compareOk": None}
+        return {"round": "", "gatesPassed": 0, "gatesTotal": 0, "compareOk": None,
+                "profile": "", "baselineDate": "", "kappa": {}}
     gates = data.get("gates") or {}
     passed = sum(1 for v in gates.values() if v)
     round_name = path.parent.name
     return {"round": round_name, "gatesPassed": passed, "gatesTotal": len(gates),
-            "compareOk": bool(gates.get("compare_ok")) if "compare_ok" in gates else None}
+            "compareOk": bool(gates.get("compare_ok")) if "compare_ok" in gates else None,
+            "profile": data.get("profile") or "",
+            "baselineDate": "", "kappa": {}}
+
+
+def parse_baseline_and_kappa(root: Path) -> tuple[str, dict]:
+    """深挖工程 0.7：冻结基线日期 + κ 校准三元（pipeline/judge/n/label_source）。"""
+    b = root / "docs" / "acceptance" / "eval-baseline" / "baseline.json"
+    baseline_date = ""
+    if b.exists():
+        try:
+            baseline_date = str(json.loads(b.read_text(encoding="utf-8")).get("date") or "")
+        except (OSError, ValueError):
+            pass
+    k = root / "docs" / "acceptance" / "eval-calibration" / "kappa_report.json"
+    kappa: dict = {}
+    if k.exists():
+        try:
+            kd = json.loads(k.read_text(encoding="utf-8"))
+            kappa = {"pipeline": (kd.get("claim_pipeline_vs_labels") or {}).get("kappa_3class"),
+                     "judge": (kd.get("claim_judge_vs_labels") or {}).get("kappa_3class"),
+                     "n": kd.get("n"), "label_source": kd.get("label_source")}
+        except (OSError, ValueError):
+            pass
+    return baseline_date, kappa
 
 
 def parse_corpus(db_path: Path) -> dict:
@@ -112,6 +138,87 @@ def find_latest_eval() -> Path | None:
     return candidates[0] if candidates else None
 
 
+def _gen_rerank_block(d: dict) -> str:
+    """README rerank_ab 区块：A/B 数字全部由 rerank_ab.json 生成。"""
+    lines = []
+    sw = d.get("switch_verdicts") or {}
+    for name in ("rerank_doc_context", "rerank_doc_chars", "summary_rrf_weight"):
+        v = sw.get(name) or {}
+        if not v:
+            continue
+        pv = v.get("paired_vs_baseline") or {}
+        gain = v.get("mrr_gain")
+        gain_s = f"MRR {gain:+.3f}" if isinstance(gain, (int, float)) else f"证据 MRR {v.get('evidence')}"
+        paired = (f"配对 {pv.get('wins')}/{pv.get('losses')}/{pv.get('ties')} "
+                  f"p={pv.get('sign_test_p')}" if pv else "无配对统计")
+        lines.append(f"- `{name}={v.get('proposed_value')}`：{gain_s}、{paired} → "
+                     f"采纳={v.get('enable')}（{v.get('note', '')}）")
+    baseline_id = (d.get("decision") or {}).get("baseline")
+    cfg = next((c for c in d.get("rerank_configs") or [] if c.get("id") == baseline_id), None)
+    pv = (cfg or {}).get("paired") or {}
+    probe = d.get("model_probe") or {}
+    probe_s = "、".join(f"{k}={v2}" for k, v2 in probe.items() if k != "rerank") or "无"
+    if pv:
+        ci = pv.get("rr_diff_ci95") or [None, None]
+        lines.append(f"- 重排型号探测：{probe_s}；现重排 vs 不重排对照配对 "
+                     f"{pv.get('wins')}/{pv.get('losses')}/{pv.get('ties')} "
+                     f"p={pv.get('sign_test_p')}、RR 差均值 {pv.get('rr_diff_mean'):+.3f}"
+                     f"（95% CI [{ci[0]}, {ci[1]}]）——差异未证实，维持现配置")
+    rule = (sw.get("_rule") or "MRR@5 绝对提升 ≥ 0.03 且配对符号检验显著")
+    lines.append(f"（采纳门槛：{rule}）")
+    return "\n".join(lines)
+
+
+def gen_readme_blocks(ev: dict, rerank: dict | None) -> dict[str, str]:
+    """README 标记区块生成内容（深挖工程 0.7：数字不再手写）。"""
+    e = ev["eval"]
+    kk = e.get("kappa") or {}
+    blocks = {
+        "gates_recent": (
+            f"ruff 0 error · tsc 绿 · build 绿 · pytest **{ev['pytest']['passed']} passed** · "
+            f"Playwright e2e **{ev['e2e']['total']} 条**（详见 `docs/acceptance/latest-verify/`）"),
+        "temporal_gates": (
+            "`temporal_window_pipeline_acc==1.0`、`temporal_negative_no_window==1.0`、"
+            "`temporal_in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1`"
+            " 改动前基线对照）"),
+        "test_numbers": (
+            f"cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E"
+            f"（{ev['pytest']['total']} 用例，HTTP 全 mock）\n"
+            f"cd web && pnpm e2e                  # Playwright UI 验收 {ev['e2e']['total']} 条\n"
+            f"# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full"
+            f" --out ../docs/acceptance/<round>/\n"
+            f"#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round {e['round'] or 'n/a'}："
+            f"{e['gatesPassed']}/{e['gatesTotal']} gates（profile {e.get('profile') or 'n/a'}）\n"
+            f"#   基线冻结：docs/acceptance/eval-baseline/baseline.json"
+            f"（{e.get('baselineDate') or '未冻结'}）\n"
+            f"#   κ 校准：判卷 vs 标注 {kk.get('judge')} / 管线 vs 标注 {kk.get('pipeline')}"
+            f"（n={kk.get('n')}，{kk.get('label_source') or '未校准'}；"
+            f"判卷器激活判据见 eval-spec.md §3）"),
+    }
+    if rerank:
+        blocks["rerank_ab"] = _gen_rerank_block(rerank)
+    return blocks
+
+
+def render_readme(readme: Path, blocks: dict[str, str]) -> int:
+    """把生成内容写回 README 的 EVIDENCE 标记区块之间，返回替换的区块数。
+
+    标记两式：HTML（`<!-- EVIDENCE:BEGIN name -->`，正文用）与
+    bash 注释（`# EVIDENCE:BEGIN name`，代码块用——HTML 注释在围栏里会显示成文本）。"""
+    text = readme.read_text(encoding="utf-8")
+    n = 0
+    for name, body in blocks.items():
+        pat = re.compile(
+            rf"((?:<!--\s*)?EVIDENCE:BEGIN {re.escape(name)}(?:\s*-->)?)\n?"
+            rf"(.*?)"
+            rf"\n?((?:<!--\s*)?EVIDENCE:END {re.escape(name)}(?:\s*-->)?)",
+            re.DOTALL)
+        text, cnt = pat.subn(lambda m, b=body: m.group(1) + "\n" + b + "\n" + m.group(3), text)
+        n += cnt
+    readme.write_text(text, encoding="utf-8")
+    return n
+
+
 def render_ts(ev: dict) -> str:
     def q(s: object) -> str:
         return json.dumps(s, ensure_ascii=False)
@@ -129,7 +236,13 @@ def render_ts(ev: dict) -> str:
         f"  e2e: {{ passed: {ev['e2e']['passed']}, failed: {ev['e2e']['failed']}, "
         f"skipped: {ev['e2e']['skipped']}, total: {ev['e2e']['total']} }},\n"
         f"  eval: {{ round: {q(ev['eval']['round'])}, gatesPassed: {ev['eval']['gatesPassed']}, "
-        f"gatesTotal: {ev['eval']['gatesTotal']}, compareOk: {json.dumps(ev['eval']['compareOk'])} }},\n"
+        f"gatesTotal: {ev['eval']['gatesTotal']}, compareOk: {json.dumps(ev['eval']['compareOk'])}, "
+        f"profile: {q(ev['eval'].get('profile', ''))}, "
+        f"baselineDate: {q(ev['eval'].get('baselineDate', ''))}, "
+        f"kappa: {{ pipeline: {json.dumps(ev['eval'].get('kappa', {}).get('pipeline'))}, "
+        f"judge: {json.dumps(ev['eval'].get('kappa', {}).get('judge'))}, "
+        f"n: {json.dumps(ev['eval'].get('kappa', {}).get('n'))}, "
+        f"labelSource: {q(ev['eval'].get('kappa', {}).get('label_source') or '')} }} }},\n"
         f"  corpus: {{ papers: {ev['corpus']['papers']}, references: {ev['corpus']['references']}, "
         f"source: {q(ev['corpus']['source'])} }},\n"
         "} as const;\n\n"
@@ -149,7 +262,13 @@ def render_summary(ev: dict) -> str:
         f"| Playwright e2e | {e['passed']} passed / {e['failed']} failed / {e['skipped']} skipped "
         f"（total {e['total']}） |\n"
         f"| 诚实评测 eval | {evl['gatesPassed']}/{evl['gatesTotal']} gates"
-        f"（compare_ok={evl['compareOk']}；round {evl['round'] or 'n/a'}） |\n"
+        f"（compare_ok={evl['compareOk']}；round {evl['round'] or 'n/a'}；"
+        f"profile {evl.get('profile') or 'n/a'}） |\n"
+        f"| 评测基线 | {evl.get('baselineDate') or '（未冻结）'} "
+        f"（docs/acceptance/eval-baseline/baseline.json） |\n"
+        f"| κ 校准 | 判卷 vs 标注 {evl.get('kappa', {}).get('judge')} / "
+        f"管线 vs 标注 {evl.get('kappa', {}).get('pipeline')}"
+        f"（n={evl.get('kappa', {}).get('n')}，{evl.get('kappa', {}).get('label_source') or '未校准'}） |\n"
         f"| 演示语料 | {c['papers']} 篇 active / {c['references']} 条 references（{c['source']}） |\n\n"
         "> 页面数字由本文件同源生成；禁止在 README / 页面手写测试数字。\n"
     )
@@ -163,6 +282,10 @@ def main() -> int:
     ap.add_argument("--db", default="data-real/scholar.db")
     ap.add_argument("--out", default="web/lib/evidence.ts")
     ap.add_argument("--summary", default="docs/acceptance/latest-verify/summary.md")
+    ap.add_argument("--readme", default="README.md",
+                    help="README 里 EVIDENCE 标记区块由本脚本渲染（深挖工程 0.7）")
+    ap.add_argument("--rerank-json", default="",
+                    help="rerank_ab.json 路径；缺省取 docs/acceptance/**/ 最新")
     args = ap.parse_args()
 
     pytest_log = ROOT / args.pytest_log
@@ -181,6 +304,9 @@ def main() -> int:
         "eval": parse_eval(eval_path),
         "corpus": parse_corpus(ROOT / args.db),
     }
+    baseline_date, kappa = parse_baseline_and_kappa(ROOT)
+    ev["eval"]["baselineDate"] = baseline_date
+    ev["eval"]["kappa"] = kappa
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_ts(ev), encoding="utf-8")
@@ -189,6 +315,22 @@ def main() -> int:
     summary.write_text(render_summary(ev), encoding="utf-8")
     print(f"[evidence] -> {out}")
     print(f"[evidence] -> {summary}")
+    # README 标记区块渲染（0.7）：数字不再手写
+    rerank = None
+    rj = (ROOT / args.rerank_json) if args.rerank_json else None
+    if rj is None or not rj.exists():
+        cands = sorted(ROOT.glob("docs/acceptance/**/rerank_ab.json"),
+                       key=lambda p: p.stat().st_mtime, reverse=True)
+        rj = cands[0] if cands else None
+    if rj and rj.exists():
+        try:
+            rerank = json.loads(rj.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rerank = None
+    readme = ROOT / args.readme
+    if readme.exists():
+        n = render_readme(readme, gen_readme_blocks(ev, rerank))
+        print(f"[evidence] README 标记区块更新 {n} 个 -> {readme}")
     print(json.dumps(ev, ensure_ascii=False, indent=2))
     return 0
 

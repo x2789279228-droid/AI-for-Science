@@ -156,6 +156,9 @@ def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
     set_doc_mode(doc_mode)
     # 每模式 SLO 数据源：本线程内所有 log_qa 落库带上 doc_mode（qa_logs.doc_mode）
     db.qa_doc_mode.set(doc_mode)
+    # 深挖工程 0.1：调用归属标记（qa_logs.run_tag）——评测按 conversation_id 归集
+    # 每题的 LLM 调用次数与 token；生产会话也带上（并行 compare 各题各自归属）。
+    db.qa_run_tag.set(conversation_id or "")
     # 模块七：记忆轮次上下文（memory_save 工具读取以落会话/轮次溯源）
     from ..memory.extract import turn_ctx
     turn_ctx.set((conversation_id or "", turn or 0, thread_id))

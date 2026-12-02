@@ -1,0 +1,345 @@
+{
+  "question": "How many GPUs were the base models trained on?",
+  "answer": "The base models were trained on a single machine equipped with 8 NVIDIA P100 GPUs [E1].\nThe relevant supporting details are as follows:\n1. The Hardware and Schedule section starts with a general statement that all models trained by the research team were run on one machine with 8 NVIDIA P100 GPUs, before introducing the training parameters of the base models (including per-step training time, total training steps and total training duration) and the big models in sequence under this hardware setup [E1].\n2. The 12-hour total training duration of the base models recorded in the above section is consistent with the description in the Introduction that the Transformer can reach a new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, which further verifies the hardware configuration for base model training [E1][E3].",
+  "mode": "generative",
+  "claims": [
+    {
+      "text": "The base models were trained on a single machine equipped with 8 NVIDIA P100 GPUs.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_96d65cd8f047",
+          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper...",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ],
+          "block_estimated": true
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The Hardware and Schedule section opens with a general statement that all models trained by the research team were run on one machine with 8 NVIDIA P100 GPUs.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_96d65cd8f047",
+          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The Hardware and Schedule section introduces the training parameters of the base models (including per-step training time, total training steps and total training duration) under the aforementioned hardware setup.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_96d65cd8f047",
+          "quote": "For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The Hardware and Schedule section introduces the training parameters of the big models under the aforementioned hardware setup.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_96d65cd8f047",
+          "quote": "For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days).",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The 12-hour total training duration of the base models recorded in the Hardware and Schedule section is consistent with the description in the Introduction that the Transformer can reach a new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_96d65cd8f047",
+          "quote": "We trained the base models for a total of 100,000 steps or 12 hours.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        },
+        {
+          "eid": "E3",
+          "page": 2,
+          "section_path": "Introduction",
+          "chunk_id": "c_67ffe5ed1419",
+          "quote": "We trained the base models for a total of 100,000 steps or 12 hours. ... can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+          "block_id": "b17",
+          "block_bbox": [
+            0.1748,
+            0.3775,
+            0.8252,
+            0.4331
+          ],
+          "block_estimated": true
+        }
+      ],
+      "quote_coverages": [
+        1.0,
+        0.874
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 0.874,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The consistency between the 12-hour training duration record in the Hardware and Schedule section and the Introduction description further verifies the hardware configuration for base model training.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_96d65cd8f047",
+          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. We\ntrained the base models for a total of 100,000 steps or 12 hours.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        },
+        {
+          "eid": "E3",
+          "page": 2,
+          "section_path": "Introduction",
+          "chunk_id": "c_67ffe5ed1419",
+          "quote": "We trained the base models for a total of 100,000 steps or 12 hours. ... can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+          "block_id": "b17",
+          "block_bbox": [
+            0.1748,
+            0.3775,
+            0.8252,
+            0.4331
+          ],
+          "block_estimated": true
+        }
+      ],
+      "quote_coverages": [
+        1.0,
+        0.874
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 0.874,
+      "semantic_status": "yes"
+    }
+  ],
+  "anchors": {
+    "E1": {
+      "page": 7,
+      "section_path": "Hardware and Schedule",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1732,
+        0.6111,
+        0.8252,
+        0.6818
+      ],
+      "chunk_id": "c_96d65cd8f047",
+      "block_ids": [
+        "b73"
+      ]
+    },
+    "E2": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_d661703b6f0e",
+      "block_ids": [
+        "b84",
+        "b85"
+      ]
+    },
+    "E3": {
+      "page": 2,
+      "section_path": "Introduction",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.1225,
+        0.8252,
+        0.1919
+      ],
+      "chunk_id": "c_67ffe5ed1419",
+      "block_ids": [
+        "b15",
+        "b16",
+        "b17"
+      ]
+    },
+    "E4": {
+      "page": 1,
+      "section_path": "_front",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1993,
+        0.0896,
+        0.799,
+        0.1427
+      ],
+      "chunk_id": "c_6cd81d4cefc7",
+      "block_ids": [
+        "b12"
+      ]
+    },
+    "E5": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_31a9b02e91be",
+      "block_ids": [
+        "b85",
+        "b86"
+      ]
+    },
+    "E6": {
+      "page": 7,
+      "section_path": "Training Data and Batching",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1732,
+        0.4684,
+        0.8268,
+        0.5669
+      ],
+      "chunk_id": "c_99b46f07966c",
+      "block_ids": [
+        "b71"
+      ]
+    },
+    "E7": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_16cdf5520d0e",
+      "block_ids": [
+        "b86",
+        "b87"
+      ]
+    },
+    "E8": {
+      "page": 7,
+      "section_path": "Optimizer",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1716,
+        0.7273,
+        0.8252,
+        0.7563
+      ],
+      "chunk_id": "c_50ebf32a3044",
+      "block_ids": [
+        "b75",
+        "b76",
+        "b77"
+      ]
+    }
+  },
+  "guardrails": [
+    "fast_path_plan"
+  ],
+  "elapsed_s": 56.2,
+  "conversation_id": "gold_581c624a",
+  "thread_id": "gold_581c624a:1",
+  "model": "doubao-seed-2.1-lite",
+  "usage": {
+    "prompt_tokens": 1965,
+    "completion_tokens": 14,
+    "latency_ms": 1139
+  }
+}
