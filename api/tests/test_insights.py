@@ -423,6 +423,8 @@ def test_classify_citations_author_year_keyed_grouped(monkeypatch):
             return papers
         if 'FROM "references"' in sql:
             return refs
+        if "FROM citation_intents" in sql:
+            return []
         raise AssertionError(f"unexpected SQL: {sql[:60]}")
 
     doc = {"blocks": [
@@ -458,6 +460,8 @@ def test_classify_citations_llm_batches_fail_isolated(monkeypatch):
             return papers
         if 'FROM "references"' in sql:
             return refs
+        if "FROM citation_intents" in sql:
+            return []
         raise AssertionError(sql[:60])
 
     doc = {"blocks": [{"type": "paragraph", "section_path": "3 Model",
@@ -468,7 +472,7 @@ def test_classify_citations_llm_batches_fail_isolated(monkeypatch):
         calls["n"] += 1
         if calls["n"] == 1:
             raise RuntimeError("batch1 timeout")
-        return {"classes": [{"idx": 40, "cls": "background"}]}
+        return {"intents": [{"idx": 40, "intent": "background"}]}
 
     monkeypatch.setattr(ins.db, "query", fake_query)
     monkeypatch.setattr(ins, "_load_docir", lambda pid: doc)
@@ -618,3 +622,71 @@ def test_future_checks_year_filter_and_rule_miss_stays_open(monkeypatch):
         "2018 < source_year 2020 的条目必须被过滤"
     assert it["external"][0]["source"] == "openalex"
     assert "未验证" in it["reason"] or "不冒充" in it["reason"]
+
+
+# ---------- 深挖工程 1b.1：出向引用意图 ----------
+
+def test_rule_intent_clue_words():
+    from app.agents.insights import INTENT_TO_CLASS, _rule_intent
+    assert _rule_intent("We compare against BERT [1] on GLUE.", "4 Experiments") == "compares"
+    assert _rule_intent("Unlike [1], our model handles long input.", "3 Model") == "compares"
+    assert _rule_intent("The limitation of [1] is quadratic cost.", "2 Related") == "critiques"
+    assert _rule_intent("Following [1], we adopt the tokenizer.", "3 Model") == "uses"
+    assert _rule_intent("Extends attention [1] to long documents.", "2 Method") == "uses"
+    assert _rule_intent("mentioned [1] as prior", "1 Introduction") == "background"
+    assert _rule_intent("misc [1]", "Appendix") == "perfunctory"
+    # 五档 → 三档映射（含金量口径不回退：uses/compares/critiques 都是 substantive）
+    assert INTENT_TO_CLASS["uses"] == "substantive"
+    assert INTENT_TO_CLASS["compares"] == "substantive"
+    assert INTENT_TO_CLASS["critiques"] == "substantive"
+
+
+def test_citation_intents_persisted_and_reused(monkeypatch):
+    """1b.1：意图按 (paper_id, idx, prompt_version) 落库；同版本第二次分类零 LLM 调用。"""
+    from app import cache as app_cache
+    from app.agents import insights as ins
+
+    refs = [{"idx": k, "title": f"Target Ref {k}", "arxiv_id": "",
+             "raw": f"Some Author. 2018. Target ref {k}.", "authors": "Some Author",
+             "year": 2018} for k in (1, 2, 3)]
+    papers = [{"id": "pZ", "title": "Intent Paper", "arxiv_id": "1901.00009"}]
+    real_query = ins.db.query
+
+    def fake_query(sql, params=()):
+        if "FROM papers" in sql:
+            return papers
+        if 'FROM "references"' in sql:
+            return refs
+        if "FROM citation_intents" in sql:
+            return real_query(sql, params)      # 走真实表（落库复用的证据）
+        raise AssertionError(sql[:60])
+
+    doc = {"blocks": [{"type": "paragraph", "section_path": "3 Model",
+                       "text": "We use it [1] in training. We compare against it [2] too. "
+                               "Misc note [3]."}]}
+    calls = {"n": 0}
+
+    def stub_json(msgs, schema, **kw):
+        calls["n"] += 1
+        return {"intents": [{"idx": 0, "intent": "uses"},
+                            {"idx": 1, "intent": "compares"},
+                            {"idx": 2, "intent": "perfunctory"}]}
+
+    monkeypatch.setattr(ins.db, "query", fake_query)
+    monkeypatch.setattr(ins, "_load_docir", lambda pid: doc)
+    monkeypatch.setattr(ins.llm, "available", lambda force=False: True)
+    monkeypatch.setattr(ins.llm, "chat_json_validated", stub_json)
+    r1 = ins.classify_citations(["pZ"], graph={"nodes": [], "edges": [], "external_count": 0})
+    assert calls["n"] == 1 and r1["mention_count"] == 3
+    assert r1["intent_stat"]["uses"] == 1 and r1["intent_stat"]["compares"] == 1
+    assert r1["enriched"]["pZ|1"]["mentions"][0]["intent"] == "uses"
+    assert r1["enriched"]["pZ|2"]["mentions"][0]["intent"] == "compares"
+    # 第二次（清进程内缓存后）：citation_intents 复用 → 零 LLM 调用
+    app_cache.clear_all()
+    calls["n"] = 0
+    r2 = ins.classify_citations(["pZ"], graph={"nodes": [], "edges": [], "external_count": 0})
+    assert calls["n"] == 0, "同 prompt_version 复用落库意图，不得重算"
+    assert r2["intent_stat"] == r1["intent_stat"]
+    # 清理
+    with ins.db.tx() as c:
+        c.execute('DELETE FROM citation_intents WHERE paper_id=?', ("pZ",))

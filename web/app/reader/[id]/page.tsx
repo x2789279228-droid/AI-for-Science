@@ -772,7 +772,7 @@ function ReaderInner() {
 
   // 模块四 P0-2：参考文献含金量（懒加载；无引用句条目不在其中=中性态，不假装判断）
   const [refQuality, setRefQuality] = useState<Record<number, {
-    cls: string; weight: number; mention_count: number; examples: string[] }> | null>(null);
+    cls: string; intent?: string; weight: number; mention_count: number; examples: string[] }> | null>(null);
   const [hideCheapRefs, setHideCheapRefs] = useState(false);
   useEffect(() => {
     if (view === "pdf" || !outline?.references?.length) return;
@@ -1685,6 +1685,13 @@ function ReaderInner() {
                           style={{ fontSize: 10 }}
                           title={`含金量 ${q.weight}（${q.mention_count} 处引用句）`}>
                           {q.cls === "substantive" ? "实质" : q.cls === "background" ? "背景" : "凑数"}
+                        </span>
+                      )}
+                      {q?.intent && (
+                        <span className="chip" style={{ fontSize: 10 }}
+                          title="出向引用意图（深挖工程 1b.1）">
+                          {{ uses: "沿用", compares: "对比", critiques: "质疑",
+                             background: "背景", perfunctory: "凑数" }[q.intent] ?? q.intent}
                         </span>
                       )}
                       {!q && refQuality && <span className="kv" style={{ fontSize: 10 }}>无引用句</span>}

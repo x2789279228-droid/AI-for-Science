@@ -22,7 +22,7 @@ from ..cache import TTLCache
 from ..config import DOCIR_DIR, settings
 from ..llm import client as llm
 from ..llm.prompts import resolve as _resolve
-from ..llm.schemas import CitationClassList, FutureCheckList, FutureWorkList, IdeaVerdictList
+from ..llm.schemas import CitationIntentList, FutureCheckList, FutureWorkList, IdeaVerdictList
 from ..log import logger
 from ..rag.answering import validate_citations
 from ..rag.indexing import hybrid_search
@@ -56,6 +56,12 @@ _AY_NARR_RE = re.compile(
 
 # 含金量权重（答辩口径：实质性 1.0 / 背景 0.4 / 凑数 0.1）
 _CLASS_WEIGHT = {"substantive": 1.0, "background": 0.4, "perfunctory": 0.1}
+# 深挖工程 1b.1：出向引用意图五档——旧三档由意图映射，边权按意图取
+INTENT_TO_CLASS = {"uses": "substantive", "compares": "substantive",
+                   "critiques": "substantive", "background": "background",
+                   "perfunctory": "perfunctory"}
+_INTENT_WEIGHT = {"uses": 1.0, "compares": 1.0, "critiques": 1.0,
+                  "background": 0.4, "perfunctory": 0.1}
 
 # LLM 增强分批参数：真实语料单篇引用句可达数千（UDL 991 条 refs），
 # 一次塞 prompt 会截断/超时；分批 40 条、总量上限 240（成本可控，规则兜底）。
@@ -311,14 +317,31 @@ def _time_rank(pid: str, members: list[str], years: dict) -> float | None:
 
 # ---------- 引用含金量 ----------
 
-def _rule_class(sentence: str, section: str) -> str:
-    """规则兜底：Methods/Results → 实质；Introduction/Related → 背景；其余 → 凑数。"""
-    s = (section or "").lower()
-    if any(k in s for k in ("method", "experiment", "result", "model", "approach")):
-        return "substantive"
-    if any(k in s for k in ("introduction", "related", "background")):
+def _rule_intent(sentence: str, section: str) -> str:
+    """规则兜底（1b.1 升级为五档意图）：句子线索词优先——we compare / outperforms /
+    following / adopt / limitation of / unlike 等；无线索走章节启发
+    （Methods/Results → uses；Introduction/Related → background；其余 → perfunctory）。"""
+    s = (sentence or "").lower()
+    if any(k in s for k in ("we compare", "we contrast", "compared with", "compared to",
+                            "in comparison", "unlike ")):
+        return "compares"
+    if any(k in s for k in ("outperform", "limitation of", "limitations of", "shortcoming",
+                            "fails to", "fall short", "critique", "improve upon", "instead of")):
+        return "critiques"
+    if any(k in s for k in ("we use", "we adopt", "adopt", "following", "built on",
+                            "based on", "we extend", "leverage", "utiliz", "apply")):
+        return "uses"
+    sec = (section or "").lower()
+    if any(k in sec for k in ("method", "experiment", "result", "model", "approach")):
+        return "uses"
+    if any(k in sec for k in ("introduction", "related", "background")):
         return "background"
     return "perfunctory"
+
+
+def _rule_class(sentence: str, section: str) -> str:
+    """旧三档口径（兼容）：由五档意图映射（uses/compares/critiques → substantive）。"""
+    return INTENT_TO_CLASS[_rule_intent(sentence, section)]
 
 
 # ---- 引用标记 → references 表 idx 的三种样式解析 ----
@@ -521,45 +544,98 @@ def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
                                      "sentence": sent[:200],
                                      "section": section})
 
-    # LLM 分批增强（可选；编号即 mentions 下标；每批失败只影响该批→规则兜底）
-    cls_by_idx: dict[int, str] = {}
+    # LLM 分批增强（1b.1 升级：同一次调用输出五档意图，**不增加调用次数**；
+    # 按 (paper_id, idx, prompt_version) 落库——同版本重复打开图谱零 LLM 调用，
+    # 废除「600s 进程内缓存过期即重算」）。分类粒度仍是逐提及（同一引用的多处
+    # 提及可有不同意图）；落库取条目级（首条提及），复用时条目内提及共享该意图。
+    cls_by_idx: dict[int, str] = {}      # 提及下标 → 意图（五档）
     guardrails: list[str] = []
-    if mentions and llm.available() and settings.semantic_judge:
+    system, pv = None, ""
+    if mentions:
         try:
-            system, pv = _resolve("insights", "system_classify",
-                                  "你是引用含金量分析器。输出 JSON 分类。")
+            system, pv = _resolve("insights", "system_intent",
+                                  "你是引用意图分析器。输出 JSON 分类。")
         except Exception as e:  # noqa: BLE001 —— prompt 缺失不阻塞规则分类
             system = pv = None
             guardrails.append("cite_llm_prompt_unavailable")
-            logger.warning(f"含金量 LLM prompt 解析失败 → 全量规则兜底: {e}", module="insights")
-        if system:
-            cap = min(len(mentions), _CITE_LLM_TOTAL_CAP)
-            for start in range(0, cap, _CITE_LLM_BATCH):
-                batch = list(range(start, min(start + _CITE_LLM_BATCH, cap)))
-                try:
-                    lines = [
-                        f'{{"id":{i},"sentence":{json.dumps(mentions[i]["sentence"], ensure_ascii=False)},'
-                        f'"section":{json.dumps(mentions[i]["section"], ensure_ascii=False)}}}'
-                        for i in batch]
-                    data = llm.chat_json_validated(
-                        [{"role": "system", "content": system},
-                         {"role": "user", "content": f"<mentions>\n[{', '.join(lines)}]\n</mentions>"}],
-                        CitationClassList, retries=1, module="cite_classify",
-                        audit_prompt=mentions[start]["sentence"][:200], prompt_version=pv,
-                        temperature=0.0)
-                    for c in (data or {}).get("classes", []):
-                        try:
-                            ci = int(c.get("idx"))
-                        except (TypeError, ValueError):
-                            continue
-                        if ci in batch and c.get("cls") in _CLASS_WEIGHT:
-                            cls_by_idx[ci] = c["cls"]
-                except Exception as e:  # noqa: BLE001 —— 该批失败规则兜底，不影响整体
-                    guardrails.append(
-                        f"cite_llm_batch_{start // _CITE_LLM_BATCH + 1}_rule_fallback")
-                    logger.warning(
-                        f"含金量 LLM 增强批次 {start // _CITE_LLM_BATCH + 1} 失败 → 该批规则兜底: {e}",
-                        module="insights")
+            logger.warning(f"引用意图 LLM prompt 解析失败 → 全量规则兜底: {e}", module="insights")
+    # 已落库意图：{key: (intent, prompt_version)}——本版本已判的条目跳过 LLM
+    persisted: dict[str, tuple[str, str]] = {}
+    if mentions:
+        ph = ",".join("?" * len(paper_ids))
+        for r in db.query(f'SELECT paper_id, idx, prompt_version, intent '
+                          f'FROM citation_intents WHERE paper_id IN ({ph})',
+                          tuple(paper_ids)):
+            persisted[f"{r['paper_id']}|{r['idx']}"] = (r["intent"], r["prompt_version"])
+    for i, m in enumerate(mentions):
+        prior = persisted.get(m["key"])
+        if prior and prior[1] == pv:
+            cls_by_idx[i] = prior[0]
+    llm_on = bool(system) and llm.available() and settings.semantic_judge
+    to_classify = [i for i in range(len(mentions)) if i not in cls_by_idx]
+    llm_intent_by_key: dict[str, str] = {}
+    if llm_on:
+        cap = min(len(to_classify), _CITE_LLM_TOTAL_CAP)
+        for start in range(0, cap, _CITE_LLM_BATCH):
+            batch = to_classify[start:start + _CITE_LLM_BATCH]
+            if not batch:
+                break
+            try:
+                lines = [
+                    f'{{"id":{i},"sentence":{json.dumps(mentions[i]["sentence"], ensure_ascii=False)},'
+                    f'"section":{json.dumps(mentions[i]["section"], ensure_ascii=False)}}}'
+                    for i in batch]
+                data = llm.chat_json_validated(
+                    [{"role": "system", "content": system},
+                     {"role": "user", "content": f"<mentions>\n[{', '.join(lines)}]\n</mentions>"}],
+                    CitationIntentList, retries=1, module="cite_classify",
+                    audit_prompt=mentions[batch[0]]["sentence"][:200], prompt_version=pv,
+                    temperature=0.0)
+                for c in (data or {}).get("intents", []):
+                    try:
+                        ci = int(c.get("idx"))
+                    except (TypeError, ValueError):
+                        continue
+                    if ci in batch and c.get("intent") in _INTENT_WEIGHT:
+                        cls_by_idx[ci] = c["intent"]
+                        llm_intent_by_key.setdefault(mentions[ci]["key"], c["intent"])
+            except Exception as e:  # noqa: BLE001 —— 该批失败规则兜底，不影响整体
+                guardrails.append(
+                    f"cite_llm_batch_{start // _CITE_LLM_BATCH + 1}_rule_fallback")
+                logger.warning(
+                    f"引用意图 LLM 批次 {start // _CITE_LLM_BATCH + 1} 失败 → 该批规则兜底: {e}",
+                    module="insights")
+    # 规则兜底（逐提及）→ 条目级落库（首条提及的意图；LLM 判定记 pv，规则记 'rule'）
+    for i, m in enumerate(mentions):
+        if i not in cls_by_idx:
+            cls_by_idx[i] = _rule_intent(m["sentence"], m["section"])
+    to_store: list[tuple[str, str, str, str]] = []
+    seen_keys: set[str] = set()
+    for i, m in enumerate(mentions):
+        key = m["key"]
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        prior = persisted.get(key)
+        version = pv if key in llm_intent_by_key else "rule"
+        # 落库取条目级意图：LLM 判过的用 LLM 结果，否则用首条提及的规则结果
+        intent = llm_intent_by_key.get(key, cls_by_idx[i])
+        if prior != (intent, version):
+            to_store.append((key.rsplit("|", 1)[0], key.rsplit("|", 1)[1], version, intent))
+    if to_store:
+        try:
+            with db.tx() as c:
+                for pid_, idx_, ver_, intent_ in to_store:
+                    c.execute(
+                        "INSERT INTO citation_intents(paper_id, idx, prompt_version, intent,"
+                        " created_at) VALUES(?,?,?,?,?)"
+                        " ON CONFLICT(paper_id, idx, prompt_version)"
+                        " DO UPDATE SET intent=excluded.intent",
+                        (pid_, int(idx_) if str(idx_).isdigit() else 0, ver_, intent_, db.now()))
+        except Exception as e:  # noqa: BLE001 —— 落库失败不阻塞图谱产出（下次重算）
+            guardrails.append("cite_intent_store_failed")
+            logger.warning(f"citation_intents 落库失败（本次结果不缓存持久层）: {e}",
+                           module="insights")
 
     # ref idx → target
     ref_target: dict[str, str | None] = {}
@@ -579,13 +655,18 @@ def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
     enriched: dict[str, dict] = {}
     edge_weights: dict[str, float] = {}
     class_stat = {"substantive": 0, "background": 0, "perfunctory": 0}
+    intent_stat = {"background": 0, "uses": 0, "compares": 0, "critiques": 0, "perfunctory": 0}
     for i, m in enumerate(mentions):
-        cls = cls_by_idx.get(i) or _rule_class(m["sentence"], m["section"])
-        w = _CLASS_WEIGHT[cls]
+        # 1b.1：意图为主口径（五档），旧三档由映射得出；边权按意图取
+        intent = cls_by_idx.get(i) or _rule_intent(m["sentence"], m["section"])
+        cls = INTENT_TO_CLASS[intent]
+        w = _INTENT_WEIGHT[intent]
         class_stat[cls] += 1
+        intent_stat[intent] += 1
         target = ref_target.get(m["key"])
         enriched.setdefault(m["key"], {"target": target, "mentions": []})["mentions"].append(
-            {"sentence": m["sentence"], "section": m["section"], "cls": cls, "w": w})
+            {"sentence": m["sentence"], "section": m["section"], "cls": cls,
+             "intent": intent, "w": w})
         if target:
             src = m["key"].rsplit("|", 1)[0]
             ek = f"{src}|{target}"
@@ -608,7 +689,8 @@ def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
         weighted_edges.append({**e, "weight": weight, "examples": examples[:2]})
 
     result = {"edges": weighted_edges, "edge_weights": edge_weights,
-              "class_stat": class_stat, "mention_count": len(mentions),
+              "class_stat": class_stat, "intent_stat": intent_stat,
+              "mention_count": len(mentions),
               "guardrails": guardrails, "enriched": enriched}
     _cite_cache().set(cache.rev_key("cite_cls", ids_key), result)
     return result
@@ -631,6 +713,7 @@ def reference_quality(paper_id: str) -> dict:
         best = max(ms, key=lambda x: x["w"])
         out[int(n)] = {
             "cls": best["cls"],
+            "intent": best.get("intent", ""),
             "weight": round(sum(m["w"] for m in ms), 2),
             "mention_count": len(ms),
             "examples": [m["sentence"] for m in sorted(ms, key=lambda x: -x["w"])[:2]],
