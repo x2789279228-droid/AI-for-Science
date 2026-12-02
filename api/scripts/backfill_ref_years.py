@@ -38,7 +38,10 @@ def _calc(raw: str) -> int:
 def main() -> int:
     apply = "--apply" in sys.argv
     db.init_db()
-    rows = db.query('SELECT id, raw, year FROM "references"')
+    # 深挖工程 1a.4 协调：只重算 year_source 为空或 'parse' 的行——外部回填的
+    # 年份（year_source='external'）不许被解析规则冲掉
+    rows = db.query("SELECT id, raw, year FROM \"references\" "
+                    "WHERE COALESCE(year_source,'') IN ('', 'parse')")
     changed = 0
     zero_kept = same = 0
     updates: list[tuple[int, str]] = []
@@ -66,7 +69,8 @@ def main() -> int:
         batch = updates[b0:b0 + B]
         with db.tx() as c:
             for year, rid in batch:
-                c.execute('UPDATE "references" SET year=? WHERE id=?', (year, rid))
+                c.execute('UPDATE "references" SET year=?, year_source=? WHERE id=?',
+                          (year, "parse" if year else "", rid))
     print(f"已回填 {len(updates)} 条 references.year")
 
     # DocIR JSON：references[].year 同一规则回填（幂等；无 references 键的文件跳过）。
@@ -85,6 +89,8 @@ def main() -> int:
             for ref in refs:
                 if not isinstance(ref, dict) or "raw" not in ref:
                     continue
+                if ref.get("year_source") == "external":
+                    continue   # 1a.4：外部回填年份不冲
                 new = _calc(ref.get("raw") or "")
                 if new != int(ref.get("year") or 0):
                     ref["year"] = new

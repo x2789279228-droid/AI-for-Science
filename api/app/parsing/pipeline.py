@@ -382,6 +382,56 @@ def _ref_year(raw: str, arxiv_match: re.Match | None) -> int:
     return years[-1] if years else 0
 
 
+_HYPHEN_BREAK = re.compile(r"(?<=[A-Za-z])-\s+(?=[a-z])")
+
+
+def normalize_reference(entry: dict) -> dict:
+    """参考文献字段断词归一（深挖工程 1a.1，纯函数）。
+
+    `im- age` / `ap- proach` 类断词残留合并（`字母- 空格或换行 小写` → 直接拼接）；
+    `raw` 保持原样只归一空白。合并留下的硬连字符问题（`self-supervised` 被写成
+    `selfsupervised`）由 1a.4 外部回填纠正——匹配不受影响（1a.3 归一键去掉所有
+    非字母数字字符）。返回新 dict，不改入参；title_norm 按合并后标题重算。"""
+    def _merge(t: str) -> str:
+        t = re.sub(r"\s+", " ", (t or "").strip())
+        prev = None
+        while prev != t:
+            prev = t
+            t = _HYPHEN_BREAK.sub("", t)
+        return t
+    out = dict(entry)
+    for k in ("title", "authors", "venue"):
+        out[k] = _merge(entry.get(k) or "")
+    out["raw"] = re.sub(r"\s+", " ", (entry.get("raw") or "").strip())
+    out["title_norm"] = re.sub(r"\s+", " ",
+                               re.sub(r"[^\w\s]", "", out["title"].lower())).strip()
+    return out
+
+
+def _title_candidates(merged: list[str]) -> list[str]:
+    """标题候选段（1a.1 护栏，纯函数）：
+    ① 像作者串的段（≥3 个逗号分隔大写开头词且含 and）不取；
+    ② 纯年份段不取；In/Proceedings/arXiv/CoRR 开头的载体段不取；
+    ③ 优先取年份之后的段（"Authors (2019). Title. In …" 风格），同优先级取更长。"""
+    from ..rag.citation_match import looks_like_authors
+    cands: list[tuple[int, int, str]] = []
+    seen_year = False
+    for i, s in enumerate(merged):
+        st = s.strip()
+        if re.fullmatch(r"\(?\d{4}\)?", st):
+            seen_year = True
+            continue
+        if i == 0 or i == len(merged) - 1:
+            continue
+        if looks_like_authors(st):
+            continue
+        if re.match(r"^(?:In|Proceedings|arXiv|CoRR|Advances)\b", st, re.IGNORECASE):
+            continue
+        cands.append((0 if seen_year else 1, -len(st), st))
+    cands.sort()
+    return [s for _, _, s in cands]
+
+
 def _parse_references(ref_text: str) -> list[dict]:
     """References 切分 + 字段抽取。
 
@@ -400,8 +450,9 @@ def _parse_references(ref_text: str) -> list[dict]:
         raw = re.sub(r"\s+", " ", raw).strip()
         m = _ARXIV_ID.search(raw)
         doi = _DOI.search(raw)
-        # 标题稳健化（P0）：". " 切段后长度<4 的碎段（缩写名 "Y."/"Le" 类）并回前段，
-        # 去掉首段（作者）与尾段（年份/载体）后取最长中段；不足 8 字回退 raw 前 120 字
+        # 标题稳健化（P0 + 深挖工程 1a.1 护栏）：". " 切段后长度<4 的碎段（缩写名
+        # "Y."/"Le" 类）并回前段；候选段过 _title_candidates 护栏（作者串/纯年份/
+        # 载体段不取，优先年份之后的段）；不足 8 字回退 raw 前 120 字
         segs = [s.strip() for s in raw.split(". ") if s.strip()]
         merged: list[str] = []
         for s in segs:
@@ -410,8 +461,9 @@ def _parse_references(ref_text: str) -> list[dict]:
             else:
                 merged.append(s)
         title = ""
-        if len(merged) >= 3:
-            title = max(merged[1:-1], key=len)
+        cands = _title_candidates(merged)
+        if cands:
+            title = cands[0]
         elif len(merged) == 2:
             title = merged[1]
         if len(title) < 8:
@@ -424,16 +476,19 @@ def _parse_references(ref_text: str) -> list[dict]:
         venue = _strip_meta_tail(merged[-1]) if len(merged) >= 3 else ""
         if not (8 <= len(venue) <= 120):
             venue = ""
-        title_norm = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", title.lower())).strip()
-        out.append({"index": idx, "raw": raw[:500],
-                    "title": title[:200],
-                    "title_norm": title_norm[:200],
-                    "authors": authors[:200],
-                    "venue": venue,
-                    "arxiv_id": (m.group(1) + (m.group(2) or "")) if m else "",
-                    "doi": doi.group(0) if doi else "",
-                    "year": _ref_year(raw, m),
-                    "anomaly": bool(len(raw) > max(_REF_ANOMALY_RATIO * med, 400))})
+        entry = {"index": idx, "raw": raw[:500],
+                 "title": title[:200],
+                 "title_norm": "",
+                 "authors": authors[:200],
+                 "venue": venue,
+                 "arxiv_id": (m.group(1) + (m.group(2) or "")) if m else "",
+                 "doi": doi.group(0) if doi else "",
+                 "year": _ref_year(raw, m),
+                 "anomaly": bool(len(raw) > max(_REF_ANOMALY_RATIO * med, 400))}
+        # 深挖工程 1a.1：新入库条目统一走断词归一（已入库的由 rebuild_references 套用）
+        normed = normalize_reference(entry)
+        normed["title_norm"] = normed["title_norm"][:200]
+        out.append(normed)
     return out
 
 

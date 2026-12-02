@@ -192,9 +192,9 @@ def _reference_rows_by_paper(paper_ids: list[str]) -> dict[str, list[dict]]:
     for i in range(0, len(ids), 400):
         chunk = ids[i:i + 400]
         ph = ",".join("?" * len(chunk))
-        for r in db.query(f'SELECT paper_id, title, arxiv_id FROM "references" '
+        for r in db.query(f'SELECT paper_id, title, arxiv_id, raw FROM "references" '
                           f'WHERE paper_id IN ({ph}) ORDER BY paper_id, idx', tuple(chunk)):
-            out.setdefault(r["paper_id"], []).append(r)
+            out.setdefault(r["paper_id"], []).append(dict(r))
     return out
 
 
@@ -234,20 +234,19 @@ def _citation_graph(paper_ids: list[str]) -> dict:
         if target == p["id"] and p["id"] not in canonical_pids:
             canonical_pids.append(p["id"])
 
-    by_arxiv = {}
-    by_title = {}
-    for p in papers.values():
-        canon = node_map[p["id"]]
-        if p.get("arxiv_id"):
-            by_arxiv[p["arxiv_id"]] = canon
-        if p.get("title"):
-            by_title[p["title"].strip().lower()] = canon
-
     nodes = [{"id": pid, "title": papers[pid].get("title") or pid,
               "arxiv_id": papers[pid].get("arxiv_id") or ""}
              for pid in canonical_pids]
     edges: list[dict] = []
     external_count = 0
+    # 深挖工程 1a.3：连边消歧走共享纯函数（legacy 档逐条复现旧规则；
+    # strict/fuzzy 见 rag/citation_match.py）。每条边带 match:{kind,score}（旧结构超集）。
+    from ..config import settings as _settings
+    from ..rag import citation_match as cm
+    mode = _settings.citation_match_mode or "fuzzy"
+    lib_rows = [{"id": node_map[p["id"]], "title": p.get("title"),
+                 "arxiv_id": p.get("arxiv_id")} for p in papers.values()]
+    cindex = cm.build_lib_index(lib_rows)
     # 一次取全（替代逐篇查询）：结果与逐篇 ORDER BY idx 完全一致
     ref_rows = _reference_rows_by_paper([pid for pid in paper_ids if pid in papers])
     for pid in paper_ids:
@@ -255,22 +254,14 @@ def _citation_graph(paper_ids: list[str]) -> dict:
             continue
         refs = ref_rows.get(pid, [])
         for ref in refs:
-            target = None
-            if ref["arxiv_id"] and ref["arxiv_id"] in by_arxiv:
-                target = by_arxiv[ref["arxiv_id"]]
-            elif ref["title"]:
-                m = _ARXIV_RE.search(ref["title"])
-                if m and m.group(1) in by_arxiv:
-                    target = by_arxiv[m.group(1)]
-                elif ref["title"].strip().lower() in by_title:
-                    target = by_title[ref["title"].strip().lower()]
+            target, match = cm.match_ref(ref, cindex, mode)
             if target is None:
                 external_count += 1
             else:
                 src = node_map.get(pid, pid)
                 tgt = node_map.get(target, target)
                 if tgt != src:  # 自环剔除（含 canonical 合并后的自环）
-                    edges.append({"source": src, "target": tgt})
+                    edges.append({"source": src, "target": tgt, "match": match})
     # 去重边（无向键）
     seen: set[tuple[str, str]] = set()
     unique_edges: list[dict] = []

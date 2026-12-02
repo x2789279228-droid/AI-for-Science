@@ -98,44 +98,63 @@ def _build_graph(ids: list[str], weighted: bool) -> dict:
 
 
 def _build_sky(ids: list[str], min_cited: int, limit: int) -> dict:
-    """参考文献星野（星图背景层，子午星图 P1）：把所选论文的 references 按
-    title_norm 聚合成「被库内文献共同引用的外部条目」。
+    """参考文献星野（星图背景层，子午星图 P1）：把所选论文的 references 聚合成
+    「被库内文献共同引用的外部条目」。
 
     只读聚合，不写库、不改既有端点：
-    - k         聚合键（title_norm）
-    - n         被多少篇所选论文引用（≥min_cited 才成星）
-    - cited_by  引用它的所选论文 id 列表
-    - 无 title_norm 的条目计入 stats.unresolved，如实返回、不编造节点
+    - 聚合键（深挖工程 1a.3 升级）：有 arXiv 基 id 的先按基 id 合并，否则按
+      title_norm **去空格** 键合并（旧口径为 title_norm 精确相等）；
+    - k         报文键仍是 title_norm（旧结构超集，前端/用例不改）；
+    - n         被多少篇所选论文引用（≥min_cited 才成星）；
+    - cited_by  引用它的所选论文 id 列表；
+    - 无 title_norm 且无 arXiv id 的条目计入 stats.unresolved，如实返回、不编造节点。
     """
+    import re as _re
+
     from .. import db
+    from ..rag.citation_match import arxiv_base
 
     ph = ",".join("?" * len(ids))
     rows = db.query(
-        f'SELECT title_norm AS k, MAX(title) AS title, MAX(year) AS year, '
-        f'MAX(arxiv_id) AS arxiv_id, MAX(doi) AS doi, COUNT(*) AS n, '
-        f'GROUP_CONCAT(paper_id) AS cited_by '
-        f'FROM "references" WHERE paper_id IN ({ph}) GROUP BY title_norm',
+        f'SELECT title_norm AS k, title, year, arxiv_id, doi, paper_id '
+        f'FROM "references" WHERE paper_id IN ({ph})',
         tuple(ids),
     )
     total_refs = 0
     unresolved = 0
-    stars: list[dict] = []
+    groups: dict[str, dict] = {}
     for r in rows:
-        total_refs += int(r["n"])
-        k = (r["k"] or "").strip()
-        if not k:
-            unresolved += int(r["n"])
+        total_refs += 1
+        base = arxiv_base(r["arxiv_id"] or "")
+        tn = (r["k"] or "").strip()
+        key = ("b:" + base) if base else ("t:" + _re.sub(r"\s+", "", tn))
+        if key in ("b:", "t:"):
+            unresolved += 1
             continue
-        if int(r["n"]) < min_cited:
+        g = groups.setdefault(key, {"norms": [], "titles": [], "years": [],
+                                    "arxiv": "", "doi": "", "cited_by": set(), "n": 0})
+        g["n"] += 1
+        g["cited_by"].add(r["paper_id"] or "")
+        g["norms"].append(tn)
+        g["titles"].append(r["title"] or "")
+        y = int(r["year"] or 0)
+        if y:
+            g["years"].append(y)
+        g["arxiv"] = max(g["arxiv"], r["arxiv_id"] or "")
+        g["doi"] = max(g["doi"], r["doi"] or "")
+    stars: list[dict] = []
+    for g in groups.values():
+        if g["n"] < min_cited:
             continue
+        k = max(g["norms"]) if g["norms"] else ""
         stars.append({
             "k": k,
-            "title": r["title"] or k,
-            "year": int(r["year"] or 0) or None,
-            "arxiv_id": r["arxiv_id"] or "",
-            "doi": r["doi"] or "",
-            "n": int(r["n"]),
-            "cited_by": sorted({p for p in (r["cited_by"] or "").split(",") if p}),
+            "title": max(g["titles"]) or k,
+            "year": max(g["years"]) if g["years"] else None,
+            "arxiv_id": g["arxiv"],
+            "doi": g["doi"],
+            "n": g["n"],
+            "cited_by": sorted(p for p in g["cited_by"] if p),
         })
     stars.sort(key=lambda s: (-s["n"], s["k"]))
     stars = stars[: max(0, limit)]

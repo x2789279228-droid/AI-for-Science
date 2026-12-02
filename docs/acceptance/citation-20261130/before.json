@@ -1,0 +1,43 @@
+{
+  "db": "..\\data-real\\scholar.db",
+  "papers": 20,
+  "edges": {
+    "legacy": {
+      "undirected_edges": 50,
+      "directed_pairs": 53
+    },
+    "strict": {
+      "undirected_edges": 73,
+      "directed_pairs": 77
+    },
+    "fuzzy": {
+      "undirected_edges": 81,
+      "directed_pairs": 86
+    },
+    "fuzzy_minus_legacy": 31,
+    "strict_minus_legacy": 23
+  },
+  "coverage": {
+    "refs_total": 2391,
+    "year_covered": 0.4872,
+    "arxiv_covered": 0.1635,
+    "doi_covered": 0.0113,
+    "hyphen_residue_rows": 675,
+    "hyphen_residue_title_rows": 598,
+    "title_looks_like_authors": 49
+  },
+  "background_stars": {
+    "stars_ge2": 170,
+    "external_keys": 1952
+  },
+  "newer_followups": {
+    "papers_with_newer_followup": 12,
+    "note": "近似口径：被更晚入库的库内论文引用；非发表年份口径"
+  },
+  "contexts": {
+    "directed_edges_total": 87,
+    "directed_edges_with_context": 22,
+    "context_sentences_numeric": 64,
+    "scope": "数字式 [n] 语境（作者–年份式不计）"
+  }
+}

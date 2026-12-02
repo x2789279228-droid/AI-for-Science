@@ -351,3 +351,60 @@ def test_title_backfill_from_arxiv(monkeypatch):
     assert out["title"] == "Attention Is All You Need", "stem 形标题必须被 arXiv title 回填"
     assert out["doi"].startswith("10."), "DOI 链（首页正则/合成/Crossref）必有产出"
     assert "arxiv_api" in out["meta_source"]
+
+
+# ---------- 深挖工程 1a.1：断词归一 + 标题护栏 ----------
+
+def test_normalize_reference_merges_hyphen_residue():
+    """真实残留串（MinerU 断词）归一；raw 保持原样只归一空白；不改入参。"""
+    entry = {"title": "Deep residual learning for im- age recognition",
+             "authors": "Kaiming He, Xiangyu Zhang",
+             "venue": "CVPR, 2016",
+             "raw": "Kaiming He. Deep residual learning for im- age recognition. CVPR 2016.",
+             "title_norm": "old-key"}
+    out = pipeline.normalize_reference(entry)
+    assert out["title"] == "Deep residual learning for image recognition"
+    assert out["title_norm"] == "deep residual learning for image recognition"
+    assert "im- age" in out["raw"], "raw 保持原样（只归一空白）"
+    assert entry["title"] == "Deep residual learning for im- age recognition", "不改入参"
+    assert entry["title_norm"] == "old-key"
+
+
+def test_normalize_reference_ap_pproach_residue():
+    out = pipeline.normalize_reference({
+        "title": "RoBERTa: A robustly optimized bert pretraining ap- proach",
+        "authors": "", "venue": "", "raw": ""})
+    assert out["title"] == "RoBERTa: A robustly optimized bert pretraining approach"
+    # 折行形态同样合并
+    out2 = pipeline.normalize_reference({
+        "title": "RoBERTa: A robustly optimized bert pretraining ap-\nproach",
+        "authors": "", "venue": "", "raw": ""})
+    assert out2["title"] == out["title"]
+
+
+def test_title_candidates_guardrails():
+    """1a.1 护栏：作者串段与 In/Proceedings/arXiv 载体段不取；优先年份之后的段。"""
+    merged = ["Preamble",
+              "Ashish Vaswani, Noam Shazeer, Niki Parmar, and Illia Polosukhin",
+              "The Real Title Of Things",
+              "In Proceedings of ICML"]
+    assert pipeline._title_candidates(merged) == ["The Real Title Of Things"]
+    # 年份之后的段整体优先于年份之前；同为年份之后取更长在前
+    merged2 = ["Authors", "2019", "Short Title",
+               "A Much Longer Middle Segment Elsewhere", "Some Venue Name"]
+    assert pipeline._title_candidates(merged2) == ["A Much Longer Middle Segment Elsewhere",
+                                                   "Short Title"]
+    merged3 = ["Authors", "A Very Long Pre-Year Segment Here", "2019",
+               "Post Year Title", "Some Venue Name"]
+    assert pipeline._title_candidates(merged3) == ["Post Year Title",
+                                                   "A Very Long Pre-Year Segment Here"]
+    # 纯年份段不当标题
+    assert "2021" not in pipeline._title_candidates(["Someone Else", "2021", "Note"])
+
+
+def test_parse_references_normalizes_on_entry():
+    """端到端：_parse_references 新入库条目自带断词归一。"""
+    refs = pipeline._parse_references(
+        "[1] Kaiming He, Xiangyu Zhang. Deep residual learning for im- age "
+        "recognition. CVPR, 2016.")
+    assert refs[0]["title"] == "Deep residual learning for image recognition"

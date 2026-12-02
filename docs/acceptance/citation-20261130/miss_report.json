@@ -1,0 +1,572 @@
+{
+  "source_eval": "..\\_fast_check3\\eval_gold.json",
+  "misses": 14,
+  "classes": {
+    "wording": 2,
+    "drift": 11,
+    "granularity": 1
+  },
+  "majority": "drift",
+  "guidance": {
+    "wording_or_drift": "措辞/跑偏占多数 → 上下文前缀（2.3）可能有用",
+    "granularity": "粒度占多数 → 需要父子块（2.5）",
+    "lost": "丢失占多数 → 先修分块缺陷，本阶段目标要改"
+  },
+  "detail": [
+    {
+      "id": "sh_en_dmodel",
+      "category": "single_hop",
+      "miss_class": "wording",
+      "why": "金标块在索引里但未进前 5（措辞/语义不匹配）",
+      "first_hit_rank": 0,
+      "gold_block_ids": [
+        "t3"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_f03097cbf971",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Positional Encoding",
+          "block_ids": [
+            "b57",
+            "b58",
+            "b59"
+          ]
+        },
+        {
+          "chunk_id": "c_4d4752973459",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Multi-Head Attention",
+          "block_ids": [
+            "b43",
+            "b44"
+          ]
+        },
+        {
+          "chunk_id": "c_f7ef86a725d4",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Positional Encoding",
+          "block_ids": [
+            "b55",
+            "b56",
+            "b57"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh_en_dropout",
+      "category": "single_hop",
+      "miss_class": "drift",
+      "why": "命中块 b79 距金标 b92 块序 13",
+      "first_hit_rank": 10,
+      "gold_block_ids": [
+        "b92"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_24319487ab3d",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Training",
+          "block_ids": [
+            "b79",
+            "b80",
+            "b81"
+          ]
+        },
+        {
+          "chunk_id": "c_0eeb4799a23e",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Training",
+          "block_ids": [
+            "b79",
+            "b80",
+            "b81"
+          ]
+        },
+        {
+          "chunk_id": "c_c2d8f71b804b",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Conclusion",
+          "block_ids": [
+            "b113",
+            "b114",
+            "b115",
+            "b116",
+            "b117"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh_zh_attn",
+      "category": "single_hop",
+      "miss_class": "drift",
+      "why": "命中块 b30 距金标 b64 块序 34",
+      "first_hit_rank": 0,
+      "gold_block_ids": [
+        "b64"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_032edea73501",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Attention",
+          "block_ids": [
+            "b30",
+            "b31"
+          ]
+        },
+        {
+          "chunk_id": "c_e94b8d4b2403",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Scaled Dot-Product Attention",
+          "block_ids": [
+            "b35",
+            "b36"
+          ]
+        },
+        {
+          "chunk_id": "c_d5968cfdcee2",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Scaled Dot-Product Attention",
+          "block_ids": [
+            "b33",
+            "b34",
+            "b35"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh_new_roberta_bsz",
+      "category": "single_hop",
+      "miss_class": "drift",
+      "why": "命中块 b89 距金标 b74 块序 15",
+      "first_hit_rank": 7,
+      "gold_block_ids": [
+        "b74"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_02f444348186",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "a",
+          "block_ids": [
+            "b89",
+            "b90",
+            "b91"
+          ]
+        },
+        {
+          "chunk_id": "c_730225eaaa7c",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "5.2\nSQuAD Results",
+          "block_ids": [
+            "b106",
+            "b107",
+            "b109",
+            "b110"
+          ]
+        },
+        {
+          "chunk_id": "c_3affe6e4ca16",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "C\nFinetuning Hyperparameters",
+          "block_ids": [
+            "t9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh_new_longformer_pos",
+      "category": "single_hop",
+      "miss_class": "drift",
+      "why": "命中块 b92 距金标 b57 块序 35",
+      "first_hit_rank": 7,
+      "gold_block_ids": [
+        "b57"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_1243346993db",
+          "paper_id": "p_00771102f400",
+          "section_path": "Acknowledgment",
+          "block_ids": [
+            "b92"
+          ]
+        },
+        {
+          "chunk_id": "c_d239790d569e",
+          "paper_id": "p_00771102f400",
+          "section_path": "Longformer: The Long-Document Transformer",
+          "block_ids": [
+            "b4"
+          ]
+        },
+        {
+          "chunk_id": "c_910e5d3d6ca9",
+          "paper_id": "p_00771102f400",
+          "section_path": "2\nRelated Work",
+          "block_ids": [
+            "b12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh_new_vit_input",
+      "category": "single_hop",
+      "miss_class": "drift",
+      "why": "命中块 b32 距金标 b9 块序 23",
+      "first_hit_rank": 0,
+      "gold_block_ids": [
+        "b9"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_948edc390e85",
+          "paper_id": "p_57eb7647effa",
+          "section_path": "3.2 Fine-tuning and Higher Resolution",
+          "block_ids": [
+            "b32",
+            "b34"
+          ]
+        },
+        {
+          "chunk_id": "c_28b46db288a1",
+          "paper_id": "p_57eb7647effa",
+          "section_path": "4 Experiments",
+          "block_ids": [
+            "b38"
+          ]
+        },
+        {
+          "chunk_id": "c_5dff811cdaee",
+          "paper_id": "p_57eb7647effa",
+          "section_path": "D.6 Axial Attention",
+          "block_ids": [
+            "b178"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tb_scaling_nc",
+      "category": "table",
+      "miss_class": "wording",
+      "why": "金标块在索引里但未进前 5（措辞/语义不匹配）",
+      "first_hit_rank": 0,
+      "gold_block_ids": [
+        "t3"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_8f4ee7743c6c",
+          "paper_id": "p_2c98718315d1",
+          "section_path": "B Empirical Model of Compute-Efficient Frontier",
+          "block_ids": [
+            "b214",
+            "b216",
+            "b217",
+            "b218",
+            "b219",
+            "b220"
+          ]
+        },
+        {
+          "chunk_id": "c_4ffb3761ce4d",
+          "paper_id": "p_2c98718315d1",
+          "section_path": "1 Introduction",
+          "block_ids": [
+            "b40",
+            "b41",
+            "b42"
+          ]
+        },
+        {
+          "chunk_id": "c_2d542be3831e",
+          "paper_id": "p_2c98718315d1",
+          "section_path": "6 Optimal Allocation of the Compute Budget",
+          "block_ids": [
+            "b159",
+            "b161"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mh_roberta_changes",
+      "category": "multi_hop",
+      "miss_class": "drift",
+      "why": "命中块 b82 距金标 b10 块序 72",
+      "first_hit_rank": 9,
+      "gold_block_ids": [
+        "b10",
+        "b65"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_4825611c99c5",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "In Table 3 we compare perplexity and end-",
+          "block_ids": [
+            "b82"
+          ]
+        },
+        {
+          "chunk_id": "c_730225eaaa7c",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "5.2\nSQuAD Results",
+          "block_ids": [
+            "b106",
+            "b107",
+            "b109",
+            "b110"
+          ]
+        },
+        {
+          "chunk_id": "c_6eea12f6efea",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "7\nConclusion",
+          "block_ids": [
+            "b116",
+            "b117"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mh_gpt3_icl",
+      "category": "multi_hop",
+      "miss_class": "granularity",
+      "why": "命中块 b37 与金标 b38 相邻（块序 ±1）",
+      "first_hit_rank": 8,
+      "gold_block_ids": [
+        "b38",
+        "b50"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_b5c4a770a646",
+          "paper_id": "p_9387136178c3",
+          "section_path": "1 Introduction",
+          "block_ids": [
+            "b37"
+          ]
+        },
+        {
+          "chunk_id": "c_2c1d635c83c0",
+          "paper_id": "p_9387136178c3",
+          "section_path": "7 Related Work",
+          "block_ids": [
+            "b264"
+          ]
+        },
+        {
+          "chunk_id": "c_6e5f1102e551",
+          "paper_id": "p_9387136178c3",
+          "section_path": "3.5 Common Sense Reasoning",
+          "block_ids": [
+            "b125",
+            "b126",
+            "b127"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mh_electra_eff",
+      "category": "multi_hop",
+      "miss_class": "drift",
+      "why": "命中块 b57 距金标 b7 块序 50",
+      "first_hit_rank": 9,
+      "gold_block_ids": [
+        "b7",
+        "b9"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_b4f35ca750ae",
+          "paper_id": "p_1027fe244980",
+          "section_path": "3.5 Efficiency Analysis",
+          "block_ids": [
+            "b57"
+          ]
+        },
+        {
+          "chunk_id": "c_bcdd59f62dbb",
+          "paper_id": "p_1027fe244980",
+          "section_path": "3.5 Efficiency Analysis",
+          "block_ids": [
+            "b58"
+          ]
+        },
+        {
+          "chunk_id": "c_f167d11030c3",
+          "paper_id": "p_1027fe244980",
+          "section_path": "3.5 Efficiency Analysis",
+          "block_ids": [
+            "b55"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mh_longformer_arch",
+      "category": "multi_hop",
+      "miss_class": "drift",
+      "why": "命中块 b92 距金标 b27 块序 65",
+      "first_hit_rank": 9,
+      "gold_block_ids": [
+        "b27",
+        "b57"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_1243346993db",
+          "paper_id": "p_00771102f400",
+          "section_path": "Acknowledgment",
+          "block_ids": [
+            "b92"
+          ]
+        },
+        {
+          "chunk_id": "c_d239790d569e",
+          "paper_id": "p_00771102f400",
+          "section_path": "Longformer: The Long-Document Transformer",
+          "block_ids": [
+            "b4"
+          ]
+        },
+        {
+          "chunk_id": "c_910e5d3d6ca9",
+          "paper_id": "p_00771102f400",
+          "section_path": "2\nRelated Work",
+          "block_ids": [
+            "b12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cmp_nsp",
+      "category": "compare",
+      "miss_class": "drift",
+      "why": "命中块 b60 距金标 b42 块序 18",
+      "first_hit_rank": 6,
+      "gold_block_ids": [
+        "b42",
+        "b65"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_4c9ead60ae9f",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "4.1\nStatic vs. Dynamic Masking",
+          "block_ids": [
+            "b60",
+            "b61"
+          ]
+        },
+        {
+          "chunk_id": "c_8692a3bb8f8d",
+          "paper_id": "p_eb4a1c1f12c6",
+          "section_path": "5.2\nEffect of Model Size",
+          "block_ids": [
+            "b78",
+            "b79",
+            "b80"
+          ]
+        },
+        {
+          "chunk_id": "c_4825611c99c5",
+          "paper_id": "p_62cbcc27247e",
+          "section_path": "In Table 3 we compare perplexity and end-",
+          "block_ids": [
+            "b82"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cmp_sparse_attn",
+      "category": "compare",
+      "miss_class": "drift",
+      "why": "命中块 b92 距金标 b27 块序 65",
+      "first_hit_rank": 6,
+      "gold_block_ids": [
+        "b27",
+        "b4"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_6237f65d0e2e",
+          "paper_id": "p_5b5eeecf4c8a",
+          "section_path": "E NLP experiments details",
+          "block_ids": [
+            "t10"
+          ]
+        },
+        {
+          "chunk_id": "c_1243346993db",
+          "paper_id": "p_00771102f400",
+          "section_path": "Acknowledgment",
+          "block_ids": [
+            "b92"
+          ]
+        },
+        {
+          "chunk_id": "c_e61ddcd1f89c",
+          "paper_id": "p_5b5eeecf4c8a",
+          "section_path": "E.3 Relationship to Contemporary Work",
+          "block_ids": [
+            "b327",
+            "b328"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "par_gpu",
+      "category": "paraphrase",
+      "miss_class": "drift",
+      "why": "命中块 b84 距金标 b73 块序 11",
+      "first_hit_rank": 7,
+      "gold_block_ids": [
+        "b73"
+      ],
+      "top3": [
+        {
+          "chunk_id": "c_d661703b6f0e",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Machine Translation",
+          "block_ids": [
+            "b84",
+            "b85"
+          ]
+        },
+        {
+          "chunk_id": "c_25180845ef86",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "Results",
+          "block_ids": [
+            "b89",
+            "b90",
+            "b91"
+          ]
+        },
+        {
+          "chunk_id": "c_e1b0e9135a34",
+          "paper_id": "p_5e84333e8e1d",
+          "section_path": "English Constituency Parsing",
+          "block_ids": [
+            "b98",
+            "b99"
+          ]
+        }
+      ]
+    }
+  ]
+}

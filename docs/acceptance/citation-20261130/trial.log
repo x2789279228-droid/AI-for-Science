@@ -1,0 +1,8 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+references 总 2391 · 已解析 0 · 待处理 (arxiv 512 / doi 26 / title 1853) · 本次 200 条（trial）
+匹配 80/200 = 40.00%（{'s2_batch': 80}）· 未解析 120
+年份：补 1 · 冲突 5（以外部为准） · DOI 补 75
+限速：429/5xx 退避 235 次 · 耗时 2042s
+年份覆盖 1854/2391 = 77.5%（库内现值）
+exit=0

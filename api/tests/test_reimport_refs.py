@@ -158,3 +158,61 @@ def test_sync_from_empty_docir_is_skipped_by_main_guard(ri_paper, monkeypatch):
                               (ri_paper,))[0]["n"]
         assert "无 references" in out, "空 DocIR 应命中空保护"
         assert refs_after == refs_before == 2, "空保护下 DB 行不得被删除"
+
+
+# ---------- 深挖工程 1a.2：rebuild_references 哈希护栏 ----------
+
+def test_rebuild_refuses_when_guard_sections_changed(tmp_path):
+    """DocIR 的 blocks 被改动时脚本必须拒绝写回（块 id 不得漂移）。"""
+    import json
+
+    from scripts.rebuild_references import refresh_references, section_hashes, write_if_guarded
+    docir = {"meta": {"title": "x"}, "blocks": [{"id": "b1", "text": "hello"}],
+             "tables": [], "figures": [], "toc": [],
+             "references": [{"index": 1, "raw": "a", "title": "im- age",
+                             "title_norm": "im age", "authors": "", "venue": "",
+                             "arxiv_id": "", "doi": "", "year": 0, "anomaly": False}]}
+    p = tmp_path / "docir.json"
+    p.write_text(json.dumps(docir, ensure_ascii=False), encoding="utf-8")
+    before = section_hashes(docir)
+    new_docir, changed = refresh_references(docir)
+    assert changed == 1 and new_docir["references"][0]["title"] == "image"
+    assert section_hashes(new_docir) == before, "刷新不得触碰非参考文献段"
+    # 模拟处理期间 blocks 被改动：磁盘原文指纹与 before 不一致 → 拒绝写回
+    docir2 = json.loads(p.read_text(encoding="utf-8"))
+    docir2["blocks"][0]["id"] = "b999"
+    p.write_text(json.dumps(docir2, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        write_if_guarded(p, new_docir, before)
+    assert json.loads(p.read_text(encoding="utf-8"))["blocks"][0]["id"] == "b999", "拒绝写回时文件不动"
+    # 护栏一致时正常写回
+    p.write_text(json.dumps(docir, ensure_ascii=False), encoding="utf-8")
+    write_if_guarded(p, new_docir, before)
+    out = json.loads(p.read_text(encoding="utf-8"))
+    assert out["references"][0]["title"] == "image" and out["blocks"][0]["id"] == "b1"
+
+
+def test_null_id_rows_repaired_then_synced_without_duplication(ri_paper):
+    """历史遗留：id 为 NULL 的行（data-real 1025 条）必须先补发 id 再同步，
+    否则按 id 的 UPDATE 全部落空 → 重复插入、总行数翻倍（2026-11-30 实证）。"""
+    from scripts.rebuild_references import assign_missing_ids
+    from scripts.reimport_refs_from_docir import _sync_paper
+    with db.tx() as c:
+        c.execute('DELETE FROM "references" WHERE paper_id=?', (ri_paper,))
+        c.execute('INSERT INTO "references"(id,paper_id,idx,raw,title) VALUES(NULL,?,1,?,?)',
+                  (ri_paper, '{"index": 1, "raw": "polluted"}', "im- age"))
+        c.execute('INSERT INTO "references"(id,paper_id,idx,raw,title) VALUES(NULL,?,2,?,?)',
+                  (ri_paper, '{"index": 2, "raw": "polluted2"}', "T2"))
+        n = assign_missing_ids(c)
+    assert n == 2
+    refs = [{"index": 1, "raw": "clean raw 1", "title": "image", "title_norm": "image",
+             "authors": "", "venue": "", "arxiv_id": "", "doi": "", "year": 0, "anomaly": False},
+            {"index": 2, "raw": "clean raw 2", "title": "T2", "title_norm": "t2",
+             "authors": "", "venue": "", "arxiv_id": "", "doi": "", "year": 0, "anomaly": False}]
+    with db.tx() as c:
+        updated, inserted, deleted = _sync_paper(c, ri_paper, refs)
+    assert (updated, inserted, deleted) == (2, 0, 0), "补发 id 后必须就地更新，不得重复插入"
+    rows = db.query('SELECT id, idx, raw, title FROM "references" WHERE paper_id=? ORDER BY idx',
+                    (ri_paper,))
+    assert len(rows) == 2 and all(r["id"] for r in rows)
+    assert rows[0]["raw"] == "clean raw 1" and rows[0]["title"] == "image"
