@@ -218,3 +218,33 @@ event: done        → {}
 - `POST /api/copilot/chart` — `{dataset_id, chart_type: table|line|bar|radar|radar3d|scatter3d, x?, y?..., title?, with_caption?}` 图表 spec（scatter3d 真 3D 散点：≥3 数值维 + 第 4 维 visualMap，echarts-gl 渲染；radar3d 为 2D radar + 前端 3D 透视层叠，如实标注"ECharts 无原生 radar3D"；bar 类别 >60 时 Top60+其他聚合，spec 带 `downsampled` 元信息）+ Figure Caption（数字可回溯）
 - `POST /api/copilot/diagram` — `{description}` DiagramSpec→Mermaid/DOT/TikZ 源码 + matplotlib PNG + 各格式语法校验；LLM 不可用/解析失败时走确定性规则图（`guardrail=diagram_rule_fallback`），不再 503
 - `POST /api/copilot/translate` — `{text}` 或 `{paper_id, scope}` 中→英学术翻译
+
+## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
+
+**接口增量（全部为旧结构超集，旧调用方不改）**
+- `GET /api/graph`：每条边新增 `match: {kind: arxiv|title|title_norm|fuzzy, score}`（1a.3 连边消歧档位 `citation_match_mode`，默认 `fuzzy`）；`/api/graph/sky` 背景星聚合键升级（arXiv 基 id 优先、title_norm 去空格合并）。
+- `GET /api/papers/{id}/ref-quality`：每条 quality 新增 `intent`（1b.1 出向意图五档：background/uses/compares/critiques/perfunctory；阅读器 References 面板出意图标签）。意图按 `(paper_id, idx, prompt_version)` 落库 `citation_intents`，同版本重复打开零 LLM 调用。
+- `GET /api/papers/{id}/docir?outline=true`：references 条目附 `intent`（已落库时）。
+- 检索命中（`hybrid_search`）新增字段 `section_hier`、`pages`、`has_formula`；图块 `kind=figure` 带 `figure_id`。图提示词（图/Figure/架构图/示意图/曲线）触发图块 ×2.0 加成与保位注入；公式提示词（公式/Equation/Eq./类 LaTeX 记号）对含公式块（`has_formula`）×2.0 加成与保位（3.5）。
+
+**配置开关（7.4 全表）**
+| 配置 | 取值 | 默认 |
+|---|---|---|
+| `CITATION_MATCH_MODE` | legacy / strict / fuzzy | fuzzy |
+| `CHUNK_CONTEXT_MODE` | none / title_section / llm | llm（2.4 A/B 采纳；未重建索引的库需先跑 `reindex_chunks.py --with-context`，否则影子全文表为空、BM25 静默返回空） |
+| `FIGURE_VECTOR_MODE` | none / desc / image / fused | desc |
+| `FIGURE_INDEX_ENABLED` / `FORMULA_READ_ENABLED` | 布尔 | 开 |
+| `EVAL_JUDGE_THINKING` / `EVAL_JUDGE_MODEL` | | 关 / 同问答模型 |
+
+**新脚本（api/scripts/）**
+- `report_citation_coverage.py`：1a.0 只读覆盖率报告（三档边数/覆盖率/断词/背景星/缝隙；`--contexts` 引用语境复测）。
+- `rebuild_references.py`：1a.2 references[] 断词刷新（哈希护栏 + NULL-id 修复 + DB 同步；dry-run 默认）。
+- `backfill_ref_meta.py`：1a.4 外部元数据回填（限速/断点续跑/严格采纳；`--trial` 200 条试跑）。
+- `backfill_figure_desc.py`：3.2/3.4 图描述 + 公式读法回填（幂等缓存）。
+- `build_calibration_set.py` / `eval_kappa.py`（重写）：0.4 校准集与 κ 报告（label_source 如实）。
+- `verify_goldset.py`：0.5/3.6 题库自检（引文逐字/key_points 覆盖/类别题量/变异测试）。
+- `diagnose_misses.py`：2.0 误检诊断（lost/granularity/drift/wording 归类）。
+- `eval_chunk_ctx_ab.py`：2.4 分块上下文 A/B（规则预注册）。
+- `eval_gold.py` 新参数：`--profile fast|full`、`--only <类别>`、`--variant legacy|ctx_title|ctx_llm`、`--isolated`（默认开，data-real 隔离副本）、`--goldset-core`。
+
+**评测口径**：见 `docs/acceptance/eval-spec.md`（门禁 v2 定义、判卷器激活条件、已知缺口）。

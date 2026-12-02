@@ -54,12 +54,17 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 把重排变成可度量环节（55 题金标池 × 模型/前缀/截断矩阵 + RRF k/dense 权重/概览块降权扫描，
 候选深度 `--depth` 默认 10 对齐生产每步深度）。A/B 实测（收尾轮由代码重跑生成
 `docs/acceptance/retr-20261130-r3/rerank_ab.json`，同深度同候选配对统计；与 r2 记录数字一致）：
-三项输入侧开关均未达采纳线（生效 = MRR@5 绝对提升 ≥0.03 **且** 配对符号检验显著，门槛见
-`--switch-min-gain`；如 `SUMMARY_RRF_WEIGHT=0.25` MRR +0.012、配对 2/0/53 p=0.5，保持默认
-关闭）；重排型号维持现配置（智谱端点无 rerank-pro/Qwen3 系列，
-探测如实入册）；现重排模型 vs 不重排对照胜/负/平 5/6/44、符号检验 p=1.0、RR 差均值
-−0.002（95% CI [−0.071, 0.066]）——「不重排对照（RRF 融合序）在金标池上优于现重排模型」
-是**待更大题池复核的信号**，不是已证实的差距。可调开关与判定口径见 `.env.example` 注释。
+
+<!-- EVIDENCE:BEGIN rerank_ab -->
+- `rerank_doc_context=None`：MRR +0.003、配对 5/4/46 p=1.0 → 采纳=False（最优候选 rerank::rerank::ctx=on::chars=1200 MRR +0.003 低于 0.03 有效性门槛，配对 差异不显著（p ≥ 0.05），保持默认）
+- `rerank_doc_chars=600`：证据 MRR 0.719、无配对统计 → 采纳=False（）
+- `summary_rrf_weight=0.25`：MRR +0.012、配对 2/0/53 p=0.5 → 采纳=False（最优档 sw=0.25 MRR +0.012 低于 0.03 有效性门槛，配对 差异不显著（p ≥ 0.05），保持默认）
+- 重排型号探测：rerank-pro=unavailable；现重排 vs 不重排对照配对 5/6/44 p=1.0、RR 差均值 -0.002（95% CI [-0.071, 0.0662]）——差异未证实，维持现配置
+（采纳门槛：同模型/同融合基线下 MRR@5 绝对提升 ≥ 0.03、Recall@5 与严格@5 不降、且对基线配置的配对符号检验显著（p < 0.05）才打开；前缀与截断分开比较、取最优 MRR 档（评审 F2.3/F2.4）；否则保持默认（方案 §三.3「A/B 证明有效才打开」））
+<!-- EVIDENCE:END rerank_ab -->
+
+「不重排对照（RRF 融合序）在金标池上优于现重排模型」是**待更大题池复核的信号**，
+不是已证实的差距。可调开关与判定口径见 `.env.example` 注释。
 
 ## 当前模块状态（模块三~六已按赛题要求补齐；下列 ✅ = 端到端可用且带自动化测试）
 
@@ -109,7 +114,11 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **C4 图谱舞台化**：画布 ≥560px（实测 664）；标签词典零截断；社区 Hull 凸包（双降级路径）；基石「基」章 badges；图例；统计 popover；详情抽屉 340px+去问答
 - **C8 健康中心(/health,导航第 10 项,2026-11-15 重写)**:结果健康评分卡——**7 个固定权重运行时子分**(可靠性 20%/回答可信 20%/回答覆盖 5%/检索质量 15%/解析质量 15%/性能 15%/数据卫生 10%),全部由最近 7 天**本机运行轨迹**计算(排除 kappa_/gold_/bench_/e2e_ 等评测/测试前缀;样本 <30 条不出总分);失败 trace/任务进可靠性分母、拒答/无答案单列回答覆盖,缺失维度按 0 计**不重归一化**;性能用窗口 p50/p95 SLO 而非均值;最新离线金标 gates 未全过时总分**封顶 90**（eval-20261115-r1 全过后当前不触发封顶）;返回 n/Wilson 95%CI/公式/原始计数;judge 双 κ 校准（judge-only 0.856 / pipeline 0.928,n=28,bootstrap 95%CI,构造负类口径如实声明）与金标轮次趋势同页披露。工程快照(pytest/e2e,来自 `web/lib/evidence.ts`,由 `scripts/write_evidence.py` 自动生成)单独展示、**不计入健康分**;另含 ClaimTrace 四态/去重三态/外部校准明细;后端唯一增量 `GET /api/health-report` 只读聚合
 - **C5/C6 一致性**：阅读器五视图分段控件+⋯菜单；EmptyState 空态规范；Ideas 栏头色块；Discover 示例词点击即搜；/judge 评审导览（8 步路线+工程证据）；Placeholder/排期徽章全下线
-- **门禁（2026-11-15 实跑，详见 `docs/acceptance/latest-verify/`）**：ruff 0 error · tsc 绿 · build 绿 · pytest **342 passed** · Playwright e2e **19 条**（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
+- **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
+
+<!-- EVIDENCE:BEGIN gates_recent -->
+ruff 0 error · tsc 绿 · build 绿 · pytest **701 passed** · Playwright e2e **25 条**（详见 `docs/acceptance/latest-verify/`）
+<!-- EVIDENCE:END gates_recent -->
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
 
@@ -160,9 +169,11 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
   引用 chip 超窗/有新版 6px 圆点提示；跨会话简报 `evidence_freshness` 时效行
   （只陈述事实，不参与假设判定）
 - **时序金标（第 2 步）**：`scripts/goldset_temporal.json`（9 正例 + 2 反例）+
-  `eval_gold.py --goldset` 三门禁：`window_parse_acc==1.0`、`negative_no_window==1.0`、
-  多篇范围题 `in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1`
-  改动前基线对照）
+  `eval_gold.py --goldset` 三门禁（门禁名单由 `scripts/write_evidence.py` 渲染）：
+
+<!-- EVIDENCE:BEGIN temporal_gates -->
+`temporal_window_pipeline_acc==1.0`、`temporal_negative_no_window==1.0`、`temporal_in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1` 改动前基线对照）
+<!-- EVIDENCE:END temporal_gates -->
 
 ## 证据与可复现（自动生成）
 
@@ -174,19 +185,20 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 ## 测试
 
 ```bash
-cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（342 用例，HTTP 全 mock；含 qa/recent 轻接口 3 例）
+# EVIDENCE:BEGIN test_numbers
+cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（702 用例，HTTP 全 mock）
+cd web && pnpm e2e                  # Playwright UI 验收 25 条
+# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
+#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-20261130-full1：20/23 gates（profile full）
+#   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-11-30）
+#   κ 校准：判卷 vs 标注 1.0 / 管线 vs 标注 0.25（n=65，模型预标（无人工）；判卷器激活判据见 eval-spec.md §3）
+EVIDENCE:END test_numbers
 cd web && node --test lib/__tests__/tm-stats.test.ts   # 前端纯函数单测（Node ≥23.6 内置运行器，零依赖）：
                                     #   星图时间机共享口径——入库年/未知年份恒显、背景星随最早引用论文、窗口统计
-cd web && pnpm e2e                  # Playwright UI 验收 19 条：双语滚动同步 / [n]→References /
-                                    #   CSV 出图+图注 / 多源搜索 / G6 / PDF↔译文 bbox 双向（⑦反向）/ 
-                                    #   discover 含金量可逆过滤 / 滚动同步中线块锚定量化 / 拓扑四格式渲染
-                                    #   + 首页工作台 / Chat 空态演示卡 / 图谱舞台 / 评审导览 / 健康中心
-                                    #   + 2026-11-15 新增：标题树跨页定位 / [n,m] 分组引用 / 大纲失败重试 / TextLayer scale / 图谱含金量 chip
-# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --out ../docs/acceptance/<round>/
-#   17 项门禁（anchor≥0.85 全 verified support 口径 / rubric 真 8 问 /
-#   compare 3 题手工金标矩阵 / quote_unverified≤0.15）——最新见 docs/acceptance/eval-20261115-r1/
-#   （17/17 gates 全过：hall 0.02 / anchor 0.93 / compare 3/3 gold_cell_acc 1.0 / replay 10/10；
-#    历史不过项如实归档不删——eval-20261114-r3 16/17 留档）
+# e2e 用例明细：双语滚动同步 / [n]→References / CSV 出图+图注 / 多源搜索 / G6 /
+#   PDF↔译文 bbox 双向（⑦反向）/ discover 含金量可逆过滤 / 滚动同步中线块锚定量化 /
+#   拓扑四格式渲染 / 首页工作台 / Chat 空态演示卡 / 图谱舞台 / 评审导览 / 健康中心 /
+#   标题树跨页定位 / [n,m] 分组引用 / 大纲失败重试 / TextLayer scale / 图谱含金量 chip
 # 一键验收：python scripts/accept_round.py --round round4-<date>（quick 门禁 + 全套真实证据链）
 # 数据快照：scripts/fetch_corpus.py --snapshot（19 篇 arXiv + UDL = 20 篇同领域语料固化 data-real；
 #   官方去重演示口径：快照只含 v7，上传 v1 即触发语义去重预警；2026-11-15 重固化：chunks 向量 100% 覆盖）

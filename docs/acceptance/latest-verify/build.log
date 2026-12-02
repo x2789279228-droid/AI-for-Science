@@ -1,0 +1,16 @@
+# next build（2026-12-02，NEXT_DIST_DIR=.next-prod）
+├ ○ /ideas                               4.26 kB         115 kB
+├ ○ /judge                               3.37 kB         146 kB
+├ ○ /memory                              6.7 kB          101 kB
+├ ○ /reader                              3.61 kB         114 kB
+└ ƒ /reader/[id]                         95.4 kB         202 kB
++ First Load JS shared by all            88.9 kB
+  ├ chunks/2863-a6459ddc9af27183.js      31.7 kB
+  ├ chunks/ada6b95f-34b7d9f1a0e5cdd6.js  53.6 kB
+  └ other shared chunks (total)          3.5 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+build_exit=0
