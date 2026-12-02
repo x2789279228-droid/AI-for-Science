@@ -89,6 +89,22 @@ class Settings(BaseSettings):
     aspect_judge: bool = True
     # Prompt A/B 开关（app/prompts/*.yaml 的 variants 档位）：default | strict，运行时可切
     prompt_variant: str = "default"
+    # 深挖工程 0.3：独立判卷器（eval_judge）——默认关思考；可换模型降低同源偏好
+    eval_judge_thinking: bool = False
+    eval_judge_model: str = ""   # 空 = 同问答模型
+    # 深挖工程 1a.3：参考文献连边消歧档位（legacy=旧规则 / strict=基id+归一标题 /
+    # fuzzy=strict+唯一最优相似度）；默认 fuzzy，legacy 可回退复现旧边集
+    citation_match_mode: str = "fuzzy"
+    # 深挖工程 2.1：分块上下文档位（none=旧索引 / title_section=「论文标题 › 层级章节」
+    # 前缀 / llm=再加 LLM 上下文句）。默认 llm——2.4 A/B 预注册判定采纳
+    # （MRR@5 +0.140、符号检验 p=0.0023、召回不降；docs/acceptance/chunk-context-20261130/ab.json）
+    chunk_context_mode: str = "llm"
+    # 深挖工程 3.3：图块向量来源（none=无图向量 / desc=描述文本向量 / image=图像向量 /
+    # fused=图+图注融合）；默认 desc（纯文本路径，零新依赖），按 3.0(b) 结论切换
+    figure_vector_mode: str = "desc"
+    # 深挖工程 3.1/3.4：图块与公式读法开关（默认开；关闭=回到无图块/无读法行为）
+    figure_index_enabled: bool = True
+    formula_read_enabled: bool = True
     # GitHub 仓库搜索（4.4 复现性分）；无 token 时 GitHub API 限流 10 次/分，如实降级
     github_token: str = ""
     # arXiv 动态追踪（模块四 P0-3）：后台刷新间隔秒（默认 6h；演示可调小）；0 = 关闭定时

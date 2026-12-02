@@ -29,12 +29,14 @@ def _endpoint() -> tuple[str, str, str] | None:
 
 def chat(messages: list[dict], model: str = "", temperature: float | None = None,
          max_tokens: int = 2048, json_mode: bool = False, module: str = "chat",
-         audit_prompt: str = "", prompt_version: str = "") -> LLMResult:
+         audit_prompt: str = "", prompt_version: str = "",
+         thinking: str | None = None) -> LLMResult:
     """同步调用。失败返回 {"text":"","error":...}；全程落审计日志（含 prompt 版本号）。
 
     Round6-P1：瞬时故障重试（429 限流 / 5xx / 网络异常，2 次退避 1s/3s）——
     4xx 语义错误不重试。并发问答（compare 并行评测/多标签页）下 planner 等结构化
     前置调用不再因单次 429 直接掉进规则兜底（劣化检索面语言，中文题检索崩溃）。
+    thinking："disabled"/"enabled" 显式指定（评测判卷器等按调用控制），None=跟随全局。
     """
     ep = _endpoint()
     t0 = time.time()
@@ -53,7 +55,11 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
-    if settings.llm_thinking_disabled:
+    if thinking == "disabled":
+        payload["thinking"] = {"type": "disabled"}
+    elif thinking == "enabled":
+        payload["thinking"] = {"type": "enabled"}
+    elif thinking is None and settings.llm_thinking_disabled:
         # 火山方舟 doubao-seed 系列：关闭默认思考模式（其他兼容端点忽略/需容忍该字段）
         payload["thinking"] = {"type": "disabled"}
     retried = 0

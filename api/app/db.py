@@ -46,12 +46,73 @@ CREATE TABLE IF NOT EXISTS chunks (
   section_path TEXT DEFAULT '',
   block_ids    TEXT DEFAULT '[]',
   kind         TEXT DEFAULT 'detail',   -- detail | summary | table
-  vec          BLOB                     -- 索引时计算的 dense 向量（float32 LE）
+  vec          BLOB,                    -- 索引时计算的 dense 向量（float32 LE）
+  -- 深挖工程 2.1：索引/展示文本分离（text 只管展示与引文核对；text_index 管检索）
+  text_index   TEXT DEFAULT '',
+  section_hier TEXT DEFAULT '',         -- 层级章节路径（2.2，" › " 连接）
+  pages_json   TEXT DEFAULT '[]',
+  vec_ctx      BLOB,                    -- title_section 档索引文本的向量
+  text_index_llm TEXT DEFAULT '',       -- llm 档（title 前缀 + LLM 上下文句）
+  vec_ctx_llm  BLOB,                    -- llm 档索引文本的向量
+  figure_id    TEXT DEFAULT '',         -- 深挖工程 3.1：图块的 DocIR figure id（f*）
+  has_formula  INTEGER DEFAULT 0        -- 3.4：含公式块（检索加成触发）
 );
 CREATE INDEX IF NOT EXISTS idx_chunks_paper ON chunks(paper_id, seq);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
   chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61'
+);
+
+-- 深挖工程 2.1：影子全文索引（title_section 档读这里；none 档读 chunks_fts）
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts_ctx USING fts5(
+  chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61'
+);
+
+-- 深挖工程 2.1：llm 档影子全文索引（2.4 三变体 A/B「切配置不重建」的保守扩展：
+-- 计划单影子表无法同时支撑 ctx_title 与 ctx_llm 两个变体的即时切换）
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts_ctx_llm USING fts5(
+  chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61'
+);
+
+-- 深挖工程 2.3：LLM 上下文句缓存（block_key 命中即跳过 LLM，可中断续跑）
+CREATE TABLE IF NOT EXISTS chunk_contexts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  paper_id      TEXT NOT NULL,
+  block_key     TEXT NOT NULL,
+  prompt_version TEXT NOT NULL DEFAULT '',
+  model         TEXT DEFAULT '',
+  context       TEXT DEFAULT '',
+  guard_dropped INTEGER DEFAULT 0,
+  created_at    REAL NOT NULL,
+  UNIQUE(paper_id, block_key)
+);
+
+-- 深挖工程 3.2：图描述缓存（figure_key=sha1(paper_id,figure_id,图片字节哈希)；
+-- 图片变了就重算。has_readout=描述含模型读数（诚实风险标记，3.1）
+CREATE TABLE IF NOT EXISTS figure_descs (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  figure_key    TEXT NOT NULL,
+  paper_id      TEXT NOT NULL,
+  figure_id     TEXT NOT NULL,
+  model         TEXT DEFAULT '',
+  prompt_version TEXT NOT NULL DEFAULT '',
+  descr         TEXT DEFAULT '',
+  has_readout   INTEGER DEFAULT 0,
+  created_at    REAL NOT NULL,
+  UNIQUE(paper_id, figure_id)
+);
+
+-- 深挖工程 3.4：公式读法缓存（block_key=sha1(latex 与 prompt_version)）
+CREATE TABLE IF NOT EXISTS formula_reads (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  block_key     TEXT NOT NULL,
+  paper_id      TEXT NOT NULL,
+  block_id      TEXT NOT NULL,
+  model         TEXT DEFAULT '',
+  prompt_version TEXT NOT NULL DEFAULT '',
+  reading       TEXT DEFAULT '',
+  created_at    REAL NOT NULL,
+  UNIQUE(paper_id, block_id)
 );
 
 CREATE TABLE IF NOT EXISTS "references" (
@@ -61,7 +122,13 @@ CREATE TABLE IF NOT EXISTS "references" (
   raw       TEXT,
   title     TEXT DEFAULT '',
   arxiv_id  TEXT DEFAULT '',
-  doi       TEXT DEFAULT ''
+  doi       TEXT DEFAULT '',
+  year_source    TEXT DEFAULT '',   -- ''=未标 | parse=解析定年 | external=外部回填（1a.4）
+  ext_source     TEXT DEFAULT '',
+  ext_id         TEXT DEFAULT '',
+  ext_title      TEXT DEFAULT '',
+  citation_count INTEGER DEFAULT 0,
+  resolved_at    REAL DEFAULT 0
 );
 
 -- 4.7 翻译：全局术语表（同一术语全文译法一致）
@@ -223,7 +290,20 @@ CREATE TABLE IF NOT EXISTS qa_logs (
   completion_tokens INTEGER DEFAULT 0,
   latency_ms  INTEGER DEFAULT 0,
   guardrail   TEXT DEFAULT '',               -- 记录 guardrail 事件
-  prompt_version TEXT DEFAULT ''             -- 本次调用所用 prompt 版本（审计）
+  prompt_version TEXT DEFAULT '',            -- 本次调用所用 prompt 版本（审计）
+  run_tag     TEXT DEFAULT ''                -- 调用归属标记（评测按题归集 LLM 用量；生产默认空）
+);
+
+-- 深挖工程 1b.1：出向引用意图落库（按 (paper_id, idx, prompt_version) upsert；
+-- 取代 600s 进程内缓存的过期重算，同版本重复打开图谱零 LLM 调用）
+CREATE TABLE IF NOT EXISTS citation_intents (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  paper_id       TEXT NOT NULL,
+  idx            INTEGER NOT NULL,
+  prompt_version TEXT NOT NULL DEFAULT '',
+  intent         TEXT NOT NULL DEFAULT 'perfunctory',
+  created_at     REAL NOT NULL,
+  UNIQUE(paper_id, idx, prompt_version)
 );
 
 -- 模块一 P0：内容级去重预警（独立于 jobs 表，三态决策落库）
@@ -337,8 +417,11 @@ def init_db() -> None:
         _migrate_papers_dedup2(conn)
         _migrate_papers_doc_type(conn)
         _migrate_references_rich(conn)
+        _migrate_reference_meta(conn)
         _migrate_tracked_items_meta(conn)
         _migrate_qa_doc_mode(conn)
+        _migrate_qa_run_tag(conn)
+        _migrate_chunks_context(conn)
         conn.commit()
 
 
@@ -352,6 +435,39 @@ def _migrate_qa_doc_mode(conn: sqlite3.Connection) -> None:
 
 # 请求作用域 doc_mode（chat 端点 set，log_qa 读）——LLM 调用栈深处无需逐层透传
 qa_doc_mode: ContextVar[str] = ContextVar("qa_doc_mode", default="")
+
+
+def _migrate_chunks_context(conn: sqlite3.Connection) -> None:
+    """深挖工程 2.1：chunks 加索引/展示分离列（text_index/section_hier/pages_json/
+    vec_ctx）+ 影子全文表 chunks_fts_ctx + 2.3 的 chunk_contexts 缓存表。
+    回填口径：text_index 初始回填为 text（none 档语义），vec_ctx 初始为空。"""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
+    for name, decl in (("text_index", "TEXT DEFAULT ''"),
+                       ("section_hier", "TEXT DEFAULT ''"),
+                       ("pages_json", "TEXT DEFAULT '[]'"),
+                       ("vec_ctx", "BLOB"),
+                       ("text_index_llm", "TEXT DEFAULT ''"),
+                       ("vec_ctx_llm", "BLOB"),
+                       ("figure_id", "TEXT DEFAULT ''"),
+                       ("has_formula", "INTEGER DEFAULT 0")):
+        if cols and name not in cols:
+            conn.execute(f"ALTER TABLE chunks ADD COLUMN {name} {decl}")
+    conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts_ctx USING fts5("
+                 "chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61')")
+    conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts_ctx_llm USING fts5("
+                 "chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61')")
+
+
+def _migrate_qa_run_tag(conn: sqlite3.Connection) -> None:
+    """深挖工程 0.1：qa_logs 加 run_tag——评测按题归集 LLM 调用次数与 token。
+    并发题（compare 并行）各自 set 自己的 contextvar，线程隔离后仍可精确归属。"""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(qa_logs)")]
+    if cols and "run_tag" not in cols:
+        conn.execute("ALTER TABLE qa_logs ADD COLUMN run_tag TEXT DEFAULT ''")
+
+
+# 调用归属标记（评测 set，log_qa 读）：同一题的全部 LLM 调用共享 run_tag
+qa_run_tag: ContextVar[str] = ContextVar("qa_run_tag", default="")
 
 
 def _migrate_tracked_items_meta(conn: sqlite3.Connection) -> None:
@@ -386,6 +502,27 @@ def _migrate_references_rich(conn: sqlite3.Connection) -> None:
         if name not in cols:
             conn.execute(f'ALTER TABLE "references" ADD COLUMN {name} {decl}')
     conn.execute('CREATE INDEX IF NOT EXISTS idx_refs_title_norm ON "references"(title_norm)')
+
+
+def _migrate_reference_meta(conn: sqlite3.Connection) -> None:
+    """深挖工程 1a.4：references 加外部元数据列——year_source（年份来源）、
+    ext_source/ext_id/ext_title（外部解析）、citation_count、resolved_at（断点续跑）。
+    year_source 语义：''=未标 / 'parse'=解析定年 / 'external'=外部回填——
+    backfill_ref_years 只重算 '' 或 'parse' 的行，不冲掉外部年份。"""
+    cols = [r[1] for r in conn.execute('PRAGMA table_info("references")')]
+    if not cols:
+        return
+    add = {
+        "year_source":     "TEXT DEFAULT ''",
+        "ext_source":      "TEXT DEFAULT ''",
+        "ext_id":          "TEXT DEFAULT ''",
+        "ext_title":       "TEXT DEFAULT ''",
+        "citation_count":  "INTEGER DEFAULT 0",
+        "resolved_at":     "REAL DEFAULT 0",
+    }
+    for name, decl in add.items():
+        if name not in cols:
+            conn.execute(f'ALTER TABLE "references" ADD COLUMN {name} {decl}')
 
 
 def _migrate_papers_module1(conn: sqlite3.Connection) -> None:
@@ -627,11 +764,11 @@ def log_qa(module: str, model: str = "", question: str = "", prompt: str = "",
     with tx() as c:
         c.execute(
             "INSERT INTO qa_logs(ts,module,model,question,prompt,answer,prompt_tokens,"
-            "completion_tokens,latency_ms,guardrail,prompt_version,doc_mode) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            "completion_tokens,latency_ms,guardrail,prompt_version,doc_mode,run_tag) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (now(), module, model, question, prompt[:4000], answer[:8000],
              prompt_tokens, completion_tokens, latency_ms, guardrail, prompt_version,
-             qa_doc_mode.get("")),
+             qa_doc_mode.get(""), qa_run_tag.get("")),
         )
 
 
