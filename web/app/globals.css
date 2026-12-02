@@ -1501,3 +1501,49 @@ h1, h2, h3, p { margin: 0; }
 .ui-dialog .btn.danger { background: var(--danger); color: var(--accent-contrast); border-color: transparent; }
 .ui-dialog .btn.danger:hover { background: var(--danger); opacity: 0.9; }
 
+
+/* ============================================================
+ * v3 Kimi 式壳（阶段1）：hero 词标 + 居中 composer + 新对话按钮 + 更多组
+ * （追加段：同名规则按源序后置生效，覆盖上方 v1/v2 视觉）
+ * ============================================================ */
+
+/* 新对话主按钮：右侧 Ctrl K 提示 */
+.side-cta { gap: 10px; }
+.kbd-hint { margin-left: auto; font-family: var(--font-mono); font-size: 10px;
+  color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px;
+  padding: 1px 6px; background: var(--surface); }
+
+/* 「更多」折叠组 */
+.side-more { cursor: pointer; background: none; border: 0; width: 100%;
+  font: inherit; color: inherit; }
+.side-more .more-caret { display: inline-block; width: 16px; text-align: center;
+  font-size: 10px; color: var(--ink-3);
+  transition: transform var(--dur) var(--ease-out); }
+.side-more .more-caret.open { transform: rotate(180deg); }
+.side-more-group { display: flex; flex-direction: column; gap: 2px; }
+
+/* 空态 hero：居中词标 + 一句话 + composer + 建议 chips（Kimi 首屏） */
+.chat-hero { padding-top: max(16vh, 96px); gap: var(--space-4); }
+.chat-hero-brand { font-family: var(--font-display); font-size: 44px; font-weight: 700;
+  letter-spacing: -0.03em; color: var(--ink); line-height: 1.1; }
+.chat-hero .chat-hero-sub { font-size: var(--text-sm); color: var(--ink-3); }
+.chat-hero .dock { width: 100%; max-width: var(--content-w); }
+.chat-demo-cards { justify-content: center; margin-top: var(--space-2); }
+.chat-demo-card { max-width: none; min-height: 0; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-full);
+  padding: 7px 14px; font-size: var(--text-sm); color: var(--ink-2);
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out); }
+.chat-demo-card:hover { transform: none; background: var(--surface-2);
+  color: var(--ink); border-color: var(--line-strong); }
+.chat-demo-card[data-testid="demo-q-0"] { border-left: 1px solid var(--line); }
+
+/* composer（dock）：填充式面板 + 聚焦柔环 + 大号输入字（Kimi 质感核心） */
+.dock { background: var(--surface-2); border: 1px solid transparent;
+  border-radius: var(--radius-2xl);
+  padding: var(--space-3) var(--space-4) var(--space-2); box-shadow: none;
+  transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out); }
+.dock:focus-within { background: var(--surface); border-color: var(--line-strong);
+  box-shadow: var(--ring); }
+.dock-input { font-size: var(--text-xl); }

@@ -26,22 +26,32 @@ interface NavItem {
   modes?: "both";
 }
 
-const NAV: NavItem[] = [
-  { href: "/", label: "文献库", Icon: Library, modes: "both" },
-  { href: "/chat", label: "溯源问答", Icon: Chat, modes: "both" },
+/** v3 主导航（Kimi 式）：前 5 项常驻，其余收进「更多」折叠组 */
+const NAV_PRIMARY: NavItem[] = [
+  { href: "/", label: "对话", Icon: Chat, modes: "both" },
+  { href: "/library", label: "文献库", Icon: Library, modes: "both" },
   { href: "/reader", label: "阅读器", Icon: Reader, modes: "both" },
   { href: "/graph", label: "引用图谱", Icon: Graph },
   { href: "/discover", label: "检索发现", Icon: Compass },
-  { href: "/ideas", label: "研究缝隙", Icon: Graph },
+];
+const NAV_MORE: NavItem[] = [
   { href: "/copilot", label: "写作 Copilot", Icon: Pen },
-  { href: "/judge", label: "评审导览", Icon: Judge },
-  { href: "/audit", label: "透明度中心", Icon: Eye },
+  { href: "/ideas", label: "研究缝隙", Icon: Graph },
+  { href: "/memory", label: "记忆", Icon: Graph },
   { href: "/health", label: "健康中心", Icon: Activity },
-  { href: "/memory", label: "记忆", Icon: Graph },   // 模块七：研究时间线/假设状态板（第 11 页，学术专属）
+  { href: "/audit", label: "透明度中心", Icon: Eye },
+  { href: "/judge", label: "评审导览", Icon: Judge },
 ];
 
-/** 普通模式可见的导航集合（学术专属页全部隐藏） */
-const GENERAL_NAV_HREFS = new Set(NAV.filter((n) => n.modes === "both").map((n) => n.href));
+/** 普通模式可见的导航集合（学术专属页全部隐藏；详情路由按前缀匹配） */
+const GENERAL_NAV_HREFS = new Set(
+  [...NAV_PRIMARY, ...NAV_MORE].filter((n) => n.modes === "both").map((n) => n.href));
+
+function navActive(href: string, pathname: string): boolean {
+  if (href === "/") return pathname === "/";
+  if (href === "/reader") return pathname.startsWith("/reader");
+  return pathname === href || pathname.startsWith(href + "/");
+}
 
 function relTime(ts: number): string {
   const s = Date.now() / 1000 - ts;
@@ -51,7 +61,7 @@ function relTime(ts: number): string {
   return `${Math.round(s / 86400)}天前`;
 }
 
-/** 组合根:Shell(沉浸/折叠信号) + Island(全局事件)。v3：品牌动画/动态岛/外观面板/⌘K 星门下线 */
+/** 组合根:Shell(沉浸/折叠信号) + Island(全局事件)。v3：品牌动画/动态岛/外观面板下线 */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ShellProvider>
@@ -67,7 +77,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode } = useShell();
   const isGeneral = docMode === "general";
-  const isChat = pathname === "/chat";
+  const isChatHome = pathname === "/";
   const [papers, setPapers] = useState<Paper[]>([]);
   const [health, setHealth] = useState<Health | null>(null);
   const island = useIsland();
@@ -75,8 +85,21 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const [refsCount, setRefsCount] = useState<number | null>(null);
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConv, setActiveConv] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);   // 「更多」折叠组（localStorage 持久化）
 
-  // 数据规模行 refs 数:C2 首页工作台拉取图谱统计后写入 sessionStorage,侧栏读缓存(零额外请求)
+  // 「更多」组开合记忆
+  useEffect(() => {
+    try { setMoreOpen(localStorage.getItem("meridian:nav-more") === "1"); } catch { /* 忽略 */ }
+  }, []);
+  const toggleMore = useCallback(() => {
+    setMoreOpen((v) => {
+      const nv = !v;
+      try { localStorage.setItem("meridian:nav-more", nv ? "1" : "0"); } catch { /* 忽略 */ }
+      return nv;
+    });
+  }, []);
+
+  // 数据规模行 refs 数:图谱页统计写入 sessionStorage,侧栏读缓存(零额外请求)
   useEffect(() => {
     try {
       const v = sessionStorage.getItem("meridian:stats.refs");
@@ -124,7 +147,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 切到普通模式时若停在学术专属页 → 回文献库（导航已隐藏，防滞留）。
+  // 切到普通模式时若停在学术专属页 → 回首页对话（导航已隐藏，防滞留）。
   // 详情路由（如 /reader/[id]）按前缀匹配，不误伤普通模式内的子页面。
   useEffect(() => {
     if (!isGeneral) return;
@@ -145,34 +168,21 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     llmPrev.current = avail;
   }, [health, island]);
 
-  // 快捷键 [ 折叠侧边栏(输入控件聚焦时不拦截)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      const inInput = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"
-        || t.tagName === "SELECT" || t.isContentEditable);
-      if (inInput) return;
-      if (e.key === "[") { e.preventDefault(); toggleCollapsed(); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggleCollapsed]);
-
   // ---- 会话操作（侧栏上下文区块） ----
 
   const openConv = (id: string) => {
     localStorage.setItem(convKeyFor(convMode), id);
     setActiveConv(id);
     window.dispatchEvent(new CustomEvent("meridian:conv-open", { detail: { id } }));
-    if (!isChat) router.push("/chat");
+    if (!isChatHome) router.push("/");
   };
 
-  const newChat = () => {
+  const newChat = useCallback(() => {
     localStorage.removeItem(convKeyFor(convMode));
     setActiveConv("");
     window.dispatchEvent(new CustomEvent("meridian:conv-new"));
-    if (!isChat) router.push("/chat");
-  };
+    if (!isChatHome) router.push("/");
+  }, [convMode, isChatHome, router]);
 
   const renameConv = (id: string, title: string) => {
     renameConversation(id, title)
@@ -193,6 +203,35 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
       .catch(() => island.emit({ key: "qa", kind: "error", title: "删除会话失败" }));
   };
 
+  // 快捷键：Ctrl/⌘+K 新建对话；[ 折叠侧边栏（输入控件聚焦时不拦截）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        newChat();
+        return;
+      }
+      const t = e.target as HTMLElement | null;
+      const inInput = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"
+        || t.tagName === "SELECT" || t.isContentEditable);
+      if (inInput) return;
+      if (e.key === "[") { e.preventDefault(); toggleCollapsed(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [newChat, toggleCollapsed]);
+
+  const navItems = (items: NavItem[], offsetBase = 0) =>
+    items.filter((n) => !isGeneral || n.modes === "both").map(({ href, label, Icon }, i) => (
+      <Link key={href} href={href}
+        title={collapsed ? label : undefined}
+        className={`side-item ${navActive(href, pathname) ? "active" : ""}`}
+        style={{ ["--i" as string]: offsetBase + i }}>
+        <Icon size={16} />
+        {!collapsed && <span>{label}</span>}
+      </Link>
+    ));
+
   return (
     <div className={`app${immersive ? " immersive" : ""}${collapsed ? " nav-collapsed" : ""}`}>
       <aside className="sidebar">
@@ -200,53 +239,45 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         <div className="side-brand">
           <span className="brand-mark"><LogoMark size={22} /></span>
           {!collapsed && <span className="brand-name">Meridian</span>}
-          {!collapsed && <span className="brand-badge">{isGeneral ? "DOCS" : "SCHOLAR"}</span>}
           {!collapsed && <span style={{ flex: 1 }} />}
-          {!collapsed && (
-            <button className="mini-btn" onClick={toggleCollapsed}
-              title="折叠侧边栏（[）"
-              style={{ width: 24, height: 24, padding: 0, display: "inline-flex",
-                alignItems: "center", justifyContent: "center", borderRadius: 8 }}>
-              <PanelLeft size={13} />
-            </button>
-          )}
+          <button className="mini-btn" onClick={toggleCollapsed}
+            title={collapsed ? "展开侧边栏（[）" : "折叠侧边栏（[）"}
+            style={{ width: 24, height: 24, padding: 0, display: "inline-flex",
+              alignItems: "center", justifyContent: "center", borderRadius: 8 }}>
+            <PanelLeft size={13} />
+          </button>
         </div>
 
-        {/* 2. 新对话（整宽主按钮；已在 /chat 时就地新建，否则跳转） */}
-        <Link href="/chat" className="side-cta" title="新对话"
-          onClick={() => newChat()}>
-          <Plus size={16} /> {!collapsed && "新对话"}
-        </Link>
+        {/* 2. 新对话（Kimi 式主按钮 + Ctrl K 提示；就地新建或跳首页） */}
+        <a className="side-cta" title="新建对话（Ctrl K）" data-testid="new-chat"
+          onClick={(e) => { e.preventDefault(); newChat(); }}>
+          <Plus size={16} /> {!collapsed && "新建对话"}
+          {!collapsed && <span className="kbd-hint">Ctrl K</span>}
+        </a>
 
-        {/* 3. 功能导航（全部模块入口） */}
-        {!collapsed && (
+        {/* 3. 主导航（5 项） */}
+        <div className="side-group" style={{ marginTop: 0 }}>
+          {navItems(NAV_PRIMARY)}
+        </div>
+
+        {/* 3b. 更多折叠组（学术专属模块收拢于此，普通模式整组隐藏） */}
+        {!isGeneral && !collapsed && (
           <div className="side-group">
-            <span className="side-group-label">模块</span>
+            <button className="side-item side-more" onClick={toggleMore}
+              aria-expanded={moreOpen} title="更多模块">
+              <span className={`more-caret${moreOpen ? " open" : ""}`} aria-hidden>▾</span>
+              <span>更多</span>
+            </button>
+            {moreOpen && <div className="side-more-group">{navItems(NAV_MORE, NAV_PRIMARY.length)}</div>}
           </div>
         )}
-        <div className="side-group" style={collapsed ? { marginTop: 0 } : undefined}>
-          {NAV.filter((n) => !isGeneral || n.modes === "both").map(({ href, label, Icon }, i) => {
-            const active =
-              href === "/" ? pathname === "/" :
-              href === "/chat" ? pathname === "/chat" :
-              href === "/reader" ? pathname.startsWith("/reader") :
-              pathname.startsWith(href);
-            return (
-              <Link key={href} href={href}
-                title={collapsed ? label : undefined}
-                className={`side-item ${active ? "active" : ""}`}
-                style={{ ["--i" as string]: i }}>
-                <Icon size={16} />
-                {!collapsed && <span>{label}</span>}
-              </Link>
-            );
-          })}
-        </div>
+        {!isGeneral && collapsed && (
+          <div className="side-group">{navItems(NAV_MORE, NAV_PRIMARY.length)}</div>
+        )}
 
         {/* 4. 模式切换 */}
         {!collapsed && (
           <div className="side-group" style={{ marginTop: "auto" }}>
-            <span className="side-group-label">模式</span>
             <div className="seg mode-switch" data-testid="mode-switch"
               style={{ display: "flex", width: "100%", margin: "4px 0 10px" }}>
               <button className={!isGeneral ? "on" : ""} style={{ flex: 1 }}
@@ -276,8 +307,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* 5. 上下文区块：/chat → 最近对话；其他页 → 文献树 */}
-        {!collapsed && isChat && (
+        {/* 5. 上下文区块：首页对话 → 最近对话；其他页 → 文献树 */}
+        {!collapsed && isChatHome && (
           <>
             <span className="side-sec-label">
               最近对话 <em className="sec-count">{conversations.length}</em>
@@ -286,7 +317,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
               onOpen={openConv} onRename={renameConv} onDelete={deleteConv} />
           </>
         )}
-        {!collapsed && !isChat && (
+        {!collapsed && !isChatHome && (
           <div className="side-group side-papers">
             <span className="side-group-label">
               {isGeneral ? "文档库" : "文献库"} <em>{papers.length}</em>
@@ -306,7 +337,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* 6. 底部：用户行 + 状态点 + （折叠态）展开钮 */}
+        {/* 6. 底部：用户行 + 状态点 */}
         <div className="side-footer">
           <span className="avatar">M</span>
           {!collapsed && <span className="side-user">Meridian Demo</span>}
@@ -314,15 +345,6 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
             title={health
               ? `LLM ${health.llm.available ? `就绪(${health.llm.model})` : "不可用·抽取式降级"} · Dense ${health.dense ? "开" : "关"}`
               : "后端未连接"} />
-          {collapsed && (
-            <button className="mini-btn" onClick={toggleCollapsed}
-              title="展开侧边栏（[）"
-              style={{ marginLeft: 0, width: 24, height: 24, padding: 0,
-                display: "inline-flex", alignItems: "center", justifyContent: "center",
-                borderRadius: 8 }}>
-              <PanelLeft size={13} />
-            </button>
-          )}
         </div>
       </aside>
 

@@ -10,7 +10,7 @@ export default function NotFound() {
         <p className="kv" style={{ color: "var(--ink-2)" }}>
           你找的页面不在装订册里——也许被归档，或从未存在。
         </p>
-        <Link href="/" className="btn">回到文献库 →</Link>
+        <Link href="/library" className="btn">回到文献库 →</Link>
       </div>
     </div>
   );

@@ -129,7 +129,7 @@ test("③ Copilot：CSV → 柱状图 canvas + 图注", async ({ page }) => {
 test("④ Discover：多源搜索完成（结果或错误如实）", async ({ page }) => {
   test.setTimeout(240_000);   // 外网三源往返余量
   await page.goto("/discover");
-  await page.locator("input").first().fill("transformer attention");
+  await page.locator("main input").first().fill("transformer attention");
   // dev 模式水合可能滞后（点击事件丢失）→ 重试点击直到状态行出现（水合完成的可观测信号）
   const btn = page.getByRole("button", { name: "多源检索" });
   await expect(async () => {
@@ -273,7 +273,8 @@ test("⑧ Discover：从库内导入参考文献 + 含金量可逆过滤", async
   test.skip(!pid, "库内无论文");
   await page.goto("/discover");
   // 四区是 tab：先切到 ② 参考文献下钻（dev 水合滞后→重试点击，与 ④ 同款防御）
-  const select = page.getByRole("combobox");
+  // v3：选择器限定 main——侧栏可能挂载搜索框，不得被页面级 first() 误选
+  const select = page.locator("main select").first();
   await expect(async () => {
     await page.getByRole("button", { name: "② 参考文献下钻" }).click();
     await expect(page.getByText("参考文献列表下钻")).toBeVisible({ timeout: 4_000 });
@@ -363,7 +364,7 @@ test("⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码
   test.setTimeout(180_000);
   await page.goto("/copilot");
   await page.getByRole("button", { name: /拓扑图脚本/ }).click();
-  await page.locator("textarea").first().fill(
+  await page.locator("main textarea").first().fill(
     "RAG 系统：Query 改写器 → Retriever 从向量库取 top-k → Reranker 精排 → Generator 生成带引用回答");
   await page.getByRole("button", { name: "生成四种脚本" }).click();
   // Mermaid 客户端真渲染出 svg（MermaidPreview 组件）
@@ -379,21 +380,25 @@ test("⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码
 
 /** ================= 前端改造方案 v1.0 新增用例(⑪-⑭,CI 安全:不依赖 LLM/外网) ================= */
 
-test("⑪ 首页文献库：上传区 + 已入库列表 + 侧栏文献树（v3：工作台已下线，阶段1 换对话首页后重写为 hero 断言）", async ({ page }) => {
+test("⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/");
-  // 上传 dropzone 可见
-  await expect(page.locator(".dropzone").first()).toBeVisible({ timeout: 30_000 });
-  // 已入库分区标题存在（带计数）
-  await expect(page.getByText(/已入库（\d+）/)).toBeVisible();
-  // 侧栏文献树渲染（模块导航 + 文献区）：有文献 → 侧栏行可见；空库 → 空态提示可见。
-  // 侧栏 6s 轮询加载，用 toPass 重试消竞态（读取瞬间可能两者都未渲染）
-  await expect(page.locator(".sidebar .side-item").first()).toBeVisible();
-  await expect(async () => {
-    const rows = await page.locator(".side-papers .side-paper").count();
-    const empty = await page.locator(".side-empty").count();
-    expect(rows + empty).toBeGreaterThan(0);
-  }).toPass({ timeout: 20_000 });
+  // hero：空态卡 + 词标 + 居中 composer（空态时 dock 渲染在 hero 内）+ 建议问法
+  await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".chat-hero-brand")).toContainText("Meridian");
+  await expect(page.locator(".dock textarea")).toBeVisible();
+  await expect(page.getByTestId("demo-q-0")).toBeVisible();
+  // 侧栏：新对话主按钮 + 主导航含文献库 + 模式切换
+  await expect(page.getByTestId("new-chat")).toBeVisible();
+  await expect(page.locator(".sidebar .side-item").filter({ hasText: "文献库" }).first()).toBeVisible();
+  await expect(page.getByTestId("mode-switch").first()).toBeVisible();
+  // 「更多」组默认收起 → 展开含学术模块 → 收起复原
+  const more = page.locator(".side-more");
+  if (await more.count()) {
+    await more.click();
+    await expect(page.locator(".side-more-group .side-item").filter({ hasText: "健康中心" })).toBeVisible();
+    await more.click();
+  }
 });
 
 test("⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出）", async ({ page }) => {
@@ -486,7 +491,7 @@ test("⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪�
   await expect(item).toBeVisible({ timeout: 30_000 });
   await item.click();
   // 页码选择器切到目标页（唯一 <select>）
-  await expect.poll(async () => page.locator("select").first().inputValue(),
+  await expect.poll(async () => page.locator("main select").first().inputValue(),
     { timeout: 20_000 }).toBe(String(entry.page + 1));
   // 目标块闪高亮：flash 状态 2.5s 自清，poll 抢在窗口内
   await expect.poll(async () => page.locator(".block-item.flash").count(),
@@ -819,4 +824,52 @@ test("㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四
   await expect(rows.nth(2)).toHaveText(/依据 3 篇年份未知的论文/);
   await expect(rows.nth(3)).toHaveText(/依据 2 篇年份未知的论文/);   // 旧载荷不得显示「0 篇」
   await expect(card).not.toContainText("0 篇");
+});
+
+/** ================= v3 对话优先首页（阶段1 新增 ㉖-㉙） ================= */
+
+test("㉖ 首页发问成线程（v3）：demo 卡点击 → hero 收起 → 回答渲染 + composer 贴底回归", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/");
+  const first = page.getByTestId("demo-q-0");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.click();
+  // hero 收起，线程出现：用户气泡 + 机器回答卡（mock SSE 正文）
+  await expect(page.getByTestId("chat-empty")).toHaveCount(0);
+  await expect(page.locator(".msg.user").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".answer-card .md-body").first())
+    .toContainText("方法来自先前工作", { timeout: 20_000 });
+  // 底部 composer 回归 dock-wrap（与空态 hero 内是同一 dockEl 的条件渲染两分支）
+  await expect(page.locator(".dock-wrap .dock textarea")).toBeVisible();
+});
+
+test("㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话", async ({ page }) => {
+  await page.goto("/chat?paper=abc123");
+  await page.waitForURL(
+    (u) => u.pathname === "/" && u.searchParams.get("paper") === "abc123",
+    { timeout: 30_000 });
+  await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 20_000 });
+});
+
+test("㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换", async ({ page }) => {
+  await page.goto("/library");
+  const app = page.locator(".app");
+  await expect(app).not.toHaveClass(/nav-collapsed/);
+  await page.keyboard.press("[");
+  await expect(app).toHaveClass(/nav-collapsed/);
+  await page.keyboard.press("[");
+  await expect(app).not.toHaveClass(/nav-collapsed/);
+});
+
+test("㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/");
+  const first = page.getByTestId("demo-q-0");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.click();
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  // 侧栏「新建对话」主按钮 → 线程清空回 hero（conv-new 事件 → ChatScreen.newConversation）
+  await page.getByTestId("new-chat").click();
+  await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".dock textarea")).toBeVisible();
 });

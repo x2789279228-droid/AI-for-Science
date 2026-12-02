@@ -8,7 +8,7 @@ import Link from "next/link";
 import { EVIDENCE } from "@/lib/evidence";
 
 const ROUTE: { title: string; desc: string; href: string; cta: string }[] = [
-  { title: "1 · 文献库与版本去重", desc: "上传 PDF → 语义同族预警 → 三态决策 → 版本族书堆（翻面看其余版本）", href: "/", cta: "打开文献库" },
+  { title: "1 · 文献库与版本去重", desc: "上传 PDF → 语义同族预警 → 三态决策 → 版本族书堆（翻面看其余版本）", href: "/library", cta: "打开文献库" },
   { title: "2 · 溯源问答：E# 证据与 PDF bbox", desc: "空态点演示问题即提问；逐论断「证」章 + [E#] 锚点回跳原文红框", href: "/chat", cta: "进入溯源问答" },
   { title: "3 · 双语对照与同步滚动", desc: "五视图分段切换；双语双栏滚动同步，PDF↔译文双向锚定", href: "/reader", cta: "打开书架" },
   { title: "4 · 引用图谱：基石/边缘与社区", desc: "舞台化画布 + 社区凸包 + 标签词典零截断；点击节点看详情抽屉", href: "/graph", cta: "打开引用图谱" },
