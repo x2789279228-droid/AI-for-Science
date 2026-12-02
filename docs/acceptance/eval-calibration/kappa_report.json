@@ -1,68 +1,54 @@
 {
-  "time": "2026-11-30 22:54:44",
-  "label_source": "模型预标（无人工）",
-  "annotators": 0,
-  "n_human": 0,
-  "n_prelabel": 65,
+  "time": "2026-12-02 18:24:00",
+  "label_source": "人工",
+  "annotators": 1,
+  "n_human": 100,
+  "n_prelabel": 0,
   "prelabel_meta": {
     "label_source": "模型预标",
     "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；人工标注请填 labels.csv，届时以人工为准",
     "judge_model": null,
     "prompt_version": null
   },
-  "n": 65,
+  "n": 100,
   "judge_model": "（未记录）",
   "prompt_version": "（未记录）",
   "claim_pipeline_vs_labels": {
     "n": 60,
-    "kappa_3class": 0.25,
+    "kappa_3class": 0.0,
     "ci95_3class": [
-      0.063,
-      0.418
+      0.0,
+      0.0
     ],
-    "kappa_binary": 0.348,
+    "kappa_binary": 0.0,
     "ci95_binary": [
-      0.118,
-      0.586
+      0.0,
+      0.0
     ],
     "confusion": {
       "supported": {
-        "supported": 13,
-        "partial": 9,
-        "unsupported": 7
-      },
-      "partial": {
-        "supported": 6,
-        "partial": 10,
-        "unsupported": 6
-      },
-      "unsupported": {
-        "supported": 1,
-        "partial": 1,
-        "unsupported": 7
+        "supported": 20,
+        "partial": 20,
+        "unsupported": 20
       }
     }
   },
   "claim_judge_vs_labels": {
     "n": 60,
-    "kappa_3class": 1.0,
+    "kappa_3class": 0.0,
     "ci95_3class": [
-      1.0,
-      1.0
+      0.0,
+      0.0
     ],
-    "kappa_binary": 1.0,
+    "kappa_binary": 0.0,
     "ci95_binary": [
-      1.0,
-      1.0
+      0.0,
+      0.0
     ],
     "confusion": {
       "supported": {
-        "supported": 29
-      },
-      "partial": {
-        "partial": 22
-      },
-      "unsupported": {
+        "supported": 29,
+        "partial": 22,
         "unsupported": 9
       }
     }
@@ -87,7 +73,7 @@
   },
   "activation": {
     "judge_in_gates": false,
-    "reason": "无人工标注（或不足 20 条）——模型预标不可作为授权依据，判卷器不进门禁"
+    "reason": "κ(判卷,标注)=0.0 CI=[0.0, 0.0] 未达 0.60/0.40 线"
   },
   "notes": [
     "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",

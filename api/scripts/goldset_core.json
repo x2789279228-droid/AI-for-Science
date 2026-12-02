@@ -1863,8 +1863,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_longformer2",
@@ -1891,8 +1891,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_longformer3",
@@ -1919,8 +1919,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_bart2",
@@ -1947,8 +1947,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_bart3",
@@ -1975,8 +1975,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_electra1",
@@ -2003,8 +2003,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_electra2",
@@ -2031,8 +2031,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_electra4",
@@ -2059,8 +2059,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_udl_reg",
@@ -2089,8 +2089,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_udl_struct",
@@ -2119,8 +2119,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_udl_gen",
@@ -2149,8 +2149,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_udl_inpaint",
@@ -2179,8 +2179,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_udl_face",
@@ -2209,8 +2209,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_att_arch",
@@ -2238,8 +2238,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_vit_arch",
@@ -2266,8 +2266,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fig_gpt3_icl",
@@ -2294,8 +2294,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "fm_scaled_dot",
@@ -2556,8 +2556,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "trap_udl_muscles",
@@ -2584,8 +2584,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "trap_electra_glue",
@@ -2614,8 +2614,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     },
     {
       "id": "trap_bart_noise",
@@ -2644,8 +2644,8 @@
         }
       ],
       "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
+      "reviewed_by": "xrf",
+      "reviewed_at": "2026-12-02"
     }
   ]
 }

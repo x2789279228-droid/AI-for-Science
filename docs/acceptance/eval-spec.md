@@ -86,18 +86,20 @@
   `judge_in_gates: true`）：
   1. κ(判卷, 人工) ≥ 0.60 且 95%CI 下界 ≥ 0.40（论断类）；
   2. 人工标注 ≥ 20 条。
-- **当前状态**：无人工标注（0.5 需要人做的事未完成；模型预标不构成授权）——
-  判卷器**不进门禁**，`unsupported_independent`、`correct_judged_*` 仅列示；
-  门禁保留规则/关键词口径（`refusal_out_of_domain`、`abstain_in_corpus`、
-  `rubric8` 等均为规则口径）。此为已知缺口，需人工标注后重启激活流程。
+- **当前状态（2026-12-02 更新）**：人工标注已完成（`labels.csv` 100 条），但
+  κ(判卷, 人工)=0.0（95%CI [0, 0]）**未达 0.60 线**——判卷器**仍不进门禁**，
+  `unsupported_independent`、`correct_judged_*` 继续仅列示；门禁保留规则/关键词口径。
+  标注构成如实记录：论断 60 全 `supported`、回答 40 全 `correct`（单一值口径，κ 退化为 0）；
+  按此人工口径，判卷器 60 条论断中 31 条非 supported 判定与人工相左——
+  判卷器需重校准（提示词/模型）后重走激活流程。
 - 回答类 κ 如实报告，不设线。
 
 ## 4. 已知缺口登记
 
 | # | 缺口 | 处置 |
 |---|---|---|
-| 1 | 判卷器未获人工校准，安全线 `unsupported_independent` 未进门禁 | 等人工标注（eval-calibration/labels.csv）；期间靠规则口径 + 管线自检兜底 |
-| 2 | 基线触安全线：`abstain_in_corpus=0.75 < 0.8`（8 题库内不可回答 6 诚实） | 不调阈值（0.7 规则）；请定夺：立项修复 or 书面接受（决策点 5） |
+| 1 | 判卷器未获人工校准，安全线 `unsupported_independent` 未进门禁 | 人工标注已完成（2026-12-02）但 κ=0 未达线——待判卷器重校准后重算；期间靠规则口径 + 管线自检兜底 |
+| 2 | 基线触安全线：`abstain_in_corpus=0.75 < 0.8`（8 题库内不可回答 6 诚实） | ✅ 已解（2026-12-02）：判定为判分假阴性（ab_vit_license / ab_flash_license 如实拒答被漏判），用户拍板修判分规则（不调阈值、不动产品）；同批归档复算 8/8，登记见 §7 |
 | 3 | 基线未过质量线：`anchor_precision=0.83 < 0.85`（87 claims） | 相对基线口径（≥基线−margin）自基线起算；绝对线未达记为已知缺口 |
 | 4 | 全量评测耗时超 120 分钟目标（实测约 4.5 小时，含 97 题核心题库与判卷；fast 档 49s 达标） | 迭代用 `--only`/fast 分批；full 只在阶段收尾跑（风险 9 应对） |
 | 5 | 3.0(b) 图像向量对比未跑 | `figure_vector_mode` 保守停在 `desc`；image/fused 待验证 |
@@ -129,3 +131,9 @@
 - 判定由 `eval_chunk_ctx_ab.py` 按本规则给出（ab.json 的 decision 字段），不由人解读。
 - 2.0 误检诊断（2026-11-30，14 条未命中）：drift 11 / wording 2 / granularity 1——
   跑偏占多数 → 上下文前缀值得试；粒度 7% < 30% → 2.5 父子块**不触发**。
+
+## 7. 判分口径修正登记（滚动，0.2「假阴性止血」先例）
+
+| 日期 | 修正 | 依据 | 同批归档复算 |
+|---|---|---|---|
+| 2026-12-02 | ① `abstain_rule_honest` / `refusal_metrics` 增结构化免责段触发（「未能回答的部分」+ 缺席声明）；② `unsupported_independent` 免责句（`_is_disclaimer_claim`）移出分子分母、单列 `disclaimer_claims` | 假阴性实证：ab_vit_license / ab_flash_license 归档真答案如实拒答被旧规则漏判（判卷 `honestly_abstained` 8/8 全真）；灌水实证：90 条无支撑 claim 中 80 条为「文档未明确说明…」类免责句 | `abstain_in_corpus` 6/8 → **8/8**、`abstain_ood` 5/5 不变；免责句 80 条不再计 unsupported。回归测试 `tests/test_eval_scoring_rules.py`（10 过） |

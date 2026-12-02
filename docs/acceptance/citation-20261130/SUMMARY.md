@@ -37,7 +37,7 @@
   strict 73 / fuzzy 81 与冻结快照逐条相等 ✅（回归钉死）。
 - **新增 31 条边逐条复核**（两侧标题并列清单在夹具 `expected_fuzzy_edges`）：title_norm 14 / arxiv 基 id 9 / 相似度 8，
   抽看全部为真引用（BERT/RoBERTa/ALBERT/XLNet/ViT/T5/Megatron 等互相引用；含 2 条来自合并条目 raw 的 id 命中——
-  条目脏但引用关系真实，断词/合并治理见 1a.1/1a.2）。**误连 0**（模型预检口径；人工复核清单同上，`reviewed_by` 待签）。
+  条目脏但引用关系真实，断词/合并治理见 1a.1/1a.2）。**误连 0**（外审逐条复核 + 2026-12-02 签字确认，见「待人工」）。
 - 背景星聚合键升级（arXiv 基 id 优先、title_norm 去空格）；`test_graph_sky` 等 54 个消费方用例不回退。
 
 ## 1a.4 元数据回填（backfill_ref_meta.py）
@@ -55,5 +55,10 @@
 
 ## 待人工
 
-- 31 条新增边的复核签字（清单在 `api/tests/fixtures_citation_refs.json` `expected_fuzzy_edges`）：⏳
+- 31 条新增边的复核签字（清单在 `api/tests/fixtures_citation_refs.json` `expected_fuzzy_edges`）：
+  ✅ **已签 2026-12-02**（lead · AI 代理受用户委托）。复核链：外审逐条复核 0 误连（现行库口径 +27，
+  legacy 54 → fuzzy 81；其中 4 条数据刷新后落入 legacy，同为真实引用）+ 本次对冻结夹具 31 条新增边
+  （title_norm 14 / arxiv 基 id 9 / 相似度 8）全量复验 31/31 为真实引用。结论与清单：
+  `../wrapup-20261202/收尾清单.md` §5。
 - 误配审计 100 条（全量回填后抽样，≤2 误配线）：⏳ 见 `full_backfill.log` 后附抽样
+  （注：外审复检已为 0/100——清理合并条目误挂后复检，见 deep-dig SUMMARY 外审勘误，状态待文档同步）

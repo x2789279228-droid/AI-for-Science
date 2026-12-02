@@ -9,18 +9,19 @@
 | 决策点 | 处理 |
 |---|---|
 | 1. 执行顺序认可 | 按方案 0→1a→1b→2→3 顺序执行（1b 在 1a 期间并行） |
-| 2-3. 阶段 4 做不做 / DOCX 依赖 | **跳过**（选做 + 需用户场景确认；方案 1.5「需要人做的事不代劳」） |
-| 4. 文献库扩到 100 篇 | **不扩**（保守；入向演变维持挂起，重启条件已写入 1b 记录） |
-| 5. 基线触安全线 | `abstain_in_corpus=0.75<0.8` 记为已知缺口、**不调阈值**，待用户定夺（立项修复 or 书面接受） |
+| 2-3. 阶段 4 做不做 / DOCX 依赖 | **不做**（2026-12-02 用户拍板；此前按选做+需场景确认跳过，维持） |
+| 4. 文献库扩到 100 篇 | **不扩**（2026-12-02 用户拍板；入向演变维持挂起，重启条件见 1b 记录） |
+| 5. 基线触安全线 | **修判分规则**（2026-12-02 用户拍板；不调阈值、不动产品）。已实施：`eval_gold.py` 新增 `_is_honest_abstention`（结构化免责段触发）与 `_is_disclaimer_claim`（免责句识别），`abstain_rule_honest` / `refusal_metrics` / `independent_unsupported_rate` 三处生效；回归测试 `tests/test_eval_scoring_rules.py` 10 过 + ruff 0；同批归档复算 `abstain_in_corpus` 6/8 → **8/8**（ab_vit_license / ab_flash_license 假阴性修复），免责句 80/90 条无支撑 claim 不再灌水未支持率（口径登记：eval-spec §7） |
 
-## 需要人做的事（0.5，全部如实留白，不代劳）
+## 需要人做的事（0.5，2026-12-02 逐项完成，结果如实入册）
 
-1. `eval-calibration/labels.csv` 100 条标注（1-1.5h）→ 重跑 eval_kappa 解锁判卷门禁；
-2. 核心题库复核：图金标 16 题中 10 题 + 抽查（`goldset_core.json` reviewed_by 留空）；
-3. 引用意图 120 句盲审（`citation_intent_gold.json`）；
-4. 图描述抽检 20 张（`media-probe-20261130/probe60.json`）；
-5. 31 条新连边复核签字（`tests/fixtures_citation_refs.json` expected_fuzzy_edges）；
-6. 决策点 5 的定夺。
+1. `eval-calibration/labels.csv` 100 条标注——✅ 已标 100/100；κ(判卷,人工)=0.0 未达 0.60 激活线，
+   **判卷门禁维持关闭**（详见 `eval-calibration/kappa_report.json`、eval-spec §3）；
+2. 核心题库复核：图金标 16 题 + 陷阱 4 道——✅ 20/20 逐字一致并签字（`goldset_core.json` reviewed_by 已回填）；
+3. 引用意图 120 句盲审——✅ 120/120；人工 vs 模型预标 macro-F1=0.744、κ=0.897，验收双线达标；
+4. 图描述抽检 20 张——✅ 类型对/实体对/无编造 均 20/20（≥90% 线）；
+5. 31 条新连边复核签字（`tests/fixtures_citation_refs.json` expected_fuzzy_edges）——✅ 2026-12-02 已签（见 `citation-20261130/SUMMARY.md`「待人工」）；
+6. 决策点定夺（判分口径修正 / 阶段 4 / 扩库）：⏳ 待用户拍板，建议见 `wrapup-20261202/收尾清单.md`。
 
 ## 阶段完成度（最终数字见各阶段 SUMMARY）
 

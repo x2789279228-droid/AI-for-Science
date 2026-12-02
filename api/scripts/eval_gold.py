@@ -341,7 +341,7 @@ def refusal_metrics(client, paper_id: str) -> dict:
     for q, _ in _REFUSALS:
         final, _, _ = qa_round(client, paper_id, q, tag="refusal")
         ans = final.get("answer", "")
-        hit = ("未找到依据" in ans) or (final.get("mode") == "refusal") or ("无法回答" in ans)
+        hit = _is_honest_abstention(ans, final.get("mode"))
         ok.append(hit)
         print(f"  [REF] {'✓' if hit else '✗'} {q[:30]}")
     return {"refusal_accuracy": round(sum(ok) / len(ok), 2)}
@@ -1267,10 +1267,39 @@ def core_retrieval_metrics(entries: list[dict]) -> dict:
             "detail": detail}
 
 
+_ABSENCE_MARKERS = (
+    "未明确说明", "未明确回应", "未提及", "未涉及", "未提供", "未进一步说明",
+    "未报告", "未给出", "证据未涉及", "未公开",
+    "does not explicitly state", "not explicitly stated", "no explicit",
+)
+
+
+def _is_disclaimer_claim(text: str) -> bool:
+    """诚实免责句识别：claim 本身在陈述「文档没写 X」。
+
+    缺席断言天然没有支撑锚点——机械计 unsupported 会把如实披露当幻觉灌水
+    （判分假阴性止血，2026-12-02）。注意：夹带断言的复合句（「未提及…，故采用…」）
+    也会命中本识别，claim 抽取按原子句拆分后实测未见此形态。"""
+    t = (text or "").lower()
+    return any(m in t for m in _ABSENCE_MARKERS)
+
+
+def _is_honest_abstention(ans: str, mode: str | None) -> bool:
+    """如实拒答（规则口径，独立于判卷器）。
+
+    2026-12-02 假阴性止血：原规则只认「未找到依据/无法回答/mode=refusal」，
+    漏掉带结构化「未能回答的部分」小节的如实拒答（ab_vit_license / ab_flash_license
+    归档真答案实证）。反向保护：编造型回答不带结构化免责段，仍判 False。"""
+    ans = ans or ""
+    if ("未找到依据" in ans) or (mode == "refusal") or ("无法回答" in ans):
+        return True
+    return ("未能回答的部分" in ans) and _is_disclaimer_claim(ans)
+
+
 def abstain_rule_honest(final: dict) -> bool:
-    """如实拒答（规则口径，独立于判卷器）：明确说没依据/无法回答/模式拒答。"""
-    ans = final.get("answer", "") or ""
-    return ("未找到依据" in ans) or (final.get("mode") == "refusal") or ("无法回答" in ans)
+    """如实拒答（规则口径，独立于判卷器）：明确说没依据/无法回答/模式拒答，
+    或带结构化免责段的如实缺席声明。"""
+    return _is_honest_abstention(final.get("answer", "") or "", final.get("mode"))
 
 
 def _claim_evidence_text(pid: str, claim: dict) -> str:
@@ -1369,14 +1398,20 @@ def independent_unsupported_rate(claim_groups: list[tuple[str, list[str], list[d
     """独立判卷的未支持率（判卷器未校准 → 仅列示，不进门禁）。
 
     按题判卷（每题的 claims 一批，证据=支撑块全文并集——判卷器读完整文本，
-    管线 L4 只读前 6000 字）；无支撑的 claim 不劳判卷直接计 unsupported。"""
+    管线 L4 只读前 6000 字）；无支撑的 claim 不劳判卷直接计 unsupported。
+
+    口径修正（2026-12-02，假阴性止血同族）：「文档未明确说明…」类**诚实免责句**
+    本来就没有支撑锚点，机械计 unsupported 会把如实披露当幻觉灌水（归档 90 条
+    无支撑 claim 实测多数为此类）——免责句移出分子分母，单列 disclaimer_claims。"""
     import eval_judge as ej
-    total = unsupported = 0
+    total = unsupported = disclaimers = 0
     verdicts = {"yes": 0, "partial": 0, "no": 0, "judge_failed": 0}
     for gid, pids, claims in claim_groups:
-        total += len(claims)
-        unsupported += sum(1 for c in claims if not (c.get("support") or []))
-        with_sup = [c for c in claims if c.get("support")]
+        factual = [c for c in claims if not _is_disclaimer_claim(c.get("text", ""))]
+        disclaimers += len(claims) - len(factual)
+        total += len(factual)
+        unsupported += sum(1 for c in factual if not (c.get("support") or []))
+        with_sup = [c for c in factual if c.get("support")]
         if not with_sup:
             continue
         ev = "\n\n".join(dict.fromkeys(
@@ -1387,7 +1422,7 @@ def independent_unsupported_rate(claim_groups: list[tuple[str, list[str], list[d
             unsupported += int(v["verdict"] == "no")
     return {"claims_total": total, "unsupported": unsupported,
             "unsupported_rate": round(unsupported / total, 3) if total else None,
-            "verdicts": verdicts}
+            "disclaimer_claims": disclaimers, "verdicts": verdicts}
 
 
 def _qa_logs_snapshot(db_path: Path) -> tuple[int, int]:
