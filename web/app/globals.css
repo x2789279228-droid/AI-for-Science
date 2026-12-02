@@ -1061,9 +1061,6 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Chat 空态演示入口(§4.1)+ 证据语义(§4.2)+ dock(§4.3) ---------- */
 .chat-hero { display: flex; flex-direction: column; align-items: center;
   gap: var(--space-4); padding-top: 14vh; }
-.chat-hero-title { display: flex; align-items: center; gap: 8px;
-  font-family: var(--font); font-weight: 700;
-  font-size: var(--text-xl); color: var(--ink); }
 .chat-demo-cards { display: flex; gap: var(--space-3); flex-wrap: wrap;
   justify-content: center; }
 .chat-demo-card { max-width: 230px; min-height: 64px; text-align: left;
@@ -1426,16 +1423,8 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 0 10px var(--glow-soft);
 }
 
-/* ---- 健康浑天仪（总分卡右上角的七行星入轨图） ---- */
+/* ---- 健康总分区（浑天仪 v3 已下线，权重条保留） ---- */
 .h-total { position: relative; }
-.h-orbit {
-  position: absolute; right: 20px; top: 50%;
-  transform: translateY(-50%);
-  width: 148px; height: 148px;
-  opacity: 0.9;
-  pointer-events: none;
-}
-@media (max-width: 900px) { .h-orbit { display: none; } }
 
 
 /* ---- 读书台注释层（子午星图 P5） ---- */

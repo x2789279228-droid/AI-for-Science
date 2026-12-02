@@ -12,7 +12,7 @@ const ROUTE: { title: string; desc: string; href: string; cta: string }[] = [
   { title: "2 · 溯源问答：E# 证据与 PDF bbox", desc: "空态点演示问题即提问；逐论断「证」章 + [E#] 锚点回跳原文红框", href: "/chat", cta: "进入溯源问答" },
   { title: "3 · 双语对照与同步滚动", desc: "五视图分段切换；双语双栏滚动同步，PDF↔译文双向锚定", href: "/reader", cta: "打开书架" },
   { title: "4 · 引用图谱：基石/边缘与社区", desc: "舞台化画布 + 社区凸包 + 标签词典零截断；点击节点看详情抽屉", href: "/graph", cta: "打开引用图谱" },
-  { title: "5 · 领域综述与研究缝隙", desc: "Future Work 去重过滤：已失效/有进展 vs 真正值得做的方向", href: "/ideas", cta: "分析研究缝隙" },
+  { title: "5 · 领域综述与研究缝隙", desc: "Future Work 去重过滤：已失效/有进展 vs 真正值得做的方向", href: "/graph#ideas", cta: "分析研究缝隙" },
   { title: "6 · 写作 Copilot 与 CSV 图表", desc: "图表/拓扑/大纲等 artifact 下发，图表带 provenance 出处", href: "/copilot", cta: "打开 Copilot" },
   { title: "7 · 检索发现与个性化推荐", desc: "arXiv+S2+OpenAlex 三源去重 → 追踪订阅 → 可解释推荐打分", href: "/discover", cta: "进入检索发现" },
   { title: "8 · 透明度中心：Prompt 审计", desc: "Prompt 版本化落库、token/延迟计量，全过程可审计", href: "/audit", cta: "打开透明度中心" },

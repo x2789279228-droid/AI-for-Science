@@ -860,8 +860,8 @@ export default function GraphPage() {
             )}
 
             {ideas && (
-              <div className="card card-in" style={{ ["--i" as string]: 3 }}>
-                <h2>Future Work 去重过滤 <span className="chip accent">招牌创新：已失效 vs 值得做</span></h2>
+              <div id="ideas" className="card card-in" style={{ ["--i" as string]: 3 }}>
+                <h2>研究缝隙分析 <span className="chip accent">Future Work 去重过滤：已失效 vs 值得做</span></h2>
                 <p className="kv">{ideasMsg}</p>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
                   <div>
