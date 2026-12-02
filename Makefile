@@ -50,5 +50,5 @@ clean:              ## 清理本地运行数据（保留 data-real 快照）
 	docker compose down -v 2>/dev/null || true
 
 
-e2e:              ## Playwright UI 验收（自起 api:8100 + web:3000，5 用例）
+e2e:              ## Playwright UI 验收 29 条（自起 api:8100 + web:3005）
 	cd web && pnpm e2e

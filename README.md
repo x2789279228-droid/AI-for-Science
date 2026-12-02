@@ -33,8 +33,9 @@ pnpm install
 pnpm build && pnpm start     # http://localhost:3000
 ```
 
-页面：`/` 文献库（上传+进度条+去重预警） · `/chat` 溯源问答（SSE+ClaimTrace 论断卡片） ·
-`/reader/{id}` DocIR 阅读器（标题树+结构块） · `/audit` 透明度中心（Prompt 审计日志）
+页面（v3 对话优先）：`/` 对话首页（Kimi 式 hero + 溯源问答，`/chat` 308 落回此处） ·
+`/library` 文献库（上传+进度条+去重预警） · `/reader/{id}` DocIR 阅读器（标题树+结构块） ·
+`/graph` 引用图谱（时间机+综述+研究缝隙） · `/discover` 检索发现 · 更多模块见侧栏「更多」组
 
 ### 配置
 
@@ -104,7 +105,29 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **后台任务** | 解析走线程队列 + 进度条，541 页超长文档不阻塞 |
 | **透明度中心** | `/api/audit/prompts`：每次 LLM 调用的 token/耗时/guardrail 事件全落库 |
 
-## 前端改造方案 v1.0（2026-11-11 落地）
+## 前端 v3「对话优先 · 极简壳」（2026-12-02 落地，分支 refactor/kimi-shell）
+
+> 方案与逐阶段对照：`docs/前端重构方案-v3.md`；设计令牌 v2.0：`docs/design-tokens.md`；
+> 交付截图：`docs/acceptance/v3-shell/`（hero / 对话+追溯 / 文献库 / 折叠态，1440×900）。
+
+- **路由**：`/` = 对话优先首页（`/chat` 308 保留 query 落回）；`/library` 承接文献库；
+  `/ideas` → `/graph#ideas`（同一 POST /api/ideas 两套 UI 收敛为一）；
+- **Kimi 侧栏**：新建对话（Ctrl/⌘+K）+ 主导航 5 项 + 「更多」折叠组（6 学术模块）+
+  底部专业|普通模式与 LLM 状态点；对话页挂最近对话、其余页挂文献树；
+- **空态 hero**：居中 Space Grotesk 词标 + 一句话副题 + composer 上移居中
+  （发问后贴底回归）+ 建议问法胶囊；composer = surface-2 填充 + radius-24 +
+  聚焦柔环 + 17px 输入；
+- **装饰层下线**：四皮肤（riso/majorelle/wuxia）/三套插画/品牌动画/动态岛/3D 星图/
+  印章/⌘K 星门全部移除；依赖删 framer-motion · three · 3d-force-graph · tailwind
+  （原 0 使用）；字体 -604KB（仅留 Space Grotesk + JetBrains Mono）；
+- **令牌 v2.0**：锌灰阶单一浅色主题；tokens.css 379→133 行、globals 删约 800 行
+  皮肤装饰块；对比度门禁改单主题（核心对 5 + 弱化对 3 + 时间机文字白名单）；
+- **零回归**：流式问答机器（SSE/断点恢复/ClaimTrace）1:1 平移；e2e 25→29
+  （⑪㉓ 重写、④⑧⑩⑯ main 限定、新增 ㉖-㉙），pytest 后端零改动。
+- 历史方案存档：v1.0（2026-11-11）与子午星图 v2（2026-11-28）见 git 历史
+  （redesign/starmap、feat/time-ecosystem 分支）与其时点文档。
+
+## 前端改造方案 v1.0（2026-11-11 落地，已被 v3 收编）
 
 > 方案全文：`docs/前端改造方案.md`；视觉验收截图：`docs/acceptance/round1/screenshots/`（7 张，1440×900）。
 
@@ -117,14 +140,14 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
 
 <!-- EVIDENCE:BEGIN gates_recent -->
-ruff 0 error · tsc 绿 · build 绿 · pytest **701 passed** · Playwright e2e **25 条**（详见 `docs/acceptance/latest-verify/`）
+ruff 0 error · tsc 绿 · build 绿 · pytest **701 passed** · Playwright e2e **29 条**（详见 `docs/acceptance/latest-verify/`）
 <!-- EVIDENCE:END gates_recent -->
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
 
-## 子午星图 v2（前端重构 2026-11-28 落地，分支 redesign/starmap）
+## 子午星图 v2（前端重构 2026-11-28 落地，分支 redesign/starmap；v3 已收编其数据能力）
 
-> 设计样张：`../原型/`（可交互原型 + 无限画布）；设计系统：`../design-system/meridian.md`。
+> 设计样张：`../原型/`（可交互原型 + 无限画布）；设计令牌：`docs/design-tokens.md`。
 
 - **P1 星图**：/graph 3D 星图（three + 3d-force-graph 惰性加载，确定性 3D 布局——
   社区方位环 + 黄金角螺旋 + 背景星钉引用质心，`fx/fy/fz` 钉死免收敛）；
@@ -187,11 +210,11 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **701 passed** · Playwright e2e 
 ```bash
 # EVIDENCE:BEGIN test_numbers
 cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（702 用例，HTTP 全 mock）
-cd web && pnpm e2e                  # Playwright UI 验收 25 条
+cd web && pnpm e2e                  # Playwright UI 验收 29 条
 # 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
 #   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-20261130-full1：20/23 gates（profile full）
 #   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-11-30）
-#   κ 校准：判卷 vs 标注 1.0 / 管线 vs 标注 0.25（n=65，模型预标（无人工）；判卷器激活判据见 eval-spec.md §3）
+#   κ 校准：判卷 vs 标注 0.0 / 管线 vs 标注 0.0（n=100，人工；判卷器激活判据见 eval-spec.md §3）
 EVIDENCE:END test_numbers
 cd web && node --test lib/__tests__/tm-stats.test.ts   # 前端纯函数单测（Node ≥23.6 内置运行器，零依赖）：
                                     #   星图时间机共享口径——入库年/未知年份恒显、背景星随最早引用论文、窗口统计
