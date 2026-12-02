@@ -3,9 +3,10 @@
 Meridian 品牌字体子集化脚本(一次性工具,产物提交入库)。
 
 产出(web/public/fonts/):
-  SpaceGrotesk-var.woff2   拉丁展示字体(Logo/标题/大数字),可变字重 300-700
+  SpaceGrotesk-var.woff2   拉丁展示字体(词标/标题),可变字重 300-700
   JetBrainsMono-var.woff2  等宽(arxiv_id / payload / 分数),可变字重 100-800
-  NotoSerifSC-var.woff2    中文衬线标题(h1 中文自动回落),子集≈1.5MB
+
+v3：NotoSerifSC / PlayfairDisplay 随四皮肤体系下线，不再子集化。
 
 子集字符集:扫描 web/app + web/components 全部 .tsx/.ts 源码中实际出现的字符
 (页面 UI 全是静态文案,覆盖即充分),再补 ASCII 可打印区与常用中英标点。
@@ -43,20 +44,6 @@ SOURCES = {
             "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/jetbrainsmono/JetBrainsMono[wght].ttf",
         ],
         "out": "JetBrainsMono-var.woff2",
-    },
-    "PlayfairDisplay": {
-        "urls": [
-            "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
-            "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/playfairdisplay/PlayfairDisplay[wght].ttf",
-        ],
-        "out": "PlayfairDisplay-var.woff2",
-    },
-    "NotoSerifSC": {
-        "urls": [
-            "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
-            "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notoserifsc/NotoSerifSC[wght].ttf",
-        ],
-        "out": "NotoSerifSC-var.woff2",
     },
 }
 

@@ -11,7 +11,6 @@ import {
   fetchMemoryHypotheses, fetchMemoryTimeline,
   HypothesisItem, MemoryEvent, TimelineResp,
 } from "@/lib/api";
-import { useShell } from "@/components/ShellContext";
 import MemoryGraph, { KIND_COLOR, KIND_LABEL } from "@/components/memory/MemoryGraph";
 import StarTrail from "@/components/memory/StarTrail";
 
@@ -26,7 +25,6 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 export default function MemoryPage() {
-  const { theme } = useShell();
   const [tl, setTl] = useState<TimelineResp | null>(null);
   const [hyps, setHyps] = useState<HypothesisItem[]>([]);
   const [expr, setExpr] = useState("");
@@ -136,7 +134,7 @@ export default function MemoryPage() {
               <b style={{ display: "block", marginBottom: "var(--space-2)" }}>
                 因果边图 · {tl?.meta.n_edges ?? "—"} 条（THEANINE 时间图谱 · 过期标 superseded 不删除）
               </b>
-              <MemoryGraph events={tl?.events ?? []} edges={tl?.edges ?? []} theme={theme} />
+              <MemoryGraph events={tl?.events ?? []} edges={tl?.edges ?? []} />
             </section>
 
             {/* 右下：假设 FSM 状态板（ClaimTrace 四态色 tokens） */}

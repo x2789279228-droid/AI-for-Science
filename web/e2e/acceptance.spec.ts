@@ -379,23 +379,21 @@ test("⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码
 
 /** ================= 前端改造方案 v1.0 新增用例(⑪-⑭,CI 安全:不依赖 LLM/外网) ================= */
 
-test("⑪ 首页工作台渲染：数据带+最近问答卡+图谱速览 canvas", async ({ page }) => {
+test("⑪ 首页文献库：上传区 + 已入库列表 + 侧栏文献树（v3：工作台已下线，阶段1 换对话首页后重写为 hero 断言）", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/");
-  await expect(page.getByTestId("wb-stats")).toBeVisible({ timeout: 30_000 });
-  // 数据带含论文计数(「篇文献」)
-  await expect(page.getByTestId("wb-stats")).toContainText("篇文献");
-  // 最近问答卡:有数据行或空态引导,二者必居其一
-  const qa = page.getByTestId("wb-qa");
-  await expect(qa).toBeVisible();
+  // 上传 dropzone 可见
+  await expect(page.locator(".dropzone").first()).toBeVisible({ timeout: 30_000 });
+  // 已入库分区标题存在（带计数）
+  await expect(page.getByText(/已入库（\d+）/)).toBeVisible();
+  // 侧栏文献树渲染（模块导航 + 文献区）：有文献 → 侧栏行可见；空库 → 空态提示可见。
+  // 侧栏 6s 轮询加载，用 toPass 重试消竞态（读取瞬间可能两者都未渲染）
+  await expect(page.locator(".sidebar .side-item").first()).toBeVisible();
   await expect(async () => {
-    const hasRows = await page.locator(".wb-qa-row").count();
-    const hasEmpty = await qa.locator(".wb-empty").count();
-    expect(hasRows + hasEmpty).toBeGreaterThan(0);
+    const rows = await page.locator(".side-papers .side-paper").count();
+    const empty = await page.locator(".side-empty").count();
+    expect(rows + empty).toBeGreaterThan(0);
   }).toPass({ timeout: 20_000 });
-  // 图谱速览 canvas(G6 只读缩略)
-  await expect(page.locator('[data-testid="wb-graph"] canvas').first())
-    .toBeVisible({ timeout: 30_000 });
 });
 
 test("⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出）", async ({ page }) => {
@@ -635,7 +633,7 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
 });
 
-test("㉓ 星图时间机：拉窄年份窗 → 3D 可见星数=统计数 → 平面模式实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复", async ({ page }) => {
+test("㉓ 时间机（v3 纯 2D）：拉窄年份窗 → 统计更新 → 平面实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/graph");
   const tm = page.getByTestId("time-machine");
@@ -648,22 +646,15 @@ test("㉓ 星图时间机：拉窄年份窗 → 3D 可见星数=统计数 → �
   await maxSlider.fill(String(min));
   await expect(stats).not.toContainText("全部年份");
   await expect(page.locator("canvas").first()).toBeVisible();
-  // 3D：StarMap3D 把实际可见星数写在 DOM 上，必须等于统计行的可见数——两处口径分叉即失败
-  // （复检高2 的 yearSource/year_source 字段名不一致正是这类分叉，当时没有任何自动化能发现）
-  const visibleOf = (t: string | null) => Number(/可见 (\d+)\//.exec(t ?? "")?.[1]);
-  const vis3d = page.locator("[data-visible-stars]").first();
-  await expect(vis3d).toHaveAttribute("data-visible-stars", String(visibleOf(await stats.textContent())));
 
   // 平面模式（B3）：按接口数据**独立**推算可见论文数（入库年/未知年份恒显），断言 G6 实际
-  // 渲染的节点数等于它。此前的「切模式后统计与 3D 逐字一致」对模式不敏感（统计不随模式
-  // 变），永远不会失败，证明不了平面过滤与统计同口径
+  // 渲染的节点数等于它（v3：3D 星图下线，G6 为唯一画布，断言不变）
   const g = await (await fetch(`${API}/api/graph`)).json();
   const linked = (g.nodes as any[]).filter((n) =>
     (g.edges as any[]).some((e) => e.source === n.paper_id || e.target === n.paper_id));
   const expectPapers = (lo: number | null, hi: number | null) => linked.filter((n) =>
     n.year_source === "created" || n.year == null
     || ((lo == null || n.year >= lo) && (hi == null || n.year <= hi))).length;
-  await page.getByTestId("mode-2d").click();
   const g2d = page.getByTestId("graph-2d");
   await expect(g2d).toHaveAttribute("data-visible-nodes", String(expectPapers(min, min)), { timeout: 30_000 });
   const statsBefore = await stats.textContent();
@@ -674,7 +665,6 @@ test("㉓ 星图时间机：拉窄年份窗 → 3D 可见星数=统计数 → �
   await page.getByTestId("tm-reset").click();
   await expect(stats).toContainText("全部年份");
   await expect(g2d).toHaveAttribute("data-visible-nodes", String(linked.length), { timeout: 30_000 });
-  await page.getByTestId("mode-star").click();   // 播放段回 3D（2D 每年 tick 会重建 G6）
 
   // B7 播放闭环（复检低9）：MutationObserver 记录 tm-max-label 全序列——
   // 断言起点=最小年份、逐年 +1、无重复（每个年份只触发一次 onRange）、终值=最大年份
@@ -691,9 +681,9 @@ test("㉓ 星图时间机：拉窄年份窗 → 3D 可见星数=统计数 → �
   });
   const play = page.getByTestId("tm-play");
   await play.click();
-  // 播放需要 (max−min+1) 个 tick：种子帧落在最小年，之后每年一帧到顶；再留 3D 重建余量
+  // 播放需要 (max−min+1) 个 tick：种子帧落在最小年，之后每年一帧到顶；留足 2D 防抖重建余量
   await expect(play).toHaveAttribute("aria-pressed", "false",   // 播完自动停止
-    { timeout: (max - min + 2) * 420 + 4_000 });
+    { timeout: (max - min + 2) * 420 + 8_000 });
   await expect(play).not.toContainText("⏸");                    // 按钮回到 ▶
   const seq = await page.evaluate(() => (window as unknown as { __tmSeq?: string[] }).__tmSeq);
   expect(seq?.[0], "播放起点必须钉在最小年份").toBe(String(min));

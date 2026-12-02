@@ -1,16 +1,14 @@
 import Link from "next/link";
-import ThemeIllust from "@/components/ThemeIllust";
 
-/** 海报式 404(riso 版画风;majorelle 花砖工坊;wuxia 雕版匠人+退隐江湖配文)。 */
+/** v3 极简 404。 */
 export default function NotFound() {
   return (
     <div className="page">
-      <div className="notfound-poster">
-        <ThemeIllust name="press-house" size={190} />
-        <div className="notfound-num">404</div>
-        <p className="notfound-caption">此页尚未印出</p>
+      <div className="empty-state" style={{ padding: "96px 0" }}>
+        <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-0.02em" }}>404</div>
+        <b>此页尚未印出</b>
         <p className="kv" style={{ color: "var(--ink-2)" }}>
-          你找的页面不在装订册里——也许被归档,或从未存在。
+          你找的页面不在装订册里——也许被归档，或从未存在。
         </p>
         <Link href="/" className="btn">回到文献库 →</Link>
       </div>

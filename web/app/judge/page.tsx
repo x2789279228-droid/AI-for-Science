@@ -5,7 +5,6 @@
  * 无后端依赖、无自动流程/自动播放；工程证据数字与 README/最新 checklist 手动同步。
  */
 import Link from "next/link";
-import Stamp from "@/components/Stamp";
 import { EVIDENCE } from "@/lib/evidence";
 
 const ROUTE: { title: string; desc: string; href: string; cta: string }[] = [
@@ -57,7 +56,9 @@ export default function JudgePage() {
 
         <div className="card card-in" style={{ ["--i" as string]: 1 }}>
           <h2 style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            工程证据 <Stamp kind="verified" size="sm" tip={`数字由 scripts/write_evidence.py 生成（${EVIDENCE.generatedAt}）`} />
+            工程证据{" "}
+            <span className="badge ok"
+              title={`数字由 scripts/write_evidence.py 生成（${EVIDENCE.generatedAt}）`}>✓ 自动生成</span>
           </h2>
           <div className="judge-evidence num">
             {EVIDENCE_ITEMS.map(([k, v]) => (

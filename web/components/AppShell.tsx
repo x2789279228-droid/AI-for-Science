@@ -3,25 +3,15 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
 import {
   Health, Paper, convKeyFor, deleteConversation, fetchHealth, listConversations, listPapers,
   renameConversation,
 } from "@/lib/api";
 import { IslandProvider, useIsland } from "@/lib/island";
-import { RisoFlagGlyph } from "./Illustrations";
-import { MedinaArchGlyph } from "./MedinaIllustrations";
-import { SwordGlyph } from "./WuxiaIllustrations";
-import WuxiaTagline from "./WuxiaTagline";
-import CommandPalette from "./shell/CommandPalette";
-import { SIDE_MOTTO } from "@/lib/wuxia-quotes";
 import { ShellProvider, useShell } from "./ShellContext";
-import AppearancePanel from "./AppearancePanel";
-import BrandIntro from "./BrandIntro";
-import DynamicIsland from "./DynamicIsland";
 import ChatHistoryList, { ConversationItem } from "./chat/ChatHistoryList";
 import {
-  Activity, Chat, Compass, Eye, Graph, Judge, Library, LogoMark, Palette, PanelLeft, Pen, Plus, Reader,
+  Activity, Chat, Compass, Eye, Graph, Judge, Library, LogoMark, PanelLeft, Pen, Plus, Reader,
 } from "./icons";
 
 /** 跨组件会话协调事件（window CustomEvent，静默无 toast）：
@@ -61,14 +51,12 @@ function relTime(ts: number): string {
   return `${Math.round(s / 86400)}天前`;
 }
 
-/** 组合根:Shell(沉浸/折叠/intro 信号) + Island(全局事件) + 品牌动画 + 动态岛 */
+/** 组合根:Shell(沉浸/折叠信号) + Island(全局事件)。v3：品牌动画/动态岛/外观面板/⌘K 星门下线 */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ShellProvider>
       <IslandProvider>
         <ShellFrame>{children}</ShellFrame>
-        <BrandIntro />
-        <DynamicIsland />
       </IslandProvider>
     </ShellProvider>
   );
@@ -77,7 +65,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 function ShellFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { immersive, setImmersive, collapsed, toggleCollapsed, theme, docMode, setDocMode } = useShell();
+  const { immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode } = useShell();
   const isGeneral = docMode === "general";
   const isChat = pathname === "/chat";
   const [papers, setPapers] = useState<Paper[]>([]);
@@ -85,10 +73,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const island = useIsland();
   const llmPrev = useRef<boolean | null>(null);
   const [refsCount, setRefsCount] = useState<number | null>(null);
-  const [skinOpen, setSkinOpen] = useState(false);      // 外观面板开合(v1.3)
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConv, setActiveConv] = useState("");
-  const [paletteOpen, setPaletteOpen] = useState(false);   // ⌘K 星门（子午星图 P0-lite）
 
   // 数据规模行 refs 数:C2 首页工作台拉取图谱统计后写入 sessionStorage,侧栏读缓存(零额外请求)
   useEffect(() => {
@@ -147,7 +133,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     if (!visible) router.replace("/");
   }, [isGeneral, pathname, router]);
 
-  // LLM 可用性翻转 → 动态岛 ping(每会话只在状态变化时提示)
+  // LLM 可用性翻转 → 岛事件 ping(每会话只在状态变化时提示)
   useEffect(() => {
     const avail = health?.llm.available;
     if (avail === undefined) return;
@@ -159,14 +145,9 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     llmPrev.current = avail;
   }, [health, island]);
 
-  // 快捷键 [ 折叠侧边栏(输入控件聚焦时不拦截)；⌘K/Ctrl+K 星门开合
+  // 快捷键 [ 折叠侧边栏(输入控件聚焦时不拦截)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
-        e.preventDefault();
-        setPaletteOpen((v) => !v);
-        return;
-      }
       const t = e.target as HTMLElement | null;
       const inInput = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"
         || t.tagName === "SELECT" || t.isContentEditable);
@@ -217,12 +198,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
       <aside className="sidebar">
         {/* 1. 品牌行 */}
         <div className="side-brand">
-          <span className="brand-mark">
-            {theme === "riso" ? <RisoFlagGlyph size={22} />
-              : theme === "majorelle" ? <MedinaArchGlyph size={22} />
-              : theme === "wuxia" ? <SwordGlyph size={22} />
-              : <LogoMark size={22} />}
-          </span>
+          <span className="brand-mark"><LogoMark size={22} /></span>
           {!collapsed && <span className="brand-name">Meridian</span>}
           {!collapsed && <span className="brand-badge">{isGeneral ? "DOCS" : "SCHOLAR"}</span>}
           {!collapsed && <span style={{ flex: 1 }} />}
@@ -236,7 +212,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        {/* 2. 新对话（ChatGLM 式整宽主按钮；已在 /chat 时就地新建，否则跳转） */}
+        {/* 2. 新对话（整宽主按钮；已在 /chat 时就地新建，否则跳转） */}
         <Link href="/chat" className="side-cta" title="新对话"
           onClick={() => newChat()}>
           <Plus size={16} /> {!collapsed && "新对话"}
@@ -258,12 +234,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
             return (
               <Link key={href} href={href}
                 title={collapsed ? label : undefined}
-                className={`side-item ${active ? "active" : ""} nav-in`}
+                className={`side-item ${active ? "active" : ""}`}
                 style={{ ["--i" as string]: i }}>
-                {active && (
-                  <motion.span layoutId="nav-pill" className="nav-pill"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }} />
-                )}
                 <Icon size={16} />
                 {!collapsed && <span>{label}</span>}
               </Link>
@@ -298,8 +270,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
               title={isGeneral ? "切换到专业模式" : "切换到普通模式"}
               onClick={() => setDocMode(isGeneral ? "scholar" : "general")}
               style={{ width: 24, height: 24, padding: 0, display: "inline-flex",
-                alignItems: "center", justifyContent: "center", borderRadius: 8,
-                color: isGeneral ? "var(--accent)" : "inherit" }}>
+                alignItems: "center", justifyContent: "center", borderRadius: 8 }}>
               <Reader size={13} />
             </button>
           </div>
@@ -335,15 +306,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* 武侠立言(仅 wuxia):侧栏右缘竖排站桩铭志 */}
-        {theme === "wuxia" && !collapsed && (
-          <div className="side-motto" data-testid="side-motto"
-            title={`${SIDE_MOTTO.text} —— ${SIDE_MOTTO.from}`}>
-            {SIDE_MOTTO.text}
-          </div>
-        )}
-
-        {/* 6. 底部：用户行 + 外观 + （折叠态）展开钮 */}
+        {/* 6. 底部：用户行 + 状态点 + （折叠态）展开钮 */}
         <div className="side-footer">
           <span className="avatar">M</span>
           {!collapsed && <span className="side-user">Meridian Demo</span>}
@@ -351,20 +314,6 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
             title={health
               ? `LLM ${health.llm.available ? `就绪(${health.llm.model})` : "不可用·抽取式降级"} · Dense ${health.dense ? "开" : "关"}`
               : "后端未连接"} />
-          <button type="button" className="side-kbd" data-testid="cmdk-open"
-            title="命令面板（Ctrl/⌘ K）：跳页面、打开文献"
-            onClick={() => setPaletteOpen(true)}>⌘K</button>
-          {/* 外观面板唤起钮(v1.3 恢复切换器):Palette 图标 + 相对定位锚点 */}
-          <div className="skin-anchor">
-            <button className="mini-btn" data-testid="appearance-btn"
-              onClick={() => setSkinOpen((v) => !v)} aria-haspopup="dialog" aria-expanded={skinOpen}
-              title="外观（皮肤）"
-              style={{ width: 24, height: 24, padding: 0, display: "inline-flex",
-                alignItems: "center", justifyContent: "center", borderRadius: 8 }}>
-              <Palette size={13} />
-            </button>
-            <AppearancePanel open={skinOpen} onClose={() => setSkinOpen(false)} />
-          </div>
           {collapsed && (
             <button className="mini-btn" onClick={toggleCollapsed}
               title="展开侧边栏（[）"
@@ -378,13 +327,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
       </aside>
 
       <main className="main">
-        <WuxiaTagline />
         {children}
       </main>
-
-      <CommandPalette open={paletteOpen}
-        pages={NAV.map(({ href, label }) => ({ href, label }))}
-        onClose={() => setPaletteOpen(false)} />
 
       {immersive && (
         <button className="immersive-exit" data-testid="immersive-exit"

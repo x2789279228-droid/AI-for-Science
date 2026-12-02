@@ -8,9 +8,6 @@ import {
 } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 import { useShell } from "@/components/ShellContext";
-import ThemeIllust from "@/components/ThemeIllust";
-import { WorkbenchStats, WorkbenchPulse } from "@/components/home/Workbench";
-import ObservatoryHero from "@/components/home/ObservatoryHero";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { Alert, Upload } from "@/components/icons";
 
@@ -308,12 +305,7 @@ export default function LibraryPage() {
   return (
     <div className="page">
       <div className="page-inner" style={{ maxWidth: 1080 }}>
-        {/* 研究工作台:数据带 + Pulse 双卡(§3 首页叙事层)——学术向，普通模式不渲染 */}
-        {!isGeneral && <ObservatoryHero paperCount={papers.length} />}
-        {!isGeneral && <WorkbenchStats paperCount={papers.length} />}
-        {!isGeneral && <WorkbenchPulse />}
-
-        {/* 文献库分区(原有列表/上传逻辑整体下移,逻辑零改动) */}
+        {/* v3：观星台首屏/工作台下线（对话优先首页在阶段 1 落地）；本页保留文献库分区 */}
         <h2 className="wb-section-title">{isGeneral ? "文档库" : "文献库"}</h2>
 
         <div className="card card-in" style={{ ["--i" as string]: 0 }}>
@@ -368,11 +360,7 @@ export default function LibraryPage() {
         <div className="card card-in" style={{ ["--i" as string]: 1 }}>
           <h2>已入库（{papers.length}）</h2>
           {papers.length === 0 && (
-            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)",
-              flexWrap: "wrap" }}>
-              <ThemeIllust name="night-reader" size={160} />
-              <p className="kv">{isGeneral ? "暂无文档，先上传一份 PDF。" : "暂无论文，先上传一份 PDF。"}</p>
-            </div>
+            <p className="kv">{isGeneral ? "暂无文档，先上传一份 PDF。" : "暂无论文，先上传一份 PDF。"}</p>
           )}
           {grouped.groups.map(({ group, rows }) => {
             const collapsed = !!collapsedFams[group.family_id];

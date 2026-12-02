@@ -19,8 +19,7 @@ import {
   generateDiagram, listPapers, streamWriting, zh2enTranslate,
 } from "@/lib/api";
 import type { Paper } from "@/lib/api";
-import { useShell } from "@/components/ShellContext";
-import { canvasTheme, themeMermaid } from "@/lib/theme-registry";
+import { canvasTheme } from "@/lib/canvas-palette";
 
 type Tab = "write" | "viz" | "translate" | "diagram";
 
@@ -45,7 +44,6 @@ type ChartSpecExt = ChartOut["spec"] & {
 function EChart({ spec }: { spec: ChartOut["spec"] }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const instRef = useRef<EChartsType | null>(null);
-  const { theme } = useShell();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -55,7 +53,7 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
       instRef.current?.dispose();
       const chart = echarts.init(ref.current);
       instRef.current = chart;
-      const pal = canvasTheme(theme);   // 画布色随皮肤切换
+      const pal = canvasTheme();   // v3 单主题常量色板
       // v1.6 深色适配四件套：图例/轴文字、轴线、分隔线随肤取色（wuxia 深底下默认深灰文字不可读）
       const axis = {
         axisLabel: { color: pal.text },
@@ -107,7 +105,7 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
       }
     })();
     return () => { alive = false; instRef.current?.dispose(); instRef.current = null; };
-  }, [spec, theme]);
+  }, [spec]);
   return <div ref={ref} style={{ width: "100%", height: 360 }} />;
 }
 
@@ -154,18 +152,16 @@ function Radar3DLayers({ spec }: { spec: ChartOut["spec"] }) {
   );
 }
 
-/** mermaid 源码预览（render 通过才显示，语法校验可视化）。
- *  主题随皮肤映射（v1.4 深色适配条款①）：wuxia 玄墨底用 dark，浅色皮肤用 neutral。 */
+/** mermaid 源码预览（render 通过才显示，语法校验可视化）。v3 固定 default 主题。 */
 function MermaidPreview({ code }: { code: string }) {
   const [svg, setSvg] = useState("");
   const [err, setErr] = useState("");
-  const { theme } = useShell();
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
         const mermaid = (await import("mermaid")).default;
-        mermaid.initialize({ startOnLoad: false, theme: themeMermaid[theme] });
+        mermaid.initialize({ startOnLoad: false, theme: "default" });
         const { svg } = await mermaid.render(`mmd-${Date.now()}`, code);
         if (alive) { setSvg(svg); setErr(""); }
       } catch (e) {
@@ -173,7 +169,7 @@ function MermaidPreview({ code }: { code: string }) {
       }
     })();
     return () => { alive = false; };
-  }, [code, theme]);
+  }, [code]);
   if (err) return <p className="kv" style={{ color: "var(--warn)" }}>mermaid 校验失败：{err.slice(0, 120)}</p>;
   return svg ? <div dangerouslySetInnerHTML={{ __html: svg }} /> : <p className="kv">渲染中…</p>;
 }

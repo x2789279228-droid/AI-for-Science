@@ -9,10 +9,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import type { Graph as G6Graph } from "@antv/g6";
 import { loadG6 } from "@/lib/g6-loader";
-import StarMap3D from "@/components/stage/StarMap3D";
 import TimeMachine from "@/components/graph/TimeMachine";
 import { computeWindowStats, paperEffectiveYear, starVisible, type WindowStats } from "@/lib/tm-stats";
 import {
@@ -22,12 +20,11 @@ import {
 import type { HullOptions } from "@antv/g6/lib/plugins/hull/index";
 import { useIsland } from "@/lib/island";
 import { useShell } from "@/components/ShellContext";
-import { canvasTheme } from "@/lib/theme-palettes";
+import { canvasTheme } from "@/lib/canvas-palette";
 import { Maximize } from "@/components/icons";
 import type { Paper } from "@/lib/api";
 
-// 社区色板按主题收敛于 lib/theme-registry.ts（v1.6 起真身；theme-palettes 仅为 shim，
-// v1.3，design-tokens 使用规则 6）
+// v3：画布色板收敛于 lib/canvas-palette.ts（单一常量板，四皮肤体系已下线）
 
 const ROLE_BADGE: Record<string, string> = { cornerstone: "🪨 基石", peripheral: "🌿 边缘衍生" };
 
@@ -77,7 +74,7 @@ export default function GraphPage() {
   const [selected, setSelected] = useState<GraphNode | null>(null);
   const [selectedEdges, setSelectedEdges] = useState<FullGraph["edges"]>([]);
   const [err, setErr] = useState("");
-  const { immersive, setImmersive, theme } = useShell();
+  const { immersive, setImmersive } = useShell();
   const island = useIsland();
   // 沉浸切换的画布适配：原实现用 epoch +400ms 强制重建实例——但 G6 v5 的
   // destroy() 是异步的，同步重建会导致旧实例渲染层残留（画布叠两幅图）。
@@ -89,11 +86,9 @@ export default function GraphPage() {
   const [showPicker, setShowPicker] = useState(false);
   const [infoOpen, setInfoOpen] = useState(true);   // 图谱信息 popover(默认展开,保持统计可见)
 
-  // 子午星图 P1：3D 星图 / 平面（G6）双模式；WebGL 不可用自动回落平面（e2e ⑬ 同一画布契约）
-  const [mode3d, setMode3d] = useState(true);
-  const [webglOk, setWebglOk] = useState<boolean | null>(null);   // null=未探测
+  // v3：3D 星图下线（three / 3d-force-graph 移除），G6 平面画布为唯一模式；
+  // 背景星野数据（/api/graph/sky）保留——时间机统计与「背景星」chip 仍消费
   const [sky, setSky] = useState<GraphSky | null>(null);
-  const use2D = webglOk === false || !mode3d;
 
   // ---- 时序生态（第 4 步）：星图时间机 ----
   // tmRange=[null,null] 为默认（与今天渲染一致）；上/下界取自 graph.nodes 与 sky.refs
@@ -152,13 +147,6 @@ export default function GraphPage() {
     return { earlier, later };
   }, [graph, selected]);
 
-  useEffect(() => {
-    try {
-      const c = document.createElement("canvas");
-      setWebglOk(!!(c.getContext("webgl2") || c.getContext("webgl")));
-    } catch { setWebglOk(false); }
-  }, []);
-
   // 整批领域综述
   const [surveySections, setSurveySections] = useState<SurveySection[]>([]);
   const [surveyNote, setSurveyNote] = useState("");
@@ -208,13 +196,13 @@ export default function GraphPage() {
   }, [pickedIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (use2D || !graph2d || !containerRef.current) return;
+    if (!graph2d || !containerRef.current) return;
     let disposed = false;
     let cleanup: () => void = () => {};
     // G6 动态加载（性能修复：约 500kB 的库不进首包），就绪后再建画布
     loadG6().then(({ Graph }) => {
       if (disposed || !containerRef.current) return;
-    const pal = canvasTheme(theme);          // 画布色随皮肤切换（重建画布）
+    const pal = canvasTheme();               // v3 单一常量色板
     // G6 v5 约定：业务字段放 data 挂载点，style 回调从 d.data 读取
     // §5.3 社区凸包：按 Louvain community 分组的 Hull 插件（fill=社区色 8% 透明度）。
     // 失败风险兜底：Hull options 类型不符会在 render 时报错并被下方 catch 捕获，
@@ -427,7 +415,7 @@ export default function GraphPage() {
     ro.observe(containerRef.current);
     });
     return () => { disposed = true; cleanup(); };
-  }, [graph2d, theme, use2D]);
+  }, [graph2d]);
 
   const runSummary = () => {
     if (summarizing || !graph) return;
@@ -585,24 +573,6 @@ export default function GraphPage() {
                   ⓘ 图谱信息
                 </button>
                   <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <span className="seg" style={{ display: "inline-flex", padding: 2, border: "1px solid var(--line)", borderRadius: 8 }}>
-                    <button className={`chip ${!use2D ? "accent" : ""}`} style={{ cursor: "pointer", border: 0 }}
-                      data-testid="mode-star"
-                      title="3D 星图（three 惰性加载 · WebGL 不可用自动回落平面）"
-                      onClick={() => {
-                        if (webglOk === false) {
-                          island.emit({ key: "starmap", kind: "info", title: "WebGL 不可用 · 已回落平面图谱" });
-                          return;
-                        }
-                        setMode3d(true);
-                      }}>
-                      3D 星图
-                    </button>
-                    <button className={`chip ${use2D ? "accent" : ""}`} style={{ cursor: "pointer", border: 0 }}
-                      data-testid="mode-2d" onClick={() => setMode3d(false)}>
-                      平面
-                    </button>
-                  </span>
                   <button className={`chip ${showPicker ? "accent" : ""}`} style={{ cursor: "pointer" }}
                     onClick={() => setShowPicker((v) => !v)}>
                     选择论文（{pickedIds.length || "全部"}）
@@ -765,21 +735,11 @@ export default function GraphPage() {
               // 遮罩只罩画布以外的页面区域。z-92 介于遮罩(90)与抽屉(95)之间。
               zIndex: selected ? 92 : undefined,
             }}>
-              {/* data-visible-nodes/edges：平面模式实际渲染的节点/边数（e2e 据此断言过滤与统计同口径） */}
+              {/* data-visible-nodes/edges：实际渲染的节点/边数（e2e 据此断言过滤与统计同口径） */}
               <div ref={containerRef} data-testid="graph-2d"
                 data-visible-nodes={graph2d?.nodes.length ?? 0}
                 data-visible-edges={graph2d?.edges.length ?? 0}
-                style={{ width: "100%", height: "100%", display: use2D ? "block" : "none" }} />
-              {!use2D && (
-                <div style={{ position: "absolute", inset: 0 }}>
-                  <StarMap3D graph={graph} sky={sky} theme={theme}
-                    yearRange={tmRange}
-                    onSelect={(n) => {
-                      setSelected(n);
-                      setSelectedEdges(n ? graph.edges.filter((e) => e.source === n.paper_id || e.target === n.paper_id) : []);
-                    }} />
-                </div>
-              )}
+                style={{ width: "100%", height: "100%" }} />
               {/* 时序生态（第 4 步）：星图时间机——底部居中；≤1100px 通栏（globals.css） */}
               <TimeMachine minYear={tmBounds[0]} maxYear={tmBounds[1]}
                 range={tmRange} onRange={setTmRange} stats={tmStats} />
@@ -796,17 +756,11 @@ export default function GraphPage() {
               </div>
             </div>
 
-            {/* 节点详情抽屉：点击节点右侧弹簧滑入，点遮罩/空白画布关闭 */}
-            <AnimatePresence>
-              {selected && (
-                <>
-                  <motion.div className="drawer-mask" key="g-mask"
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    onClick={() => setSelected(null)} />
-                  <motion.aside className="drawer" key="g-drawer" data-testid="graph-drawer"
-                    initial={{ x: "105%" }} animate={{ x: 0 }} exit={{ x: "105%" }}
-                    transition={{ type: "spring", stiffness: 320, damping: 32 }}>
+            {/* 节点详情抽屉：点击节点右侧滑入，点遮罩/空白画布关闭（v3：CSS 过渡替代 framer-motion） */}
+            {selected && (
+              <>
+                <div className="drawer-mask" onClick={() => setSelected(null)} />
+                <aside className="drawer open" data-testid="graph-drawer">
                     <div style={{ display: "flex", alignItems: "center", gap: 8,
                       padding: "var(--space-4)", borderBottom: "1px solid var(--line)",
                       flexShrink: 0 }}>
@@ -877,10 +831,9 @@ export default function GraphPage() {
                         </p>
                       ))}
                     </div>
-                  </motion.aside>
-                </>
-              )}
-            </AnimatePresence>
+                </aside>
+              </>
+            )}
 
             {summary && (
               <div className="card card-in" style={{ ["--i" as string]: 2 }}>

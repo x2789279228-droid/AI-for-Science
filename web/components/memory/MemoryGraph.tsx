@@ -9,8 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MemoryEdge, MemoryEvent } from "@/lib/api";
 import { loadG6 } from "@/lib/g6-loader";
-import { canvasTheme } from "@/lib/theme-palettes";
-import type { Theme } from "@/lib/theme-registry";
+import { canvasTheme } from "@/lib/canvas-palette";
 
 export const KIND_COLOR: Record<string, string> = {
   hypothesis: "#b5493a",        // accent 系
@@ -30,10 +29,9 @@ const EDGE_COLOR: Record<string, string> = {
   refutes: "#b5493a", supersedes: "#8a5a1a", supports: "#2e7d5b",
 };
 
-export default function MemoryGraph({ events, edges, theme, height = 320 }: {
+export default function MemoryGraph({ events, edges, height = 320 }: {
   events: MemoryEvent[];
   edges: MemoryEdge[];
-  theme: Theme;
   height?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,7 +43,7 @@ export default function MemoryGraph({ events, edges, theme, height = 320 }: {
     let inst: { destroy?: () => void } | null = null;
     loadG6().then(({ Graph }) => {
       if (disposed || !containerRef.current) return;
-      const pal = canvasTheme(theme);
+      const pal = canvasTheme();
       try {
         // dev StrictMode 双挂载/依赖变化会重复实例化：先清空容器防 canvas 叠加
         containerRef.current.innerHTML = "";
@@ -103,7 +101,7 @@ export default function MemoryGraph({ events, edges, theme, height = 320 }: {
       disposed = true;
       try { inst?.destroy?.(); } catch { /* 画布已卸载 */ }
     };
-  }, [events, edges, theme]);
+  }, [events, edges]);
 
   if (!events.length) {
     return (

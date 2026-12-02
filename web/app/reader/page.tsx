@@ -12,20 +12,16 @@ import { listPapers } from "@/lib/api";
 import type { Paper } from "@/lib/api";
 import { Library, Reader } from "@/components/icons";
 import { useShell } from "@/components/ShellContext";
-import ThemeIllust from "@/components/ThemeIllust";
 
 interface ShelfBook {
   paper: Paper;
   savedPage?: number;   // 续读页码(1 基,来自 rdpos 存档)
 }
 
-/** 封面渐变三款轮换(全部在品牌蓝阶内)。
- *  ⚠ 仅 classic 生效：riso/majorelle/wuxia 由 globals.css 各自 [data-theme] .book 块
- *  整体接管封面设计（含 !important 背景覆盖，属各肤艺术指导而非补丁）。新增皮肤必须
- *  同步补该块，否则书架回落 classic 蓝阶渐变——同步点已在 design-tokens.md 使用规则 7 备案。 */
+/** 封面渐变三款轮换（全部在品牌蓝阶内，v3 单主题）。 */
 const COVER_STYLES = [
   "linear-gradient(165deg, var(--blue-500) 0%, var(--blue-700) 100%)",
-  "linear-gradient(165deg, var(--sky-500) 0%, var(--blue-600) 100%)",
+  "linear-gradient(165deg, var(--blue-400) 0%, var(--blue-600) 100%)",
   "linear-gradient(165deg, var(--blue-600) 0%, var(--gray-900) 100%)",
 ];
 
@@ -65,13 +61,9 @@ export default function ReaderShelfPage() {
         {loading && <div className="card"><p className="kv">加载书架中…</p></div>}
 
         {!loading && books.length === 0 && (
-          <div className="card card-in" style={{ display: "flex", gap: "var(--space-5)",
-            alignItems: "center", flexWrap: "wrap" }}>
-            <ThemeIllust name="night-reader" size={190} />
-            <div>
-              <p style={{ fontWeight: 600, marginBottom: 4 }}>书架空空</p>
-              <p className="kv">先到「文献库」上传一份 PDF,解析完成后这里会摆上你的第一本书。</p>
-            </div>
+          <div className="card card-in">
+            <p style={{ fontWeight: 600, marginBottom: 4 }}>书架空空</p>
+            <p className="kv">先到「文献库」上传一份 PDF,解析完成后这里会摆上你的第一本书。</p>
           </div>
         )}
 

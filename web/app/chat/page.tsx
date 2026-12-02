@@ -14,7 +14,6 @@ import { API } from "@/lib/api";
 import { Activity, ChevronRight, List, Spark } from "@/components/icons";
 import { useShell } from "@/components/ShellContext";
 import { useIsland } from "@/lib/island";
-import Stamp from "@/components/Stamp";
 import TracePanel from "@/components/chat/TracePanel";
 import ChartCard from "@/components/chat/ChartCard";
 import GraphConstellation from "@/components/chat/GraphConstellation";
@@ -1280,7 +1279,7 @@ function Claims({ claims, anchors, hits, onEvidence }: {
       <button className="think-head claims-head" data-testid="claims-toggle"
         onClick={() => setExpanded((v) => !v)}
         title="L1-L4 校验 · 展开逐条查看论断与出处">
-        <Stamp kind="verified" size="xs" />
+        <span className="badge ok">✓ 校验通过</span>
         <span>
           逐论断溯源 · {claims.length} 条
           {supported > 0 && `（已验证 ${supported}` }
@@ -1301,7 +1300,7 @@ function Claims({ claims, anchors, hits, onEvidence }: {
           onClick={() => setOpen(open === i ? null : i)}>
           <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "baseline",
             flexWrap: "wrap" }}>
-            {c.status === "supported" && <Stamp kind="verified" size="xs" />}
+            {c.status === "supported" && <span className="badge ok">✓ 已验证</span>}
             {c.status === "supported"
               ? <span className="badge ok">已验证</span>
               : c.status === "needs_check"

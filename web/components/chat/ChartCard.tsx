@@ -1,123 +1,120 @@
 "use client";
 
 /**
- * 子午星图 P3：问答图表真渲染（chart_spec 声明式下发 → ECharts）。
- * - echarts 约 1MB：动态 import（同 copilot 模式），不进 /chat 首包
- * - 主题：社区色环/轴文字/分隔线取 CANVAS[theme]（design-tokens 使用规则 6），
- *   随皮肤换装（玄墨=墨彩系，classic=经典系）
- * - 兜底：echarts 加载/初始化失败 → 回落原 CSS 条（不阻塞回答）
- * - 语义保持：标题/轴标签/provenance 文案与原 CSS 条版本一致
+ * v3：问答图表（chart_spec 声明式下发 → 纯 SVG 渲染）。
+ * - 原 ECharts（约 1MB 动态包）随装饰层下线；bar/line/pie 三型用确定性 SVG 实现，
+ *   单色 --accent + 灰阶，零依赖、零首包成本
+ * - 语义保持：标题/轴标签/provenance 文案与原版本一致
  */
-import { useEffect, useRef, useState } from "react";
 import type { ChartSpec } from "@/lib/api";
-import { canvasTheme } from "@/lib/theme-registry";
-import { useShell } from "@/components/ShellContext";
 
-/** 原声明式 CSS 条（echarts 不可用时的如实降级，样式不变）。 */
-function LegacyBars({ spec }: { spec: ChartSpec }) {
-  const max = Math.max(...spec.data.map((d) => Math.abs(d.value)), 0.0001);
+const W = 680, H = 240, PAD_L = 44, PAD_B = 34, PAD_T = 12, PAD_R = 8;
+
+function fmt(v: number): string {
+  if (Math.abs(v) >= 1000) return `${Math.round(v / 100) / 10}k`;
+  return `${Math.round(v * 100) / 100}`;
+}
+
+/** bar / line：直角坐标系。 */
+function Cartesian({ spec }: { spec: ChartSpec }) {
+  const data = spec.data.slice(0, 12);           // 超 12 类降采样展示，provenance 说明全量
+  const max = Math.max(...data.map((d) => d.value), 0.0001);
+  const iw = W - PAD_L - PAD_R, ih = H - PAD_T - PAD_B;
+  const step = iw / data.length;
+  const y = (v: number) => PAD_T + ih * (1 - v / max);
+  const ticks = [0, 0.5, 1].map((f) => ({ f, v: max * f }));
+  const rot = data.some((d) => String(d.label).length > 6) && data.length > 5;
   return (
-    <>
-      {spec.data.map((d, i) => (
-        <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-          <span className="kv" style={{ width: 120, overflow: "hidden",
-            textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right" }}>{d.label}</span>
-          <div style={{ flex: 1, height: 14, background: "var(--surface-2)", borderRadius: 3 }}>
-            <div style={{ width: `${Math.round((Math.abs(d.value) / max) * 100)}%`,
-              height: "100%", background: "var(--accent)", borderRadius: 3 }} />
-          </div>
-          <span className="kv" style={{ minWidth: 48 }}>{d.value}</span>
-        </div>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img"
+      aria-label={spec.title || "数据图表"}>
+      {ticks.map(({ f, v }, i) => (
+        <g key={i}>
+          <line x1={PAD_L} x2={W - PAD_R} y1={y(v)} y2={y(v)}
+            stroke="var(--line)" strokeWidth={1} />
+          <text x={PAD_L - 6} y={y(v) + 3} textAnchor="end" fontSize={10}
+            fill="var(--ink-3)">{fmt(v)}</text>
+          {f === 0 && <line x1={PAD_L} x2={W - PAD_R} y1={y(v)} y2={y(v)}
+            stroke="var(--line-strong)" strokeWidth={1} />}
+        </g>
       ))}
-    </>
+      {spec.type === "bar" && data.map((d, i) => {
+        const bw = Math.min(step * 0.62, 42);
+        const x = PAD_L + step * i + (step - bw) / 2;
+        const top = y(d.value);
+        return (
+          <g key={i}>
+            <rect x={x} y={top} width={bw} height={PAD_T + ih - top} rx={3}
+              fill="var(--accent)" opacity={0.88} />
+            <title>{`${d.label}：${d.value}`}</title>
+          </g>
+        );
+      })}
+      {spec.type === "line" && (
+        <g>
+          <polyline fill="none" stroke="var(--accent)" strokeWidth={2.4}
+            points={data.map((d, i) =>
+              `${PAD_L + step * i + step / 2},${y(d.value)}`).join(" ")} />
+          {data.map((d, i) => (
+            <g key={i}>
+              <circle cx={PAD_L + step * i + step / 2} cy={y(d.value)} r={3.5}
+                fill="var(--accent)" />
+              <title>{`${d.label}：${d.value}`}</title>
+            </g>
+          ))}
+        </g>
+      )}
+      {data.map((d, i) => (
+        <text key={i}
+          x={spec.type === "bar"
+            ? PAD_L + step * i + step / 2
+            : PAD_L + step * i + step / 2}
+          y={H - PAD_B + 14}
+          textAnchor={rot ? "end" : "middle"}
+          fontSize={10} fill="var(--ink-3)"
+          transform={rot
+            ? `rotate(-24 ${PAD_L + step * i + step / 2} ${H - PAD_B + 14})`
+            : undefined}>
+          {String(d.label).slice(0, 10)}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+/** pie：环形图（stroke-dasharray 扇区，灰阶辅助色）。 */
+function Donut({ spec }: { spec: ChartSpec }) {
+  const data = spec.data.slice(0, 8);
+  const total = Math.max(data.reduce((s, d) => s + Math.abs(d.value), 0), 0.0001);
+  const R = 80, C = 2 * Math.PI * R;
+  const shades = ["var(--accent)", "var(--ink-2)", "var(--ink-3)", "var(--line-strong)",
+    "var(--line)", "color-mix(in srgb, var(--accent) 55%, var(--surface-2))",
+    "color-mix(in srgb, var(--accent) 35%, var(--surface-2))",
+    "color-mix(in srgb, var(--accent) 20%, var(--surface-2))"];
+  let acc = 0;
+  return (
+    <svg viewBox="0 0 240 190" style={{ width: "100%", maxWidth: 340, height: "auto",
+      display: "block", margin: "0 auto" }} role="img" aria-label={spec.title || "数据图表"}>
+      {data.map((d, i) => {
+        const frac = Math.abs(d.value) / total;
+        const dash = `${frac * C} ${C - frac * C}`;
+        const off = -acc * C;
+        acc += frac;
+        return (
+          <g key={i}>
+            <circle cx={120} cy={95} r={R} fill="none" stroke={shades[i % shades.length]}
+              strokeWidth={34} strokeDasharray={dash} strokeDashoffset={off}
+              transform="rotate(-90 120 95)" />
+            <title>{`${d.label}：${d.value}（${Math.round(frac * 100)}%）`}</title>
+          </g>
+        );
+      })}
+      <text x={120} y={99} textAnchor="middle" fontSize={13} fontWeight={600}
+        fill="var(--ink)">{fmt(total)}</text>
+    </svg>
   );
 }
 
 export default function ChartCard({ spec }: { spec: ChartSpec }) {
-  const { theme } = useShell();
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const [mode, setMode] = useState<"loading" | "ok" | "fail">("loading");
-
-  useEffect(() => {
-    let dead = false;
-    let chart: { dispose(): void; resize(): void } | null = null;
-    let onResize: (() => void) | null = null;
-    setMode("loading");
-    (async () => {
-      try {
-        const box = boxRef.current;
-        if (!box) return;
-        const mod = await import("echarts");
-        const echarts = mod.default ?? mod;
-        if (dead || !boxRef.current) return;
-        const pal = canvasTheme(theme);
-        const labels = spec.data.map((d) => String(d.label));
-        const values = spec.data.map((d) => d.value);
-        const catAxis = {
-          type: "category" as const,
-          data: labels,
-          axisLabel: { color: pal.text, fontSize: 11,
-            rotate: labels.some((l) => l.length > 6) && labels.length > 5 ? 24 : 0,
-            interval: 0, width: 90, overflow: "truncate" as const },
-          axisLine: { lineStyle: { color: pal.axisLine } },
-          axisTick: { show: false },
-        };
-        const valAxis = {
-          type: "value" as const,
-          name: spec.y_label || undefined,
-          nameTextStyle: { color: pal.textSoft, fontSize: 11 },
-          axisLabel: { color: pal.textSoft, fontSize: 11 },
-          axisLine: { show: false },
-          splitLine: { lineStyle: { color: pal.splitLine } },
-        };
-        const option = spec.type === "pie"
-          ? {
-              backgroundColor: "transparent",
-              tooltip: { trigger: "item" },
-              series: [{
-                type: "pie", radius: ["34%", "66%"],
-                data: spec.data.map((d) => ({ name: String(d.label), value: d.value })),
-                color: pal.community,
-                label: { color: pal.text, fontSize: 11 },
-                labelLine: { lineStyle: { color: pal.axisLine } },
-              }],
-            }
-          : {
-              backgroundColor: "transparent",
-              tooltip: { trigger: "axis" },
-              grid: { left: 8, right: 14, top: 30, bottom: 8, containLabel: true },
-              xAxis: spec.type === "line" ? catAxis : { ...catAxis },
-              yAxis: valAxis,
-              series: [{
-                type: spec.type === "line" ? "line" : "bar",
-                data: values,
-                smooth: spec.type === "line",
-                itemStyle: {
-                  color: pal.community[spec.type === "line" ? 1 : 0],
-                  borderRadius: spec.type === "bar" ? [3, 3, 0, 0] : 0,
-                },
-                lineStyle: { width: 2.4 },
-                symbolSize: 7,
-                barMaxWidth: 42,
-              }],
-            };
-        const inst = echarts.init(box);
-        inst.setOption(option);
-        chart = inst;
-        onResize = () => inst.resize();
-        window.addEventListener("resize", onResize);
-        setMode("ok");
-      } catch {
-        if (!dead) setMode("fail");
-      }
-    })();
-    return () => {
-      dead = true;
-      if (onResize) window.removeEventListener("resize", onResize);
-      try { chart?.dispose(); } catch { /* 忽略 */ }
-    };
-  }, [spec, theme]);
-
   const prov = spec.provenance;
   return (
     <div style={{ marginTop: "var(--space-3)", border: "1px dashed var(--line)",
@@ -125,9 +122,7 @@ export default function ChartCard({ spec }: { spec: ChartSpec }) {
       <p className="kv" style={{ margin: "0 0 var(--space-2)" }}>
         <b>{spec.title || "数据图表"}</b>（{spec.type} · chart_spec 声明式下发）
       </p>
-      {mode !== "ok" && <LegacyBars spec={spec} />}
-      <div ref={boxRef} style={{ width: "100%", height: 260,
-        display: mode === "ok" ? "block" : "none" }} />
+      {spec.type === "pie" ? <Donut spec={spec} /> : <Cartesian spec={spec} />}
       <p className="kv" style={{ margin: "var(--space-2) 0 0" }}>
         横轴「{spec.x_label}」 · 纵轴「{spec.y_label}」
         {prov && ` · 来源 p${prov.page ?? 1} 表${prov.table_id ?? ""}`

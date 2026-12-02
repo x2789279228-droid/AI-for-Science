@@ -1,90 +1,33 @@
-# 皮肤对比度审计（自动生成，请勿手改）
+# 主题对比度审计（自动生成，请勿手改）
 
-- 生成时间：2026-12-02 09:48 +08
+- 生成时间：2026-12-02 19:46 +08
 - 取值源：web/app/tokens.css
-- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；时间机文字：只允许 --stage-ring/--stage-seal 且逐皮肤比值 ≥3.0（<4.5 记 WARN）
+- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；时间机文字：只允许 ['--gray-0', '--gray-25', '--gray-50', '--ink'] 且对 --ink 比值 ≥3.0（<4.5 记 WARN）
 
-## classic
+## classic（单一主题）
 
 | 前景 | 背景 | 对比度 | 结论 | 用途 |
 |---|---|---|---|---|
-| --ink | --bg | 16.70:1 | ✅ PASS | 主文字/主底 |
-| --ink | --surface | 17.75:1 | ✅ PASS | 主文字/卡片 |
-| --ink-2 | --surface | 7.69:1 | ✅ PASS | 次级文字/卡片 |
+| --ink | --bg | 17.72:1 | ✅ PASS | 主文字/主底 |
+| --ink | --surface | 17.72:1 | ✅ PASS | 主文字/卡片 |
+| --ink-2 | --surface | 4.83:1 | ✅ PASS | 次级文字/卡片 |
 | --accent | --accent-contrast | 5.92:1 | ✅ PASS | 主按钮字/accent 底 |
 | --accent | --surface | 5.92:1 | ✅ PASS | 链接与激活文字/卡片 |
-| --ink-3 | --surface | 2.58:1 | ⚠️ WARN | 占位弱化文字/卡片 |
-| --ink-3 | --bg | 2.42:1 | ⚠️ WARN | 占位弱化文字/主底 |
-| --claim-absent | --surface | 5.47:1 | ✅ PASS | absent 中性徽章/卡片 |
-| --stage-ring | --stage-bg | 11.23:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
-| --stage-seal | --stage-bg | 3.16:1 | ⚠️ WARN | 证章朱砂/夜空舞台 |
-| --stage-glow | --stage-bg | 2.37:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
+| --ink-3 | --surface | 2.56:1 | ⚠️ WARN | 占位弱化文字/卡片 |
+| --ink-3 | --bg | 2.56:1 | ⚠️ WARN | 占位弱化文字/主底 |
+| --claim-absent | --surface | 4.83:1 | ✅ PASS | absent 中性徽章/卡片 |
 
-小计：FAIL=0 · WARN=4 · PASS=7
-
-## riso
-
-| 前景 | 背景 | 对比度 | 结论 | 用途 |
-|---|---|---|---|---|
-| --ink | --bg | 14.98:1 | ✅ PASS | 主文字/主底 |
-| --ink | --surface | 16.05:1 | ✅ PASS | 主文字/卡片 |
-| --ink-2 | --surface | 6.51:1 | ✅ PASS | 次级文字/卡片 |
-| --accent | --accent-contrast | 8.81:1 | ✅ PASS | 主按钮字/accent 底 |
-| --accent | --surface | 7.85:1 | ✅ PASS | 链接与激活文字/卡片 |
-| --ink-3 | --surface | 2.94:1 | ⚠️ WARN | 占位弱化文字/卡片 |
-| --ink-3 | --bg | 2.75:1 | ⚠️ WARN | 占位弱化文字/主底 |
-| --claim-absent | --surface | 4.87:1 | ✅ PASS | absent 中性徽章/卡片 |
-| --stage-ring | --stage-bg | 5.96:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
-| --stage-seal | --stage-bg | 5.96:1 | ✅ PASS | 证章朱砂/夜空舞台 |
-| --stage-glow | --stage-bg | 1.93:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
-
-小计：FAIL=0 · WARN=3 · PASS=8
-
-## majorelle
-
-| 前景 | 背景 | 对比度 | 结论 | 用途 |
-|---|---|---|---|---|
-| --ink | --bg | 12.51:1 | ✅ PASS | 主文字/主底 |
-| --ink | --surface | 14.09:1 | ✅ PASS | 主文字/卡片 |
-| --ink-2 | --surface | 5.02:1 | ✅ PASS | 次级文字/卡片 |
-| --accent | --accent-contrast | 6.11:1 | ✅ PASS | 主按钮字/accent 底 |
-| --accent | --surface | 5.88:1 | ✅ PASS | 链接与激活文字/卡片 |
-| --ink-3 | --surface | 2.85:1 | ⚠️ WARN | 占位弱化文字/卡片 |
-| --ink-3 | --bg | 2.53:1 | ⚠️ WARN | 占位弱化文字/主底 |
-| --claim-absent | --surface | 5.26:1 | ✅ PASS | absent 中性徽章/卡片 |
-| --stage-ring | --stage-bg | 9.16:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
-| --stage-seal | --stage-bg | 4.90:1 | ✅ PASS | 证章朱砂/夜空舞台 |
-| --stage-glow | --stage-bg | 2.49:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
-
-小计：FAIL=0 · WARN=3 · PASS=8
-
-## wuxia
-
-| 前景 | 背景 | 对比度 | 结论 | 用途 |
-|---|---|---|---|---|
-| --ink | --bg | 14.89:1 | ✅ PASS | 主文字/主底 |
-| --ink | --surface | 13.77:1 | ✅ PASS | 主文字/卡片 |
-| --ink-2 | --surface | 6.33:1 | ✅ PASS | 次级文字/卡片 |
-| --accent | --accent-contrast | 5.37:1 | ✅ PASS | 主按钮字/accent 底 |
-| --accent | --surface | 4.96:1 | ✅ PASS | 链接与激活文字/卡片 |
-| --ink-3 | --surface | 3.47:1 | ⚠️ WARN | 占位弱化文字/卡片 |
-| --ink-3 | --bg | 3.75:1 | ⚠️ WARN | 占位弱化文字/主底 |
-| --claim-absent | --surface | 4.34:1 | ⚠️ WARN | absent 中性徽章/卡片 |
-| --stage-ring | --stage-bg | 8.54:1 | ✅ PASS | 金环与轨道线/夜空舞台 |
-| --stage-seal | --stage-bg | 5.37:1 | ✅ PASS | 证章朱砂/夜空舞台 |
-| --stage-glow | --stage-bg | 2.36:1 | ⚠️ WARN | 鎏金光晕（0.4 alpha 装饰）/夜空舞台 |
-
-小计：FAIL=0 · WARN=4 · PASS=7
+小计：FAIL=0 · WARN=2 · PASS=6
 
 ## 时间机文字（globals.css · B2 检查项）
 
-| 选择器 | 所在背景 | color（最差皮肤比值） | 结论 | 用途 |
+| 选择器 | 所在背景 | color（比值） | 结论 | 用途 |
 |---|---|---|---|---|
-| `.tm-year` | --stage-bg | color=var(--stage-ring) → 最差皮肤 riso 5.96:1 | ✅ PASS | 时间机年份数字 |
-| `.tm-stats` | --stage-bg | color=var(--stage-ring) → 最差皮肤 riso 5.96:1 | ✅ PASS | 时间机统计行 |
+| `.tm-year` | --ink | color=var(--gray-0) → 17.72:1 | ✅ PASS | 时间机年份数字 |
+| `.tm-stats` | --ink | color=var(--gray-0) → 17.72:1 | ✅ PASS | 时间机统计行 |
 
 小计：FAIL=0 · WARN=0（时间机文字，2 个选择器的全部 color 声明）
 
 == 汇总 ==
 
-FAIL=0 · WARN=14 → ✅ 门禁通过
+FAIL=0 · WARN=2 → ✅ 门禁通过
