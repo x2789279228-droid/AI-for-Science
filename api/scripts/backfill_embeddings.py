@@ -21,39 +21,51 @@ from app import db
 from app.rag.indexing import _embed_texts, _pack
 
 
-def main() -> int:
-    dry = "--dry" in sys.argv
-    db.init_db()
+def _fill_column(dry: bool, col: str, src_col: str) -> tuple[int, int]:
+    """只补 `col IS NULL` 的行（幂等、不清空既有向量）——批 16 走 _embed_texts。"""
     rows = db.query(
-        "SELECT id,paper_id,seq,text FROM chunks WHERE vec IS NULL "
-        "ORDER BY paper_id,seq")
+        f"SELECT id,text,{src_col} AS src FROM chunks WHERE {col} IS NULL "
+        f"AND COALESCE({src_col},'') != '' ORDER BY paper_id,seq")
     if not rows:
-        print("全库无缺向量 chunk，无需回填")
-        return 0
-    papers = sorted({r["paper_id"] for r in rows})
-    print(f"待回填 chunk={len(rows)} 覆盖论文={len(papers)}")
+        return 0, 0
+    print(f"[{col}] 待回填 chunk={len(rows)}")
     if dry:
-        return 0
-
+        return 0, 0
     done = fail = 0
     B = 16
     for b0 in range(0, len(rows), B):
         batch = rows[b0:b0 + B]
-        vecs = _embed_texts([r["text"] or "" for r in batch])
+        vecs = _embed_texts([r["src"] or "" for r in batch])
         if not vecs or len(vecs) != len(batch):
             fail += len(batch)
-            print(f"  batch@{b0}: embed 失败（{len(batch)} 条跳过，稍后可重跑）", flush=True)
+            print(f"  [{col}] batch@{b0}: embed 失败（{len(batch)} 条跳过，稍后可重跑）", flush=True)
             continue
         with db.tx() as c:
             for r, v in zip(batch, vecs):
-                c.execute("UPDATE chunks SET vec=? WHERE id=?", (_pack(v), r["id"]))
+                c.execute(f"UPDATE chunks SET {col}=? WHERE id=?", (_pack(v), r["id"]))
         done += len(batch)
-        if (b0 // B) % 5 == 0:
-            print(f"  进度 {done}/{len(rows)}", flush=True)
-        time.sleep(0.2)  # 批间隔防限流
+    return done, fail
+
+
+def main() -> int:
+    dry = "--dry" in sys.argv
+    db.init_db()
+    # 深挖工程 2.1/3.3：vec / vec_ctx（title 档）/ vec_ctx_llm（llm 档）三列都只补 NULL
+    total_done = total_fail = 0
+    for col, src in (("vec", "text"), ("vec_ctx", "text_index"), ("vec_ctx_llm", "text_index_llm")):
+        d, f = _fill_column(dry, col, src)
+        total_done += d
+        total_fail += f
+    done, fail = total_done, total_fail
+    if not done and not fail:
+        print("全库无缺向量 chunk，无需回填")
+        return 0
     after = db.query("SELECT COUNT(*) c FROM chunks WHERE vec IS NULL")[0]["c"]
     total = db.query("SELECT COUNT(*) c FROM chunks")[0]["c"]
+    still = {c: db.query(f"SELECT COUNT(*) c FROM chunks WHERE {c} IS NULL")[0]["c"]
+             for c in ("vec", "vec_ctx", "vec_ctx_llm")}
     report = {"done": done, "failed": fail, "still_null": after, "total_chunks": total,
+              "still_null_by_col": still,
               "coverage": round((total - after) / total, 3) if total else None,
               "time": time.strftime("%Y-%m-%d %H:%M:%S")}
     (Path(__file__).parent / "backfill_embeddings.json").write_text(

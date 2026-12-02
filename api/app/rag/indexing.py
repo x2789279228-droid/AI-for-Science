@@ -137,24 +137,75 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
     return None
 
 
-def index_chunks(paper_id: str, chunks: list[dict]) -> int:
+def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) -> int:
+    """落库 + 双索引（深挖工程 2.1）。
+
+    展示文本 text 只管展示与引文核对；检索文本 text_index 按 chunk_context_mode
+    组成（none=与 text 一致；title_section=「论文标题 › 层级章节」前缀；llm=再加
+    LLM 上下文句——上下文句从 chunk_contexts 缓存取，缺失则该块不带句）。vec 照旧；
+    vec_ctx 在档位不为 none 时一并算出。影子全文表 chunks_fts_ctx 始终与 chunks
+    行数一致（验收线），none 档查询读 chunks_fts 不受影响。
+    """
+    from .chunking import build_index_text, chunk_block_key
+
+    title_row = db.query("SELECT title FROM papers WHERE id=?", (paper_id,))
+    paper_title = (title_row[0]["title"] if title_row else "") or ""
+    mode = settings.chunk_context_mode or "none"
     texts = [ch["text"] for ch in chunks]
+    index_texts: list[str] = []
+    ctx_rows = db.query("SELECT block_key, context FROM chunk_contexts WHERE paper_id=?",
+                        (paper_id,)) if chunks else []
+    ctx_map = {r["block_key"]: r["context"] for r in ctx_rows}
+    # with_context=True：新旧两套一起建（2.4 三变体 A/B 切配置不重建）；
+    # 否则按档位建（none 档与旧版逐字节一致）
+    build_title = with_context or mode in ("title_section", "llm")
+    build_llm = with_context or mode == "llm"
+    llm_texts: list[str] = []
+    for ch in chunks:
+        hier = ch.get("section_hier") or ch.get("section_path") or ""
+        llm_ctx = ctx_map.get(chunk_block_key(ch.get("block_ids") or [], ch["text"]), "") or ""
+        extra = ch.get("index_extra") or ""
+        index_texts.append(build_index_text(paper_title, hier, ch["text"], None, extra)
+                           if build_title else ch["text"])
+        # llm 档：title 前缀 + LLM 上下文句 + 正文（上下文句缺失时退化为 title 档文本）
+        llm_texts.append(build_index_text(paper_title, hier, ch["text"], llm_ctx or None, extra))
     vecs = _embed_texts(texts) if chunks else None
+    vecs_ctx = _embed_texts(index_texts) if (chunks and build_title) else None
+    vecs_ctx_llm = _embed_texts(llm_texts) if (chunks and build_llm) else None
+
+    def _vec_at(col_vecs, seq):
+        return col_vecs[seq] if col_vecs is not None else None
     with db.tx() as c:
         c.execute("DELETE FROM chunks WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts WHERE paper_id=?", (paper_id,))
+        c.execute("DELETE FROM chunks_fts_ctx WHERE paper_id=?", (paper_id,))
+        c.execute("DELETE FROM chunks_fts_ctx_llm WHERE paper_id=?", (paper_id,))
         for seq, ch in enumerate(chunks):
             cid = db.new_id("c_")
-            vec_blob = _pack(vecs[seq]) if vecs else None
+            v0 = _vec_at(vecs, seq)
+            v1 = _vec_at(vecs_ctx, seq) if vecs_ctx is not None else None
+            v2 = _vec_at(vecs_ctx_llm, seq) if vecs_ctx_llm is not None else None
+            vec_blob = _pack(v0) if v0 else None
+            vec_ctx_blob = _pack(v1) if v1 else None
+            vec_ctx_llm_blob = _pack(v2) if v2 else None
             c.execute(
                 "INSERT INTO chunks(id,paper_id,seq,text,text_cjk,page,bbox_json,section_path,"
-                "block_ids,kind,vec) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                "block_ids,kind,vec,text_index,section_hier,pages_json,vec_ctx,"
+                "text_index_llm,vec_ctx_llm,figure_id,has_formula) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (cid, paper_id, seq, ch["text"], cjk_bigram(ch["text"]), ch["page"],
                  json.dumps(ch["bbox"]), ch["section_path"], json.dumps(ch["block_ids"]),
-                 ch["kind"], vec_blob),
+                 ch["kind"], vec_blob, index_texts[seq], ch.get("section_hier", ""),
+                 json.dumps(ch.get("pages") or []), vec_ctx_blob,
+                 llm_texts[seq] if build_llm else "", vec_ctx_llm_blob,
+                 ch.get("figure_id", ""), int(bool(ch.get("has_formula")))),
             )
             c.execute("INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
                       (cid, paper_id, cjk_bigram(ch["text"])))
+            c.execute("INSERT INTO chunks_fts_ctx(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
+                      (cid, paper_id, cjk_bigram(index_texts[seq])))
+            c.execute("INSERT INTO chunks_fts_ctx_llm(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
+                      (cid, paper_id, cjk_bigram(llm_texts[seq])))
     cache.bump_revision()   # 重索引即失效 dense 矩阵缓存（jobs 解析链路末尾另有一 bump）
     return len(chunks)
 
@@ -168,12 +219,16 @@ def fts_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
         return []
     match = " OR ".join(f'"{t}"' for t in terms)
     ph = ",".join("?" * len(paper_ids))
+    # 2.1：按档位选全文表（none 与旧版逐字节一致；title/llm 读对应影子表）
+    fts_table = {"title_section": "chunks_fts_ctx", "llm": "chunks_fts_ctx_llm"}.get(
+        settings.chunk_context_mode or "none", "chunks_fts")
     try:
         rows = db.query(
-            f"SELECT f.chunk_id, f.paper_id, bm25(chunks_fts) AS score, c.text, c.page,"
-            f" c.bbox_json, c.section_path, c.block_ids, c.kind"
-            f" FROM chunks_fts f JOIN chunks c ON c.id=f.chunk_id"
-            f" WHERE chunks_fts MATCH ? AND f.paper_id IN ({ph})"
+            f"SELECT f.chunk_id, f.paper_id, bm25({fts_table}) AS score, c.text, c.page,"
+            f" c.bbox_json, c.section_path, c.block_ids, c.kind, c.section_hier, c.pages_json,"
+            f" c.has_formula, c.figure_id"
+            f" FROM {fts_table} f JOIN chunks c ON c.id=f.chunk_id"
+            f" WHERE {fts_table} MATCH ? AND f.paper_id IN ({ph})"
             f" ORDER BY score LIMIT ?",
             (match, *paper_ids, top_k),
         )
@@ -183,10 +238,21 @@ def fts_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
 
 
 def _row_to_hit(r: Any, score: float) -> dict:
-    return {"chunk_id": r["chunk_id"], "paper_id": r["paper_id"], "text": r["text"],
-            "page": r["page"], "bbox": json.loads(r["bbox_json"] or "[]"),
-            "section_path": r["section_path"], "block_ids": json.loads(r["block_ids"] or "[]"),
-            "kind": r["kind"], "score": round(float(score), 4)}
+    hit = {"chunk_id": r["chunk_id"], "paper_id": r["paper_id"], "text": r["text"],
+           "page": r["page"], "bbox": json.loads(r["bbox_json"] or "[]"),
+           "section_path": r["section_path"], "block_ids": json.loads(r["block_ids"] or "[]"),
+           "kind": r["kind"], "score": round(float(score), 4)}
+    # 2.1：层级章节路径与页集只增不改（旧消费者不感知）
+    keys = r.keys() if hasattr(r, "keys") else []
+    if "section_hier" in keys:
+        hit["section_hier"] = r["section_hier"] or ""
+    if "pages_json" in keys:
+        hit["pages"] = json.loads(r["pages_json"] or "[]")
+    if "has_formula" in keys:
+        hit["has_formula"] = bool(r["has_formula"])
+    if "figure_id" in keys:
+        hit["figure_id"] = r["figure_id"] or ""
+    return hit
 
 
 # ---------- Dense（OpenAI 兼容 embeddings） ----------
@@ -240,12 +306,15 @@ _DENSE_BLOCK_CACHE: cache.TTLCache = cache.TTLCache(maxsize=64, ttl=120)
 
 def _paper_dense_block(paper_id: str) -> tuple[list[dict], np.ndarray] | None:
     """取单篇的（去向量行, 归一化矩阵），带缓存。无向量 → None（不缓存）。"""
-    key = cache.rev_key("dense_block", settings.embedding_model, paper_id)
+    mode = settings.chunk_context_mode or "none"
+    vec_col = {"title_section": "vec_ctx", "llm": "vec_ctx_llm"}.get(mode, "vec")
+    key = cache.rev_key("dense_block", settings.embedding_model, mode, paper_id)
     hit = _DENSE_BLOCK_CACHE.get(key)
     if hit is not None:
         return hit[0]
-    rows = db.query("SELECT id AS chunk_id,paper_id,text,page,bbox_json,section_path,block_ids,kind,vec"
-                    " FROM chunks WHERE paper_id=? AND vec IS NOT NULL", (paper_id,))
+    rows = db.query(f"SELECT id AS chunk_id,paper_id,text,page,bbox_json,section_path,"
+                    f"block_ids,kind,section_hier,pages_json,has_formula,figure_id,{vec_col} AS vec"
+                    f" FROM chunks WHERE paper_id=? AND {vec_col} IS NOT NULL", (paper_id,))
     if not rows:
         return None
     dim = len(_unpack(rows[0]["vec"]))
@@ -409,11 +478,7 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
     return out or None
 
 
-# ---------- 表块加权（标识符类问题） ----------
-
-# 超参/维度类标识符（d_model、h_ff、d_ff 这类「名字_数字」式 token）
-_IDENT_TOKEN = re.compile(r"[A-Za-z]+_[A-Za-z0-9]+")
-
+# ---------- 图像向量（深挖工程 3.3） ----------
 
 def _boost_table_hits(hits: list[dict]) -> list[dict]:
     """标识符类问题 → 已命中的表格块加权（×2.5）后重排。
@@ -476,41 +541,6 @@ def rrf_fuse(*channel_lists: tuple[str, list[dict]], k: int = 60, top_k: int = 2
 
 
 _TABLE_HINT_ZH = re.compile(r"层数|参数量|参数个数|模型大小|模型规模|隐藏层|维度|头数")
-
-
-def _table_only_search(paper_ids: list[str], top_k: int = 3) -> list[dict]:
-    """Round8：表块保位——直接查 kind=table 的 chunk（跳过 BM25/dense 正文竞争）。
-
-    超参/数值类查询（层数/参数量/d_model…）的关键数据住在 Table 1/3 里，但
-    「章节概览」summary 块与正文块在 RRF 融合中可整体挤掉表块（boost 只作用于
-    已入 top_k 的命中，表块根本不在列表内时无物可加权——Q3 gold 0.67 实证）。
-    中文超参词 BM25 对英文表格内容零命中，dense 不稳——直接按 kind 取表块。
-    """
-    ph = ",".join("?" * len(paper_ids))
-    rows = db.query(f"SELECT id AS chunk_id, paper_id, text, page, bbox_json, "
-                    f"section_path, block_ids, kind FROM chunks "
-                    f"WHERE paper_id IN ({ph}) AND kind='table' "
-                    f"ORDER BY page LIMIT ?", (*paper_ids, top_k))
-    return [_row_to_hit(r, score=0.5) for r in rows]
-
-
-def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
-    """章节概览块（kind=summary）融合后乘 weight 再稳定排序（§三.3 开关）。
-
-    现象（_table_only_search 注释实证）：概览块在 RRF 均值化下挤掉真正含数据的
-    表/正文块——降权让位。weight=1.0 时零行为变化；排序稳定（同分保持原相对序）。"""
-    if weight == 1.0 or not hits:
-        return hits
-    scaled = []
-    for h in hits:
-        h = dict(h)
-        if h.get("kind") == "summary":
-            key = "rrf" if h.get("rrf") is not None else "score"
-            h[key] = round(float(h[key] or 0.0) * weight, 6)
-        scaled.append(h)
-    return sorted(scaled, key=lambda h: -float(h.get("rrf") or h.get("score") or 0.0))
-
-
 def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
                   rrf_k: int = 60, dense_weight: float = 1.0,
                   summary_weight: float | None = None) -> dict:

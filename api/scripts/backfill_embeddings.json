@@ -1,8 +1,13 @@
 {
-  "done": 16,
+  "done": 64,
   "failed": 0,
   "still_null": 0,
-  "total_chunks": 3624,
+  "total_chunks": 3828,
+  "still_null_by_col": {
+    "vec": 0,
+    "vec_ctx": 0,
+    "vec_ctx_llm": 0
+  },
   "coverage": 1.0,
-  "time": "2026-11-17 14:54:34"
+  "time": "2026-12-01 17:46:06"
 }

@@ -1,7 +1,12 @@
 """Section-aware 切块（方案 §4.2）：按标题层级切，~900 字符，重叠 100，
-每块携带溯源锚点 (paper_id, section_path, page, bbox)。"""
+每块携带溯源锚点 (paper_id, section_path, page, bbox)。
+
+深挖工程 2.2/2.3：hierarchical_path（层级章节路径）与 build_index_text /
+chunk_context_llm（上下文索引文本）——索引文本与展示文本分离的纯函数侧。"""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from typing import Any
 
@@ -48,11 +53,12 @@ def _enum_items(text: str) -> list[str]:
     return merged if len(merged) >= 2 else []
 
 
+
+
+
 def chunk_docir(docir: dict[str, Any]) -> list[dict]:
     """DocIR blocks → chunks。摘要级（level-1 标题下的首段）标记 kind=summary 供章节概览。"""
     blocks = docir.get("blocks", [])
-    if not blocks:
-        return []
     # 按 section 分组，保持阅读顺序
     sections: dict[str, list[dict]] = {}
     order: list[str] = []
@@ -83,6 +89,7 @@ def chunk_docir(docir: dict[str, Any]) -> list[dict]:
                     "pages": pages,
                     "bbox": buf[0]["bbox"],
                     "section_path": section,
+                    "section_hier": _chunk_section_hier(docir, buf, section),
                     "block_ids": list(dict.fromkeys(b["id"] for b in buf if b.get("id"))),
                     "kind": "detail",
                 })
@@ -107,6 +114,7 @@ def chunk_docir(docir: dict[str, Any]) -> list[dict]:
                         "pages": [blk["page"]],
                         "bbox": blk["bbox"],
                         "section_path": sp,
+                        "section_hier": _chunk_section_hier(docir, [blk], sp),
                         "block_ids": [blk["id"]] if blk.get("id") else [],
                         "kind": "detail",
                     })
@@ -150,6 +158,7 @@ def chunk_docir(docir: dict[str, Any]) -> list[dict]:
             "pages": [t.get("page", 0)],
             "bbox": t.get("bbox") or [],
             "section_path": sec,
+            "section_hier": _table_section_hier(docir, t) or sec,
             "block_ids": [t.get("id", "")] if t.get("id") else [],
             "kind": "table",
         })
@@ -175,11 +184,39 @@ def chunk_docir(docir: dict[str, Any]) -> list[dict]:
                                    + sec_chunks[0]["text"][:300],
                            "page": t["page"], "pages": [t["page"]],
                            "bbox": sec_chunks[0]["bbox"], "section_path": t["title"],
+                           "section_hier": (t.get("title") or ""),
                            "block_ids": _ids, "kind": "summary"})
+
     return chunks
 
 
 _SENT = re.compile(r"(?<=[.!?。！？；;])\s+")
+
+
+def _chunk_section_hier(docir: dict[str, Any], blocks: list[dict], fallback: str) -> str:
+    """块组的层级章节路径：取首个带 section_id 的块上溯；否则回退 section_path。"""
+    for b in blocks:
+        if b.get("section_id"):
+            hp = hierarchical_path(docir, b)
+            if hp:
+                return " › ".join(hp)
+    return (fallback or "").strip()
+
+
+def _table_section_hier(docir: dict[str, Any], table: dict[str, Any]) -> str:
+    """表格的层级章节路径：取阅读顺序中最后一个页码不晚于表格的带 section_id 块。"""
+    page = table.get("page", 0)
+    last = None
+    for blk in docir.get("blocks", []):
+        if blk.get("page", 0) > page:
+            break
+        if blk.get("section_id"):
+            last = blk
+    if last:
+        hp = hierarchical_path(docir, last)
+        if hp:
+            return " › ".join(hp)
+    return ""
 
 
 def _table_section(docir: dict[str, Any], table: dict[str, Any]) -> str:
@@ -231,3 +268,126 @@ def _split_long(text: str, max_len: int = TARGET) -> list[str]:
     if cur:
         parts.append(cur)
     return parts
+
+
+# ---------- 深挖工程 2.2：层级章节路径 ----------
+
+# 噪声 toc 条目（作者行 / arXiv 横幅 / 邮箱 / 页眉脚残片）——23 份 DocIR 里
+# 平铺 toc 的实测噪声形态
+_NOISE_TOC_RE = re.compile(r"arxiv|@|https?://|correspondence", re.IGNORECASE)
+
+
+def _is_noise_toc(title: str) -> bool:
+    from ..rag.citation_match import looks_like_authors
+    t = (title or "").strip()
+    if not t or len(t) < 3:
+        return True
+    if _NOISE_TOC_RE.search(t):
+        return True
+    return looks_like_authors(t)
+
+
+def hierarchical_path(docir: dict, block: dict | None) -> list[str]:
+    """2.2 层级章节路径（纯函数）：block.section_id 沿 toc 的 parent_id 上溯。
+
+    - 噪声条目（作者行/arXiv 横幅/邮箱）跳过；
+    - 没有任何块归属、且无在链后代的 toc 条目跳过；
+    - 缺 section_id 或 toc 无命中 → 回退现有 section_path（单元素列表）。
+    结果按「根 → 叶」排序；调用方用 " › " 连接。
+    """
+    toc_list = docir.get("toc") or []
+    toc = {t.get("id"): t for t in toc_list if t.get("id")}
+    used = {b.get("section_id") for b in (docir.get("blocks") or []) if b.get("section_id")}
+    children: dict[str, list[str]] = {}
+    for t in toc_list:
+        children.setdefault(t.get("parent_id") or "", []).append(t.get("id"))
+
+    def _descendants(tid: str) -> set[str]:
+        out: set[str] = set()
+        stack = [tid]
+        while stack:
+            cur = stack.pop()
+            for ch in children.get(cur, []):
+                if ch not in out:
+                    out.add(ch)
+                    stack.append(ch)
+        return out
+
+    sid = (block or {}).get("section_id") or ""
+    chain: list[str] = []
+    seen: set[str] = set()
+    cur = toc.get(sid)
+    while cur and cur.get("id") not in seen:
+        tid = cur.get("id")
+        seen.add(tid)
+        title = (cur.get("title") or "").strip()
+        owns = tid in used or (used & _descendants(tid))
+        if title and not _is_noise_toc(title) and owns:
+            chain.append(title)
+        cur = toc.get(cur.get("parent_id") or "")
+    chain.reverse()
+    if chain:
+        return chain
+    sp = ((block or {}).get("section_path") or "").strip()
+    return [sp] if sp else []
+
+
+# ---------- 深挖工程 2.3：上下文索引文本（纯函数 + 护栏 + LLM） ----------
+
+def build_index_text(paper_title: str, section_hier: str, text: str,
+                     llm_context: str | None = None, extra: str = "") -> str:
+    """索引文本构造（2.3，纯函数）：
+    - title_section 档：`{论文标题} › {层级章节}\n{正文}`
+    - llm 档：`{论文标题} › {层级章节}\n{LLM 上下文}\n{正文}`
+    - extra：公式「读法」等只进索引的补充行（3.4，追加在正文后）。
+    上下文/读法只进索引，永远不作为证据展示（展示侧只用 text）。"""
+    head = " › ".join(p for p in ((paper_title or "").strip(),
+                                  (section_hier or "").strip()) if p)
+    parts = [p for p in (head, (llm_context or "").strip(), text or "",
+                         (extra or "").strip()) if p]
+    return "\n".join(parts)
+
+
+def chunk_block_key(block_ids: list[str], text: str) -> str:
+    """chunk_contexts 的缓存键（2.3）：sha1(block_ids 与 text[:200])。"""
+    raw = json.dumps(list(block_ids or []), ensure_ascii=False) + "|" + (text or "")[:200]
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+
+def chunk_context_guard(context: str, text: str) -> tuple[str, bool]:
+    """2.3 护栏（纯函数）：句中数字与型号（实体）必须出现在块文本里，否则整句丢弃。
+    返回 (保留的上下文, 是否丢弃)。"""
+    from .verify import _ENTITY_RE, _NUM_RE
+    ctx = (context or "").strip()
+    if not ctx:
+        return "", False
+    hay = (text or "").lower()
+    for tok in _NUM_RE.findall(ctx) + _ENTITY_RE.findall(ctx):
+        if tok.lower() not in hay:
+            return "", True
+    return ctx, False
+
+
+def chunk_context_llm(text: str, paper_title: str, section_hier: str) -> tuple[str, bool]:
+    """2.3 LLM 上下文句：一句话说明该块在论文中的位置与作用（≤40 词），
+    禁止引入块外事实；temperature=0、关思考。返回 (context, guard_dropped)。
+
+    护栏：句中数字/型号不在块文本里 → 整句丢弃（guard_dropped=True）；
+    LLM 不可用/契约失败 → ("", False)（可重试，不落库）。"""
+    from ..llm import client as llm
+    from ..llm.prompts import resolve as _resolve
+    from ..llm.schemas import ChunkContext
+
+    system, pv = _resolve(
+        "chunking", "system_context",
+        "你为检索块写一句上下文说明（≤40 词）：说明它在论文中的位置与作用，"
+        "禁止引入块外事实、禁止出现块内没有的数字。输出 JSON：{\"context\":\"一句话\"}。")
+    user = (f"<paper>{paper_title}</paper>\n<section>{section_hier}</section>\n"
+            f"<chunk>{text[:1200]}</chunk>\n请输出 JSON。")
+    data = llm.chat_json_validated(
+        [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        ChunkContext, retries=1, module="chunk_context", audit_prompt=(text or "")[:200],
+        prompt_version=pv, temperature=0.0, thinking="disabled")
+    if not data:
+        return "", False
+    return chunk_context_guard(data.get("context") or "", text)

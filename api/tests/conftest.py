@@ -49,6 +49,17 @@ _db.init_db()
 
 
 @pytest.fixture(autouse=True)
+def _pin_chunk_context_none():
+    """深挖工程 2.6：生产默认档为 llm（A/B 采纳）；单测基线钉 none——
+    手播 chunks/vec 的检索单测走旧实现等价路径，ctx 档用例自行 monkeypatch 覆盖。"""
+    from app.config import settings as _settings
+    _prev = _settings.chunk_context_mode
+    _settings.chunk_context_mode = "none"
+    yield
+    _settings.chunk_context_mode = _prev
+
+
+@pytest.fixture(autouse=True)
 def _isolate_app_caches():
     """每个测试前清空进程内 TTL 缓存：部分测试直接经 db.tx 改库（绕过端点的
     revision bump），缓存跨测试存活会把陈旧载荷漏给后续断言。生产无影响。"""

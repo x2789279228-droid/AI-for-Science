@@ -1,0 +1,73 @@
+{
+  "time": "2026-12-01 12:58:16",
+  "paper_id": "p_5e84333e8e1d",
+  "runs": 50,
+  "queries": 15,
+  "embedding_model": "doubao-embedding-vision",
+  "rerank_model": "rerank",
+  "query_cache_assert": true,
+  "timings_ms": {
+    "query_vec_cold": {
+      "runs": 50,
+      "failures": 0,
+      "p50": 715.9,
+      "p95": 1891.0,
+      "mean": 896.4,
+      "min": 535.2,
+      "max": 2002.4
+    },
+    "query_vec_warm": {
+      "runs": 50,
+      "failures": 0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "dense_cold": {
+      "runs": 50,
+      "failures": 0,
+      "p50": 760.6,
+      "p95": 1684.0,
+      "mean": 938.0,
+      "min": 542.2,
+      "max": 1888.6
+    },
+    "dense_warm": {
+      "runs": 50,
+      "failures": 0,
+      "p50": 0.6,
+      "p95": 0.8,
+      "mean": 0.6,
+      "min": 0.4,
+      "max": 0.9
+    },
+    "hybrid_warm": {
+      "runs": 50,
+      "failures": 0,
+      "p50": 11.5,
+      "p95": 19.0,
+      "mean": 11.5,
+      "min": 3.1,
+      "max": 21.0
+    },
+    "rerank_20": {
+      "runs": 50,
+      "failures": 0,
+      "p50": 772.7,
+      "p95": 1893.5,
+      "mean": 971.8,
+      "min": 384.9,
+      "max": 3091.4
+    }
+  },
+  "db": {
+    "chunks": 3615,
+    "vec_null": 0,
+    "papers_with_chunks": 20,
+    "vec_dims": {
+      "2048": 3615
+    }
+  }
+}
