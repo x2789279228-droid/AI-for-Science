@@ -1,0 +1,125 @@
+"""Executor 融合节点（R5 自 nodes.py 逐字迁出）：RRF 融合 + 证据包组装。"""
+from __future__ import annotations
+
+from ...rag import indexing
+from ...rag.answering import (
+    hit_summary,
+)
+from ..events import _emit, _emit_event
+from ..state import (
+    AgentState,
+    trace_card,
+)
+
+
+def fuse_node(state: AgentState, config=None) -> dict:
+    results = state.get("raw_hits", [])
+    guardrails: list[str] = []
+    # compare 判定用 plan.mode——fuse 在 Executor 子图内，其 state schema（ExecutorState）
+    # 不含 intent（父图字段被子图 schema 过滤），读 intent 恒 None → compare 保底永不触发
+    is_compare = (state.get("plan", {}) or {}).get("mode") == "compare" \
+        or (state.get("intent", {}) or {}).get("type") == "qa_compare"
+    if results:
+        # 每个 (aspect, paper) 分支是一路检索，跨分支 RRF 融合去重
+        groups: dict[tuple[str, str], list[dict]] = {}
+        for h in results:
+            groups.setdefault((h.get("aspect", ""), h.get("paper_id", "")), []).append(h)
+
+        def _group_best(lst: list[dict]) -> dict:
+            return max(lst, key=lambda h: (h.get("rrf") or h.get("score") or 0))
+
+        # compare 保底（P0 修订）：纯 RRF 全局 top-8 会被强势 (aspect,paper) 组挤占，
+        # 弱势面整组出局 → 对比表退化为单行。compare 模式下每组最优优先入包（组轮转），
+        # 剩余名额再按全局序补齐——保证"每面×每篇"至少 1 条进 Evidence Pack；
+        # chunk_id 去重贯穿（Evidence 契约：chunk 不重复）。
+        # v2.3.0 泛化到 qa：强势面（如反复命中关键词的表格块）同样会挤掉弱势面
+        # → verifier 误判缺失 → 复合问题整题拒答；qa 按「面」（跨文档）保底。
+        group_best = [_group_best(lst) for lst in groups.values()]
+        rest = [h for h in [x for lst in groups.values() for x in lst]
+                if not any(h.get("chunk_id") == g.get("chunk_id") for g in group_best)]
+        rest.sort(key=lambda h: h.get("rrf") or h.get("score") or 0, reverse=True)
+        fused = indexing.rrf_fuse(*[(f"b{i}", lst) for i, lst in enumerate(groups.values())],
+                                  top_k=20)
+        fused_by_cid = {h.get("chunk_id"): h for h in fused}
+        if is_compare:
+            floor = group_best
+        else:
+            by_aspect: dict[str, list[dict]] = {}
+            for h in results:
+                by_aspect.setdefault(h.get("aspect", ""), []).append(h)
+            _seen_f: set[str] = set()
+            floor = []
+            for lst in by_aspect.values():
+                best = _group_best(lst)
+                cid = best.get("chunk_id")
+                if cid and cid not in _seen_f:
+                    _seen_f.add(cid)
+                    # 优先用融合后同块（aspects 已多面归并），不在 top-20 时回退原始块
+                    floor.append(fused_by_cid.get(cid) or best)
+        if floor:
+            seen_cids = {g.get("chunk_id") for g in floor}
+            merged = list(floor)
+            for h in fused:
+                if h.get("chunk_id") not in seen_cids:
+                    merged.append(h)
+                    seen_cids.add(h.get("chunk_id"))
+            fused = merged[:20]
+            if is_compare:
+                rest = [h for h in rest if h.get("chunk_id") not in seen_cids]
+        # 四层防御①最后一环：bge-reranker 全局精排（每问 1 次调用），失败降级回融合排序
+        _pool = list(fused)   # 重排池快照（时序「窗内回捞」候选来源）
+        fused_final: list[dict] | None = None
+        if indexing.rerank_available():
+            fused_final = indexing.rerank_hits(state.get("question", ""), fused, top_k=8)
+            if fused_final is None:
+                guardrails.append("rerank_degraded")
+        else:
+            fused_final = None
+        if fused_final:
+            fused = fused_final
+            rerank_note = "rerank 已精排"
+        else:
+            fused = fused[:8]
+            rerank_note = "rerank 降级/未配置 → 融合排序截断"
+        # 时间窗划分（时序生态第 2 步，三层防线第②层）：cross-encoder 只看文本不知道
+        # 年份，会把窗外证据捞回前 8——重排之后做稳定划分：in_window is False 的排到
+        # 后面，窗内与未知年份保持重排顺序；窗内候选若只停在重排池（未进前 8）则
+        # 回捞补位占掉窗外名额；每面保底补位仍在最后执行（下方 floor）。
+        if (state.get("plan", {}) or {}).get("time_window"):
+            _in_w = [h for h in fused if h.get("in_window") is not False]
+            _out_w = [h for h in fused if h.get("in_window") is False]
+            if _out_w:
+                _chosen = {h.get("chunk_id") for h in fused}
+                _rescue = [h for h in _pool if h.get("in_window") is True
+                           and h.get("chunk_id") not in _chosen]
+                if _rescue:
+                    fused = _in_w + _rescue[:len(_out_w)] + _out_w[len(_rescue):]
+                    rerank_note += " · 窗内回捞"
+                else:
+                    fused = _in_w + _out_w
+                    rerank_note += " · 窗外后置"
+        if floor:
+            # rerank/截断后仍保证每面最优在场（按 chunk_id 去重补位，Evidence 不重复）
+            missing = [g for g in floor
+                       if not any(h.get("chunk_id") == g.get("chunk_id") for h in fused)]
+            if missing:
+                fused = (fused[:max(0, 8 - len(missing))] + missing)[:8]
+                rerank_note += " · compare 组保底补位" if is_compare else " · 每面保底补位"
+    else:
+        fused = []
+        rerank_note = ""
+    channels = sorted({c for b in state.get("branch_stats", []) for c in b.get("channels", [])})
+    card = trace_card("executor_fuse", "证据融合",
+                      f"RRF · {len(results)} 路原始 → {len(fused)} 块证据 · 通道 {'+'.join(channels) or 'bm25'} · {rerank_note}",
+                      {"channels": channels, "branch_count": len(state.get("branch_stats", [])),
+                       "reranked": bool(fused and fused[0].get("rerank") is not None)})
+    _emit(config, card)
+    _emit_event(config, "evidence", {
+        "channels": channels,
+        "bm25_count": sum(b.get("bm25", 0) for b in state.get("branch_stats", [])),
+        "dense_count": sum(b.get("dense", 0) for b in state.get("branch_stats", [])),
+        "hits": hit_summary(fused)})
+    out: dict = {"evidence": fused, "trace": [card]}
+    if guardrails:
+        out["guardrails"] = guardrails
+    return out
