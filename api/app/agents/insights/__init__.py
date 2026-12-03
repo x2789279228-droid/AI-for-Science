@@ -5,10 +5,14 @@
 """
 from __future__ import annotations
 
+from ... import db as db
+from ...llm import client as llm  # noqa: F401 —— ins.llm
+from . import citations, common, future, ideas, survey  # noqa: F401 —— ins.<子模块> patch 面
 from .citations import (  # noqa: F401 —— 导入面契约
     _CITE_LLM_BATCH,
     _CITE_LLM_TOTAL_CAP,
     _INTENT_WEIGHT,
+    INTENT_TO_CLASS,
     _lookup_ay,
     _name_norm,
     _ref_context,
@@ -48,11 +52,10 @@ from .ideas import (  # noqa: F401
     _rule_verdict,
     future_checks,
 )
-from .survey import _evidence_pack, survey  # noqa: F401
-from . import citations, common, future, ideas, survey  # noqa: F401 —— ins.<子模块> patch 面
-from ... import db as db  # noqa: F401 —— ins.db
-from ...llm import client as llm  # noqa: F401 —— ins.llm
-from .survey import _SURVEY_SECTIONS  # noqa: F401
-from .citations import INTENT_TO_CLASS  # noqa: F401
+from .survey import (  # noqa: F401
+    _SURVEY_SECTIONS,
+    _evidence_pack,
+    survey,  # noqa: F811 —— 双绑定刻意：包属性=survey 函数（ins.survey() 调用面），
+             # 模块对象经 from . import survey 的后续行可达（patch 面）
+)
 
-ins = None  # 占位说明：包自身即测试的 ins（见 tests/test_insights.py 顶部 ins = insights）

@@ -267,10 +267,10 @@ def test_rerank_resets_last_error_on_success(monkeypatch):
 
     monkeypatch.setattr(indexing.httpx, "post", fail_post)
     indexing.rerank_hits("q", [{"chunk_id": "a", "text": "x"}], top_k=1)
-    assert indexing._RERANK_LAST_ERROR, "失败时记录错误"
+    assert indexing.rerank._RERANK_LAST_ERROR, "失败时记录错误"
     monkeypatch.setattr(indexing.httpx, "post", lambda *a, **k: _FakeRespIdx([]))
     indexing.rerank_hits("q", [{"chunk_id": "a", "text": "x"}], top_k=1)
-    assert indexing._RERANK_LAST_ERROR == "", "成功后复位"
+    assert indexing.rerank._RERANK_LAST_ERROR == "", "成功后复位"
 
 
 # ---------------- 评审 G4：等价性测试加严（截断/并列分/重复 id/混维度） ----------------
@@ -348,7 +348,7 @@ def test_ab_retry_on_5xx_then_success(monkeypatch):
     def flaky(*a, **k):
         calls["n"] += 1
         if calls["n"] <= 2:
-            idx._RERANK_LAST_ERROR = ("HTTPStatusError: Server error '500 "
+            idx.rerank._RERANK_LAST_ERROR = ("HTTPStatusError: Server error '500 "
                                       "Internal Server Error' for url 'http://x'")
             return None
         return [{"chunk_id": "a", "rerank": 0.9}]
@@ -369,7 +369,7 @@ def test_ab_retry_exhausted_records_failure(monkeypatch):
     monkeypatch.setattr(idx, "_RERANK_LAST_ERROR", "")   # 经 monkeypatch 设初值 → 用例结束自动还原
 
     def always_fail(*a, **k):
-        idx._RERANK_LAST_ERROR = "HTTPStatusError: Server error '503 Service Unavailable' for url 'x'"
+        idx.rerank._RERANK_LAST_ERROR = "HTTPStatusError: Server error '503 Service Unavailable' for url 'x'"
 
     monkeypatch.setattr(idx, "rerank_hits", always_fail)
     monkeypatch.setattr(ab.time, "sleep", lambda s: None)

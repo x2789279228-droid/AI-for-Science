@@ -133,12 +133,12 @@ def _rerank_with_retry(q: str, cand: list[dict], *, model: str | None,
         # 每次调用前清掉上一题的残留错误：rerank_hits 的部分返回路径（未配置 key /
         # 无候选 / 对齐检查拒绝）不写 _RERANK_LAST_ERROR，残留的旧 5xx 文案会把
         # 非瞬时失败误判成可重试 → 无谓退避 + 错误的失败归因
-        indexing._RERANK_LAST_ERROR = ""
+        indexing.rerank._RERANK_LAST_ERROR = ""
         out = indexing.rerank_hits(q, cand, top_k=top_k, model=model,
                                    documents=documents)
         if out is not None:
             return out
-        err = indexing._RERANK_LAST_ERROR or ""
+        err = indexing.rerank._RERANK_LAST_ERROR or ""
         if not err:
             # 无错误信息 = 非瞬时失败（未配置 key / 无候选 / 结果为空）：重试无意义
             err = "rerank 返回 None 且无错误信息（非瞬时失败，不重试）"
