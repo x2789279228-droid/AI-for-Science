@@ -7,11 +7,10 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
+import threading
 from pathlib import Path
 
 import pytest
-
-import threading
 
 from app import db
 
@@ -48,13 +47,18 @@ def test_legacy_scholar_db_opens_and_migrations_preserve_data(tmp_path, monkeypa
 
     monkeypatch.setattr(db, "DB_PATH", work)
     db._local = threading.local()
-    db.init_db()          # SCHEMA 幂等 + 全部列迁移
-    after = _counts(work)
-    assert after == before, f"迁移改变了行数：{set(before) ^ set(after) or {k: (before[k], after[k]) for k in before if before[k] != after.get(k)}}"
+    try:
+        db.init_db()      # SCHEMA 幂等 + 全部列迁移
+        after = _counts(work)
+        assert after == before, f"迁移改变了行数：{set(before) ^ set(after) or {k: (before[k], after[k]) for k in before if before[k] != after.get(k)}}"
 
-    db._local = threading.local()
-    db.init_db()          # 二次执行：迁移必须幂等
-    assert _counts(work) == after
+        db._local = threading.local()
+        db.init_db()      # 二次执行：迁移必须幂等
+        assert _counts(work) == after
+    finally:
+        # 关键清理：丢弃临时库的连接缓存（同 test_ddl_contract——monkeypatch 不还原
+        # thread-local 里已缓存的连接，残留会把后续测试的读写指到临时库上）。
+        db._local = threading.local()
 
 
 def test_legacy_checkpoints_db_readable():

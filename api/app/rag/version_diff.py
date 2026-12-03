@@ -17,12 +17,9 @@ from __future__ import annotations
 import difflib
 import json
 import re
-from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from .. import db
-from ..config import DOCIR_DIR
 from ..llm import client as llm
 from ..log import logger
 
@@ -32,22 +29,13 @@ _NUM = re.compile(r"\d[\d,\.]*\s*(?:[KkMmBb](?:\s*[a-zA-Z]+)?|%|万|亿)?")
 
 
 def load_docir_for(paper_id: str) -> dict | None:
-    """按 DB docir_path 读 DocIR，容器内宿主绝对路径失效时回退数据目录（与路由同防御）。"""
-    rows = db.query("SELECT docir_path FROM papers WHERE id=?", (paper_id,))
-    path: Path | None = None
-    if rows and rows[0]["docir_path"]:
-        p = Path(rows[0]["docir_path"])
-        path = p if p.exists() else None
-    if path is None:
-        path = DOCIR_DIR / f"{paper_id}.json"
-    if not path.exists():
-        return None
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+    """按 DB docir_path 读 DocIR，容器内宿主绝对路径失效时回退数据目录（与路由同防御）。
 
-
+    R2：实现收敛至 app/docir.py（db_then_dir 顺序——DB 行缺失也回退目录，与 routes 的
+    strict 语义不同，基线如此）。
+    """
+    from ..docir import load_docir
+    return load_docir(paper_id, source="db_then_dir")
 def _norm_title(t: str) -> str:
     return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", (t or "").lower())
 

@@ -6,14 +6,12 @@
 """
 from __future__ import annotations
 
-import pytest
-
 from app.agents.state import AGENT_INTENT, trace_card
-from app.threads_store import make_thread_id
-from app.translate import cache_key, detect_lang, protect, restore, src_hash
 from app.rag.cjk import cjk_bigram
 from app.rag.fingerprint import family_id
 from app.rag.timewindow import parse_pub_window
+from app.threads_store import make_thread_id
+from app.translate import cache_key, detect_lang, protect, restore, src_hash
 
 
 def case_cjk_bigram():
@@ -72,8 +70,9 @@ CASES = {
 
 
 def test_pure_golden_matches_baseline():
-    from golden_store import assert_golden
     import json
+
+    from golden_store import assert_golden
     actual = {name: fn() for name, fn in CASES.items()}
     actual_json = json.loads(json.dumps(actual, ensure_ascii=False, default=str, sort_keys=True))
     assert_golden("pure.json", actual_json)

@@ -8,7 +8,8 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from .. import db, translate
-from ..api_routes.routes import _etag_json
+from .. import sse as sse_mod
+from ..http import etag_json as _etag_json
 
 router = APIRouter(prefix="/api")
 
@@ -65,7 +66,6 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
 
     客户端断开 → stop 事件置位，worker 提前停；已完成块已落缓存，重试即续译。
     """
-    import json as _json
 
     from ..rag.version_diff import load_docir_for
 
@@ -100,27 +100,9 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        try:
-            while True:
-                try:
-                    kind, data = q.get(timeout=1800)
-                except queue_mod.Empty:
-                    stop.set()
-                    yield 'event: error\ndata: {"message":"translate timeout"}\n\n'
-                    return
-                yield f"event: {kind}\ndata: {_json.dumps(data, ensure_ascii=False)}\n\n"
-                if kind == "done":
-                    return
-        finally:
-            stop.set()   # 客户端断开 → 续译靠缓存
-
-    from fastapi.responses import StreamingResponse
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=1800, on_timeout="error",
+                                timeout_message="translate timeout", stop=stop)
 
 
 @router.get("/papers/{paper_id}/translation")

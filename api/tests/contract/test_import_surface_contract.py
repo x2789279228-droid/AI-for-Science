@@ -68,13 +68,13 @@ def test_import_surface_matches_baseline():
 
 def test_critical_symbols_still_importable():
     """清单里的关键符号必须仍可导入（比清单比对更硬的一条：直接 import 验证）。"""
+    from app import config, jobs, main, translate
     from app.agents import graph as agents_graph
     from app.agents import nodes, runner, state, tools
-    from app import config, db, jobs, main, translate
-    from app.parsing import pipeline, router as parsing_router
-    from app.rag import indexing, chunking, verify, timewindow, discovery, metadata, version_diff
-    from app.memory import retrieve, briefing, store
     from app.llm import client, prompts, schemas
+    from app.memory import briefing, retrieve, store
+    from app.parsing import pipeline
+    from app.rag import discovery, indexing, metadata, timewindow, verify, version_diff
     # 探索报告点名的私有符号消费方（脚本/测试/跨模块）
     assert callable(jobs.submit_parse) and hasattr(jobs, "_index_view") and hasattr(jobs, "_ver_int")
     assert callable(tools._citation_graph) and hasattr(tools, "_tool_cache_read") and hasattr(tools, "_tool_cache_write")

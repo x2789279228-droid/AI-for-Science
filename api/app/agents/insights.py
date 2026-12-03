@@ -15,11 +15,10 @@ import json
 import math
 import re
 import statistics
-from pathlib import Path
 
 from .. import cache, db
 from ..cache import TTLCache
-from ..config import DOCIR_DIR, settings
+from ..config import settings
 from ..llm import client as llm
 from ..llm.prompts import resolve as _resolve
 from ..llm.schemas import CitationIntentList, FutureCheckList, FutureWorkList, IdeaVerdictList
@@ -70,15 +69,10 @@ _CITE_LLM_TOTAL_CAP = 240
 
 
 def _load_docir(paper_id: str) -> dict:
-    path = Path(DOCIR_DIR) / f"{paper_id}.json"
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001 —— DocIR 损坏视同无文档
-        return {}
-
-
+    """R2：实现收敛至 app/docir.py。基线语义：只看 DOCIR_DIR（忽略 DB docir_path），
+    缺/损坏 → {}（不返回 None——调用方按空文档降级）。"""
+    from ..docir import load_docir
+    return load_docir(paper_id, source="dir_only") or {}
 def _year_info(paper: dict) -> tuple[int | None, str]:
     """(year, year_source)：arXiv YYMM → pub_year（1900..当前年+1 合理区间）→ created_at。
 

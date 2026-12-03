@@ -5,14 +5,13 @@
 """
 from __future__ import annotations
 
-import json
 import queue as queue_mod
-import threading
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .. import sse as sse_mod
 from ..agents.tools import call_tool
 from ..config import DATA_DIR
 from ..llm import client as llm
@@ -110,22 +109,9 @@ def discover(body: DiscoverBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=600)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"discover timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=600, on_timeout="error",
+                                timeout_message="discover timeout")
 
 
 @router.post("/discover/search")
@@ -182,21 +168,9 @@ def discover_search(body: MultiSearchBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=180)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"search timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=180, on_timeout="error",
+                                timeout_message="search timeout")
 
 
 @router.post("/discover/download")

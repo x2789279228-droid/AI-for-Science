@@ -67,6 +67,10 @@ def _local_model():
     return _MODEL_CACHE[key]
 
 
+# R2：向量打包/查询向量原语的公开名（memory/retrieve 等跨包消费方不再依赖
+# 私有名；私有名保留为别名——scripts/backfill_embeddings 等导入面契约不变）
+
+
 def _pack(vec: list[float]) -> bytes:
     return struct.pack(f"<{len(vec)}f", *vec)
 
@@ -799,3 +803,9 @@ def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
             hits = _rescue_into_top5(hits, rescued, "formula_rescued", top_k)
             channels = sorted(set(channels + ["formula_rescue"]))
     return {"hits": hits, "channels": channels, "bm25_count": len(bm25), "dense_count": len(dense)}
+
+
+# ---- R2 公开别名（向量缓存/打包原语；私有名保持原位不变） ----
+pack_vec = _pack
+unpack_vec = _unpack
+query_vector = _query_vector

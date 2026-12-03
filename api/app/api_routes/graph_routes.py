@@ -1,15 +1,13 @@
 """图谱与洞察端点（4.6）：构图+指标+社区+角色 / 社区综述 SSE / Future Work SSE。"""
 from __future__ import annotations
 
-import json
 import queue as queue_mod
-import threading
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from .. import cache
+from .. import sse as sse_mod
 from ..agents.insights import (
     _idea_sig,
     classify_citations,
@@ -21,7 +19,7 @@ from ..agents.insights import (
     survey,
 )
 from ..agents.tools import _citation_graph
-from ..api_routes.routes import _etag_json
+from ..http import etag_json as _etag_json
 
 router = APIRouter(prefix="/api")
 
@@ -210,22 +208,9 @@ def graph_summary(body: SummaryBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=300)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"summary timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=300, on_timeout="error",
+                                timeout_message="summary timeout")
 
 
 class SurveyBody(BaseModel):
@@ -292,22 +277,9 @@ def graph_survey(body: SurveyBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=900)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"survey timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=900, on_timeout="error",
+                                timeout_message="survey timeout")
 
 
 @router.post("/future-checks")
@@ -344,22 +316,9 @@ def future_checks_route(body: IdeasBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=900)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"future-checks timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=900, on_timeout="error",
+                                timeout_message="future-checks timeout")
 
 
 def _stream_by_sentence(text: str):
@@ -394,19 +353,6 @@ def ideas(body: IdeasBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=600)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"ideas timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=600, on_timeout="error",
+                                timeout_message="ideas timeout")

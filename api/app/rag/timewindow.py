@@ -311,7 +311,9 @@ def _library_citation_edges() -> list[dict]:
     hit = _cg_cache.get(rev)
     if hit is not None:
         return hit[0]
-    from ..agents.tools import _citation_graph  # 惰性导入（避免 rag→agents 环）
+    from ..citation_graph import (
+        citation_graph as _citation_graph,  # 根级领域模块（R2 迁出 agents.tools）
+    )
     ids = [r["id"] for r in db.query("SELECT id FROM papers WHERE status='active'")]
     graph = _citation_graph(ids) if ids else {"edges": []}
     _cg_cache.set(rev, graph["edges"])

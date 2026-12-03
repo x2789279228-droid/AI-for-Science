@@ -17,10 +17,10 @@ import pytest
 os.environ.setdefault(
     "SCHOLAR_DATA_DIR", str(Path(__file__).parent / "_golden_" / "data"))
 
-from tests.fixtures_pdf import make_long_pdf, make_paper_pdf, make_scanned_pdf  # noqa: E402
-from app.parsing.router import parse_document  # noqa: E402
-from app.rag.chunking import chunk_docir  # noqa: E402
-from app.rag.fingerprint import family_id  # noqa: E402
+from app.parsing.router import parse_document
+from app.rag.chunking import chunk_docir
+from app.rag.fingerprint import family_id
+from tests.fixtures_pdf import make_long_pdf, make_paper_pdf, make_scanned_pdf
 
 
 def _sha(obj) -> str:

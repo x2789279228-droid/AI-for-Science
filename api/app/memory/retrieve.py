@@ -16,7 +16,8 @@ from datetime import UTC, datetime
 
 from ..config import settings
 from ..rag.cjk import cjk_bigram
-from ..rag.indexing import _pack, _query_vector, _unpack
+from ..rag.indexing import pack_vec as _pack_vec
+from ..rag.indexing import query_vector, unpack_vec
 from . import memory_qa, store, timeparse
 
 INF = float("inf")
@@ -136,7 +137,7 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
     # ---- 三信号 ----
     qvec: list[float] | None = None
     try:
-        qvec = _query_vector(query or "")
+        qvec = query_vector(query or "")
     except Exception:  # noqa: BLE001 —— 查询侧向量失败转词面通道
         qvec = None
     dense = False
@@ -149,7 +150,7 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
         blob = e.get("vec")
         if qvec and blob:
             try:
-                c = _cos(qvec, _unpack(blob).tolist())
+                c = _cos(qvec, unpack_vec(blob).tolist())
                 if c is not None:
                     rel = max(0.0, c)
                     dense = True
@@ -239,7 +240,7 @@ def _event_by_id(event_id: str, user_id: str) -> dict | None:
 
 def pack_vec(vec: list[float]) -> bytes:
     """对外薄封装：记忆向量入库统一 float32 LE（与 chunks.vec 同约定）。"""
-    return _pack(vec)
+    return _pack_vec(vec)
 
 
 def hours_since_label(ts: float, now: float | None = None) -> str:

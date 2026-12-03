@@ -19,7 +19,7 @@ from pathlib import Path
 import fitz  # PyMuPDF
 
 from .. import db, translate
-from ..config import DATA_DIR, DOCIR_DIR
+from ..config import DATA_DIR
 from ..log import logger
 
 EXPORT_DIR = DATA_DIR / "exports"
@@ -46,19 +46,10 @@ def _pdf_path(paper_id: str) -> Path | None:
 
 
 def _docir(paper_id: str) -> dict | None:
-    for cand in (DOCIR_DIR / f"{paper_id}.json",):
-        if cand.exists():
-            import json
-            return json.loads(cand.read_text(encoding="utf-8"))
-    row = db.query("SELECT docir_path FROM papers WHERE id=?", (paper_id,))
-    if row and row[0]["docir_path"]:
-        p = Path(row[0]["docir_path"])
-        if p.exists():
-            import json
-            return json.loads(p.read_text(encoding="utf-8"))
-    return None
-
-
+    """R2：实现收敛至 app/docir.py。基线语义：DOCIR_DIR 优先、DB docir_path 兜底
+    （顺序与 routes 相反）；JSON 损坏不捕获（异常向上抛）。"""
+    from ..docir import load_docir
+    return load_docir(paper_id, source="dir_then_db", on_corrupt="raise")
 def _iou(a: list[float], b: list[float]) -> float:
     ax0, ay0, ax1, ay1 = a
     bx0, by0, bx1, by1 = b

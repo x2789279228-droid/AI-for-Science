@@ -46,7 +46,7 @@ def test_dense_relevance_via_monkeypatch(monkeypatch):
     vec_hit, vec_miss = [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]
     _add("finding", "结论甲", user=user, vec=retrieve.pack_vec(vec_hit))
     _add("finding", "结论乙", user=user, vec=retrieve.pack_vec(vec_miss))
-    monkeypatch.setattr(retrieve, "_query_vector", lambda q: [1.0, 0.0, 0.0])
+    monkeypatch.setattr(retrieve, "query_vector", lambda q: [1.0, 0.0, 0.0])
     out = retrieve.retrieve_memories("结论", user_id=user, now_ts=NOW, touch=False)
     assert out["meta"]["embed"] == "dense"
     first = out["items"][0]

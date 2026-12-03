@@ -20,7 +20,11 @@ def fresh_db(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", target)
     db._local = threading.local()          # 丢弃线程局部缓存连接，让 connect() 读新路径
     db.init_db()
-    return target
+    yield target
+    # 关键清理：临时库的连接缓存也随 _local 丢弃——否则 monkeypatch 只还原 DB_PATH，
+    # 主线程的 thread-local 里仍缓存着指向临时库的连接，后续测试（TestClient 断言线程）
+    # 会全部读写临时库（R2 期间实测：doc_mode 上传的 paper 在断言线程里「不存在」）。
+    db._local = threading.local()
 
 
 def _dump(path) -> list[dict]:

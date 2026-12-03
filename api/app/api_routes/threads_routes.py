@@ -1,14 +1,12 @@
 """断点续跑路由：会话线程查询 + 失败恢复执行（SSE，协议与 /api/chat 一致）+ 会话管理。"""
 from __future__ import annotations
 
-import json
 import queue as queue_mod
-import threading
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from .. import sse as sse_mod
 from .. import threads_store, trace_store
 from ..agents import cancel, runner
 
@@ -65,23 +63,9 @@ def resume_chat(thread_id: str):
 
     q: queue_mod.Queue = queue_mod.Queue()
     cancel.register(thread_id)   # 续跑同样可被停止
-    threading.Thread(target=runner.resume_stream, args=(thread_id, q), daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=300)
-            except queue_mod.Empty:
-                yield ('event: final\ndata: {"answer":"[执行超时]","claims":[],"mode":"none",'
-                       '"guardrails":["timeout"],"trace":[]}\n\n')
-                yield "event: done\ndata: {}\n\n"
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    sse_mod.spawn(runner.resume_stream, args=(thread_id, q))
+    # R2：SSE 样板统一至 app/sse.py（超时 final+done 兜底逐字节同基线）
+    return sse_mod.sse_response(q, timeout_s=300, on_timeout="chat")
 
 
 # ---------- 会话管理（ChatGLM 式会话侧栏数据源） ----------

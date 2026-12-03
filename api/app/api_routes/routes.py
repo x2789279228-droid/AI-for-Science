@@ -1,16 +1,15 @@
 """REST + SSE 路由（方案 §8 MVP 子集）。"""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
-from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from .. import cache, db, jobs, threads_store, trace_store
+from .. import sse as sse_mod
 from ..config import UPLOAD_DIR, settings
 from ..llm import client as llm
 from ..llm import prompts as prompts_mod
@@ -24,31 +23,8 @@ _families_cache = cache.TTLCache(maxsize=8, ttl=15.0)
 _docir_file_cache = cache.TTLCache(maxsize=16, ttl=120.0)
 
 
-def _etag_json(data: Any, request: Request) -> Response:
-    """热点 GET 统一出口：ETag + Cache-Control: no-cache + If-None-Match → 304。
-
-    选 no-cache 而非 max-age：写操作（上传/删除）后浏览器若用 max-age 缓存会
-    脏读 30s 陈旧列表；no-cache 强制每次重验证，304 命中时零下载——
-    永不脏读，且配合前端内存缓存层把重复请求收敛为一次 HEAD 级往返。
-    ETag 排除 cached/cache_age 等命中元信息（否则 hit/miss 翻转会让 ETag 抖动，
-    重验证永远 miss）；body 只序列化一次（Response 直发，不经 JSONResponse 二次编码）。
-    """
-    volatile: dict[str, Any] = {}
-    if isinstance(data, dict):
-        for k in ("cached", "cache_age"):
-            if k in data:
-                volatile[k] = data.pop(k)   # data 为端点新建的包装 dict，弹出安全
-    body = json.dumps(data, ensure_ascii=False, default=str)
-    etag = f'"{hashlib.md5(body.encode("utf-8")).hexdigest()}"'
-    headers = {"ETag": etag, "Cache-Control": "no-cache",
-               "X-Data-Revision": str(cache.get_revision())}   # 数据版本可见（审计/演示）
-    inm = request.headers.get("if-none-match")
-    if inm and etag in inm:   # 容忍多值/弱ETag形式
-        return Response(status_code=304, headers=headers)
-    if volatile:   # 命中元信息只进响应体，不进 ETag（第二次序列化仅热点小载荷）
-        body = json.dumps({**data, **volatile}, ensure_ascii=False, default=str)
-    return Response(content=body, media_type="application/json", headers=headers)
-
+# R2：实现迁至 app/http.py（graph/translate 路由的共同引用点）；旧名保留别名。
+from ..http import etag_json as _etag_json
 
 # ---------- 双模式（paper=学术文献 | general=普通文档） ----------
 
@@ -420,35 +396,13 @@ def get_paper_pdf(paper_id: str):
 def _resolve_paper_data(paper_id: str) -> dict | None:
     """P1-1：按 DB docir_path 定位 DocIR，容器内宿主绝对路径不存在时回退数据目录。
 
-    回退点是 write_docir 的确定落点 DOCIR_DIR/{paper_id}.json（与 /pdf 的 uploads 回退
-    同一防御思想）。两处皆不存在返回 None（调用方 404）。
-    缓存：按 (路径, mtime_ns, size) 键缓存解析后的 dict——os.stat 极便宜，
-    命中免去整份 JSON 的 read_text+json.loads（541 页书每次翻页省几十 MB 读盘）；
-    reparse 覆盖写盘后 mtime 变化自动失效，无需手动失效。返回值视为只读。
+    R2：实现收敛至 app/docir.py（策略化装载器；本函数保留名称供测试 patch——
+    test_api_cache / test_health_report 经 routes 全局名解析）。
+    缓存按 (路径, mtime_ns, size) 键——os.stat 极便宜，命中免去整份 JSON 读盘；
+    reparse 覆盖写盘后 mtime 变化自动失效。返回值视为只读。
     """
-    from ..config import DOCIR_DIR
-
-    rows = db.query("SELECT docir_path FROM papers WHERE id=?", (paper_id,))
-    if not rows or not rows[0]["docir_path"]:
-        return None
-    path = Path(rows[0]["docir_path"] or "")
-    if not path.exists():
-        path = DOCIR_DIR / f"{paper_id}.json"
-    if not path.exists():
-        return None
-    try:
-        st = path.stat()
-        key = (str(path), st.st_mtime_ns, st.st_size)
-        hit = _docir_file_cache.get(key)
-        if hit is not None:
-            return hit[0]
-        data = json.loads(path.read_text(encoding="utf-8"))
-        _docir_file_cache.set(key, data)
-        return data
-    except (OSError, ValueError):   # 文件损坏视同未解析
-        return None
-
-
+    from ..docir import load_docir
+    return load_docir(paper_id, source="db_then_dir_strict", use_cache=True)
 @router.get("/papers/{paper_id}/figure/{figure_id}")
 def get_paper_figure(paper_id: str, figure_id: str):
     """MinerU 裁图（figures[].image_path，校验路径必须落在解析输出目录内）。"""
@@ -592,7 +546,6 @@ def _probe_doc_scope(paper_ids: list[str], question: str,
 @router.post("/chat")
 def chat(body: ChatBody):
     import queue as queue_mod
-    import threading
     import uuid as uuid_mod
 
     from ..agents import runner
@@ -661,27 +614,13 @@ def chat(body: ChatBody):
         except Exception as e:  # noqa: BLE001 —— 简报失败绝不阻断问答流（降级为无简报）
             logger.warning(f"开场简报构建失败，降级为无简报: {type(e).__name__}: {e}",
                            module="memory")
-    threading.Thread(target=runner.run_stream,
-                     args=(question, paper_ids, q),
-                     kwargs={"thread_id": thread_id, "conversation_id": conv, "turn": turn,
-                             "forced_agent": body.agent, "doc_mode": body.doc_mode,
-                             "thinking": body.thinking, "use_memory": body.use_memory},
-                     daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=300)
-            except queue_mod.Empty:
-                yield 'event: final\ndata: {"answer":"[执行超时]","claims":[],"mode":"none","guardrails":["timeout"],"trace":[]}\n\n'
-                yield "event: done\ndata: {}\n\n"
-                return
-            payload = json.dumps(data, ensure_ascii=False)
-            yield f"event: {kind}\ndata: {payload}\n\n"
-            if kind == "done":
-                return
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    sse_mod.spawn(runner.run_stream,
+                  args=(question, paper_ids, q),
+                  kwargs={"thread_id": thread_id, "conversation_id": conv, "turn": turn,
+                          "forced_agent": body.agent, "doc_mode": body.doc_mode,
+                          "thinking": body.thinking, "use_memory": body.use_memory})
+    # R2：SSE 样板统一至 app/sse.py（超时 final+done 兜底逐字节同基线）
+    return sse_mod.sse_response(q, timeout_s=300, on_timeout="chat")
 
 
 # ---------- 透明度中心 ----------

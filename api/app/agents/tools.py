@@ -183,95 +183,11 @@ def _align_dimension(evidence: list[dict], paper_ids: list[str]) -> dict:
 _ARXIV_RE = re.compile(r"arXiv:(\d{4}\.\d{4,5})", re.IGNORECASE)
 
 
-def _reference_rows_by_paper(paper_ids: list[str]) -> dict[str, list[dict]]:
-    """按论文取 references 行（title / arxiv_id，idx 升序）：一次 IN 查询取全，分块
-    避开 SQLite 变量个数上限。此前逐篇一次查询——freshness_for 经 _citation_graph
-    取全库时是 N+1（每次时效画像随论文数线性增加查询次数）。"""
-    out: dict[str, list[dict]] = {}
-    ids = list(dict.fromkeys(p for p in paper_ids if p))
-    for i in range(0, len(ids), 400):
-        chunk = ids[i:i + 400]
-        ph = ",".join("?" * len(chunk))
-        for r in db.query(f'SELECT paper_id, title, arxiv_id, raw FROM "references" '
-                          f'WHERE paper_id IN ({ph}) ORDER BY paper_id, idx', tuple(chunk)):
-            out.setdefault(r["paper_id"], []).append(dict(r))
-    return out
-
-
-def _citation_graph(paper_ids: list[str]) -> dict:
-    """从 references 表建库内引用图：仅保留能对回 library 论文的边（arXiv id / 精确标题）。
-
-    自环剔除；外部引用记入 external_count 但不成边（不编造节点）。返回 nodes/edges 原料。
-    """
-    papers = {r["id"]: dict(r) for r in db.query(
-        "SELECT id,title,arxiv_id,created_at FROM papers WHERE status= 'active'") if r["id"]}
-    # 同族 canonical 合并（Round6 修复「同论文多版本/副本在图里各成节点、引用边
-    # 分裂、外部被引错位」）：同 arXiv 基 id 或同标题归一 → 只保留最新一行，
-    # 其余行的节点/边全部重映射到 canonical。
-    base_canon: dict[str, str] = {}      # arXiv 基 id → canonical pid
-    title_canon: dict[str, str] = {}     # 归一标题 → canonical pid
-    # 同 base/同标题：**最新 created_at 胜出**（canonical=最新版本代表整族，
-    # 与家族视图 canonical 语义一致）
-    for p in sorted(papers.values(), key=lambda x: (x["created_at"], x["id"])):
-        base = jobs._split_arxiv(p.get("arxiv_id") or "")[0]
-        tl = (p.get("title") or "").strip().lower()
-        if base:
-            prev = papers.get(base_canon.get(base, ""))
-            if prev is None or p["created_at"] >= prev.get("created_at", 0):
-                base_canon[base] = p["id"]
-        if tl:
-            prev_t = papers.get(title_canon.get(tl, ""))
-            if prev_t is None or p["created_at"] >= prev_t.get("created_at", 0):
-                title_canon[tl] = p["id"]
-    node_map: dict[str, str] = {}        # 任意行 pid → canonical pid
-    canonical_pids: list[str] = []
-    for p in papers.values():
-        base = jobs._split_arxiv(p.get("arxiv_id") or "")[0]
-        tl = (p.get("title") or "").strip().lower()
-        target = base_canon.get(base) if base else None
-        target = target or title_canon.get(tl) or p["id"]
-        node_map[p["id"]] = target
-        if target == p["id"] and p["id"] not in canonical_pids:
-            canonical_pids.append(p["id"])
-
-    nodes = [{"id": pid, "title": papers[pid].get("title") or pid,
-              "arxiv_id": papers[pid].get("arxiv_id") or ""}
-             for pid in canonical_pids]
-    edges: list[dict] = []
-    external_count = 0
-    # 深挖工程 1a.3：连边消歧走共享纯函数（legacy 档逐条复现旧规则；
-    # strict/fuzzy 见 rag/citation_match.py）。每条边带 match:{kind,score}（旧结构超集）。
-    from ..config import settings as _settings
-    from ..rag import citation_match as cm
-    mode = _settings.citation_match_mode or "fuzzy"
-    lib_rows = [{"id": node_map[p["id"]], "title": p.get("title"),
-                 "arxiv_id": p.get("arxiv_id")} for p in papers.values()]
-    cindex = cm.build_lib_index(lib_rows)
-    # 一次取全（替代逐篇查询）：结果与逐篇 ORDER BY idx 完全一致
-    ref_rows = _reference_rows_by_paper([pid for pid in paper_ids if pid in papers])
-    for pid in paper_ids:
-        if pid not in papers:
-            continue
-        refs = ref_rows.get(pid, [])
-        for ref in refs:
-            target, match = cm.match_ref(ref, cindex, mode)
-            if target is None:
-                external_count += 1
-            else:
-                src = node_map.get(pid, pid)
-                tgt = node_map.get(target, target)
-                if tgt != src:  # 自环剔除（含 canonical 合并后的自环）
-                    edges.append({"source": src, "target": tgt, "match": match})
-    # 去重边（无向键）
-    seen: set[tuple[str, str]] = set()
-    unique_edges: list[dict] = []
-    for e in edges:
-        key = tuple(sorted((e["source"], e["target"])))
-        if key not in seen:
-            seen.add(key)
-            unique_edges.append(e)
-    return {"nodes": nodes, "edges": unique_edges, "external_count": external_count,
-            "source_papers": list(paper_ids)}
+# R2：引用图构建迁至 app/citation_graph.py（rag.timewindow 不再反向依赖 agents；
+# 函数体逐字迁出，行为不变）。旧私有名保留为别名——graph_routes/insights/scripts
+# 的导入面契约不变。
+from ..citation_graph import _reference_rows_by_paper  # noqa: F401 —— test_freshness_newer 经 tools 引用
+from ..citation_graph import citation_graph as _citation_graph
 
 
 def _pagerank_py(nodes: list[dict], edges: list[dict], alpha: float = 0.85,
@@ -423,24 +339,10 @@ def _chart_spec_builder(table: dict, x_col: int = 0, y_col: int = 1,
 
 # ---- 4.4 新增工具：arXiv/下载/解析/复现性/沙箱/翻译 ----
 
-def _tool_cache_read(name: str, key: str) -> dict | None:
-    """离线回放缓存：上次成功结果存 data/tool_cache/，断网演示时兜底。"""
-    path = DATA_DIR / "tool_cache" / f"{name}_{hashlib.sha1(key.encode()).hexdigest()[:12]}.json"
-    if path.exists():
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001 —— 缓存损坏视同无缓存
-            return None
-    return None
-
-
-def _tool_cache_write(name: str, key: str, payload: dict) -> None:
-    try:
-        path = DATA_DIR / "tool_cache" / f"{name}_{hashlib.sha1(key.encode()).hexdigest()[:12]}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    except OSError:
-        pass
+# R2：缓存 IO 迁至 app/tool_cache.py（rag.discovery 同用；文件布局与 sha1 键名算法
+# 不变）。旧私有名保留为别名——scripts/tests 的导入面契约不变。
+from ..tool_cache import tool_cache_read as _tool_cache_read
+from ..tool_cache import tool_cache_write as _tool_cache_write
 
 
 def _arxiv_search(query: str, max_results: int = 8) -> dict:

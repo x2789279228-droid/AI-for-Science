@@ -11,14 +11,13 @@ from __future__ import annotations
 
 import json
 import queue as queue_mod
-import threading
 import time
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from .. import db, translate
+from .. import sse as sse_mod
 from ..agents import copilot as copilot_agent
 from ..agents import csv_viz, diagram
 
@@ -63,21 +62,9 @@ def writing(body: WritingBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=600)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"writing timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=600, on_timeout="error",
+                                timeout_message="writing timeout")
 
 
 @router.post("/datasets")

@@ -28,6 +28,7 @@ from .parsing.router import parse_document, write_docir
 from .rag import fingerprint, indexing
 from .rag.chunking import chunk_docir
 from .rag.metadata import extract_and_store_metadata
+from .textutil import split_arxiv as _split_arxiv_impl
 
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="job")
 
@@ -375,11 +376,8 @@ def _index_view(docir: dict, cap: int) -> dict:
 
 
 def _split_arxiv(arxiv_id: str) -> tuple[str, int]:
-    """arXiv id → (base, version_int)，无版本号 version=0。"""
-    m = _ARXIV_FULL.match((arxiv_id or "").strip())
-    if not m:
-        return (arxiv_id or ""), 0
-    return m.group(1), int(m.group(2) or 0)
+    """arXiv id → (base, version_int)，无版本号 version=0。（R2：实现迁 app/textutil.py）"""
+    return _split_arxiv_impl(arxiv_id)
 
 
 def _version_from_name(name: str) -> str:
