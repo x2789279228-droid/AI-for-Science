@@ -55,9 +55,12 @@
   "app.services"
  ],
  "n_imports": 53,
- "n_string_refs": 17,
+ "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",
+  "app.agents.insights.common",
+  "app.agents.insights.future",
+  "app.agents.insights.survey",
   "app.agents.tools._github_repro",
   "app.config",
   "app.config.settings.chunk_context_mode",

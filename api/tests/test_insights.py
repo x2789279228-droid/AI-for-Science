@@ -21,7 +21,13 @@ os.environ["EMBEDDING_BACKEND"] = "off"
 
 from app import db
 from app.agents import insights
+ins = insights
 from app.agents.insights import _percentile, _rule_class, _year_of, classify_citations, enrich
+import sys
+
+insights_common = sys.modules["app.agents.insights.common"]
+insights_future = sys.modules["app.agents.insights.future"]
+insights_survey = sys.modules["app.agents.insights.survey"]
 from app.agents.tools import _citation_graph
 from app.llm import client as llm
 from app.llm import prompts
@@ -239,7 +245,6 @@ def test_ideas_endpoint_sse(monkeypatch):
 
 def test_survey_skeleton_without_llm(monkeypatch):
     """LLM 不可用 → 图谱客观数据骨架如实交付（不冒充综述正文）。"""
-    from app.agents import insights as ins
     monkeypatch.setattr(ins.llm, "available", lambda: False)
     out = ins.survey(["pA", "pB"])
     assert "error" not in out
@@ -250,28 +255,26 @@ def test_survey_skeleton_without_llm(monkeypatch):
 
 
 def test_survey_sections_with_stub_llm(monkeypatch):
-    from app.agents import insights as ins
     monkeypatch.setattr(ins.llm, "available", lambda: True)
     monkeypatch.setattr(ins.llm, "chat", lambda msgs, **kw: {
         "text": "本节内容 [E1] 支撑。"})
-    monkeypatch.setattr(ins, "_evidence_pack", lambda pids: ([{"paper_id": "pA"}],
+    monkeypatch.setattr(insights_survey, "_evidence_pack", lambda pids: ([{"paper_id": "pA"}],
                                                               {"context": "ctx",
                                                                "eid_map": {1: {"paper_id": "pA"}},
                                                                "titles": {}}))
-    monkeypatch.setattr(ins, "validate_citations", lambda a, m: (a, []))
-    monkeypatch.setattr(ins, "llm_claims_safe", lambda a, h: ([], {}))
-    monkeypatch.setattr(ins, "verify_claims", lambda c, m: (c, []))
+    monkeypatch.setattr(insights_survey, "validate_citations", lambda a, m: (a, []))
+    monkeypatch.setattr(insights_future, "llm_claims_safe", lambda a, h: ([], {}))
+    monkeypatch.setattr(insights_survey, "verify_claims", lambda c, m: (c, []))
     import app.rag.answering as _ans
     monkeypatch.setattr(_ans, "build_anchors", lambda m: {})
-    monkeypatch.setattr(ins, "_citation_graph", lambda pids: {"nodes": [], "edges": [], "external_count": 0})
-    monkeypatch.setattr(ins, "enrich", lambda g: g)
+    monkeypatch.setattr(insights_future, "_citation_graph", lambda pids: {"nodes": [], "edges": [], "external_count": 0})
+    monkeypatch.setattr(insights_common, "enrich", lambda g: g)
     out = ins.survey(["pA", "pB"])
     assert len(out["sections"]) == 5 and "[E1]" in out["sections"][0]["content"]
     assert "content_md" in out and "## 背景" in out["content_md"]
 
 
 def test_dedup_ideas_merges_similar():
-    from app.agents import insights as ins
     ideas = [
         {"idea_text": "Study scaling laws for sparse attention models in future",
          "source_paper": "p1"},
@@ -287,8 +290,7 @@ def test_dedup_ideas_merges_similar():
 
 def test_future_check_no_evidence_open_unverified(monkeypatch):
     """外部源失败 → open_unverified（不冒充已排除），不写死 open。"""
-    from app.agents import insights as ins
-    monkeypatch.setattr(ins, "_extract_future_ideas", lambda pids: [
+    monkeypatch.setattr(insights.ideas, "_extract_future_ideas", lambda pids: [
         {"idea_text": "Explore long-context retrieval augmentation", "source_paper": "p1"}])
     from app.rag import discovery as _disc
     for _name in ("_s2_provider", "_openalex_provider", "_arxiv_provider"):
@@ -300,8 +302,7 @@ def test_future_check_no_evidence_open_unverified(monkeypatch):
 
 
 def test_future_check_with_evidence_llm_judge(monkeypatch):
-    from app.agents import insights as ins
-    monkeypatch.setattr(ins, "_extract_future_ideas", lambda pids: [
+    monkeypatch.setattr(insights.ideas, "_extract_future_ideas", lambda pids: [
         {"idea_text": "Explore long-context retrieval augmentation", "source_paper": "p1"}])
     from app.rag import discovery as _disc
     monkeypatch.setattr(_disc, "_s2_provider", lambda q, l: {"ok": True, "entries": [
@@ -392,7 +393,6 @@ def test_role_threshold_calibration_20_papers():
 
 def test_classify_citations_author_year_keyed_grouped(monkeypatch):
     """author-year / 字母键 / 分组数字三种真实语料样式都解析成 references idx。"""
-    from app.agents import insights as ins
 
     refs = [
         {"idx": 1, "title": "BERT: Pre-training of Deep Bidirectional Transformers",
@@ -435,7 +435,7 @@ def test_classify_citations_author_year_keyed_grouped(monkeypatch):
          "text": "Peters et al. (2018a) introduced contextual embeddings."},
     ]}
     monkeypatch.setattr(ins.db, "query", fake_query)
-    monkeypatch.setattr(ins, "_load_docir", lambda pid: doc)
+    monkeypatch.setattr(insights_common, "_load_docir", lambda pid: doc)
     monkeypatch.setattr(ins.llm, "available", lambda force=False: False)
 
     r = ins.classify_citations(["pX"], graph={"nodes": [], "edges": [],
@@ -449,7 +449,6 @@ def test_classify_citations_author_year_keyed_grouped(monkeypatch):
 
 def test_classify_citations_llm_batches_fail_isolated(monkeypatch):
     """W4：LLM 增强分批（40/批）；某批失败只记 guardrail 并规则兜底，不影响整体。"""
-    from app.agents import insights as ins
 
     refs = [{"idx": 1, "title": "Target Ref", "arxiv_id": "",
              "raw": "Some Author. 2018. Target ref.", "authors": "Some Author", "year": 2018}]
@@ -475,7 +474,7 @@ def test_classify_citations_llm_batches_fail_isolated(monkeypatch):
         return {"intents": [{"idx": 40, "intent": "background"}]}
 
     monkeypatch.setattr(ins.db, "query", fake_query)
-    monkeypatch.setattr(ins, "_load_docir", lambda pid: doc)
+    monkeypatch.setattr(insights_common, "_load_docir", lambda pid: doc)
     monkeypatch.setattr(ins.llm, "available", lambda force=False: True)
     monkeypatch.setattr(ins.llm, "chat_json_validated", stub_json)
     r = ins.classify_citations(["pY"], graph={"nodes": [], "edges": [],
@@ -488,7 +487,6 @@ def test_classify_citations_llm_batches_fail_isolated(monkeypatch):
 
 def test_reference_quality_exposes_mention_count_and_coverage():
     """W4：ref-quality 返回 mention_count / coverage（有引用句条目/总 refs），恒 ≤1。"""
-    from app.agents import insights as ins
     rq = ins.reference_quality("pB")       # pB 的 docir：1 句引用 [1]，references 1 条
     assert rq["mention_count"] >= 1
     assert rq["class_stat"] and sum(rq["class_stat"].values()) == rq["mention_count"]
@@ -509,7 +507,6 @@ def test_year_of_prefers_arxiv_then_pub_year():
 # ---------- Round7 W5：Future Work / 时间线 ----------
 
 def test_dedup_ideas_merges_chinese_synonyms_and_keeps_earliest_year():
-    from app.agents import insights as ins
     ideas = [
         {"idea_text": "未来工作将探索稀疏注意力机制", "source_paper": "p1", "source_year": 2021},
         {"idea_text": "未来工作探索稀疏注意力机制", "source_paper": "p2", "source_year": 2019},
@@ -524,7 +521,6 @@ def test_dedup_ideas_merges_chinese_synonyms_and_keeps_earliest_year():
 
 def test_extract_future_ideas_tail_heading_filters_noise(monkeypatch):
     """按 heading 定位 Conclusion 后续段落；过滤附录指路/引用行；每条带 source_year。"""
-    from app.agents import insights as ins
 
     doc = {"blocks": [
         {"type": "heading", "text": "4 Experiments", "section_path": ""},
@@ -540,7 +536,7 @@ def test_extract_future_ideas_tail_heading_filters_noise(monkeypatch):
          "text": "[1] Some Author. Future work inside reference lines should not count. "
                  "2017. arXiv preprint arXiv:1706.03762."},
     ]}
-    monkeypatch.setattr(ins, "_load_docir", lambda pid: doc)
+    monkeypatch.setattr(insights_common, "_load_docir", lambda pid: doc)
     monkeypatch.setattr(ins.llm, "available", lambda force=False: False)
 
     ideas = ins._extract_future_ideas(["pA"])       # 测试库 pA: arXiv 1706.99999 → 2017
@@ -556,10 +552,9 @@ def test_extract_future_ideas_tail_heading_filters_noise(monkeypatch):
 
 def test_future_checks_rule_partial_without_llm(monkeypatch):
     """S2 失败 → OpenAlex 兜底；LLM 不可用 → 规则初判 partial/0.4 + verdict_source=rule。"""
-    from app.agents import insights as ins
     from app.rag import discovery as disc
 
-    monkeypatch.setattr(ins, "_extract_future_ideas", lambda pids: [
+    monkeypatch.setattr(insights.ideas, "_extract_future_ideas", lambda pids: [
         {"idea_text": "long-context retrieval augmentation for scientific documents",
          "source_paper": "p1", "source_year": 2020}])
     monkeypatch.setattr(ins.llm, "available", lambda force=False: False)
@@ -582,10 +577,9 @@ def test_future_checks_rule_partial_without_llm(monkeypatch):
 
 def test_future_checks_no_evidence_all_open_unverified(monkeypatch):
     """三源全部失败/无命中 → 全 open_unverified（不冒充已排除）。"""
-    from app.agents import insights as ins
     from app.rag import discovery as disc
 
-    monkeypatch.setattr(ins, "_extract_future_ideas", lambda pids: [
+    monkeypatch.setattr(insights.ideas, "_extract_future_ideas", lambda pids: [
         {"idea_text": "Explore long-context retrieval augmentation", "source_paper": "p1"}])
     monkeypatch.setattr(ins.llm, "available", lambda force=False: False)
     for name in ("_s2_provider", "_openalex_provider", "_arxiv_provider"):
@@ -599,10 +593,9 @@ def test_future_checks_no_evidence_all_open_unverified(monkeypatch):
 
 def test_future_checks_year_filter_and_rule_miss_stays_open(monkeypatch):
     """只保留 year >= source_year；规则重叠不足 → 保持 open_unverified 且证据/原因齐全。"""
-    from app.agents import insights as ins
     from app.rag import discovery as disc
 
-    monkeypatch.setattr(ins, "_extract_future_ideas", lambda pids: [
+    monkeypatch.setattr(insights.ideas, "_extract_future_ideas", lambda pids: [
         {"idea_text": "sparse attention kernel optimization", "source_paper": "p1",
          "source_year": 2020}])
     monkeypatch.setattr(ins.llm, "available", lambda force=False: False)
@@ -644,7 +637,6 @@ def test_rule_intent_clue_words():
 def test_citation_intents_persisted_and_reused(monkeypatch):
     """1b.1：意图按 (paper_id, idx, prompt_version) 落库；同版本第二次分类零 LLM 调用。"""
     from app import cache as app_cache
-    from app.agents import insights as ins
 
     refs = [{"idx": k, "title": f"Target Ref {k}", "arxiv_id": "",
              "raw": f"Some Author. 2018. Target ref {k}.", "authors": "Some Author",
@@ -673,7 +665,7 @@ def test_citation_intents_persisted_and_reused(monkeypatch):
                             {"idx": 2, "intent": "perfunctory"}]}
 
     monkeypatch.setattr(ins.db, "query", fake_query)
-    monkeypatch.setattr(ins, "_load_docir", lambda pid: doc)
+    monkeypatch.setattr(insights_common, "_load_docir", lambda pid: doc)
     monkeypatch.setattr(ins.llm, "available", lambda force=False: True)
     monkeypatch.setattr(ins.llm, "chat_json_validated", stub_json)
     r1 = ins.classify_citations(["pZ"], graph={"nodes": [], "edges": [], "external_count": 0})
