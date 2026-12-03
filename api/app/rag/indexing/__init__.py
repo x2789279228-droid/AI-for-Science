@@ -11,8 +11,9 @@ import httpx  # noqa: F401
 import numpy as np  # noqa: F401
 
 from ...config import settings  # noqa: F401 —— indexing.settings 即 config.settings 单例
-from ...rag.cjk import cjk_bigram  # noqa: F401 —— indexing.cjk_bigram（旧单模块全局）
 from ...log import logger  # noqa: F401
+from ...rag.cjk import cjk_bigram  # noqa: F401 —— indexing.cjk_bigram（旧单模块全局）
+from . import dense, embeddings, hybrid, indexer, media, rerank  # noqa: F401 —— 子模块 patch 面
 from .dense import _paper_dense_block, _query_vector, dense_search
 from .embeddings import _backend_mode, _embed_texts, _local_model, _pack, _unpack
 from .hybrid import (
@@ -32,7 +33,6 @@ from .hybrid import (
 )
 from .indexer import _row_to_hit, fts_search, index_chunks
 from .media import _figure_vec, embed_image
-from . import dense, embeddings, hybrid, indexer, media, rerank  # noqa: F401 —— 子模块 patch 面
 from .rerank import (
                      _RERANK_LAST_ERROR,
                      _paper_titles,
