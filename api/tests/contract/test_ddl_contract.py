@@ -18,13 +18,15 @@ def fresh_db(tmp_path, monkeypatch):
     """独立临时库上执行与 init_db 完全相同的建库序列（SCHEMA + 全部迁移）。"""
     target = tmp_path / "contract.db"
     monkeypatch.setattr(db, "DB_PATH", target)
-    db._local = threading.local()          # 丢弃线程局部缓存连接，让 connect() 读新路径
+    import app.db._runtime as _db_rt
+    _db_rt._local = threading.local()          # 丢弃线程局部缓存连接，让 connect() 读新路径
     db.init_db()
     yield target
     # 关键清理：临时库的连接缓存也随 _local 丢弃——否则 monkeypatch 只还原 DB_PATH，
     # 主线程的 thread-local 里仍缓存着指向临时库的连接，后续测试（TestClient 断言线程）
     # 会全部读写临时库（R2 期间实测：doc_mode 上传的 paper 在断言线程里「不存在」）。
-    db._local = threading.local()
+    import app.db._runtime as _db_rt
+    _db_rt._local = threading.local()
 
 
 def _dump(path) -> list[dict]:
@@ -46,6 +48,7 @@ def test_ddl_matches_baseline(fresh_db):
 def test_init_db_is_idempotent(fresh_db):
     """幂等：同一库连跑两次 init_db，DDL 不增不改（旧库升级路径的回归护栏）。"""
     before = _dump(fresh_db)
-    db._local = threading.local()
+    import app.db._runtime as _db_rt
+    _db_rt._local = threading.local()
     db.init_db()
     assert _dump(fresh_db) == before

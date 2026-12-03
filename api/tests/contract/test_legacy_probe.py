@@ -46,19 +46,20 @@ def test_legacy_scholar_db_opens_and_migrations_preserve_data(tmp_path, monkeypa
     assert before.get("papers", 0) > 0, "演示库异常：papers 为空"
 
     monkeypatch.setattr(db, "DB_PATH", work)
-    db._local = threading.local()
+    import app.db._runtime as _db_rt
+    _db_rt._local = threading.local()
     try:
         db.init_db()      # SCHEMA 幂等 + 全部列迁移
         after = _counts(work)
         assert after == before, f"迁移改变了行数：{set(before) ^ set(after) or {k: (before[k], after[k]) for k in before if before[k] != after.get(k)}}"
 
-        db._local = threading.local()
+        _db_rt._local = threading.local()
         db.init_db()      # 二次执行：迁移必须幂等
         assert _counts(work) == after
     finally:
         # 关键清理：丢弃临时库的连接缓存（同 test_ddl_contract——monkeypatch 不还原
         # thread-local 里已缓存的连接，残留会把后续测试的读写指到临时库上）。
-        db._local = threading.local()
+        _db_rt._local = threading.local()
 
 
 def test_legacy_checkpoints_db_readable():
