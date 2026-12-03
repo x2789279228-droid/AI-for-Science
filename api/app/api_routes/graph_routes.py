@@ -10,20 +10,18 @@ from .. import cache
 from .. import sse as sse_mod
 from ..agents.insights import (
     _idea_sig,
-    classify_citations,
     community_summary,
-    enrich,
     future_checks,
     future_works,
     reference_quality,
     survey,
 )
-from ..agents.tools import _citation_graph
 from ..http import etag_json as _etag_json
+from ..services.graph import build_graph as _build_graph
+from ..services.graph import graph_cache as _graph_cache
+from ..services.graph import parse_paper_ids as _parse_paper_ids
 
 router = APIRouter(prefix="/api")
-
-_graph_cache = cache.TTLCache(maxsize=8, ttl=300.0)   # 图谱重计算（建图+Louvain+LLM分类）5min TTL
 
 
 @router.get("/papers/{paper_id}/ref-quality")
@@ -39,18 +37,6 @@ def get_ref_quality(paper_id: str):
     return reference_quality(paper_id)
 
 
-def _parse_paper_ids(paper_ids: str | None) -> list[str]:
-    if paper_ids:
-        return [p.strip() for p in paper_ids.split(",") if p.strip()]
-    rows = [r["id"] for r in _db_all_papers()]
-    return rows
-
-
-def _db_all_papers():
-    from .. import db
-    return db.query("SELECT id FROM papers WHERE status='active' ORDER BY created_at")
-
-
 @router.get("/graph")
 def get_graph(request: Request, paper_ids: str | None = None, weighted: bool = True):
     """构图 + 指标 + 社区 + 角色 +（可选）引用含金量加权边。
@@ -64,35 +50,6 @@ def get_graph(request: Request, paper_ids: str | None = None, weighted: bool = T
     key = cache.rev_key("graph", tuple(sorted(ids)), weighted)
     g, age, hit = _graph_cache.get_or_build(key, lambda: _build_graph(ids, weighted))
     return _etag_json({**g, "cached": hit, "cache_age": round(age, 2)}, request)
-
-
-def _build_graph(ids: list[str], weighted: bool) -> dict:
-    graph = _citation_graph(ids)
-    g = enrich(graph)
-    if weighted:
-        w = classify_citations(ids, graph=graph)   # 复用已建图（此前内部重复建一遍）
-        weight_map = {f"{e['source']}|{e['target']}": e for e in w["edges"]}
-        g["edges"] = [weight_map.get(f"{e['source']}|{e['target']}",
-                                     {"source": e["source"], "target": e["target"],
-                                      "weight": 0.0, "examples": []}) for e in g["edges"]]
-        g["class_stat"] = w["class_stat"]
-        g["mention_count"] = w["mention_count"]
-    # insights：基石/边缘角色汇总；含金量统计双写——insights 内给新前端读，
-    # 顶层 class_stat/mention_count 保留兼容旧前端与既有缓存载荷。
-    g["insights"] = {
-        "cornerstone": [n for n in g["nodes"] if n.get("role") == "cornerstone"],
-        "peripheral": [n for n in g["nodes"] if n.get("role") == "peripheral"],
-    }
-    if weighted:
-        g["insights"]["class_stat"] = g["class_stat"]
-        g["insights"]["mention_count"] = g["mention_count"]
-    # 时序生态（第 3 步）：每条边带引用方年份（enrich 后节点已带 year，含金量合并
-    # 会重建边对象，故最后统一装饰）——前端星图时间机/谱系由 edge.year 推演，不新增端点。
-    _node_year = {(n.get("paper_id") or n.get("id")): n.get("year")
-                  for n in g.get("nodes", [])}
-    for _e in g.get("edges", []):
-        _e["year"] = _node_year.get(_e.get("source"))
-    return g
 
 
 def _build_sky(ids: list[str], min_cited: int, limit: int) -> dict:

@@ -14,17 +14,33 @@ SSE_PATHS = {"/api/chat", "/api/chat/{thread_id}/resume", "/api/papers/{paper_id
              "/api/graph/survey", "/api/future-checks", "/api/ideas", "/api/copilot/writing"}
 
 
-def _flatten_routes(routes=None) -> list:
-    """新版 FastAPI 用 _IncludedRouter 包装 include 进来的路由——递归展平为 APIRoute。"""
+def _flatten_routes(routes=None, prefix: str = "") -> list:
+    """新版 FastAPI 用 _IncludedRouter 包装 include 进来的路由——递归展平为只读视图。
+
+    前缀规则（对 app 实测归纳，含 R4 的两层嵌套 include）：
+    - 生效前缀 eff = inner.prefix or ctx.prefix（旧式子路由自身带前缀且 child 路径
+      已含之；新式嵌套的子路由 prefix 为空、前缀由 include 处 ctx 携带）
+    - child 路径未以 eff 开头 → 补接；已带 → 原样（防 /api/api 双写）
+    返回 SimpleNamespace 视图（path/methods/name）——**绝不改写活路由对象**：
+    app.openapi() 的真实服务路径由包装器上下文计算，原地 mutation 会把
+    /api/xxx 变成 /api/api/xxx 污染后续测试（R4 期间实测）。"""
+    from types import SimpleNamespace
     out: list = []
     for r in (app.routes if routes is None else routes):
         if isinstance(r, APIRoute):
-            out.append(r)
+            full = prefix + r.path if prefix and not r.path.startswith(prefix) else r.path
+            out.append(SimpleNamespace(path=full, methods=r.methods, name=r.name))
             continue
         inner = getattr(r, "original_router", None) or getattr(r, "routes", None)
-        if inner is not None:
-            inner_routes = getattr(inner, "routes", inner)
-            out.extend(_flatten_routes(list(inner_routes) if isinstance(inner_routes, (list, tuple)) else []))
+        if inner is None:
+            continue
+        ctx_prefix = getattr(getattr(r, "include_context", None), "prefix", "") or ""
+        inner_prefix = getattr(inner, "prefix", "") or ""
+        eff = inner_prefix or ctx_prefix
+        inner_routes = getattr(inner, "routes", inner)
+        out.extend(_flatten_routes(
+            list(inner_routes) if isinstance(inner_routes, (list, tuple)) else [],
+            eff))
     return out
 
 

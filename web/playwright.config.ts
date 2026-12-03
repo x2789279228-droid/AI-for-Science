@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 import { resolve } from "path";
+// R0 起 package.json 为 ESM（"type": "module"）——本配置以 ESM 加载，__dirname 不可用
+const __dirname = new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 
 /**
  * E2E（模块验收）：并发 1（后端 SQLite 单写者 + LLM 限流友好）；

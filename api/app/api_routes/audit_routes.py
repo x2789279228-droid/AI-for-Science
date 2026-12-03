@@ -1,0 +1,95 @@
+"""透明度中心 / 健康 / 回放路由（R4 自 routes.py 拆分）。"""
+from __future__ import annotations
+
+import json
+
+from fastapi import APIRouter, HTTPException
+
+from .. import db, trace_store
+from ..config import settings
+from ..llm import client as llm
+from ..llm import prompts as prompts_mod
+
+router = APIRouter()   # 前缀由 routes 门面统一携带（防双 /api）
+
+
+@router.get("/audit/prompts")
+def audit_prompts(limit: int = 50):
+    rows = db.query("SELECT * FROM qa_logs ORDER BY ts DESC LIMIT ?", (min(limit, 200),))
+    versions = db.query(
+        "SELECT COALESCE(NULLIF(prompt_version,''),'legacy') AS version, COUNT(*) AS n "
+        "FROM qa_logs GROUP BY version ORDER BY n DESC")
+    catalog = prompts_mod.catalog()
+    return {"logs": [dict(r) for r in rows],
+            "prompt_versions": [dict(r) for r in versions],
+            "prompt_catalog": catalog,
+            "prompt_variant": settings.prompt_variant,
+            "llm_configured": bool(llm._endpoint()),
+            "llm_available": llm.available(),
+            "dense_enabled": settings.dense_enabled,
+            "daily_limit": settings.daily_llm_limit}
+
+
+@router.get("/health")
+def health():
+    ep = llm._endpoint()
+    return {"status": "ok", "llm": {"configured": bool(ep),
+                                    "available": llm.available(),
+                                    "provider": settings.llm_provider or "auto",
+                                    "model": ep[2] if ep else ""},
+            "dense": settings.dense_enabled,
+            "papers": db.query("SELECT COUNT(*) c FROM papers")[0]["c"]}
+
+
+@router.get("/health-report")
+def health_report():
+    """结果健康评分卡（只读聚合；口径与阈值见 docs/api.md）。
+
+    聚合实现在 services/health.py（R4 前为 api_routes/health_report.py，保留
+    re-export）；resolve_paper_data 以参数注入且在调用时解析 routes 全局名，
+    测试 patch routes._resolve_paper_data 依旧生效。
+    """
+    from ..services.health import build_health_report
+    from .routes import _resolve_paper_data  # 运行时解析：patch 点在 routes 全局名
+    return build_health_report(_resolve_paper_data)
+
+
+@router.get("/qa/recent")
+def qa_recent(limit: int = 3):
+    """最近问答轻列表（首页工作台左卡数据源，前端改造方案 v1.0 §3.3 唯一后端新增点，只读）。
+
+    从 trace_events 取最近 N 条，逐条从 events 里的 final 事件聚合 ClaimTrace
+    四态计数（supported/needs_check/unsupported/absent）。必须声明在
+    /qa/{trace_id} 之前，否则 "recent" 会被当作 trace_id 吞并。
+    """
+    lim = max(1, min(limit, 10))
+    rows = db.query(
+        "SELECT thread_id, question, status, updated_at, events_json "
+        "FROM trace_events ORDER BY updated_at DESC LIMIT ?", (lim,))
+    items = []
+    for r in rows:
+        try:
+            events = json.loads(r["events_json"] or "[]")
+        except ValueError:
+            events = []
+        # 事件形状 = {"kind": ..., "data": ...}（trace_store 落盘口径）；final 在最后
+        final = next((e.get("data") or {} for e in reversed(events)
+                      if isinstance(e, dict) and e.get("kind") == "final"), {})
+        counts = {"supported": 0, "needs_check": 0, "unsupported": 0, "absent": 0}
+        for c in final.get("claims") or []:
+            k = c.get("status")
+            if k in counts:
+                counts[k] += 1
+        items.append({"thread_id": r["thread_id"], "question": r["question"],
+                      "status": r["status"], "ts": r["updated_at"],
+                      "elapsed": final.get("elapsed"), "claims": counts})
+    return {"items": items}
+
+
+@router.get("/qa/{trace_id}")
+def get_qa_trace(trace_id: str):
+    """回放一次问答的完整事件流（trace_id = thread_id，含断点续跑并入的事件）。"""
+    trace = trace_store.get_trace(trace_id)
+    if trace is None:
+        raise HTTPException(404, "trace 不存在")
+    return trace

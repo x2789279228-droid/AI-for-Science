@@ -14,7 +14,7 @@ ROUTES_DIR = Path(__file__).resolve().parents[2] / "app" / "api_routes"
 
 # (文件, 路由装饰器路径【不含 router prefix，与源码一致】, 期望超时秒, 期望兜底文案)
 SSE_CONTRACT = [
-    ("routes.py",           "/chat",                  300,  "[执行超时]", "chat"),
+    ("chat_routes.py",      "/chat",                  300,  "[执行超时]", "chat"),
     ("threads_routes.py",   "/chat/{thread_id}/resume", 300, "[执行超时]", "chat"),
     ("translate_routes.py", "/papers/{paper_id}/translate", 1800, "translate timeout", "error"),
     ("discover_routes.py",  "/discover",              600,  "discover timeout", "error"),

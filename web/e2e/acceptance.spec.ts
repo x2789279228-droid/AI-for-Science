@@ -566,7 +566,7 @@ import { resolve as resolvePath } from "path";
 
 /** 后端工程目录（webServer 的 api 进程 cwd）——种子脚本直写同一 SQLite（WAL 并发安全），
  *  确定性：记忆内容不依赖 LLM 抽取输出。 */
-const MEM_API_DIR = resolvePath(__dirname, "../../api");
+const MEM_API_DIR = resolvePath(import.meta.dirname, "../../api");
 
 function seedMemoryEvents(): { conv: string } {
   const script = `

@@ -12,7 +12,7 @@ import { resolve } from "path";
  * - coverage：v8，仅统计业务码（测试文件/生成物除外）
  */
 export default defineConfig({
-  resolve: { alias: { "@": resolve(__dirname, ".") } },
+  resolve: { alias: { "@": resolve(import.meta.dirname, ".") } },
   test: {
     environment: "jsdom",
     globals: true,
