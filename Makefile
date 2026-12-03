@@ -32,6 +32,9 @@ test:               ## 全量门禁：后端 ruff+pytest、前端 tsc+build
 	cd api && uv run ruff check app/ tests/ && uv run pytest -q
 	cd web && npx tsc --noEmit && pnpm build
 
+cov:                ## 后端覆盖率报告（pytest-cov 为本机 venv 开发依赖，不入 uv.lock）
+	cd api && uv run python -m pytest -q --cov=app --cov-report=term-missing
+
 lint:               ## 仅静态检查
 	cd api && uv run ruff check app/ tests/
 	cd web && npx tsc --noEmit && pnpm lint

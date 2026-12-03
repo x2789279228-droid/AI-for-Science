@@ -13,7 +13,8 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const BASE = "http://localhost:3005";
-const ROOT = resolve(import.meta.dirname, "../../docs/acceptance/redesign-v4");
+// 输出根可用 SHOTS_DIR 覆盖（相对 docs/acceptance/）；默认维持 redesign-v4 不变
+const ROOT = resolve(import.meta.dirname, "../../docs/acceptance", process.env.SHOTS_DIR || "redesign-v4");
 const OUT_1440 = resolve(ROOT, "after");
 const OUT_1280 = resolve(ROOT, "after-1280x800");
 mkdirSync(OUT_1440, { recursive: true });

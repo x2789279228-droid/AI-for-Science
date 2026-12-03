@@ -1,14 +1,14 @@
 /**
  * lib/tm-stats.ts 单元测试（星图时间机共享口径）。
  *
- * 运行：cd web && node --test lib/__tests__/        （Node ≥ 23.6：内置类型剥离，零新增依赖）
+ * 运行：cd web && pnpm test:unit    （Vitest，R0 起；断言与原 node:test 版逐字一致）
  *
  * 背景：复检高2——3D 节点字段叫 yearSource 而 paperEffectiveYear 读 year_source，入库年论文
  * 在 3D 里失去「恒显」，而统计行和平面模式仍把它们算作可见。规则本身此前没有任何不依赖
  * 浏览器的测试；这里把「入库年/未知年份恒显」「背景星随最早引用论文出现」逐条钉住。
  */
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import type { FullGraph, GraphNode, GraphSky, SkyRef } from "@/lib/api";
 import { computeWindowStats, paperEffectiveYear, refEffectiveYear, starVisible } from "../tm-stats.ts";

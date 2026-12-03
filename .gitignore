@@ -47,6 +47,7 @@ api/docir/
 api/parsing/
 api/fastembed_cache/
 api/scholar.db
+api/uploads/
 
 # Playwright 产物（.last-run.json 已另行归档 docs/acceptance）
 web/test-results/
