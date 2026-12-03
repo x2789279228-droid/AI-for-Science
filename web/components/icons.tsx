@@ -160,3 +160,278 @@ export const Palette = (p: IconProps) => (
     <circle cx="16.2" cy="10.5" r="1.1" fill="currentColor" stroke="none" />
   </svg>
 );
+
+/* ---- v4 清言式设计系统补齐：对话页 / 侧栏 / 反馈层所需图标 ---- */
+
+/** 发送（纸飞机，输入框右端） */
+export const Send = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M21 3 10.5 13.5" />
+    <path d="M21 3 14.2 21l-3.7-7.5L3 9.8Z" />
+  </svg>
+);
+
+/** 停止生成（实心方块） */
+export const Stop = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export const Copy = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+  </svg>
+);
+
+export const Check = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+
+/** 重新生成（双向回转箭头） */
+export const Refresh = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M20 11a8 8 0 0 0-14.6-4.4L4 8.5" />
+    <path d="M4 4v4.5h4.5" />
+    <path d="M4 13a8 8 0 0 0 14.6 4.4L20 15.5" />
+    <path d="M20 20v-4.5h-4.5" />
+  </svg>
+);
+
+export const ChevronDown = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="m6 9 6 6 6-6" /></svg>
+);
+
+/** 更多（横向三点） */
+export const More = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export const Trash = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M4 7h16" />
+    <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+    <path d="m6 7 1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+    <path d="M10 11v6M14 11v6" />
+  </svg>
+);
+
+/** 重命名（铅笔；与 Pen 同形，语义别名） */
+export const Pencil = Pen;
+/** 文档（与 Reader 同形，语义别名） */
+export const FileText = Reader;
+
+export const Clock = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+export const X = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+
+export const ArrowDown = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+);
+
+/** 版本族（叠层） */
+export const Layers = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="m12 4 8.5 4.5L12 13 3.5 8.5Z" />
+    <path d="m3.5 12.5 8.5 4.5 8.5-4.5" />
+    <path d="m3.5 16.5 8.5 4.5 8.5-4.5" />
+  </svg>
+);
+
+export const Info = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8v.01" />
+  </svg>
+);
+
+export const AlertCircle = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5M12 16v.01" />
+  </svg>
+);
+
+export const CheckCircle = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+  </svg>
+);
+
+/* ---- 内页（阶段二）补齐 ---- */
+
+export const Play = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M8 5.5v13l10-6.5Z" /></svg>
+);
+
+export const Pause = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M9 5v14M15 5v14" /></svg>
+);
+
+/** 重置 / 撤销（逆时针箭头） */
+export const RotateCcw = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M3 12a9 9 0 1 0 3-6.7" />
+    <path d="M3 4v5h5" />
+  </svg>
+);
+
+export const Download = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M12 4v11M7 10l5 5 5-5M4 20h16" /></svg>
+);
+
+/** 筛选 / 参数滑杆 */
+export const Sliders = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M4 7h9M19 7h1M4 12h3M11 12h9M4 17h9M19 17h1" />
+    <circle cx="16" cy="7" r="2" />
+    <circle cx="9" cy="12" r="2" />
+    <circle cx="16" cy="17" r="2" />
+  </svg>
+);
+
+export const ExternalLink = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M14 5h5v5M19 5l-8 8" />
+    <path d="M10 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3" />
+  </svg>
+);
+
+/** 翻译（译） */
+export const Languages = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M3 5h10M8 3v2M11 5c-1 5-4 8-7 10M5 8c1.5 3 4 5 7 6" />
+    <path d="M13 21l4-9 4 9M14.5 17.5h5" />
+  </svg>
+);
+
+export const ArrowRight = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+
+export const ArrowLeft = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+);
+
+export const ArrowUp = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+);
+
+export const Minus = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M5 12h14" /></svg>
+);
+
+export const Code = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg>
+);
+
+export const Table = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <rect x="4" y="5" width="16" height="14" rx="2" />
+    <path d="M4 10h16M10 10v9" />
+  </svg>
+);
+
+export const Globe = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
+  </svg>
+);
+
+export const Link = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" /></svg>
+);
+
+export const Filter = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="M4 5h16l-6 7v6l-4 2v-8Z" /></svg>
+);
+
+export const BookOpen = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Zm0 0v14" />
+  </svg>
+);
+
+/** 双栏（双语对照） */
+export const Columns = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <rect x="4" y="5" width="16" height="14" rx="2" />
+    <path d="M12 5v14" />
+  </svg>
+);
+
+/** 批注 */
+export const Note = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M5 4h11l3 3v13H5Zm11 0v3h3M8 11h8M8 15h5" />
+  </svg>
+);
+
+export const PanelRight = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <path d="M15 4.5v15" />
+  </svg>
+);
+
+export const Star = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="m12 4 2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 16.3 7 19l1.1-5.5L4 9.7 9.6 9Z" />
+  </svg>
+);
+
+/** 双向箭头（对照 / 联动） */
+export const ArrowLeftRight = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />
+  </svg>
+);
+
+export const ChevronLeft = (p: IconProps) => (
+  <svg {...svgProps(p)}><path d="m15 6-6 6 6 6" /></svg>
+);
+
+/** 图钉（订阅 / 追踪） */
+export const Pin = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M12 17v5" />
+    <path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
+  </svg>
+);
+
+export const ThumbsUp = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M7 10v11" />
+    <path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z" />
+  </svg>
+);
+
+export const ThumbsDown = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M17 14V3" />
+    <path d="M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9Z" />
+  </svg>
+);
+
+/** 代码仓（复现仓库） */
+export const GitBranch = (p: IconProps) => (
+  <svg {...svgProps(p)}>
+    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+    <circle cx="18" cy="6" r="3" />
+    <circle cx="6" cy="18" r="3" />
+  </svg>
+);

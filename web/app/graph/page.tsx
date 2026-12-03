@@ -6,6 +6,8 @@
  * - 基石论文 🪨 / 边缘衍生 🌿 角色徽章（规则可解释，答辩可讲）
  * - 整批领域综述（五节结构，SSE 流式，[E#] 锚点 + ClaimTrace 校验，缓存复用）
  * - 外部最新进展核查（S2 证据，open_unverified 诚实态）+ PNG/JSON 导出
+ * v4 阶段二：清言式设计系统——页头/工具条/信息条/画布卡/抽屉全部套基元，
+ * 样式收敛到 styles/pages/graph.css；业务逻辑与 G6 建图交互不变。
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -21,7 +23,7 @@ import type { HullOptions } from "@antv/g6/lib/plugins/hull/index";
 import { useIsland } from "@/lib/island";
 import { useShell } from "@/components/ShellContext";
 import { canvasTheme } from "@/lib/canvas-palette";
-import { Maximize } from "@/components/icons";
+import { Check, Info, Maximize, X } from "@/components/icons";
 import type { Paper } from "@/lib/api";
 
 // v3：画布色板收敛于 lib/canvas-palette.ts（单一常量板，四皮肤体系已下线）
@@ -49,13 +51,13 @@ function nodeLabel(title: string): string {
 function EvidenceText({ text, anchors }: { text: string; anchors: Record<string, unknown> }) {
   const parts = text.split(/(\[E\d+\])/g);
   return (
-    <p style={{ fontSize: 13, lineHeight: 1.8 }}>
+    <p className="gp-evidence">
       {parts.map((p, i) => {
         const m = p.match(/^\[E(\d+)\]$/);
         if (m) {
           const a = anchors[p] as { page?: number; section_path?: string } | undefined;
           return (
-            <span key={i} className="chip anchor-chip" style={{ fontSize: 11 }}
+            <span key={i} className="chip anchor-chip"
               title={a ? `p${a.page} · §${a.section_path ?? ""}` : "锚点信息"}>
               [E{m[1]}]
             </span>
@@ -84,11 +86,13 @@ export default function GraphPage() {
   const [papers, setPapers] = useState<Paper[]>([]);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [showPicker, setShowPicker] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(true);   // 图谱信息 popover(默认展开,保持统计可见)
+  const [infoOpen, setInfoOpen] = useState(true);   // 图谱信息条(默认展开,保持统计可见)
 
   // v3：3D 星图下线（three / 3d-force-graph 移除），G6 平面画布为唯一模式；
   // 背景星野数据（/api/graph/sky）保留——时间机统计与「背景星」chip 仍消费
-  const [sky, setSky] = useState<GraphSky | null>(null);
+  // undefined=尚未就绪 / null=加载失败或超时放行：时间机上下界含 sky.refs 年份，
+  // 必须等星野落定再出范围（否则先按论文年份出范围、星野到达后再跳变，播放中会重启）
+  const [sky, setSky] = useState<GraphSky | null | undefined>(undefined);
 
   // ---- 时序生态（第 4 步）：星图时间机 ----
   // tmRange=[null,null] 为默认（与今天渲染一致）；上/下界取自 graph.nodes 与 sky.refs
@@ -103,11 +107,11 @@ export default function GraphPage() {
   // B3：窗口统计由页面按 lib/tm-stats 纯函数统一计算（数据/星野/区间任一变化即重算），
   // 3D 与平面共用同一结果——此前只有 3D 回传，平面模式 tm-stats 恒为 —/—。
   const tmStats = useMemo<WindowStats | null>(
-    () => (graph ? computeWindowStats(graph, sky, tmRange) : null),
+    () => (graph ? computeWindowStats(graph, sky ?? null, tmRange) : null),
     [graph, sky, tmRange],
   );
   const tmBounds = useMemo<[number | null, number | null]>(() => {
-    if (!graph) return [null, null];
+    if (!graph || sky === undefined) return [null, null];
     const ys: number[] = [];
     for (const n of graph.nodes) {
       if (n.year_source !== "created" && n.year != null) ys.push(n.year);
@@ -178,7 +182,10 @@ export default function GraphPage() {
   useEffect(() => {
     setGraph(null);
     setSelected(null);
-    setSky(null);
+    setSky(undefined);
+    // 星野迟迟不返回（后端卡住）时 4s 后放行：时间机退化为只按论文年份出范围，不被星野阻塞
+    const skyWatchdog = window.setTimeout(
+      () => setSky((s) => (s === undefined ? null : s)), 4000);
     fetchGraph(pickedIds.length ? pickedIds : undefined).then((g) => {
       // 修复「主体图缩成小团」：无引用边的孤立节点（如普通文档/测试页）会被
       // d3-force 的多体斥力推到几千像素外，撑爆包围盒——fitView 为装下它们
@@ -193,6 +200,7 @@ export default function GraphPage() {
       if (cleaned.communities.length) setCommId(cleaned.communities[0].id);
     }).catch((e) => setErr(String(e)));
     fetchGraphSky(pickedIds.length ? pickedIds : undefined).then(setSky).catch(() => setSky(null));
+    return () => window.clearTimeout(skyWatchdog);
   }, [pickedIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -263,16 +271,18 @@ export default function GraphPage() {
           labelText: (d) => nodeLabel(String((d as { data?: GraphNode }).data?.title ?? "")),
           labelPlacement: "bottom",
           labelFontSize: 11,
-          labelFill: "#ffffff",
+          // 白底墨字细描边的标签药丸：浅色画布上比深底白字更安静，与记忆因果图同一套
+          labelFill: pal.text,
           labelBackground: true,
-          labelBackgroundFill: pal.labelBg,
-          labelPadding: [1, 3],
-          labelBackgroundRadius: 3,
+          labelBackgroundFill: pal.surface,
+          labelBackgroundStroke: pal.axisLine, labelBackgroundLineWidth: 1,
+          labelPadding: [1, 5],
+          labelBackgroundRadius: 4,
           badges: (d): any => {
             const role = (d as { data?: GraphNode }).data?.role;
             return role === "cornerstone"
               ? [{ text: "基", placement: "right-top", background: pal.cornerBadge,
-                   color: "#ffffff", fontSize: 8, padding: [1, 3] }]
+                   color: pal.nodeStroke, fontSize: 8, padding: [1, 3] }]
               : [];
           },
           stroke: (d) => {
@@ -542,7 +552,9 @@ export default function GraphPage() {
       a.href = url;
       a.download = "citation-graph.png";
       a.click();
-    } catch { window.alert("PNG 导出失败（G6 版本差异）——可用 JSON 导出"); }
+    } catch {
+      island.emit({ key: "gp", kind: "error", title: "PNG 导出失败", detail: "G6 版本差异——可用 JSON 导出" });
+    }
   };
   const exportJson = () => {
     if (!graph) return;
@@ -561,125 +573,129 @@ export default function GraphPage() {
   return (
     <div className="page">
       <div className="page-inner">
-        <h1>引用图谱 <span className="chip accent">PageRank · Louvain 社区 · 引用含金量</span></h1>
+        <header className="page-head">
+          <div className="page-head-main">
+            <h1>引用图谱</h1>
+            <span className="page-sub">PageRank · Louvain 社区 · 引用含金量</span>
+          </div>
+        </header>
         {err && <div className="card"><p className="kv">{err}</p></div>}
         {graph && (
           <>
-            <div className="card" style={{ position: "relative" }}>
-              <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
-                <button className={`chip ${infoOpen ? "accent" : ""}`} style={{ cursor: "pointer" }}
-                  data-testid="graph-info"
-                  onClick={() => setInfoOpen((v) => !v)}>
-                  ⓘ 图谱信息
+            <div className="toolbar gp-toolbar">
+              <button className={`mini-btn${infoOpen ? " on" : ""}`} data-testid="graph-info"
+                onClick={() => setInfoOpen((v) => !v)}>
+                <Info size={14} /> 图谱信息
+              </button>
+              <button className={`mini-btn${showPicker ? " on" : ""}`}
+                onClick={() => setShowPicker((v) => !v)}>
+                选择论文（{pickedIds.length || "全部"}）
+              </button>
+              <button className="mini-btn" data-testid="graph-immersive"
+                title="大屏畅想：隐藏侧边栏，画布占满视口（Esc 退出）"
+                onClick={() => setImmersive(!immersive)}>
+                <Maximize size={14} /> {immersive ? "退出沉浸" : "沉浸全屏"}
+              </button>
+              <button className="mini-btn" onClick={exportPng}>导出 PNG</button>
+              <button className="mini-btn" onClick={exportJson}>导出 JSON</button>
+              <select className="input input-sm gp-comm-select" value={commId}
+                onChange={(e) => setCommId(Number(e.target.value))}>
+                {graph.communities.map((c) => (
+                  <option key={c.id} value={c.id}>社区 {c.id}（{c.size} 篇）</option>
+                ))}
+              </select>
+              <span className="gp-toolbar-actions">
+                <button className="btn" onClick={runSurvey} disabled={surveying || activeIds.length < 2}>
+                  {surveying ? "领域综述生成中…" : "生成领域综述"}
                 </button>
-                  <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <button className={`chip ${showPicker ? "accent" : ""}`} style={{ cursor: "pointer" }}
-                    onClick={() => setShowPicker((v) => !v)}>
-                    选择论文（{pickedIds.length || "全部"}）
-                  </button>
-                  <button className="chip" style={{ cursor: "pointer" }} data-testid="graph-immersive"
-                    title="大屏畅想：隐藏侧边栏，画布占满视口（Esc 退出）"
-                    onClick={() => setImmersive(!immersive)}>
-                    <Maximize size={12} /> {immersive ? "退出沉浸" : "沉浸全屏"}
-                  </button>
-                  <button className="chip" style={{ cursor: "pointer" }} onClick={exportPng}>导出 PNG</button>
-                  <button className="chip" style={{ cursor: "pointer" }} onClick={exportJson}>导出 JSON</button>
-                  <select value={commId} onChange={(e) => setCommId(Number(e.target.value))}
-                    style={{ border: "1px solid var(--line-strong)", borderRadius: 6, padding: "4px 8px" }}>
-                    {graph.communities.map((c) => (
-                      <option key={c.id} value={c.id}>社区 {c.id}（{c.size} 篇）</option>
-                    ))}
-                  </select>
-                  <button className="btn primary" onClick={runSurvey} disabled={surveying || activeIds.length < 2}>
-                    {surveying ? "领域综述生成中…" : "生成领域综述"}
-                  </button>
-                  <button className="btn primary" onClick={runSummary} disabled={summarizing}>
-                    {summarizing ? "社区综述…" : "社区综述"}
-                  </button>
-                  <button className="btn ghost" onClick={runIdeas}>研究缝隙分析</button>
-                  <button className="btn ghost" onClick={runChecks}>
-                    {checks ? "收起外部核查" : "外部最新进展核查"}
-                  </button>
-                </span>
-              </div>
-              {infoOpen && (
-                <div className="graph-info-pop" data-testid="graph-info-pop">
-                  <span className="chip num">{graph.nodes.length} 节点 · {graph.edge_count} 边</span>
-                  <span className="chip num">外部引用 {graph.external_count} 条</span>
-                  {sky && (
-                    <span className="chip num" title="被 ≥2 篇库内文献共同引用的外部参考文献（/api/graph/sky 聚合，如实数据）">
-                      背景星 {sky.refs.length} 颗
-                    </span>
-                  )}
-                  <span className="chip num">backend {graph.backend}</span>
-                  {graph.modularity != null && (
-                    <span className="chip num">模块度 Q={graph.modularity}</span>
-                  )}
-                  {graph.insights?.cornerstone?.length > 0 && (
-                    <span className="chip ok">🪨 基石 ×{graph.insights.cornerstone.length}</span>
-                  )}
-                  {graph.insights?.peripheral?.length > 0 && (
-                    <span className="chip">🌿 边缘衍生 ×{graph.insights.peripheral.length}</span>
-                  )}
-                  {(() => {
-                    // 含金量统计兼容：新后端写入 insights；旧响应/缓存挂在响应顶层
-                    // （web/lib/api.ts 的 FullGraph 尚未声明顶层字段，用局部断言兼容，不改共享类型）
-                    const legacy = graph as FullGraph & {
-                      class_stat?: Record<string, number>;
-                      mention_count?: number;
-                    };
-                    const stat = graph.insights?.class_stat ?? legacy.class_stat;
-                    if (!stat) return null;
-                    const mentions = graph.insights?.mention_count ?? legacy.mention_count;
-                    return (
-                      <span className="chip" title={`实质/背景/凑数 · 共 ${mentions ?? 0} 处引用标记`}>
-                        含金量：实质 {stat.substantive ?? 0} ·
-                        背景 {stat.background ?? 0} ·
-                        凑数 {stat.perfunctory ?? 0}
-                      </span>
-                    );
-                  })()}
-                </div>
-              )}
-              {showPicker && (
-                <div style={{ marginTop: 10, borderTop: "1px dashed var(--line)", paddingTop: 10 }}>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-                    <button className="chip" style={{ cursor: "pointer" }}
-                      onClick={() => setPickedIds(papers.map((p) => p.id))}>全选</button>
-                    <button className="chip" style={{ cursor: "pointer" }}
-                      onClick={() => setPickedIds([])}>清空（=全部）</button>
-                    <span className="kv" style={{ fontSize: 11 }}>
-                      已选 {pickedIds.length || papers.length} / {papers.length} 篇（赛题建议批量 5–20 篇；≥2 篇可建图）
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", maxHeight: 140, overflowY: "auto" }}>
-                    {papers.map((p) => (
-                      <label key={p.id} className="chip"
-                        style={{ cursor: "pointer", display: "flex", gap: 4, alignItems: "center", fontSize: 11 }}>
-                        <input type="checkbox"
-                          checked={pickedIds.length ? pickedIds.includes(p.id) : true}
-                          onChange={() => togglePick(p.id)} />
-                        {(p.title || p.id).slice(0, 26)}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
+                <button className="mini-btn" onClick={runSummary} disabled={summarizing}>
+                  {summarizing ? "社区综述…" : "社区综述"}
+                </button>
+                <button className="mini-btn" onClick={runIdeas}>研究缝隙分析</button>
+                <button className="mini-btn" onClick={runChecks}>
+                  {checks ? "收起外部核查" : "外部最新进展核查"}
+                </button>
+              </span>
             </div>
+            {infoOpen && (
+              <div className="graph-info-pop" data-testid="graph-info-pop">
+                <span className="chip num">{graph.nodes.length} 节点 · {graph.edge_count} 边</span>
+                <span className="chip num">外部引用 {graph.external_count} 条</span>
+                {sky && (
+                  <span className="chip num" title="被 ≥2 篇库内文献共同引用的外部参考文献（/api/graph/sky 聚合，如实数据）">
+                    背景星 {sky.refs.length} 颗
+                  </span>
+                )}
+                <span className="chip num">backend {graph.backend}</span>
+                {graph.modularity != null && (
+                  <span className="chip num">模块度 Q={graph.modularity}</span>
+                )}
+                {graph.insights?.cornerstone?.length > 0 && (
+                  <span className="chip">🪨 基石 ×{graph.insights.cornerstone.length}</span>
+                )}
+                {graph.insights?.peripheral?.length > 0 && (
+                  <span className="chip">🌿 边缘衍生 ×{graph.insights.peripheral.length}</span>
+                )}
+                {(() => {
+                  // 含金量统计兼容：新后端写入 insights；旧响应/缓存挂在响应顶层
+                  // （web/lib/api.ts 的 FullGraph 尚未声明顶层字段，用局部断言兼容，不改共享类型）
+                  const legacy = graph as FullGraph & {
+                    class_stat?: Record<string, number>;
+                    mention_count?: number;
+                  };
+                  const stat = graph.insights?.class_stat ?? legacy.class_stat;
+                  if (!stat) return null;
+                  const mentions = graph.insights?.mention_count ?? legacy.mention_count;
+                  return (
+                    <span className="chip" title={`实质/背景/凑数 · 共 ${mentions ?? 0} 处引用标记`}>
+                      含金量：实质 {stat.substantive ?? 0} ·
+                      背景 {stat.background ?? 0} ·
+                      凑数 {stat.perfunctory ?? 0}
+                    </span>
+                  );
+                })()}
+              </div>
+            )}
+            {showPicker && (
+              <div className="gp-picker">
+                <div className="gp-picker-head">
+                  <button className="mini-btn"
+                    onClick={() => setPickedIds(papers.map((p) => p.id))}>全选</button>
+                  <button className="mini-btn"
+                    onClick={() => setPickedIds([])}>清空（=全部）</button>
+                  <span className="stat-meta">
+                    已选 {pickedIds.length || papers.length} / {papers.length} 篇（赛题建议批量 5–20 篇；≥2 篇可建图）
+                  </span>
+                </div>
+                <div className="gp-picker-list">
+                  {papers.map((p) => (
+                    <label key={p.id} className="check-chip">
+                      <input type="checkbox"
+                        checked={pickedIds.length ? pickedIds.includes(p.id) : true}
+                        onChange={() => togglePick(p.id)} />
+                      <span>{(p.title || p.id).slice(0, 26)}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {surveySections.length > 0 && (
               <div className="card card-in" style={{ ["--i" as string]: 2 }}>
-                <h2>领域综述（整批 {activeIds.length} 篇 · 五节结构）
-                  {surveyCached && <span className="chip ok" style={{ marginLeft: 8 }}>缓存命中</span>}
-                  <button className="chip" style={{ cursor: "pointer", marginLeft: 8 }}
-                    onClick={exportSurveyMd}>导出 MD</button>
-                  <button className="chip" style={{ cursor: "pointer", marginLeft: 6 }}
-                    onClick={() => { setSurveySections([]); setSurveyNote(""); }}>收起</button>
-                </h2>
+                <div className="gp-card-head">
+                  <h2>领域综述（整批 {activeIds.length} 篇 · 五节结构）
+                    {surveyCached && <span className="chip ok">缓存命中</span>}
+                  </h2>
+                  <div className="gp-card-actions">
+                    <button className="mini-btn" onClick={exportSurveyMd}>导出 MD</button>
+                    <button className="mini-btn"
+                      onClick={() => { setSurveySections([]); setSurveyNote(""); }}>收起</button>
+                  </div>
+                </div>
                 {surveyNote && <p className="kv">{surveyNote}</p>}
                 {surveySections.map((s) => (
-                  <div key={s.title} style={{ marginBottom: 12 }}>
-                    <h3 style={{ margin: "8px 0 4px" }}>{s.title}</h3>
+                  <div key={s.title} className="gp-section">
+                    <h3 className="gp-h3">{s.title}</h3>
                     <EvidenceText text={s.content} anchors={s.anchors ?? {}} />
                   </div>
                 ))}
@@ -688,71 +704,66 @@ export default function GraphPage() {
 
             {checks && (
               <div className="card card-in" style={{ ["--i" as string]: 3 }}>
-                <h2>外部最新进展核查
-                  <span className="chip accent" style={{ marginLeft: 8 }}>S2 证据 · open_unverified 诚实态</span>
-                </h2>
+                <h2>外部最新进展核查 <span className="chip">S2 证据 · open_unverified 诚实态</span></h2>
                 <p className="kv">{checkMsg}</p>
                 {checks.length === 0 && <p className="kv">未抽取到 future work 想法（所选论文尾章无明确未来方向表述）。</p>}
-                {checks.map((c, i) => (
-                  <div key={i} className="kv" style={{
-                    border: `1px solid ${c.verdict === "solved" ? "var(--warn)" : c.verdict === "open_unverified" ? "var(--line)" : "var(--accent)"}`,
-                    borderRadius: 8, padding: 8, marginBottom: 8,
-                  }}>
-                    <span className={`chip ${c.verdict === "solved" ? "warn" : c.verdict === "partial" ? "" : "ok"}`}
-                      style={{ fontSize: 10, marginRight: 8 }}>
-                      {c.verdict}{c.confidence ? ` ${Math.round(c.confidence * 100)}%` : ""}
-                    </span>
-                    {c.idea_text}
-                    {c.mention_papers && c.mention_papers.length > 1 && (
-                      <span className="chip" style={{ fontSize: 10, marginLeft: 6 }}>
-                        {c.mention_papers.length} 篇共同提及
-                      </span>
-                    )}
-                    {c.external.length > 0 ? (
-                      <div style={{ fontSize: 11, opacity: 0.75, margin: "6px 0 0" }}>
-                        外部证据：
-                        {c.external.map((e, j) => (
-                          <div key={j}>· [{e.year}] {e.title}
-                            {e.citation_count != null ? `（被引 ${e.citation_count}）` : ""}</div>
-                        ))}
-                        {c.reason && <div>判定：{c.reason}</div>}
+                <div className="gp-checks">
+                  {checks.map((c, i) => (
+                    <div key={i} className="row-item gp-check">
+                      <div className="row-main">
+                        <div className="row-title">
+                          <span className={`badge ${c.verdict === "solved" ? "warn" : c.verdict === "partial" ? "gray" : "ok"}`}>
+                            {c.verdict}{c.confidence ? ` ${Math.round(c.confidence * 100)}%` : ""}
+                          </span>
+                          {c.idea_text}
+                        </div>
+                        {c.external.length > 0 ? (
+                          <div className="gp-check-ext">
+                            外部证据：
+                            {c.external.map((e, j) => (
+                              <div key={j}>· [{e.year}] {e.title}
+                                {e.citation_count != null ? `（被引 ${e.citation_count}）` : ""}</div>
+                            ))}
+                            {c.reason && <div>判定：{c.reason}</div>}
+                          </div>
+                        ) : (
+                          <p className="row-meta gp-meta-gap">{c.reason}</p>
+                        )}
                       </div>
-                    ) : (
-                      <p style={{ fontSize: 11, opacity: 0.7, margin: "4px 0 0" }}>{c.reason}</p>
-                    )}
-                  </div>
-                ))}
+                      {c.mention_papers && c.mention_papers.length > 1 && (
+                        <div className="row-actions">
+                          <span className="chip">{c.mention_papers.length} 篇共同提及</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
-            <div className="card graph-canvas-card card-in" style={{
-              height: immersive
-                ? "calc(100vh - var(--topbar-h) - var(--space-8))"
-                : "max(560px, calc(100vh - var(--topbar-h) - 180px))",
-              position: "relative", ["--i" as string]: 1,
-              // v2.3.1 抽屉交互修复：画布浮于 drawer-mask(z-90) 之上——抽屉开着时节点
-              // 仍可点（点其他节点直接切换详情），空白画布由 canvas:click 负责关闭；
-              // 遮罩只罩画布以外的页面区域。z-92 介于遮罩(90)与抽屉(95)之间。
-              zIndex: selected ? 92 : undefined,
-            }}>
+            <div className={`card graph-canvas-card card-in${immersive ? " gp-immersive" : ""}${selected ? " gp-lift" : ""}`}
+              style={{
+                ["--i" as string]: 1,
+                // v2.3.1 抽屉交互修复：抽屉开启时画布浮于 drawer-mask 之上——抽屉开着时
+                // 节点仍可点（点其他节点直接切换详情），空白画布由 canvas:click 负责关闭；
+                // 遮罩只罩画布以外的页面区域（层级见 graph.css 的 .gp-lift，随 --z-drawer 令牌）。
+              }}>
               {/* data-visible-nodes/edges：实际渲染的节点/边数（e2e 据此断言过滤与统计同口径） */}
-              <div ref={containerRef} data-testid="graph-2d"
-                data-visible-nodes={graph2d?.nodes.length ?? 0}
-                data-visible-edges={graph2d?.edges.length ?? 0}
-                style={{ width: "100%", height: "100%" }} />
-              {/* 时序生态（第 4 步）：星图时间机——底部居中；≤1100px 通栏（globals.css） */}
               <TimeMachine minYear={tmBounds[0]} maxYear={tmBounds[1]}
                 range={tmRange} onRange={setTmRange} stats={tmStats} />
-              <div className="graph-legend">
-                <span>● 大小=PageRank</span>
-                <span>◐ 颜色=社区</span>
-                <span>证=已验证</span>
-                <span>基=基石论文</span>
-                <span>— 边粗=含金量</span>
-                <span>背景星=共同引用的外部文献</span>
-              </div>
-              <div style={{ position: "absolute", right: 12, bottom: 10, fontSize: 11, opacity: 0.6 }}>
-                （红边=基石 / 绿边=边缘衍生）· 点击节点 → 详情抽屉
+              <div className="gp-canvas-wrap">
+                <div ref={containerRef} className="gp-canvas" data-testid="graph-2d"
+                  data-visible-nodes={graph2d?.nodes.length ?? 0}
+                  data-visible-edges={graph2d?.edges.length ?? 0} />
+                <div className="graph-legend">
+                  <span className="gp-leg"><i className="dot" aria-hidden="true" />大小=PageRank</span>
+                  <span className="gp-leg"><i className="dot accent" aria-hidden="true" />颜色=社区</span>
+                  <span className="gp-leg">证=已验证</span>
+                  <span className="gp-leg">基=基石论文</span>
+                  <span className="gp-leg"><i className="gp-leg-line" aria-hidden="true" />边粗=含金量</span>
+                  <span className="gp-leg">背景星=共同引用的外部文献</span>
+                </div>
+                <div className="gp-canvas-note">（红边=基石 / 绿边=边缘衍生）· 点击节点 → 详情抽屉</div>
               </div>
             </div>
 
@@ -760,96 +771,92 @@ export default function GraphPage() {
             {selected && (
               <>
                 <div className="drawer-mask" onClick={() => setSelected(null)} />
-                <aside className="drawer open" data-testid="graph-drawer">
-                    <div style={{ display: "flex", alignItems: "center", gap: 8,
-                      padding: "var(--space-4)", borderBottom: "1px solid var(--line)",
-                      flexShrink: 0 }}>
-                      <b style={{ flex: 1, minWidth: 0, overflow: "hidden",
-                        textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selected.title}</b>
-                      <button className="chip" style={{ cursor: "pointer", flexShrink: 0 }}
-                        onClick={() => setSelected(null)}>✕ 关闭</button>
+                <aside className="drawer open gp-drawer" data-testid="graph-drawer">
+                  <div className="gp-drawer-head">
+                    <b className="gp-drawer-title">{selected.title}</b>
+                    <button className="mini-btn" onClick={() => setSelected(null)}>
+                      <X size={14} /> 关闭
+                    </button>
+                  </div>
+                  <div className="gp-drawer-body">
+                    <div className="gp-drawer-chips">
+                      {selected.role && (
+                        <span className={`badge ${selected.role === "cornerstone" ? "ok" : "gray"}`}
+                          title={selected.role_reason ?? undefined}>
+                          {ROLE_BADGE[selected.role] ?? selected.role}
+                        </span>
+                      )}
+                      {selected.year && <span className="chip num">{selected.year} 年</span>}
+                      <span className="chip">社区 {selected.community}</span>
+                      <Link className="chip accent" href={`/reader/${selected.paper_id}`}>打开阅读器 →</Link>
+                      <Link className="chip" href={`/chat?paper=${selected.paper_id}`}>去问答 →</Link>
                     </div>
-                    <div style={{ padding: "var(--space-4)", overflowY: "auto", flex: 1 }}>
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-                        {selected.role && (
-                          <span className={`chip ${selected.role === "cornerstone" ? "ok" : ""}`}
-                            title={selected.role_reason ?? undefined}>
-                            {ROLE_BADGE[selected.role] ?? selected.role}
-                          </span>
+                    <div className="kv num gp-drawer-metrics">
+                      PageRank <b>{selected.pagerank}</b> · 被引 <b>{selected.in_degree}</b> ·
+                      引出 <b>{selected.out_degree}</b> · 介数 <b>{selected.betweenness}</b>
+                      {selected.time_rank != null && <> · 时间序位 <b>{selected.time_rank}</b></>}
+                    </div>
+                    {selected.role_reason && (
+                      <p className="kv gp-role-reason">
+                        🧭 {selected.role_reason}
+                      </p>
+                    )}
+                    {/* 时序生态（第 4 步）：谱系——沿引用边的先后链（更早的=它引用的 /
+                        更晚的=引用它的），带年份；库内边稀疏时只列直接邻居 */}
+                    {lineage && (lineage.earlier.length > 0 || lineage.later.length > 0) && (
+                      <div className="gp-lineage" data-testid="graph-lineage">
+                        <h2>谱系</h2>
+                        {lineage.earlier.length > 0 && (
+                          <p className="kv gp-lineage-row">
+                            <b>更早的（它引用的）：</b>
+                            {lineage.earlier.map((x) => (
+                              <span key={x.id} className="chip">
+                                {nodeLabel(x.title)} {x.year}
+                              </span>
+                            ))}
+                          </p>
                         )}
-                        {selected.year && <span className="chip num">{selected.year} 年</span>}
-                        <span className="chip">社区 {selected.community}</span>
-                        <Link className="chip accent" href={`/reader/${selected.paper_id}`}>打开阅读器 →</Link>
-                        <Link className="chip" href={`/chat?paper=${selected.paper_id}`}>去问答 →</Link>
+                        {lineage.later.length > 0 && (
+                          <p className="kv gp-lineage-row">
+                            <b>更晚的（引用它的）：</b>
+                            {lineage.later.map((x) => (
+                              <span key={x.id} className="chip">
+                                {nodeLabel(x.title)} {x.year}
+                              </span>
+                            ))}
+                          </p>
+                        )}
                       </div>
-                      <div className="kv num" style={{ lineHeight: 2 }}>
-                        PageRank <b>{selected.pagerank}</b> · 被引 <b>{selected.in_degree}</b> ·
-                        引出 <b>{selected.out_degree}</b> · 介数 <b>{selected.betweenness}</b>
-                        {selected.time_rank != null && <> · 时间序位 <b>{selected.time_rank}</b></>}
-                      </div>
-                      {selected.role_reason && (
-                        <p className="kv" style={{ fontSize: 12, color: "var(--ink-2)",
-                          background: "var(--surface-2)", borderRadius: 6, padding: "6px 8px" }}>
-                          🧭 {selected.role_reason}
-                        </p>
-                      )}
-                      {/* 时序生态（第 4 步）：谱系——沿引用边的先后链（更早的=它引用的 /
-                          更晚的=引用它的），带年份；库内边稀疏时只列直接邻居 */}
-                      {lineage && (lineage.earlier.length > 0 || lineage.later.length > 0) && (
-                        <div data-testid="graph-lineage" style={{ marginTop: 12 }}>
-                          <h2 style={{ fontSize: 13 }}>谱系</h2>
-                          {lineage.earlier.length > 0 && (
-                            <p className="kv" style={{ fontSize: 12, lineHeight: 1.9 }}>
-                              <b>更早的（它引用的）：</b>
-                              {lineage.earlier.map((x) => (
-                                <span key={x.id} className="chip" style={{ fontSize: 11, marginRight: 4 }}>
-                                  {nodeLabel(x.title)} {x.year}
-                                </span>
-                              ))}
-                            </p>
-                          )}
-                          {lineage.later.length > 0 && (
-                            <p className="kv" style={{ fontSize: 12, lineHeight: 1.9 }}>
-                              <b>更晚的（引用它的）：</b>
-                              {lineage.later.map((x) => (
-                                <span key={x.id} className="chip" style={{ fontSize: 11, marginRight: 4 }}>
-                                  {nodeLabel(x.title)} {x.year}
-                                </span>
-                              ))}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                      <h2 style={{ fontSize: 13, marginTop: 12 }}>引用明细（实质性引用句）</h2>
-                      {selectedEdges.flatMap((e) => e.examples ?? []).length === 0 && (
-                        <p className="kv">无实质性引用句记录（边或为背景/凑数引用）。</p>
-                      )}
-                      {selectedEdges.flatMap((e) => e.examples ?? []).slice(0, 4).map((x, i) => (
-                        <p key={i} className="kv" style={{ borderBottom: "1px dashed var(--line)",
-                          padding: "4px 0", fontSize: 12 }}>
-                          「{x.sentence.slice(0, 80)}」<span className="chip ok" style={{ fontSize: 10 }}>实质</span>
-                        </p>
-                      ))}
-                    </div>
+                    )}
+                    <h2>引用明细（实质性引用句）</h2>
+                    {selectedEdges.flatMap((e) => e.examples ?? []).length === 0 && (
+                      <p className="kv">无实质性引用句记录（边或为背景/凑数引用）。</p>
+                    )}
+                    {selectedEdges.flatMap((e) => e.examples ?? []).slice(0, 4).map((x, i) => (
+                      <p key={i} className="gp-quote">
+                        「{x.sentence.slice(0, 80)}」<span className="chip ok">实质</span>
+                      </p>
+                    ))}
+                  </div>
                 </aside>
               </>
             )}
 
             {summary && (
               <div className="card card-in" style={{ ["--i" as string]: 2 }}>
-                <h2>社区 {commId} 演进综述 <span className="chip accent">逐论断经 ClaimTrace 校验</span></h2>
+                <h2>社区 {commId} 演进综述 <span className="chip">逐论断经 ClaimTrace 校验</span></h2>
                 <EvidenceText text={summary} anchors={anchors} />
                 {guardrails.length > 0 && (
-                  <p className="kv" style={{ color: "var(--warn)" }}>guardrails: {guardrails.join(" · ")}</p>
+                  <p className="kv gp-guardrails">guardrails: {guardrails.join(" · ")}</p>
                 )}
                 {claims.length > 0 && (
-                  <div style={{ marginTop: 8 }}>
+                  <div className="gp-claims">
                     <b className="kv">论断校验（{claims.length} 条）</b>
                     {claims.map((c, i) => (
-                      <p key={i} className="kv" style={{ fontSize: 12, borderBottom: "1px dashed var(--line)", padding: "4px 0" }}>
-                        <span className={`chip ${c.status === "supported" ? "ok" : c.status === "unsupported" ? "warn" : ""}`}
-                          style={{ fontSize: 10, marginRight: 8 }}>
-                          {c.status === "supported" ? "✓" : c.status === "unsupported" ? "✗" : "?"} {String(c.status)}
+                      <p key={i} className="gp-claim">
+                        <span className={`chip ${c.status === "supported" ? "ok" : c.status === "unsupported" ? "warn" : ""}`}>
+                          {c.status === "supported" ? <Check size={12} /> : c.status === "unsupported" ? <X size={12} /> : "?"}
+                          {String(c.status)}
                         </span>
                         {String(c.text ?? "").slice(0, 80)}
                       </p>
@@ -861,37 +868,43 @@ export default function GraphPage() {
 
             {ideas && (
               <div id="ideas" className="card card-in" style={{ ["--i" as string]: 3 }}>
-                <h2>研究缝隙分析 <span className="chip accent">Future Work 去重过滤：已失效 vs 值得做</span></h2>
+                <h2>研究缝隙分析 <span className="chip">Future Work 去重过滤：已失效 vs 值得做</span></h2>
                 <p className="kv">{ideasMsg}</p>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+                <div className="grid grid-2 gp-ideas">
                   <div>
-                    <h3 style={{ margin: "6px 0" }}>已失效 / 有进展（{ideas.solved.length}）</h3>
+                    <h3 className="gp-h3">已失效 / 有进展（{ideas.solved.length}）</h3>
                     {ideas.solved.map((x) => (
-                      <div key={x.id} className="kv" style={{ border: "1px solid var(--line)",
-                        borderRadius: 8, padding: 8, marginBottom: 8 }}>
-                        <span className="chip" style={{ fontSize: 10 }}>{x.status}</span> {x.idea_text}
-                        {x.evidence?.length > 0 && (
-                          <p style={{ fontSize: 11, opacity: 0.7, margin: "4px 0 0" }}>
-                            依据：{x.evidence[0]?.paper_id?.slice(0, 10)} p{x.evidence[0]?.page}
-                            「{x.evidence[0]?.text.slice(0, 60)}」
-                          </p>
-                        )}
+                      <div key={x.id} className="row-item gp-idea">
+                        <div className="row-main">
+                          <div className="row-title">
+                            <span className="chip">{x.status}</span> {x.idea_text}
+                          </div>
+                          {x.evidence?.length > 0 && (
+                            <p className="row-meta">
+                              依据：{x.evidence[0]?.paper_id?.slice(0, 10)} p{x.evidence[0]?.page}
+                              「{x.evidence[0]?.text.slice(0, 60)}」
+                            </p>
+                          )}
+                        </div>
                       </div>
                     ))}
                     {ideas.solved.length === 0 && <p className="kv">暂无。</p>}
                   </div>
                   <div>
-                    <h3 style={{ margin: "6px 0" }}>真正值得做的方向（{ideas.open.length}，按被引数升序）</h3>
+                    <h3 className="gp-h3">真正值得做的方向（{ideas.open.length}，按被引数升序）</h3>
                     {ideas.open.map((x) => (
-                      <div key={x.id} className="kv" style={{ border: "1px solid var(--accent)",
-                        borderRadius: 8, padding: 8, marginBottom: 8 }}>
-                        <span className="chip ok" style={{ fontSize: 10 }}>open · 缝隙</span>{" "}
-                        {x.idea_text}
-                        <p style={{ fontSize: 11, opacity: 0.7, margin: "4px 0 0" }}>
-                          来源 {x.source_paper.slice(0, 10)}
-                          {x.anchor?.page ? ` p${x.anchor.page}` : ""} ·
-                          库内被引 {x.cited_count} 篇 · {x.reason || "无后续跟进"}
-                        </p>
+                      <div key={x.id} className="row-item gp-idea">
+                        <div className="row-main">
+                          <div className="row-title">
+                            <span className="chip ok">open · 缝隙</span>{" "}
+                            {x.idea_text}
+                          </div>
+                          <p className="row-meta">
+                            来源 {x.source_paper.slice(0, 10)}
+                            {x.anchor?.page ? ` p${x.anchor.page}` : ""} ·
+                            库内被引 {x.cited_count} 篇 · {x.reason || "无后续跟进"}
+                          </p>
+                        </div>
                       </div>
                     ))}
                     {ideas.open.length === 0 && <p className="kv">暂无。</p>}

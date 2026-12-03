@@ -1,0 +1,89 @@
+/* ============================================================
+ * 健康中心（/health）——v4 阶段二迁移（清言式设计系统）
+ * 页面前缀 .hl-；既有结构类名 .h-* 保留（e2e 契约依赖
+ * .h-total-num / .h-score-card / .h-bar-track 等，取值按新系统重定义）。
+ * 布局：总分卡（.h-total）→ 8 张评分卡（.grid + .h-grid）→
+ * 模块明细两张卡（.grid-2，块间用 1px 分隔线，无彩色左边线）。
+ * ============================================================ */
+
+/* ---------- 页面容器 ---------- */
+.hl-inner { max-width: 1020px; }
+
+/* ---------- 总分区 ---------- */
+.h-total { display: flex; align-items: flex-start; gap: var(--space-5); flex-wrap: wrap; }
+.h-total-num {
+  font-family: var(--font-mono); font-size: var(--text-h1); line-height: var(--lh-h1);
+  font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
+}
+.h-total-side { flex: 1; min-width: 260px; display: flex; flex-direction: column;
+  gap: var(--space-1); }
+.hl-total-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.hl-total-head h2 { margin-bottom: 0; }
+.hl-total-desc { font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink-2); }
+.h-total-bar { width: 100%; height: 8px; border-radius: var(--radius-full); overflow: hidden;
+  display: flex; background: var(--surface-2); }
+.h-total-bar > span { height: 100%; flex: none; }
+
+/* ---------- 评分卡栅格（.grid 提供间距；≤1024 由 .grid 基元折叠为单列） ---------- */
+.h-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+/* ---------- 评分卡 ---------- */
+.h-score-card { margin-bottom: 0; display: flex; flex-direction: column; gap: var(--space-15); }
+.hl-score { padding: var(--space-4); }
+.h-score-head { display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-1); }
+.h-score-head b { font-size: var(--text-md); line-height: var(--lh-md);
+  font-weight: var(--weight-semibold); }
+.h-score-val {
+  font-family: var(--font-mono); font-size: var(--text-h1); line-height: var(--lh-h1);
+  font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
+}
+.h-formula { font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3);
+  border-top: 1px solid var(--line-soft); padding-top: var(--space-2);
+  min-height: 44px; margin-top: auto; }
+
+/* ---------- 模块明细（两张卡，.grid-2 ≤1024 单列） ---------- */
+.hl-detail { margin-bottom: var(--space-4); }
+.hl-detail-card { margin-bottom: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.h-detail-block { display: flex; flex-direction: column; gap: var(--space-1); }
+.hl-detail-card .h-detail-block + .h-detail-block {
+  border-top: 1px solid var(--line-soft); padding-top: var(--space-3); }
+.h-detail-block > b { font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold); color: var(--ink); }
+
+/* ---------- 条形（总分分段 / ClaimTrace 四态） ---------- */
+.h-bars { display: flex; flex-direction: column; gap: var(--space-1); }
+.h-bar-row { display: flex; align-items: center; gap: var(--space-2); }
+.hl-bar-label { width: 96px; flex: none; display: inline-flex; align-items: center;
+  gap: var(--space-05); white-space: nowrap; }
+.hl-bar-num { width: 30px; flex: none; text-align: right; }
+.h-bar-track { flex: 1; height: 4px; background: var(--surface-2);
+  border-radius: var(--radius-full); overflow: hidden; }
+.h-bar-track > i { display: block; height: 100%; border-radius: var(--radius-full);
+  transition: width var(--dur) var(--ease-out); }
+.hl-trend-label { width: 116px; flex: none; }
+.hl-trend-num { flex: 1; min-width: 0; }
+
+/* ---------- 语义色帮手（文字 / 填充，均取自令牌） ---------- */
+.hl-text-ok { color: var(--ok); }
+.hl-text-warn { color: var(--warn); }
+.hl-text-danger { color: var(--danger); }
+.hl-text-ink { color: var(--ink); }
+.hl-text-muted { color: var(--ink-3); }
+.hl-bg-ok { background: var(--ok); }
+.hl-bg-accent { background: var(--accent); }
+.hl-bg-warn { background: var(--warn); }
+.hl-bg-danger { background: var(--danger); }
+.hl-bg-line { background: var(--line); }
+.hl-bg-absent { background: var(--ink-3); }
+
+/* ---------- 页脚口径说明 / 链接 / 失败空态 ---------- */
+.hl-footnote { margin-top: var(--space-4); }
+.hl-link { color: var(--link); }
+.hl-link:hover { text-decoration: underline; }
+.hl-empty { text-align: center; padding: var(--space-6); }
+.hl-empty b { font-size: var(--text-md); line-height: var(--lh-md);
+  font-weight: var(--weight-semibold); }
+
+/* 评分卡栅格之后的区块标题：与卡片留出间距 */
+.h-grid + .wb-section-title { margin-top: var(--space-6); }

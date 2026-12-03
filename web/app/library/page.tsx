@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   API, DedupAlert, FamilyGroup, Job, Paper,
   cancelJob, dedupDecision, deletePaper, fetchFamilies, invalidateApiCache, listPapers,
@@ -9,7 +9,7 @@ import {
 import { useIsland } from "@/lib/island";
 import { useShell } from "@/components/ShellContext";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { Alert, Upload } from "@/components/icons";
+import { Alert, ChevronDown, ChevronRight, Refresh, Upload } from "@/components/icons";
 
 type Phase = "uploading" | "parsing" | "done" | "reused" | "error";
 
@@ -40,7 +40,9 @@ export default function LibraryPage() {
   const [showArchived, setShowArchived] = useState(false);
   const [families, setFamilies] = useState<FamilyGroup[]>([]);
   const [collapsedFams, setCollapsedFams] = useState<Record<string, boolean>>({});
-  const [flippedFams, setFlippedFams] = useState<Record<string, boolean>>({});
+  // 行内重命名（v4：替换 window.prompt 的最小编辑态）
+  const [renameId, setRenameId] = useState("");
+  const [renameText, setRenameText] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const island = useIsland();
   const { docMode } = useShell();
@@ -185,19 +187,40 @@ export default function LibraryPage() {
       ? `/diff/${p.id}?base=${alert.other_paper_id}`
       : `/diff/${alert.other_paper_id}?base=${p.id}`;
 
-  const rowActions = async (p: Paper, action: "rename" | "reparse" | "delete") => {
+  const startRename = (p: Paper) => {
+    setRenameId(p.id);
+    setRenameText(p.title || "");
+  };
+
+  const cancelRename = () => {
+    setRenameId("");
+    setRenameText("");
+  };
+
+  const confirmRename = async (p: Paper) => {
+    const title = renameText.trim();
+    cancelRename();
+    if (!title) return;
     setBusyId(p.id);
     try {
-      if (action === "rename") {
-        const title = window.prompt("修改标题", p.title);
-        if (title && title.trim()) { await renamePaper(p.id, title.trim()); await refresh(); }
-      } else if (action === "reparse") {
+      await renamePaper(p.id, title);
+      await refresh();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const rowActions = async (p: Paper, action: "reparse" | "delete") => {
+    setBusyId(p.id);
+    try {
+      if (action === "reparse") {
         const r = await reparsePaper(p.id);
         setJobs((prev) => ({ ...prev, [r.job_id]: {
           id: r.job_id, status: "queued", progress: 0, message: "重新排队解析" } }));
         setPaperJob((prev) => ({ ...prev, [p.id]: r.job_id }));
-      } else if (action === "delete") {
-        if (!window.confirm(`彻底删除《${p.title}》？文件与全部索引将被清理，不可恢复。`)) return;
+      } else {   // delete：已由 ConfirmDialog 确认，不再二次弹原生框
         await deletePaper(p.id);
         await refresh();
       }
@@ -213,12 +236,13 @@ export default function LibraryPage() {
     const job = jobId ? jobs[jobId] : undefined;
     const active = job && !["done", "error", "cancelled"].includes(job.status);
     const alerts = p.dedup_alerts ?? (p.dedup_alert ? [p.dedup_alert] : []);
+    const renaming = renameId === p.id;
     return (
-      <div key={p.id}>
+      <Fragment key={p.id}>
         {alerts.map((a) => (
-          <div key={a.id} className="alert" style={{ flexWrap: "wrap" }}>
+          <div key={a.id} className="alert lib-alert">
             <Alert size={15} />
-            <div style={{ flex: 1, minWidth: 260 }}>
+            <div className="lib-alert-main">
               <div>
                 <b>{a.direction === "new" ? "疑似同族版本：" : "库中新上传了同族版本："}</b>
                 《{a.other_title}》{a.other_version ? `（${a.other_version}）` : ""}
@@ -246,23 +270,51 @@ export default function LibraryPage() {
             </div>
           </div>
         ))}
-        <div className="paper-row">
-          <div className="t">
-            <b>{p.title || "(解析中…)"}</b>
-            <small>
-              {/* 双模式：arXiv/版本取代语义仅学术文献渲染 */}
-              {!isGeneral && p.arxiv_id ? `arXiv:${p.arxiv_id} · ` : ""}
-              {p.page_count ? `${p.page_count} 页 · ` : ""}
-              {!isGeneral && p.supersedes ? "取代库中旧版 · " : ""}
-              {!isGeneral && p.superseded_by ? "已被新版取代 · " : ""}
-              id {p.id}
-            </small>
+        <div className="row-item lib-paper">
+          <div className="row-main">
+            {renaming ? (
+              <div className="lib-rename">
+                <input
+                  className="input input-sm lib-rename-input"
+                  value={renameText}
+                  autoFocus
+                  aria-label="修改标题"
+                  onChange={(e) => setRenameText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void confirmRename(p);
+                    if (e.key === "Escape") cancelRename();
+                  }}
+                  onBlur={cancelRename}
+                />
+                <button className="mini-btn" onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => void confirmRename(p)}>保存</button>
+                <button className="mini-btn" onMouseDown={(e) => e.preventDefault()}
+                  onClick={cancelRename}>取消</button>
+              </div>
+            ) : (
+              <>
+                <div className="row-title">{p.title || "(解析中…)"}</div>
+                <div className="row-meta">
+                  {/* 双模式：arXiv/版本取代语义仅学术文献渲染 */}
+                  {!isGeneral && p.arxiv_id ? `arXiv:${p.arxiv_id} · ` : ""}
+                  {p.page_count ? `${p.page_count} 页 · ` : ""}
+                  {!isGeneral && p.supersedes ? "取代库中旧版 · " : ""}
+                  {!isGeneral && p.superseded_by ? "已被新版取代 · " : ""}
+                  id {p.id}
+                </div>
+              </>
+            )}
+            {active && job && (
+              <div className="progress lib-progress">
+                <div style={{ width: `${Math.round(job.progress * 100)}%` }} />
+              </div>
+            )}
           </div>
-          <div className="actions">
+          <div className="row-actions">
             {p.parsed ? (
               <>
-                <a href={`/reader/${p.id}`}>阅读</a>
-                <a href={`/chat?paper=${p.id}`}>问答</a>
+                <a className="mini-btn" href={`/reader/${p.id}`}>阅读</a>
+                <a className="mini-btn" href={`/chat?paper=${p.id}`}>问答</a>
               </>
             ) : active ? (
               <span className="chip">
@@ -279,7 +331,7 @@ export default function LibraryPage() {
               </button>
             )}
             <button className="mini-btn" disabled={busyId === p.id}
-              onClick={() => rowActions(p, "rename")}>重命名</button>
+              onClick={() => startRename(p)}>重命名</button>
             <button className="mini-btn" disabled={busyId === p.id}
               onClick={() => rowActions(p, "reparse")}>重新解析</button>
             <ConfirmDialog danger
@@ -291,27 +343,46 @@ export default function LibraryPage() {
             </ConfirmDialog>
           </div>
         </div>
-        {active && job && (
-          <div style={{ margin: "var(--space-2) 0 var(--space-3)" }}>
-            <div className="progress">
-              <div style={{ width: `${Math.round(job.progress * 100)}%` }} />
-            </div>
-          </div>
-        )}
-      </div>
+      </Fragment>
     );
   };
 
+  // 版本族头部右侧的计数芯片（两种收纳态共用）
+  const famChips = (group: FamilyGroup) => (
+    <div className="row-actions">
+      <span className="chip num">{group.versions.length} 个版本</span>
+      {group.canonical_version &&
+        <span className="chip score-chip">最新 {group.canonical_version}</span>}
+      {group.pending_alerts > 0 && (
+        <span className="chip score-chip">{group.pending_alerts} 条待决策</span>
+      )}
+    </div>
+  );
+
+  // 版本族头部左侧元信息（arXiv / 页数）
+  const famMeta = (rows: Paper[]) => rows[0] ? (
+    <>
+      {rows[0].arxiv_id ? `arXiv:${rows[0].arxiv_id} · ` : ""}
+      {rows[0].page_count ? `${rows[0].page_count} 页` : "解析中"}
+    </>
+  ) : null;
+
   return (
     <div className="page">
-      <div className="page-inner" style={{ maxWidth: 1080 }}>
-        {/* v3：观星台首屏/工作台下线（对话优先首页在阶段 1 落地）；本页保留文献库分区 */}
-        <h2 className="wb-section-title">{isGeneral ? "文档库" : "文献库"}</h2>
+      <div className="page-inner">
+        <div className="page-head">
+          <div className="page-head-main">
+            <h1>{isGeneral ? "文档库" : "文献库"}</h1>
+            <span className="page-sub">
+              {isGeneral ? "上传解析 · 文档溯源问答" : "上传解析 · 同族预警 · 版本管理"}
+            </span>
+          </div>
+        </div>
 
         <div className="card card-in" style={{ ["--i" as string]: 0 }}>
           <h2>{isGeneral ? "上传文档 PDF" : "上传论文 PDF"}</h2>
           <div
-            className={`dropzone${dragging ? " drag" : ""}`}
+            className={`lib-drop${dragging ? " drag" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
@@ -326,32 +397,34 @@ export default function LibraryPage() {
             </small>
             <input ref={fileRef} type="file" accept="application/pdf" multiple
               onChange={(e) => e.target.files && upload(Array.from(e.target.files))}
-              style={{ display: "none" }} />
+              className="lib-file-input" />
           </div>
           {queue.length > 0 && (
             <div className="queue-list">
               {queue.map((q) => (
-                <div key={q.key} className={`queue-item ${q.phase}`}>
-                  <span className="queue-name">{q.name}</span>
-                  <span className="queue-msg">
-                    {q.phase === "error" ? `失败：${q.message}` : q.message}
-                  </span>
-                  {q.phase === "uploading" && (
-                    <div className="progress">
-                      <div style={{ width: `${Math.round(q.frac * 100)}%` }} />
-                    </div>
-                  )}
-                  {q.phase === "parsing" && q.jobId && jobs[q.jobId] && (
-                    <div className="progress">
-                      <div style={{ width: `${Math.round((jobs[q.jobId].progress || 0) * 100)}%` }} />
-                    </div>
-                  )}
+                <div key={q.key} className={`row-item queue-item ${q.phase}`}>
+                  <div className="row-main">
+                    <span className="row-title queue-name">{q.name}</span>
+                    <span className="row-meta queue-msg">
+                      {q.phase === "error" ? `失败：${q.message}` : q.message}
+                    </span>
+                    {q.phase === "uploading" && (
+                      <div className="progress">
+                        <div style={{ width: `${Math.round(q.frac * 100)}%` }} />
+                      </div>
+                    )}
+                    {q.phase === "parsing" && q.jobId && jobs[q.jobId] && (
+                      <div className="progress">
+                        <div style={{ width: `${Math.round((jobs[q.jobId].progress || 0) * 100)}%` }} />
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
           )}
           {notice && (
-            <div className="alert" style={{ marginTop: "var(--space-3)", marginBottom: 0 }}>
+            <div className="alert lib-notice">
               <Alert size={15} />{notice}
             </div>
           )}
@@ -364,107 +437,54 @@ export default function LibraryPage() {
           )}
           {grouped.groups.map(({ group, rows }) => {
             const collapsed = !!collapsedFams[group.family_id];
-            const flipped = !!flippedFams[group.family_id];
-            const setFlip = (v: boolean) =>
-              setFlippedFams((m) => ({ ...m, [group.family_id]: v }));
             const expand = () =>
               setCollapsedFams((m) => ({ ...m, [group.family_id]: false }));
+            const collapse = () =>
+              setCollapsedFams((m) => ({ ...m, [group.family_id]: true }));
             return (
-              <div key={group.family_id} className="fam-group">
-                <div className="fam-layer l2" />
-                <div className="fam-layer l1" />
+              <div key={group.family_id} className="lib-fam">
                 {collapsed ? (
-                  /* 收纳态:扑克翻面 —— 正面=最新摘要,背面=全部版本直达 */
-                  <div className={`fam-flip flip-card${flipped ? " flipped" : ""}`}
-                    data-testid="fam-flip"
-                    onClick={() => setFlip(!flipped)}>
-                    <div className="flip-inner">
-                      <div className="flip-face fam-body">
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <b>{group.canonical_title}</b>
-                          <span className="chip num">{group.versions.length} 个版本</span>
-                          {group.canonical_version &&
-                            <span className="chip score-chip">最新 {group.canonical_version}</span>}
-                          {group.pending_alerts > 0 && (
-                            <span className="chip score-chip">{group.pending_alerts} 条待决策</span>
-                          )}
-                        </div>
-                        {rows[0] && (
-                          <p className="kv muted">
-                            {rows[0].arxiv_id ? `arXiv:${rows[0].arxiv_id} · ` : ""}
-                            {rows[0].page_count ? `${rows[0].page_count} 页` : "解析中"}
-                          </p>
-                        )}
-                        <div style={{ display: "flex", justifyContent: "space-between",
-                          alignItems: "center", gap: 8, marginTop: "auto" }}>
-                          <span className="flip-hint" title="点击卡片任意处翻面">
-                            ⟳ 翻面看其他 {group.versions.length} 个版本
-                          </span>
-                          <span className="flip-hint"
-                            onClick={(e) => { e.stopPropagation(); expand(); }}>
-                            展开列表 ▾
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flip-face flip-back fam-body"
-                        onClick={(e) => e.stopPropagation()}>
-                        <b style={{ fontSize: 12 }}>全部版本({group.versions.length})</b>
-                        {group.versions.map((v) => (
-                          <div key={v.id} className="fam-ver-row">
-                            {v.status === "archived"
-                              ? <s className="chip muted">{v.version || "无版本号"}（已归档）</s>
-                              : <span className="chip">{v.version || "无版本号"}</span>}
-                            {v.pending_alerts > 0 && (
-                              <span className="chip score-chip">⚠ {v.pending_alerts} 待决策</span>
-                            )}
-                            <span style={{ flex: 1 }} />
-                            {v.status !== "archived" && (
-                              <>
-                                <a className="chip accent" href={`/reader/${v.id}`}
-                                  title="打开阅读器">阅读</a>
-                                <a className="chip" href={`/chat?paper=${v.id}`}
-                                  title="溯源问答">问答</a>
-                              </>
-                            )}
-                          </div>
-                        ))}
-                        <div style={{ display: "flex", justifyContent: "space-between",
-                          alignItems: "center", gap: 8, marginTop: "auto" }}>
-                          <span className="flip-hint" onClick={() => setFlip(false)}>↺ 翻回最新</span>
-                          <span className="flip-hint" onClick={expand}>展开完整列表 ▾</span>
-                        </div>
+                  /* 收纳态（v4 平面化）：一行摘要 + 计数芯片，点击展开完整列表 */
+                  <div className="row-item lib-fam-head" title="展开列表" onClick={expand}>
+                    <div className="row-main">
+                      <div className="row-title">{group.canonical_title}</div>
+                      <div className="row-meta lib-meta-row">
+                        {famMeta(rows)}
+                        {rows[0] ? <span className="lib-meta-sep"> · </span> : null}
+                        <Refresh size={12} />
+                        <span>翻面看其他 {group.versions.length} 个版本</span>
                       </div>
                     </div>
+                    {famChips(group)}
+                    <ChevronDown size={16} className="lib-caret" />
                   </div>
                 ) : (
-                  <div className="fam-body">
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap",
-                                  cursor: "pointer" }}
-                      onClick={() => setCollapsedFams((m) => ({ ...m, [group.family_id]: true }))}>
-                      <b>{group.canonical_title}</b>
-                      <span className="chip num">{group.versions.length} 个版本</span>
-                      {group.canonical_version &&
-                        <span className="chip score-chip">最新 {group.canonical_version}</span>}
-                      {group.pending_alerts > 0 && (
-                        <span className="chip score-chip">{group.pending_alerts} 条待决策</span>
-                      )}
-                      <span className="muted">收起为书堆 ▴</span>
-                    </div>
-                    <>
-                      <div className="fam-versions">
-                        {group.versions.map((v) => (
-                          <span key={v.id}
-                            className={`chip${v.status === "archived" ? " muted" : ""}`}>
-                            {v.status === "archived"
-                              ? <s>{v.version || "无版本号"}（已归档）</s>
-                              : <a href={`/reader/${v.id}`}>{v.version || "无版本号"}</a>}
-                            {v.pending_alerts > 0 ? " ⚠" : ""}
-                          </span>
-                        ))}
+                  <>
+                    <div className="row-item lib-fam-head" title="收起为书堆" onClick={collapse}>
+                      <div className="row-main">
+                        <div className="row-title">{group.canonical_title}</div>
+                        <div className="row-meta lib-meta-row">
+                          {famMeta(rows)}
+                          <span className="lib-meta-sep"> · </span>
+                          <span>收起为书堆</span>
+                          <ChevronDown size={14} className="lib-caret lib-caret-up" />
+                        </div>
                       </div>
-                      {rows.map(paperRow)}
-                    </>
-                  </div>
+                      {famChips(group)}
+                    </div>
+                    <div className="lib-fam-versions">
+                      {group.versions.map((v) => (
+                        <span key={v.id}
+                          className={`chip lib-ver-chip${v.status === "archived" ? " lib-ver-archived" : ""}`}>
+                          {v.status === "archived"
+                            ? <s>{v.version || "无版本号"}（已归档）</s>
+                            : <a href={`/reader/${v.id}`} title="打开阅读器">{v.version || "无版本号"}</a>}
+                          {v.pending_alerts > 0 ? <Alert size={12} className="lib-ver-warn" /> : null}
+                        </span>
+                      ))}
+                    </div>
+                    {rows.map(paperRow)}
+                  </>
                 )}
               </div>
             );
@@ -473,26 +493,26 @@ export default function LibraryPage() {
         </div>
 
         {archived.length > 0 && (
-          <div className={`card acc${showArchived ? " open" : ""} card-in`}
+          <div className={`card acc lib-acc${showArchived ? " open" : ""} card-in`}
             style={{ ["--i" as string]: 2 }}>
-            <h2 className="acc-trigger" style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}
+            <h2 className="acc-trigger lib-acc-trigger"
               onClick={() => setShowArchived((v) => !v)}>
-              已归档（{archived.length}）<span className="acc-caret">▸</span>
+              已归档（{archived.length}）<ChevronRight size={14} className="lib-caret" />
             </h2>
             <div className="acc-body"><div className="acc-inner">
               <p className="kv muted">
                 被覆盖/被保留决策归档的版本；不参与检索与问答，可恢复或彻底删除。
               </p>
               {archived.map((p) => (
-                <div className="paper-row" key={p.id}>
-                  <div className="t">
-                    <b>{p.title}</b>
-                    <small>
+                <div className="row-item" key={p.id}>
+                  <div className="row-main">
+                    <div className="row-title">{p.title}</div>
+                    <div className="row-meta">
                       {p.superseded_by ? `被 ${p.superseded_by} 取代 · ` : ""}
                       {p.page_count ? `${p.page_count} 页 · ` : ""}id {p.id}
-                    </small>
+                    </div>
                   </div>
-                  <div className="actions">
+                  <div className="row-actions">
                     <button className="mini-btn" disabled={busyId === p.id}
                       onClick={async () => {
                         setBusyId(p.id);

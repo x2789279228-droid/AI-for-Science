@@ -3,7 +3,7 @@
 /**
  * 记忆 · 星轨纪年（子午星图 P4）：横向时间线泳道。
  * - x = 事件时间（窗口内线性映射，确定性）；泳道 = kind（按事件数排序，最多 6 道）
- * - 点色 = KIND_COLOR（与事件流/因果图同一套语义色）；假设类星点带鎏金描边
+ * - 点色 = KIND_COLOR（与事件流/因果图同一套语义色）；假设类星点带警示描边
  * - 纯展示组件：事件明细仍以左列事件流为准（append-only 清单），本组件负责"一眼看节奏"
  */
 import { useMemo } from "react";
@@ -39,24 +39,21 @@ export default function StarTrail({ events }: { events: MemoryEvent[] }) {
   if (!view) return null;
   const height = 18 + view.lanes.length * 34 + 24;
   return (
-    <svg viewBox={`0 0 1000 ${height}`} style={{ width: "100%", height: "auto", maxHeight: 260 }}
+    <svg className="mm-trail" viewBox={`0 0 1000 ${height}`}
       role="img" aria-label={`星轨纪年：${events.length} 条记忆事件按时间排布`}>
       {/* 时间轴主轨 */}
       <line x1="40" y1={height - 12} x2="980" y2={height - 12}
-        stroke="var(--line-strong)" strokeWidth="1" />
+        style={{ stroke: "var(--line-strong)" }} strokeWidth="1" />
       {view.lanes.map((k, i) => (
-        <text key={k} x="8" y={23 + i * 34}
-          fontSize="13" fill="var(--ink-3)"
-          style={{ fontFamily: "var(--font-data)" }}>
+        <text key={k} className="mm-trail-lane" x="8" y={23 + i * 34}>
           {KIND_LABEL[k] ?? k}
         </text>
       ))}
       {view.dots.map((d, i) => (
         <g key={i}>
           <circle cx={d.x} cy={d.y} r={d.hypo ? 7 : 4.5}
-            fill={d.color}
-            stroke={d.hypo ? "var(--stage-ring, #d9a93c)" : "none"}
-            strokeWidth={d.hypo ? 2 : 0}>
+            strokeWidth={d.hypo ? 2 : 0}
+            style={{ fill: d.color, stroke: d.hypo ? "var(--warn-dot)" : "none" }}>
             <title>{d.title}</title>
           </circle>
         </g>

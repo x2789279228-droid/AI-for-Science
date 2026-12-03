@@ -13,6 +13,7 @@
  */
 import { useMemo } from "react";
 import type { Anchor, FinalEvent, Paper } from "@/lib/api";
+import { Clock } from "@/components/icons";
 
 export default function EvidenceTimeBand({ final, papers, onEvidence }: {
   final: FinalEvent;
@@ -51,34 +52,38 @@ export default function EvidenceTimeBand({ final, papers, onEvidence }: {
 
   const twPapers = data.tw?.papers;
   return (
-    <div className="evidence-time-band" data-testid="evidence-time-band"
-      style={{ marginTop: "var(--space-2)", fontSize: 12, color: "var(--ink-2)" }}>
+    <div className="evidence-time-band" data-testid="evidence-time-band">
       {hasWindowLine && (
-        <div className="kv" style={{ margin: 0 }}>
-          🕘 时间窗 {data.tw!.label || data.tw!.mode}
-          {twPapers && ` · 库内命中 ${twPapers.in.length} 篇 · 窗外 ${twPapers.outside.length} 篇`}
-          {twPapers?.undated.length ? ` · 未标年份 ${twPapers.undated.length} 篇` : ""}
+        <div className="band-row">
+          <Clock size={12} />
+          <span>
+            时间窗 {data.tw!.label || data.tw!.mode}
+            {twPapers && ` · 库内命中 ${twPapers.in.length} 篇 · 窗外 ${twPapers.outside.length} 篇`}
+            {twPapers?.undated.length ? ` · 未标年份 ${twPapers.undated.length} 篇` : ""}
+          </span>
         </div>
       )}
       {hasEvidenceLine && (
-        <div className="kv" style={{ margin: "2px 0 0" }}>
-          {data.years.length === 1
-            ? (data.datedCount === data.totalCount
-              ? <>证据均来自 {data.years[0]} 年的论文（{data.datedCount} 条）</>
-              // 复检低11：部分锚点无年份时「均来自」说过头了——如实标注覆盖面
-              : <>证据年份 {data.years[0]} 年（带年份 {data.datedCount}/{data.totalCount} 条，其余年份未知）</>)
-            : (data.datedCount === data.totalCount
-              ? <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}</>
-              : <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}
-                （带年份 {data.datedCount}/{data.totalCount} 条）</>)}
-          {data.outOfWindow.length > 0 && ` · ${data.outOfWindow.length} 条超窗`}
-          {data.superseded.length > 0 && ` · ${data.superseded.length} 篇有新版`}
-          {data.newerPapers.length > 0
-            && `，其中 ${data.newerPapers.length} 篇被库内更晚的论文引用`}
+        <div className="band-row">
+          <span>
+            {data.years.length === 1
+              ? (data.datedCount === data.totalCount
+                ? <>证据均来自 {data.years[0]} 年的论文（{data.datedCount} 条）</>
+                // 复检低11：部分锚点无年份时「均来自」说过头了——如实标注覆盖面
+                : <>证据年份 {data.years[0]} 年（带年份 {data.datedCount}/{data.totalCount} 条，其余年份未知）</>)
+              : (data.datedCount === data.totalCount
+                ? <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}</>
+                : <>证据年份 {data.years[0]}–{data.years[data.years.length - 1]}
+                  （带年份 {data.datedCount}/{data.totalCount} 条）</>)}
+            {data.outOfWindow.length > 0 && ` · ${data.outOfWindow.length} 条超窗`}
+            {data.superseded.length > 0 && ` · ${data.superseded.length} 篇有新版`}
+            {data.newerPapers.length > 0
+              && `，其中 ${data.newerPapers.length} 篇被库内更晚的论文引用`}
+          </span>
         </div>
       )}
       {hasBand && (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+        <div className="band-years">
           {data.years.map((y) => {
             const items = data.byYear.get(y) ?? [];
             const first = items[0];
@@ -86,7 +91,6 @@ export default function EvidenceTimeBand({ final, papers, onEvidence }: {
               .filter(Boolean).slice(0, 2).join(" · ");
             return (
               <button key={y} type="button" className="chip num clickable"
-                style={{ cursor: "pointer", fontSize: 11 }}
                 title={`${first.eid} · ${y}${titles ? ` · ${titles}` : ""}`}
                 onClick={() => onEvidence(first.eid, first.a)}>
                 {y} ×{items.length}

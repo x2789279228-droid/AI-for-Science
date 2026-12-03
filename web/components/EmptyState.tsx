@@ -11,11 +11,9 @@ export default function EmptyState({ icon, title, desc, action }: {
 }) {
   return (
     <div className="empty-state">
-      {icon && <div style={{ width: 46, height: 46, borderRadius: "var(--radius-lg)",
-        background: "var(--accent-soft)", color: "var(--accent)", display: "flex",
-        alignItems: "center", justifyContent: "center" }}>{icon}</div>}
+      {icon && <div className="empty-icon">{icon}</div>}
       <b>{title}</b>
-      {desc && <p className="kv" style={{ maxWidth: 380 }}>{desc}</p>}
+      {desc && <p className="kv empty-desc">{desc}</p>}
       {action}
     </div>
   );

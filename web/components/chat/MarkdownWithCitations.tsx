@@ -7,12 +7,14 @@
  * - 自定义 rehype 插件：非 code 上下文的文本节点按 /\[E\d+\]/ 切分为 chip（data-eid），
  *   容器 onClick 事件委托弹原文溯源浮层——流式与 final 后同一组件，流式期不再裸显 [E1]
  */
-import { memo, useMemo, useRef } from "react";
+import { Children, isValidElement, memo, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import type { Anchor } from "@/lib/api";
+import { copyText } from "@/lib/api";
+import { Check, Copy } from "@/components/icons";
 
 /** hast Element 节点（仅声明插件实际触碰的字段，避免引入 hast 全量类型）。 */
 interface HastNode {
@@ -108,6 +110,43 @@ function FreshSpan({ node: _node, anchorsRef, children, ...rest }: FreshSpanProp
   return <span {...rest} data-fresh={note} title={note}>{children}</span>;
 }
 
+/** 递归取出 React 子树里的纯文本（复制代码块用）。 */
+function nodeText(node: React.ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(nodeText).join("");
+  if (isValidElement<{ children?: React.ReactNode }>(node)) return nodeText(node.props.children);
+  return "";
+}
+
+type PreProps = MdComponentProps<React.HTMLAttributes<HTMLPreElement>>;
+
+/** 代码块（模块级稳定组件）：语言标签 + 复制钮 + 等宽正文。
+ *  react-markdown 把 <code> 作为 pre 的唯一子元素传入，语言取自 code.className。 */
+function CodeBlock({ node: _node, children, ...rest }: PreProps) {
+  const [copied, setCopied] = useState(false);
+  const codeEl = Children.toArray(children).find((c) => isValidElement(c)) as
+    React.ReactElement<{ className?: string; children?: React.ReactNode }> | undefined;
+  const lang = (codeEl?.props.className ?? "").match(/language-([\w-]+)/)?.[1] ?? "";
+  const onCopy = async () => {
+    const ok = await copyText(nodeText(codeEl?.props.children));
+    setCopied(ok);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <div className="code-block">
+      <div className="code-block-head">
+        <span className="code-lang">{lang || "代码"}</span>
+        <button type="button" className="icon-btn xs" onClick={onCopy}
+          aria-label="复制代码" title="复制代码">
+          {copied ? <Check size={14} /> : <Copy size={14} />}
+        </button>
+      </div>
+      <pre {...rest}>{children}</pre>
+    </div>
+  );
+}
+
 function MarkdownWithCitationsImpl({ text, anchors, onEvidence, onMemory, streaming }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const hasAnchors = !!anchors && Object.keys(anchors).length > 0;
@@ -117,6 +156,7 @@ function MarkdownWithCitationsImpl({ text, anchors, onEvidence, onMemory, stream
   anchorsRef.current = anchors;
   const components = useMemo(() => ({
     a: ExternalLink,
+    pre: CodeBlock,
     span: (p: FreshSpanProps) => <FreshSpan {...p} anchorsRef={anchorsRef} />,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), []);

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian v4 清言式设计系统 · before / after（阶段一 + 阶段二）</title>
+<style>
+  :root { --ink:#1a2029; --ink2:#4f5866; --ink3:#656f7e; --line:#e5e5e5; --bg:#fafaf8; --accent:#2456e6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font: 14px/20px "PingFang SC", Arial, "Microsoft YaHei", "微软雅黑", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  header { position: sticky; top:0; z-index:2; background:rgba(250,250,248,.92); backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; gap:16px; }
+  header b { font-size:16px; }
+  header span { color:var(--ink3); }
+  nav { margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; }
+  nav a { padding:4px 10px; border-radius:999px; color:var(--ink2); text-decoration:none; }
+  nav a:hover { background:rgba(79,88,102,.08); }
+  main { padding:24px; max-width:2200px; margin:0 auto; }
+  section { margin-bottom:40px; scroll-margin-top:64px; }
+  h2 { font-size:14px; font-weight:500; color:var(--ink2); margin:0 0 12px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pair + .pair { margin-top:16px; }
+  figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  figcaption { padding:8px 12px; font-size:12px; color:var(--ink3); border-bottom:1px solid var(--line); display:flex; gap:8px; }
+  .tag { display:inline-block; padding:0 8px; border-radius:999px; background:rgba(79,88,102,.08); color:var(--ink2); font-size:12px; line-height:20px; }
+  .tag.new { background:#eef3ff; color:var(--accent); }
+  img { display:block; width:100%; height:auto; }
+  .note { color:var(--ink3); margin:0 0 32px; }
+  .note code { font: 12px/16px "JetBrains Mono", ui-monospace, Consolas, monospace; color:var(--ink2); }
+  @media (max-width:1100px) { .pair { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <b>Meridian v4 · 清言式设计系统</b><span>阶段一 + 阶段二（最终代码）· 1440×900 / 1280×800</span>
+  <nav>
+    <a href="#home">首页</a><a href="#conv">对话</a><a href="#trace">Trace / 侧栏</a>
+    <a href="#pages">内页 before / after</a><a href="#reader">阅读器</a><a href="#detail">细节态</a><a href="#w1280">1280×800</a>
+  </nav>
+</header>
+<main>
+<p class="note">左：v3 基线（改前，<code>refactor/kimi-shell</code>）· 右：v4 最终代码。首页 / 对话由
+<code>web/scripts/v4-shots.mjs</code> 注入富回答生成；内页由 <code>web/scripts/v4-pages.mjs</code> 走真实后端（只读）生成。</p>
+
+<section id="home">
+  <h2>首页空态</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>baseline/02-home-empty.png</figcaption><img src="baseline/02-home-empty.png" alt="v3 首页"></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/02-home-empty.png</figcaption><img src="after/02-home-empty.png" alt="v4 首页"></figure>
+  </div>
+</section>
+
+<section id="conv">
+  <h2>对话态</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>baseline/01-conversation.png</figcaption><img src="baseline/01-conversation.png" alt="v3 对话"></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/01-conversation.png（上屏）</figcaption><img src="after/01-conversation.png" alt="v4 对话上屏"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag new">v4</span>after/01b-conversation-tail.png（下屏：公式/代码块/表格/引用/论断校验）</figcaption><img loading="lazy" src="after/01b-conversation-tail.png" alt="v4 对话下屏"></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/12-conversation-trace.png（Trace 浮层抽屉，主区让位）</figcaption><img loading="lazy" src="after/12-conversation-trace.png" alt="v4 Trace"></figure>
+  </div>
+</section>
+
+<section id="trace">
+  <h2>侧栏收起轨</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag new">v4</span>after/13-sidebar-collapsed.png</figcaption><img loading="lazy" src="after/13-sidebar-collapsed.png" alt="v4 收起态"></figure>
+  </div>
+</section>
+
+<section id="pages">
+  <h2>内页 before / after（阶段二按同一系统重做）</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>文献库</figcaption><img loading="lazy" src="baseline/03-library.png" alt="v3 文献库"></figure>
+    <figure><figcaption><span class="tag new">v4</span>文献库</figcaption><img loading="lazy" src="after/03-library.png" alt="v4 文献库"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>阅读器书架</figcaption><img loading="lazy" src="baseline/04-reader.png" alt="v3 书架"></figure>
+    <figure><figcaption><span class="tag new">v4</span>阅读器书架</figcaption><img loading="lazy" src="after/04-reader.png" alt="v4 书架"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>引用图谱</figcaption><img loading="lazy" src="baseline/05-graph.png" alt="v3 引用图谱"></figure>
+    <figure><figcaption><span class="tag new">v4</span>引用图谱</figcaption><img loading="lazy" src="after/05-graph.png" alt="v4 引用图谱"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>检索发现</figcaption><img loading="lazy" src="baseline/06-discover.png" alt="v3 检索发现"></figure>
+    <figure><figcaption><span class="tag new">v4</span>检索发现</figcaption><img loading="lazy" src="after/06-discover.png" alt="v4 检索发现"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>Copilot</figcaption><img loading="lazy" src="baseline/07-copilot.png" alt="v3 Copilot"></figure>
+    <figure><figcaption><span class="tag new">v4</span>Copilot</figcaption><img loading="lazy" src="after/07-copilot.png" alt="v4 Copilot"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>记忆</figcaption><img loading="lazy" src="baseline/08-memory.png" alt="v3 记忆"></figure>
+    <figure><figcaption><span class="tag new">v4</span>记忆</figcaption><img loading="lazy" src="after/08-memory.png" alt="v4 记忆"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>健康中心</figcaption><img loading="lazy" src="baseline/09-health.png" alt="v3 健康中心"></figure>
+    <figure><figcaption><span class="tag new">v4</span>健康中心</figcaption><img loading="lazy" src="after/09-health.png" alt="v4 健康中心"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>透明度中心</figcaption><img loading="lazy" src="baseline/10-audit.png" alt="v3 透明度中心"></figure>
+    <figure><figcaption><span class="tag new">v4</span>透明度中心</figcaption><img loading="lazy" src="after/10-audit.png" alt="v4 透明度中心"></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption><span class="tag">v3</span>评审导览</figcaption><img loading="lazy" src="baseline/11-judge.png" alt="v3 评审导览"></figure>
+    <figure><figcaption><span class="tag new">v4</span>评审导览</figcaption><img loading="lazy" src="after/11-judge.png" alt="v4 评审导览"></figure>
+  </div>
+</section>
+
+<section id="reader">
+  <h2>阅读器（同一工具条 + 三视图分段）</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag new">v4</span>after/04a-reader-bilingual.png（双语）</figcaption><img loading="lazy" src="after/04a-reader-bilingual.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/04b-reader-docir.png（DocIR）</figcaption><img loading="lazy" src="after/04b-reader-docir.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/04c-reader-pdf-bilingual.png（PDF↔译文）</figcaption><img loading="lazy" src="after/04c-reader-pdf-bilingual.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/04d-reader-pdf.png（PDF 原文）</figcaption><img loading="lazy" src="after/04d-reader-pdf.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/04e-reader-noside.png（右栏收起，正文让位）</figcaption><img loading="lazy" src="after/04e-reader-noside.png" alt=""></figure>
+  </div>
+</section>
+
+<section id="detail">
+  <h2>新增页与细节态</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag new">v4</span>after/14-diff.png（DiffLens 版本差异）</figcaption><img loading="lazy" src="after/14-diff.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/15-not-found.png（404）</figcaption><img loading="lazy" src="after/15-not-found.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/06b-discover-refs.png（参考文献下钻）</figcaption><img loading="lazy" src="after/06b-discover-refs.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/07b-copilot-topo.png（拓扑图脚本）</figcaption><img loading="lazy" src="after/07b-copilot-topo.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/07c-copilot-viz.png（CSV 可视化：上传 → 图表 + 图注）</figcaption><img loading="lazy" src="after/07c-copilot-viz.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/05b-graph-drawer.png（引用图谱 · 节点详情抽屉）</figcaption><img loading="lazy" src="after/05b-graph-drawer.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/05c-graph-immersive.png（引用图谱 · 沉浸全屏）</figcaption><img loading="lazy" src="after/05c-graph-immersive.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>after/08b-memory-graph.png（记忆因果边图，2× 特写）</figcaption><img loading="lazy" src="after/08b-memory-graph.png" alt=""></figure>
+  </div>
+</section>
+
+<section id="w1280">
+  <h2>1280×800</h2>
+  <div class="pair">
+    <figure><figcaption><span class="tag new">v4</span>首页</figcaption><img loading="lazy" src="after-1280x800/02-home-empty.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>对话</figcaption><img loading="lazy" src="after-1280x800/01-conversation.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>文献库</figcaption><img loading="lazy" src="after-1280x800/03-library.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>阅读器书架</figcaption><img loading="lazy" src="after-1280x800/04-reader.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>阅读器 · 双语</figcaption><img loading="lazy" src="after-1280x800/04a-reader-bilingual.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>引用图谱</figcaption><img loading="lazy" src="after-1280x800/05-graph.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>检索发现</figcaption><img loading="lazy" src="after-1280x800/06-discover.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>Copilot</figcaption><img loading="lazy" src="after-1280x800/07-copilot.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>记忆</figcaption><img loading="lazy" src="after-1280x800/08-memory.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>健康中心</figcaption><img loading="lazy" src="after-1280x800/09-health.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>透明度中心</figcaption><img loading="lazy" src="after-1280x800/10-audit.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>评审导览</figcaption><img loading="lazy" src="after-1280x800/11-judge.png" alt=""></figure>
+    <figure><figcaption><span class="tag new">v4</span>DiffLens</figcaption><img loading="lazy" src="after-1280x800/14-diff.png" alt=""></figure>
+  </div>
+</section>
+</main>
+</body>
+</html>

@@ -6,10 +6,12 @@
  * - 默认状态（全区间）按播放：累计从 [minYear, minYear] 起；区间模式窗宽 max(3, round(span/3))
  * - 停止条件：上界到 maxYear、拖任一滑块、切模式、点重置、组件卸载
  * - 状态语义：[null, null] = 默认全显（与今天渲染一致）；加载后向上汇报边界与统计
- * - 视觉：--stage-bg/--stage-ring/--stage-glow 舞台令牌（.tm-year/.tm-stats 的颜色受
- *   scripts/audit_theme_contrast.py 的时间机检查项约束，只允许 --stage-ring/--stage-seal）
+ * - 视觉（v4）：不再是画布上的深色浮条——改为画布卡顶部的浅色工具条
+ *   （.gp-tm / .tm-year / .tm-stats 见 styles/pages/graph.css；颜色对比门禁要求
+ *   .tm-year/.tm-stats 的 color 只能引用 --ink/--ink-2/--ink-3）。
  */
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play, RotateCcw } from "@/components/icons";
 
 export interface TmWindowStats {
   visible: number;
@@ -82,22 +84,21 @@ export default function TimeMachine({
   const isDefault = range[0] == null && range[1] == null;
 
   return (
-    <div className="time-machine" data-testid="time-machine">
-      <button className="chip tm-btn" data-testid="tm-play" style={{ cursor: "pointer" }}
+    <div className="time-machine gp-tm" data-testid="time-machine">
+      <button className="icon-btn sm outline" data-testid="tm-play"
         aria-pressed={playing} aria-label={playing ? "暂停时间机" : "播放时间机"}
         title={playing ? "暂停时间机" : "播放：约 420ms/年"}
         onClick={() => setPlaying((v) => !v)}>
-        <span aria-hidden="true">{playing ? "⏸" : "▶"}</span>
+        {playing ? <Pause size={14} /> : <Play size={14} />}
       </button>
-      <button className={`chip tm-btn ${cumulative ? "accent" : ""}`} data-testid="tm-mode"
-        style={{ cursor: "pointer" }}
+      <button className={`mini-btn${cumulative ? " on" : ""}`} data-testid="tm-mode"
         aria-pressed={cumulative} aria-label={cumulative ? "切换到区间模式" : "切换到累计模式"}
         title={cumulative ? "累计模式：点亮后保持可见" : "区间模式：保持窗宽平移"}
         onClick={toggleMode}>
         {cumulative ? "累计" : "区间"}
       </button>
-      <div className="tm-sliders">
-        <label className="tm-row">
+      <div className="gp-tm-sliders">
+        <label className="gp-tm-row">
           <span className="tm-year" data-testid="tm-min-label">{lo}</span>
           <input type="range" data-testid="tm-min" min={minYear} max={maxYear} value={lo}
             aria-label="起始年份" aria-valuetext={`${lo} 年`}
@@ -107,8 +108,7 @@ export default function TimeMachine({
               onRange([Math.min(v, hi), hi]);
             }} />
         </label>
-        <label className="tm-row">
-          <span className="tm-year" data-testid="tm-max-label">{hi}</span>
+        <label className="gp-tm-row">
           <input type="range" data-testid="tm-max" min={minYear} max={maxYear} value={hi}
             aria-label="结束年份" aria-valuetext={`${hi} 年`}
             onChange={(e) => {
@@ -116,11 +116,12 @@ export default function TimeMachine({
               const v = Number(e.target.value);
               onRange([lo, Math.max(v, lo)]);
             }} />
+          <span className="tm-year" data-testid="tm-max-label">{hi}</span>
         </label>
       </div>
-      <button className="chip tm-btn" data-testid="tm-reset" style={{ cursor: "pointer" }}
+      <button className="icon-btn sm outline" data-testid="tm-reset"
         aria-label="重置为默认视图" title="重置为默认视图（全部年份）" onClick={reset}>
-        <span aria-hidden="true">↺</span>
+        <RotateCcw size={14} />
       </button>
       <span className="tm-stats" data-testid="tm-stats" aria-live="polite">
         {isDefault

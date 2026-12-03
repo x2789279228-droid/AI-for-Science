@@ -9,12 +9,14 @@ import {
 } from "@/lib/api";
 import { IslandProvider, useIsland } from "@/lib/island";
 import { ShellProvider, useShell } from "./ShellContext";
+import Toast from "./ui/Toast";
 import ChatHistoryList, { ConversationItem } from "./chat/ChatHistoryList";
 import {
-  Activity, Chat, Compass, Eye, Graph, Judge, Library, LogoMark, PanelLeft, Pen, Plus, Reader,
+  Activity, Chat, ChevronDown, Compass, Eye, Graph, Judge, Layers, Library, LogoMark, PanelLeft, Pen,
+  Plus, Reader,
 } from "./icons";
 
-/** 跨组件会话协调事件（window CustomEvent，静默无 toast）：
+/** 跨组件会话协调事件（window CustomEvent）：
  *  conv-new（侧栏→chat：新建）/ conv-open（侧栏→chat：打开指定会话）
  *  conv-refresh（chat↔侧栏：列表已变，双方重拉）/ conv-deleted（侧栏→chat：删除回传） */
 
@@ -26,7 +28,7 @@ interface NavItem {
   modes?: "both";
 }
 
-/** v3 主导航（Kimi 式）：前 5 项常驻，其余收进「更多」折叠组 */
+/** 主导航（Kimi 式）：前 5 项常驻，其余收进「更多」折叠组 */
 const NAV_PRIMARY: NavItem[] = [
   { href: "/", label: "对话", Icon: Chat, modes: "both" },
   { href: "/library", label: "文献库", Icon: Library, modes: "both" },
@@ -61,12 +63,13 @@ function relTime(ts: number): string {
   return `${Math.round(s / 86400)}天前`;
 }
 
-/** 组合根:Shell(沉浸/折叠信号) + Island(全局事件)。v3：品牌动画/动态岛/外观面板下线 */
+/** 组合根:Shell(沉浸/折叠信号) + Island(全局事件 → Toast) */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ShellProvider>
       <IslandProvider>
         <ShellFrame>{children}</ShellFrame>
+        <Toast />
       </IslandProvider>
     </ShellProvider>
   );
@@ -82,7 +85,6 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const [health, setHealth] = useState<Health | null>(null);
   const island = useIsland();
   const llmPrev = useRef<boolean | null>(null);
-  const [refsCount, setRefsCount] = useState<number | null>(null);
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConv, setActiveConv] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);   // 「更多」折叠组（localStorage 持久化）
@@ -99,19 +101,11 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // 数据规模行 refs 数:图谱页统计写入 sessionStorage,侧栏读缓存(零额外请求)
-  useEffect(() => {
-    try {
-      const v = sessionStorage.getItem("meridian:stats.refs");
-      if (v) setRefsCount(Number(v));
-    } catch { /* 忽略 */ }
-  }, []);
-
   useEffect(() => {
     let alive = true;
     const load = async () => {
       try {
-        // 双模式：侧栏文献树/统计只展示当前模式的文档（general ↔ doc_type=general）
+        // 双模式：侧栏文献树只展示当前模式的文档（general ↔ doc_type=general）
         const [ps, h] = await Promise.all([
           listPapers(false, isGeneral ? "general" : "paper"), fetchHealth(),
         ]);
@@ -156,13 +150,13 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     if (!visible) router.replace("/");
   }, [isGeneral, pathname, router]);
 
-  // LLM 可用性翻转 → 岛事件 ping(每会话只在状态变化时提示)
+  // LLM 可用性翻转 → Toast 提示（每次状态变化只提示一次）
   useEffect(() => {
     const avail = health?.llm.available;
     if (avail === undefined) return;
     if (llmPrev.current !== null && llmPrev.current !== avail) {
       island.emit(avail
-        ? { key: "llm", kind: "info", title: `LLM 已就绪(${health?.llm.model ?? ""})` }
+        ? { key: "llm", kind: "info", title: `LLM 已就绪（${health?.llm.model ?? ""}）` }
         : { key: "llm", kind: "info", title: "LLM 不可用 · 已降级为抽取式证据模式" });
     }
     llmPrev.current = avail;
@@ -199,6 +193,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           localStorage.removeItem(convKeyFor(convMode));
           setActiveConv("");
         }
+        island.emit({ key: "qa", kind: "success", title: "已删除会话" });
       })
       .catch(() => island.emit({ key: "qa", kind: "error", title: "删除会话失败" }));
   };
@@ -221,130 +216,145 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [newChat, toggleCollapsed]);
 
-  const navItems = (items: NavItem[], offsetBase = 0) =>
-    items.filter((n) => !isGeneral || n.modes === "both").map(({ href, label, Icon }, i) => (
+  const navItems = (items: NavItem[]) =>
+    items.filter((n) => !isGeneral || n.modes === "both").map(({ href, label, Icon }) => (
       <Link key={href} href={href}
         title={collapsed ? label : undefined}
-        className={`side-item ${navActive(href, pathname) ? "active" : ""}`}
-        style={{ ["--i" as string]: offsetBase + i }}>
+        aria-current={navActive(href, pathname) ? "page" : undefined}
+        className={`side-item${navActive(href, pathname) ? " active" : ""}`}>
         <Icon size={16} />
         {!collapsed && <span>{label}</span>}
       </Link>
     ));
 
+  const llmOk = health?.llm.available === true;
+  const statusTitle = health
+    ? `LLM ${llmOk ? `就绪（${health.llm.model}）` : "不可用 · 抽取式降级"} · Dense ${health.dense ? "开" : "关"}`
+    : "后端未连接";
+  const statusText = !health ? "后端未连接"
+    : llmOk ? `LLM 就绪 · ${health.llm.model}` : "LLM 不可用 · 抽取式降级";
+
   return (
     <div className={`app${immersive ? " immersive" : ""}${collapsed ? " nav-collapsed" : ""}`}>
       <aside className="sidebar">
-        {/* 1. 品牌行 */}
-        <div className="side-brand">
-          <span className="brand-mark"><LogoMark size={22} /></span>
-          {!collapsed && <span className="brand-name">Meridian</span>}
-          {!collapsed && <span style={{ flex: 1 }} />}
-          <button className="mini-btn" onClick={toggleCollapsed}
-            title={collapsed ? "展开侧边栏（[）" : "折叠侧边栏（[）"}
-            style={{ width: 24, height: 24, padding: 0, display: "inline-flex",
-              alignItems: "center", justifyContent: "center", borderRadius: 8 }}>
-            <PanelLeft size={13} />
-          </button>
-        </div>
-
-        {/* 2. 新对话（Kimi 式主按钮 + Ctrl K 提示；就地新建或跳首页） */}
-        <a className="side-cta" title="新建对话（Ctrl K）" data-testid="new-chat"
-          onClick={(e) => { e.preventDefault(); newChat(); }}>
-          <Plus size={16} /> {!collapsed && "新建对话"}
-          {!collapsed && <span className="kbd-hint">Ctrl K</span>}
-        </a>
-
-        {/* 3. 主导航（5 项） */}
-        <div className="side-group" style={{ marginTop: 0 }}>
-          {navItems(NAV_PRIMARY)}
-        </div>
-
-        {/* 3b. 更多折叠组（学术专属模块收拢于此，普通模式整组隐藏） */}
-        {!isGeneral && !collapsed && (
-          <div className="side-group">
-            <button className="side-item side-more" onClick={toggleMore}
-              aria-expanded={moreOpen} title="更多模块">
-              <span className={`more-caret${moreOpen ? " open" : ""}`} aria-hidden>▾</span>
-              <span>更多</span>
+        {/* 1. 字标 + 折叠钮（收起态：logo 本身即展开钮，参考 chatglm.cn 侧轨） */}
+        <div className="side-head">
+          {collapsed ? (
+            <button className="icon-btn" onClick={toggleCollapsed}
+              title="展开侧边栏（[）" aria-label="展开侧边栏" aria-expanded={false}>
+              <LogoMark size={24} />
             </button>
-            {moreOpen && <div className="side-more-group">{navItems(NAV_MORE, NAV_PRIMARY.length)}</div>}
-          </div>
-        )}
-        {!isGeneral && collapsed && (
-          <div className="side-group">{navItems(NAV_MORE, NAV_PRIMARY.length)}</div>
-        )}
+          ) : (
+            <>
+              <div className="side-brand">
+                <span className="brand-mark"><LogoMark size={28} /></span>
+                <span className="brand-name">Meridian</span>
+              </div>
+              <button className="icon-btn sm" onClick={toggleCollapsed}
+                title="折叠侧边栏（[）" aria-label="折叠侧边栏" aria-expanded={true}>
+                <PanelLeft size={16} />
+              </button>
+            </>
+          )}
+        </div>
 
-        {/* 4. 模式切换 */}
-        {!collapsed && (
-          <div className="side-group" style={{ marginTop: "auto" }}>
-            <div className="seg mode-switch" data-testid="mode-switch"
-              style={{ display: "flex", width: "100%", margin: "4px 0 10px" }}>
-              <button className={!isGeneral ? "on" : ""} style={{ flex: 1 }}
-                data-testid="mode-scholar"
+        {/* 2. 导航 + 上下文区块（整体滚动） */}
+        <div className="side-scroll">
+          <nav className="side-group" aria-label="对话">
+            <a className="side-item" href="/" title="新建对话（Ctrl K）" data-testid="new-chat"
+              onClick={(e) => { e.preventDefault(); newChat(); }}>
+              <Plus size={16} />
+              {!collapsed && <span>新建对话</span>}
+              {!collapsed && <span className="side-item-hint">Ctrl K</span>}
+            </a>
+          </nav>
+
+          <nav className="side-group" aria-label="主导航">
+            {navItems(NAV_PRIMARY)}
+          </nav>
+
+          {/* 学术专属模块收进「更多」；普通模式整组隐藏；收起态平铺为图标 */}
+          {!isGeneral && (
+            <div className="side-group">
+              {!collapsed && (
+                <button className="side-item side-more" onClick={toggleMore}
+                  aria-expanded={moreOpen} title="更多模块">
+                  <ChevronDown size={16} className={`side-caret${moreOpen ? " open" : ""}`} />
+                  <span>更多</span>
+                </button>
+              )}
+              {!collapsed && moreOpen && (
+                <div className="side-more-group">{navItems(NAV_MORE)}</div>
+              )}
+              {collapsed && navItems(NAV_MORE)}
+            </div>
+          )}
+
+          {/* 首页对话 → 最近对话；其他页 → 文献树 */}
+          {!collapsed && isChatHome && (
+            <section className="side-section">
+              <div className="side-section-head">
+                <span>最近对话</span>
+                <span className="side-section-count">{conversations.length}</span>
+              </div>
+              <ChatHistoryList items={conversations} activeId={activeConv}
+                onOpen={openConv} onRename={renameConv} onDelete={deleteConv} />
+            </section>
+          )}
+          {!collapsed && !isChatHome && (
+            <section className="side-section side-papers">
+              <div className="side-section-head">
+                <span>{isGeneral ? "文档库" : "文献库"}</span>
+                <span className="side-section-count">{papers.length}</span>
+              </div>
+              <Suspense fallback={null}>
+                <PaperTree papers={papers} isGeneral={isGeneral} />
+              </Suspense>
+              {papers.length === 0 && (
+                <p className="side-empty">{isGeneral ? "暂无文档，去上传一份 PDF" : "暂无论文，去上传一份 PDF"}</p>
+              )}
+            </section>
+          )}
+        </div>
+
+        {/* 3. 底部：模式切换 + 身份/状态行 */}
+        <div className="side-foot">
+          {!collapsed ? (
+            <div className="seg mode-switch" data-testid="mode-switch" role="group" aria-label="文档模式">
+              <button className={!isGeneral ? "on" : ""} data-testid="mode-scholar"
                 onClick={() => setDocMode("scholar")}
                 title="专业模式：学术论文全功能（图谱/发现/写作/治理）">
-                <Reader size={12} style={{ verticalAlign: -2, marginRight: 4 }} />专业模式
+                专业模式
               </button>
-              <button className={isGeneral ? "on" : ""} style={{ flex: 1 }}
-                data-testid="mode-general"
+              <button className={isGeneral ? "on" : ""} data-testid="mode-general"
                 onClick={() => setDocMode("general")}
                 title="普通模式：任意 PDF 文档的阅读与问答（教材/报告/合同）">
-                <Library size={12} style={{ verticalAlign: -2, marginRight: 4 }} />普通模式
+                普通模式
               </button>
             </div>
-          </div>
-        )}
-        {collapsed && (
-          <div style={{ display: "flex", justifyContent: "center", padding: "0 0 10px" }}>
-            <button className="mini-btn" data-testid="mode-switch"
+          ) : (
+            <button className="icon-btn" data-testid="mode-switch"
               title={isGeneral ? "切换到专业模式" : "切换到普通模式"}
-              onClick={() => setDocMode(isGeneral ? "scholar" : "general")}
-              style={{ width: 24, height: 24, padding: 0, display: "inline-flex",
-                alignItems: "center", justifyContent: "center", borderRadius: 8 }}>
-              <Reader size={13} />
+              aria-label={isGeneral ? "切换到专业模式" : "切换到普通模式"}
+              onClick={() => setDocMode(isGeneral ? "scholar" : "general")}>
+              <Reader size={16} />
             </button>
-          </div>
-        )}
-
-        {/* 5. 上下文区块：首页对话 → 最近对话；其他页 → 文献树 */}
-        {!collapsed && isChatHome && (
-          <>
-            <span className="side-sec-label">
-              最近对话 <em className="sec-count">{conversations.length}</em>
-            </span>
-            <ChatHistoryList items={conversations} activeId={activeConv}
-              onOpen={openConv} onRename={renameConv} onDelete={deleteConv} />
-          </>
-        )}
-        {!collapsed && !isChatHome && (
-          <div className="side-group side-papers">
-            <span className="side-group-label">
-              {isGeneral ? "文档库" : "文献库"} <em>{papers.length}</em>
-            </span>
-            <Suspense fallback={null}>
-              <PaperTree papers={papers} isGeneral={isGeneral} />
-            </Suspense>
-            {papers.length === 0 && (
-              <p className="side-empty">{isGeneral ? "暂无文档，去上传一份 PDF" : "暂无论文，去上传一份 PDF"}</p>
+          )}
+          <div className="side-profile" title={statusTitle}>
+            <span className="avatar" aria-hidden><LogoMark size={18} /></span>
+            {!collapsed && (
+              <div className="side-profile-meta">
+                <span className="side-profile-name">Meridian</span>
+                <span className="side-profile-status">
+                  <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
+                  {statusText}
+                </span>
+              </div>
+            )}
+            {collapsed && (
+              <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
             )}
           </div>
-        )}
-
-        {!collapsed && (
-          <div className="side-stats num" data-testid="side-stats">
-            {isGeneral ? `${papers.length} 份文档` : `${papers.length} 篇${refsCount ? ` · ${refsCount} refs` : ""}`}
-          </div>
-        )}
-
-        {/* 6. 底部：用户行 + 状态点 */}
-        <div className="side-footer">
-          <span className="avatar">M</span>
-          {!collapsed && <span className="side-user">Meridian Demo</span>}
-          <span className={`status-dot ${health?.llm.available ? "dot-ok" : "dot-warn"}`}
-            title={health
-              ? `LLM ${health.llm.available ? `就绪(${health.llm.model})` : "不可用·抽取式降级"} · Dense ${health.dense ? "开" : "关"}`
-              : "后端未连接"} />
         </div>
       </aside>
 
@@ -355,7 +365,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
       {immersive && (
         <button className="immersive-exit" data-testid="immersive-exit"
           onClick={() => setImmersive(false)}>
-          退出沉浸 <kbd>Esc</kbd>
+          退出沉浸 <span className="kbd">Esc</span>
         </button>
       )}
     </div>
@@ -376,12 +386,12 @@ function PaperTree({ papers, isGeneral }: { papers: Paper[]; isGeneral: boolean 
         return (
           <Link key={p.id}
             href={`/chat?paper=${p.id}`}
-            className={`side-paper ${currentPaper === p.id ? "active" : ""}`}
+            className={`side-paper${currentPaper === p.id ? " active" : ""}`}
             title={p.title}>
             <span className="paper-top">
               {/* 双模式：族徽章/版本号仅学术文献渲染（普通文档无版本族概念） */}
               {!isGeneral && famN > 1 && (
-                <span className="paper-fam" title={`同族 ${famN} 个版本`}>▦</span>
+                <span className="paper-fam" title={`同族 ${famN} 个版本`}><Layers size={12} /></span>
               )}
               <span className="paper-title">{p.title || "解析中…"}</span>
               {!isGeneral && p.version && <span className="paper-ver">{p.version}</span>}

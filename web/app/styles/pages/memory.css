@@ -1,0 +1,92 @@
+/* ============================================================
+ * 记忆与研究状态页（/memory）——v4 阶段二迁移（清言式设计系统）
+ * 页面前缀 .mm-；布局基元（page-head / card / row-item / badge /
+ * toolbar / grid-2）复用 ui.css，本文件只写页面私有样式。
+ * ============================================================ */
+
+/* ---------- 页面容器（宽于默认 1080，容纳双栏 + G6 图） ---------- */
+.mm-inner { max-width: 1180px; }
+
+/* ---------- 筛选工具条 ---------- */
+.mm-expr { min-width: 260px; }
+
+/* ---------- 端点不可用提示 ---------- */
+.mm-error {
+  display: flex; align-items: center; gap: var(--space-1);
+  color: var(--danger);
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- 卡片头（.card h2 + 右侧 .kv 说明） ---------- */
+.mm-card-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--space-3); flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+.mm-card-head h2 { margin-bottom: 0; }
+
+/* ---------- 双栏（左事件流 / 右图谱+FSM），顶部对齐 ---------- */
+.mm-cols { align-items: start; }
+
+/* ---------- 列表（事件流 / FSM 状态板共用；行样式来自 .row-item 基元） ---------- */
+.mm-list { display: flex; flex-direction: column; }
+.mm-row-title { display: flex; align-items: flex-start; gap: var(--space-2); }
+.mm-row-content { flex: 1; min-width: 0; }
+.mm-meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+/* FSM 状态徽章补色：已推翻（badge 基元无 danger 变体） */
+
+/* ---------- 因果边图：画布（高度由组件 prop 动态给出）+ 图例 + 骨干事件列表 ---------- */
+.mm-graph-wrap { position: relative; }
+.mm-graph { width: 100%; }
+.mm-graph-empty {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 0 var(--space-10);
+  text-align: center;
+  pointer-events: none;
+}
+.mm-legend {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--ink-3);
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+}
+.mm-legend-item { display: inline-flex; align-items: center; gap: var(--space-1); }
+.mm-legend-line { width: 16px; height: 0; border-top: 2px solid var(--c); }
+.mm-legend-dot {
+  width: 6px; height: 6px; border-radius: var(--radius-full);
+  background: var(--c);
+}
+.mm-core-list {
+  list-style: none;
+  margin: var(--space-2) 0 0; padding: 0;
+}
+.mm-core-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-15) var(--space-1);
+  font-size: var(--text-md); line-height: var(--lh-md);
+}
+.mm-core-item + .mm-core-item { border-top: 1px solid var(--line-soft); }
+/* 编号标记与画布节点同形：白底 + 类型色描边 + 墨色数字 */
+.mm-core-num {
+  flex: none;
+  width: 20px; height: 20px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--kind);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--text-xs); line-height: 16px;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+.mm-core-text { flex: 1; min-width: 0; }
+
+/* ---------- 星轨纪年 SVG ---------- */
+.mm-trail { width: 100%; height: auto; max-height: 260px; }
+.mm-trail-lane {
+  font-family: var(--font-data);
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  fill: var(--ink-3);
+}

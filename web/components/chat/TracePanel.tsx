@@ -5,7 +5,7 @@ import {
   Anchor, Claim, EvidenceEvent, FinalEvent, PlanEvent, ToolCallEvent, ToolResultEvent,
   TraceCard, TLEvent, VerifierEvent,
 } from "@/lib/api";
-import { ChevronRight } from "@/components/icons";
+import { ChevronDown, ChevronRight, Clock } from "@/components/icons";
 
 /**
  * 右侧 Trace 时间线（docs/00 §4.1「Agent 思考可视化」承载组件）：
@@ -120,12 +120,6 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
 
   return (
     <aside className="trace-panel">
-      <div className="trace-head">
-        <b style={{ fontSize: "var(--text-sm)" }}>Agent Trace</b>
-        <span className={`chip ${final ? "ok" : busy ? "accent" : ""}`}>
-          {final ? "已完成" : busy ? "执行中" : "待命"}
-        </span>
-      </div>
       <div className="trace-tabs" role="tablist" aria-label="溯源面板分页">
         <button type="button" role="tab" aria-selected={tab === "run"}
           className={`trace-tab-btn${tab === "run" ? " on" : ""}`}
@@ -180,7 +174,7 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
             </div>
           ))}
           {(final?.claims?.length ?? 0) > 0 && (
-            <p className="kv" style={{ marginTop: "var(--space-2)", fontSize: 11, color: "var(--ink-3)" }}>
+            <p className="kv trace-note">
               L1-L4 逐条校验口径见回答内「逐论断溯源」展开块。
             </p>
           )}
@@ -196,25 +190,22 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
               onClick={() => onEvidence?.(eid, a)}
               disabled={!onEvidence}
               title={`第 ${a.page} 页 · §${a.section_path}`}>
-              <span className="chip anchor-chip num" style={{ fontSize: 11 }}>{eid}</span>
+              <span className="chip anchor-chip num">{eid}</span>
               <span className="ev-meta">
                 <b>{a.paper_label}</b>
                 <span className="kv">第 {a.page} 页 · §{a.section_path}</span>
               </span>
               {/* 时序生态（第 5 步）：年份芯片 + 超窗/有新版标记（旧锚点无字段自动隐藏） */}
-              {a.year != null && <span className="chip num" style={{ fontSize: 10 }}>{a.year}</span>}
+              {a.year != null && <span className="chip num">{a.year}</span>}
               {a.in_window === false && (
-                <span className="chip warn" style={{ fontSize: 10 }}
-                  title="发表年份超出所问时间窗">超窗</span>
+                <span className="chip warn" title="发表年份超出所问时间窗">超窗</span>
               )}
               {a.superseded_by ? (
-                <span className="chip warn" style={{ fontSize: 10 }}
-                  title={`有新版本 ${a.superseded_by}`}>有新版</span>
+                <span className="chip warn" title={`有新版本 ${a.superseded_by}`}>有新版</span>
               ) : (a.cited_by_newer ?? 0) > 0 ? (
-                <span className="chip" style={{ fontSize: 10 }}
-                  title="库内更晚论文引用了它">+{a.cited_by_newer}</span>
+                <span className="chip" title="库内更晚论文引用了它">+{a.cited_by_newer}</span>
               ) : null}
-              <ChevronRight size={12} className="pipe-caret" style={{ color: "var(--ink-3)" }} />
+              <ChevronRight size={12} className="ev-caret" />
             </button>
           ))}
         </div>
@@ -245,8 +236,8 @@ function RowView({ row, open, toggle }: {
             {row.plan.round > 1 && <span className="badge warn">Verifier 打回</span>}
             {/* 时序生态（第 2 步）：规划卡时间窗（无窗问题不下发，行自动隐藏） */}
             {row.plan.time_window?.label && (
-              <span className="badge" style={{ color: "var(--accent)", borderColor: "var(--accent)" }}>
-                🕘 时间窗 {row.plan.time_window.label}
+              <span className="badge time-chip">
+                <Clock size={12} /> 时间窗 {row.plan.time_window.label}
               </span>
             )}
             <span className="kv">{row.plan.steps.length} 步</span>
@@ -291,7 +282,7 @@ function RowView({ row, open, toggle }: {
             <div className="verifier-alert-head">
               <span className="tl-dot tl-warn" />
               <b>部分覆盖</b>
-              <span className="badge warn">→ 缺面补检索 · 已覆盖面照常作答</span>
+              <span className="badge warn">缺面补检索 · 已覆盖面照常作答</span>
             </div>
             <div className="kv">
               {row.ev.missing.length} 个检索面暂缺证据：{row.ev.missing.join("、") || "—"}
@@ -305,7 +296,7 @@ function RowView({ row, open, toggle }: {
           <div className="verifier-alert-head">
             <span className="tl-dot tl-fail" />
             <b>证据不足</b>
-            <span className="badge warn">→ 触发补检索</span>
+            <span className="badge warn">触发补检索</span>
           </div>
           <div className="kv">
             缺少 {row.ev.missing.length} 个检索面：{row.ev.missing.join("、") || "—"}
@@ -359,8 +350,8 @@ function StepView({ s, open, toggle }: {
         <span className="tl-step-title">{s.title}</span>
         <span className="chip">{s.call?.tool ?? "kb_search"}</span>
         <span className="kv">{STATUS_TEXT[s.status]}{s.result ? <> · <span className="num">{s.result.elapsed_ms}ms</span></> : ""}</span>
-        <ChevronRight size={12} className="pipe-caret"
-          style={{ transform: isOpen ? "rotate(90deg)" : "none" }} />
+        <ChevronDown size={12} className="tl-step-caret"
+          style={{ transform: isOpen ? "rotate(180deg)" : "none" }} />
       </div>
       {isOpen && (
         <div className="tl-step-detail">

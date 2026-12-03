@@ -1,0 +1,385 @@
+/* ============================================================
+ * 阅读器（/reader/[id]）+ 书架（/reader）—— v4 清言式设计系统
+ * 分区：页面骨架(.rd-*) / 标题树 / 文本块 / PDF 画布(PdfAnchored) /
+ *       全文搜索 / 文献信息卡 / 解析报告 / References / 图表表格 /
+ *       浮窗与 Toast / 沉浸目录 / 书架(.sh-*) / 公式块 / 响应式
+ * 规则：颜色/字号/行高/圆角/阴影只取令牌；平面卡片无彩色左边线；
+ *       动效只做透明度/背景/位移（flash、锚点脉冲等状态反馈除外）。
+ * ============================================================ */
+
+/* ============ 页面骨架：工具栏 / 元信息行 / 三栏布局 ============ */
+.rd-toolbar { margin-bottom: var(--space-2); }
+.rd-toolbar-title {
+  min-width: 0; max-width: 320px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: var(--text-md); line-height: var(--lh-md); font-weight: var(--weight-medium);
+}
+.rd-pager { display: inline-flex; align-items: center; gap: var(--space-05); flex: none; }
+.rd-page-select { min-width: 76px; }
+.rd-chapter-nav { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
+.rd-search { width: 180px; }
+.rd-mini-on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--link); }
+.rd-mini-on:hover:not(:disabled) { background: var(--accent-soft); color: var(--link); }
+
+/* 元信息 chips + 阅读进度（页级口径） */
+.rd-status {
+  display: flex; align-items: center; gap: var(--space-2);
+  flex-wrap: wrap; margin-bottom: var(--space-4);
+}
+.rd-status-page { font-weight: var(--weight-medium); }
+.rd-status-bars {
+  flex: 1 1 160px; min-width: 160px;
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+.rd-progress-read > div { background: var(--ok); }
+
+/* 三栏：标题树 | 主体 | 批注/图表侧栏 */
+.rd-layout {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-4); align-items: start;
+}
+.rd-layout.with-side { grid-template-columns: 220px minmax(0, 1fr) 260px; }
+.rd-main { min-width: 0; }
+
+/* ============ 标题树（.toc-panel 供 e2e 定位） ============ */
+.rd-toc {
+  position: sticky; top: 0;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+}
+.toc-item {
+  display: block; padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.toc-item:hover { background: var(--hover-2); color: var(--ink); }
+.toc-item.active { background: var(--accent-soft); color: var(--ink); font-weight: var(--weight-medium); }
+.toc-item b { font-weight: var(--weight-semibold); }
+.toc-item .toc-page { color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.rd-toc-appendix { margin-left: var(--space-1); }
+
+/* ============ 文本块（DocIR / 双语 / 对照共用） ============ */
+.block-item { margin: var(--space-3) 0; border-radius: var(--radius-sm); }
+.block-item p { font-size: var(--text-md); }
+.block-item b { font-size: var(--text-lg); display: block; font-weight: var(--weight-semibold); }
+.block-anchor {
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-3); display: block; margin-top: var(--space-05);
+}
+/* 跳转 flash（TOC/搜索跳转，2.5s 自清） */
+.block-item.flash { background: var(--accent-soft); outline: 2px solid var(--accent); }
+/* 公式/URL bbox 联动高亮 */
+.block-item.rd-focus { background: var(--warn-soft); }
+/* 阅读顺序可视化（功能语义色条：绿=正确序 / 红=原始序 / 黄=模拟序） */
+.block-item.rd-order { border-left: 2px solid var(--ink-4); padding-left: var(--space-2); }
+.block-item.rd-order-ok { border-left-color: var(--ok); }
+.block-item.rd-order-danger { border-left-color: var(--danger); }
+.block-item.rd-order-warn { border-left-color: var(--warn); }
+/* 批注划线块（中性标记，无渐变） */
+.block-item.annotated { border-left: 2px solid var(--warn); background: var(--warn-soft); padding-left: var(--space-2); }
+
+/* 引用芯片 [n]（正向跳 References；.on = 反向高亮，必须真实着色） */
+.block-item .chip.anchor-chip { cursor: pointer; font-size: var(--text-xs); }
+.block-item .chip.anchor-chip.on,
+.block-item .chip.anchor-chip.on:hover { background: var(--accent); color: var(--accent-contrast); }
+
+/* 块上划线徽章（点击删除） */
+.anno-badge {
+  display: inline-flex; align-items: center; gap: var(--space-05);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-2);
+  background: var(--warn-soft); border: 0; border-radius: var(--radius-full);
+  padding: 0 var(--space-2); cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.anno-badge:hover { color: var(--danger); background: var(--danger-soft); }
+
+/* 双语右栏块状态 */
+.rd-bi-block { cursor: pointer; }
+.rd-block-dim { opacity: 0.5; }
+.rd-block-pending { opacity: 0.45; background: var(--surface-2); border-radius: var(--radius-sm); }
+.rd-tr-warn { color: var(--warn); }
+.rd-tr-chip { margin-left: var(--space-2); }
+
+/* 阅读顺序开关（文本视图顶部） */
+.rd-order-toggle { margin-bottom: var(--space-2); }
+
+/* ============ PDF 画布（PdfAnchored） ============ */
+.rd-pdf-wrap { position: relative; margin: 0 auto; }
+.rd-canvas {
+  display: block; height: auto; max-width: 100%;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.rd-pdf-note {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 var(--space-3); text-align: center;
+}
+
+/* 取词文本层（pdfjs TextLayer，透明可选中；--scale-factor 由内联变量提供） */
+.textLayer {
+  position: absolute; inset: 0; overflow: hidden;
+  line-height: 1; text-align: initial;
+  text-size-adjust: none; forced-color-adjust: none;
+  z-index: 1;                            /* 高于 canvas，低于 bbox 锚定框（锚定框后渲染） */
+}
+.textLayer span, .textLayer br {
+  color: transparent; position: absolute;
+  white-space: pre; cursor: text;
+  transform-origin: 0% 0%;
+}
+.textLayer ::selection { background: var(--sel); }
+.textLayer span::-moz-selection { background: var(--sel); }
+
+/* bbox 引用锚定框（红框脉冲 = 状态反馈动画，e2e 以 style 中的 bboxPulse 定位） */
+.rd-anchor {
+  position: absolute;
+  border: 2px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 15%, transparent);
+  animation: bboxPulse 1.6s ease-in-out 3;
+}
+@keyframes bboxPulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 15%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--danger) 5%, transparent); }
+}
+
+/* 批注划线矩形（多层淡金，只读展示） */
+.rd-hl {
+  position: absolute; pointer-events: none;
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: var(--radius-xs);
+}
+/* 块级透明热点（虚线淡指示可点 → 译文联动） */
+.rd-hotspot {
+  position: absolute; cursor: pointer;
+  outline: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: var(--radius-xs);
+  transition: background-color var(--dur) var(--ease-out), outline-color var(--dur) var(--ease-out);
+}
+.rd-hotspot:hover {
+  background: var(--hover-2);
+  outline-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* ============ 视图栅格与滚动栏 ============ */
+.rd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rd-pane { overflow-y: auto; max-height: calc(100vh - 180px); min-height: 320px; }
+.rd-pane-head { margin-bottom: var(--space-2); }
+.rd-pane-sticky { position: sticky; top: 0; background: var(--surface); padding-bottom: var(--space-15); }
+
+/* ============ 全文搜索结果 ============ */
+.rd-search-panel { max-height: 260px; overflow-y: auto; }
+.rd-hit {
+  display: block; padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out);
+}
+.rd-hit:hover { background: var(--hover-2); }
+.rd-hit .chip { margin-right: var(--space-1); }
+.rd-hit-snippet {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-2);
+}
+.rd-hit-mark { background: var(--warn-soft); }
+
+/* ============ 文献信息卡 ============ */
+.paper-meta-card .meta-authors { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.rd-meta-source { margin-left: var(--space-2); }
+.rd-meta-tags { margin-top: var(--space-2); }
+.rd-meta-abs-wrap { margin-top: var(--space-25); }
+.rd-meta-abs-toggle { cursor: pointer; font-weight: var(--weight-medium); }
+.rd-meta-abs {
+  margin: var(--space-15) 0 0;
+  font-size: var(--text-sm); line-height: var(--lh-relaxed); color: var(--ink-2);
+}
+
+/* ============ 解析报告 ============ */
+.rd-q-row {
+  display: flex; justify-content: space-between; gap: var(--space-3);
+  border-bottom: 1px dashed var(--line-soft); padding: var(--space-1) 0;
+}
+.rd-q-val { font-weight: var(--weight-medium); }
+.rd-mem-bar { margin-top: var(--space-15); }
+.rd-mem-note { margin-top: var(--space-1); }
+.rd-fill-ok { background: var(--ok); }
+.rd-fill-warn { background: var(--warn); }
+.rd-warn-note { margin-top: var(--space-2); color: var(--warn); }
+.rd-note-row { margin-top: var(--space-2); }
+.rd-q-reparse { margin-top: var(--space-2); }
+
+/* ============ References（手风琴） ============ */
+.rd-acc-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.acc-caret { display: inline-flex; align-items: center; color: var(--ink-3); }
+.acc.open .acc-caret { transform: rotate(90deg); }
+.rd-chip-btn { cursor: pointer; }
+.rd-refs-list { max-height: 260px; overflow-y: auto; }
+.rd-ref-row {
+  display: flex; gap: var(--space-2); align-items: baseline;
+  padding: var(--space-1) var(--space-15);
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out);
+}
+.rd-ref-row:hover { background: var(--hover-2); }
+.rd-ref-row.on { background: var(--accent-soft); }
+.rd-ref-idx { min-width: 34px; flex: none; font-weight: var(--weight-medium); }
+.rd-ref-title { flex: 1; min-width: 0; font-size: var(--text-xs); line-height: var(--lh-xs); }
+.rd-ref-sum { font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3); }
+
+/* ============ 图 / 表 ============ */
+.rd-fig-img { max-width: 100%; border-radius: var(--radius-sm); }
+.rd-table-wrap { overflow-x: auto; }
+.rd-table-pre { margin: 0; overflow-x: auto; font-size: var(--text-xs); line-height: var(--lh-xs); }
+.three-line { border-collapse: collapse; font-size: var(--text-sm); min-width: 60%; }
+.three-line th, .three-line td { padding: var(--space-1) var(--space-25); text-align: left; }
+.three-line thead tr { border-top: 1.5px solid var(--ink-2); border-bottom: 1px solid var(--ink-2); }
+.three-line tbody tr:last-child { border-bottom: 1.5px solid var(--ink-2); }
+
+/* ============ 右栏：批注 / 图表索引（可收起） ============ */
+.rd-side {
+  position: sticky; top: 0;
+  display: flex; flex-direction: column; gap: var(--space-3);
+  max-height: calc(100vh - 160px); overflow-y: auto;
+  min-width: 0;
+}
+.rd-side.closed { display: none; }
+.rd-side .card { margin-bottom: 0; }
+.rd-side-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.rd-side-count { margin-left: auto; }
+.rd-side-list { max-height: 260px; overflow-y: auto; }
+.anno-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; padding: var(--space-2);
+  background: none; border: 0;
+  border-bottom: 1px dashed var(--line-soft);
+  cursor: pointer; text-align: left;
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-2);
+  transition: background-color var(--dur) var(--ease-out);
+}
+.anno-item:hover { background: var(--hover-2); }
+.anno-item:last-child { border-bottom: 0; }
+.rd-side-idx { min-width: 40px; flex: none; font-weight: var(--weight-medium); }
+.rd-side-item-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anno-del {
+  flex: none; display: inline-flex; align-items: center;
+  color: var(--ink-3); padding: var(--space-05); border-radius: var(--radius-sm);
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.anno-del:hover { color: var(--danger); background: var(--danger-soft); }
+
+/* ============ 划词 / 悬停翻译浮窗 ============ */
+.rd-pop { position: fixed; z-index: var(--z-dropdown); width: 340px; box-shadow: var(--shadow-lg); }
+.rd-pop-head {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
+}
+.rd-pop-head b { font-weight: var(--weight-medium); }
+.rd-pop-src {
+  margin: var(--space-15) 0;
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3);
+}
+.rd-pop-tr { margin: var(--space-15) 0; font-size: var(--text-sm); line-height: var(--lh-sm); }
+.rd-pop-term { color: var(--ok); }
+.rd-pop-acts { display: flex; gap: var(--space-2); margin-top: var(--space-15); flex-wrap: wrap; }
+.rd-hover-pop { left: auto; bottom: auto; width: 340px; max-width: 90vw; }
+.rd-hover-tr { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: var(--lh-sm); }
+.rd-hover-hint { margin: var(--space-2) 0 var(--space-1); }
+
+/* 续读恢复提示 / 轻提示（本地 toast） */
+.rd-toast {
+  position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: var(--z-toast);
+  padding: var(--space-25) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  animation: rdToastIn var(--dur-slow) var(--ease-out);
+}
+@keyframes rdToastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ 沉浸态：浮动目录按钮 + 抽屉 ============ */
+.app.immersive .rd-layout,
+.app.immersive .rd-layout.with-side { grid-template-columns: minmax(0, 1fr); }
+.app.immersive .rd-toc, .app.immersive .rd-side { display: none; }
+.toc-float { position: fixed; left: var(--space-4); top: var(--space-4); z-index: var(--z-sticky); }
+.toc-drawer-mask { position: fixed; inset: 0; z-index: var(--z-drawer); background: var(--overlay-soft); }
+.toc-drawer {
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: calc(var(--z-drawer) + 1); width: 300px;
+  background: var(--surface); border-right: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-lg); padding: var(--space-4); overflow-y: auto;
+  transform: translateX(-105%); transition: transform var(--dur-slow) var(--ease-out);
+}
+.toc-drawer.open { transform: none; }
+
+/* ============ 公式块（KaTeX 渲染 + LaTeX 复制） ============ */
+.formula-block {
+  margin: var(--space-15) 0; padding: var(--space-15) var(--space-25); overflow-x: auto;
+  background: var(--surface-2); border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: var(--space-25); justify-content: space-between;
+}
+.formula-block > div:first-child { flex: 1; min-width: 0; }
+.formula-block .katex-display { margin: var(--space-1) 0; }
+.rd-formula-acts { display: flex; gap: var(--space-2); flex: none; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ============ 书架（/reader 索引页，.sh- 前缀） ============ */
+.sh-shelf {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+/* 书卡按内容定高（无书封插画，不再用 3:4 书封比例留白），同行等高、底部位图信息对齐 */
+.sh-book {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface-2); color: var(--ink); overflow: hidden;
+}
+a.sh-book { text-decoration: none; color: var(--ink); }
+.sh-book-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.sh-book-title {
+  flex: 1; min-height: 0;
+  font-size: var(--text-md); line-height: var(--lh-md); font-weight: var(--weight-semibold);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sh-book-meta {
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sh-book-progress { display: block; flex: none; }
+.sh-book-read {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  color: var(--ink-3);
+}
+.sh-book-unreadable { background: var(--surface-3); color: var(--ink-3); cursor: default; }
+.sh-book-unreadable .sh-book-title { color: var(--ink-3); font-weight: var(--weight-medium); }
+.sh-parsing-title {
+  font-size: var(--text-lg); line-height: var(--lh-lg); color: var(--ink-2);
+  margin: var(--space-6) 0 var(--space-3);
+}
+.sh-empty-title { font-weight: var(--weight-semibold); margin-bottom: var(--space-1); }
+
+/* ============ 响应式 / 动效偏好 ============ */
+@media (max-width: 1360px) {
+  .rd-layout.with-side { grid-template-columns: 200px minmax(0, 1fr) 240px; }
+}
+@media (max-width: 1200px) {
+  .rd-layout.with-side { grid-template-columns: 200px minmax(0, 1fr); }
+  .rd-layout.with-side > .rd-side { display: none; }
+}
+@media (max-width: 1024px) {
+  .rd-layout, .rd-layout.with-side { grid-template-columns: minmax(0, 1fr); }
+  .rd-grid { grid-template-columns: minmax(0, 1fr); }
+  .rd-toc { position: static; max-height: 280px; }
+  .rd-side { position: static; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toc-drawer { transition: none; }
+  .rd-toast { animation: none; }
+  .rd-anchor { animation: none; }
+}

@@ -25,7 +25,7 @@ function Cartesian({ spec }: { spec: ChartSpec }) {
   const ticks = [0, 0.5, 1].map((f) => ({ f, v: max * f }));
   const rot = data.some((d) => String(d.label).length > 6) && data.length > 5;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img"
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img"
       aria-label={spec.title || "数据图表"}>
       {ticks.map(({ f, v }, i) => (
         <g key={i}>
@@ -92,8 +92,7 @@ function Donut({ spec }: { spec: ChartSpec }) {
     "color-mix(in srgb, var(--accent) 20%, var(--surface-2))"];
   let acc = 0;
   return (
-    <svg viewBox="0 0 240 190" style={{ width: "100%", maxWidth: 340, height: "auto",
-      display: "block", margin: "0 auto" }} role="img" aria-label={spec.title || "数据图表"}>
+    <svg viewBox="0 0 240 190" className="chart-svg chart-svg-donut" role="img" aria-label={spec.title || "数据图表"}>
       {data.map((d, i) => {
         const frac = Math.abs(d.value) / total;
         const dash = `${frac * C} ${C - frac * C}`;
@@ -117,13 +116,12 @@ function Donut({ spec }: { spec: ChartSpec }) {
 export default function ChartCard({ spec }: { spec: ChartSpec }) {
   const prov = spec.provenance;
   return (
-    <div style={{ marginTop: "var(--space-3)", border: "1px dashed var(--line)",
-      borderRadius: "var(--radius-md)", padding: "var(--space-3)" }}>
-      <p className="kv" style={{ margin: "0 0 var(--space-2)" }}>
+    <div className="artifact-card">
+      <p className="artifact-title">
         <b>{spec.title || "数据图表"}</b>（{spec.type} · chart_spec 声明式下发）
       </p>
       {spec.type === "pie" ? <Donut spec={spec} /> : <Cartesian spec={spec} />}
-      <p className="kv" style={{ margin: "var(--space-2) 0 0" }}>
+      <p className="kv chart-axis">
         横轴「{spec.x_label}」 · 纵轴「{spec.y_label}」
         {prov && ` · 来源 p${prov.page ?? 1} 表${prov.table_id ?? ""}`
           + (prov.skipped_rows ? ` · 非数值行已剔除 ${prov.skipped_rows}` : "")}

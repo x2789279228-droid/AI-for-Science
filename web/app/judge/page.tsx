@@ -5,6 +5,7 @@
  * 无后端依赖、无自动流程/自动播放；工程证据数字与 README/最新 checklist 手动同步。
  */
 import Link from "next/link";
+import { CheckCircle, ChevronRight } from "@/components/icons";
 import { EVIDENCE } from "@/lib/evidence";
 
 const ROUTE: { title: string; desc: string; href: string; cta: string }[] = [
@@ -28,44 +29,61 @@ const EVIDENCE_ITEMS = [
   ["演示语料", `${EVIDENCE.corpus.papers} 篇 · ${EVIDENCE.corpus.references} refs`],
 ];
 
+/** 拆出步骤序号：标题形如「1 · 文献库与版本去重」。 */
+const stepNum = (title: string) => {
+  const i = title.indexOf(" · ");
+  return i > 0 ? { num: title.slice(0, i), text: title.slice(i + 3) } : { num: "", text: title };
+};
+
 export default function JudgePage() {
   return (
-    <div className="page">
-      <div className="page-inner" style={{ maxWidth: 960 }}>
-        <h1>评审导览
-          <span className="chip accent">评委 5 分钟自助游览地图</span>
-        </h1>
+    <div className="page jd-page">
+      <div className="page-inner">
+        <div className="page-head">
+          <div className="page-head-main">
+            <h1>评审导览</h1>
+            <span className="page-sub">评委 5 分钟自助游览地图</span>
+          </div>
+        </div>
 
         <div className="card card-in" style={{ ["--i" as string]: 0 }}>
-          <h2 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <h2 className="jd-h2">
             演示路线（8 步）
             <span className="kv muted">每步一句话 · 点击直达</span>
           </h2>
           <ol className="judge-route">
-            {ROUTE.map((r) => (
-              <li key={r.href} className="judge-step">
-                <div>
-                  <b>{r.title}</b>
-                  <p className="kv">{r.desc}</p>
-                </div>
-                <Link className="btn ghost" href={r.href}>{r.cta} →</Link>
-              </li>
-            ))}
+            {ROUTE.map((r) => {
+              const { num, text } = stepNum(r.title);
+              return (
+                <li key={r.href} className="judge-step">
+                  <span className="jd-num">{num}</span>
+                  <div className="row-main">
+                    <div className="row-title">{text}</div>
+                    <div className="row-meta">{r.desc}</div>
+                  </div>
+                  <Link className="mini-btn jd-go" href={r.href}>
+                    {r.cta}<ChevronRight size={14} />
+                  </Link>
+                </li>
+              );
+            })}
           </ol>
         </div>
 
         <div className="card card-in" style={{ ["--i" as string]: 1 }}>
-          <h2 style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <h2 className="jd-h2">
             工程证据{" "}
             <span className="badge ok"
-              title={`数字由 scripts/write_evidence.py 生成（${EVIDENCE.generatedAt}）`}>✓ 自动生成</span>
+              title={`数字由 scripts/write_evidence.py 生成（${EVIDENCE.generatedAt}）`}>
+              <CheckCircle size={14} />自动生成
+            </span>
           </h2>
           <div className="judge-evidence num">
             {EVIDENCE_ITEMS.map(([k, v]) => (
               <span key={k} className="judge-ev-item">{k} <b>{v}</b></span>
             ))}
           </div>
-          <p className="kv muted" style={{ marginTop: "var(--space-2)" }}>
+          <p className="kv muted jd-note">
             以上数字与 README / 透明度中心同源（自动生成于 {EVIDENCE.generatedAt}，基线
             <code> {EVIDENCE.branch} @ {EVIDENCE.commit} </code>）；诚实边界见 README「边界与未完成」章节与功能索引树。
           </p>
@@ -76,12 +94,12 @@ export default function JudgePage() {
           <p className="kv">
             本页不做强制流程、不做自动播放——评审按任意顺序自助游览。
             系统的如实声明（降级路径、open_unverified 诚实态、评测边界）集中在 README
-            与 <Link href="/audit" style={{ color: "var(--accent)" }}>透明度中心</Link>，
+            与 <Link href="/audit" className="jd-inline-link">透明度中心</Link>，
             任何「未验证/需核对/未涉及」状态都会如实标注而非掩盖。
           </p>
         </div>
 
-        <p className="kv num muted" style={{ marginTop: "var(--space-4)" }}>
+        <p className="kv num muted jd-foot">
           代码基线：{EVIDENCE.branch} @ {EVIDENCE.commit}（证据生成于 {EVIDENCE.generatedAt}；以 git log 为准）
         </p>
       </div>

@@ -7,6 +7,7 @@
  * ③ 追踪订阅：关键词/作者/分类 → Sickle/Atom 定时刷新 → 新论文候选；
  * ④ 推荐流：本地库画像打分（相关性/新近/引用含金量/GitHub 复现）+ 理由 + 赞踩。
  * 卡片显示：来源徽章 · 被引 · 引用含金量（有引用句时）· 复现性 · 推荐理由。
+ * v4 清言式设计系统：页头 page-head + tabs 标签页 + 卡片/行基元，样式见 styles/pages/discover.css。
  */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,10 +17,16 @@ import {
   trackingApi, TrackingSub, TrackedItem, MultiEntry,
 } from "@/lib/api";
 import { useIsland } from "@/lib/island";
+import { AlertCircle, ArrowRight, GitBranch, Pin, Spark, ThumbsDown, ThumbsUp } from "@/components/icons";
 import type { Paper } from "@/lib/api";
 
 type Phase = "idle" | "searching" | "done" | "error";
 type Zone = "search" | "refs" | "track" | "rec";
+
+const ZONES: [Zone, string][] = [
+  ["search", "① 多源搜索"], ["refs", "② 参考文献下钻"],
+  ["track", "③ arXiv 追踪"], ["rec", "④ 个性化推荐"],
+];
 
 export default function DiscoverPage() {
   const [zone, setZone] = useState<Zone>("search");
@@ -148,7 +155,7 @@ export default function DiscoverPage() {
         island.emit({ key: "refs", kind: "progress", title: "参考文献批量补全中",
           detail: d.note, indeterminate: true }); },
       results: (d) => setEntries(d.entries as MultiEntry[]),
-      final: (d) => { setRefsNote(`✓ ${d.note ?? ""}`);
+      final: (d) => { setRefsNote(d.note ?? "");
         island.emit({ key: "refs", kind: "success", title: "参考文献补全完成",
           detail: d.note }); },
       error: (d) => { setRefsNote(`出错：${d.message}`);
@@ -297,123 +304,128 @@ export default function DiscoverPage() {
     try { await recommendApi.vote(r.id!, v); } catch { /* 失败回滚提示 */ }
   };
 
-  const entryCard = (e: MultiEntry, idxKey?: string, idx = 0) => {
+  /** 检索 / 补全结果行（搜索区与粘贴列表共用；右侧 mini-btn 操作）。 */
+  const entryRow = (e: MultiEntry, idxKey?: string, idx = 0) => {
     const key = idxKey ?? e.arxiv_id ?? e.title;
     const unresolved = e.resolved === false;
     return (
-      <div className="card card-in card-lift" key={key}
-        style={{ opacity: unresolved ? 0.65 : 1, ["--i" as string]: idx }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-          <b style={{ flex: 1, minWidth: 200 }}>{e.title || e.raw || "（未解析标题）"}</b>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {e.sources.map((s) => <span key={s} className="chip" style={{ fontSize: 10 }}>{s}</span>)}
-            {e.venue && <span className="chip" style={{ fontSize: 10 }}>{e.venue}</span>}
+      <div className={`row-item card-in${unresolved ? " ds-row-soft" : ""}`} key={key}
+        style={{ ["--i" as string]: idx }}>
+        <div className="row-main">
+          <div className="row-title">{e.title || e.raw || "（未解析标题）"}</div>
+          {(e.authors?.length ?? 0) > 0 && <p className="row-meta">{e.authors.join(" · ")}</p>}
+          <div className="ds-meta">
+            {e.sources.map((s) => <span key={s} className="chip">{s}</span>)}
+            {e.venue && <span className="chip">{e.venue}</span>}
             {typeof e.citation_count === "number" && (
-              <span className="chip" style={{ fontSize: 10 }} title="引用含金量信号（S2/OpenAlex）">
-                被引 {e.citation_count}
-              </span>
+              <span className="chip" title="引用含金量信号（S2/OpenAlex）">被引 {e.citation_count}</span>
             )}
+            {e.arxiv_id && <span className="chip mono">{e.arxiv_id}</span>}
+            {(repros[key] ?? []).map((r) => (
+              <span key={r.repo} className="chip ok"
+                title={`${r.url} · stars ${r.stars} · license ${r.license || "-"}`}>
+                <GitBranch size={12} /> {r.repo} · 复现性 {r.repro_score ?? "-"}
+              </span>
+            ))}
+            {unresolved && <span className="chip warn">未解析（如实标注，不冒充）</span>}
           </div>
+          {e.abstract && <p className="ds-abs">{e.abstract.slice(0, 220)}…</p>}
+          {dlState && dlState.key === key && <p className="row-meta">{dlState.msg}</p>}
         </div>
-        {(e.authors?.length ?? 0) > 0 && (
-          <p className="kv" style={{ margin: "6px 0" }}>{e.authors.join(" · ")}</p>
-        )}
-        {e.abstract && <p style={{ fontSize: 13, opacity: 0.85 }}>{e.abstract.slice(0, 220)}…</p>}
-        <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
+        <div className="row-actions">
           {!unresolved && (
-            <button className="chip accent" style={{ cursor: "pointer" }}
+            <button className={`mini-btn${picked === key ? " ds-on" : ""}`}
               onClick={() => download(e)}
               disabled={!!dlState && dlState.key !== key}>
               {picked === key ? "已选择" : (e.arxiv_id ? "下载并解析" : "下载开放 PDF")}
             </button>
           )}
-          <button className="chip" style={{ cursor: "pointer" }}
-            onClick={() => loadRepro(key, e.title)}>
-            查复现性
-          </button>
-          {e.arxiv_id && <span className="chip mono">{e.arxiv_id}</span>}
-          {(repros[key] ?? []).map((r) => (
-            <span key={r.repo} className="chip ok"
-              title={`${r.url} · stars ${r.stars} · license ${r.license || "-"}`}>
-              ⭐ {r.repo} · 复现性 {r.repro_score ?? "-"}
-            </span>
-          ))}
-          {unresolved && <span className="chip warn">未解析（如实标注，不冒充）</span>}
+          <button className="mini-btn" onClick={() => loadRepro(key, e.title)}>查复现性</button>
         </div>
-        {dlState && dlState.key === key && (
-          <p className="kv" style={{ marginTop: "var(--space-2)" }}>{dlState.msg}</p>
-        )}
       </div>
     );
   };
 
+  /** 状态行：出错用 alert，其余用弱文字。文案一律来自状态（不改写）。 */
+  const statusView = (line: string, err: boolean) => err ? (
+    <p className="alert ds-status"><AlertCircle size={16} /> {line}</p>
+  ) : (
+    <p className="row-meta ds-status">{line}</p>
+  );
+
   return (
     <div className="page">
       <div className="page-inner">
-        <h1>检索 · 追踪 · 推荐
-          <span className="chip accent">多源下钻 / arXiv 追踪 / 可解释推荐</span>
-        </h1>
+        <div className="page-head">
+          <div className="page-head-main">
+            <h1>检索 · 追踪 · 推荐</h1>
+            <span className="page-sub">多源下钻 / arXiv 追踪 / 可解释推荐</span>
+          </div>
+        </div>
 
-        <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-3)" }}>
-          {([["search", "① 多源搜索"], ["refs", "② 参考文献下钻"],
-             ["track", "③ arXiv 追踪"], ["rec", "④ 个性化推荐"]] as [Zone, string][]).map(([z, label]) => (
-            <button key={z} className={`chip ${zone === z ? "accent" : ""}`}
-              style={{ cursor: "pointer" }} onClick={() => setZone(z)}>{label}</button>
+        <div className="tabs">
+          {ZONES.map(([z, label]) => (
+            <button key={z} type="button" className={`tab${zone === z ? " on" : ""}`}
+              aria-pressed={zone === z} onClick={() => setZone(z)}>{label}</button>
           ))}
         </div>
 
         {zone === "search" && (
           <>
             <div className="card">
-              <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-                <input value={query} onChange={(e) => setQuery(e.target.value)}
+              <h2>多源搜索</h2>
+              <p className="ds-lead">
+                三源检索（arXiv Atom / Semantic Scholar / OpenAlex，DOI→arXiv→标题归一去重）→
+                勾选下载 → 解析 → 检索闭环。断网时各源独立回放缓存。
+              </p>
+              <div className="input-row">
+                <input className="input lg" value={query} onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && run()}
-                  placeholder="研究方向，如：线性注意力 Mamba（arXiv + Semantic Scholar + OpenAlex 三源去重）"
-                  style={{ flex: 1, minWidth: 280, border: "1px solid var(--line-strong)",
-                    borderRadius: "var(--radius-sm)", padding: "10px 12px",
-                    fontFamily: "var(--font)", outline: "none" }} />
-                <button className="btn primary" onClick={() => run()} disabled={phase === "searching"}>
+                  placeholder="研究方向，如：线性注意力 Mamba（arXiv + Semantic Scholar + OpenAlex 三源去重）" />
+                <button className="btn" onClick={() => run()} disabled={phase === "searching"}>
                   {phase === "searching" ? "检索中…" : "多源检索"}
                 </button>
-                <label className="chip" style={{ cursor: "pointer", display: "flex", gap: 6 }}>
+              </div>
+              <div className="ds-opt-row">
+                <label className="check-chip">
                   <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
-                  auto 闭环
+                  <span>auto 闭环</span>
                 </label>
                 {auto && (
-                  <button className="chip accent" style={{ cursor: "pointer" }} onClick={runAuto}>
+                  <button className="mini-btn" onClick={runAuto}>
                     一次闭环（下载 top1 → 解析 → 证据）
                   </button>
                 )}
               </div>
-              {statusLine && <p className="kv" style={{ marginTop: "var(--space-2)" }}>{statusLine}</p>}
+              {statusLine && statusView(statusLine, phase === "error")}
               {source === "cache_offline" && (
-                <span className="chip warn">离线回放 · tool_cache（联网后自动恢复）</span>
+                <p className="ds-status"><span className="chip warn">离线回放 · tool_cache（联网后自动恢复）</span></p>
               )}
               {finalPaper && (
-                <p className="kv" style={{ display: "flex", gap: 12, marginTop: 8 }}>
-                  <Link className="chip accent" href={`/reader/${finalPaper}`}>打开阅读器 →</Link>
-                  <Link className="chip" href="/chat">去提问 →</Link>
-                </p>
+                <div className="ds-follow">
+                  <Link className="ds-link" href={`/reader/${finalPaper}`}>
+                    打开阅读器<ArrowRight size={14} />
+                  </Link>
+                  <Link className="ds-link" href="/chat">
+                    去提问<ArrowRight size={14} />
+                  </Link>
+                </div>
               )}
             </div>
-            {entries.map((e, i) => entryCard(e, undefined, i))}
+            {entries.length > 0 && (
+              <div className="card ds-results">
+                {entries.map((e, i) => entryRow(e, undefined, i))}
+              </div>
+            )}
             {phase === "idle" && (
-              <div className="card card-in" style={{ display: "flex", gap: "var(--space-4)",
-                alignItems: "center", flexWrap: "wrap" }}>
-                <div style={{ flex: 1, minWidth: 260, display: "flex", flexDirection: "column",
-                  gap: 8, alignItems: "flex-start" }}>
-                  <p className="kv">
-                    三源检索（arXiv Atom / Semantic Scholar / OpenAlex，DOI→arXiv→标题归一去重）→
-                    勾选下载 → 解析 → 检索闭环。断网时各源独立回放缓存。
-                  </p>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                    <span className="kv muted">试试:</span>
-                    {["linear attention Mamba", "mixture of experts"].map((w) => (
-                      <button key={w} className="chip accent" style={{ cursor: "pointer" }}
-                        data-testid={`demo-search-${w.split(" ")[0]}`}
-                        onClick={() => run(w)}>{w}</button>
-                    ))}
-                  </div>
+              <div className="card card-in">
+                <div className="ds-hint-row">
+                  <span className="kv muted">试试:</span>
+                  {["linear attention Mamba", "mixture of experts"].map((w) => (
+                    <button key={w} className="mini-btn"
+                      data-testid={`demo-search-${w.split(" ")[0]}`}
+                      onClick={() => run(w)}>{w}</button>
+                  ))}
                 </div>
               </div>
             )}
@@ -423,113 +435,106 @@ export default function DiscoverPage() {
         {zone === "refs" && (
           <>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>参考文献列表下钻</h2>
-              <p className="kv">
+              <h2>参考文献列表下钻</h2>
+              <p className="ds-lead">
                 粘贴 BibTeX / RIS / 逐行 DOI·arXiv·标题（S2 batch 补全后勾选入库）；
                 或<b>从库内论文导入</b>——带「实质/背景/凑数」引用含金量标注与可逆过滤。
               </p>
-              <textarea value={refsText} onChange={(e) => setRefsText(e.target.value)}
-                placeholder={"@article{bert, title={BERT: Pre-training...}, year={2019}}\n10.1109/CVPR.2016.90\narXiv:1706.03762"}
-                style={{ width: "100%", minHeight: 100, border: "1px solid var(--line-strong)",
-                  borderRadius: "var(--radius-sm)", padding: 10, fontFamily: "var(--font-mono, monospace)",
-                  fontSize: 12, outline: "none" }} />
-              <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
-                <button className="btn primary" onClick={runRefs} disabled={refsBusy}>
+              <textarea className="input ds-refs-in" value={refsText} onChange={(e) => setRefsText(e.target.value)}
+                placeholder={"@article{bert, title={BERT: Pre-training...}, year={2019}}\n10.1109/CVPR.2016.90\narXiv:1706.03762"} />
+              <div className="ds-acts-row">
+                <button className="btn" onClick={runRefs} disabled={refsBusy}>
                   {refsBusy ? "解析中…" : "解析并补全"}
                 </button>
-                <select defaultValue=""
-                  onChange={(e) => { if (e.target.value) void importLibRefs(e.target.value); }}
-                  style={{ border: "1px solid var(--line-strong)", borderRadius: "var(--radius-sm)", padding: "8px 10px" }}>
+                <select className="input" defaultValue=""
+                  onChange={(e) => { if (e.target.value) void importLibRefs(e.target.value); }}>
                   <option value="">从库内论文导入参考文献…</option>
                   {papers.map((p) => (
                     <option key={p.id} value={p.id}>{(p.title || p.id).slice(0, 40)}</option>
                   ))}
                 </select>
                 {libRefs && (
-                  <span className={`chip ${hideCheap ? "accent" : ""}`} style={{ cursor: "pointer" }}
+                  <button type="button" className="mini-btn"
                     onClick={() => setHideCheap((v) => !v)}
                     title="可逆过滤：默认自动剔除「凑数引用」（权重 0.1）；点击恢复显示；无引用句条目保持中性态显示">
                     {hideCheap
                       ? `已自动剔除 ${libRefs.entries.length - visibleLibRefs.length} 条凑数引用（点击恢复）`
                       : `隐藏凑数引用（${libRefs.entries.length - visibleLibRefs.length} 条）`}
-                  </span>
+                  </button>
                 )}
               </div>
-              {refsNote && <p className="kv" style={{ marginTop: 8 }}>{refsNote}</p>}
+              {refsNote && <p className="row-meta ds-status">{refsNote}</p>}
             </div>
             {libRefs && visibleLibRefs.map(({ entry: e, refIdx }, i) => {
               const q = libRefs.quality[refIdx];
               return (
-                <div className="card card-in card-lift" key={`lr-${i}`}
-                  style={{ opacity: q?.cls === "perfunctory" ? 0.6 : 1, ["--i" as string]: i }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                    <b style={{ flex: 1, minWidth: 200 }}>{e.title}</b>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      {q ? (
-                        <span className={`chip ${q.cls === "substantive" ? "ok" : q.cls === "perfunctory" ? "warn" : ""}`}
-                          style={{ fontSize: 10 }}
-                          title={`含金量 ${q.weight}（${q.mention_count} 处引用句）\n${(q.examples ?? []).join("\n——\n")}`}>
-                          {q.cls === "substantive" ? "实质" : q.cls === "background" ? "背景" : "凑数"}
-                        </span>
-                      ) : (
-                        <span className="kv" style={{ fontSize: 10 }}>无引用句（中性）</span>
+                <div className={`card card-in card-lift ds-ref${q?.cls === "perfunctory" ? " ds-ref-cheap" : ""}`}
+                  key={`lr-${i}`} style={{ ["--i" as string]: i }}>
+                  <div className="row-item">
+                    <div className="row-main">
+                      <div className="row-title">{e.title}</div>
+                      {e.authors.length > 0 && <p className="row-meta">{e.authors.join(" · ")}</p>}
+                      <div className="ds-meta">
+                        {q ? (
+                          <span className={`chip ${q.cls === "substantive" ? "ok" : q.cls === "perfunctory" ? "warn" : ""}`}
+                            title={`含金量 ${q.weight}（${q.mention_count} 处引用句）\n${(q.examples ?? []).join("\n——\n")}`}>
+                            {q.cls === "substantive" ? "实质" : q.cls === "background" ? "背景" : "凑数"}
+                          </span>
+                        ) : (
+                          <span className="row-meta">无引用句（中性）</span>
+                        )}
+                        {e.year ? <span className="chip">{e.year}</span> : null}
+                        {e.venue ? <span className="chip">{e.venue}</span> : null}
+                        {!e.arxiv_id && !e.doi && <span className="row-meta">无 arXiv/DOI（需手动获取）</span>}
+                      </div>
+                      {dlState && dlState.key === (e.arxiv_id || e.title) && (
+                        <p className="row-meta">{dlState.msg}</p>
                       )}
-                      {e.year ? <span className="chip" style={{ fontSize: 10 }}>{e.year}</span> : null}
-                      {e.venue ? <span className="chip" style={{ fontSize: 10 }}>{e.venue}</span> : null}
+                    </div>
+                    <div className="row-actions">
+                      {e.arxiv_id && (
+                        <>
+                          <span className="chip mono">{e.arxiv_id}</span>
+                          <button className="mini-btn" onClick={() => download(e)}>下载并解析</button>
+                        </>
+                      )}
                     </div>
                   </div>
-                  {e.authors.length > 0 && <p className="kv" style={{ margin: "4px 0" }}>{e.authors.join(" · ")}</p>}
-                  <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 6, flexWrap: "wrap", alignItems: "center" }}>
-                    {e.arxiv_id && (
-                      <>
-                        <span className="chip">{e.arxiv_id}</span>
-                        <button className="chip accent" style={{ cursor: "pointer" }}
-                          onClick={() => download(e)}>下载并解析</button>
-                      </>
-                    )}
-                    {!e.arxiv_id && !e.doi && <span className="kv" style={{ fontSize: 11 }}>无 arXiv/DOI（需手动获取）</span>}
-                  </div>
-                  {dlState && dlState.key === (e.arxiv_id || e.title) && (
-                    <p className="kv" style={{ marginTop: 6 }}>{dlState.msg}</p>
-                  )}
                 </div>
               );
             })}
-            {!libRefs && entries.map((e, i) => entryCard(e, `ref-${i}`, i))}
+            {!libRefs && entries.length > 0 && (
+              <div className="card ds-results">
+                {entries.map((e, i) => entryRow(e, `ref-${i}`, i))}
+              </div>
+            )}
           </>
         )}
 
         {zone === "track" && (
           <>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>arXiv 动态追踪（Sickle OAI-PMH / Atom 双通道）</h2>
-              <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
-                <input value={subName} onChange={(e) => setSubName(e.target.value)}
-                  placeholder="订阅名，如：线性注意力"
-                  style={{ width: 160, border: "1px solid var(--line-strong)", borderRadius: "var(--radius-sm)",
-                    padding: "8px 10px", fontFamily: "var(--font)" }} />
-                <select value={subType} onChange={(e) => setSubType(e.target.value as typeof subType)}
-                  style={{ border: "1px solid var(--line-strong)", borderRadius: "var(--radius-sm)", padding: "8px 10px" }}>
+              <h2>arXiv 动态追踪（Sickle OAI-PMH / Atom 双通道）</h2>
+              <div className="input-row ds-track-row">
+                <input className="input ds-in-name" value={subName} onChange={(e) => setSubName(e.target.value)}
+                  placeholder="订阅名，如：线性注意力" />
+                <select className="input" value={subType} onChange={(e) => setSubType(e.target.value as typeof subType)}>
                   <option value="keyword">关键词</option>
                   <option value="author">作者</option>
                   <option value="category">分类 (cs.CL…)</option>
                 </select>
-                <input value={subValue} onChange={(e) => setSubValue(e.target.value)}
-                  placeholder={subType === "category" ? "cs.CL" : subType === "author" ? "Yann LeCun" : "mamba attention"}
-                  style={{ flex: 1, minWidth: 200, border: "1px solid var(--line-strong)", borderRadius: "var(--radius-sm)",
-                    padding: "8px 10px", fontFamily: "var(--font)" }} />
-                <button className="btn primary" onClick={addSub}>订阅</button>
-                <button className="chip accent" style={{ cursor: "pointer" }} onClick={refreshTrack}>
-                  立即刷新
-                </button>
+                <input className="input" value={subValue} onChange={(e) => setSubValue(e.target.value)}
+                  placeholder={subType === "category" ? "cs.CL" : subType === "author" ? "Yann LeCun" : "mamba attention"} />
+                <button className="btn" onClick={addSub}>订阅</button>
+                <button className="btn ghost" onClick={refreshTrack}>立即刷新</button>
               </div>
-              {trackMsg && <p className="kv" style={{ marginTop: 8 }}>{trackMsg}</p>}
+              {trackMsg && <p className="row-meta ds-status">{trackMsg}</p>}
               {subs.length > 0 && (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+                <div className="ds-subs">
                   {subs.map((s) => (
                     <span key={s.id} className="chip" title={`类型 ${s.query_type} · 新条目 ${s.new_count ?? 0}`}>
-                      📌 {s.name}（{s.value}）· 新 {s.new_count ?? 0}
-                      <a style={{ marginLeft: 8, cursor: "pointer", textDecoration: "underline" }}
+                      <Pin size={12} /> {s.name}（{s.value}）· 新 {s.new_count ?? 0}
+                      <a className="ds-sub-del"
                         onClick={async () => { await trackingApi.delSub(s.id); await loadTrack(); }}>
                         删除
                       </a>
@@ -538,28 +543,35 @@ export default function DiscoverPage() {
                 </div>
               )}
             </div>
-            {items.map((it, i) => (
-              <div className="card card-in card-lift" key={it.id} style={{ ["--i" as string]: i }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                  <b style={{ flex: 1 }}>{it.title}</b>
-                  <span className="chip">{it.published}</span>
-                </div>
-                <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  <span className="chip">{it.arxiv_id}</span>
-                  <button className="chip accent" style={{ cursor: "pointer" }}
-                    onClick={() => ingestTracked(it)}>
-                    下载并解析
-                  </button>
-                  <button className="chip" style={{ cursor: "pointer" }}
-                    onClick={async () => { await trackingApi.dismiss(it.id); await loadTrack(); }}>
-                    忽略
-                  </button>
-                  {dlState?.key === it.arxiv_id && <span className="kv">{dlState.msg}</span>}
+            {items.length > 0 && (
+              <div className="card ds-results">
+                {items.map((it, i) => (
+                  <div className="row-item card-in" key={it.id} style={{ ["--i" as string]: i }}>
+                    <div className="row-main">
+                      <div className="row-title">{it.title}</div>
+                      <div className="ds-meta">
+                        <span className="chip mono">{it.arxiv_id}</span>
+                        <span className="chip">{it.published}</span>
+                        {dlState?.key === it.arxiv_id && <span className="row-meta">{dlState.msg}</span>}
+                      </div>
+                    </div>
+                    <div className="row-actions">
+                      <button className="mini-btn" onClick={() => ingestTracked(it)}>下载并解析</button>
+                      <button className="mini-btn"
+                        onClick={async () => { await trackingApi.dismiss(it.id); await loadTrack(); }}>
+                        忽略
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {!items.length && (
+              <div className="card">
+                <div className="empty-state">
+                  <p className="ds-note">暂无新条目——添加订阅后点「立即刷新」；后台线程每 6 小时自动增量刷新（水位线续跑）。</p>
                 </div>
               </div>
-            ))}
-            {!items.length && (
-              <div className="card"><p className="kv">暂无新条目——添加订阅后点「立即刷新」；后台线程每 6 小时自动增量刷新（水位线续跑）。</p></div>
             )}
           </>
         )}
@@ -567,44 +579,55 @@ export default function DiscoverPage() {
         {zone === "rec" && (
           <>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>个性化推荐（本地库画像 · 可解释打分）</h2>
-              <p className="kv">
+              <h2>个性化推荐（本地库画像 · 可解释打分）</h2>
+              <p className="ds-lead">
                 打分 = 相关性 0.35 + 新近 0.20 + 引用含金量 0.20 + GitHub 复现 0.15 + 关键词 0.10；
-                候选来自你的追踪订阅（不凭空编造）。👍/👇 反馈会实时重加权你的画像。
+                候选来自你的追踪订阅（不凭空编造）。「有用 / 不相关」反馈会实时重加权你的画像。
               </p>
-              <button className="btn primary" onClick={() => loadRecs(true)} disabled={recBusy}>
+              <button className="btn" onClick={() => loadRecs(true)} disabled={recBusy}>
                 {recBusy ? "打分中…" : "重新生成推荐"}
               </button>
-              {recNote && <p className="kv" style={{ marginTop: 8 }}>{recNote}</p>}
+              {recNote && <p className="row-meta ds-status">{recNote}</p>}
             </div>
-            {recs.map((r, i) => (
-              <div className="card card-in card-lift card-glow" key={r.id ?? i}
-                style={{ ["--i" as string]: i }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                  <b style={{ flex: 1 }}>{r.title}</b>
-                  <span className="chip accent">推荐分 {Object.values(r.scores ?? {}).length
-                    ? "见理由" : ""}</span>
-                </div>
-                <p className="kv" style={{ margin: "6px 0" }}>💡 {r.reason}</p>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  {r.arxiv_id && <span className="chip">{r.arxiv_id}</span>}
-                  {Object.entries(r.scores ?? {}).map(([k, v]) => (
-                    <span key={k} className="chip" style={{ fontSize: 10 }}
-                      title={`${k} 分量`}>{k} {v ?? "N/A"}</span>
-                  ))}
-                  {r.id && (
-                    <>
-                      <button className={`chip ${voted[r.id] === 1 ? "ok" : ""}`} style={{ cursor: "pointer" }}
-                        onClick={() => vote(r, 1)} disabled={voted[r.id] !== undefined}>👍 有用</button>
-                      <button className={`chip ${voted[r.id] === -1 ? "warn" : ""}`} style={{ cursor: "pointer" }}
-                        onClick={() => vote(r, -1)} disabled={voted[r.id] !== undefined}>👇 不相关</button>
-                    </>
-                  )}
+            {recs.length > 0 && (
+              <div className="card ds-results">
+                {recs.map((r, i) => (
+                  <div className="row-item card-in" key={r.id ?? i} style={{ ["--i" as string]: i }}>
+                    <div className="row-main">
+                      <div className="row-title">{r.title}</div>
+                      <p className="ds-reason"><Spark size={14} /> {r.reason}</p>
+                      <div className="ds-meta">
+                        <span className="chip">推荐分 {Object.values(r.scores ?? {}).length
+                          ? "见理由" : ""}</span>
+                        {r.arxiv_id && <span className="chip mono">{r.arxiv_id}</span>}
+                        {Object.entries(r.scores ?? {}).map(([k, v]) => (
+                          <span key={k} className="chip"
+                            title={`${k} 分量`}>{k} {v ?? "N/A"}</span>
+                        ))}
+                      </div>
+                    </div>
+                    {r.id && (
+                      <div className="row-actions">
+                        <button className={`mini-btn${voted[r.id] === 1 ? " ds-vote-yes" : ""}`}
+                          onClick={() => vote(r, 1)} disabled={voted[r.id] !== undefined} title="有用">
+                          <ThumbsUp size={12} /> 有用
+                        </button>
+                        <button className={`mini-btn${voted[r.id] === -1 ? " ds-vote-no" : ""}`}
+                          onClick={() => vote(r, -1)} disabled={voted[r.id] !== undefined} title="不相关">
+                          <ThumbsDown size={12} /> 不相关
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {!recs.length && !recBusy && (
+              <div className="card">
+                <div className="empty-state">
+                  <p className="ds-note">暂无推荐——先到「arXiv 追踪」添加订阅并刷新，候选池有货后这里会给出带理由的推荐。</p>
                 </div>
               </div>
-            ))}
-            {!recs.length && !recBusy && (
-              <div className="card"><p className="kv">暂无推荐——先到「arXiv 追踪」添加订阅并刷新，候选池有货后这里会给出带理由的推荐。</p></div>
             )}
           </>
         )}

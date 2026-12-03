@@ -5,6 +5,7 @@ WCAG 对比度，产出 docs/acceptance/latest-verify/contrast.log。
 用法（系统 Python 均可，仅用标准库）：
   python scripts/audit_theme_contrast.py                 # 默认源/输出
   python scripts/audit_theme_contrast.py --out -         # 仅打印到 stdout
+  python scripts/audit_theme_contrast.py --globals path  # 时间机检查只扫单个文件
 
 门禁语义（退出码 0/1）：
   FAIL  <3.0  核心文字对（--ink/--bg、--ink/--surface、--ink-2/--surface、
@@ -12,8 +13,10 @@ WCAG 对比度，产出 docs/acceptance/latest-verify/contrast.log。
   WARN  <4.5  弱化/占位文字对（--ink-3 系、--claim-absent，WCAG 豁免弱化文字）→ 记录不拦截
   PASS  >=4.5
   时间机文字：.tm-year/.tm-stats 的全部 color 声明（含伪类/@media 内覆盖）必须
-  可解析为纯色，且对时间机底色 --ink 的比值 ≥3.0（<4.5 记 WARN）——
-  v3 时间机为深墨底（var(--ink) 88% 透明度叠画布），文字只允许白阶/主文字色。
+  可解析为纯色，引用令牌 ∈ {--ink, --ink-2, --ink-3}，且对时间机底色 --surface 的
+  比值 ≥4.5（<4.5 拦截）——v4 时间机为浅色工具条（白底），文字走主/次/三级墨灰。
+  扫描范围：v4 起 globals.css 只是 @import 入口，样式按层拆在 web/app/styles/，
+  默认扫 globals.css + styles/**/*.css（时间机规则现住 pages/graph.css）。
 
 改 Semantic 取值后必须复跑；退出码非 0 不得合入。
 """
@@ -27,7 +30,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # scholar-agent/
 DEFAULT_TOKENS = ROOT / "web" / "app" / "tokens.css"
-DEFAULT_GLOBALS = ROOT / "web" / "app" / "globals.css"
+DEFAULT_GLOBALS = ROOT / "web" / "app" / "globals.css"      # v4 起仅为 @import 入口
+DEFAULT_CSS_DIR = ROOT / "web" / "app" / "styles"            # v4 分层样式目录
 DEFAULT_OUT = ROOT / "docs" / "acceptance" / "latest-verify" / "contrast.log"
 
 # 核心文字对：FAIL <3.0 拦截（4.5:1 为 WCAG AA 正文标准，此处门禁线取 3.0）
@@ -44,15 +48,35 @@ SOFT_PAIRS = [
     ("--ink-3", "--bg", "占位弱化文字/主底"),
     ("--claim-absent", "--surface", "absent 中性徽章/卡片"),
 ]
-# 时间机白名单：白阶/主文字（坐在 --ink 深底上）
-TM_ALLOWED_VARS = {"--gray-0", "--gray-25", "--gray-50", "--ink"}
-TM_BG_TOKEN = "--ink"
+# 时间机白名单：主 / 次 / 三级文字（坐在 --surface 白底工具条上；v4 起时间机不再是深墨浮条）
+TM_ALLOWED_VARS = {"--ink", "--ink-2", "--ink-3"}
+TM_BG_TOKEN = "--surface"
+TM_MIN_RATIO = 4.5
 
-# 时间机文字（评审整改 B2 延续项）：globals.css 里这两类的 color 声明全部扫描
+# 时间机文字（评审整改 B2 延续项）：样式表里这两类的 color 声明全部扫描
 TM_TEXT_SELECTORS = [
     (".tm-year", "时间机年份数字"),
     (".tm-stats", "时间机统计行"),
 ]
+
+
+def _label(p: Path) -> str:
+    """路径 → 报告里的相对写法（仓库外路径原样）。"""
+    try:
+        return p.relative_to(ROOT).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
+def default_css_sources() -> list[tuple[str, Path]]:
+    """时间机检查的默认扫描范围：入口 globals.css + styles/**/*.css（按路径排序）。"""
+    sources: list[tuple[str, Path]] = []
+    if DEFAULT_GLOBALS.exists():
+        sources.append((_label(DEFAULT_GLOBALS), DEFAULT_GLOBALS))
+    if DEFAULT_CSS_DIR.is_dir():
+        for p in sorted(DEFAULT_CSS_DIR.rglob("*.css")):
+            sources.append((_label(p), p))
+    return sources
 
 
 # ---------- CSS 解析 ----------
@@ -150,36 +174,37 @@ def _iter_css_rules(text: str):
         i = j
 
 
-def _tm_declarations(css_text: str) -> dict[str, list[tuple[str, str]]]:
-    """时间机文字选择器的全部 color 声明：{选择器: [(完整选择器文本, color 值), …]}。"""
+def _tm_declarations(css_text: str, source: str) -> dict[str, list[tuple[str, str, str]]]:
+    """时间机文字选择器的全部 color 声明：{选择器: [(来源文件, 完整选择器文本, color 值), …]}。"""
     out = {sel: [] for sel, _ in TM_TEXT_SELECTORS}
     for selector, body in _iter_css_rules(css_text):
-        for sel, found in out.items():
+        for sel in out:
             if not re.search(re.escape(sel) + r"(?![\w-])", selector):
                 continue
             for decl in body.split(";"):
                 name, _, value = decl.partition(":")
                 if name.strip().lower() == "color" and value.strip():
-                    found.append((selector, value.strip()))
+                    out[sel].append((source, selector, value.strip()))
     return out
 
 
-def audit_tm_text(css_text: str, root: dict) -> tuple[list[str], int, int]:
+def audit_tm_text(sources: list[tuple[str, Path]], root: dict) -> tuple[list[str], int, int]:
     """时间机文字检查：.tm-year/.tm-stats 的全部 color 声明，引用令牌 ∈ 白名单，
-    且对 --ink 底比值 ≥3.0（<4.5 记 WARN 不拦截）。返回 (报告行, FAIL 数, WARN 数)。"""
+    且对 --surface 底比值 ≥4.5。返回 (报告行, FAIL 数, WARN 数)。"""
     lines: list[str] = []
     fails = warns = 0
-    decls = _tm_declarations(css_text)
+    decls: dict[str, list[tuple[str, str, str]]] = {sel: [] for sel, _ in TM_TEXT_SELECTORS}
+    for source, path in sources:
+        for sel, found in _tm_declarations(path.read_text(encoding="utf-8"), source).items():
+            decls[sel].extend(found)
     for sel, purpose in TM_TEXT_SELECTORS:
         found = decls[sel]
         if not found:
             lines.append(f"| `{sel}` | {TM_BG_TOKEN} | 未找到 color 声明 | ❌ FAIL | {purpose} |")
             fails += 1
             continue
-        for i, (selector, color) in enumerate(found, 1):
-            where = "" if selector == sel else f"（`{selector}`）"
-            if len(found) > 1:
-                where = f"（第{i}处{' `' + selector + '`' if selector != sel else ''}）"
+        for i, (source, selector, color) in enumerate(found, 1):
+            where = f"（`{source}`）" if len(found) == 1 else f"（第{i}处 `{source}`）"
             refs = set(re.findall(r"var\(\s*(--[\w-]+)", color or ""))
             if not refs or not refs.issubset(TM_ALLOWED_VARS):
                 lines.append(f"| `{sel}`{where} | {TM_BG_TOKEN} | color={color} "
@@ -195,22 +220,18 @@ def audit_tm_text(css_text: str, root: dict) -> tuple[list[str], int, int]:
                 fails += 1
                 continue
             r = contrast(fg, bg)
-            if r < 3.0:
+            if r < TM_MIN_RATIO:
                 lines.append(f"| `{sel}`{where} | {TM_BG_TOKEN} | color={color} → "
-                             f"{r:.2f}:1（<3.0） | ❌ FAIL | {purpose} |")
+                             f"{r:.2f}:1（<{TM_MIN_RATIO}） | ❌ FAIL | {purpose} |")
                 fails += 1
-            elif r < 4.5:
-                lines.append(f"| `{sel}`{where} | {TM_BG_TOKEN} | color={color} → "
-                             f"{r:.2f}:1 | ⚠️ WARN | {purpose} |")
-                warns += 1
             else:
                 lines.append(f"| `{sel}`{where} | {TM_BG_TOKEN} | color={color} → "
                              f"{r:.2f}:1 | ✅ PASS | {purpose} |")
     return lines, fails, warns
 
 
-def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
-    """返回 (报告全文, FAIL 计数)。"""
+def audit(tokens_path: Path, sources: list[tuple[str, Path]]) -> tuple[str, int]:
+    """返回 (报告全文, FAIL 计数)。sources = 时间机文字检查的 (标签, 路径) 列表。"""
     root = parse_tokens(tokens_path.read_text(encoding="utf-8"))
     lines = [
         "# 主题对比度审计（自动生成，请勿手改）",
@@ -218,7 +239,7 @@ def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
         f"- 生成时间：{datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M +08')}",
         f"- 取值源：{tokens_path.relative_to(ROOT).as_posix()}",
         ("- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；"
-         f"时间机文字：只允许 {sorted(TM_ALLOWED_VARS)} 且对 {TM_BG_TOKEN} 比值 ≥3.0（<4.5 记 WARN）"),
+         f"时间机文字：只允许 {sorted(TM_ALLOWED_VARS)} 且对 {TM_BG_TOKEN} 比值 ≥{TM_MIN_RATIO}"),
         "",
     ]
     fail_total, warn_total = 0, 0
@@ -249,21 +270,22 @@ def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
     fail_total, warn_total = fail_total + fail_n, warn_total + warn_n
     # 时间机文字检查（B2 延续项）：白名单 + 全部声明 + 对深底比值门禁
     tm_fail = tm_warn = 0
-    if globals_path.exists():
-        lines.append("## 时间机文字（globals.css · B2 检查项）")
+    if sources:
+        scope = sources[0][0] if len(sources) == 1 else "web/app/globals.css + web/app/styles/**/*.css"
+        lines.append(f"## 时间机文字（{scope} · B2 检查项）")
         lines.append("")
         lines.append("| 选择器 | 所在背景 | color（比值） | 结论 | 用途 |")
         lines.append("|---|---|---|---|---|")
-        tm_lines, tm_fail, tm_warn = audit_tm_text(globals_path.read_text(encoding="utf-8"), root)
+        tm_lines, tm_fail, tm_warn = audit_tm_text(sources, root)
         lines.extend(tm_lines)
         lines.append("")
         lines.append(f"小计：FAIL={tm_fail} · WARN={tm_warn}（时间机文字，"
-                     f"{len(TM_TEXT_SELECTORS)} 个选择器的全部 color 声明）")
+                     f"{len(TM_TEXT_SELECTORS)} 个选择器的全部 color 声明；扫描 {len(sources)} 个文件）")
         lines.append("")
     else:
-        lines.append("## 时间机文字（globals.css · B2 检查项）")
+        lines.append("## 时间机文字（B2 检查项）")
         lines.append("")
-        lines.append(f"❌ FAIL：找不到 {globals_path}，检查项无法执行")
+        lines.append(f"❌ FAIL：找不到扫描范围（{DEFAULT_GLOBALS} / {DEFAULT_CSS_DIR}），检查项无法执行")
         lines.append("")
         tm_fail = 1
     fail_total += tm_fail
@@ -286,15 +308,16 @@ def audit(tokens_path: Path, globals_path: Path) -> tuple[str, int]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="主题对比度门禁（WCAG，校验 tokens.css）")
     ap.add_argument("--tokens", type=Path, default=DEFAULT_TOKENS, help="tokens.css 路径")
-    ap.add_argument("--globals", type=Path, default=DEFAULT_GLOBALS,
-                    help="globals.css 路径（时间机文字 B2 检查项）")
+    ap.add_argument("--globals", type=Path, default=None,
+                    help="时间机检查只扫这一个 CSS 文件（默认扫 globals.css + web/app/styles/**/*.css）")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="报告输出路径，- 表示仅 stdout")
     args = ap.parse_args()
 
     if not args.tokens.exists():
         print(f"[contrast] tokens 不存在：{args.tokens}", file=sys.stderr)
         return 1
-    report, fails = audit(args.tokens, args.globals)
+    sources = [(_label(args.globals), args.globals)] if args.globals else default_css_sources()
+    report, fails = audit(args.tokens, sources)
 
     if args.out == Path("-"):
         print(report, end="")

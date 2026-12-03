@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * ChatGLM 式「深度思考」折叠块：
- * - 思考中：自动展开，「深度思考中…」呼吸点动效，思考流灰字小号、内部滚动自动贴底
+ * 深度思考折叠块（chatglm.cn 同款）：
+ * - 思考中：自动展开，标题文字流光；思考流三级灰小号，内部滚动自动贴底
  * - 正文首字到达（active→false）：自动收起，标题变「已深度思考（用时 X 秒 · N 字）」
  * - 此后开合完全由用户手动控制；text 为空的轮次（思考关/拒答/抽取式降级）不渲染
- * 复用全局 .acc-body grid-rows 过渡动画（与 Pipeline/检索明细同一套折叠动效）。
+ * 复用全局 .acc-body grid-rows 过渡动画（与执行管线同一套折叠动效）。
  */
 import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "@/components/icons";
 
 export default function ThinkingBlock({ text, active, ms }: {
   text: string;
@@ -39,11 +40,10 @@ export default function ThinkingBlock({ text, active, ms }: {
 
   return (
     <div className={`think acc${open ? " open" : ""}`}>
-      <button className="think-head acc-trigger" data-testid="think-toggle"
+      <button className="think-head" data-testid="think-toggle" aria-expanded={open}
         onClick={() => { touched.current = true; setOpen((o) => !o); }}>
-        <span className={`think-glyph${active ? " pulse" : ""}`} aria-hidden>✦</span>
-        <span>{label}</span>
-        <span className="acc-caret think-caret" aria-hidden />
+        <span className={`think-title${active ? " running" : ""}`}>{label}</span>
+        <ChevronDown size={12} className="think-caret" />
       </button>
       <div className="acc-body"><div className="acc-inner">
         <div className="think-body" ref={bodyRef}>{text}</div>

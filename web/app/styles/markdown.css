@@ -1,0 +1,185 @@
+/* ============================================================
+ * markdown.css — 回答正文排版（.md-body，MarkdownWithCitations 专属）
+ * 规格（chatglm.cn 实测）：正文 16/27；h1 20/30·600，h2/h3 18/30·600，
+ * h4 16/27·600；p 间距 8；代码 14/24 等宽、灰底 + 1px 边；表格圆角 12、
+ * 单元格 12px 内边距；列表自绘 6px 圆点；引用左线 3px。
+ * ============================================================ */
+
+.md-body {
+  font-size: var(--text-body); line-height: var(--lh-body);
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.md-body > :first-child { margin-top: 0; }
+.md-body > :last-child { margin-bottom: 0; }
+.md-body strong { font-weight: var(--weight-semibold); }
+
+/* ---- 段落与标题 ---- */
+.md-body p { margin: 0 0 var(--space-2); }
+.md-body h1 {
+  font-size: var(--text-h2); line-height: var(--lh-h2);
+  font-weight: var(--weight-semibold);
+  padding-top: var(--space-2); margin: 0 0 var(--space-2);
+}
+.md-body h2, .md-body h3 {
+  font-size: var(--text-h3); line-height: var(--lh-h3);
+  font-weight: var(--weight-semibold);
+  padding-top: var(--space-2); margin: 0 0 var(--space-2);
+}
+.md-body h4, .md-body h5, .md-body h6 {
+  font-size: var(--text-h4); line-height: var(--lh-h4);
+  font-weight: var(--weight-semibold);
+  padding-top: var(--space-2); margin: 0 0 var(--space-2);
+}
+
+/* ---- 链接 / 分隔线 ---- */
+.md-body a { color: var(--link); transition: opacity var(--dur) var(--ease-out); }
+.md-body a:hover { opacity: 0.8; }
+.md-body hr { border: 0; border-top: 1px solid var(--line-soft); margin: var(--space-4) 0 var(--space-2); }
+
+/* ---- 列表（自绘圆点 / 序号） ---- */
+.md-body ul, .md-body ol {
+  list-style: none; padding-left: 0;
+  margin: 0 0 var(--space-4);
+}
+.md-body ol { counter-reset: md-ol; }
+.md-body li {
+  position: relative; display: block;
+  min-height: 28px; padding-left: var(--space-7);
+  line-height: var(--lh-body);
+}
+.md-body li + li { margin-top: var(--space-2); }
+.md-body ul > li::before, .md-body ol > li::before {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  font-size: var(--text-body); font-weight: var(--weight-regular); line-height: var(--lh-body);
+}
+.md-body ul > li::before {
+  content: ""; top: 11px; left: 11px;
+  width: 6px; height: 6px; border-radius: var(--radius-full);
+  background: var(--ink-3);
+}
+.md-body ol > li { counter-increment: md-ol; }
+.md-body ol > li::before { content: counter(md-ol) "."; width: 20px; }
+.md-body ul ul > li::before, .md-body ol ul > li::before {
+  top: 10px; left: 10px;
+  width: 6px; height: 6px;
+  background: transparent; border: 1.5px solid var(--ink-3);
+}
+.md-body li > p, .md-body li > ul, .md-body li > ol { margin-bottom: 0; }
+.md-body li > ul, .md-body li > ol { margin-top: var(--space-2); }
+.md-body li.task-list-item { padding-left: var(--space-1); }
+.md-body li.task-list-item::before { display: none; }
+.md-body li.task-list-item > input[type="checkbox"] {
+  margin: 0 var(--space-15) 0 0; accent-color: var(--accent); vertical-align: -1px;
+}
+
+/* ---- 引用 ---- */
+.md-body blockquote {
+  margin: 0 0 var(--space-2); padding: 0 var(--space-3);
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink-2);
+}
+.md-body blockquote p { color: inherit; }
+
+/* ---- 代码（行内 / 块：带语言标签与复制钮） ---- */
+.md-body code {
+  margin: 0; padding: 0.2em 0.4em;
+  font-family: var(--font-mono); font-size: 85%;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-xs);
+}
+.md-body pre {
+  margin: 0 0 var(--space-4); padding: var(--space-4);
+  overflow-x: auto;
+  font-size: var(--text-md); line-height: var(--lh-relaxed);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+}
+.md-body pre code {
+  display: block; padding: 0;
+  background: transparent; border: 0; border-radius: 0;
+  font-size: inherit; line-height: inherit;
+}
+.code-block {
+  margin: 0 0 var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.code-block pre {
+  margin: 0; padding: var(--space-4);
+  background: transparent; border: 0; border-radius: 0;
+  font-family: var(--font-mono);
+}
+.code-block-head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 36px; padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: 1px solid var(--line-soft);
+}
+.code-lang {
+  font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-3);
+}
+
+/* ---- 表格 ---- */
+.md-body table {
+  display: block; width: max-content; max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 var(--space-2);
+  border-spacing: 0; border-collapse: separate;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md); line-height: var(--lh-relaxed);
+}
+.md-body thead th {
+  background: var(--hover-3);
+  color: var(--ink);
+  font-size: var(--text-md); line-height: var(--lh-relaxed); font-weight: var(--weight-semibold);
+}
+.md-body th, .md-body td {
+  min-width: 120px; padding: var(--space-25) var(--space-3);
+  text-align: left; vertical-align: top;
+  white-space: normal; overflow-wrap: break-word;
+}
+.md-body tbody td { border-top: 1px solid var(--line-soft); color: var(--ink); }
+.md-body th + th, .md-body td + td { border-left: 1px solid var(--line-soft); }
+.md-body th:first-child { border-top-left-radius: var(--radius-sm); }
+.md-body th:last-child { border-top-right-radius: var(--radius-sm); }
+.md-body tr:last-child td:first-child { border-bottom-left-radius: var(--radius-sm); }
+.md-body tr:last-child td:last-child { border-bottom-right-radius: var(--radius-sm); }
+
+/* ---- 图片 / 公式 ---- */
+.md-body img { max-width: 100%; border-radius: var(--radius-sm); }
+.md-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--space-1) 0; margin: 0 0 var(--space-2); }
+
+/* ---- 引用芯片 [E#] / [M#] ---- */
+.md-body .anchor-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 18px; padding: 0 5px; margin: 0 1px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft); color: var(--link);
+  font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--lh-xs);
+  font-weight: var(--weight-medium);
+  vertical-align: 1px; cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out);
+}
+.md-body.ready .anchor-chip:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.md-body:not(.ready) .anchor-chip { opacity: 0.55; cursor: default; }
+.md-body .anchor-chip.m-cite { background: var(--hover-4); color: var(--ink-2); }
+.md-body .anchor-chip[data-fresh]::after {
+  content: ""; width: 5px; height: 5px; margin-left: var(--space-1);
+  border-radius: var(--radius-full); background: var(--warn-dot);
+}
+
+/* ---- 流式打字光标 ---- */
+.type-cursor {
+  display: inline-block; width: 2px; height: 1.05em; margin-left: var(--space-05);
+  background: var(--ink); border-radius: 1px; vertical-align: -0.15em;
+  animation: cursor-blink 0.9s steps(1) infinite;
+}
+@keyframes cursor-blink { 50% { opacity: 0; } }

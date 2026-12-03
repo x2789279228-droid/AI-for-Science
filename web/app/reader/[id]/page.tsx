@@ -16,8 +16,13 @@
  * - 模块三 F：悬停翻译（只读缓存，点按才译单块）+ 快捷键 ←/→ j/k t / Esc
  * - 模块三 G：整篇翻译（缓存续译 + AbortController 中断）+ 中英对照 MD/HTML 导出
  * - 公式 KaTeX + 扫描件徽章 + 解析报告（含解析峰值内存曲线，4.3）
+ *
+ * v4 展示层：顶部 .toolbar（返回/标题/视图 seg/页码/操作）+ .rd-layout 三栏（目录树/
+ * 主体/批注侧栏，全部 .card）；内联视觉样式迁 reader.css；window.confirm → ConfirmDialog；
+ * 文字符号图标 → @/components/icons SVG。业务逻辑、数据请求与事件语义保持不变。
  */
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import katex from "katex";
 import "katex/dist/katex.min.css";
@@ -29,7 +34,11 @@ import {
 } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 import { useShell } from "@/components/ShellContext";
-import { List, Maximize } from "@/components/icons";
+import {
+  ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, Columns, FileText, Languages,
+  List, Maximize, More, PanelRight, Search, Stop, X,
+} from "@/components/icons";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import PdfAnchored from "@/components/PdfAnchored";
 import { Annotation, createAnnotation, deleteAnnotation, listAnnotations } from "@/lib/annotations";
@@ -116,12 +125,7 @@ function CitationChips({ text, onCite, highlightRef }: {
                 <Fragment key={j}>
                   {j > 0 ? ", " : null}
                   <span
-                    className="chip anchor-chip"
-                    style={{
-                      cursor: "pointer", fontSize: 11, padding: "0 6px",
-                      background: highlightRef === n ? "var(--accent)" : undefined,
-                      color: highlightRef === n ? "var(--accent-contrast)" : undefined,
-                    }}
+                    className={`chip anchor-chip clickable${highlightRef === n ? " on" : ""}`}
                     title={`跳转到参考文献 [${n}]`}
                     onClick={() => onCite(n)}>[{n}]</span>
                 </Fragment>
@@ -142,19 +146,19 @@ function FormulaBlock({ latex, onLocate }: { latex: string; onLocate?: () => voi
   return (
     <div className="formula-block">
       <div dangerouslySetInnerHTML={{ __html: html }} />
-      <div style={{ display: "flex", gap: 8 }}>
-        <button className="chip" style={{ cursor: "pointer", fontSize: 11 }}
+      <div className="rd-formula-acts">
+        <button type="button" className="mini-btn"
           onClick={() => {
             copyText(latex).then(() => {
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             });
           }}>
-          {copied ? "已复制 ✓" : "复制 LaTeX"}
+          {copied ? <>已复制 <Check size={12} /></> : "复制 LaTeX"}
         </button>
         {onLocate && (
-          <button className="chip accent" style={{ cursor: "pointer", fontSize: 11 }} onClick={onLocate}>
-            在原版 PDF 定位 →
+          <button type="button" className="mini-btn" onClick={onLocate}>
+            在原版 PDF 定位 <ChevronRight size={12} />
           </button>
         )}
       </div>
@@ -168,14 +172,13 @@ function QualityPanel({ meta, paperId, showRefs = true }:
   const [reparsing, setReparsing] = useState(false);
   const q = meta.quality ?? {};
   const row = (k: string, v: React.ReactNode) => (
-    <div key={k} style={{ display: "flex", justifyContent: "space-between",
-      borderBottom: "1px dashed var(--line)", padding: "4px 0" }}>
-      <span className="kv">{k}</span><span className="kv"><b>{v}</b></span>
+    <div key={k} className="rd-q-row">
+      <span className="kv">{k}</span><span className="kv rd-q-val">{v}</span>
     </div>
   );
   return (
-    <div className="card" style={{ marginBottom: 0, padding: "var(--space-3)" }}>
-      <h2 style={{ marginTop: 0 }}>解析报告</h2>
+    <div className="card paper-meta-card rd-q-card">
+      <h2>解析报告</h2>
       {row("解析引擎", meta.parse_engine ?? "pymupdf")}
       {row("路由模式", meta.route_mode ?? "-")}
       {row("综合质量分", meta.parse_quality != null ? `${Math.round(meta.parse_quality * 100)}%` : "-")}
@@ -189,37 +192,34 @@ function QualityPanel({ meta, paperId, showRefs = true }:
       {meta.parse_memory && (
         <div>
           {row("解析峰值内存", `${Math.round(meta.parse_memory.peak_mb)} MB（${meta.parse_memory.samples} 采样点）`)}
-          <div style={{ height: 6, background: "var(--line)", borderRadius: 3, marginTop: 6 }}>
-            <div style={{
-              width: `${Math.min(100, Math.round((meta.parse_memory.peak_mb / 2048) * 100))}%`,
-              height: "100%",
-              background: meta.parse_memory.peak_mb < 2048 ? "var(--ok)" : "var(--warn)",
-              borderRadius: 3 }} />
+          <div className="progress rd-mem-bar">
+            <div className={meta.parse_memory.peak_mb < 2048 ? "rd-fill-ok" : "rd-fill-warn"}
+              style={{ width: `${Math.min(100, Math.round((meta.parse_memory.peak_mb / 2048) * 100))}%` }} />
           </div>
-          <p className="kv" style={{ fontSize: 11, marginTop: 4 }}>
-            相对 2GB 预算占用（长文档约束 &lt;2GB ✓）
+          <p className="kv rd-mem-note">
+            相对 2GB 预算占用（长文档约束 &lt;2GB，{meta.parse_memory.peak_mb < 2048 ? "达标" : "已超预算"}）
           </p>
         </div>
       )}
       {meta.scanned && (
-        <p className="kv" style={{ color: "var(--warn)", marginTop: "var(--space-2)" }}>
+        <p className="kv rd-warn-note">
           ⚠ 本文档含扫描/OCR 识别页，识别结果可能不准确，请人工核对。
         </p>
       )}
       {meta.fallback_segments?.length ? (
-        <p className="kv" style={{ color: "var(--warn)", marginTop: "var(--space-2)" }}>
+        <p className="kv rd-warn-note">
           ⚠ 批切页解析中 {meta.fallback_segments.length} 段走 PyMuPDF 兜底
           （{meta.fallback_segments.map((f) => `p${f.start + 1}-${f.end}`).join("、")}
           ），该段无公式 LaTeX，如实标注。
         </p>
       ) : null}
       {meta.appendix && (
-        <p className="kv" style={{ marginTop: "var(--space-2)" }}>
+        <p className="kv rd-note-row">
           附录：{meta.appendix.sections.length} 节（起 p{(meta.appendix.start_page ?? 0) + 1}）
         </p>
       )}
       {paperId && (
-        <button className="mini-btn" style={{ marginTop: "var(--space-2)" }}
+        <button type="button" className="mini-btn rd-q-reparse"
           disabled={reparsing}
           onClick={async () => {
             setReparsing(true);
@@ -247,7 +247,7 @@ function PaperMetaCard({ meta, arxivId }: { meta: DocIRMeta; arxivId?: string })
   return (
     <div className="card paper-meta-card">
       <h2>文献信息 {meta.meta_source != null && (
-        <span className="chip" style={{ fontSize: 10, marginLeft: 6 }}
+        <span className="chip rd-meta-source"
           title="元数据抽取来源（诚实标注降级路径）">
           来源：{sourceLabel[meta.meta_source] ?? meta.meta_source}
         </span>
@@ -255,7 +255,7 @@ function PaperMetaCard({ meta, arxivId }: { meta: DocIRMeta; arxivId?: string })
       {authors.length > 0 ? (
         <div className="meta-authors">
           {authors.map((a, i) => (
-            <span key={i} className="chip" style={{ fontSize: 11 }}
+            <span key={i} className="chip"
               title={a.affiliation || undefined}>
               {a.name}{a.affiliation ? ` · ${a.affiliation}` : ""}
             </span>
@@ -263,30 +263,29 @@ function PaperMetaCard({ meta, arxivId }: { meta: DocIRMeta; arxivId?: string })
         </div>
       ) : <p className="kv muted">作者信息未抽取到（扫描件或非标准版式可能缺失）。</p>}
       {(meta.venue || meta.year || meta.doi || arxivId) && (
-        <div className="meta-authors" style={{ marginTop: 8 }}>
-          {meta.venue && <span className="chip" style={{ fontSize: 11 }}>{meta.venue}</span>}
-          {meta.year ? <span className="chip" style={{ fontSize: 11 }}>{meta.year} 年</span> : null}
+        <div className="meta-authors rd-meta-tags">
+          {meta.venue && <span className="chip">{meta.venue}</span>}
+          {meta.year ? <span className="chip">{meta.year} 年</span> : null}
           {arxivId && (
-            <a className="chip" style={{ fontSize: 11 }}
+            <a className="chip"
               href={`https://arxiv.org/abs/${arxivId.split("v")[0]}`} target="_blank">
               arXiv:{arxivId.split("v")[0]}
             </a>
           )}
           {meta.doi && (
-            <a className="chip" style={{ fontSize: 11 }} href={`https://doi.org/${meta.doi}`}
+            <a className="chip" href={`https://doi.org/${meta.doi}`}
               target="_blank">DOI</a>
           )}
         </div>
       )}
       {meta.abstract && (
-        <div style={{ marginTop: 10 }}>
-          <b className="kv" style={{ cursor: "pointer" }}
+        <div className="rd-meta-abs-wrap">
+          <b className="kv rd-meta-abs-toggle"
             onClick={() => setShowAbstract((v) => !v)}>
-            摘要 {showAbstract ? "▾" : "▸"}
+            摘要 {showAbstract ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           </b>
           {showAbstract && (
-            <p style={{ fontSize: "var(--text-sm)", lineHeight: 1.6, margin: "6px 0 0",
-              color: "var(--ink-2)" }}>{meta.abstract}</p>
+            <p className="rd-meta-abs">{meta.abstract}</p>
           )}
         </div>
       )}
@@ -319,46 +318,45 @@ function SelectionPopup({ sel, targetLang, onClose, onHighlight, highlightBusy }
   if (!sel) return null;
   const term = result?.term_hit;
   return (
-    <div style={{
-      position: "fixed", left: Math.min(sel.x, window.innerWidth - 360), top: sel.y + 12,
-      width: 340, zIndex: 50, boxShadow: "var(--shadow-lg)",
-    }} className="card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <b style={{ fontSize: 12 }}>划词翻译</b>
-        <button className="chip" style={{ cursor: "pointer" }} onClick={() => { onClose(); }}>✕</button>
+    <div className="card rd-pop"
+      style={{ left: Math.min(sel.x, window.innerWidth - 360), top: sel.y + 12 }}>
+      <div className="rd-pop-head">
+        <b>划词翻译</b>
+        <button type="button" className="icon-btn xs" aria-label="关闭划词翻译"
+          onClick={() => { onClose(); }}><X size={14} /></button>
       </div>
-      <p style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>
+      <p className="rd-pop-src">
         原文：{sel.text.slice(0, 80)}{sel.text.length > 80 ? "…" : ""}
       </p>
       {loading && <p className="kv">翻译中…</p>}
       {!loading && result && (
         <>
-          <p style={{ fontSize: 13, margin: "6px 0" }}>{result.translation || "（翻译不可用）"}</p>
+          <p className="rd-pop-tr">{result.translation || "（翻译不可用）"}</p>
           {term && (
-            <p className="kv" style={{ color: "var(--ok)" }}>
+            <p className="kv rd-pop-term">
               术语表命中：{term.term} → {term.translation}
             </p>
           )}
-          <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-            <button className="chip accent" style={{ cursor: "pointer", fontSize: 11 }}
+          <div className="rd-pop-acts">
+            <button type="button" className="mini-btn"
               onClick={() => {
                 const t = term?.term ?? sel.text.slice(0, 60);
                 const tr = term?.translation ?? result.translation;
                 if (t && tr) addTerm(t, tr).then(() => setAdded(true));
               }}>
-              {added ? "已加入 ✓" : "加入术语表"}
+              {added ? <>已加入 <Check size={12} /></> : "加入术语表"}
             </button>
-            <button className="chip" style={{ cursor: "pointer", fontSize: 11 }}
+            <button type="button" className="mini-btn"
               onClick={() => {
                 copyText(sel.text).then(() => {
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1500);
                 });
               }}>
-              {copied ? "已复制 ✓" : "复制原文"}
+              {copied ? <>已复制 <Check size={12} /></> : "复制原文"}
             </button>
             {onHighlight && (
-              <button className="chip accent" style={{ cursor: "pointer", fontSize: 11 }}
+              <button type="button" className="mini-btn"
                 disabled={highlightBusy}
                 onClick={onHighlight}>
                 划线
@@ -372,15 +370,15 @@ function SelectionPopup({ sel, targetLang, onClose, onHighlight, highlightBusy }
 }
 
 /** 通用手风琴卡:标题行+计数即触发器,grid-rows 无缝展开(reader 工具页克制档)。 */
-function AccCard({ title, children, defaultOpen = false, style }: {
+function AccCard({ title, children, defaultOpen = false }: {
   title: React.ReactNode; children: React.ReactNode;
-  defaultOpen?: boolean; style?: React.CSSProperties;
+  defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`card acc${open ? " open" : ""}`} style={style}>
+    <div className={`card acc${open ? " open" : ""}`}>
       <h2 className="acc-trigger" onClick={() => setOpen((v) => !v)}>
-        {title}<span className="acc-caret">▸</span>
+        {title}<span className="acc-caret"><ChevronRight size={12} /></span>
       </h2>
       <div className="acc-body"><div className="acc-inner">{children}</div></div>
     </div>
@@ -465,6 +463,23 @@ function ReaderInner() {
   const abortRef = useRef<AbortController | null>(null);                  // G：整篇翻译中断（断流即停）
   const restoredRef = useRef(false);                                      // C：续读一次性判定
   const globalRefsRef = useRef<Map<number, { bid: string; page: number }> | null>(null); // [n]→首个引用块（跨页反向跳转，懒加载缓存）
+
+  // ---- v4：window.confirm → ConfirmDialog（受控式，Promise 承接原同步返回值） ----
+  const [confirmState, setConfirmState] = useState<{
+    title: string; desc: string; confirmLabel?: string; danger?: boolean;
+  } | null>(null);
+  const confirmResolveRef = useRef<((ok: boolean) => void) | null>(null);
+  const askConfirm = useCallback((opts: {
+    title: string; desc: string; confirmLabel?: string; danger?: boolean;
+  }) => new Promise<boolean>((resolve) => {
+    confirmResolveRef.current = resolve;
+    setConfirmState(opts);
+  }), []);
+  const settleConfirm = useCallback((ok: boolean) => {
+    confirmResolveRef.current?.(ok);
+    confirmResolveRef.current = null;
+    setConfirmState(null);
+  }, []);
 
   // ---- 4.7 双滚动同步 ----
   const origPaneRef = useRef<HTMLDivElement | null>(null);
@@ -847,8 +862,7 @@ function ReaderInner() {
             <EmptyState
               title="大纲加载失败"
               desc={`标题树与正文页码读取失败：${outlineErr}。若论文刚上传，请等解析完成后再重试。`}
-              action={<button className="btn" data-testid="outline-retry"
-                style={{ marginTop: "var(--space-2)" }}
+              action={<button type="button" className="btn" data-testid="outline-retry"
                 onClick={() => setOutlineRetry((n) => n + 1)}>重试</button>}
             />
           </div>
@@ -881,7 +895,7 @@ function ReaderInner() {
             onClick={() => { gotoSection(t); setTocDrawer(false); }}
             title="块级跳转：定位到本章首个标题块并高亮">
             {t.level === 1 ? <b>{t.title}</b> : t.title}
-            {t.appendix && <span className="chip" style={{ fontSize: 9, marginLeft: 6 }}
+            {t.appendix && <span className="chip rd-toc-appendix"
               title="附录章节（结构化标记）">附录</span>}
             <span className="toc-page">p{t.page + 1}</span>
           </span>
@@ -1011,11 +1025,14 @@ function ReaderInner() {
   };
 
   // ---- 模块三 G：整篇翻译（缓存续译 + AbortController 断流即停） ----
-  const translateAll = () => {
+  const translateAll = async () => {
     if (translating || translatingAll) return;
     const total = outline?.block_count ?? 0;
-    if (!window.confirm(
-      `整篇翻译约 ${total} 个块 + 表格/图注（已译块自动跳过 · 公式块不译 · 可随时停止，已完成块落缓存续译）。开始？`)) return;
+    if (!(await askConfirm({
+      title: "整篇翻译",
+      desc: `整篇翻译约 ${total} 个块 + 表格/图注（已译块自动跳过 · 公式块不译 · 可随时停止，已完成块落缓存续译）。开始？`,
+      confirmLabel: "开始",
+    }))) return;
     setTranslatingAll(true);
     const ac = new AbortController();
     abortRef.current = ac;
@@ -1094,7 +1111,11 @@ function ReaderInner() {
       const textBlocks = allBlocks.filter((b) => b.type === "paragraph" || b.type === "heading");
       const translated = textBlocks.filter((b) => trans[b.id]).length;
       if (translated < textBlocks.length
-        && !window.confirm(`已译 ${translated}/${textBlocks.length} 块——未译块将仅导出原文。继续？`)) return;
+        && !(await askConfirm({
+          title: "导出中英对照",
+          desc: `已译 ${translated}/${textBlocks.length} 块——未译块将仅导出原文。继续？`,
+          confirmLabel: "继续",
+        }))) return;
       const title = meta.title || paper?.title || String(id);
       const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const stamp = new Date().toLocaleString();
@@ -1183,12 +1204,12 @@ function ReaderInner() {
   const markSnippet = (snippet: string, q: string) => {
     const terms = [...new Set(q.trim().split(/\s+/).filter(Boolean))];
     if (!terms.length) return snippet;
-    const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escRe = (s: string) => s.replace(/[.*+?${}()|[\]\\]/g, "\\$&");
     const re = new RegExp(`(${terms.map(escRe).join("|")})`, "gi");
     const lower = new Set(terms.map((t) => t.toLowerCase()));
     return snippet.split(re).map((part, i) =>
       lower.has(part.toLowerCase())
-        ? <mark key={i} style={{ background: "var(--warn-soft)" }}>{part}</mark>
+        ? <mark key={i} className="rd-hit-mark">{part}</mark>
         : <span key={i}>{part}</span>);
   };
 
@@ -1274,533 +1295,531 @@ function ReaderInner() {
   const renderTextBlocks = (cite: boolean) => (
     <>
       {showOrderToggle && (
-        <button className="chip" style={{ cursor: "pointer", marginBottom: 8 }}
+        <button type="button" className="mini-btn rd-order-toggle"
           onClick={() => setOrderOn((v) => !v)}
           title="阅读顺序可视化：重排后（正确序，绿）vs 原始序——demo 素材/解析记录为真实数据（红），无记录页为 x0 启发模拟（黄，如实标注）">
-          阅读顺序：{orderOn ? "✅ 重排后（正确序）"
-            : orderOffMode === "demo" ? "🔴 原始序（乱序演示）"
-            : orderOffMode === "recorded" ? "🔴 原始序（解析记录）"
-            : "🟡 模拟序（x0 启发）"}
+          阅读顺序：
+          {orderOn ? <Check size={12} /> : (
+            <span className={`dot ${orderOffMode === "simulated" ? "warn" : "danger"}`} aria-hidden />
+          )}
+          {orderOn ? "重排后（正确序）"
+            : orderOffMode === "demo" ? "原始序（乱序演示）"
+            : orderOffMode === "recorded" ? "原始序（解析记录）"
+            : "模拟序（x0 启发）"}
         </button>
       )}
-      {blocks.map((b) => (
-        <div key={b.id} data-bid={b.id}
-          className={`block-item${flashBid === b.id ? " flash" : ""}`}
-          onMouseEnter={(e) => onBlockEnter(e, b.id)}
-          onMouseLeave={onBlockLeave}
-          style={{
-            ...((b.bbox?.length === 4 && (urlBbox ?? focusBbox) &&
-              Math.abs(b.bbox[1] - (urlBbox ?? focusBbox)![1]) < 0.02)
-              ? { background: "var(--warn-soft)", borderRadius: "var(--radius-sm)" } : {}),
-            ...(b.rawIdx != null
-              ? { borderLeft: `3px solid ${b.orderMode === "simulated" ? "var(--warn)" : "var(--danger)"}`, paddingLeft: 8 }
-              : showOrderToggle ? { borderLeft: "3px solid var(--ok)", paddingLeft: 8 } : {}),
-          }}>
-          {renderBlockBody(b, cite)}
-          {annos.filter((a) => a.block_id === b.id).map((a) => (
-            <button key={a.id} type="button" className="anno-badge"
-              title={`删除划线：${(a.quote || a.note || "").slice(0, 40)}`}
-              onClick={(e) => { e.stopPropagation(); removeHighlight(a.id); }}>
-              划线 ✕
-            </button>
-          ))}
-          <span className="block-anchor">
-            {b.id}{b.rawIdx != null ? ` · ${b.orderMode === "simulated" ? "模拟序" : "原始序"} #${b.rawIdx}` : ""}
-            {" · "}§{b.section_path === "_front" || !b.section_path ? "前言" : b.section_path}
-            {b.type === "formula" ? " · formula" : ""}
-            {" · "}bbox [{b.bbox.map((x) => Number(x).toFixed(2)).join(", ")}]
-          </span>
-        </div>
-      ))}
+      {blocks.map((b) => {
+        const focusHit = !!(b.bbox?.length === 4 && (urlBbox ?? focusBbox) &&
+          Math.abs(b.bbox[1] - (urlBbox ?? focusBbox)![1]) < 0.02);
+        const orderCls = b.rawIdx != null
+          ? ` rd-order rd-order-${b.orderMode === "simulated" ? "warn" : "danger"}`
+          : showOrderToggle ? " rd-order rd-order-ok" : "";
+        return (
+          <div key={b.id} data-bid={b.id}
+            className={`block-item${flashBid === b.id ? " flash" : ""}${focusHit ? " rd-focus" : ""}${orderCls}`}
+            onMouseEnter={(e) => onBlockEnter(e, b.id)}
+            onMouseLeave={onBlockLeave}>
+            {renderBlockBody(b, cite)}
+            {annos.filter((a) => a.block_id === b.id).map((a) => (
+              <button key={a.id} type="button" className="anno-badge"
+                title={`删除划线：${(a.quote || a.note || "").slice(0, 40)}`}
+                onClick={(e) => { e.stopPropagation(); removeHighlight(a.id); }}>
+                划线 <X size={12} />
+              </button>
+            ))}
+            <span className="block-anchor">
+              {b.id}{b.rawIdx != null ? ` · ${b.orderMode === "simulated" ? "模拟序" : "原始序"} #${b.rawIdx}` : ""}
+              {" · "}§{b.section_path === "_front" || !b.section_path ? "前言" : b.section_path}
+              {b.type === "formula" ? " · formula" : ""}
+              {" · "}bbox [{b.bbox.map((x) => Number(x).toFixed(2)).join(", ")}]
+            </span>
+          </div>
+        );
+      })}
       {blocks.length === 0 && <p className="kv">本页无匹配内容。</p>}
     </>
   );
 
   return (
     <>
-      <div className="topbar">
-        <span className="topbar-title">{meta.title || paper?.title || "阅读器"}</span>
-        {activeToc && (
-          <span className="chip" title="当前章节（随滚动/翻页更新）">
-            §{activeToc.title.length > 26 ? `${activeToc.title.slice(0, 26)}…` : activeToc.title}
-          </span>
-        )}
-        <span className="chip">{meta.page_count} 页</span>
-        <span className="chip">{outline.block_count} blocks</span>
-        <span className="chip">{outline.tables_count} 表 · {outline.figures.length} 图
-          {meta.quality?.formula_count ? ` · ${meta.quality.formula_count} 公式` : ""}</span>
-        {meta.scanned && (
-          <span className="chip warn" title="含扫描/OCR 识别页，识别结果可能不准确">
-            ⚠ 扫描件 · OCR/VLM
-          </span>
-        )}
-        {meta.long_doc && (
-          <span className="chip" title="超长文档：按需加载已启用，标题树秒开，正文按页拉取">
-            长文档 · 按需加载
-          </span>
-        )}
-        <button className="chip" style={{ cursor: "pointer" }} data-testid="reader-immersive"
-          title="沉浸阅读：隐藏侧边栏与标题树，正文占满视口（目录收为左侧浮动按钮 · Esc 退出）"
-          onClick={() => setImmersive(!immersive)}>
-          <Maximize size={12} /> {immersive ? "退出沉浸" : "沉浸阅读"}
-        </button>
-      </div>
       <div className="page">
-        <div className={`reader-grid${sideOpen ? " with-side" : ""}`}>
-          <div className="card toc-panel" style={{ marginBottom: 0, maxHeight: "100%" }}>
-            {tocBody}
+        <div className="page-inner">
+          {/* 顶部工具栏：返回 / 标题 / 视图切换 / 页码 / 操作 */}
+          <div className="toolbar rd-toolbar">
+            <Link href="/reader" className="icon-btn" aria-label="返回书架" title="返回书架">
+              <ArrowLeft size={16} />
+            </Link>
+            <span className="rd-toolbar-title" title={meta.title || paper?.title || "阅读器"}>
+              {meta.title || paper?.title || "阅读器"}
+            </span>
+            <span className="toolbar-spacer" />
+            {/* §6.1 视图分段控件（三视图）+ 画布视图入口 */}
+            <span className="seg" role="group" aria-label="视图切换">
+              {([["bilingual", "双语"], ["text", "DocIR"], ["pdf-bilingual", "PDF↔译文"]] as [ViewMode, string][]).map(([m, label]) => (
+                <button key={m} type="button" className={view === m ? "on" : ""}
+                  data-testid={`view-${m}`} aria-pressed={view === m}
+                  onClick={() => setView(m)}>{label}</button>
+              ))}
+            </span>
+            <button type="button" className={`icon-btn${view === "pdf" ? " on" : ""}`}
+              data-testid="view-pdf" aria-label="PDF 原文" aria-pressed={view === "pdf"}
+              title="PDF 原文" onClick={() => setView("pdf")}><FileText size={16} /></button>
+            <button type="button" className={`icon-btn${view === "compare" ? " on" : ""}`}
+              data-testid="view-compare" aria-label="原版对照" aria-pressed={view === "compare"}
+              title="原版对照" onClick={() => setView("compare")}><Columns size={16} /></button>
+            {/* 右栏（批注 / 图表索引）开关：栏收起后栏内按钮不可达，开关必须留在工具条。
+                不走 .on 态（蓝色留给三视图的选中态），只用 aria-pressed 表达 */}
+            <button type="button" className="icon-btn"
+              data-testid="side-toggle" aria-label={sideOpen ? "收起右栏" : "展开右栏"} aria-pressed={sideOpen}
+              title={sideOpen ? "收起右栏" : "展开右栏"}
+              onClick={() => setSideOpen((v) => !v)}><PanelRight size={16} /></button>
+            {/* 页码 */}
+            <span className="rd-pager">
+              <button type="button" className="icon-btn sm" aria-label="上一页" title="上一页（←）"
+                onClick={() => setPage(Math.max(1, page - 1))}><ArrowLeft size={14} /></button>
+              <select className="input input-sm rd-page-select" value={page} aria-label="页码"
+                onChange={(e) => setPage(Number(e.target.value))}>
+                {pages.map((p) => <option key={p} value={p + 1}>p{p + 1}</option>)}
+              </select>
+              <button type="button" className="icon-btn sm" aria-label="下一页" title="下一页（→）"
+                onClick={() => setPage(Math.min((pages.at(-1) ?? 0) + 1, page + 1))}><ArrowRight size={14} /></button>
+            </span>
+            {outline.toc.length > 0 && (() => {
+              const idx = activeToc ? outline.toc.findIndex((t) => tocKey(t) === tocKey(activeToc)) : -1;
+              const prev = idx > 0 ? outline.toc[idx - 1] : null;
+              const next = idx >= 0 && idx < outline.toc.length - 1 ? outline.toc[idx + 1] : null;
+              return (
+                <span className="rd-chapter-nav">
+                  <button type="button" className="mini-btn" disabled={!prev}
+                    onClick={() => prev && gotoSection(prev)}
+                    title={prev ? `上一章：${prev.title}` : "已在最早章节"}>
+                    <ArrowLeft size={12} /> 上一章
+                  </button>
+                  <button type="button" className="mini-btn" disabled={!next}
+                    onClick={() => next && gotoSection(next)}
+                    title={next ? `下一章：${next.title}` : "已在最后章节"}>
+                    下一章 <ArrowRight size={12} />
+                  </button>
+                </span>
+              );
+            })()}
+            <span className="seg" role="group" aria-label="翻译方向">
+              {([["zh", "英→中"], ["en", "中→英"]] as ["zh" | "en", string][]).map(([l, label]) => (
+                <button key={l} type="button" data-testid={`trans-lang-${l}`}
+                  className={transLang === l ? "on" : ""} aria-pressed={transLang === l}
+                  title="翻译方向（切换后拉取对应方向缓存；中文论文自动默认中→英）"
+                  onClick={() => {
+                    localStorage.setItem("trans_lang_manual", "1");
+                    setTransLang(l);
+                  }}>{label}</button>
+              ))}
+            </span>
+            {view !== "pdf" && (
+              <button type="button" className="mini-btn" onClick={translatePage}
+                title="翻译本页（block 级，公式/代码/引用标记占位符保护，缓存续译）— 快捷键 t">
+                <Languages size={12} /> {translating ? `翻译中 ${translating.done}/${translating.total}…` : "翻译本页"}
+              </button>
+            )}
+            {view !== "pdf" && !translatingAll && (
+              <button type="button" className="mini-btn" onClick={translateAll}
+                title="整篇翻译：已译块自动跳过（缓存续译），公式块不译，可中断续跑；含表格与图注">
+                翻译全文
+              </button>
+            )}
+            {view !== "pdf" && (
+              <button type="button" className={`mini-btn${autoHover ? " rd-mini-on" : ""}`}
+                onClick={toggleAutoHover}
+                title="悬停即译：开启后悬停未译块自动触发单块翻译（默认关闭=只读缓存，点击才译，省 token）">
+                悬停即译{autoHover ? "·开" : "·关"}
+              </button>
+            )}
+            {translatingAll && (
+              <button type="button" className="mini-btn danger" onClick={stopTranslateAll}
+                title="中断整篇翻译——已完成块已落缓存，重试即续译">
+                <Stop size={12} /> 停止整篇（{translating?.done ?? 0}/{translating?.total ?? 0}）
+              </button>
+            )}
+            <button type="button" className={`mini-btn${searchMode === "full" ? " rd-mini-on" : ""}`}
+              onClick={() => { setSearchMode((m) => (m === "page" ? "full" : "page")); setSearchHits(null); }}
+              title="页内：过滤当前页块；全文：FTS 检索全篇 chunk（跨页跳转）— 快捷键 / 聚焦">
+              <Search size={12} /> {searchMode === "page" ? "页内" : "全文"}
+            </button>
+            <input ref={searchInputRef} className="input input-sm rd-search"
+              placeholder={searchMode === "page" ? "页内搜索…" : "全文搜索…（≥2 字符，FTS）"}
+              value={query} onChange={(e) => setQuery(e.target.value)} />
+            <button type="button" className="mini-btn" data-testid="reader-immersive"
+              title="沉浸阅读：隐藏侧边栏与标题树，正文占满视口（目录收为左侧浮动按钮 · Esc 退出）"
+              onClick={() => setImmersive(!immersive)}>
+              <Maximize size={12} /> {immersive ? "退出沉浸" : "沉浸阅读"}
+            </button>
+            <span className="more-menu-wrap">
+              <button type="button" className="icon-btn" data-testid="reader-more"
+                aria-label="更多操作" title="更多操作"
+                onClick={() => setMoreOpen((v) => !v)}><More size={16} /></button>
+              {moreOpen && (
+                <div className="more-pop" data-testid="reader-more-pop">
+                  <button type="button" disabled={exporting} onClick={() => { exportDoc("md"); setMoreOpen(false); }}
+                    title="导出中英对照 Markdown（公式/代码保留英文 LaTeX；未译块仅原文）">
+                    {exporting ? "导出中…" : "导出 MD"}
+                  </button>
+                  <button type="button" disabled={exporting} onClick={() => { exportDoc("html"); setMoreOpen(false); }}
+                    title="导出中英对照 HTML（内联样式，离线可看）">导出 HTML</button>
+                  <button type="button" disabled={exporting} onClick={() => { exportServerPdf("overlay"); setMoreOpen(false); }}
+                    title="服务端导出：原 PDF 原位替换译文（公式/表格/图片不动；放不下的块进文末补遗页）">导出 PDF（原位）</button>
+                  <button type="button" disabled={exporting} onClick={() => { exportServerPdf("bilingual"); setMoreOpen(false); }}
+                    title="服务端导出：原页+译文页交替的双语 PDF">导出 PDF（双语）</button>
+                  <hr />
+                  <button type="button" onClick={() => { setShowMeta((v) => !v); setMoreOpen(false); }}
+                    title={isPaperDoc ? "作者+机构/摘要/venue·DOI" : "作者/摘要等文档信息"}>
+                    {isPaperDoc ? "文献信息" : "文档信息"}</button>
+                  <button type="button" onClick={() => { setShowReport((s) => !s); setMoreOpen(false); }}
+                    title="六指标+解析引擎+峰值内存">解析报告 {meta.parse_engine ?? ""}</button>
+                </div>
+              )}
+            </span>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", minHeight: 0 }}>
-            <div className="card" style={{ marginBottom: 0 }}>
-              <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
-                <b className="kv">第 {page} 页{pageLoading ? " · 加载中…" : ""}</b>
-                <button className="btn ghost" style={{ padding: "4px 12px" }}
-                  onClick={() => setPage(Math.max(1, page - 1))}>←</button>
-                <select value={page} onChange={(e) => setPage(Number(e.target.value))}
-                  style={{ border: "1px solid var(--line-strong)", borderRadius: "var(--radius-sm)",
-                    padding: "4px 8px", fontFamily: "var(--font)", fontSize: "var(--text-sm)" }}>
-                  {pages.map((p) => <option key={p} value={p + 1}>p{p + 1}</option>)}
-                </select>
-                <button className="btn ghost" style={{ padding: "4px 12px" }}
-                  onClick={() => setPage(Math.min((pages.at(-1) ?? 0) + 1, page + 1))}
-                  title="下一页（→）">→</button>
-                {outline.toc.length > 0 && (() => {
-                  const idx = activeToc ? outline.toc.findIndex((t) => tocKey(t) === tocKey(activeToc)) : -1;
-                  const prev = idx > 0 ? outline.toc[idx - 1] : null;
-                  const next = idx >= 0 && idx < outline.toc.length - 1 ? outline.toc[idx + 1] : null;
-                  return (
-                    <span style={{ display: "inline-flex", gap: 4 }}>
-                      <button className="btn ghost" style={{ padding: "4px 10px" }} disabled={!prev}
-                        onClick={() => prev && gotoSection(prev)}
-                        title={prev ? `上一章：${prev.title}` : "已在最早章节"}>≪ 上一章</button>
-                      <button className="btn ghost" style={{ padding: "4px 10px" }} disabled={!next}
-                        onClick={() => next && gotoSection(next)}
-                        title={next ? `下一章：${next.title}` : "已在最后章节"}>下一章 ≫</button>
-                    </span>
-                  );
-                })()}
-                {/* §6.1 右组·视图分段控件 */}
-                <span className="seg" role="group" aria-label="视图切换">
-                  {([["pdf", "PDF 原文"], ["text", "DocIR"], ["bilingual", "双语"],
-                    ["compare", "原版对照"], ["pdf-bilingual", "PDF↔译文"]] as [ViewMode, string][]).map(([m, label]) => (
-                    <button key={m} className={view === m ? "on" : ""} data-testid={`view-${m}`}
-                      onClick={() => setView(m)}>{label}</button>
-                  ))}
-                </span>
-                <span className="seg" role="group" aria-label="翻译方向">
-                  {([["zh", "英→中"], ["en", "中→英"]] as ["zh" | "en", string][]).map(([l, label]) => (
-                    <button key={l} data-testid={`trans-lang-${l}`} className={transLang === l ? "on" : ""}
-                      title="翻译方向（切换后拉取对应方向缓存；中文论文自动默认中→英）"
-                      onClick={() => {
-                        localStorage.setItem("trans_lang_manual", "1");
-                        setTransLang(l);
-                      }}>{label}</button>
-                  ))}
-                </span>
-                {view !== "pdf" && (
-                  <button className="chip" style={{ cursor: "pointer" }} onClick={translatePage}
-                    title="翻译本页（block 级，公式/代码/引用标记占位符保护，缓存续译）— 快捷键 t">
-                    {translating ? `翻译中 ${translating.done}/${translating.total}…` : "翻译本页"}
-                  </button>
-                )}
-                {view !== "pdf" && !translatingAll && (
-                  <button className="chip" style={{ cursor: "pointer" }} onClick={translateAll}
-                    title="整篇翻译：已译块自动跳过（缓存续译），公式块不译，可中断续跑；含表格与图注">
-                    翻译全文
-                  </button>
-                )}
-                {view !== "pdf" && (
-                  <span className={`chip ${autoHover ? "accent" : ""}`} style={{ cursor: "pointer" }}
-                    onClick={toggleAutoHover}
-                    title="悬停即译：开启后悬停未译块自动触发单块翻译（默认关闭=只读缓存，点击才译，省 token）">
-                    悬停即译{autoHover ? "·开" : "·关"}
-                  </span>
-                )}
-                {translatingAll && (
-                  <button className="chip warn" style={{ cursor: "pointer" }} onClick={stopTranslateAll}
-                    title="中断整篇翻译——已完成块已落缓存，重试即续译">
-                    停止整篇（{translating?.done ?? 0}/{translating?.total ?? 0}）
-                  </button>
-                )}
-                {view !== "pdf" && (
-                  <span className="more-menu-wrap">
-                    <button className="chip" data-testid="reader-more"
-                      style={{ cursor: "pointer" }} onClick={() => setMoreOpen((v) => !v)}>⋯</button>
-                    {moreOpen && (
-                      <div className="more-pop" data-testid="reader-more-pop">
-                        <button disabled={exporting} onClick={() => { exportDoc("md"); setMoreOpen(false); }}
-                          title="导出中英对照 Markdown（公式/代码保留英文 LaTeX；未译块仅原文）">
-                          {exporting ? "导出中…" : "导出 MD"}
-                        </button>
-                        <button disabled={exporting} onClick={() => { exportDoc("html"); setMoreOpen(false); }}
-                          title="导出中英对照 HTML（内联样式，离线可看）">导出 HTML</button>
-                        <button disabled={exporting} onClick={() => { exportServerPdf("overlay"); setMoreOpen(false); }}
-                          title="服务端导出：原 PDF 原位替换译文（公式/表格/图片不动；放不下的块进文末补遗页）">导出 PDF（原位）</button>
-                        <button disabled={exporting} onClick={() => { exportServerPdf("bilingual"); setMoreOpen(false); }}
-                          title="服务端导出：原页+译文页交替的双语 PDF">导出 PDF（双语）</button>
-                        <hr />
-                        <button onClick={() => { setShowMeta((v) => !v); setMoreOpen(false); }}
-                          title={isPaperDoc ? "作者+机构/摘要/venue·DOI" : "作者/摘要等文档信息"}>
-                          {isPaperDoc ? "文献信息" : "文档信息"}</button>
-                        <button onClick={() => { setShowReport((s) => !s); setMoreOpen(false); }}
-                          title="六指标+解析引擎+峰值内存">解析报告 {meta.parse_engine ?? ""}</button>
-                      </div>
-                    )}
-                  </span>
-                )}
-                <span className={`chip ${searchMode === "full" ? "accent" : ""}`}
-                  style={{ cursor: "pointer", marginLeft: "auto" }}
-                  onClick={() => { setSearchMode((m) => (m === "page" ? "full" : "page")); setSearchHits(null); }}
-                  title="页内：过滤当前页块；全文：FTS 检索全篇 chunk（跨页跳转）— 快捷键 / 聚焦">
-                  {searchMode === "page" ? "页内" : "全文"}
-                </span>
-                <input ref={searchInputRef}
-                  placeholder={searchMode === "page" ? "页内搜索…" : "全文搜索…（≥2 字符，FTS）"}
-                  value={query} onChange={(e) => setQuery(e.target.value)}
-                  style={{ border: "1px solid var(--line-strong)",
-                    borderRadius: "var(--radius-sm)", padding: "6px 10px", width: 180,
-                    fontFamily: "var(--font)", fontSize: "var(--text-sm)", outline: "none" }} />
-              </div>
-              {/* C：阅读进度（按页计——正文按需加载，页级即诚实口径） */}
-              <div style={{ height: 3, background: "var(--line)", borderRadius: 2, marginTop: 8 }}
+          {/* 元信息 chips + 阅读进度（按页计——正文按需加载，页级即诚实口径） */}
+          <div className="rd-status">
+            <span className="kv rd-status-page">第 {page} 页{pageLoading ? " · 加载中…" : ""}</span>
+            {activeToc && (
+              <span className="chip" title="当前章节（随滚动/翻页更新）">
+                §{activeToc.title.length > 26 ? `${activeToc.title.slice(0, 26)}…` : activeToc.title}
+              </span>
+            )}
+            <span className="chip">{meta.page_count} 页</span>
+            <span className="chip num">{outline.block_count} blocks</span>
+            <span className="chip">{outline.tables_count} 表 · {outline.figures.length} 图
+              {meta.quality?.formula_count ? ` · ${meta.quality.formula_count} 公式` : ""}</span>
+            {meta.scanned && (
+              <span className="chip warn" title="含扫描/OCR 识别页，识别结果可能不准确">
+                ⚠ 扫描件 · OCR/VLM
+              </span>
+            )}
+            {meta.long_doc && (
+              <span className="chip" title="超长文档：按需加载已启用，标题树秒开，正文按页拉取">
+                长文档 · 按需加载
+              </span>
+            )}
+            <span className="rd-status-bars">
+              <div className="progress rd-progress-read"
                 title={`阅读进度：第 ${page}/${meta.page_count} 页`}>
                 <div style={{
                   width: `${Math.min(100, Math.round((page / Math.max(1, meta.page_count)) * 100))}%`,
-                  height: "100%", background: "var(--ok)", borderRadius: 2,
-                  transition: "width .3s" }} />
+                }} />
               </div>
               {translating && (
-                <div style={{ height: 4, background: "var(--line)", borderRadius: 2, marginTop: 8 }}>
+                <div className="progress">
                   <div style={{
                     width: `${translating.total ? Math.round((translating.done / translating.total) * 100) : 5}%`,
-                    height: "100%", background: "var(--accent)", borderRadius: 2,
-                    transition: "width .3s",
                   }} />
                 </div>
               )}
+            </span>
+          </div>
+
+          {/* 三栏：标题树 / 主体 / 批注·图表侧栏 */}
+          <div className={`rd-layout${sideOpen ? " with-side" : ""}`}>
+            <div className="card toc-panel rd-toc">
+              {tocBody}
             </div>
 
-            {/* D：全文搜索结果（跨页命中点击 → 换页 + pendingBid 块级定位） */}
-            {searchMode === "full" && query.trim().length >= 2 && (searching || searchHits) && (
-              <div className="card" style={{ marginBottom: 0, maxHeight: 260, overflowY: "auto" }}>
-                <h2>全文搜索{searching ? "中…" : `（${searchHits?.length ?? 0} 条 · FTS）`}</h2>
-                {(searchHits ?? []).map((h) => (
-                  <div key={h.chunk_id} onClick={() => jumpToHit(h)}
-                    style={{ padding: "6px 8px", borderRadius: 6, cursor: "pointer" }}
-                    className="toc-item">
-                    <span className="chip" style={{ fontSize: 10 }}>p{h.page + 1}</span>
-                    {h.section_path && (
-                      <span className="chip" style={{ fontSize: 10 }}>
-                        §{h.section_path === "_front" ? "前言" : h.section_path}
-                      </span>
-                    )}
-                    <p style={{ fontSize: 12, margin: "4px 0 0", color: "var(--ink-2)" }}>
-                      {markSnippet(h.snippet, query)}
-                    </p>
-                  </div>
-                ))}
-                {!searching && searchHits?.length === 0 && <p className="kv">无命中。</p>}
-              </div>
-            )}
+            <div className="rd-main">
+              {/* D：全文搜索结果（跨页命中点击 → 换页 + pendingBid 块级定位） */}
+              {searchMode === "full" && query.trim().length >= 2 && (searching || searchHits) && (
+                <div className="card rd-search-panel">
+                  <h2>全文搜索{searching ? "中…" : `（${searchHits?.length ?? 0} 条 · FTS）`}</h2>
+                  {(searchHits ?? []).map((h) => (
+                    <div key={h.chunk_id} className="rd-hit" onClick={() => jumpToHit(h)}>
+                      <span className="chip">p{h.page + 1}</span>
+                      {h.section_path && (
+                        <span className="chip">
+                          §{h.section_path === "_front" ? "前言" : h.section_path}
+                        </span>
+                      )}
+                      <p className="rd-hit-snippet">
+                        {markSnippet(h.snippet, query)}
+                      </p>
+                    </div>
+                  ))}
+                  {!searching && searchHits?.length === 0 && <p className="kv">无命中。</p>}
+                </div>
+              )}
 
-            {showMeta && <PaperMetaCard meta={meta} arxivId={meta.arxiv_id} />}
-            {showReport && <QualityPanel meta={meta} paperId={id as string} showRefs={isPaperDoc} />}
+              {showMeta && <PaperMetaCard meta={meta} arxivId={meta.arxiv_id} />}
+              {showReport && <QualityPanel meta={meta} paperId={id as string} showRefs={isPaperDoc} />}
 
-            {view === "pdf" ? (
-              <div className="card" style={{ marginBottom: 0, flex: 1, overflowY: "auto" }}>
-                <PdfAnchored paperId={id as string} page={page}
-                    highlights={annos.filter((a) => a.page === page)}
-                  bbox={(urlBbox ?? focusBbox)?.length === 4 ? (urlBbox ?? focusBbox) : undefined}
-                  width={immersive ? 880 : 680} onMouseUp={onTextMouseUp} />
-              </div>
-            ) : view === "compare" ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", flex: 1, minHeight: 0 }}>
-                <div className="card" style={{ marginBottom: 0, overflowY: "auto" }}>
-                  <h2 style={{ margin: "0 0 8px" }}>原版 PDF（p{page}）</h2>
+              {view === "pdf" ? (
+                <div className="card rd-pane rd-pane-pdf">
                   <PdfAnchored paperId={id as string} page={page}
                     highlights={annos.filter((a) => a.page === page)}
                     bbox={(urlBbox ?? focusBbox)?.length === 4 ? (urlBbox ?? focusBbox) : undefined}
-                    width={480} onMouseUp={onTextMouseUp} />
+                    width={immersive ? 880 : 680} onMouseUp={onTextMouseUp} />
                 </div>
-                <div className="card" ref={textPaneRef} onMouseUp={onTextMouseUp}
-                  onScroll={trackSection}
-                  style={{ marginBottom: 0, overflowY: "auto",
-                    maxHeight: "calc(100vh - 230px)", minHeight: 320 }}>
-                  <h2 style={{ margin: "0 0 8px" }}>结构化文本（DocIR）{focusBbox ? " · 公式已联动定位" : ""}</h2>
+              ) : view === "compare" ? (
+                <div className="grid rd-grid">
+                  <div className="card rd-pane">
+                    <h2 className="rd-pane-head">原版 PDF（p{page}）</h2>
+                    <PdfAnchored paperId={id as string} page={page}
+                      highlights={annos.filter((a) => a.page === page)}
+                      bbox={(urlBbox ?? focusBbox)?.length === 4 ? (urlBbox ?? focusBbox) : undefined}
+                      width={480} onMouseUp={onTextMouseUp} />
+                  </div>
+                  <div className="card rd-pane" ref={textPaneRef} onMouseUp={onTextMouseUp}
+                    onScroll={trackSection}>
+                    <h2 className="rd-pane-head">结构化文本（DocIR）{focusBbox ? " · 公式已联动定位" : ""}</h2>
+                    {renderTextBlocks(true)}
+                  </div>
+                </div>
+              ) : view === "pdf-bilingual" ? (
+                <div className="grid rd-grid">
+                  <div className="card rd-pane">
+                    <h2 className="rd-pane-head">原版 PDF（p{page}）{focusBbox ? " · 已锚定滚动块" : " · 右栏滚动自动锚定"}</h2>
+                    <PdfAnchored paperId={id as string} page={page}
+                      bbox={focusBbox?.length === 4 ? focusBbox : undefined}
+                      width={480} onMouseUp={onTextMouseUp}
+                      blocks={blocks.map((b) => ({ id: b.id, bbox: b.bbox ?? [] }))}
+                      onBlockClick={(bid) => {
+                        // Round4 反向联动：点 PDF 块热点 → 右栏译文滚动定位 + 闪高亮
+                        pdfBiPaneRef.current?.querySelector(`[data-bid="${bid}"]`)
+                          ?.scrollIntoView({ block: "center", behavior: "smooth" });
+                        flash(bid);
+                      }} />
+                  </div>
+                  <div className="card rd-pane" ref={pdfBiPaneRef} onMouseUp={onTextMouseUp}
+                    onScroll={trackSection}>
+                    <h2 className="rd-pane-head rd-pane-sticky">
+                      译文（第 {page} 页 · 点击块锚定 PDF）
+                    </h2>
+                    {blocks.map((b) => {
+                      const t = trans[b.id];
+                      return (
+                        <div key={b.id} data-bid={b.id}
+                          className={`block-item rd-bi-block${flashBid === b.id ? " flash" : ""}${t ? "" : " rd-block-dim"}`}
+                          onClick={() => { if (b.bbox?.length === 4) setFocusBbox(b.bbox); flash(b.id); }}>
+                          {b.type === "formula" ? (
+                            <p className="kv">（公式块不翻译 · 原样见左栏 PDF）</p>
+                          ) : t ? (
+                            <p className={t.format_ok ? undefined : "rd-tr-warn"}>
+                              {t.text}
+                              {!t.format_ok && <span className="chip warn rd-tr-chip">占位符校验未过 · 已回退原文</span>}
+                            </p>
+                          ) : (
+                            /* Round4 对齐修复：未译块显示原文（dimmed）而非空壳占位——
+                               右栏空壳使两侧块高结构悬殊（实测 22px vs 202px），块级
+                               滚动同步的量化误差被放大；渲染原文后两侧逐块等高对齐 */
+                            <p className="kv" title="未翻译（点上方「翻译本页」）——暂显原文">
+                              {b.text}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {blocks.length === 0 && <p className="kv">本页无内容。</p>}
+                  </div>
+                </div>
+              ) : view === "text" ? (
+                <div className="card rd-pane" ref={textPaneRef} onMouseUp={onTextMouseUp}
+                  onScroll={trackSection}>
                   {renderTextBlocks(true)}
                 </div>
-              </div>
-            ) : view === "pdf-bilingual" ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", flex: 1, minHeight: 0 }}>
-                <div className="card" style={{ marginBottom: 0, overflowY: "auto" }}>
-                  <h2 style={{ margin: "0 0 8px" }}>原版 PDF（p{page}）{focusBbox ? " · 已锚定滚动块" : " · 右栏滚动自动锚定"}</h2>
-                  <PdfAnchored paperId={id as string} page={page}
-                    bbox={focusBbox?.length === 4 ? focusBbox : undefined}
-                    width={480} onMouseUp={onTextMouseUp}
-                    blocks={blocks.map((b) => ({ id: b.id, bbox: b.bbox ?? [] }))}
-                    onBlockClick={(bid) => {
-                      // Round4 反向联动：点 PDF 块热点 → 右栏译文滚动定位 + 闪高亮
-                      pdfBiPaneRef.current?.querySelector(`[data-bid="${bid}"]`)
-                        ?.scrollIntoView({ block: "center", behavior: "smooth" });
-                      flash(bid);
-                    }} />
-                </div>
-                <div className="card" ref={pdfBiPaneRef} onMouseUp={onTextMouseUp}
-                  onScroll={trackSection}
-                  style={{ marginBottom: 0, overflowY: "auto",
-                    maxHeight: "calc(100vh - 230px)", minHeight: 320 }}>
-                  <h2 style={{ position: "sticky", top: 0, background: "var(--bg)", margin: "0 0 8px", paddingBottom: 6 }}>
-                    译文（第 {page} 页 · 点击块锚定 PDF）
-                  </h2>
-                  {blocks.map((b) => {
-                    const t = trans[b.id];
-                    return (
+              ) : (
+                <div className="grid rd-grid">
+                  <div className="card rd-pane" ref={origPaneRef} onMouseUp={onTextMouseUp}
+                    onScroll={trackSection}>
+                    <h2 className="rd-pane-head rd-pane-sticky">原文</h2>
+                    {blocks.map((b) => (
                       <div key={b.id} data-bid={b.id}
                         className={`block-item${flashBid === b.id ? " flash" : ""}`}
-                        onClick={() => { if (b.bbox?.length === 4) setFocusBbox(b.bbox); flash(b.id); }}
-                        style={{ cursor: "pointer", ...(t ? {} : { opacity: 0.5 }) }}>
-                        {b.type === "formula" ? (
-                          <p className="kv">（公式块不翻译 · 原样见左栏 PDF）</p>
-                        ) : t ? (
-                          <p style={t.format_ok ? undefined : { color: "var(--warn)" }}>
-                            {t.text}
-                            {!t.format_ok && <span className="chip warn" style={{ fontSize: 10, marginLeft: 6 }}>占位符校验未过 · 已回退原文</span>}
-                          </p>
-                        ) : (
-                          /* Round4 对齐修复：未译块显示原文（dimmed）而非空壳占位——
-                             右栏空壳使两侧块高结构悬殊（实测 22px vs 202px），块级
-                             滚动同步的量化误差被放大；渲染原文后两侧逐块等高对齐 */
-                          <p className="kv" title="未翻译（点上方「翻译本页」）——暂显原文">
-                            {b.text}
-                          </p>
-                        )}
+                        onMouseEnter={(e) => onBlockEnter(e, b.id)}
+                        onMouseLeave={onBlockLeave}>
+                        {renderBlockBody(b, false)}
                       </div>
-                    );
-                  })}
-                  {blocks.length === 0 && <p className="kv">本页无内容。</p>}
-                </div>
-              </div>
-            ) : view === "text" ? (
-              <div className="card" ref={textPaneRef} onMouseUp={onTextMouseUp}
-                onScroll={trackSection}
-                style={{ marginBottom: 0, flex: 1, overflowY: "auto", position: "relative",
-                  maxHeight: "calc(100vh - 230px)" }}>
-                {renderTextBlocks(true)}
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", flex: 1, minHeight: 0 }}>
-                <div className="card" ref={origPaneRef} onMouseUp={onTextMouseUp}
-                  onScroll={trackSection}
-                  style={{ marginBottom: 0, overflowY: "auto",
-                    maxHeight: "calc(100vh - 230px)", minHeight: 320 }}>
-                  <h2 style={{ position: "sticky", top: 0, background: "var(--bg)", margin: 0, paddingBottom: 6 }}>原文</h2>
-                  {blocks.map((b) => (
-                    <div key={b.id} data-bid={b.id}
-                      className={`block-item${flashBid === b.id ? " flash" : ""}`}
-                      onMouseEnter={(e) => onBlockEnter(e, b.id)}
-                      onMouseLeave={onBlockLeave}>
-                      {renderBlockBody(b, false)}
-                    </div>
-                  ))}
-                  {blocks.length === 0 && <p className="kv">本页无内容。</p>}
-                </div>
-                <div className="card" ref={zhPaneRef}
-                  style={{ marginBottom: 0, overflowY: "auto",
-                    maxHeight: "calc(100vh - 230px)", minHeight: 320 }}>
-                  <h2 style={{ position: "sticky", top: 0, background: "var(--bg)", margin: 0, paddingBottom: 6 }}>译文（block 级对齐）</h2>
-                  {blocks.map((b) => {
-                    const t = trans[b.id];
-                    return (
-                      <div key={b.id} data-bid={b.id} className="block-item"
-                        style={!t ? { opacity: 0.45, background: "var(--surface-2)", borderRadius: 6 } : undefined}>
-                        {b.type === "formula" ? (
-                          <p className="kv">（公式块不翻译 · KaTeX 见左栏）</p>
-                        ) : t ? (
-                          <p style={t.format_ok ? undefined : { color: "var(--warn)" }}>
-                            {t.text}
-                            {!t.format_ok && <span className="chip warn" style={{ fontSize: 10, marginLeft: 6 }}>占位符校验未过 · 已回退原文</span>}
-                          </p>
-                        ) : (
-                          /* Round4 对齐修复：未译块显示原文（dimmed）而非空壳占位——
-                             右栏空壳使两侧块高结构悬殊（实测 22px vs 202px），块级
-                             滚动同步的量化误差被放大；渲染原文后两侧逐块等高对齐 */
-                          <p className="kv" title="未翻译（点上方「翻译本页」）——暂显原文">
-                            {b.text}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {(view !== "pdf" && isPaperDoc && refs.length > 0) && (
-              <div className={`card acc${refsOpen ? " open" : ""}`} ref={refsPanelRef}
-                style={{ marginBottom: 0 }}>
-                <h2 className="acc-trigger" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}
-                  onClick={() => setRefsOpen((v) => !v)}
-                  title={refsOpen ? "收起参考文献" : "展开参考文献"}>
-                  References（{refs.length} 条 · 点击条目跳到正文首个引用处）
-                  <span className="acc-caret">▸</span>
-                  {refQuality && (
-                    <span className={`chip ${hideCheapRefs ? "accent" : ""}`} style={{ cursor: "pointer", fontSize: 10 }}
-                      onClick={(e) => { e.stopPropagation(); setHideCheapRefs((v) => !v); }}
-                      title="可逆过滤：只隐藏「凑数引用」（权重 0.1）；无引用句的条目保持显示为中性态；再次点击恢复">
-                      {hideCheapRefs ? "已隐藏凑数（点击恢复）" : "隐藏凑数引用"}
-                    </span>
-                  )}
-                  {refQuality && (
-                    <span style={{ fontSize: 10, color: "var(--ink-3)" }}>
-                      实质 {Object.values(refQuality).filter((q) => q.cls === "substantive").length}
-                      · 背景 {Object.values(refQuality).filter((q) => q.cls === "background").length}
-                      · 凑数 {Object.values(refQuality).filter((q) => q.cls === "perfunctory").length}
-                    </span>
-                  )}
-                </h2>
-                <div className="acc-body"><div className="acc-inner"
-                  style={{ maxHeight: 260, overflowY: "auto" }}>
-                {refs
-                  .filter((r) => !hideCheapRefs || refQuality?.[r.index]?.cls !== "perfunctory")
-                  .map((r) => {
-                  const inLib = r.arxiv_id && libraryArxivIds.has(r.arxiv_id.replace(/v\d+$/, ""));
-                  const cited = fullRefsIndex.get(r.index) ?? [];
-                  const q = refQuality?.[r.index];
-                  return (
-                    <div key={r.index} data-refidx={r.index}
-                      onClick={() => jumpFromRef(r.index)}
-                      title={q ? q.examples.join("\n——\n") : undefined}
-                      style={{
-                        display: "flex", gap: 8, alignItems: "baseline", cursor: "pointer",
-                        padding: "4px 6px", borderRadius: 6,
-                        background: highlightRef === r.index ? "var(--accent-soft)" : undefined,
-                      }}>
-                      <b className="kv" style={{ minWidth: 34 }}>[{r.index}]</b>
-                      <span style={{ fontSize: 12, flex: 1 }}>
-                        {r.title || r.raw || "（未解析出标题）"}
-                      </span>
-                      {q && (
-                        <span className={`chip ${q.cls === "substantive" ? "ok" : q.cls === "perfunctory" ? "warn" : ""}`}
-                          style={{ fontSize: 10 }}
-                          title={`含金量 ${q.weight}（${q.mention_count} 处引用句）`}>
-                          {q.cls === "substantive" ? "实质" : q.cls === "background" ? "背景" : "凑数"}
-                        </span>
-                      )}
-                      {q?.intent && (
-                        <span className="chip" style={{ fontSize: 10 }}
-                          title="出向引用意图（深挖工程 1b.1）">
-                          {{ uses: "沿用", compares: "对比", critiques: "质疑",
-                             background: "背景", perfunctory: "凑数" }[q.intent] ?? q.intent}
-                        </span>
-                      )}
-                      {!q && refQuality && <span className="kv" style={{ fontSize: 10 }}>无引用句</span>}
-                      {r.arxiv_id && <span className="chip" style={{ fontSize: 10 }}>{r.arxiv_id}</span>}
-                      {inLib && <span className="chip ok" style={{ fontSize: 10 }}>库内</span>}
-                      {cited.length > 0 && (
-                        <span className="chip" style={{ fontSize: 10 }} title="正文出现次数（当前页）">
-                          正文 ×{cited.length}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-                </div></div>
-              </div>
-            )}
-
-            {pageFigures.filter((f) => f.image_path).map((f, i) => (
-              <AccCard key={f.id} defaultOpen style={{ marginBottom: 0 }}
-                title={<span>图 {f.id}（第 {f.page + 1} 页）{f.caption ? `· ${f.caption.slice(0, 60)}` : ""}</span>}>
-                <img src={`${API}/api/papers/${id}/figure/${f.id}`} alt={f.caption || f.id}
-                  style={{ maxWidth: "100%", borderRadius: "var(--radius-sm)" }}
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-              </AccCard>
-            ))}
-
-            {(pageData?.tables ?? []).filter((t) => t.page === page - 1).map((t, i) => (
-              <AccCard key={t.id} style={{ marginBottom: 0 }}
-                title={<span>表格 {t.id}（第 {t.page + 1} 页）</span>}>
-                {t.headers?.length ? (
-                  <div style={{ overflowX: "auto" }}>
-                    <table className="three-line">
-                      <thead>
-                        <tr>{t.headers.map((h, i2) => <th key={i2}>{h}</th>)}</tr>
-                      </thead>
-                      <tbody>
-                        {(t.rows ?? []).map((row, ri) => (
-                          <tr key={ri}>{row.map((c, ci) => <td key={ci}>{c}</td>)}</tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    ))}
+                    {blocks.length === 0 && <p className="kv">本页无内容。</p>}
                   </div>
-                ) : (
-                  <pre style={{ fontSize: "var(--text-xs)", overflowX: "auto", margin: 0 }}>{t.markdown}</pre>
-                )}
-              </AccCard>
-            ))}
-          </div>
-
-          {/* 子午星图 P5：右栏（批注 / 图表索引，可收起） */}
-          <aside className={`reader-side${sideOpen ? "" : " closed"}`}
-            aria-label="批注与图表索引">
-            <div className="card" style={{ marginBottom: 0 }}>
-              <h2 style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 0 }}>
-                批注与划线
-                <span className="chip num" style={{ marginLeft: "auto", fontSize: 10 }}>
-                  {annos.length}
-                </span>
-                <button type="button" className="mini-btn" style={{ marginLeft: 4 }}
-                  title={sideOpen ? "收起右栏" : "展开右栏"}
-                  onClick={() => setSideOpen((v) => !v)}>
-                  {sideOpen ? "›" : "‹"}
-                </button>
-              </h2>
-              {annos.length === 0 && (
-                <p className="kv muted">选中文本 → 划词浮窗「划线」，即可收藏到此（点条目跳块，✕ 删除）。</p>
+                  <div className="card rd-pane" ref={zhPaneRef}>
+                    <h2 className="rd-pane-head rd-pane-sticky">译文（block 级对齐）</h2>
+                    {blocks.map((b) => {
+                      const t = trans[b.id];
+                      return (
+                        <div key={b.id} data-bid={b.id}
+                          className={`block-item${t ? "" : " rd-block-pending"}`}>
+                          {b.type === "formula" ? (
+                            <p className="kv">（公式块不翻译 · KaTeX 见左栏）</p>
+                          ) : t ? (
+                            <p className={t.format_ok ? undefined : "rd-tr-warn"}>
+                              {t.text}
+                              {!t.format_ok && <span className="chip warn rd-tr-chip">占位符校验未过 · 已回退原文</span>}
+                            </p>
+                          ) : (
+                            /* Round4 对齐修复：未译块显示原文（dimmed）而非空壳占位——
+                               右栏空壳使两侧块高结构悬殊（实测 22px vs 202px），块级
+                               滚动同步的量化误差被放大；渲染原文后两侧逐块等高对齐 */
+                            <p className="kv" title="未翻译（点上方「翻译本页」）——暂显原文">
+                              {b.text}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
-              {[...annos].reverse().map((a) => (
-                <button key={a.id} type="button" className="anno-item"
-                  onClick={() => {
-                    if (a.page !== page) { setPage(a.page); }
-                    setPendingBid(a.block_id || null);
-                  }}
-                  title={(a.quote || a.note || "").slice(0, 80)}>
-                  <b className="kv" style={{ minWidth: 40 }}>[p{a.page}]</b>
-                  <span style={{ flex: 1, fontSize: 12, overflow: "hidden",
-                    textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {a.note || a.quote || "(无文本)"}
-                  </span>
-                  <span className="anno-del"
-                    onClick={(e) => { e.stopPropagation(); removeHighlight(a.id); }}>✕</span>
-                </button>
+
+              {(view !== "pdf" && isPaperDoc && refs.length > 0) && (
+                <div className={`card acc rd-refs${refsOpen ? " open" : ""}`} ref={refsPanelRef}>
+                  <h2 className="acc-trigger rd-acc-head"
+                    onClick={() => setRefsOpen((v) => !v)}
+                    title={refsOpen ? "收起参考文献" : "展开参考文献"}>
+                    References（{refs.length} 条 · 点击条目跳到正文首个引用处）
+                    <span className="acc-caret"><ChevronRight size={12} /></span>
+                    {refQuality && (
+                      <span className={`chip rd-chip-btn${hideCheapRefs ? " accent" : ""}`}
+                        onClick={(e) => { e.stopPropagation(); setHideCheapRefs((v) => !v); }}
+                        title="可逆过滤：只隐藏「凑数引用」（权重 0.1）；无引用句的条目保持显示为中性态；再次点击恢复">
+                        {hideCheapRefs ? "已隐藏凑数（点击恢复）" : "隐藏凑数引用"}
+                      </span>
+                    )}
+                    {refQuality && (
+                      <span className="rd-ref-sum">
+                        实质 {Object.values(refQuality).filter((q) => q.cls === "substantive").length}
+                        · 背景 {Object.values(refQuality).filter((q) => q.cls === "background").length}
+                        · 凑数 {Object.values(refQuality).filter((q) => q.cls === "perfunctory").length}
+                      </span>
+                    )}
+                  </h2>
+                  <div className="acc-body"><div className="acc-inner rd-refs-list">
+                    {refs
+                      .filter((r) => !hideCheapRefs || refQuality?.[r.index]?.cls !== "perfunctory")
+                      .map((r) => {
+                        const inLib = r.arxiv_id && libraryArxivIds.has(r.arxiv_id.replace(/v\d+$/, ""));
+                        const cited = fullRefsIndex.get(r.index) ?? [];
+                        const q = refQuality?.[r.index];
+                        return (
+                          <div key={r.index} data-refidx={r.index}
+                            onClick={() => jumpFromRef(r.index)}
+                            title={q ? q.examples.join("\n——\n") : undefined}
+                            className={`rd-ref-row${highlightRef === r.index ? " on" : ""}`}>
+                            <b className="kv rd-ref-idx">[{r.index}]</b>
+                            <span className="rd-ref-title">
+                              {r.title || r.raw || "（未解析出标题）"}
+                            </span>
+                            {q && (
+                              <span className={`chip ${q.cls === "substantive" ? "ok" : q.cls === "perfunctory" ? "warn" : ""}`}
+                                title={`含金量 ${q.weight}（${q.mention_count} 处引用句）`}>
+                                {q.cls === "substantive" ? "实质" : q.cls === "background" ? "背景" : "凑数"}
+                              </span>
+                            )}
+                            {q?.intent && (
+                              <span className="chip"
+                                title="出向引用意图（深挖工程 1b.1）">
+                                {{ uses: "沿用", compares: "对比", critiques: "质疑",
+                                   background: "背景", perfunctory: "凑数" }[q.intent] ?? q.intent}
+                              </span>
+                            )}
+                            {!q && refQuality && <span className="kv rd-ref-sum">无引用句</span>}
+                            {r.arxiv_id && <span className="chip">{r.arxiv_id}</span>}
+                            {inLib && <span className="chip ok">库内</span>}
+                            {cited.length > 0 && (
+                              <span className="chip" title="正文出现次数（当前页）">
+                                正文 ×{cited.length}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div></div>
+                </div>
+              )}
+
+              {pageFigures.filter((f) => f.image_path).map((f) => (
+                <AccCard key={f.id} defaultOpen
+                  title={<span>图 {f.id}（第 {f.page + 1} 页）{f.caption ? `· ${f.caption.slice(0, 60)}` : ""}</span>}>
+                  <img src={`${API}/api/papers/${id}/figure/${f.id}`} alt={f.caption || f.id}
+                    className="rd-fig-img"
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                </AccCard>
+              ))}
+
+              {(pageData?.tables ?? []).filter((t) => t.page === page - 1).map((t) => (
+                <AccCard key={t.id}
+                  title={<span>表格 {t.id}（第 {t.page + 1} 页）</span>}>
+                  {t.headers?.length ? (
+                    <div className="rd-table-wrap">
+                      <table className="three-line">
+                        <thead>
+                          <tr>{t.headers.map((h, i2) => <th key={i2}>{h}</th>)}</tr>
+                        </thead>
+                        <tbody>
+                          {(t.rows ?? []).map((row, ri) => (
+                            <tr key={ri}>{row.map((c, ci) => <td key={ci}>{c}</td>)}</tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <pre className="rd-table-pre">{t.markdown}</pre>
+                  )}
+                </AccCard>
               ))}
             </div>
-            <div className="card">
-              <h2 style={{ marginTop: 0 }}>图表索引（{outline.figures.length}）</h2>
-              {outline.figures.length === 0 && <p className="kv muted">本文档未解析出图表。</p>}
-              <div style={{ maxHeight: 260, overflowY: "auto" }}>
-                {outline.figures.map((f) => (
-                  <button key={f.id} type="button" className="anno-item"
-                    onClick={() => { if (f.page + 1 !== page) setPage(f.page + 1); }}
-                    title={f.caption || f.id}>
-                    <b className="kv" style={{ minWidth: 40 }}>[p{f.page + 1}]</b>
-                    <span style={{ flex: 1, fontSize: 12, overflow: "hidden",
-                      textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {f.caption || f.id}
+
+            {/* 子午星图 P5：右栏（批注 / 图表索引，可收起） */}
+            <aside className={`rd-side${sideOpen ? "" : " closed"}`}
+              aria-label="批注与图表索引">
+              <div className="card">
+                <h2 className="rd-side-head">
+                  批注与划线
+                  <span className="chip num rd-side-count">
+                    {annos.length}
+                  </span>
+                </h2>
+                {annos.length === 0 && (
+                  <p className="kv muted">选中文本 → 划词浮窗「划线」，即可收藏到此（点条目跳块，点 × 删除）。</p>
+                )}
+                {[...annos].reverse().map((a) => (
+                  <button key={a.id} type="button" className="anno-item"
+                    onClick={() => {
+                      if (a.page !== page) { setPage(a.page); }
+                      setPendingBid(a.block_id || null);
+                    }}
+                    title={(a.quote || a.note || "").slice(0, 80)}>
+                    <b className="kv rd-side-idx">[p{a.page}]</b>
+                    <span className="rd-side-item-main">
+                      {a.note || a.quote || "(无文本)"}
                     </span>
+                    <span className="anno-del"
+                      onClick={(e) => { e.stopPropagation(); removeHighlight(a.id); }}><X size={12} /></span>
                   </button>
                 ))}
               </div>
-            </div>
-          </aside>
+              <div className="card">
+                <h2>图表索引（{outline.figures.length}）</h2>
+                {outline.figures.length === 0 && <p className="kv muted">本文档未解析出图表。</p>}
+                <div className="rd-side-list">
+                  {outline.figures.map((f) => (
+                    <button key={f.id} type="button" className="anno-item"
+                      onClick={() => { if (f.page + 1 !== page) setPage(f.page + 1); }}
+                      title={f.caption || f.id}>
+                      <b className="kv rd-side-idx">[p{f.page + 1}]</b>
+                      <span className="rd-side-item-main">
+                        {f.caption || f.id}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
 
       {/* 沉浸态:左侧浮动目录按钮 + 抽屉(隐藏侧边栏后的导航补偿) */}
       {immersive && (
         <>
-          <button className="toc-float" data-testid="toc-float" title="目录（章节树）"
+          <button type="button" className="icon-btn outline toc-float" data-testid="toc-float"
+            title="目录（章节树）" aria-label="目录（章节树）"
             onClick={() => setTocDrawer((v) => !v)}>
             <List size={16} />
           </button>
@@ -1820,28 +1839,27 @@ function ReaderInner() {
         const blk = (pageData?.blocks ?? []).find((b) => b.id === hoverTrans.bid);
         const t = blk ? trans[blk.id] : undefined;
         return (
-          <div className="card rd-toast" style={{ right: 20, left: "auto", bottom: "auto",
-            top: Math.min(hoverTrans.y + 14, window.innerHeight - 220), width: 340, maxWidth: "90vw" }}
+          <div className="card rd-toast rd-hover-pop"
+            style={{ top: Math.min(hoverTrans.y + 14, window.innerHeight - 220) }}
             onMouseLeave={() => setHoverTrans(null)}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <b style={{ fontSize: 12 }}>悬停翻译（{hoverTrans.bid}）</b>
-              <button className="chip" style={{ cursor: "pointer" }}
-                onClick={() => setHoverTrans(null)}>✕</button>
+            <div className="rd-pop-head">
+              <b>悬停翻译（{hoverTrans.bid}）</b>
+              <button type="button" className="icon-btn xs" aria-label="关闭悬停翻译"
+                onClick={() => setHoverTrans(null)}><X size={14} /></button>
             </div>
             {!blk && <p className="kv">块不在当前页。</p>}
             {blk?.type === "formula" && <p className="kv">公式块不翻译（LaTeX 原样保留）。</p>}
             {blk && blk.type !== "formula" && (
               <>
                 {t ? (
-                  <p style={{ fontSize: 13, margin: "8px 0 0" }}
-                    className={t.format_ok ? undefined : "kv"}
+                  <p className={`rd-hover-tr${t.format_ok ? "" : " kv"}`}
                     title={t.format_ok ? undefined : "占位符校验未过 · 已回退原文"}>
                     {t.text}
                   </p>
                 ) : (
                   <>
-                    <p className="kv" style={{ margin: "8px 0 4px" }}>未翻译（悬停不调用 LLM）。</p>
-                    <button className="chip accent" style={{ cursor: "pointer", fontSize: 11 }}
+                    <p className="kv rd-hover-hint">未翻译（悬停不调用 LLM）。</p>
+                    <button type="button" className="mini-btn"
                       disabled={!!translating}
                       onClick={() => translateOneBlock(blk.id)}>
                       {translating ? "翻译中…" : "翻译本块"}
@@ -1853,6 +1871,16 @@ function ReaderInner() {
           </div>
         );
       })()}
+
+      {/* v4：window.confirm → ConfirmDialog（受控式；确认后逻辑与原 confirm 一致） */}
+      <ConfirmDialog
+        open={confirmState !== null}
+        onOpenChange={(o) => { if (!o) settleConfirm(false); }}
+        title={confirmState?.title ?? ""}
+        desc={confirmState?.desc}
+        confirmLabel={confirmState?.confirmLabel ?? "确认"}
+        danger={confirmState?.danger}
+        onConfirm={() => settleConfirm(true)} />
 
       {toast && <div className="rd-toast">{toast}</div>}
     </>

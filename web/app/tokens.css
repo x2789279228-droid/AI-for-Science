@@ -1,28 +1,32 @@
 /* ============================================================
- * Meridian 设计令牌 v2.0（唯一取值依据）
- * 三层：Primitive → Semantic → Component
- * 规则：组件样式只准引用 Semantic / Component 层，禁止写死色值。
- * v3 变更：四皮肤体系（riso/majorelle/wuxia/stage/stamp/island/纹理/衬线展示体）
- * 全部下线，单一浅色「锌灰 + 品牌蓝」主题；新增 --ring 聚焦柔环、
- * --radius-xl/2xl、--dur/--dur-slow、--sidebar-bg、--content-w/--page-w。
+ * Meridian 设计令牌 v3.0（清言式设计系统 · 唯一取值依据）
+ * 取值基准：chatglm.cn 实测（1440×900 计算样式 + 样式源规则）。
+ *
+ * 分层：Primitive（原始阶）→ Semantic（语义层，组件唯一取色层）→ Component（尺寸/布局）。
+ * 规则：
+ *   1. 组件样式只引用 Semantic / Component 层；颜色、字号、行高不写死。
+ *   2. 字号与行高成对出现（--text-* / --lh-*）；字重只用 400 / 500 / 600。
+ *   3. 深色模式预留：只需在 [data-theme="dark"] 覆盖 Semantic 层，Primitive 不动。
  * 详见 docs/design-tokens.md
  * ============================================================ */
 
 :root {
-  /* ---------- 1. Primitive：中性锌灰阶 ---------- */
-  --gray-0: #ffffff;
-  --gray-25: #fafafa;
-  --gray-50: #f7f7f8;
-  --gray-100: #f2f2f3;
-  --gray-200: #e6e6e8;
-  --gray-300: #d4d4d8;
-  --gray-400: #a1a1aa;
-  --gray-500: #71717a;
-  --gray-600: #52525b;
-  --gray-700: #3f3f46;
-  --gray-800: #27272a;
-  --gray-900: #18181b;
-  --gray-950: #0f0f10;
+  color-scheme: light;
+
+  /* ---------- 1. Primitive：墨灰阶（带蓝调的中性阶，非纯锌灰） ---------- */
+  --gray-0: #ffffff;    /* 卡片 / 输入框 / 浮层 */
+  --gray-25: #fbfbfc;   /* 侧栏渐变起 */
+  --gray-50: #fafaf8;   /* 页面底（暖白） */
+  --gray-100: #f6f7f9;  /* 填充块：分段控件轨 / 表头 / 代码块 */
+  --gray-200: #f4f5f7;  /* 侧栏渐变止 */
+  --gray-300: #eeeeee;  /* 弱边 */
+  --gray-400: #e5e5e5;  /* 常规边 */
+  --gray-500: #d3d7dd;  /* 控件边 / 滚动条 */
+  --gray-600: #b0b7c0;  /* 四级文字：占位 / 禁用 / 页脚 */
+  --gray-700: #656f7e;  /* 三级文字：说明 / 时间 / 弱图标（白底 5.1:1；侧栏渐变下端 4.7:1，均过 AA） */
+  --gray-800: #5f6978;  /* 三级强调 / 中性徽章文字 */
+  --gray-900: #4f5866;  /* 次级文字 */
+  --gray-950: #1a2029;  /* 主文字 / 主按钮底 */
 
   /* ---------- 1. Primitive：品牌蓝阶 ---------- */
   --blue-50: #eef3ff;
@@ -34,97 +38,168 @@
   --blue-600: #2456e6;
   --blue-700: #1d43b8;
 
-  /* ---------- 1. Primitive：中性收敛层（遮罩/选区/DiffLens 高亮） ---------- */
-  --overlay: rgba(24, 24, 27, 0.40);           /* 全屏遮罩（抽屉/浮层） */
-  --overlay-soft: rgba(24, 24, 27, 0.28);
-  --overlay-heavy: rgba(24, 24, 27, 0.55);
-  --sel: rgba(36, 86, 230, 0.25);              /* PDF 文本层选区 */
-  --diff-add: #2e8b57;                         /* DiffLens 新增语义 */
+  /* ---------- 1. Primitive：透明填充（悬停 / 气泡，随底色自适应） ---------- */
+  --fill-4: rgba(79, 88, 102, 0.04);
+  --fill-6: rgba(79, 88, 102, 0.06);
+  --fill-8: rgba(79, 88, 102, 0.08);
+  --fill-12: rgba(79, 88, 102, 0.12);
+  --fill-16: rgba(79, 88, 102, 0.16);
+
+  /* ---------- 1. Primitive：遮罩 / 选区 / DiffLens ---------- */
+  --overlay: rgba(26, 32, 41, 0.30);
+  --overlay-soft: rgba(26, 32, 41, 0.20);
+  --overlay-heavy: rgba(26, 32, 41, 0.55);
+  --sel: rgba(36, 86, 230, 0.25);
+  --diff-add: #2e8b57;
   --diff-add-ink: #236b44;
-  --hl-insert: #d3f5ce;                        /* DiffLens 行内高亮三态 */
+  --hl-insert: #d3f5ce;
   --hl-replace: #ffe89e;
   --hl-delete: #ffd2d2;
 
-  /* ---------- 2. Semantic：语义色（组件唯一取色层） ---------- */
-  --bg: var(--gray-0);             /* 主区底色（白） */
-  --sidebar-bg: var(--gray-50);    /* 侧栏底（浅灰） */
-  --surface: var(--gray-0);        /* 卡片/浮层 */
-  --surface-2: var(--gray-100);    /* 悬停/嵌套块/composer 填充 */
-  --surface-3: var(--gray-200);    /* 更深一档填充 */
-  --ink: var(--gray-900);          /* 主文字 */
-  --ink-2: var(--gray-500);        /* 次级文字 */
-  --ink-3: var(--gray-400);        /* 弱化/占位 */
-  --line: var(--gray-200);         /* 常规 1px 边 */
-  --line-strong: var(--gray-300);  /* 强边/控件边 */
+  /* ---------- 2. Semantic：底色与面 ---------- */
+  --bg: var(--gray-0);                    /* 主区底：对话页 / 内页（白） */
+  --bg-home: var(--gray-50);              /* 首页空态底（暖白） */
+  --sidebar-bg: linear-gradient(180deg, var(--gray-25) 0%, var(--gray-200) 100%);
+  --sidebar-line: var(--gray-300);
+  --surface: var(--gray-0);               /* 卡片 / 浮层 / 输入框 */
+  --surface-2: var(--gray-100);           /* 嵌套填充（旧引用面） */
+  --surface-3: var(--fill-8);
+  --bubble: var(--fill-8);                /* 用户气泡 */
+
+  /* ---------- 2. Semantic：文字 ---------- */
+  --ink: var(--gray-950);                 /* 主文字 */
+  --ink-2: var(--gray-900);               /* 次级文字 */
+  --ink-3: var(--gray-700);               /* 三级：说明 / 时间 */
+  --ink-4: var(--gray-600);               /* 四级：占位 / 禁用 / 页脚 */
+
+  /* ---------- 2. Semantic：边线与悬停 ---------- */
+  --line: var(--gray-400);                /* 常规 1px 边 */
+  --line-soft: var(--gray-300);           /* 弱边 */
+  --line-strong: var(--gray-500);         /* 控件边 */
+  --hover-1: var(--fill-4);
+  --hover-2: var(--fill-6);
+  --hover-3: var(--fill-8);
+  --hover-4: var(--fill-12);
+  --hover-5: var(--fill-16);
+
+  /* ---------- 2. Semantic：强调（只落：链接 / 激活图标 / 开启态） ---------- */
   --accent: var(--blue-600);
   --accent-hover: var(--blue-700);
-  --accent-soft: var(--blue-50);   /* 选中/强调底 */
+  --accent-soft: var(--blue-50);
   --accent-border: var(--blue-200);
-  --accent-contrast: #ffffff;      /* 压在 accent 上的文字色 */
-  --hl-border: var(--blue-400);    /* 强调描边（翻面等装饰边，v3 收敛为蓝） */
-  --grad-brand: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-500) 100%);
-  --grad-brand-soft: linear-gradient(135deg, var(--blue-50) 0%, var(--blue-100) 100%);
-  --glow: rgba(36, 86, 230, 0.28);
-  --glow-soft: rgba(36, 86, 230, 0.12);
-  --ring: 0 0 0 4px rgba(36, 86, 230, 0.10);   /* 聚焦柔环（focus-within） */
-  --ok: #067647;
-  --ok-soft: #e6f4ee;
-  --warn: #b25e09;
-  --warn-soft: #fff4e5;
-  --danger: #d92d20;
-  --danger-soft: #fee4e2;
+  --accent-contrast: #ffffff;
+  --link: #0b58cf;
+
+  /* ---------- 2. Semantic：按钮 ---------- */
+  --btn-primary-bg: var(--gray-950);      /* 主按钮：墨黑胶囊（中性，不用品牌色） */
+  --btn-primary-fg: var(--gray-0);
+  --btn-primary-hover: rgba(26, 32, 41, 0.80);
+  --btn-secondary-bg: var(--gray-0);
+  --btn-secondary-fg: var(--gray-950);
+  --btn-secondary-border: var(--gray-500);
+
+  /* ---------- 2. Semantic：反色面（toast 等深底上的文字与图标） ---------- */
+  --inverse-bg: rgba(26, 32, 41, 0.96);
+  --inverse-fg: var(--gray-0);
+  --inverse-fg-2: rgba(255, 255, 255, 0.70);
+  --inverse-line: rgba(255, 255, 255, 0.25);
+  --inverse-ok: #7ee2a8;               /* 深底上的成功图标（状态色提亮版） */
+  --inverse-err: #ff9a94;              /* 深底上的错误图标 */
+  --stop-bg: rgba(73, 179, 252, 0.20); /* 停止生成钮底（浅蓝，区别于墨黑主按钮） */
+
+  /* ---------- 2. Semantic：状态 ---------- */
+  --ok: #067647;      --ok-soft: #e6f4ee;      --ok-dot: #3ac45a;
+  --warn: #b25e09;    --warn-soft: #fff4e5;    --warn-dot: #f58323;
+  --danger: #d92d20;  --danger-soft: #fee4e2;  --danger-dot: #f3554f;
 
   /* ClaimTrace 四态（论断校验语义色） */
-  --claim-ok: var(--ok);                       /* supported 已验证 */
-  --claim-check: var(--warn);                  /* needs_check 需核对 */
-  --claim-bad: var(--danger);                  /* unsupported 未验证 */
-  --claim-absent: var(--gray-500);             /* absent 未涉及（中性灰，≠unsupported 红） */
+  --claim-ok: var(--ok);
+  --claim-check: var(--warn);
+  --claim-bad: var(--danger);
+  --claim-absent: var(--gray-800);        /* absent 未涉及：中性灰，≠ unsupported 红 */
 
-  /* ---------- 3. Component / Layout ---------- */
-  --sidebar-w: 240px;
-  --sidebar-collapsed-w: 56px;
-  --topbar-h: 56px;
-  --content-w: 765px;            /* 对话/消息列最大宽 */
-  --page-w: 1080px;              /* 内页内容最大宽 */
+  /* ---------- 3. Component：字体与排版 ---------- */
+  --font: "PingFang SC", Arial, "Microsoft YaHei", "微软雅黑", "Noto Sans SC",
+    "Source Han Sans SC", sans-serif;
+  --font-display: "Space Grotesk", "Segoe UI", Arial, sans-serif;   /* 仅品牌字标 */
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, Menlo, monospace;
+  --font-data: var(--font-mono);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 24px;
-  --radius-full: 999px;
+  --text-xs: 12px;    --lh-xs: 16px;      /* 说明 / 页脚 / 快捷键 */
+  --text-sm: 13px;    --lh-sm: 20px;      /* 小控件 / 胶囊文字 */
+  --text-md: 14px;    --lh-md: 20px;      /* 界面文字：导航 / 按钮 / 表格 */
+  --text-lg: 15px;    --lh-lg: 27px;      /* 输入框 */
+  --text-body: 16px;  --lh-body: 27px;    /* 对话正文 / 用户气泡 */
+  --text-h4: 16px;    --lh-h4: 27px;
+  --text-h3: 18px;    --lh-h3: 30px;
+  --text-h2: 20px;    --lh-h2: 30px;
+  --text-h1: 24px;    --lh-h1: 32px;      /* 内页标题 / 统计大数 */
+  --text-hero: 32px;  --lh-hero: 46px;    /* 首页问候语 */
+  --lh-relaxed: 24px;                     /* 14px 的长段落 / 代码块（内页说明文字，1.71） */
+  --lh-loose: 28px;                        /* 14px 的可折叠标题行（深度思考、手风琴表头，参考站实测） */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
 
-  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.06);
-  --shadow-md: 0 8px 24px -8px rgba(24, 24, 27, 0.14);
-  --shadow-lg: 0 24px 64px -24px rgba(24, 24, 27, 0.28);
-
-  /* 动效令牌（v3 克制度：仅 120–220ms 过渡，无弹性 overshoot 动画层） */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);   /* 兼容旧引用；v3 同 ease-out */
-  --dur-fast: 0.12s;
-  --dur: 0.15s;
-  --dur-slow: 0.22s;
-  --dur-base: 0.15s;                               /* 兼容旧引用 */
-
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-lg: 15px;
-  --text-xl: 17px;
-  --text-2xl: 20px;
-  --text-3xl: 28px;
-  --text-h1: 26px;   /* 页面主标题统一字号 */
-
+  /* ---------- 3. Component：间距（4px 网格） ---------- */
+  --space-05: 2px;
   --space-1: 4px;
+  --space-15: 6px;
   --space-2: 8px;
+  --space-25: 10px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
 
-  --font: -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --font-data: var(--font-mono);   /* 数据体：E# 编号/页码/耗时/路径 chip */
+  /* ---------- 3. Component：圆角 / 阴影 ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;      /* 输入框 */
+  --radius-2xl: 24px;     /* 对话框 */
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(26, 32, 41, 0.06);
+  --shadow-md: 0 4px 8px rgba(34, 34, 34, 0.08);                 /* 菜单 / 浮层 */
+  --shadow-lg: 0 22px 44px rgba(15, 23, 42, 0.08);               /* 抽屉 */
+  --shadow-composer: 0 2px 6px rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.03);                             /* 输入框 */
+  --ring: 0 0 0 3px rgba(36, 86, 230, 0.10);                     /* 聚焦柔环 */
+
+  /* ---------- 3. Component：尺寸 ---------- */
+  --icon-sm: 14px;
+  --icon: 16px;
+  --icon-lg: 20px;
+  --ctl-xs: 24px;         /* 消息操作栏图标钮 */
+  --ctl-sm: 28px;         /* 顶栏 / 侧栏头部图标钮 */
+  --ctl: 32px;            /* 标准图标钮 / 行高 */
+  --ctl-lg: 36px;         /* 内页输入框 */
+  --avatar: 32px;
+
+  /* ---------- 3. Component：布局 ---------- */
+  --sidebar-w: 260px;
+  --sidebar-collapsed-w: 56px;
+  --topbar-h: 56px;
+  --chat-col: 896px;      /* 对话列：消息 / 输入框 / 空态同宽 */
+  --content-w: var(--chat-col);
+  --page-w: 1080px;       /* 内页内容最大宽 */
+
+  /* ---------- 3. Component：层级 ---------- */
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* ---------- 3. Component：动效（克制：仅透明度 / 背景 / 位移） ---------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 0.12s;
+  --dur: 0.15s;
+  --dur-slow: 0.2s;
 }

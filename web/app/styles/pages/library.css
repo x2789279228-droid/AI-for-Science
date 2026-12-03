@@ -1,0 +1,67 @@
+/* ============================================================
+ * 文献库（/library）— v4 清言式设计系统
+ * 区块：页头 / 上传区 / 上传队列 / 去重预警 / 文献行与行内重命名 /
+ *       版本族（平面列表，无 3D 翻转）/ 归档手风琴
+ * 自定义类前缀 .lib-；基元（card / row-item / chip / progress / mini-btn /
+ * input / alert / acc）直接复用 ui.css。
+ * ============================================================ */
+
+/* ============ 上传区：拖拽虚线框 ============ */
+.lib-drop {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  padding: var(--space-6);
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-lg);
+  text-align: center; cursor: pointer; color: var(--ink-2);
+  transition: border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
+}
+.lib-drop:hover, .lib-drop.drag {
+  border-color: var(--accent); background: var(--accent-soft);
+}
+.lib-drop b { font-weight: var(--weight-semibold); color: var(--ink); }
+.lib-drop small { font-size: var(--text-xs); line-height: var(--lh-xs); }
+.lib-file-input { display: none; }
+
+/* ============ 上传队列（row-item 列表） ============ */
+.queue-list { display: flex; flex-direction: column; margin-top: var(--space-3); }
+.queue-item .progress { margin-top: var(--space-1); }
+.queue-item.done, .queue-item.reused { opacity: 0.75; }
+.queue-item.error .queue-msg { color: var(--warn); }
+
+/* ============ 去重预警（同族版本提示条） ============ */
+.lib-alert { flex-wrap: wrap; }
+.lib-alert b { font-weight: var(--weight-semibold); }
+.lib-alert-main { flex: 1; min-width: 260px; }
+.lib-notice { margin-top: var(--space-3); margin-bottom: 0; }
+.score-chips { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-top: var(--space-2); }
+.score-chip { font-size: var(--text-xs); }
+.score-chip.link { color: var(--link); cursor: pointer; text-decoration: none; }
+.score-chip.link:hover { text-decoration: underline; }
+.decision-row { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
+
+/* ============ 文献行 / 行内重命名 ============ */
+.lib-paper .progress { margin-top: var(--space-1); }
+.lib-rename { display: flex; align-items: center; gap: var(--space-2); }
+.lib-rename .input { flex: 1; min-width: 0; max-width: 480px; }
+
+/* ============ 版本族（平面：头部摘要行 + 版本芯片 + 成员行） ============ */
+.lib-fam { margin: var(--space-2) 0 var(--space-3); }
+.lib-fam-head {
+  cursor: pointer; border-radius: var(--radius-md);
+  margin: 0 calc(-1 * var(--space-2)); padding: var(--space-2);
+  transition: background-color var(--dur) var(--ease-out);
+}
+.lib-fam-head:hover { background: var(--hover-1); }
+.lib-meta-row { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.lib-meta-row svg { color: var(--ink-3); flex: none; }
+.lib-caret { color: var(--ink-3); flex: none;
+  transition: transform var(--dur) var(--ease-out); }
+.lib-caret-up { transform: rotate(180deg); }
+.lib-fam-versions { display: flex; gap: var(--space-1); flex-wrap: wrap;
+  margin: var(--space-2) 0; }
+.lib-ver-warn { color: var(--warn); flex: none; }
+.lib-ver-archived { color: var(--ink-3); }
+
+/* ============ 归档手风琴 ============ */
+.lib-acc-trigger { display: flex; align-items: center; gap: var(--space-2); }
+.lib-acc.open .lib-acc-trigger .lib-caret { transform: rotate(90deg); }

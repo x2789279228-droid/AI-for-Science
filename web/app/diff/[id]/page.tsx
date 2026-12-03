@@ -6,6 +6,7 @@ import {
   API, DiffPayload, DiffPara, DiffSection, Job,
   fetchVersionDiff, getPaper, startVersionDiff,
 } from "@/lib/api";
+import { ArrowLeft, Refresh } from "@/components/icons";
 
 type HL = { a: [number, number]; b: [number, number]; tag: string };
 
@@ -91,13 +92,13 @@ export default function DiffPage() {
         <div className="diff-section-head">
           <span className="diff-op">
             {sec.status === "added" ? "+ 新增章节" : sec.status === "removed" ? "− 移除章节"
-              : `↻ ${sec.changed ?? 0} 处修改`}
+              : <><Refresh size={12} className="df-op-ico" /> {sec.changed ?? 0} 处修改</>}
           </span>
           <b>{sec.title}</b>
           {sec.base_title && sec.base_title !== sec.title && (
             <small className="muted">（原：{sec.base_title}）</small>
           )}
-          <small className="muted" style={{ marginLeft: "auto" }}>
+          <small className="muted df-pages">
             {sec.base_page != null ? `旧 p${(sec.base_page ?? 0) + 1}` : ""}
             {sec.target_page != null ? ` → 新 p${(sec.target_page ?? 0) + 1}` : ""}
           </small>
@@ -111,7 +112,7 @@ export default function DiffPage() {
         {(sec.paras ?? []).filter((pa) => pa.op !== "refs_changed").map((pa: DiffPara, i) => (
           <div key={i} className={`diff-para op-${pa.op}`}>
             <span className="diff-op-tag">{OP_LABEL[pa.op] ?? pa.op}</span>
-            <div className="diff-cols">
+            <div className="grid grid-2">
               <div className="diff-col base">
                 <Highlighted text={pa.base} ranges={pa.hl} side="a" />
               </div>
@@ -136,14 +137,19 @@ export default function DiffPage() {
 
   return (
     <div className="page">
-      <div className="page-inner" style={{ maxWidth: 1080 }}>
-        <div className="topbar-row">
-          <h1>DiffLens · 版本差异</h1>
-          <a className="btn ghost" href={`/reader/${targetId}`}>← 返回阅读</a>
+      <div className="page-inner">
+        <div className="page-head">
+          <div className="df-head-main">
+            <a className="icon-btn df-back" href={`/reader/${targetId}`}
+              aria-label="返回" title="返回阅读">
+              <ArrowLeft size={18} />
+            </a>
+            <div className="page-head-main">
+              <h1>DiffLens · 版本差异</h1>
+              <p className="page-sub">旧版《{titles.base}》 → 新版《{titles.target}》</p>
+            </div>
+          </div>
         </div>
-        <p className="kv muted">
-          旧版《{titles.base}》 → 新版《{titles.target}》
-        </p>
 
         {error && <div className="alert">{error}</div>}
         {!payload && !error && (
@@ -157,11 +163,11 @@ export default function DiffPage() {
           <>
             <div className="card">
               <div className="diff-stats">
-                <span className="chip">章节变更 {s?.sections_changed ?? 0}</span>
-                <span className="chip">新增 {s?.sections_added ?? 0}</span>
-                <span className="chip">移除 {s?.sections_removed ?? 0}</span>
-                <span className="chip">段落 {s?.paras_changed ?? 0}</span>
-                <span className="chip">数值 {s?.numbers_changed ?? 0}</span>
+                <span className="chip">章节变更 <span className="num">{s?.sections_changed ?? 0}</span></span>
+                <span className="chip">新增 <span className="num">{s?.sections_added ?? 0}</span></span>
+                <span className="chip">移除 <span className="num">{s?.sections_removed ?? 0}</span></span>
+                <span className="chip">段落 <span className="num">{s?.paras_changed ?? 0}</span></span>
+                <span className="chip">数值 <span className="num">{s?.numbers_changed ?? 0}</span></span>
                 <span className="chip">{payload.summary.engine === "llm" ? "LLM 摘要" : "抽取式摘要"}</span>
               </div>
               <div className="diff-summary">
@@ -179,7 +185,7 @@ export default function DiffPage() {
               {changedSections.length === 0 && <p className="kv">两版本结构高度一致，未检测到实质性修订。</p>}
               {changedSections.map(sectionCard)}
               {unchangedSections.length > 0 && (
-                <div style={{ marginTop: "var(--space-3)" }}>
+                <div className="df-more">
                   <button className="mini-btn" onClick={() => setShowUnchanged((v) => !v)}>
                     {showUnchanged ? "收起未变化章节" : `展开未变化章节（${unchangedSections.length}）`}
                   </button>
