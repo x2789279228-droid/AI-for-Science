@@ -54,7 +54,7 @@
   "app.ratelimit"
  ],
  "n_imports": 52,
- "n_string_refs": 13,
+ "n_string_refs": 17,
  "string_refs": [
   "app.agents.graph:build_graph",
   "app.agents.tools._github_repro",
@@ -64,9 +64,13 @@
   "app.llm.client.chat_json_validated",
   "app.main",
   "app.main:app",
+  "app.rag.chunking.chunk_docir",
   "app.rag.discovery._tool_cache_read",
   "app.rag.discovery._tool_cache_write",
   "app.rag.discovery.s2_metadata_batch",
+  "app.rag.indexing.index_chunks",
+  "app.rag.media_desc.ensure_figure_descs",
+  "app.rag.media_desc.ensure_formula_reads",
   "app.rag.version_diff.load_docir_for",
   "app.ratelimit.time.monotonic"
  ]

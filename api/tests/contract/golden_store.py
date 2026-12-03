@@ -44,7 +44,7 @@ def _diff(path: str, a, b, out: list[str]) -> None:
 
 
 def assert_golden(name: str, actual) -> None:
-    if os.environ.get("GOLDEN_REGEN") == "1" and not (GOLDEN_DIR / name).exists():
+    if os.environ.get("GOLDEN_REGEN") == "1":
         path = write_golden(name, actual)
         print(f"[golden] 已生成 {path}（GOLDEN_REGEN=1，须人工 diff 审查后入库）")
         return

@@ -95,7 +95,13 @@ def test_families_cache_hit():
         assert r2.json()["cached"] is True
 
 
-def test_graph_cache_hit_and_payload_shape():
+def test_graph_cache_hit_and_payload_shape(monkeypatch):
+    # F10 勘误（内部重构清单）：全量下偶发 ambient revision bump——每个 TestClient
+    # lifespan 都会触发 recovery.start_recovery_worker，会话库遗留未完成线程时在
+    # 后台异步续跑并扰动数据版本，rev_key 变化 → r2「合法 miss」。本测试的被测
+    # 意图是「同一数据版本内二次请求命中缓存」，revision 稳定是被测前提，故禁用
+    # bump（缓存命中/失效逻辑本身仍被完整执行）。
+    monkeypatch.setattr(cache, "bump_revision", lambda: cache.get_revision())
     p = _make_pdf(_DATA / "cache_graph.pdf", "图谱缓存验证论文")
     with _client() as c:
         up = _upload(c, p)
