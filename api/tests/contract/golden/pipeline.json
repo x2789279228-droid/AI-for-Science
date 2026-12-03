@@ -1,0 +1,38 @@
+{
+ "family_arxiv": "v7 probe",
+ "family_title": "Understanding Deep Learning",
+ "long_docir_sha": "da2ed4aa479b91e5a20afed910d674462b1ef87adb9385060db7a4a68895a984",
+ "long_long_doc_flag": true,
+ "paper_block_count": 13,
+ "paper_chunk_count": 6,
+ "paper_chunk_sha_list": [
+  "1df3824a0238359a26a77d37d417627119314d98313d271e7af4e17b197e49f0",
+  "3272b776b7b5896e421ea279041a1b030dc817d7d068b36ca74288591620abe6",
+  "89e2fc341c9b8a8e4d06f7afe8d75850ee55247bd8974eb4726b7ceec7777c0f",
+  "92a04cbe03ccafa1a0c0901b6bb032618b4dcfef4507d097cb00a0e25cb8fb54",
+  "d6e253a9d1ac182ad789f0169374d91f3fdaebb14a57f0b2d80dfc0b9e61d842",
+  "fe4919aeb3d3102609983a7ef693a2e5847cca40c50d8c80ede0bd1e37958514"
+ ],
+ "paper_docir_meta_keys": [
+  "arxiv_id",
+  "authors",
+  "demo_raw_order",
+  "file",
+  "long_doc",
+  "page_count",
+  "parse_engine",
+  "parse_quality",
+  "pub_date",
+  "quality",
+  "route_mode",
+  "scanned",
+  "scanned_pages",
+  "title",
+  "venue"
+ ],
+ "paper_docir_sha": "db32b1d406532930d9eb0331f33cf30db2558d7b7dc4f7b6e1b6be72705de8de",
+ "paper_ref_count": 2,
+ "paper_toc_len": 5,
+ "scanned_docir_sha": "8e7739aab0c38f1cc912c2476b742b1837a18817b26bf410fe31a60bfd03e229",
+ "scanned_scanned_flag": true
+}

@@ -1,0 +1,217 @@
+{
+ "n_paths": 67,
+ "paths": {
+  "/api/annotations": [
+   "get",
+   "post"
+  ],
+  "/api/annotations/{aid}": [
+   "delete"
+  ],
+  "/api/audit/prompts": [
+   "get"
+  ],
+  "/api/chat": [
+   "post"
+  ],
+  "/api/chat/{thread_id}/resume": [
+   "post"
+  ],
+  "/api/chat/{thread_id}/stop": [
+   "post"
+  ],
+  "/api/conversations": [
+   "get"
+  ],
+  "/api/conversations/{conversation_id}": [
+   "delete",
+   "patch"
+  ],
+  "/api/conversations/{conversation_id}/turns": [
+   "get"
+  ],
+  "/api/copilot/chart": [
+   "post"
+  ],
+  "/api/copilot/datasets": [
+   "get",
+   "post"
+  ],
+  "/api/copilot/datasets/{ds_id}": [
+   "get"
+  ],
+  "/api/copilot/diagram": [
+   "post"
+  ],
+  "/api/copilot/translate": [
+   "post"
+  ],
+  "/api/copilot/writing": [
+   "post"
+  ],
+  "/api/discover": [
+   "post"
+  ],
+  "/api/discover/download": [
+   "post"
+  ],
+  "/api/discover/repro": [
+   "get"
+  ],
+  "/api/discover/search": [
+   "post"
+  ],
+  "/api/families": [
+   "get"
+  ],
+  "/api/future-checks": [
+   "post"
+  ],
+  "/api/graph": [
+   "get"
+  ],
+  "/api/graph/sky": [
+   "get"
+  ],
+  "/api/graph/summary": [
+   "post"
+  ],
+  "/api/graph/survey": [
+   "post"
+  ],
+  "/api/health": [
+   "get"
+  ],
+  "/api/health-report": [
+   "get"
+  ],
+  "/api/ideas": [
+   "post"
+  ],
+  "/api/jobs/{job_id}": [
+   "get"
+  ],
+  "/api/jobs/{job_id}/cancel": [
+   "post"
+  ],
+  "/api/memory/brief": [
+   "post"
+  ],
+  "/api/memory/events/{event_id}": [
+   "get",
+   "patch"
+  ],
+  "/api/memory/hypotheses": [
+   "get"
+  ],
+  "/api/memory/timeline": [
+   "get"
+  ],
+  "/api/metrics": [
+   "get"
+  ],
+  "/api/papers": [
+   "get",
+   "post"
+  ],
+  "/api/papers/batch": [
+   "post"
+  ],
+  "/api/papers/{paper_id}": [
+   "delete",
+   "get",
+   "patch"
+  ],
+  "/api/papers/{paper_id}/dedup-decision": [
+   "post"
+  ],
+  "/api/papers/{paper_id}/docir": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/export": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/figure/{figure_id}": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/pdf": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/ref-quality": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/reparse": [
+   "post"
+  ],
+  "/api/papers/{paper_id}/restore": [
+   "post"
+  ],
+  "/api/papers/{paper_id}/search": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/translate": [
+   "post"
+  ],
+  "/api/papers/{paper_id}/translation": [
+   "get"
+  ],
+  "/api/papers/{paper_id}/version-diff": [
+   "get",
+   "post"
+  ],
+  "/api/qa/recent": [
+   "get"
+  ],
+  "/api/qa/{trace_id}": [
+   "get"
+  ],
+  "/api/recommendations": [
+   "get"
+  ],
+  "/api/recommendations/{rec_id}/feedback": [
+   "post"
+  ],
+  "/api/sandbox/figure/{name}": [
+   "get"
+  ],
+  "/api/terminology": [
+   "get",
+   "post"
+  ],
+  "/api/terminology/export": [
+   "get"
+  ],
+  "/api/terminology/import": [
+   "post"
+  ],
+  "/api/terminology/{term}": [
+   "delete"
+  ],
+  "/api/threads": [
+   "get"
+  ],
+  "/api/threads/{thread_id}": [
+   "get"
+  ],
+  "/api/tracking/items": [
+   "get"
+  ],
+  "/api/tracking/items/{item_id}/dismiss": [
+   "post"
+  ],
+  "/api/tracking/refresh": [
+   "post"
+  ],
+  "/api/tracking/subscriptions": [
+   "get",
+   "post"
+  ],
+  "/api/tracking/subscriptions/{sub_id}": [
+   "delete"
+  ],
+  "/api/translate/selection": [
+   "post"
+  ]
+ },
+ "title": null
+}

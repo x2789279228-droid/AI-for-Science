@@ -1,0 +1,725 @@
+{
+ "n_endpoints": 77,
+ "route_order": [
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_metrics",
+     "path": "/api/metrics"
+    }
+   ],
+   "path": "/api/metrics"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "list_families",
+     "path": "/api/families"
+    }
+   ],
+   "path": "/api/families"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "upload_paper",
+     "path": "/api/papers"
+    },
+    {
+     "method": "GET",
+     "name": "list_papers",
+     "path": "/api/papers"
+    }
+   ],
+   "path": "/api/papers"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "upload_papers_batch",
+     "path": "/api/papers/batch"
+    }
+   ],
+   "path": "/api/papers/batch"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_paper",
+     "path": "/api/papers/{paper_id}"
+    },
+    {
+     "method": "PATCH",
+     "name": "rename_paper",
+     "path": "/api/papers/{paper_id}"
+    },
+    {
+     "method": "DELETE",
+     "name": "delete_paper",
+     "path": "/api/papers/{paper_id}"
+    }
+   ],
+   "path": "/api/papers/{paper_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "restore_paper",
+     "path": "/api/papers/{paper_id}/restore"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/restore"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "reparse_paper",
+     "path": "/api/papers/{paper_id}/reparse"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/reparse"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "dedup_decision",
+     "path": "/api/papers/{paper_id}/dedup-decision"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/dedup-decision"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "start_version_diff",
+     "path": "/api/papers/{paper_id}/version-diff"
+    },
+    {
+     "method": "GET",
+     "name": "get_version_diff",
+     "path": "/api/papers/{paper_id}/version-diff"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/version-diff"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_paper_pdf",
+     "path": "/api/papers/{paper_id}/pdf"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/pdf"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_paper_figure",
+     "path": "/api/papers/{paper_id}/figure/{figure_id}"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/figure/{figure_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_docir",
+     "path": "/api/papers/{paper_id}/docir"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/docir"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "search_paper",
+     "path": "/api/papers/{paper_id}/search"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/search"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_job",
+     "path": "/api/jobs/{job_id}"
+    }
+   ],
+   "path": "/api/jobs/{job_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "cancel_job",
+     "path": "/api/jobs/{job_id}/cancel"
+    }
+   ],
+   "path": "/api/jobs/{job_id}/cancel"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "chat",
+     "path": "/api/chat"
+    }
+   ],
+   "path": "/api/chat"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "audit_prompts",
+     "path": "/api/audit/prompts"
+    }
+   ],
+   "path": "/api/audit/prompts"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "health",
+     "path": "/api/health"
+    }
+   ],
+   "path": "/api/health"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "health_report",
+     "path": "/api/health-report"
+    }
+   ],
+   "path": "/api/health-report"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "qa_recent",
+     "path": "/api/qa/recent"
+    }
+   ],
+   "path": "/api/qa/recent"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_qa_trace",
+     "path": "/api/qa/{trace_id}"
+    }
+   ],
+   "path": "/api/qa/{trace_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "list_threads",
+     "path": "/api/threads"
+    }
+   ],
+   "path": "/api/threads"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_thread",
+     "path": "/api/threads/{thread_id}"
+    }
+   ],
+   "path": "/api/threads/{thread_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "stop_chat",
+     "path": "/api/chat/{thread_id}/stop"
+    }
+   ],
+   "path": "/api/chat/{thread_id}/stop"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "resume_chat",
+     "path": "/api/chat/{thread_id}/resume"
+    }
+   ],
+   "path": "/api/chat/{thread_id}/resume"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "list_conversations",
+     "path": "/api/conversations"
+    }
+   ],
+   "path": "/api/conversations"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "conversation_turns",
+     "path": "/api/conversations/{conversation_id}/turns"
+    }
+   ],
+   "path": "/api/conversations/{conversation_id}/turns"
+  },
+  {
+   "methods": [
+    {
+     "method": "PATCH",
+     "name": "rename_conversation",
+     "path": "/api/conversations/{conversation_id}"
+    },
+    {
+     "method": "DELETE",
+     "name": "delete_conversation",
+     "path": "/api/conversations/{conversation_id}"
+    }
+   ],
+   "path": "/api/conversations/{conversation_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "translate_paper_sse",
+     "path": "/api/papers/{paper_id}/translate"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/translate"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_translation",
+     "path": "/api/papers/{paper_id}/translation"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/translation"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "translate_selection",
+     "path": "/api/translate/selection"
+    }
+   ],
+   "path": "/api/translate/selection"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_terminology",
+     "path": "/api/terminology"
+    },
+    {
+     "method": "POST",
+     "name": "add_terminology",
+     "path": "/api/terminology"
+    }
+   ],
+   "path": "/api/terminology"
+  },
+  {
+   "methods": [
+    {
+     "method": "DELETE",
+     "name": "remove_terminology",
+     "path": "/api/terminology/{term}"
+    }
+   ],
+   "path": "/api/terminology/{term}"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "export_terminology",
+     "path": "/api/terminology/export"
+    }
+   ],
+   "path": "/api/terminology/export"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "import_terminology",
+     "path": "/api/terminology/import"
+    }
+   ],
+   "path": "/api/terminology/import"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "discover",
+     "path": "/api/discover"
+    }
+   ],
+   "path": "/api/discover"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "discover_search",
+     "path": "/api/discover/search"
+    }
+   ],
+   "path": "/api/discover/search"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "discover_download",
+     "path": "/api/discover/download"
+    }
+   ],
+   "path": "/api/discover/download"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "discover_repro",
+     "path": "/api/discover/repro"
+    }
+   ],
+   "path": "/api/discover/repro"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "sandbox_figure",
+     "path": "/api/sandbox/figure/{name}"
+    }
+   ],
+   "path": "/api/sandbox/figure/{name}"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_ref_quality",
+     "path": "/api/papers/{paper_id}/ref-quality"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/ref-quality"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_graph",
+     "path": "/api/graph"
+    }
+   ],
+   "path": "/api/graph"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_graph_sky",
+     "path": "/api/graph/sky"
+    }
+   ],
+   "path": "/api/graph/sky"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "graph_summary",
+     "path": "/api/graph/summary"
+    }
+   ],
+   "path": "/api/graph/summary"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "graph_survey",
+     "path": "/api/graph/survey"
+    }
+   ],
+   "path": "/api/graph/survey"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "future_checks_route",
+     "path": "/api/future-checks"
+    }
+   ],
+   "path": "/api/future-checks"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "ideas",
+     "path": "/api/ideas"
+    }
+   ],
+   "path": "/api/ideas"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "create_annotation",
+     "path": "/api/annotations"
+    },
+    {
+     "method": "GET",
+     "name": "list_annotations",
+     "path": "/api/annotations"
+    }
+   ],
+   "path": "/api/annotations"
+  },
+  {
+   "methods": [
+    {
+     "method": "DELETE",
+     "name": "delete_annotation",
+     "path": "/api/annotations/{aid}"
+    }
+   ],
+   "path": "/api/annotations/{aid}"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "export_paper",
+     "path": "/api/papers/{paper_id}/export"
+    }
+   ],
+   "path": "/api/papers/{paper_id}/export"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "list_subs",
+     "path": "/api/tracking/subscriptions"
+    },
+    {
+     "method": "POST",
+     "name": "add_sub",
+     "path": "/api/tracking/subscriptions"
+    }
+   ],
+   "path": "/api/tracking/subscriptions"
+  },
+  {
+   "methods": [
+    {
+     "method": "DELETE",
+     "name": "del_sub",
+     "path": "/api/tracking/subscriptions/{sub_id}"
+    }
+   ],
+   "path": "/api/tracking/subscriptions/{sub_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "refresh",
+     "path": "/api/tracking/refresh"
+    }
+   ],
+   "path": "/api/tracking/refresh"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "items",
+     "path": "/api/tracking/items"
+    }
+   ],
+   "path": "/api/tracking/items"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "dismiss",
+     "path": "/api/tracking/items/{item_id}/dismiss"
+    }
+   ],
+   "path": "/api/tracking/items/{item_id}/dismiss"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_recommendations",
+     "path": "/api/recommendations"
+    }
+   ],
+   "path": "/api/recommendations"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "feedback",
+     "path": "/api/recommendations/{rec_id}/feedback"
+    }
+   ],
+   "path": "/api/recommendations/{rec_id}/feedback"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "timeline",
+     "path": "/api/memory/timeline"
+    }
+   ],
+   "path": "/api/memory/timeline"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "hypotheses",
+     "path": "/api/memory/hypotheses"
+    }
+   ],
+   "path": "/api/memory/hypotheses"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "brief",
+     "path": "/api/memory/brief"
+    }
+   ],
+   "path": "/api/memory/brief"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_event",
+     "path": "/api/memory/events/{event_id}"
+    },
+    {
+     "method": "PATCH",
+     "name": "patch_event",
+     "path": "/api/memory/events/{event_id}"
+    }
+   ],
+   "path": "/api/memory/events/{event_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "writing",
+     "path": "/api/copilot/writing"
+    }
+   ],
+   "path": "/api/copilot/writing"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "upload_dataset",
+     "path": "/api/copilot/datasets"
+    },
+    {
+     "method": "GET",
+     "name": "list_datasets",
+     "path": "/api/copilot/datasets"
+    }
+   ],
+   "path": "/api/copilot/datasets"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_dataset",
+     "path": "/api/copilot/datasets/{ds_id}"
+    }
+   ],
+   "path": "/api/copilot/datasets/{ds_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "chart",
+     "path": "/api/copilot/chart"
+    }
+   ],
+   "path": "/api/copilot/chart"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "diagram_route",
+     "path": "/api/copilot/diagram"
+    }
+   ],
+   "path": "/api/copilot/diagram"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "zh2en",
+     "path": "/api/copilot/translate"
+    }
+   ],
+   "path": "/api/copilot/translate"
+  }
+ ]
+}

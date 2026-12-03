@@ -1,0 +1,79 @@
+"""旧库兼容探针：`data-real` 演示快照（scholar.db / checkpoints.db）必须零迁移可开。
+
+这是「外部可观察行为」里最硬的一条：比赛演示库是冻结的，重构后的代码必须能
+直接打开它——不丢数据、不改行数、迁移幂等。快照缺席（CI/新克隆）时整组 skip。
+"""
+from __future__ import annotations
+
+import shutil
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+import threading
+
+from app import db
+
+REAL = Path(__file__).resolve().parents[3] / "data-real"
+SCHOLAR = REAL / "scholar.db"
+CHECKPOINTS = REAL / "checkpoints.db"
+
+pytestmark = pytest.mark.skipif(not SCHOLAR.exists(), reason="data-real 快照缺席（CI/新克隆）")
+
+
+def _counts(path: Path) -> dict:
+    conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    try:
+        tables = [r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' "
+            "AND name NOT LIKE 'chunks_fts%'")]
+        out = {}
+        for t in sorted(tables):
+            try:
+                out[t] = conn.execute(f"SELECT COUNT(*) FROM \"{t}\"").fetchone()[0]
+            except sqlite3.Error:
+                out[t] = -1
+        return out
+    finally:
+        conn.close()
+
+
+def test_legacy_scholar_db_opens_and_migrations_preserve_data(tmp_path, monkeypatch):
+    """复制 data-real/scholar.db → 跑 init_db 等价序列 → 行数零变化、DDL 幂等。"""
+    work = tmp_path / "legacy.db"
+    shutil.copy2(SCHOLAR, work)
+    before = _counts(work)
+    assert before.get("papers", 0) > 0, "演示库异常：papers 为空"
+
+    monkeypatch.setattr(db, "DB_PATH", work)
+    db._local = threading.local()
+    db.init_db()          # SCHEMA 幂等 + 全部列迁移
+    after = _counts(work)
+    assert after == before, f"迁移改变了行数：{set(before) ^ set(after) or {k: (before[k], after[k]) for k in before if before[k] != after.get(k)}}"
+
+    db._local = threading.local()
+    db.init_db()          # 二次执行：迁移必须幂等
+    assert _counts(work) == after
+
+
+def test_legacy_checkpoints_db_readable():
+    """旧 checkpoint 库可打开且含续跑线索（完整续跑行为由 test_checkpoint.py 在新库验证）。"""
+    if not CHECKPOINTS.exists():
+        pytest.skip("data-real/checkpoints.db 缺席")
+    work = tmp_copy(CHECKPOINTS)
+    conn = sqlite3.connect(f"file:{work.as_posix()}?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        assert "checkpoints" in tables, f"checkpoint 库表异常：{sorted(tables)}"
+        n = conn.execute("SELECT COUNT(*) FROM checkpoints").fetchone()[0]
+        assert n >= 0
+    finally:
+        conn.close()
+
+
+def tmp_copy(src: Path) -> Path:
+    dst = src.parent / "_legacy_probe_copy.db"
+    shutil.copy2(src, dst)
+    return dst

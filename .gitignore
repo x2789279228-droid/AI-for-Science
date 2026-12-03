@@ -48,6 +48,8 @@ api/parsing/
 api/fastembed_cache/
 api/scholar.db
 api/uploads/
+api/.coverage
+api/tests/contract/_golden_/
 
 # Playwright 产物（.last-run.json 已另行归档 docs/acceptance）
 web/test-results/
