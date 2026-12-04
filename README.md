@@ -140,7 +140,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
 
 <!-- EVIDENCE:BEGIN gates_recent -->
-ruff 0 error · tsc 绿 · build 绿 · pytest **701 passed** · Playwright e2e **29 条**（详见 `docs/acceptance/latest-verify/`）
+ruff 0 error · tsc 绿 · build 绿 · pytest **747 passed** · Playwright e2e **29 条**（详见 `docs/acceptance/latest-verify/`）
 <!-- EVIDENCE:END gates_recent -->
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
@@ -209,7 +209,7 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **701 passed** · Playwright e2e 
 
 ```bash
 # EVIDENCE:BEGIN test_numbers
-cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（702 用例，HTTP 全 mock）
+cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（748 用例，HTTP 全 mock）
 cd web && pnpm e2e                  # Playwright UI 验收 29 条
 # 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
 #   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-20261130-full1：20/23 gates（profile full）
