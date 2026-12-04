@@ -21,6 +21,7 @@ import {
   generateDiagram, listPapers, streamWriting, zh2enTranslate,
 } from "@/lib/api";
 import { Copy, Upload } from "@/components/icons";
+import { useCopilot } from "@/features/copilot/useCopilot";
 import type { Paper } from "@/lib/api";
 import { canvasTheme } from "@/lib/canvas-palette";
 
@@ -189,120 +190,14 @@ function MermaidPreview({ code }: { code: string }) {
 
 export default function CopilotPage() {
   const [tab, setTab] = useState<Tab>("write");
-  const [papers, setPapers] = useState<Paper[]>([]);
-
-  useEffect(() => { listPapers().then(setPapers).catch(() => {}); }, []);
-
-  // ---- ① 写作框架 ----
-  const [idea, setIdea] = useState("");
-  const [picked, setPicked] = useState<string[]>([]);
-  const [writing, setWriting] = useState<WritingOut | null>(null);
-  const [writeNote, setWriteNote] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const runWriting = () => {
-    if (!idea.trim() || !picked.length || busy) return;
-    setBusy(true);
-    setWriting(null);
-    setWriteNote("构建 References 白名单…");
-    streamWriting(idea.trim(), picked, {
-      status: (d) => setWriteNote(d.note),
-      final: (d) => { setWriting(d); setWriteNote(`完成：白名单 ${d.references.whitelist_size} 条 · 正文引用 ${d.references.used.length} 条`); setBusy(false); },
-      error: (d) => { setWriteNote(`出错：${d.message}`); setBusy(false); },
-    }).catch((e) => { setWriteNote(`请求失败：${e}`); setBusy(false); });
-  };
-
-  const exportWriting = (fmt: "md" | "html") => {
-    if (!writing) return;
-    const content = fmt === "md" ? writing.content_md
-      : `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:820px;margin:auto;line-height:1.8"><pre style="white-space:pre-wrap">${writing.content_md.replace(/</g, "&lt;")}</pre></body>`;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([content], { type: `text/${fmt};charset=utf-8` }));
-    a.download = `draft.${fmt}`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
-  // ---- ② 数据可视化 ----
-  const [datasets, setDatasets] = useState<DatasetMeta[]>([]);
-  const [dsId, setDsId] = useState("");
-  const [chart, setChart] = useState<ChartOut | null>(null);
-  const [chartType, setChartType] = useState<
-    "table" | "line" | "bar" | "radar" | "radar3d" | "scatter3d">("bar");
-  const [xCol, setXCol] = useState("");
-  const [yCols, setYCols] = useState<string[]>([]);
-  const [vizNote, setVizNote] = useState("");
-  const chartSpec = chart?.spec as ChartSpecExt | undefined;
+  const cp = useCopilot(tab);
+  const dg = cp.diagram;   // const 别名：闭包（map 回调）内保持非空收窄
+  const chartSpec = cp.chart?.spec as ChartSpecExt | undefined;
   const isRadar3d = chartSpec?.variant === "radar3d";
 
-  const loadDatasets = () => datasetApi.list().then(setDatasets).catch(() => {});
-  useEffect(() => { if (tab === "viz" && !datasets.length) void loadDatasets(); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    const ds = datasets.find((d) => d.id === dsId);
-    if (ds) {
-      setXCol(ds.columns[0]?.name ?? "");
-      setYCols(ds.columns.filter((c) => c.dtype === "number").map((c) => c.name));
-    }
-  }, [dsId, datasets]);
-
-  const uploadCsv = async (f: File | null) => {
-    if (!f) return;
-    setVizNote("上传并校验中…");
-    try {
-      const out = await datasetApi.upload(f);
-      setVizNote(`已上传 ${out.name}（${out.row_count} 行${out.note ? " · " + out.note : ""}）`);
-      await loadDatasets();
-      setDsId(out.id);
-    } catch (e) { setVizNote(`上传失败：${e}`); }
-  };
-
-  const runChart = async () => {
-    if (!dsId) return;
-    setVizNote("生成中…");
-    try {
-      const out = await buildChart({ dataset_id: dsId, chart_type: chartType,
-        x: xCol || undefined, y: yCols });
-      setChart(out);
-      setVizNote("");
-    } catch (e) { setVizNote(`出错：${e}`); }
-  };
-
-  // ---- ③ 学术翻译 ----
-  const [zhText, setZhText] = useState("");
-  const [enOut, setEnOut] = useState("");
-  const [trNote, setTrNote] = useState("");
-
-  const runTranslate = async () => {
-    if (!zhText.trim()) return;
-    setTrNote("翻译中（中→英 · 学术语体 · 公式/引用保留）…");
-    setEnOut("");
-    try {
-      const out = await zh2enTranslate(zhText.trim());
-      setEnOut(out.translation);
-      setTrNote(out.ok ? "完成" : `未能交付：${out.reason ?? "翻译不可用"}`);
-    } catch (e) { setTrNote(`出错：${e}`); }
-  };
-
-  // ---- ④ 拓扑图 ----
-  const [archDesc, setArchDesc] = useState("");
-  const [diagram, setDiagram] = useState<DiagramOut | null>(null);
-  const [dgNote, setDgNote] = useState("");
-  const dgGuardrail = (diagram as (DiagramOut & { guardrail?: string }) | null)?.guardrail;
-
-  const runDiagram = async () => {
-    if (!archDesc.trim()) return;
-    setDgNote("解析架构描述…");
-    try {
-      const out = await generateDiagram(archDesc.trim());
-      setDiagram(out);
-      const guard = (out as DiagramOut & { guardrail?: string }).guardrail;
-      setDgNote(`完成：${out.spec.nodes.length} 节点 · ${out.spec.edges.length} 边`
-        + (guard ? `（LLM 不可用，已规则降级：${guard}）` : ""));
-    } catch (e) { setDgNote(`出错：${e}`); }
-  };
-
   const copySrc = (s: string) => { void copyText(s); };   // HTTP 部署下自动降级 execCommand
+
+
 
   return (
     <div className="page">
@@ -330,46 +225,46 @@ export default function CopilotPage() {
                 References 只来自选中论文的真实参考文献与库内条目（DOI/arXiv/标题归一去重），
                 正文 [R#] 白名单外引用自动剔除；References 由代码从正文实际引用组装（双向一致，0 编造）。
               </p>
-              <input className="input cp-in-block" value={idea} onChange={(e) => setIdea(e.target.value)}
-                placeholder="研究 idea，如：检索增强生成的证据可信度评测" />
+              <input className="input cp-in-block" value={cp.idea} onChange={(e) => cp.setIdea(e.target.value)}
+                placeholder="研究 cp.idea，如：检索增强生成的证据可信度评测" />
               <div className="cp-picks">
-                {papers.map((p) => (
+                {cp.papers.map((p) => (
                   <label key={p.id} className="check-chip">
-                    <input type="checkbox" checked={picked.includes(p.id)}
-                      onChange={() => setPicked((prev) => prev.includes(p.id)
+                    <input type="checkbox" checked={cp.picked.includes(p.id)}
+                      onChange={() => cp.setPicked((prev) => prev.includes(p.id)
                         ? prev.filter((x) => x !== p.id) : [...prev, p.id])} />
                     <span title={p.title || p.id}>{p.title || p.id}</span>
                   </label>
                 ))}
               </div>
               <div className="cp-acts">
-                <button className="btn" onClick={runWriting} disabled={busy || !picked.length}>
-                  {busy ? "生成中…" : "生成论文框架"}
+                <button className="btn" onClick={cp.runWriting} disabled={cp.busy || !cp.picked.length}>
+                  {cp.busy ? "生成中…" : "生成论文框架"}
                 </button>
-                <span className="kv">已选 {picked.length} 篇证据论文</span>
-                {writing && (
+                <span className="kv">已选 {cp.picked.length} 篇证据论文</span>
+                {cp.writing && (
                   <>
-                    <button className="mini-btn" onClick={() => exportWriting("md")}>导出 MD</button>
-                    <button className="mini-btn" onClick={() => exportWriting("html")}>导出 HTML</button>
+                    <button className="mini-btn" onClick={() => cp.exportWriting("md")}>导出 MD</button>
+                    <button className="mini-btn" onClick={() => cp.exportWriting("html")}>导出 HTML</button>
                   </>
                 )}
               </div>
-              {writeNote && <p className="row-meta cp-status">{writeNote}</p>}
-              {writing?.guardrails?.find((g) => g.startsWith("refs_underused:")) && (
+              {cp.writeNote && <p className="row-meta cp-status">{cp.writeNote}</p>}
+              {cp.writing?.guardrails?.find((g) => g.startsWith("refs_underused:")) && (
                 <p className="kv cp-note-warn">
                   引用不足，已如实标注：正文实际引用{" "}
-                  {writing.guardrails.find((g) => g.startsWith("refs_underused:"))?.split(":")[1]} 条
+                  {cp.writing.guardrails.find((g) => g.startsWith("refs_underused:"))?.split(":")[1]} 条
                   （&lt; 3，补引重试后仍不足），未强行编造引用——已在 guardrails 记录 refs_underused。
                 </p>
               )}
-              {writing?.guardrails?.length ? (
+              {cp.writing?.guardrails?.length ? (
                 <p className="kv cp-note-warn">
-                  guardrails（自动剔除的白名单外引用/超证据标记）：{writing.guardrails.slice(0, 6).join(" · ")}
+                  guardrails（自动剔除的白名单外引用/超证据标记）：{cp.writing.guardrails.slice(0, 6).join(" · ")}
                 </p>
               ) : null}
             </div>
 
-            {writing?.sections.map((s) => (
+            {cp.writing?.sections.map((s) => (
               <div className="card" key={s.title}>
                 <h2>{s.title}
                   {s.deterministic && <span className="chip ok cp-chip-gap">代码组装 · 0 编造</span>}
@@ -380,13 +275,13 @@ export default function CopilotPage() {
                 <p className="cp-section-body">{s.content}</p>
               </div>
             ))}
-            {writing && (
+            {cp.writing && (
               <div className="card">
-                <h2>白名单审计：正文引用 {writing.references.used.length} /
-                  白名单 {writing.references.whitelist_size} 条（未引用 {writing.references.unused_count} 条备选）
+                <h2>白名单审计：正文引用 {cp.writing.references.used.length} /
+                  白名单 {cp.writing.references.whitelist_size} 条（未引用 {cp.writing.references.unused_count} 条备选）
                 </h2>
                 <div className="cp-chips">
-                  {writing.references.used.map((r) => (
+                  {cp.writing.references.used.map((r) => (
                     <span key={r.ref_id} className="chip ok"
                       title={`${r.authors} ${r.year ? `(${r.year})` : "(年份缺失)"} ${r.venue}${r.arxiv_id ? " · arXiv:" + r.arxiv_id : ""}`}>
                       [R{r.ref_id}] {r.title.slice(0, 40)}
@@ -411,39 +306,39 @@ export default function CopilotPage() {
                 <label className="btn ghost cp-file-btn">
                   <Upload size={16} /> 上传 CSV
                   <input type="file" accept=".csv" className="cp-file"
-                    onChange={(e) => uploadCsv(e.target.files?.[0] ?? null)} />
+                    onChange={(e) => cp.uploadCsv(e.target.files?.[0] ?? null)} />
                 </label>
-                {datasets.length > 0 && (
-                  <select className="input" value={dsId} onChange={(e) => setDsId(e.target.value)}>
-                    {datasets.map((d) => (
+                {cp.datasets.length > 0 && (
+                  <select className="input" value={cp.dsId} onChange={(e) => cp.setDsId(e.target.value)}>
+                    {cp.datasets.map((d) => (
                       <option key={d.id} value={d.id}>{d.name}（{d.row_count} 行）</option>
                     ))}
                   </select>
                 )}
                 <div className="seg">
                   {CHART_TYPES.map((c) => (
-                    <button key={c.t} type="button" className={chartType === c.t ? "on" : ""}
-                      aria-pressed={chartType === c.t} onClick={() => setChartType(c.t)}
+                    <button key={c.t} type="button" className={cp.chartType === c.t ? "on" : ""}
+                      aria-pressed={cp.chartType === c.t} onClick={() => cp.setChartType(c.t)}
                       title={c.title}>
                       {c.label}
                     </button>
                   ))}
                 </div>
-                <button className="btn" onClick={runChart} disabled={!dsId}>生成图表 + 图注</button>
+                <button className="btn" onClick={cp.runChart} disabled={!cp.dsId}>生成图表 + 图注</button>
               </div>
-              {dsId && (() => {
-                const ds = datasets.find((d) => d.id === dsId);
+              {cp.dsId && (() => {
+                const ds = cp.datasets.find((d) => d.id === cp.dsId);
                 return ds ? (
                   <div className="cp-cols">
                     <span className="row-meta">X 轴：</span>
-                    <select className="input input-sm" value={xCol} onChange={(e) => setXCol(e.target.value)}>
+                    <select className="input input-sm" value={cp.xCol} onChange={(e) => cp.setXCol(e.target.value)}>
                       {ds.columns.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                     </select>
                     <span className="row-meta">Y 数值列：</span>
                     {ds.columns.filter((c) => c.dtype === "number").map((c) => (
                       <label key={c.name} className="check-chip">
-                        <input type="checkbox" checked={yCols.includes(c.name)}
-                          onChange={() => setYCols((prev) => prev.includes(c.name)
+                        <input type="checkbox" checked={cp.yCols.includes(c.name)}
+                          onChange={() => cp.setYCols((prev) => prev.includes(c.name)
                             ? prev.filter((x) => x !== c.name) : [...prev, c.name])} />
                         <span>{c.name}</span>
                       </label>
@@ -451,14 +346,14 @@ export default function CopilotPage() {
                   </div>
                 ) : null;
               })()}
-              {vizNote && <p className="row-meta cp-status">{vizNote}</p>}
+              {cp.vizNote && <p className="row-meta cp-status">{cp.vizNote}</p>}
             </div>
 
-            {chart && (
+            {cp.chart && (
               <div className="card">
-                <h2>{chart.spec.title}
+                <h2>{cp.chart.spec.title}
                   <span className="chip cp-chip-gap">
-                    {chart.spec.type}{isRadar3d ? " · 3D 透视" : ""}
+                    {cp.chart.spec.type}{isRadar3d ? " · 3D 透视" : ""}
                   </span>
                   {chartSpec?.downsampled && (
                     <span className="chip warn cp-chip-gap"
@@ -472,28 +367,28 @@ export default function CopilotPage() {
                     </span>
                   )}
                 </h2>
-                {chart.spec.type === "table" ? (
+                {cp.chart.spec.type === "table" ? (
                   <div className="cp-table-wrap">
                     <table className="table">
-                      <thead><tr>{(chart.spec.columns ?? []).map((c) => (
+                      <thead><tr>{(cp.chart.spec.columns ?? []).map((c) => (
                         <th key={c}>{c}</th>
                       ))}</tr></thead>
-                      <tbody>{(chart.spec.rows ?? []).slice(0, 30).map((r, i) => (
+                      <tbody>{(cp.chart.spec.rows ?? []).slice(0, 30).map((r, i) => (
                         <tr key={i}>{r.map((cell, j) => (
                           <td key={j}>{cell}</td>
                         ))}</tr>
                       ))}</tbody>
                     </table>
-                    {chart.spec.row_count && chart.spec.row_count > 30 && (
-                      <p className="kv">…共 {chart.spec.row_count} 行（预览前 30 行）</p>
+                    {cp.chart.spec.row_count && cp.chart.spec.row_count > 30 && (
+                      <p className="kv">…共 {cp.chart.spec.row_count} 行（预览前 30 行）</p>
                     )}
                   </div>
                 ) : isRadar3d ? (
-                  <Radar3DLayers spec={chart.spec} />
-                ) : <EChart spec={chart.spec} />}
-                {chart.caption && (
+                  <Radar3DLayers spec={cp.chart.spec} />
+                ) : <EChart spec={cp.chart.spec} />}
+                {cp.chart.caption && (
                   <p className="cp-caption">
-                    <b>Figure Caption：</b>{chart.caption}
+                    <b>Figure Caption：</b>{cp.chart.caption}
                     <span className="chip cp-chip-gap"
                       title="图注数字全部来自数据集确定性统计（极值/趋势/对比），可逐个回溯">数字可回溯数据集</span>
                   </p>
@@ -507,23 +402,23 @@ export default function CopilotPage() {
           <div className="card">
             <h2>中 → 英学术翻译</h2>
             <p className="cp-lead">中文摘要/段落 → 符合学术规范的英文：术语一致、不增删论断、公式与 [n] 引用原样保留（占位符校验不过自动回退）。</p>
-            <textarea className="input cp-trans-in" value={zhText} onChange={(e) => setZhText(e.target.value)}
+            <textarea className="input cp-trans-in" value={cp.zhText} onChange={(e) => cp.setZhText(e.target.value)}
               placeholder="粘贴中文摘要或段落……" />
             <div className="cp-acts">
-              <button className="btn" onClick={runTranslate}>翻译为学术英文</button>
-              {enOut && (
+              <button className="btn" onClick={cp.runTranslate}>翻译为学术英文</button>
+              {cp.enOut && (
                 <button className="mini-btn" onClick={() => {
                   const a = document.createElement("a");
-                  a.href = URL.createObjectURL(new Blob([enOut], { type: "text/markdown" }));
+                  a.href = URL.createObjectURL(new Blob([cp.enOut], { type: "text/markdown" }));
                   a.download = "translation-en.md";
                   a.click();
                 }}>导出 MD</button>
               )}
             </div>
-            {trNote && <p className="row-meta cp-status">{trNote}</p>}
-            {enOut && (
+            {cp.trNote && <p className="row-meta cp-status">{cp.trNote}</p>}
+            {cp.enOut && (
               <div className="cp-trans-out">
-                <p className="cp-trans-text">{enOut}</p>
+                <p className="cp-trans-text">{cp.enOut}</p>
               </div>
             )}
           </div>
@@ -539,13 +434,13 @@ export default function CopilotPage() {
                 （按 →/{"->"}/=&gt; 拆链 + 句读/逗号拆步，≤12 节点），仍出四格式脚本并以
                 guardrail=diagram_rule_fallback 如实标注。
               </p>
-              <textarea className="input cp-dg-in" value={archDesc} onChange={(e) => setArchDesc(e.target.value)}
+              <textarea className="input cp-dg-in" value={cp.archDesc} onChange={(e) => cp.setArchDesc(e.target.value)}
                 placeholder="如：一个 RAG 系统：Query 改写器 → Retriever（从向量库取 top-k）→ Reranker → Generator 生成带引用的回答" />
               <div className="cp-acts">
-                <button className="btn" onClick={runDiagram}>生成四种脚本</button>
+                <button className="btn" onClick={cp.runDiagram}>生成四种脚本</button>
               </div>
-              {dgNote && <p className="row-meta cp-status">{dgNote}</p>}
-              {dgGuardrail === "diagram_rule_fallback" && (
+              {cp.dgNote && <p className="row-meta cp-status">{cp.dgNote}</p>}
+              {cp.dgGuardrail === "diagram_rule_fallback" && (
                 <p className="kv cp-note-warn">
                   LLM 不可用 → 已按规则降级解析（guardrail=diagram_rule_fallback）：
                   节点/边由箭头链与句读拆分确定性生成，非 LLM 结构化结果。
@@ -553,45 +448,45 @@ export default function CopilotPage() {
               )}
             </div>
 
-            {diagram && (
+            {dg && (
               <>
                 <div className="card">
                   <h2>Mermaid 预览
-                    <span className={`chip ${diagram.validation?.mermaid?.ok ? "ok" : "warn"} cp-chip-gap`}>
-                      {diagram.validation?.mermaid?.ok ? "语法通过" : "校验失败"}
+                    <span className={`chip ${dg.validation?.mermaid?.ok ? "ok" : "warn"} cp-chip-gap`}>
+                      {dg.validation?.mermaid?.ok ? "语法通过" : "校验失败"}
                     </span>
                   </h2>
-                  <MermaidPreview code={diagram.sources.mermaid} />
+                  <MermaidPreview code={dg.sources.mermaid} />
                 </div>
                 {(["dot", "tikz"] as const).map((k) => (
                   <div className="card" key={k}>
                     <h2>
                       {k === "dot" ? "Graphviz DOT" : "TikZ (LaTeX)"}
-                      <span className={`chip ${diagram.validation?.[k]?.ok ? "ok" : "warn"} cp-chip-gap`}>
-                        {diagram.validation?.[k]?.ok ? "结构校验通过" : "校验失败"}
+                      <span className={`chip ${dg.validation?.[k]?.ok ? "ok" : "warn"} cp-chip-gap`}>
+                        {dg.validation?.[k]?.ok ? "结构校验通过" : "校验失败"}
                       </span>
                       <button type="button" className="mini-btn cp-chip-gap"
-                        onClick={() => copySrc(diagram.sources[k])}>
+                        onClick={() => copySrc(dg.sources[k])}>
                         <Copy size={12} /> 复制源码
                       </button>
                     </h2>
                     <div className="code-block">
-                      <pre>{diagram.sources[k]}</pre>
+                      <pre>{dg.sources[k]}</pre>
                     </div>
                   </div>
                 ))}
                 <div className="card">
                   <h2>Matplotlib 渲染
-                    <span className={`chip ${diagram.matplotlib?.ok ? "ok" : "warn"} cp-chip-gap`}>
-                      {diagram.matplotlib?.ok ? "sandbox 渲染成功" : "渲染失败（可复制 Mermaid/DOT 源码使用）"}
+                    <span className={`chip ${dg.matplotlib?.ok ? "ok" : "warn"} cp-chip-gap`}>
+                      {dg.matplotlib?.ok ? "sandbox 渲染成功" : "渲染失败（可复制 Mermaid/DOT 源码使用）"}
                     </span>
                   </h2>
-                  {diagram.matplotlib?.ok && diagram.matplotlib.image_url && (
-                    <img className="cp-fig" src={mediaUrl(diagram.matplotlib.image_url)} alt="拓扑图" />
+                  {dg.matplotlib?.ok && dg.matplotlib.image_url && (
+                    <img className="cp-fig" src={mediaUrl(dg.matplotlib.image_url)} alt="拓扑图" />
                   )}
-                  {diagram.matplotlib?.ok && diagram.matplotlib.image_url && (
+                  {dg.matplotlib?.ok && dg.matplotlib.image_url && (
                     <p className="row-meta cp-status">
-                      PNG 经 API base 拼接：{mediaUrl(diagram.matplotlib.image_url)}
+                      PNG 经 API base 拼接：{mediaUrl(dg.matplotlib.image_url)}
                     </p>
                   )}
                 </div>

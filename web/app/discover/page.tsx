@@ -8,19 +8,15 @@
  * ④ 推荐流：本地库画像打分（相关性/新近/引用含金量/GitHub 复现）+ 理由 + 赞踩。
  * 卡片显示：来源徽章 · 被引 · 引用含金量（有引用句时）· 复现性 · 推荐理由。
  * v4 清言式设计系统：页头 page-head + tabs 标签页 + 卡片/行基元，样式见 styles/pages/discover.css。
+ * R14 功能化：四区状态与动作外迁 features/discover/useDiscover；本页保留
+ * tabs、结果行与四区面板组合（行为逐字保留）。
  */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import {
-  API, ArxivEntry, discoverDownload, fetchRepro, listPapers, multiDownload, ReproRepo,
-  recommendApi, Recommendation, streamDiscover, streamMultiSearch,
-  trackingApi, TrackingSub, TrackedItem, MultiEntry,
-} from "@/lib/api";
-import { useIsland } from "@/lib/island";
 import { AlertCircle, ArrowRight, GitBranch, Pin, Spark, ThumbsDown, ThumbsUp } from "@/components/icons";
-import type { Paper } from "@/lib/api";
+import type { MultiEntry } from "@/lib/api";
+import { useDiscover } from "@/features/discover/useDiscover";
 
-type Phase = "idle" | "searching" | "done" | "error";
 type Zone = "search" | "refs" | "track" | "rec";
 
 const ZONES: [Zone, string][] = [
@@ -30,279 +26,7 @@ const ZONES: [Zone, string][] = [
 
 export default function DiscoverPage() {
   const [zone, setZone] = useState<Zone>("search");
-  const [papers, setPapers] = useState<Paper[]>([]);
-  const island = useIsland();
-  useEffect(() => { listPapers().then(setPapers).catch(() => {}); }, []);
-
-  // ---- ① 搜索区（多源） ----
-  const [query, setQuery] = useState("");
-  const [auto, setAuto] = useState(false);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [statusLine, setStatusLine] = useState("");
-  const [entries, setEntries] = useState<MultiEntry[]>([]);
-  const [source, setSource] = useState("");
-  const [picked, setPicked] = useState<string | null>(null);
-  const [dlState, setDlState] = useState<{ key: string; msg: string } | null>(null);
-  const [finalPaper, setFinalPaper] = useState("");
-  const [repros, setRepros] = useState<Record<string, ReproRepo[]>>({});
-
-  const run = (overrideQ?: string) => {
-    const qv = (typeof overrideQ === "string" ? overrideQ : query).trim();
-    if (!qv || phase === "searching") return;
-    setQuery(qv);
-    setPhase("searching");
-    setEntries([]);
-    setStatusLine("多源检索中…");
-    island.emit({ key: "search", kind: "progress", title: "多源检索中",
-      detail: qv, indeterminate: true });
-    streamMultiSearch({ query: qv }, {
-      status: (d) => {
-        setStatusLine(`[${d.source ?? d.stage}] ${d.note}`);
-        island.emit({ key: "search", kind: "progress", title: `多源检索中 · [${d.source ?? d.stage}]`,
-          detail: d.note, indeterminate: true });
-      },
-      results: (d) => {
-        setEntries(d.entries as unknown as MultiEntry[]);
-        setSource(d.source);
-        setStatusLine(`检索完成：${(d.entries ?? []).length} 篇（多源去重后）`);
-        setPhase("done");
-        island.emit({ key: "search", kind: "success",
-          title: `检索完成：${(d.entries ?? []).length} 篇`, detail: "多源去重后" });
-      },
-      final: (d) => { if (d.paper_id) setFinalPaper(String(d.paper_id)); },
-      error: (d) => { setStatusLine(`出错：${d.message}`); setPhase("error");
-        island.emit({ key: "search", kind: "error", title: "检索出错", detail: d.message }); },
-    }).catch((e) => { setStatusLine(`请求失败：${e}`); setPhase("error");
-      island.emit({ key: "search", kind: "error", title: "检索请求失败", detail: String(e) }); });
-    void auto; // auto 闭环沿用旧端点（保持行为）：勾选后同样可下载
-  };
-
-  const runAuto = () => {
-    if (!query.trim() || phase === "searching") return;
-    setPhase("searching");
-    setEntries([]);
-    setStatusLine("auto 闭环：改写检索词…");
-    streamDiscover(query.trim(), {
-      status: (d) => setStatusLine(`[${d.stage}] ${d.note}`),
-      results: (d) => {
-        setEntries((d.entries as unknown as ArxivEntry[]).map((e) => ({
-          title: e.title, authors: e.authors, year: Number(e.published?.slice(0, 4)) || 0,
-          venue: "", doi: "", arxiv_id: e.arxiv_id, citation_count: null,
-          abstract: e.abstract, sources: ["arxiv"], pdf_url: e.pdf_url,
-        })));
-        setSource(d.source);
-        setPhase("done");
-      },
-      final: (d) => { if (d.paper_id) setFinalPaper(String(d.paper_id)); },
-      error: (d) => { setStatusLine(`出错：${d.message}`); setPhase("error"); },
-    }, true).catch((e) => { setStatusLine(`请求失败：${e}`); setPhase("error"); });
-  };
-
-  const download = async (e: MultiEntry) => {
-    const key = e.arxiv_id || e.title;
-    if (!e.arxiv_id && !e.pdf_url) {
-      setDlState({ key, msg: "无开放 PDF 链接（该条目不可下载，如实标注）" });
-      return;
-    }
-    setPicked(key);
-    setDlState({ key, msg: "下载中…" });
-    island.emit({ key: "dl", kind: "progress", title: `下载解析《${(e.title || key).slice(0, 24)}》`,
-      indeterminate: true });
-    try {
-      const out = await multiDownload(e.arxiv_id, e.pdf_url);
-      if (out.dedup === "exact_file") {
-        setDlState({ key, msg: `库中已有同一文件（精确去重复用）` });
-        island.emit({ key: "dl", kind: "info", title: "精确去重：已复用库内同一文件" });
-      } else {
-        setDlState({ key, msg: `解析${out.parse?.status === "done" ? "完成" : "进行中"}` });
-        island.emit({ key: "dl", kind: "success", title: "已入库并解析",
-          detail: (e.title || key).slice(0, 40) });
-      }
-      setFinalPaper(out.paper_id);
-    } catch (err) {
-      setDlState({ key, msg: `失败：${err}` });
-      island.emit({ key: "dl", kind: "error", title: "下载失败", detail: String(err) });
-    }
-  };
-
-  const loadRepro = async (key: string, title: string) => {
-    setRepros((prev) => ({ ...prev, [key]: prev[key] ?? [] }));
-    const out = await fetchRepro(title);
-    if (out.ok) {
-      setRepros((prev) => ({ ...prev, [key]: out.repos }));
-      island.emit({ key: "repro", kind: "info", title: `复现仓库 ${out.repos.length} 个`,
-        detail: title.slice(0, 40) });
-    }
-  };
-
-  // ---- ② 参考文献下钻（含库内论文含金量闭环） ----
-  const [refsText, setRefsText] = useState("");
-  const [refsBusy, setRefsBusy] = useState(false);
-  const [refsNote, setRefsNote] = useState("");
-  const [libRefs, setLibRefs] = useState<{ entries: MultiEntry[]; quality: Record<number, {
-    cls: string; weight: number; mention_count: number; examples: string[] }> } | null>(null);
-  const [hideCheap, setHideCheap] = useState(true);   // 默认自动剔除凑数引用（可逆）
-
-  const runRefs = () => {
-    if (!refsText.trim() || refsBusy) return;
-    setRefsBusy(true);
-    setEntries([]);
-    setLibRefs(null);
-    setRefsNote("解析列表并补全元数据中…");
-    island.emit({ key: "refs", kind: "progress", title: "参考文献批量补全中", indeterminate: true });
-    streamMultiSearch({ references_text: refsText.trim() }, {
-      status: (d) => { setRefsNote(d.note);
-        island.emit({ key: "refs", kind: "progress", title: "参考文献批量补全中",
-          detail: d.note, indeterminate: true }); },
-      results: (d) => setEntries(d.entries as MultiEntry[]),
-      final: (d) => { setRefsNote(d.note ?? "");
-        island.emit({ key: "refs", kind: "success", title: "参考文献补全完成",
-          detail: d.note }); },
-      error: (d) => { setRefsNote(`出错：${d.message}`);
-        island.emit({ key: "refs", kind: "error", title: "补全出错", detail: d.message }); },
-    }).catch((e) => { setRefsNote(`请求失败：${e}`);
-      island.emit({ key: "refs", kind: "error", title: "补全请求失败", detail: String(e) }); })
-      .finally(() => setRefsBusy(false));
-  };
-
-  /** 从库内论文导入其参考文献（引用含金量闭环：实质/背景/凑数标注 + 可逆过滤）。 */
-  const importLibRefs = async (pid: string) => {
-    setRefsNote("读取论文参考文献与引用含金量…");
-    try {
-      const [docir, quality] = await Promise.all([
-        fetch(`${API}/api/papers/${pid}/docir?outline=1`).then((r) => r.json()),
-        fetch(`${API}/api/papers/${pid}/ref-quality`).then((r) => r.json()),
-      ]);
-      const q = quality?.qualities ?? {};
-      const entries: MultiEntry[] = (docir?.references ?? []).map((r: {
-        index: number; title?: string; raw?: string; arxiv_id?: string; doi?: string;
-        authors?: string; year?: number; venue?: string;
-      }, i: number) => ({
-        title: r.title || r.raw || `（未解析标题 #${r.index}）`,
-        authors: r.authors ? r.authors.split(/,| and /).slice(0, 6) : [],
-        year: r.year || 0, venue: r.venue || "", doi: r.doi || "",
-        arxiv_id: r.arxiv_id || "", citation_count: null,
-        abstract: "", sources: ["library"], pdf_url: "",
-        raw: r.raw?.slice(0, 160),
-        resolved: true,
-      }));
-      setLibRefs({ entries, quality: q });
-      setEntries([]);   // 与粘贴列表互斥展示
-      const n = Object.keys(q).length;
-      setRefsNote(`已导入 ${entries.length} 条参考文献（含金量覆盖 ${n} 条——有引用句的条目；其余为中性态）`);
-      island.emit({ key: "librefs", kind: "success", title: "参考文献导入完成",
-        detail: `${entries.length} 条 · 含金量覆盖 ${n} 条` });
-    } catch (e) {
-      setRefsNote(`导入失败：${e}`);
-      island.emit({ key: "librefs", kind: "error", title: "导入失败", detail: String(e) });
-    }
-  };
-
-  // 过滤时保留原 ref 序号（references.idx），否则 quality[i+1] 会错位到别的条目
-  const visibleLibRefs = libRefs
-    ? libRefs.entries
-        .map((entry, i) => ({ entry, refIdx: i + 1 }))
-        .filter(({ refIdx }) => !hideCheap || libRefs.quality[refIdx]?.cls !== "perfunctory")
-    : [];
-
-  // ---- ③ 追踪订阅 ----
-  const [subs, setSubs] = useState<TrackingSub[]>([]);
-  const [items, setItems] = useState<TrackedItem[]>([]);
-  const [subName, setSubName] = useState("");
-  const [subValue, setSubValue] = useState("");
-  const [subType, setSubType] = useState<"keyword" | "author" | "category">("keyword");
-  const [trackMsg, setTrackMsg] = useState("");
-
-  const loadTrack = useCallback(async () => {
-    try {
-      const [s, it] = await Promise.all([
-        trackingApi.subs(),
-        trackingApi.items({ status: "new" }),
-      ]);
-      setSubs(s);
-      setItems(it);
-    } catch { /* 断网时保持空态 */ }
-  }, []);
-
-  useEffect(() => { if (zone === "track") void loadTrack(); }, [zone, loadTrack]);
-
-  const addSub = async () => {
-    if (!subName.trim() || !subValue.trim()) return;
-    try {
-      await trackingApi.addSub(subName.trim(), subType, subValue.trim());
-      setSubName(""); setSubValue("");
-      await loadTrack();
-      setTrackMsg("订阅已添加，可立即刷新");
-      island.emit({ key: "sub", kind: "success", title: "订阅已添加", detail: "可立即刷新" });
-    } catch (e) { setTrackMsg(`添加失败：${e}`); }
-  };
-
-  const refreshTrack = async () => {
-    setTrackMsg("刷新中…");
-    island.emit({ key: "track", kind: "progress", title: "arXiv 追踪刷新中", indeterminate: true });
-    try {
-      const rs = await trackingApi.refresh();
-      const summary = rs.map((r) => `+${r.added}（${r.channel}）`).join(" · ");
-      setTrackMsg(`刷新完成：` + summary);
-      island.emit({ key: "track", kind: "success", title: "追踪刷新完成", detail: summary });
-      await loadTrack();
-    } catch (e) {
-      setTrackMsg(`刷新失败：${e}`);
-      island.emit({ key: "track", kind: "error", title: "追踪刷新失败", detail: String(e) });
-    }
-  };
-
-  const ingestTracked = async (it: TrackedItem) => {
-    setDlState({ key: it.arxiv_id, msg: "下载中…" });
-    island.emit({ key: "dl", kind: "progress", title: `下载《${(it.title || "").slice(0, 24)}》`,
-      indeterminate: true });
-    try {
-      const out = await discoverDownload(it.arxiv_id);
-      setDlState({ key: it.arxiv_id, msg: "已入库" + (out.dedup ? "（去重复用）" : "") });
-      island.emit({ key: "dl", kind: "success", title: "追踪条目已入库",
-        detail: (it.title || "").slice(0, 40) });
-      setFinalPaper(out.paper_id);
-      await trackingApi.dismiss(it.id);
-      await loadTrack();
-    } catch (e) {
-      setDlState({ key: it.arxiv_id, msg: `失败：${e}` });
-      island.emit({ key: "dl", kind: "error", title: "下载失败", detail: String(e) });
-    }
-  };
-
-  // ---- ④ 推荐流 ----
-  const [recs, setRecs] = useState<Recommendation[]>([]);
-  const [recNote, setRecNote] = useState("");
-  const [recBusy, setRecBusy] = useState(false);
-  const [voted, setVoted] = useState<Record<string, 1 | -1>>({});
-
-  const loadRecs = async (refresh: boolean) => {
-    setRecBusy(true);
-    island.emit({ key: "rec", kind: "progress", title: "个性化推荐生成中",
-      detail: "库内画像打分:相关性/新近/含金量/复现", indeterminate: true });
-    try {
-      const out = await recommendApi.list(refresh);
-      setRecs(out.recommendations ?? []);
-      setRecNote(out.note ?? "");
-      island.emit({ key: "rec", kind: "success",
-        title: `推荐已就绪 · ${out.recommendations?.length ?? 0} 篇候选`,
-        detail: out.note ?? undefined });
-    } catch (e) {
-      setRecNote(`加载失败：${e}`);
-      island.emit({ key: "rec", kind: "error", title: "推荐生成失败", detail: String(e) });
-    }
-    setRecBusy(false);
-  };
-
-  useEffect(() => { if (zone === "rec" && !recs.length) void loadRecs(false); }, [zone]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const vote = async (r: Recommendation, v: 1 | -1) => {
-    if (!r.id) return;
-    setVoted((prev) => ({ ...prev, [r.id!]: v }));
-    island.emit({ key: "vote", kind: "info", title: v === 1 ? "已标记有用" : "已标记不相关",
-      detail: "反馈将实时重加权你的画像" });
-    try { await recommendApi.vote(r.id!, v); } catch { /* 失败回滚提示 */ }
-  };
+  const d = useDiscover(zone);
 
   /** 检索 / 补全结果行（搜索区与粘贴列表共用；右侧 mini-btn 操作）。 */
   const entryRow = (e: MultiEntry, idxKey?: string, idx = 0) => {
@@ -321,7 +45,7 @@ export default function DiscoverPage() {
               <span className="chip" title="引用含金量信号（S2/OpenAlex）">被引 {e.citation_count}</span>
             )}
             {e.arxiv_id && <span className="chip mono">{e.arxiv_id}</span>}
-            {(repros[key] ?? []).map((r) => (
+            {(d.repros[key] ?? []).map((r) => (
               <span key={r.repo} className="chip ok"
                 title={`${r.url} · stars ${r.stars} · license ${r.license || "-"}`}>
                 <GitBranch size={12} /> {r.repo} · 复现性 {r.repro_score ?? "-"}
@@ -330,17 +54,17 @@ export default function DiscoverPage() {
             {unresolved && <span className="chip warn">未解析（如实标注，不冒充）</span>}
           </div>
           {e.abstract && <p className="ds-abs">{e.abstract.slice(0, 220)}…</p>}
-          {dlState && dlState.key === key && <p className="row-meta">{dlState.msg}</p>}
+          {d.dlState && d.dlState.key === key && <p className="row-meta">{d.dlState.msg}</p>}
         </div>
         <div className="row-actions">
           {!unresolved && (
-            <button className={`mini-btn${picked === key ? " ds-on" : ""}`}
-              onClick={() => download(e)}
-              disabled={!!dlState && dlState.key !== key}>
-              {picked === key ? "已选择" : (e.arxiv_id ? "下载并解析" : "下载开放 PDF")}
+            <button className={`mini-btn${d.picked === key ? " ds-on" : ""}`}
+              onClick={() => void d.download(e)}
+              disabled={!!d.dlState && d.dlState.key !== key}>
+              {d.picked === key ? "已选择" : (e.arxiv_id ? "下载并解析" : "下载开放 PDF")}
             </button>
           )}
-          <button className="mini-btn" onClick={() => loadRepro(key, e.title)}>查复现性</button>
+          <button className="mini-btn" onClick={() => void d.loadRepro(key, e.title)}>查复现性</button>
         </div>
       </div>
     );
@@ -379,31 +103,31 @@ export default function DiscoverPage() {
                 勾选下载 → 解析 → 检索闭环。断网时各源独立回放缓存。
               </p>
               <div className="input-row">
-                <input className="input lg" value={query} onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && run()}
+                <input className="input lg" value={d.query} onChange={(e) => d.setQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && d.run()}
                   placeholder="研究方向，如：线性注意力 Mamba（arXiv + Semantic Scholar + OpenAlex 三源去重）" />
-                <button className="btn" onClick={() => run()} disabled={phase === "searching"}>
-                  {phase === "searching" ? "检索中…" : "多源检索"}
+                <button className="btn" onClick={() => d.run()} disabled={d.phase === "searching"}>
+                  {d.phase === "searching" ? "检索中…" : "多源检索"}
                 </button>
               </div>
               <div className="ds-opt-row">
                 <label className="check-chip">
-                  <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+                  <input type="checkbox" checked={d.auto} onChange={(e) => d.setAuto(e.target.checked)} />
                   <span>auto 闭环</span>
                 </label>
-                {auto && (
-                  <button className="mini-btn" onClick={runAuto}>
+                {d.auto && (
+                  <button className="mini-btn" onClick={d.runAuto}>
                     一次闭环（下载 top1 → 解析 → 证据）
                   </button>
                 )}
               </div>
-              {statusLine && statusView(statusLine, phase === "error")}
-              {source === "cache_offline" && (
+              {d.statusLine && statusView(d.statusLine, d.phase === "error")}
+              {d.source === "cache_offline" && (
                 <p className="ds-status"><span className="chip warn">离线回放 · tool_cache（联网后自动恢复）</span></p>
               )}
-              {finalPaper && (
+              {d.finalPaper && (
                 <div className="ds-follow">
-                  <Link className="ds-link" href={`/reader/${finalPaper}`}>
+                  <Link className="ds-link" href={`/reader/${d.finalPaper}`}>
                     打开阅读器<ArrowRight size={14} />
                   </Link>
                   <Link className="ds-link" href="/chat">
@@ -412,19 +136,19 @@ export default function DiscoverPage() {
                 </div>
               )}
             </div>
-            {entries.length > 0 && (
+            {d.entries.length > 0 && (
               <div className="card ds-results">
-                {entries.map((e, i) => entryRow(e, undefined, i))}
+                {d.entries.map((e, i) => entryRow(e, undefined, i))}
               </div>
             )}
-            {phase === "idle" && (
+            {d.phase === "idle" && (
               <div className="card card-in">
                 <div className="ds-hint-row">
                   <span className="kv muted">试试:</span>
                   {["linear attention Mamba", "mixture of experts"].map((w) => (
                     <button key={w} className="mini-btn"
                       data-testid={`demo-search-${w.split(" ")[0]}`}
-                      onClick={() => run(w)}>{w}</button>
+                      onClick={() => d.run(w)}>{w}</button>
                   ))}
                 </div>
               </div>
@@ -440,33 +164,33 @@ export default function DiscoverPage() {
                 粘贴 BibTeX / RIS / 逐行 DOI·arXiv·标题（S2 batch 补全后勾选入库）；
                 或<b>从库内论文导入</b>——带「实质/背景/凑数」引用含金量标注与可逆过滤。
               </p>
-              <textarea className="input ds-refs-in" value={refsText} onChange={(e) => setRefsText(e.target.value)}
+              <textarea className="input ds-refs-in" value={d.refsText} onChange={(e) => d.setRefsText(e.target.value)}
                 placeholder={"@article{bert, title={BERT: Pre-training...}, year={2019}}\n10.1109/CVPR.2016.90\narXiv:1706.03762"} />
               <div className="ds-acts-row">
-                <button className="btn" onClick={runRefs} disabled={refsBusy}>
-                  {refsBusy ? "解析中…" : "解析并补全"}
+                <button className="btn" onClick={d.runRefs} disabled={d.refsBusy}>
+                  {d.refsBusy ? "解析中…" : "解析并补全"}
                 </button>
                 <select className="input" defaultValue=""
-                  onChange={(e) => { if (e.target.value) void importLibRefs(e.target.value); }}>
+                  onChange={(e) => { if (e.target.value) void d.importLibRefs(e.target.value); }}>
                   <option value="">从库内论文导入参考文献…</option>
-                  {papers.map((p) => (
+                  {d.papers.map((p) => (
                     <option key={p.id} value={p.id}>{(p.title || p.id).slice(0, 40)}</option>
                   ))}
                 </select>
-                {libRefs && (
+                {d.libRefs && (
                   <button type="button" className="mini-btn"
-                    onClick={() => setHideCheap((v) => !v)}
+                    onClick={() => d.setHideCheap((v) => !v)}
                     title="可逆过滤：默认自动剔除「凑数引用」（权重 0.1）；点击恢复显示；无引用句条目保持中性态显示">
-                    {hideCheap
-                      ? `已自动剔除 ${libRefs.entries.length - visibleLibRefs.length} 条凑数引用（点击恢复）`
-                      : `隐藏凑数引用（${libRefs.entries.length - visibleLibRefs.length} 条）`}
+                    {d.hideCheap
+                      ? `已自动剔除 ${d.libRefs.entries.length - d.visibleLibRefs.length} 条凑数引用（点击恢复）`
+                      : `隐藏凑数引用（${d.libRefs.entries.length - d.visibleLibRefs.length} 条）`}
                   </button>
                 )}
               </div>
-              {refsNote && <p className="row-meta ds-status">{refsNote}</p>}
+              {d.refsNote && <p className="row-meta ds-status">{d.refsNote}</p>}
             </div>
-            {libRefs && visibleLibRefs.map(({ entry: e, refIdx }, i) => {
-              const q = libRefs.quality[refIdx];
+            {d.libRefs && d.visibleLibRefs.map(({ entry: e, refIdx }, i) => {
+              const q = d.libRefs!.quality[refIdx];
               return (
                 <div className={`card card-in card-lift ds-ref${q?.cls === "perfunctory" ? " ds-ref-cheap" : ""}`}
                   key={`lr-${i}`} style={{ ["--i" as string]: i }}>
@@ -487,15 +211,15 @@ export default function DiscoverPage() {
                         {e.venue ? <span className="chip">{e.venue}</span> : null}
                         {!e.arxiv_id && !e.doi && <span className="row-meta">无 arXiv/DOI（需手动获取）</span>}
                       </div>
-                      {dlState && dlState.key === (e.arxiv_id || e.title) && (
-                        <p className="row-meta">{dlState.msg}</p>
+                      {d.dlState && d.dlState.key === (e.arxiv_id || e.title) && (
+                        <p className="row-meta">{d.dlState.msg}</p>
                       )}
                     </div>
                     <div className="row-actions">
                       {e.arxiv_id && (
                         <>
                           <span className="chip mono">{e.arxiv_id}</span>
-                          <button className="mini-btn" onClick={() => download(e)}>下载并解析</button>
+                          <button className="mini-btn" onClick={() => void d.download(e)}>下载并解析</button>
                         </>
                       )}
                     </div>
@@ -503,9 +227,9 @@ export default function DiscoverPage() {
                 </div>
               );
             })}
-            {!libRefs && entries.length > 0 && (
+            {!d.libRefs && d.entries.length > 0 && (
               <div className="card ds-results">
-                {entries.map((e, i) => entryRow(e, `ref-${i}`, i))}
+                {d.entries.map((e, i) => entryRow(e, `ref-${i}`, i))}
               </div>
             )}
           </>
@@ -516,26 +240,26 @@ export default function DiscoverPage() {
             <div className="card">
               <h2>arXiv 动态追踪（Sickle OAI-PMH / Atom 双通道）</h2>
               <div className="input-row ds-track-row">
-                <input className="input ds-in-name" value={subName} onChange={(e) => setSubName(e.target.value)}
+                <input className="input ds-in-name" value={d.subName} onChange={(e) => d.setSubName(e.target.value)}
                   placeholder="订阅名，如：线性注意力" />
-                <select className="input" value={subType} onChange={(e) => setSubType(e.target.value as typeof subType)}>
+                <select className="input" value={d.subType} onChange={(e) => d.setSubType(e.target.value as typeof d.subType)}>
                   <option value="keyword">关键词</option>
                   <option value="author">作者</option>
                   <option value="category">分类 (cs.CL…)</option>
                 </select>
-                <input className="input" value={subValue} onChange={(e) => setSubValue(e.target.value)}
-                  placeholder={subType === "category" ? "cs.CL" : subType === "author" ? "Yann LeCun" : "mamba attention"} />
-                <button className="btn" onClick={addSub}>订阅</button>
-                <button className="btn ghost" onClick={refreshTrack}>立即刷新</button>
+                <input className="input" value={d.subValue} onChange={(e) => d.setSubValue(e.target.value)}
+                  placeholder={d.subType === "category" ? "cs.CL" : d.subType === "author" ? "Yann LeCun" : "mamba attention"} />
+                <button className="btn" onClick={() => void d.addSub()}>订阅</button>
+                <button className="btn ghost" onClick={() => void d.refreshTrack()}>立即刷新</button>
               </div>
-              {trackMsg && <p className="row-meta ds-status">{trackMsg}</p>}
-              {subs.length > 0 && (
+              {d.trackMsg && <p className="row-meta ds-status">{d.trackMsg}</p>}
+              {d.subs.length > 0 && (
                 <div className="ds-subs">
-                  {subs.map((s) => (
+                  {d.subs.map((s) => (
                     <span key={s.id} className="chip" title={`类型 ${s.query_type} · 新条目 ${s.new_count ?? 0}`}>
                       <Pin size={12} /> {s.name}（{s.value}）· 新 {s.new_count ?? 0}
                       <a className="ds-sub-del"
-                        onClick={async () => { await trackingApi.delSub(s.id); await loadTrack(); }}>
+                        onClick={() => void d.delSub(s.id)}>
                         删除
                       </a>
                     </span>
@@ -543,22 +267,22 @@ export default function DiscoverPage() {
                 </div>
               )}
             </div>
-            {items.length > 0 && (
+            {d.items.length > 0 && (
               <div className="card ds-results">
-                {items.map((it, i) => (
+                {d.items.map((it, i) => (
                   <div className="row-item card-in" key={it.id} style={{ ["--i" as string]: i }}>
                     <div className="row-main">
                       <div className="row-title">{it.title}</div>
                       <div className="ds-meta">
                         <span className="chip mono">{it.arxiv_id}</span>
                         <span className="chip">{it.published}</span>
-                        {dlState?.key === it.arxiv_id && <span className="row-meta">{dlState.msg}</span>}
+                        {d.dlState?.key === it.arxiv_id && <span className="row-meta">{d.dlState.msg}</span>}
                       </div>
                     </div>
                     <div className="row-actions">
-                      <button className="mini-btn" onClick={() => ingestTracked(it)}>下载并解析</button>
+                      <button className="mini-btn" onClick={() => void d.ingestTracked(it)}>下载并解析</button>
                       <button className="mini-btn"
-                        onClick={async () => { await trackingApi.dismiss(it.id); await loadTrack(); }}>
+                        onClick={() => void d.dismissItem(it.id)}>
                         忽略
                       </button>
                     </div>
@@ -566,7 +290,7 @@ export default function DiscoverPage() {
                 ))}
               </div>
             )}
-            {!items.length && (
+            {!d.items.length && (
               <div className="card">
                 <div className="empty-state">
                   <p className="ds-note">暂无新条目——添加订阅后点「立即刷新」；后台线程每 6 小时自动增量刷新（水位线续跑）。</p>
@@ -584,14 +308,14 @@ export default function DiscoverPage() {
                 打分 = 相关性 0.35 + 新近 0.20 + 引用含金量 0.20 + GitHub 复现 0.15 + 关键词 0.10；
                 候选来自你的追踪订阅（不凭空编造）。「有用 / 不相关」反馈会实时重加权你的画像。
               </p>
-              <button className="btn" onClick={() => loadRecs(true)} disabled={recBusy}>
-                {recBusy ? "打分中…" : "重新生成推荐"}
+              <button className="btn" onClick={() => void d.loadRecs(true)} disabled={d.recBusy}>
+                {d.recBusy ? "打分中…" : "重新生成推荐"}
               </button>
-              {recNote && <p className="row-meta ds-status">{recNote}</p>}
+              {d.recNote && <p className="row-meta ds-status">{d.recNote}</p>}
             </div>
-            {recs.length > 0 && (
+            {d.recs.length > 0 && (
               <div className="card ds-results">
-                {recs.map((r, i) => (
+                {d.recs.map((r, i) => (
                   <div className="row-item card-in" key={r.id ?? i} style={{ ["--i" as string]: i }}>
                     <div className="row-main">
                       <div className="row-title">{r.title}</div>
@@ -608,12 +332,12 @@ export default function DiscoverPage() {
                     </div>
                     {r.id && (
                       <div className="row-actions">
-                        <button className={`mini-btn${voted[r.id] === 1 ? " ds-vote-yes" : ""}`}
-                          onClick={() => vote(r, 1)} disabled={voted[r.id] !== undefined} title="有用">
+                        <button className={`mini-btn${d.voted[r.id] === 1 ? " ds-vote-yes" : ""}`}
+                          onClick={() => void d.vote(r, 1)} disabled={d.voted[r.id] !== undefined} title="有用">
                           <ThumbsUp size={12} /> 有用
                         </button>
-                        <button className={`mini-btn${voted[r.id] === -1 ? " ds-vote-no" : ""}`}
-                          onClick={() => vote(r, -1)} disabled={voted[r.id] !== undefined} title="不相关">
+                        <button className={`mini-btn${d.voted[r.id] === -1 ? " ds-vote-no" : ""}`}
+                          onClick={() => void d.vote(r, -1)} disabled={d.voted[r.id] !== undefined} title="不相关">
                           <ThumbsDown size={12} /> 不相关
                         </button>
                       </div>
@@ -622,7 +346,7 @@ export default function DiscoverPage() {
                 ))}
               </div>
             )}
-            {!recs.length && !recBusy && (
+            {!d.recs.length && !d.recBusy && (
               <div className="card">
                 <div className="empty-state">
                   <p className="ds-note">暂无推荐——先到「arXiv 追踪」添加订阅并刷新，候选池有货后这里会给出带理由的推荐。</p>
