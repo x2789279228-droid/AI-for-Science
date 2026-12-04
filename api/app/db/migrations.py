@@ -6,8 +6,8 @@ from __future__ import annotations
 import sqlite3
 from contextvars import ContextVar
 
-from .schema import SCHEMA
 from ..textutil import cjk_bigram
+from .schema import SCHEMA
 
 
 def _migrate_qa_doc_mode(conn: sqlite3.Connection) -> None:
@@ -175,7 +175,6 @@ def _migrate_qa_prompt_version(conn: sqlite3.Connection) -> None:
 
 def _migrate_cjk_index(conn: sqlite3.Connection) -> None:
     """旧库升级：chunks 加 text_cjk 列并回填，FTS 重建到 text_cjk（无需重解析 PDF）。"""
-    from ..textutil import cjk_bigram  # 根级无依赖原语（R2：消除 db→rag 边）
 
     chunk_cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
     added = False

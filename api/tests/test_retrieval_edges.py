@@ -111,7 +111,6 @@ def test_embed_image_guards(monkeypatch):
 
 
 def test_embed_image_success(monkeypatch):
-    import base64
     monkeypatch.setattr(settings, "embedding_api_key", "stub")
 
     class _Resp:

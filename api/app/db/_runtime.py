@@ -13,8 +13,6 @@ import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from ..config import DB_PATH
-
 _local = threading.local()
 _write_lock = threading.Lock()
 

@@ -21,9 +21,11 @@ os.environ["EMBEDDING_BACKEND"] = "off"
 
 from app import db
 from app.agents import insights
+
 ins = insights
-from app.agents.insights import _percentile, _rule_class, _year_of, classify_citations, enrich
 import sys
+
+from app.agents.insights import _percentile, _rule_class, _year_of, classify_citations, enrich
 
 insights_common = sys.modules["app.agents.insights.common"]
 insights_future = sys.modules["app.agents.insights.future"]
