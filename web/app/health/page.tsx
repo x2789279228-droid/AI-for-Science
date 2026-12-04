@@ -14,6 +14,7 @@
  * 与 /audit 分工:audit=过程审计(Prompt/token),health=结果健康(质量指标+健康分)。
  */
 import { useEffect, useState } from "react";
+import { pct, scoreSegClass, scoreValClass, valClass } from "@/lib/format";
 import Link from "next/link";
 import { fetchHealthReport, HealthReport, HealthScore } from "@/lib/api";
 import { EVIDENCE } from "@/lib/evidence";
@@ -63,27 +64,6 @@ const CLAIM_BARS: [string, string, string][] = [
   ["absent", "缺", "absent"],
 ];
 
-function pct(v: number | null | undefined, digits = 1): string {
-  return v == null ? "暂无数据" : `${(v * 100).toFixed(digits)}%`;
-}
-
-/** 分数文字色（不用蓝）：≥0.9 达标绿 / ≥0.75 中性墨 / ≥0.6 琥珀 / 更低红。 */
-function scoreValClass(v: number): string {
-  return v >= 0.9 ? "hl-text-ok" : v >= 0.75 ? "hl-text-ink"
-    : v >= 0.6 ? "hl-text-warn" : "hl-text-danger";
-}
-
-/** 总分分段条色（白名单 ok/accent/warn/danger/line）：阈值与原逻辑一致。 */
-function scoreSegClass(s?: HealthScore): string {
-  if (!s) return "hl-bg-line";
-  return s.value >= 0.9 ? "hl-bg-ok" : s.value >= 0.75 ? "hl-bg-accent"
-    : s.value >= 0.6 ? "hl-bg-warn" : "hl-bg-danger";
-}
-
-/** 单卡大数色：缺失维度弱化为三级墨灰。 */
-function valClass(v: number | null): string {
-  return v == null ? "hl-text-muted" : scoreValClass(v);
-}
 
 /** 浑天仪（子午星图 P4 装饰）已随 v3 下线——七子分以下方数字卡 + 权重条完整呈现。 */
 

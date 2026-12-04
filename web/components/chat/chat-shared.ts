@@ -2,7 +2,7 @@
  * 对话页共享常量与小工具（ChatScreen / Composer / AnswerParts 共用，无 React 依赖）。
  */
 
-export const GUARD_LABEL: Record<string, string> = {
+const GUARD_LABEL: Record<string, string> = {   // 死导出清理（R15）：仅 guardLabel 内部消费
   no_citation_found: "回答无引用锚点",
   invalid_citation_removed: "无效引用已剔除",
   llm_unavailable_fallback: "LLM 不可用，已降级为抽取式",
