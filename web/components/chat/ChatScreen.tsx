@@ -3,18 +3,19 @@
 /**
  * 对话页（ChatScreen）：溯源问答的流式机器 + 消息流编排。
  * v4 结构：
- *   - 流式/SSE/断点恢复/会话协调逻辑全部在本文件（逻辑与 v3 一致）
+ *   - 流式状态机 → features/chat/useChatStream（合帧/平滑/ask/resume/停止）
+ *     ；Turn/切分/时间线纯函数 → features/chat/stream-acc（R11 外迁，行为逐字保留）
  *   - 输入框 → chat/Composer；回答附属部件 → chat/AnswerParts；共享常量 → chat/chat-shared
  *   - 外观由 app/styles/chat.css + markdown.css 承载（chatglm.cn 同款规格）
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import "katex/dist/katex.min.css";
 import {
-  Anchor, ChartSpec, ConversationInfo, FinalEvent, Hit, MemoryAnchor, MemoryBriefEvent, Paper,
-  TLEvent, TraceCard, TurnRecord,
+  Anchor, ChartSpec, ConversationInfo, FinalEvent, MemoryAnchor, MemoryBriefEvent, Paper,
+  TurnRecord,
   convKeyFor, copyText, uuid,
   fetchQaTraceOrNull, getConversationTurns, getPaper, listConversations, listPapers,
-  postMemoryBrief, resumeChat, stopChat, streamChat,
+  postMemoryBrief,
 } from "@/lib/api";
 import {
   Activity, AlertCircle, ArrowDown, Chat, Copy, LogoMark, Refresh, X,
@@ -32,63 +33,16 @@ import {
   MemoryLocModal, OutlineView, Pipeline, hasBriefContent, type EvidenceLoc,
 } from "@/components/chat/AnswerParts";
 import { AGENT_LABEL, AGENT_OPTIONS, isFailedFinal, secName } from "@/components/chat/chat-shared";
-
-interface Turn {
-  question: string;
-  answer: string;
-  thinking: string;        // 深度思考流（reasoning_delta 累加；空=未开启/降级）
-  thinkingActive: boolean; // 思考进行中（首个正文 delta 到达即 false）
-  thinkingMs?: number;     // 思考用时（前端实测：首 reasoning → 首 delta）
-  trace: TraceCard[];
-  retrieval: { channels: string[]; hits: Hit[] } | null;
-  final: FinalEvent | null;
-  threadId?: string;   // 断点续跑/停止生成：meta 事件先行下发（无需等 final）
-  failed?: boolean;    // 图级执行失败（可恢复）
-  tl: TLEvent[];       // 协议 v1.1：有序时间线事件流（右侧 TracePanel 数据源）
-}
-
-/** 分级作答折叠（v2.3.0 UI）：把「未能回答的部分」小节从正文切出，final 后折叠成
- *  chip（默认收起、点击展开）——主体回答一屏可读；流式期照常全量显示不跳变。 */
-const UNANSWERED_HEAD = /(?:^|\n)\s*(?:#{1,6}\s*)?\**\s*未能回答的部分\s*\**\s*[:：]?[ \t]*(?=\n|$)/;
-
-function splitUnanswered(text: string): { main: string; tail: string | null } {
-  const m = text.match(UNANSWERED_HEAD);
-  if (!m || m.index === undefined) return { main: text, tail: null };
-  return { main: text.slice(0, m.index).trimEnd(), tail: text.slice(m.index).trim() };
-}
+import { splitUnanswered, type Turn } from "@/features/chat/stream-acc";
+import { useChatStream } from "@/features/chat/useChatStream";
 
 const THINK_KEY = "meridian_think_enabled";
-
-/** 时间线事件追加：ask 更新最后一轮，resume 按索引更新。 */
-function appendTL(t: Turn[], i: number, kind: TLEvent["kind"], data: TLEvent["data"]): Turn[] {
-  const c = [...t];
-  if (c[i]) c[i] = { ...c[i], tl: [...c[i].tl, { kind, data }] };
-  return c;
-}
-
-/** 流式合帧缓冲：reasoning/delta 高密度到达时 ~50ms 批量应用，防全页重渲染风暴。 */
-interface StreamAcc {
-  idx: number;
-  thinking: string;      // 思考流全量（替换式）
-  answer: string;        // 正文增量（追加式，应用后清零）
-  applied: string;       // 已写入 turn.answer 的正文累计（final 判断「是否采用整文」用）
-  thinkingActive: boolean;
-  thinkStart: number | null;
-  answerStart: number | null;
-}
-
-const emptyAcc = (idx: number): StreamAcc => ({
-  idx, thinking: "", answer: "", applied: "", thinkingActive: false,
-  thinkStart: null, answerStart: null,
-});
 
 export default function ChatScreen() {
   const [papers, setPapers] = useState<Paper[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [capHint, setCapHint] = useState("");
-  const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
-  const [busy, setBusy] = useState(false);
   const [showScope, setShowScope] = useState(false);
   const [traceOpen, setTraceOpen] = useState(false);   // Trace 右侧抽屉（localStorage 持久化，默认收起）
   const [agent, setAgent] = useState("auto");          // UI 强制指定 Agent（auto=自动路由）
@@ -106,10 +60,28 @@ export default function ChatScreen() {
   const docModeParam = isGeneral ? "general" as const : "paper" as const;
   const msgsRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const accRef = useRef<StreamAcc>(emptyAcc(-1));
-  const flushTimer = useRef<number | null>(null);
-  const smoothRef = useRef<{ pending: string; raf: number | null; last: number }>(
-    { pending: "", raf: null, last: 0 });
+
+  const refreshConversations = () => {
+    listConversations(50, true, docModeParam).then(setConversations)
+      .catch(() => { /* 后端未起时静默 */ });
+  };
+
+  /** 会话标识：当前模式的会话，无则生成并持久化（「新对话」首次提问时落库）。 */
+  const conversationId = () => {
+    if (activeConvId) return activeConvId;
+    const id = uuid();   // 非 secure 上下文（HTTP 部署）下 crypto.randomUUID 不存在
+    setActiveConvId(id);
+    localStorage.setItem(convKeyFor(docModeParam), id);
+    return id;
+  };
+
+  // ---- 流式状态机（合帧/平滑/ask/resume/停止）：R11 外迁 features/chat/useChatStream ----
+  const { turns, setTurns, busy, ask, resumeTurn, stopGeneration, pendingChars } =
+    useChatStream({
+      selected, agent, docMode: docModeParam, thinkEnabled,
+      conversationId, onGuardrail: setCapHint, onMemoryBrief: setMemBrief,
+      refreshConversations,
+    });
 
   /** 普通模式 Agent 子集（与后端 GENERAL_FORCED_AGENTS 对齐：无 Graph/Writer）。 */
   const agentOptions = useMemo(
@@ -152,11 +124,6 @@ export default function ChatScreen() {
     if (!mid || !anchors) return;
     const a = anchors[mid];
     if (a) setMemLoc({ mid, a });
-  };
-
-  const refreshConversations = () => {
-    listConversations(50, true, docModeParam).then(setConversations)
-      .catch(() => { /* 后端未起时静默 */ });
   };
 
   // 挂载：恢复上次会话（ChatGLM 行为，按模式隔离）+ 会话列表 + Trace 抽屉状态持久化。
@@ -298,315 +265,21 @@ export default function ChatScreen() {
     }
   }, [turns]);
 
-  // ---- 流式合帧：~50ms 批量应用 reasoning/delta，final/catch/finally 强制 flush ----
-
-  const applyAcc = () => {
-    const a = accRef.current;
-    if (a.idx < 0) return;
-    const idx = a.idx;
-    // 关键：updater 被 React 延迟执行（并发调度/微任务），绝不能让它读可变 ref——
-    // 否则同步执行的 a.answer = "" 会先于 updater 跑，读到的缓冲已清空 → delta 全丢，
-    // 正文憋到 final 一次性吐出。先取快照、再清缓冲、updater 闭包只碰快照（纯函数）。
-    const thinking = a.thinking;
-    const chunk = a.answer;
-    const active = a.thinkingActive;
-    const ms = (a.answerStart != null && a.thinkStart != null)
-      ? a.answerStart - a.thinkStart : undefined;
-    a.applied += chunk;
-    a.answer = "";
-    setTurns((t) => {
-      const c = [...t];
-      const turn = c[idx];
-      if (!turn) return t;
-      c[idx] = {
-        ...turn,
-        thinking,
-        answer: turn.answer + chunk,
-        thinkingActive: active,
-        thinkingMs: ms ?? turn.thinkingMs,
-      };
-      return c;
-    });
-  };
-
-  const scheduleFlush = () => {
-    if (flushTimer.current != null) return;
-    flushTimer.current = window.setTimeout(() => {
-      flushTimer.current = null;
-      applyAcc();
-    }, 50);
-  };
-
-  const flushNow = () => {
-    if (flushTimer.current != null) {
-      window.clearTimeout(flushTimer.current);
-      flushTimer.current = null;
-    }
-    applyAcc();
-  };
-
-  /** 正文平滑渲染：方舟网关对短/固定格式回答会把 content 段憋完一次性推送（实测 40 帧
-   * 挤在 1ms 内到达，长回答则逐帧流式）——逐帧直渲会表现为「一次性吞吐」。delta 进平滑
-   * 队列，按真实时间（dt）自适应出队：积压约 1.5 秒排完。时间驱动而非帧驱动——后台标签
-   * rAF 被节流到 1fps 时 dt 变大、单帧多出队，排空节奏不变。正常逐 token 流式时队列近
-   * 空、逐字透传零感知。ChatGLM 前端同款平滑层。 */
-  const drainSmooth = () => {
-    const s = smoothRef.current;
-    const a = accRef.current;
-    if (a.idx < 0 || !s.pending) {
-      s.raf = null;
-      return;
-    }
-    const now = performance.now();
-    const dt = Math.min(Math.max(now - s.last, 8), 500);   // 首帧/长停顿钳制，防一次吐全量
-    s.last = now;
-    const chunk = Math.max(1, Math.ceil((s.pending.length / 1500) * dt));
-    a.answer += s.pending.slice(0, chunk);
-    s.pending = s.pending.slice(chunk);
-    applyAcc();
-    s.raf = requestAnimationFrame(drainSmooth);
-  };
-
-  const startSmooth = () => {
-    if (smoothRef.current.raf == null) {
-      smoothRef.current.last = performance.now();
-      smoothRef.current.raf = requestAnimationFrame(drainSmooth);
-    }
-  };
-
-  const stopSmooth = () => {
-    if (smoothRef.current.raf != null) {
-      cancelAnimationFrame(smoothRef.current.raf);
-      smoothRef.current.raf = null;
-    }
-    smoothRef.current.pending = "";
-  };
-
-  /** 会话标识：当前模式的会话，无则生成并持久化（「新对话」首次提问时落库）。 */
-  const conversationId = () => {
-    if (activeConvId) return activeConvId;
-    const id = uuid();   // 非 secure 上下文（HTTP 部署）下 crypto.randomUUID 不存在
-    setActiveConvId(id);
-    localStorage.setItem(convKeyFor(docModeParam), id);
-    return id;
+  /** 发问入口：UI 前置动作（清空输入框/重置高度/收起范围弹层）后交状态机。
+   *  原内联 ask() 开头的同步段——两侧 setState 同批提交，渲染时序不变。 */
+  const onSubmit = (override?: string) => {
+    const q = (typeof override === "string" ? override : question).trim();
+    if (!q || busy) return;
+    setQuestion("");
+    if (taRef.current) taRef.current.style.height = "auto";
+    setShowScope(false);
+    void ask(q);
   };
 
   const flipThink = () => {
     setThinkEnabled((v) => {
       localStorage.setItem(THINK_KEY, v ? "0" : "1");
       return !v;
-    });
-  };
-
-  const ask = async (override?: string) => {
-    const q = (typeof override === "string" ? override : question).trim();
-    if (!q || busy) return;
-    setQuestion("");
-    if (taRef.current) taRef.current.style.height = "auto";
-    setShowScope(false);
-    setBusy(true);
-    const t0 = performance.now();
-    stopSmooth();
-    accRef.current = emptyAcc(turns.length);
-    const turn: Turn = { question: q, answer: "", thinking: "", thinkingActive: false,
-      trace: [], retrieval: null, final: null, tl: [] };
-    setTurns((t) => [...t, turn]);
-    try {
-      await streamChat(q, Array.from(selected), {
-        guardrail: (d) => setCapHint(String(d.message ?? "")),
-        meta: (d) => setTurns((t) => {
-          const c = [...t];
-          const i = c.length - 1;
-          if (c[i]) c[i] = { ...c[i], threadId: d.thread_id };
-          return c;
-        }),
-        memoryBrief: (d) => setMemBrief(d),   // 模块七：开场简报实时刷新（meta 后直发）
-        trace: (card) => setTurns((t) => {
-          const c = [...t];
-          const i = c.length - 1;
-          c[i] = { ...c[i], trace: [...c[i].trace, card] };
-          return appendTL(c, i, "trace", card);
-        }),
-        plan: (d) => setTurns((t) => appendTL(t, t.length - 1, "plan", d)),
-        toolCall: (d) => setTurns((t) => appendTL(t, t.length - 1, "tool_call", d)),
-        toolResult: (d) => setTurns((t) => appendTL(t, t.length - 1, "tool_result", d)),
-        evidence: (d) => setTurns((t) => appendTL(t, t.length - 1, "evidence", d)),
-        verifier: (d) => setTurns((t) => appendTL(t, t.length - 1, "verifier", d)),
-        retrieval: (d) => setTurns((t) => {
-          const c = [...t]; c[c.length - 1] = { ...c[c.length - 1], retrieval: d }; return c;
-        }),
-        reasoningDelta: (text) => {
-          const a = accRef.current;
-          if (a.thinkStart == null) a.thinkStart = performance.now();
-          a.thinking += text;
-          a.thinkingActive = true;
-          scheduleFlush();
-        },
-        delta: (text) => {
-          const a = accRef.current;
-          if (a.answerStart == null) {
-            a.answerStart = performance.now();
-            a.thinkingActive = false;   // 正文首字 → 自动收起思考（ThinkingBlock 联动）
-          }
-          smoothRef.current.pending += text;   // 进平滑队列，rAF 逐帧渲染
-          startSmooth();
-        },
-        final: (d) => {
-          flushNow();
-          // final 整文覆盖已打出的正文时（下方 a/b 两种情形），平滑队列里尚未打出的字符已含在
-          // d.answer 里——必须清空，否则队列继续出队会把同一段文字再追加一遍（帧挤在一起 +
-          // final 紧随其后时，回答尾部出现一份原始 Markdown 副本）
-          const typed = accRef.current.applied;
-          if (!typed || d.answer.startsWith(typed)) smoothRef.current.pending = "";
-          // Toast 在 updater 之外发：setTurns 的 updater 必须是纯函数（渲染期 setState 会触发
-          // React「Cannot update a component while rendering a different component」告警）
-          const failed = isFailedFinal(d);
-          const secs = Math.round((performance.now() - t0) / 1000);
-          island.emit(failed
-            ? { key: "qa", kind: "info", title: "图执行中断", detail: "断点已保存,可从失败节点恢复" }
-            : { key: "qa", kind: "success", title: `问答完成 · 用时 ${secs}s`,
-                detail: `论断 ${d.claims?.length ?? 0} 条已逐条校验` });
-          setTurns((t) => {
-            const c = [...t];
-            const i = c.length - 1;
-            const cur = c[i]?.answer ?? "";
-            // 正文对齐（纯函数，updater 内完成）：
-            // a) 流式无内容（抽取式/拒答直达）→ 用 final 全文；
-            // b) final 以流式为前缀（如拒答轮 final 追加「最接近证据块」）→ 用 final，
-            //    React DOM diff 下前缀不变、仅追加尾块，视觉自然；
-            // c) 校验改写且非前缀（仅剔除无效引用标记）→ 保留已渲染流式文本。
-            const answer = !cur ? d.answer
-              : d.answer.startsWith(cur) ? d.answer
-              : cur;
-            c[i] = {
-              ...c[i],
-              answer,
-              thinkingActive: false,   // final 到达 → 思考必然结束（无 delta 的拒答/抽取式轮也正确收起）
-              trace: d.trace?.length ? d.trace : c[i].trace,
-              final: d,
-              threadId: d.thread_id ?? c[i].threadId,
-              failed,
-            };
-            return c;
-          });
-        },
-      }, conversationId(), agent, docModeParam, thinkEnabled);
-    } catch (e) {
-      flushNow();
-      island.emit({ key: "qa", kind: "error", title: "问答请求失败",
-        detail: e instanceof Error ? e.message : String(e) });
-      setTurns((t) => {
-        const c = [...t];
-        c[c.length - 1] = {
-          ...c[c.length - 1],
-          answer: c[c.length - 1].answer + `\n[请求失败：${e instanceof Error ? e.message : e}]`,
-        };
-        return c;
-      });
-    } finally {
-      flushNow();
-      // 注意：不重置 accRef——final 后 idx 仍需保持有效（下次 ask/resume 启动时才重建）；
-      // 平滑队列仅在 final 整文被采用时清空（见 final 处理），final 改写不采用时继续排空
-      setBusy(false);
-      refreshConversations();
-      window.dispatchEvent(new CustomEvent("meridian:conv-refresh"));   // 全局侧栏「最近对话」同步
-    }
-  };
-
-  /** 继续执行：从最近 checkpoint 恢复失败线程，按索引更新原 Turn（不追加）。 */
-  const resumeTurn = async (ti: number) => {
-    const turn = turns[ti];
-    if (!turn?.threadId || busy) return;
-    setBusy(true);
-    stopSmooth();
-    accRef.current = emptyAcc(ti);
-    setTurns((t) => {   // 先清空该轮，防恢复重放 delta 造成文本串接
-      const c = [...t];
-      c[ti] = { ...c[ti], answer: "", thinking: "", thinkingActive: false, thinkingMs: undefined,
-        trace: [], retrieval: null, final: null, tl: [] };
-      return c;
-    });
-    try {
-      await resumeChat(turn.threadId, {
-        trace: (card) => setTurns((t) => {
-          const c = [...t];
-          if (c[ti]) c[ti] = { ...c[ti], trace: [...c[ti].trace, card] };
-          return appendTL(c, ti, "trace", card);
-        }),
-        plan: (d) => setTurns((t) => appendTL(t, ti, "plan", d)),
-        toolCall: (d) => setTurns((t) => appendTL(t, ti, "tool_call", d)),
-        toolResult: (d) => setTurns((t) => appendTL(t, ti, "tool_result", d)),
-        evidence: (d) => setTurns((t) => appendTL(t, ti, "evidence", d)),
-        verifier: (d) => setTurns((t) => appendTL(t, ti, "verifier", d)),
-        retrieval: (d) => setTurns((t) => {
-          const c = [...t]; if (c[ti]) c[ti] = { ...c[ti], retrieval: d }; return c;
-        }),
-        reasoningDelta: (text) => {
-          const a = accRef.current;
-          if (a.thinkStart == null) a.thinkStart = performance.now();
-          a.thinking += text;
-          a.thinkingActive = true;
-          scheduleFlush();
-        },
-        delta: (text) => {
-          const a = accRef.current;
-          if (a.answerStart == null) {
-            a.answerStart = performance.now();
-            a.thinkingActive = false;
-          }
-          smoothRef.current.pending += text;
-          startSmooth();
-        },
-        final: (d) => {
-          flushNow();
-          // 同 ask：final 整文覆盖已打出正文时清空平滑队列，防队列继续出队追加重复文字
-          const typed = accRef.current.applied;
-          if (!typed || d.answer.startsWith(typed)) smoothRef.current.pending = "";
-          setTurns((t) => {
-            const c = [...t];
-            if (c[ti]) {
-              const cur = c[ti].answer;
-              const answer = !cur ? d.answer
-                : d.answer.startsWith(cur) ? d.answer
-                : cur;
-              c[ti] = {
-                ...c[ti],
-                answer,
-                thinkingActive: false,   // 同 ask：final 即思考结束
-                trace: d.trace?.length ? d.trace : c[ti].trace,
-                final: d,
-                threadId: d.thread_id ?? c[ti].threadId,
-                failed: isFailedFinal(d),
-              };
-            }
-            return c;
-          });
-        },
-      });
-    } catch (e) {
-      flushNow();
-      setTurns((t) => {
-        const c = [...t];
-        if (c[ti]) c[ti] = {
-          ...c[ti],
-          answer: c[ti].answer + `\n[恢复请求失败：${e instanceof Error ? e.message : e}]`,
-        };
-        return c;
-      });
-    } finally {
-      flushNow();
-      setBusy(false);
-      refreshConversations();
-    }
-  };
-
-  /** 停止生成（ChatGLM ■）：后端协作中断 → responder 以已生成部分收尾（guardrail=user_stopped），
-   * final/done 正常到达，流自然结束——无需前端断连，已显示内容照常完成逐论断校验。 */
-  const stopGeneration = () => {
-    const tid = turns[turns.length - 1]?.threadId;
-    if (!tid) return;
-    stopChat(tid).catch(() => {
-      island.emit({ key: "qa", kind: "error", title: "停止失败", detail: "线程不存在或已结束" });
     });
   };
 
@@ -634,7 +307,7 @@ export default function ChatScreen() {
     const q = turns[ti]?.question;
     if (!q) return;
     setTurns((t) => t.filter((_, i) => i !== ti));
-    void ask(q);
+    void onSubmit(q);
   };
 
   const copyAnswer = async (turn: Turn) => {
@@ -684,7 +357,7 @@ export default function ChatScreen() {
         return n;
       })}
       agent={agent} onAgent={setAgent} agentOptions={agentOptions}
-      onSend={() => ask()} onStop={stopGeneration}
+      onSend={() => onSubmit()} onStop={stopGeneration}
     />
   );
 
@@ -741,7 +414,7 @@ export default function ChatScreen() {
                     <div className="chat-suggest">
                       {demoQuestions.map((q, i) => (
                         <button key={i} type="button" className="suggest-item" data-testid={`demo-q-${i}`}
-                          onClick={() => { setQuestion(q); ask(q); }}>
+                          onClick={() => { setQuestion(q); onSubmit(q); }}>
                           <Chat size={16} />
                           <span>{q}</span>
                         </button>
@@ -781,7 +454,7 @@ export default function ChatScreen() {
                       {turn.answer && (() => {
                         const { main, tail } = splitUnanswered(turn.answer);
                         const streaming = !turn.final
-                          || (ti === turns.length - 1 && smoothRef.current.pending.length > 0);
+                          || (ti === turns.length - 1 && pendingChars() > 0);
                         const anchors = turn.final?.anchors;
                         const nMissing = tail ? (tail.match(/未明确说明/g) || []).length : 0;
                         return (
