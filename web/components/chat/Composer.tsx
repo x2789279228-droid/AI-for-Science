@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * 输入框（composer，chatglm.cn 同款规格）：textarea + 工具行。
- * 工具行左：检索范围胶囊（向上弹文献多选）/ 深度思考开关；右：Agent 选择 / 发送·停止。
+ * 输入框（composer，Kimi 式规格）：textarea + 工具行 + 托盘。
+ * 工具行（框内右侧）：深度思考开关、发送·停止；托盘（框下）：检索范围胶囊（向上弹文献多选）、Agent 选择。
  * 纯展示组件：全部状态由 ChatScreen 持有并经 props 传入（流式机器不在本文件）。
  */
 import { useState } from "react";
 import type { Paper } from "@/lib/api";
-import { ChevronDown, List, Send, Spark, Stop } from "@/components/icons";
+import { ChevronDown, Library, Send, Spark, Stop } from "@/components/icons";
 
 export interface ComposerProps {
   question: string;
@@ -38,50 +38,54 @@ export default function Composer(p: ComposerProps) {
   const parsed = p.papers.filter((x) => x.parsed);
   return (
     <div className="dock">
-      <textarea ref={p.textareaRef} className="dock-input" rows={1}
-        value={p.question}
-        onChange={(e) => {
-          p.onQuestion(e.target.value);
-          e.target.style.height = "auto";
-          e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px";
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            p.onSend();
-          }
-        }}
-        placeholder={p.busy ? "Agent 执行中…" : p.placeholder}
-        disabled={p.busy}
-      />
-      <div className="dock-tools">
-        <button type="button" className="pill-btn" data-testid="scope-toggle"
+      <div className="dock-box">
+        <textarea ref={p.textareaRef} className="dock-input" rows={1}
+          value={p.question}
+          onChange={(e) => {
+            p.onQuestion(e.target.value);
+            e.target.style.height = "auto";
+            e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px";
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              p.onSend();
+            }
+          }}
+          placeholder={p.busy ? "Agent 执行中…" : p.placeholder}
+          disabled={p.busy}
+        />
+        <div className="dock-tools">
+          <button type="button" className={`tgl${p.thinkEnabled ? " on" : ""}`}
+            data-testid="think-switch" aria-pressed={p.thinkEnabled}
+            title="深度思考：回答前先流式展示模型思维链（可随时开关，仅本轮生效）"
+            onClick={p.onFlipThink}>
+            <Spark size={16} />
+            <span>深度思考</span>
+          </button>
+          {p.busy ? (
+            <button type="button" className="send-btn stop" data-testid="stop-btn"
+              onClick={p.onStop} aria-label="停止生成" title="停止生成">
+              <Stop size={20} />
+            </button>
+          ) : (
+            <button type="button" className="send-btn" onClick={p.onSend}
+              disabled={!p.canSend} aria-label="发送" title="发送（Enter）">
+              <Send size={20} />
+            </button>
+          )}
+        </div>
+      </div>
+      {/* 托盘：文献范围与 Agent 选择放在输入框下方 */}
+      <div className="dock-tray">
+        <button type="button" className="tray-btn" data-testid="scope-toggle"
           title={`检索范围：${p.scopeTitle}`} aria-expanded={p.scopeOpen}
           onClick={() => p.onScopeOpen(!p.scopeOpen)}>
-          <List size={16} />
+          <Library size={18} />
           <span>{p.scopeLabel}</span>
-          <ChevronDown size={14} className="pill-sub" />
+          <ChevronDown size={14} />
         </button>
-        <button type="button" className={`pill-btn${p.thinkEnabled ? " on" : ""}`}
-          data-testid="think-switch" aria-pressed={p.thinkEnabled}
-          title="深度思考：回答前先流式展示模型思维链（可随时开关，仅本轮生效）"
-          onClick={p.onFlipThink}>
-          <Spark size={16} />
-          <span>深度思考</span>
-        </button>
-        <span className="dock-tools-spacer" />
         <AgentDrop value={p.agent} options={p.agentOptions} onChange={p.onAgent} />
-        {p.busy ? (
-          <button type="button" className="send-btn stop" data-testid="stop-btn"
-            onClick={p.onStop} aria-label="停止生成" title="停止生成">
-            <Stop size={12} />
-          </button>
-        ) : (
-          <button type="button" className="send-btn" onClick={p.onSend}
-            disabled={!p.canSend} aria-label="发送" title="发送（Enter）">
-            <Send size={16} />
-          </button>
-        )}
       </div>
       {p.scopeOpen && (
         <div className="menu up scope-pop" role="group" aria-label="检索范围">
@@ -100,7 +104,7 @@ export default function Composer(p: ComposerProps) {
   );
 }
 
-/** Agent 选择下拉（工具行右端，向上弹菜单；chatglm.cn「模型选择」同款位）。 */
+/** Agent 选择下拉（托盘内，向上弹菜单）。 */
 function AgentDrop({ value, options, onChange }: {
   value: string;
   options: { value: string; label: string; ready: boolean; note?: string }[];
@@ -113,10 +117,10 @@ function AgentDrop({ value, options, onChange }: {
       {open && (
         <div className="menu-mask" onClick={() => setOpen(false)} aria-hidden />
       )}
-      <button type="button" className="pill-btn" onClick={() => setOpen((o) => !o)}
+      <button type="button" className="tray-btn" onClick={() => setOpen((o) => !o)}
         aria-expanded={open} aria-haspopup="menu" title="选择承接本次提问的 Agent">
         {sel.label}
-        <ChevronDown size={16} className="pill-sub" />
+        <ChevronDown size={14} />
       </button>
       {open && (
         <div className="menu up agent-drop-menu" role="menu">

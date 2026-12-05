@@ -14,19 +14,30 @@ import type { CSSProperties } from "react";
 import type { MemoryEdge, MemoryEvent } from "@/lib/api";
 import { loadG6 } from "@/lib/g6-loader";
 import { canvasTheme } from "@/lib/canvas-palette";
+import { useShell } from "@/components/ShellContext";
+import type { Theme } from "@/lib/theme";
 
-const pal = canvasTheme();
+/** 事件类型语义色（月面色板，与 tokens.css 对齐，无字面量；随主题取两套）：
+ *  假设=琥珀（未验证）/ 实验=绿 / 结论=蓝 / 决定=紫 / 偏好=橙 / 话题=墨灰。 */
+export function kindColors(theme: Theme): Record<string, string> {
+  const pal = canvasTheme(theme);
+  return {
+    hypothesis: pal.cornerBadge,
+    experiment_result: pal.community[2],
+    finding: pal.community[0],
+    decision: pal.community[1],
+    preference: pal.community[3],
+    topic: pal.edgeMid,
+  };
+}
 
-/** 事件类型语义色（canvasTheme 色板，与 tokens.css v3.0 对齐，无字面量）：
- *  假设=琥珀（未验证）/ 实验=绿 / 结论=品牌蓝 / 决定=紫 / 偏好=青绿 / 话题=墨灰。 */
-export const KIND_COLOR: Record<string, string> = {
-  hypothesis: pal.cornerBadge,         // 琥珀
-  experiment_result: pal.community[1], // 绿
-  finding: pal.community[0],           // 品牌蓝
-  decision: pal.community[3],          // 紫
-  preference: pal.community[5],        // 青绿
-  topic: pal.edgeMid,                  // 墨灰
-};
+/** 边语义色：refutes=红 / supersedes=琥珀 / supports=绿，其余中性。 */
+function edgeColors(theme: Theme): Record<string, string> {
+  const pal = canvasTheme(theme);
+  return {
+    refutes: pal.cornerStroke, supersedes: pal.cornerBadge, supports: pal.peripheralStroke,
+  };
+}
 
 export const KIND_LABEL: Record<string, string> = {
   hypothesis: "假设", experiment_result: "实验", finding: "结论",
@@ -39,10 +50,7 @@ const KIND_BADGE: Record<string, string> = {
 };
 export const kindBadge = (kind: string) => KIND_BADGE[kind] ?? "badge gray";
 
-/** 边语义色与中文标签：refutes=红 / supersedes=琥珀 / supports=绿，其余中性。 */
-const EDGE_COLOR: Record<string, string> = {
-  refutes: pal.cornerStroke, supersedes: pal.cornerBadge, supports: pal.community[1],
-};
+/** 边的中文标签。 */
 const EDGE_LABEL: Record<string, string> = {
   refutes: "反驳", supersedes: "取代", supports: "支持",
   elaborates: "细化", same_topic: "同主题", cause: "导致",
@@ -123,6 +131,11 @@ export default function MemoryGraph({ events, edges, height = 320 }: {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [width, setWidth] = useState(0);
+  // 主题决定整套取色；换面时画布整幅重建（G6 不支持原地换色）
+  const { theme } = useShell();
+  const pal = canvasTheme(theme);
+  const KIND_COLOR = useMemo(() => kindColors(theme), [theme]);
+  const EDGE_COLOR = useMemo(() => edgeColors(theme), [theme]);
 
   // 画布宽度由容器决定：首帧测量 + 跟随窗口缩放（坐标按像素构图，宽度变了要重排）
   useEffect(() => {
@@ -220,7 +233,7 @@ export default function MemoryGraph({ events, edges, height = 320 }: {
       disposed = true;
       try { inst?.destroy?.(); } catch { /* 画布已卸载 */ }
     };
-  }, [layout]);
+  }, [layout, pal, KIND_COLOR, EDGE_COLOR]);
 
   const { core, halo } = layout ?? { core: [], halo: [] };
   const relations = [...new Set((layout?.links ?? []).map((e) => e.relation))];

@@ -4,6 +4,7 @@
  *  标题树（常规面板与沉浸态抽屉共用）、全文搜索结果面板。 */
 import { markSnippet } from "./blocks";
 import type { SearchHit } from "@/lib/api";
+import { Alert } from "@/components/icons";
 import type { DocIRMeta, OutlinePayload, TocEntry } from "@/features/reader/docir-types";
 
 /** 元信息 chips + 阅读进度（按页计——正文按需加载，页级即诚实口径）。 */
@@ -26,7 +27,7 @@ export function StatusStrip({ page, pageLoading, activeToc, meta, outline, trans
         {meta.quality?.formula_count ? ` · ${meta.quality.formula_count} 公式` : ""}</span>
       {meta.scanned && (
         <span className="chip warn" title="含扫描/OCR 识别页，识别结果可能不准确">
-          ⚠ 扫描件 · OCR/VLM
+          <Alert size={12} />扫描件 · OCR/VLM
         </span>
       )}
       {meta.long_doc && (

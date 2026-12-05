@@ -36,7 +36,7 @@ p.ds-status.alert { margin: var(--space-2) 0 0; align-items: center; }
   font-size: var(--text-sm); line-height: var(--lh-sm);
   color: var(--link); text-decoration: none;
 }
-.ds-link:hover { color: var(--accent-hover); }
+.ds-link:hover { color: var(--link-hover); }
 /* 空态演示词一行（试试: + 示例检索） */
 .ds-hint-row {
   display: flex; align-items: center; flex-wrap: wrap;
@@ -60,7 +60,7 @@ p.ds-status.alert { margin: var(--space-2) 0 0; align-items: center; }
 .ds-row-soft { opacity: 0.65; }
 /* 已选中（下载完成）的行内主操作 */
 .ds-on {
-  background: var(--accent-soft); border-color: var(--accent-border);
+  background: var(--hover-2); border-color: var(--line-strong);
   color: var(--ink);
 }
 

@@ -18,8 +18,9 @@ import {
   postMemoryBrief,
 } from "@/lib/api";
 import {
-  Activity, AlertCircle, ArrowDown, Chat, Copy, LogoMark, Refresh, X,
+  Activity, AlertCircle, ArrowDown, Chat, Copy, Refresh, X,
 } from "@/components/icons";
+import { HeroMoon, Wordmark } from "@/components/brand";
 import { useShell } from "@/components/ShellContext";
 import { useIsland } from "@/lib/island";
 import TracePanel from "@/components/chat/TracePanel";
@@ -367,15 +368,15 @@ export default function ChatScreen() {
   return (
     <div className={`chat-shell${home ? " chat-home" : ""}${!home && traceOpen ? " with-trace" : ""}`}>
       <div className="chat-main">
-        {/* 顶栏（有线程时）：居中会话标题 + 右侧追溯开关；空态不渲染 */}
+        {/* 顶栏（有线程时）：左对齐会话标题 + 右侧追溯开关；空态不渲染 */}
         {!home && (
           <div className="topbar">
-            <span className="topbar-title-center" title={convTitle}>{convTitle}</span>
+            <span className="topbar-title" title={convTitle}>{convTitle}</span>
             <span className="ev-head-spacer" />
             <button type="button" className={`icon-btn${traceOpen ? " on" : ""}`} data-testid="trace-toggle"
               onClick={flipTrace} aria-pressed={traceOpen} aria-label="Agent Trace 时间线"
               title="Agent Trace 时间线（执行步骤实时点亮）">
-              <Activity size={16} />
+              <Activity size={18} />
             </button>
           </div>
         )}
@@ -404,11 +405,14 @@ export default function ChatScreen() {
                 )}
                 {home && (
                   <div className="chat-hero" data-testid="chat-empty">
+                    {/* 月面字标：视觉字面是 Merıd·an（Newsreader 斜体），读屏与文本里保留 Meridian */}
                     <h1 className="chat-hero-brand">
-                      你好，我是 <span className="chat-hero-name">Meridian</span>
+                      <HeroMoon />
+                      <span className="sr-only">Meridian</span>
+                      <Wordmark />
                     </h1>
                     <p className="chat-hero-sub">
-                      {isGeneral ? "对任意 PDF 文档提问，每句回答可溯源到原文" : "对库内论文提问，每句回答可溯源到原文"}
+                      {isGeneral ? "对任意 PDF 文档提问，每句回答可溯源到原文" : "读文献，建图谱，每个结论都有出处。"}
                     </p>
                     {dockEl}
                     <div className="chat-suggest">
@@ -420,6 +424,7 @@ export default function ChatScreen() {
                         </button>
                       ))}
                     </div>
+                    <p className="chat-legal">回答由 AI 生成，请核对引用原文</p>
                   </div>
                 )}
                 {home && (
@@ -430,13 +435,6 @@ export default function ChatScreen() {
                   <div key={ti} className="turn">
                     <div className="msg user"><div className="msg-bubble">{turn.question}</div></div>
                     <div className="msg bot">
-                      <div className="bot-head">
-                        <span className="bot-avatar" aria-hidden><LogoMark size={14} /></span>
-                        <span className="bot-name">Meridian</span>
-                        {turn.final?.agent && (
-                          <span className="badge ok">{AGENT_LABEL[turn.final.agent] ?? turn.final.agent}</span>
-                        )}
-                      </div>
                       {turn.trace.length > 0 && <Pipeline cards={turn.trace} done={!!turn.final} />}
                       {turn.retrieval && turn.retrieval.hits.length > 0 && (
                         <Fold title={`检索明细 · ${turn.retrieval.hits.length} 块`}>
@@ -504,16 +502,26 @@ export default function ChatScreen() {
                       })()}
                       {turn.final && (
                         <div className={`msg-actions${ti === turns.length - 1 ? " is-visible" : ""}`}>
-                          <button type="button" className="icon-btn xs" onClick={() => void copyAnswer(turn)}
+                          <button type="button" className="msg-act" onClick={() => void copyAnswer(turn)}
                             title="复制回答" aria-label="复制回答">
-                            <Copy size={16} />
+                            <Copy size={16} /><span>复制</span>
                           </button>
                           {ti === turns.length - 1 && (
-                            <button type="button" className="icon-btn xs" disabled={busy}
+                            <button type="button" className="msg-act" disabled={busy}
                               onClick={() => regenerate(ti)} title="重新生成" aria-label="重新生成">
-                              <Refresh size={16} />
+                              <Refresh size={16} /><span>重新生成</span>
                             </button>
                           )}
+                          {/* 右端元信息：承接的 Agent + 证据条数（原助手消息头的头像行已并入这里） */}
+                          <span className="msg-meta">
+                            {turn.final.agent && (
+                              <span className="badge ok">{AGENT_LABEL[turn.final.agent] ?? turn.final.agent}</span>
+                            )}
+                            {(() => {
+                              const n = Object.keys(turn.final.anchors ?? {}).filter((k) => k.startsWith("E")).length;
+                              return n > 0 && <span>引用 {n} 条</span>;
+                            })()}
+                          </span>
                         </div>
                       )}
                       {turn.failed && turn.final?.resumable && turn.threadId && (
@@ -538,13 +546,13 @@ export default function ChatScreen() {
             {!home && (
               <div className="dock-wrap">
                 {showJump && (
-                  <button type="button" className="icon-btn outline msg-jump" aria-label="回到底部" title="回到底部"
+                  <button type="button" className="msg-jump" aria-label="回到底部" title="回到底部"
                     onClick={() => {
                       atBottomRef.current = true;
                       setShowJump(false);
                       msgsRef.current?.scrollTo({ top: msgsRef.current.scrollHeight, behavior: "smooth" });
                     }}>
-                    <ArrowDown size={16} />
+                    <ArrowDown size={18} />
                   </button>
                 )}
                 {dockEl}

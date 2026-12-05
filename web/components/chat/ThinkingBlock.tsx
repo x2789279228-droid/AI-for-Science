@@ -8,7 +8,7 @@
  * 复用全局 .acc-body grid-rows 过渡动画（与执行管线同一套折叠动效）。
  */
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "@/components/icons";
+import { ChevronRight } from "@/components/icons";
 
 export default function ThinkingBlock({ text, active, ms }: {
   text: string;
@@ -43,7 +43,7 @@ export default function ThinkingBlock({ text, active, ms }: {
       <button className="think-head" data-testid="think-toggle" aria-expanded={open}
         onClick={() => { touched.current = true; setOpen((o) => !o); }}>
         <span className={`think-title${active ? " running" : ""}`}>{label}</span>
-        <ChevronDown size={12} className="think-caret" />
+        <ChevronRight size={14} className="think-caret" />
       </button>
       <div className="acc-body"><div className="acc-inner">
         <div className="think-body" ref={bodyRef}>{text}</div>

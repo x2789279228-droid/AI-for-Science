@@ -9,6 +9,7 @@ import type { Graph as G6Graph } from "@antv/g6";
 import type { HullOptions } from "@antv/g6/lib/plugins/hull/index";
 import { loadG6 } from "@/lib/g6-loader";
 import { canvasTheme } from "@/lib/canvas-palette";
+import type { Theme } from "@/lib/theme";
 import { FullGraph, GraphNode } from "@/lib/api";
 import { nodeLabel } from "./labels";
 
@@ -17,6 +18,7 @@ export function useGraphCanvas(
   setSelected: (n: GraphNode | null) => void,
   setSelectedEdges: (e: FullGraph["edges"]) => void,
   setErr: (s: string) => void,
+  theme: Theme,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const graphRef = useRef<G6Graph | null>(null);
@@ -31,7 +33,7 @@ export function useGraphCanvas(
     // G6 动态加载（性能修复：约 500kB 的库不进首包），就绪后再建画布
     loadG6().then(({ Graph }) => {
       if (disposed || !containerRef.current) return;
-    const pal = canvasTheme();               // v3 单一常量色板
+    const pal = canvasTheme(theme);           // 月面色板：亮 / 暗两套，主题变化时整幅重建
     // G6 v5 约定：业务字段放 data 挂载点，style 回调从 d.data 读取
     // §5.3 社区凸包：按 Louvain community 分组的 Hull 插件（fill=社区色 8% 透明度）。
     // 失败风险兜底：Hull options 类型不符会在 render 时报错并被下方 catch 捕获，
@@ -246,7 +248,7 @@ export function useGraphCanvas(
     ro.observe(containerRef.current);
     });
     return () => { disposed = true; cleanup(); };
-  }, [graph2d]);
+  }, [graph2d, theme]);
 
   /** 导出 PNG（G6 toDataURL；版本差异失败 → 提示走 JSON 导出）。 */
   const exportPng = async (notifyError: () => void) => {

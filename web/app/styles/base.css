@@ -1,13 +1,14 @@
 /* ============================================================
- * base.css — 重置、字体、排版基础、滚动条、焦点、工具类
+ * base.css — 重置、字体、排版基础、主题切换、滚动条、焦点、工具类
  * 全站唯一的基础层；组件样式不得在此追加。
  * ============================================================ */
 
-/* ============ 品牌字体（自托管子集，见 scripts/subset-fonts.py） ============ */
+/* ============ 品牌字体（自托管子集，见 scripts/subset-fonts.py；均为 SIL OFL 1.1，许可见 public/fonts/OFL-*.txt） ============ */
 @font-face {
-  font-family: "Space Grotesk";
-  src: url("/fonts/SpaceGrotesk-var.woff2") format("woff2-variations");
-  font-weight: 300 700;
+  font-family: "Newsreader";
+  src: url("/fonts/Newsreader-Italic-500.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 500;
   font-display: swap;
 }
 @font-face {
@@ -45,28 +46,48 @@ ul, ol { margin: 0; }
 
 /* ============ 焦点与选区 ============ */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-::selection { background: var(--accent-soft); }
+::selection { background: var(--sel); }
 
-/* ============ 滚动条（全站统一：8px、圆角、灰 500） ============ */
-* { scrollbar-width: thin; scrollbar-color: var(--gray-500) transparent; }
+/* ============ 滚动条（全站统一：8px、圆角；颜色随主题） ============ */
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--gray-500); border-radius: var(--radius-full); }
-::-webkit-scrollbar-thumb:hover { background: var(--gray-600); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+/* ============ 主题切换：月相图标随 <html data-theme> 换面；圆形揭示由 lib/theme.ts 驱动 ============ */
+.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: var(--ctl-lg); height: var(--ctl-lg); padding: 0; border: 0;
+  border-radius: var(--radius-full); background: transparent; color: var(--ink);
+  transition: background-color var(--dur) var(--ease-out);
+}
+.theme-btn:hover { background: var(--fill-1); }
+/* 亮面 = 满月（暗影圆在画面外）；暗面 = 残月（暗影圆盖住右上大半，只留左下一道受光的边） */
+.moon .moon-sh { transform: translate(15px, -15px); transition: transform var(--dur-slow) var(--ease-out); }
+[data-theme="dark"] .moon .moon-sh { transform: translate(3px, -3px); }
+/* 揭示期间只留新画面，扩散动画写在 ::view-transition-new(root) 上 */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* ============ 工具类 ============ */
 .mono { font-family: var(--font-mono); font-size: 0.92em; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-3); }
+/* 只给读屏的文字（如字标的可读名称） */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 .kbd {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 18px; height: 18px; padding: 0 5px;
-  font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1;
-  color: var(--ink-3); background: var(--hover-3);
+  height: 20px; padding: 0 5px;
+  font-family: var(--font); font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-2); background: var(--fill-1);
+  border: 1px solid var(--line);
   border-radius: var(--radius-xs);
 }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

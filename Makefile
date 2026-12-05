@@ -42,7 +42,7 @@ lint:               ## 仅静态检查
 cases:              ## 官方 3 用例断言式验收（进程内，无需起服务）
 	cd api && uv run python scripts/run_official_cases.py
 
-contrast:           ## 皮肤对比度门禁（v1.6：逐肤 WCAG 校验，产出 latest-verify/contrast.log）
+contrast:           ## 双主题对比度门禁（亮 / 暗各一遍：核心文字对 ≥4.5、控件边线 ≥3.0、时间机文字白名单，产出 latest-verify/contrast.log）
 	python scripts/audit_theme_contrast.py
 
 smoke:              ## 真 HTTP 冒烟（先 make api 或 compose 起栈）

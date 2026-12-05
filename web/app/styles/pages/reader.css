@@ -18,8 +18,8 @@
 .rd-page-select { min-width: 76px; }
 .rd-chapter-nav { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
 .rd-search { width: 180px; }
-.rd-mini-on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--link); }
-.rd-mini-on:hover:not(:disabled) { background: var(--accent-soft); color: var(--link); }
+.rd-mini-on { background: var(--hover-2); border-color: var(--line-strong); color: var(--ink); }
+.rd-mini-on:hover:not(:disabled) { background: var(--hover-2); color: var(--ink); }
 
 /* 元信息 chips + 阅读进度（页级口径） */
 .rd-status {
@@ -55,7 +55,7 @@
   transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
 .toc-item:hover { background: var(--hover-2); color: var(--ink); }
-.toc-item.active { background: var(--accent-soft); color: var(--ink); font-weight: var(--weight-medium); }
+.toc-item.active { background: var(--hover-2); color: var(--ink); font-weight: var(--weight-medium); }
 .toc-item b { font-weight: var(--weight-semibold); }
 .toc-item .toc-page { color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-xs); }
 .rd-toc-appendix { margin-left: var(--space-1); }
@@ -69,7 +69,7 @@
   color: var(--ink-3); display: block; margin-top: var(--space-05);
 }
 /* 跳转 flash（TOC/搜索跳转，2.5s 自清） */
-.block-item.flash { background: var(--accent-soft); outline: 2px solid var(--accent); }
+.block-item.flash { background: var(--sel); outline: 2px solid var(--ink); }
 /* 公式/URL bbox 联动高亮 */
 .block-item.rd-focus { background: var(--warn-soft); }
 /* 阅读顺序可视化（功能语义色条：绿=正确序 / 红=原始序 / 黄=模拟序） */
@@ -83,7 +83,7 @@
 /* 引用芯片 [n]（正向跳 References；.on = 反向高亮，必须真实着色） */
 .block-item .chip.anchor-chip { cursor: pointer; font-size: var(--text-xs); }
 .block-item .chip.anchor-chip.on,
-.block-item .chip.anchor-chip.on:hover { background: var(--accent); color: var(--accent-contrast); }
+.block-item .chip.anchor-chip.on:hover { background: var(--ink); color: var(--surface); }
 
 /* 块上划线徽章（点击删除） */
 .anno-badge {
@@ -108,10 +108,12 @@
 
 /* ============ PDF 画布（PdfAnchored） ============ */
 .rd-pdf-wrap { position: relative; margin: 0 auto; }
+/* 页 = 浮起的白纸（暗面下也不反色，四周是暗色桌面） */
 .rd-canvas {
   display: block; height: auto; max-width: 100%;
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--raised);
+  box-shadow: var(--shadow-composer);
 }
 .rd-pdf-note {
   position: absolute; inset: 0;
@@ -209,7 +211,8 @@
 .rd-mem-note { margin-top: var(--space-1); }
 .rd-fill-ok { background: var(--ok); }
 .rd-fill-warn { background: var(--warn); }
-.rd-warn-note { margin-top: var(--space-2); color: var(--warn); }
+.rd-warn-note { display: flex; align-items: flex-start; gap: var(--space-15); margin-top: var(--space-2); color: var(--warn); }
+.rd-warn-note svg { flex: none; margin-top: 3px; }
 .rd-note-row { margin-top: var(--space-2); }
 .rd-q-reparse { margin-top: var(--space-2); }
 
@@ -226,7 +229,7 @@
   transition: background-color var(--dur) var(--ease-out);
 }
 .rd-ref-row:hover { background: var(--hover-2); }
-.rd-ref-row.on { background: var(--accent-soft); }
+.rd-ref-row.on { background: var(--hover-2); }
 .rd-ref-idx { min-width: 34px; flex: none; font-weight: var(--weight-medium); }
 .rd-ref-title { flex: 1; min-width: 0; font-size: var(--text-xs); line-height: var(--lh-xs); }
 .rd-ref-sum { font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3); }
@@ -356,7 +359,7 @@ a.sh-book { text-decoration: none; color: var(--ink); }
   display: inline-flex; align-items: center; gap: var(--space-1);
   color: var(--ink-3);
 }
-.sh-book-unreadable { background: var(--surface-3); color: var(--ink-3); cursor: default; }
+.sh-book-unreadable { background: var(--hover-2); color: var(--ink-3); cursor: default; }
 .sh-book-unreadable .sh-book-title { color: var(--ink-3); font-weight: var(--weight-medium); }
 .sh-parsing-title {
   font-size: var(--text-lg); line-height: var(--lh-lg); color: var(--ink-2);

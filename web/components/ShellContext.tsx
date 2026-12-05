@@ -6,10 +6,12 @@
  * - collapsed 侧边栏折叠(localStorage 持久化)
  * - docMode 双模式:"scholar"(专业模式,学术文献)|"general"(普通模式,任意 PDF 文档),
  *   localStorage 持久化;决定导航项、文献列表/选文数据源与上传归属(见 AppShell)
- *
- * v3：四皮肤体系（theme/THEMES/introDone）随装饰层下线，单一浅色主题。
+ * - theme 月之亮面 / 月之暗面:v5 起回到双主题,经 <html data-theme> 切换(取值与圆形揭示见 lib/theme.ts)
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
+import { THEME_KEY, currentTheme, readStoredTheme, revealTheme } from "@/lib/theme";
+import type { Theme } from "@/lib/theme";
 
 /** 双模式：scholar ↔ 后端 doc_type=paper；general ↔ doc_type=general */
 export type DocMode = "scholar" | "general";
@@ -24,6 +26,10 @@ interface ShellCtx {
   toggleCollapsed: () => void;
   docMode: DocMode;
   setDocMode: (m: DocMode) => void;
+  /** 当前主题；画布类组件（G6 / ECharts / Mermaid）据此重新取色 */
+  theme: Theme;
+  /** 切换主题并记住选择；origin 为触发控件的视口坐标，圆形揭示以它为圆心 */
+  toggleTheme: (origin?: { x: number; y: number }) => void;
 }
 
 const Ctx = createContext<ShellCtx | null>(null);
@@ -32,6 +38,8 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   const [immersive, setImmersiveState] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [docMode, setDocModeState] = useState<DocMode>("scholar");
+  // 初值直接读 <html data-theme>(lib/theme.ts 的内联脚本已在首屏前写好),服务端与客户端的标记都不随主题变化
+  const [theme, setThemeState] = useState<Theme>(() => currentTheme());
 
   // 持久化状态挂载后读取,避免 SSR 水合不一致。
   useEffect(() => {
@@ -41,6 +49,34 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
       if (isDocMode(savedMode)) setDocModeState(savedMode);
     } catch { /* 隐私模式忽略 */ }
   }, []);
+
+  // 主题的统一出口:属性、React 状态、存储在同一次更新里完成(转场回调内同步执行,新画面才抓得到)
+  const applyTheme = useCallback((t: Theme, origin?: { x: number; y: number }, persist = true) => {
+    if (currentTheme() === t) {
+      flushSync(() => setThemeState(t));
+      return;
+    }
+    revealTheme(() => {
+      document.documentElement.setAttribute("data-theme", t);
+      flushSync(() => setThemeState(t));
+      if (persist) { try { localStorage.setItem(THEME_KEY, t); } catch { /* 忽略 */ } }
+    }, origin?.x, origin?.y);
+  }, []);
+
+  const toggleTheme = useCallback((origin?: { x: number; y: number }) => {
+    applyTheme(theme === "dark" ? "light" : "dark", origin);
+  }, [applyTheme, theme]);
+
+  // 没有存储偏好时跟随系统切换
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystem = (e: MediaQueryListEvent) => {
+      if (!readStoredTheme()) applyTheme(e.matches ? "dark" : "light", undefined, false);
+    };
+    mq.addEventListener("change", onSystem);
+    return () => mq.removeEventListener("change", onSystem);
+  }, [applyTheme]);
 
   const setImmersive = useCallback((v: boolean) => setImmersiveState(v), []);
 
@@ -66,8 +102,8 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   }, [immersive]);
 
   const value = useMemo(() => ({
-    immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode,
-  }), [immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode]);
+    immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode, theme, toggleTheme,
+  }), [immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode, theme, toggleTheme]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

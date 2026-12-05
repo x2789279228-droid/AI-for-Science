@@ -3,7 +3,7 @@
 /**
  * 引用图谱（模块五）：AntV G6 交互图谱 + 批量选择（5–20 篇）。
  * - 节点大小 = PageRank、颜色 = Louvain 社区、边粗细 = 引用含金量（加权）
- * - 基石论文 🪨 / 边缘衍生 🌿 角色徽章（规则可解释，答辩可讲）
+ * - 基石 / 边缘衍生 角色徽章（图标 + 文字）（规则可解释，答辩可讲）
  * - 整批领域综述（五节结构，SSE 流式，[E#] 锚点 + ClaimTrace 校验，缓存复用）
  * - 外部最新进展核查（S2 证据，open_unverified 诚实态）+ PNG/JSON 导出
  * v4 阶段二：清言式设计系统——页头/工具条/信息条/画布卡/抽屉全部套基元，
@@ -23,13 +23,13 @@ import { useGraphInsights } from "@/features/graph/useGraphInsights";
 import { useIsland } from "@/lib/island";
 
 export default function GraphPage() {
-  const { immersive, setImmersive } = useShell();
+  const { immersive, setImmersive, theme } = useShell();
   const island = useIsland();
   const d = useGraphData();
   const tm = useTimeMachine(d.graph, d.sky, d.selected);
   const lineage = useLineage(d.graph, d.selected);
   const { containerRef, exportPng } = useGraphCanvas(
-    tm.graph2d, d.setSelected, d.setSelectedEdges, (s) => d.setErr(s));
+    tm.graph2d, d.setSelected, d.setSelectedEdges, (s) => d.setErr(s), theme);
   const ins = useGraphInsights({
     hasGraph: !!d.graph, graphNodes: d.graph?.nodes.map((n) => n.paper_id) ?? [],
     activeIds: d.activeIds, commId: d.commId,

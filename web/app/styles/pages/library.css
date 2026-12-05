@@ -16,7 +16,7 @@
     background-color var(--dur) var(--ease-out);
 }
 .lib-drop:hover, .lib-drop.drag {
-  border-color: var(--accent); background: var(--accent-soft);
+  border-color: var(--line-strong); background: var(--hover-1);
 }
 .lib-drop b { font-weight: var(--weight-semibold); color: var(--ink); }
 .lib-drop small { font-size: var(--text-xs); line-height: var(--lh-xs); }

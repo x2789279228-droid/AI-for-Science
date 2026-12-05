@@ -3,14 +3,17 @@
 /**
  * 记忆 · 星轨纪年（子午星图 P4）：横向时间线泳道。
  * - x = 事件时间（窗口内线性映射，确定性）；泳道 = kind（按事件数排序，最多 6 道）
- * - 点色 = KIND_COLOR（与事件流/因果图同一套语义色）；假设类星点带警示描边
+ * - 点色 = kindColors（与事件流/因果图同一套语义色，随主题取两套）；假设类星点带警示描边
  * - 纯展示组件：事件明细仍以左列事件流为准（append-only 清单），本组件负责"一眼看节奏"
  */
 import { useMemo } from "react";
 import { MemoryEvent } from "@/lib/api";
-import { KIND_COLOR, KIND_LABEL } from "@/components/memory/MemoryGraph";
+import { useShell } from "@/components/ShellContext";
+import { KIND_LABEL, kindColors } from "@/components/memory/MemoryGraph";
 
 export default function StarTrail({ events }: { events: MemoryEvent[] }) {
+  const { theme } = useShell();
+  const colors = kindColors(theme);
   const view = useMemo(() => {
     if (events.length === 0) return null;
     const ts = events.map((e) => new Date(e.ts_iso).getTime());
@@ -27,14 +30,14 @@ export default function StarTrail({ events }: { events: MemoryEvent[] }) {
       const x = 60 + ((t - tmin) / span) * 920;   // viewBox 固定宽 1000，等比缩放保持圆形
       return {
         x, y: 18 + laneOf(e.kind) * 34,
-        color: KIND_COLOR[e.kind] ?? "var(--line-strong)",
+        color: colors[e.kind] ?? "var(--line-strong)",
         kind: e.kind,
         hypo: e.kind === "hypothesis",
         title: `${KIND_LABEL[e.kind] ?? e.kind} · ${e.ts_iso.slice(5, 16).replace("T", " ")} · ${e.content.slice(0, 60)}`,
       };
     });
     return { lanes: kinds, dots };
-  }, [events]);
+  }, [events, colors]);
 
   if (!view) return null;
   const height = 18 + view.lanes.length * 34 + 24;

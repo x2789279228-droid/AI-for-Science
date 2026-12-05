@@ -1,33 +1,92 @@
 # 主题对比度审计（自动生成，请勿手改）
 
-- 生成时间：2026-12-03 23:17 +08
-- 取值源：web/app/tokens.css
-- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；时间机文字：只允许 ['--ink', '--ink-2', '--ink-3'] 且对 --surface 比值 ≥4.5
+- 生成时间：2026-12-05 09:27 +08
+- 取值源：web/app/tokens.css（亮面 / 暗面两个主题层 + 别名层）
+- 门禁：核心文字对 FAIL <4.5（拦截）；非文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；时间机文字：只允许 ['--ink', '--ink-2', '--ink-3'] 且对 --surface 比值 ≥4.5
 
-## classic（单一主题）
+## classic（月之亮面）
 
 | 前景 | 背景 | 对比度 | 结论 | 用途 |
 |---|---|---|---|---|
-| --ink | --bg | 16.37:1 | ✅ PASS | 主文字/主底 |
-| --ink | --surface | 16.37:1 | ✅ PASS | 主文字/卡片 |
-| --ink-2 | --surface | 7.19:1 | ✅ PASS | 次级文字/卡片 |
-| --accent | --accent-contrast | 5.92:1 | ✅ PASS | 主按钮字/accent 底 |
-| --accent | --surface | 5.92:1 | ✅ PASS | 链接与激活文字/卡片 |
-| --ink-3 | --surface | 5.09:1 | ✅ PASS | 占位弱化文字/卡片 |
-| --ink-3 | --bg | 5.09:1 | ✅ PASS | 占位弱化文字/主底 |
-| --claim-absent | --surface | 5.56:1 | ✅ PASS | absent 中性徽章/卡片 |
+| `--ink` | `--ground` | 16.86:1 | ✅ PASS | 主文字 / 侧栏 |
+| `--ink` | `--surface` | 17.49:1 | ✅ PASS | 主文字 / 卡片 |
+| `--ink` | `--surface-2` | 16.21:1 | ✅ PASS | 气泡内文字 |
+| `--ink` | `--surface-3` | 17.49:1 | ✅ PASS | 菜单项 |
+| `--ink-2` | `--surface` | 7.26:1 | ✅ PASS | 次级文字 / 卡片 |
+| `--ink-2` | `--ground` | 7.15:1 | ✅ PASS | 侧栏次级 |
+| `--ink-2` | `--surface-2` | 7.02:1 | ✅ PASS | 输入框工具条 |
+| `--ink-3` | `--surface` | 4.94:1 | ✅ PASS | 三级文字（节标题 / 占位） |
+| `--ink-3` | `--ground` | 4.89:1 | ✅ PASS | 侧栏节标题 |
+| `--ink-3` | `--surface-2` | 4.83:1 | ✅ PASS | 气泡内三级 |
+| `--ink-3` | `--surface-3` | 4.94:1 | ✅ PASS | 菜单内三级 |
+| `--link` | `--surface` | 6.28:1 | ✅ PASS | 链接 |
+| `--link` | `over(--fill-2, --surface)` | 5.62:1 | ✅ PASS | 引用芯片文字 |
+| `--ok` | `over(--ok-soft, --surface)` | 4.98:1 | ✅ PASS | 成功徽章文字 |
+| `--warn` | `over(--warn-soft, --surface)` | 5.14:1 | ✅ PASS | 警告徽章文字 |
+| `--danger` | `over(--danger-soft, --surface)` | 4.96:1 | ✅ PASS | 失败徽章文字 |
+| `--on-danger` | `--danger-strong` | 5.09:1 | ✅ PASS | 危险按钮文字 |
+| `--surface` | `over(--ink, --surface)` | 17.49:1 | ✅ PASS | 主按钮文字 |
+| `--toast-fg` | `--toast` | 14.16:1 | ✅ PASS | Toast 文字 |
+| `--claim-absent` | `--surface` | 7.26:1 | ✅ PASS | absent 中性徽章 |
+| `--ink-4` | `--surface` | 3.35:1 | ⚠️ WARN | 占位 / 禁用文字 |
+| `--ink-4` | `--surface-2` | 3.31:1 | ⚠️ WARN | 输入框占位 |
+| `--ink-5` | `--surface` | 2.11:1 | ⚠️ WARN | 法务脚注（不作正文） |
+| `--line-strong` | `--surface` | 3.35:1 | ✅ PASS | 控件强边线 / 卡片 |
+| `--line-strong` | `--ground` | 3.33:1 | ✅ PASS | 控件强边线 / 侧栏 |
+| `--line-strong` | `--surface-2` | 3.31:1 | ✅ PASS | 控件强边线 / 输入底 |
+| `--line-strong` | `--surface-3` | 3.35:1 | ✅ PASS | 控件强边线 / 菜单底 |
+| `--accent` | `--surface` | 3.67:1 | ✅ PASS | 强调蓝（选区 / 光点 / 图表） |
 
-小计：FAIL=0 · WARN=0 · PASS=8
+小计：FAIL=0 · WARN=3 · PASS=25
+
+## classic（月之暗面）
+
+| 前景 | 背景 | 对比度 | 结论 | 用途 |
+|---|---|---|---|---|
+| `--ink` | `--ground` | 12.71:1 | ✅ PASS | 主文字 / 侧栏 |
+| `--ink` | `--surface` | 13.28:1 | ✅ PASS | 主文字 / 卡片 |
+| `--ink` | `--surface-2` | 11.92:1 | ✅ PASS | 气泡内文字 |
+| `--ink` | `--surface-3` | 10.69:1 | ✅ PASS | 菜单项 |
+| `--ink-2` | `--surface` | 7.60:1 | ✅ PASS | 次级文字 / 卡片 |
+| `--ink-2` | `--ground` | 7.40:1 | ✅ PASS | 侧栏次级 |
+| `--ink-2` | `--surface-2` | 7.09:1 | ✅ PASS | 输入框工具条 |
+| `--ink-3` | `--surface` | 5.32:1 | ✅ PASS | 三级文字（节标题 / 占位） |
+| `--ink-3` | `--ground` | 5.25:1 | ✅ PASS | 侧栏节标题 |
+| `--ink-3` | `--surface-2` | 5.10:1 | ✅ PASS | 气泡内三级 |
+| `--ink-3` | `--surface-3` | 4.80:1 | ✅ PASS | 菜单内三级 |
+| `--link` | `--surface` | 6.32:1 | ✅ PASS | 链接 |
+| `--link` | `over(--fill-2, --surface)` | 4.86:1 | ✅ PASS | 引用芯片文字 |
+| `--ok` | `over(--ok-soft, --surface)` | 9.02:1 | ✅ PASS | 成功徽章文字 |
+| `--warn` | `over(--warn-soft, --surface)` | 8.47:1 | ✅ PASS | 警告徽章文字 |
+| `--danger` | `over(--danger-soft, --surface)` | 6.01:1 | ✅ PASS | 失败徽章文字 |
+| `--on-danger` | `--danger-strong` | 5.61:1 | ✅ PASS | 危险按钮文字 |
+| `--surface` | `over(--ink, --surface)` | 13.28:1 | ✅ PASS | 主按钮文字 |
+| `--toast-fg` | `--toast` | 8.77:1 | ✅ PASS | Toast 文字 |
+| `--claim-absent` | `--surface` | 7.60:1 | ✅ PASS | absent 中性徽章 |
+| `--ink-4` | `--surface` | 4.10:1 | ⚠️ WARN | 占位 / 禁用文字 |
+| `--ink-4` | `--surface-2` | 4.01:1 | ⚠️ WARN | 输入框占位 |
+| `--ink-5` | `--surface` | 2.31:1 | ⚠️ WARN | 法务脚注（不作正文） |
+| `--line-strong` | `--surface` | 4.53:1 | ✅ PASS | 控件强边线 / 卡片 |
+| `--line-strong` | `--ground` | 4.49:1 | ✅ PASS | 控件强边线 / 侧栏 |
+| `--line-strong` | `--surface-2` | 4.40:1 | ✅ PASS | 控件强边线 / 输入底 |
+| `--line-strong` | `--surface-3` | 4.18:1 | ✅ PASS | 控件强边线 / 菜单底 |
+| `--accent` | `--surface` | 5.36:1 | ✅ PASS | 强调蓝（选区 / 光点 / 图表） |
+
+小计：FAIL=0 · WARN=3 · PASS=25
 
 ## 时间机文字（web/app/globals.css + web/app/styles/**/*.css · B2 检查项）
 
 | 选择器 | 所在背景 | color（比值） | 结论 | 用途 |
 |---|---|---|---|---|
-| `.tm-year`（`web/app/styles/pages/graph.css`） | --surface | color=var(--ink-3) → 5.09:1 | ✅ PASS | 时间机年份数字 |
-| `.tm-stats`（`web/app/styles/pages/graph.css`） | --surface | color=var(--ink-3) → 5.09:1 | ✅ PASS | 时间机统计行 |
+| **月之亮面** | | | | |
+| `.tm-year`（`web/app/styles/pages/graph.css`） | --surface | color=var(--ink-3) → 4.94:1 | ✅ PASS | 时间机年份数字 |
+| `.tm-stats`（`web/app/styles/pages/graph.css`） | --surface | color=var(--ink-3) → 4.94:1 | ✅ PASS | 时间机统计行 |
+| **月之暗面** | | | | |
+| `.tm-year`（`web/app/styles/pages/graph.css`） | --surface | color=var(--ink-3) → 5.32:1 | ✅ PASS | 时间机年份数字 |
+| `.tm-stats`（`web/app/styles/pages/graph.css`） | --surface | color=var(--ink-3) → 5.32:1 | ✅ PASS | 时间机统计行 |
 
-小计：FAIL=0 · WARN=0（时间机文字，2 个选择器的全部 color 声明；扫描 16 个文件）
+（2 个选择器的全部 color 声明 × 2 套主题；扫描 16 个文件）
 
 == 汇总 ==
 
-FAIL=0 · WARN=0 → ✅ 门禁通过
+FAIL=0 · WARN=6 → ✅ 门禁通过

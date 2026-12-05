@@ -9,10 +9,12 @@ import {
 } from "@/lib/api";
 import { IslandProvider, useIsland } from "@/lib/island";
 import { ShellProvider, useShell } from "./ShellContext";
+import ThemeToggle from "./ThemeToggle";
 import Toast from "./ui/Toast";
 import ChatHistoryList, { ConversationItem } from "./chat/ChatHistoryList";
+import { Seal, Wordmark } from "./brand";
 import {
-  Activity, Chat, ChevronDown, Compass, Eye, Graph, Judge, Layers, Library, LogoMark, PanelLeft, Pen,
+  Activity, Chat, ChevronDown, Compass, Eye, Graph, Judge, Layers, Library, PanelLeft, Pen,
   Plus, Reader,
 } from "./icons";
 
@@ -222,7 +224,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         title={collapsed ? label : undefined}
         aria-current={navActive(href, pathname) ? "page" : undefined}
         className={`side-item${navActive(href, pathname) ? " active" : ""}`}>
-        <Icon size={16} />
+        <Icon size={18} />
         {!collapsed && <span>{label}</span>}
       </Link>
     ));
@@ -237,18 +239,18 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className={`app${immersive ? " immersive" : ""}${collapsed ? " nav-collapsed" : ""}`}>
       <aside className="sidebar">
-        {/* 1. 字标 + 折叠钮（收起态：logo 本身即展开钮，参考 chatglm.cn 侧轨） */}
+        {/* 1. 印章 + 字标 + 折叠钮（收起态：印章本身即展开钮） */}
         <div className="side-head">
           {collapsed ? (
             <button className="icon-btn" onClick={toggleCollapsed}
               title="展开侧边栏（[）" aria-label="展开侧边栏" aria-expanded={false}>
-              <LogoMark size={24} />
+              <Seal size={24} />
             </button>
           ) : (
             <>
               <div className="side-brand">
-                <span className="brand-mark"><LogoMark size={28} /></span>
-                <span className="brand-name">Meridian</span>
+                <Seal size={26} />
+                <Wordmark className="wm-sm" />
               </div>
               <button className="icon-btn sm" onClick={toggleCollapsed}
                 title="折叠侧边栏（[）" aria-label="折叠侧边栏" aria-expanded={true}>
@@ -263,9 +265,9 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           <nav className="side-group" aria-label="对话">
             <a className="side-item" href="/" title="新建对话（Ctrl K）" data-testid="new-chat"
               onClick={(e) => { e.preventDefault(); newChat(); }}>
-              <Plus size={16} />
+              <Plus size={18} />
               {!collapsed && <span>新建对话</span>}
-              {!collapsed && <span className="side-item-hint">Ctrl K</span>}
+              {!collapsed && <span className="kbd side-item-hint">Ctrl K</span>}
             </a>
           </nav>
 
@@ -317,7 +319,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        {/* 3. 底部：模式切换 + 身份/状态行 */}
+        {/* 3. 底部：模式切换 + 身份/状态行 + 月相钮 */}
         <div className="side-foot">
           {!collapsed ? (
             <div className="seg mode-switch" data-testid="mode-switch" role="group" aria-label="文档模式">
@@ -337,23 +339,26 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
               title={isGeneral ? "切换到专业模式" : "切换到普通模式"}
               aria-label={isGeneral ? "切换到专业模式" : "切换到普通模式"}
               onClick={() => setDocMode(isGeneral ? "scholar" : "general")}>
-              <Reader size={16} />
+              <Reader size={18} />
             </button>
           )}
-          <div className="side-profile" title={statusTitle}>
-            <span className="avatar" aria-hidden><LogoMark size={18} /></span>
-            {!collapsed && (
-              <div className="side-profile-meta">
-                <span className="side-profile-name">Meridian</span>
-                <span className="side-profile-status">
-                  <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
-                  {statusText}
-                </span>
-              </div>
-            )}
-            {collapsed && (
-              <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
-            )}
+          <div className="side-foot-row">
+            <div className="side-profile" title={statusTitle}>
+              <span className="avatar" aria-hidden><Seal size={18} /></span>
+              {!collapsed && (
+                <div className="side-profile-meta">
+                  <span className="side-profile-name">Meridian</span>
+                  <span className="side-profile-status">
+                    <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
+                    {statusText}
+                  </span>
+                </div>
+              )}
+              {collapsed && (
+                <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
+              )}
+            </div>
+            <ThemeToggle />
           </div>
         </div>
       </aside>

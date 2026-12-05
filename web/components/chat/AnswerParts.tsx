@@ -15,8 +15,8 @@ import {
 import PdfAnchored from "@/components/PdfAnchored";
 import ChartCard from "@/components/chat/ChartCard";
 import GraphConstellation from "@/components/chat/GraphConstellation";
-import { AlertCircle, Check, ChevronDown, ChevronRight, X } from "@/components/icons";
-import { AGENT_LABEL, guardLabel, secName } from "./chat-shared";
+import { AlertCircle, Check, ChevronRight, X } from "@/components/icons";
+import { guardLabel, secName } from "./chat-shared";
 
 type EvidenceHandler = (eid?: string, anchor?: Anchor, quote?: string) => void;
 
@@ -72,12 +72,11 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
     .map((g) => [g, guardLabel(g)] as const)
     .filter(([, label]) => label);
   const hasMeta = final.mode !== "generative" || guards.length > 0
-    || final.agent || (final.handoffs?.length ?? 0) > 0
+    || (final.handoffs?.length ?? 0) > 0
     || (final.partial_missing?.length ?? 0) > 0;
   if (!hasMeta) return null;
   return (
     <p className="final-meta">
-      {final.agent && <span className="badge ok">{AGENT_LABEL[final.agent] ?? final.agent}</span>}
       {final.handoffs && final.handoffs.length > 0 && (
         <span className="badge" title={final.handoffs.map((h) => `${h.from} → ${h.to}：${h.note}`)
           .join("\n")}>
@@ -222,7 +221,7 @@ export function Claims({ claims, anchors, hits, onEvidence }: {
           {unverified > 0 && `${supported > 0 || needs > 0 || absent > 0 ? " · " : "（"}未验证 ${unverified}` }
           {supported > 0 || needs > 0 || absent > 0 || unverified > 0 ? "）" : ""}
         </span>
-        <ChevronDown size={12} className="think-caret" />
+        <ChevronRight size={14} className="think-caret" />
       </button>
       <div className="acc-body"><div className="acc-inner">
         <div className="claims-list">
@@ -418,7 +417,7 @@ export function MemoryBriefCard({ brief, onReplay, collapsed = false }: {
         ))}
         {brief.drift_hint && <span className="badge warn">漂移提示</span>}
         <span className="ev-head-spacer" />
-        <ChevronDown size={12} className="think-caret" />
+        <ChevronRight size={14} className="think-caret" />
       </button>
       <div className="acc-body"><div className="acc-inner">
         <div className="brief-sub">

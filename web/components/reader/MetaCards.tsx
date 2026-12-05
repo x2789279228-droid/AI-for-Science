@@ -4,7 +4,7 @@
  *  三者均自带局部状态，仅以 props 承载数据与回调。 */
 import { useEffect, useState } from "react";
 import { addTerm, copyText, translateSelection } from "@/lib/api";
-import { Check, ChevronDown, ChevronRight, X } from "@/components/icons";
+import { Alert, Check, ChevronDown, ChevronRight, X } from "@/components/icons";
 import type { DocIRMeta } from "@/features/reader/docir-types";
 
 /** 解析报告面板：六指标 + 解析引擎 + 峰值内存（4.3）。普通文档不渲染参考文献解析率。 */
@@ -44,12 +44,12 @@ export function QualityPanel({ meta, paperId, showRefs = true }:
       )}
       {meta.scanned && (
         <p className="kv rd-warn-note">
-          ⚠ 本文档含扫描/OCR 识别页，识别结果可能不准确，请人工核对。
+          <Alert size={14} />本文档含扫描/OCR 识别页，识别结果可能不准确，请人工核对。
         </p>
       )}
       {meta.fallback_segments?.length ? (
         <p className="kv rd-warn-note">
-          ⚠ 批切页解析中 {meta.fallback_segments.length} 段走 PyMuPDF 兜底
+          <Alert size={14} />批切页解析中 {meta.fallback_segments.length} 段走 PyMuPDF 兜底
           （{meta.fallback_segments.map((f) => `p${f.start + 1}-${f.end}`).join("、")}
           ），该段无公式 LaTeX，如实标注。
         </p>

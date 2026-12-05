@@ -77,7 +77,7 @@
   border: 2px solid var(--kind);
   color: var(--ink);
   font-family: var(--font-data);
-  font-size: var(--text-xs); line-height: 16px;
+  font-size: var(--text-xs); line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
   text-align: center;
 }

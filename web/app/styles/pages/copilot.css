@@ -125,4 +125,4 @@
   color: var(--ink-3);
 }
 .cp-footnote a { margin-left: var(--space-1); color: var(--link); }
-.cp-footnote a:hover { color: var(--accent-hover); }
+.cp-footnote a:hover { color: var(--link-hover); }

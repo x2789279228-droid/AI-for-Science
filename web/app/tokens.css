@@ -1,153 +1,253 @@
 /* ============================================================
- * Meridian 设计令牌 v3.0（清言式设计系统 · 唯一取值依据）
- * 取值基准：chatglm.cn 实测（1440×900 计算样式 + 样式源规则）。
+ * Meridian 设计令牌 v4.0（月面设计系统 · 方向 C）
+ * 取值基准：Kimi 网页版（2026-12-04 实测样式表令牌 + 1440×900 计算样式）。
+ * 为可读性上调的几档见 docs/前端重构方案-v5.md §2；规格来源：原型/方向C-月面、design-system/meridian-v5-c.md。
  *
- * 分层：Primitive（原始阶）→ Semantic（语义层，组件唯一取色层）→ Component（尺寸/布局）。
+ * 分层：
+ *   1. 主题层：亮面 / 暗面两个完整块，同名令牌两套取值，由 <html data-theme="light|dark"> 切换。
+ *   2. 别名层：v3 旧名 → 月面令牌（存量规则不改引用即可换肤；新规则直接用主题层名字）。
+ *   3. 组件层：字体 / 字号 / 间距 / 圆角 / 尺寸 / 层级 / 动效，与主题无关，只写一次。
  * 规则：
- *   1. 组件样式只引用 Semantic / Component 层；颜色、字号、行高不写死。
+ *   1. 组件样式只引用令牌；颜色、字号、行高不写死。
  *   2. 字号与行高成对出现（--text-* / --lh-*）；字重只用 400 / 500 / 600。
- *   3. 深色模式预留：只需在 [data-theme="dark"] 覆盖 Semantic 层，Primitive 不动。
+ *   3. 颜色一律是「黑 / 白 + 透明度」，落在任何一层底色上自动调和。
+ *   4. 强调蓝只落选区、光点、图表；链接用 --link；主按钮是墨底。
  * 详见 docs/design-tokens.md
  * ============================================================ */
 
-:root {
+/* ---------- 1. 主题层：月之亮面 ---------- */
+:root, [data-theme="light"] {
   color-scheme: light;
 
-  /* ---------- 1. Primitive：墨灰阶（带蓝调的中性阶，非纯锌灰） ---------- */
-  --gray-0: #ffffff;    /* 卡片 / 输入框 / 浮层 */
-  --gray-25: #fbfbfc;   /* 侧栏渐变起 */
-  --gray-50: #fafaf8;   /* 页面底（暖白） */
-  --gray-100: #f6f7f9;  /* 填充块：分段控件轨 / 表头 / 代码块 */
-  --gray-200: #f4f5f7;  /* 侧栏渐变止 */
-  --gray-300: #eeeeee;  /* 弱边 */
-  --gray-400: #e5e5e5;  /* 常规边 */
-  --gray-500: #d3d7dd;  /* 控件边 / 滚动条 */
-  --gray-600: #b0b7c0;  /* 四级文字：占位 / 禁用 / 页脚 */
-  --gray-700: #656f7e;  /* 三级文字：说明 / 时间 / 弱图标（白底 5.1:1；侧栏渐变下端 4.7:1，均过 AA） */
-  --gray-800: #5f6978;  /* 三级强调 / 中性徽章文字 */
-  --gray-900: #4f5866;  /* 次级文字 */
-  --gray-950: #1a2029;  /* 主文字 / 主按钮底 */
+  /* 底色与面 */
+  --ground: #fbfaf9;        /* 页面 / 侧栏底：纸 */
+  --surface: #ffffff;       /* 主区 / 卡片底 */
+  --raised: #ffffff;        /* 浮起面：输入框 / 文档页 / 回到底部 */
+  --surface-2: #f5f5f5;     /* 次级面：气泡 / 输入 / 代码块 */
+  --surface-3: #ffffff;     /* 菜单 / 弹层底 */
+  --surface-4: #ffffff;     /* 四级面 */
 
-  /* ---------- 1. Primitive：品牌蓝阶 ---------- */
-  --blue-50: #eef3ff;
-  --blue-100: #e0eaff;
-  --blue-200: #c2d3fe;
-  --blue-300: #9ab5fc;
-  --blue-400: #6f93f8;
-  --blue-500: #4a6ff2;
-  --blue-600: #2456e6;
-  --blue-700: #1d43b8;
+  /* 文字（黑 + 透明度） */
+  --ink: rgba(0, 0, 0, 0.9);
+  --ink-hover: rgba(0, 0, 0, 0.78);
+  --ink-2: rgba(0, 0, 0, 0.66);
+  --ink-3: rgba(0, 0, 0, 0.56);
+  --ink-4: rgba(0, 0, 0, 0.45);
+  --ink-5: rgba(0, 0, 0, 0.3);
 
-  /* ---------- 1. Primitive：透明填充（悬停 / 气泡，随底色自适应） ---------- */
-  --fill-4: rgba(79, 88, 102, 0.04);
-  --fill-6: rgba(79, 88, 102, 0.06);
-  --fill-8: rgba(79, 88, 102, 0.08);
-  --fill-12: rgba(79, 88, 102, 0.12);
-  --fill-16: rgba(79, 88, 102, 0.16);
+  /* 透明填充 */
+  --fill-1: rgba(0, 0, 0, 0.03);
+  --fill-2: rgba(0, 0, 0, 0.05);
+  --fill-2h: rgba(0, 0, 0, 0.08);
+  --fill-3: rgba(0, 0, 0, 0.15);
+  --fill-4: rgba(0, 0, 0, 0.25);
 
-  /* ---------- 1. Primitive：遮罩 / 选区 / DiffLens ---------- */
-  --overlay: rgba(26, 32, 41, 0.30);
-  --overlay-soft: rgba(26, 32, 41, 0.20);
-  --overlay-heavy: rgba(26, 32, 41, 0.55);
-  --sel: rgba(36, 86, 230, 0.25);
+  /* 边线 */
+  --line: rgba(0, 0, 0, 0.13);
+  --line-soft: rgba(0, 0, 0, 0.09);
+  --line-strong: rgba(0, 0, 0, 0.45);
+
+  /* 强调 / 链接 / 选区 */
+  --accent: #1783ff;
+  --accent-soft: rgba(23, 131, 255, 0.1);
+  --accent-border: rgba(23, 131, 255, 0.3);
+  --link: #3061a0;
+  --link-hover: #244c7e;
+  --sel: rgba(23, 131, 255, 0.2);
+
+  /* 状态：圆点用饱和色，文字用加深色 */
+  --danger-dot: #ff3849;    --danger-text: #c8202d;    --danger-soft: rgba(255, 56, 73, 0.1);
+  --danger-strong: #d71f30; --on-danger: #ffffff;
+  --ok-dot: #16c456;        --ok-text: #0b7a3b;        --ok-soft: rgba(22, 196, 86, 0.1);
+  --warn-dot: #ff9500;      --warn-text: #9a5800;      --warn-soft: rgba(255, 149, 0, 0.1);
+
+  /* 浮层 / Toast / 遮罩 */
+  --toast: #2b2b2b;
+  --toast-fg: #ffffff;
+  --overlay: rgba(0, 0, 0, 0.4);
+  --overlay-soft: rgba(0, 0, 0, 0.2);
+  --overlay-heavy: rgba(0, 0, 0, 0.55);
+
+  /* DiffLens 三色 */
   --diff-add: #2e8b57;
   --diff-add-ink: #236b44;
   --hl-insert: #d3f5ce;
   --hl-replace: #ffe89e;
   --hl-delete: #ffd2d2;
 
-  /* ---------- 2. Semantic：底色与面 ---------- */
-  --bg: var(--gray-0);                    /* 主区底：对话页 / 内页（白） */
-  --bg-home: var(--gray-50);              /* 首页空态底（暖白） */
-  --sidebar-bg: linear-gradient(180deg, var(--gray-25) 0%, var(--gray-200) 100%);
-  --sidebar-line: var(--gray-300);
-  --surface: var(--gray-0);               /* 卡片 / 浮层 / 输入框 */
-  --surface-2: var(--gray-100);           /* 嵌套填充（旧引用面） */
-  --surface-3: var(--fill-8);
-  --bubble: var(--fill-8);                /* 用户气泡 */
+  /* 首页月面 */
+  --moon-base: rgba(0, 0, 0, 0.035);
+  --moon-crater: rgba(0, 0, 0, 0.05);
+  --moon-limb: rgba(0, 0, 0, 0.07);
 
-  /* ---------- 2. Semantic：文字 ---------- */
-  --ink: var(--gray-950);                 /* 主文字 */
-  --ink-2: var(--gray-900);               /* 次级文字 */
-  --ink-3: var(--gray-700);               /* 三级：说明 / 时间 */
-  --ink-4: var(--gray-600);               /* 四级：占位 / 禁用 / 页脚 */
+  /* 阴影（随主题换深浅） */
+  --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-composer: 0 4px 12px rgba(0, 0, 0, 0.03), 0 5px 16px -4px rgba(0, 0, 0, 0.07);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.18);
 
-  /* ---------- 2. Semantic：边线与悬停 ---------- */
-  --line: var(--gray-400);                /* 常规 1px 边 */
-  --line-soft: var(--gray-300);           /* 弱边 */
-  --line-strong: var(--gray-500);         /* 控件边 */
-  --hover-1: var(--fill-4);
-  --hover-2: var(--fill-6);
-  --hover-3: var(--fill-8);
-  --hover-4: var(--fill-12);
-  --hover-5: var(--fill-16);
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.36);
 
-  /* ---------- 2. Semantic：强调（只落：链接 / 激活图标 / 开启态） ---------- */
-  --accent: var(--blue-600);
-  --accent-hover: var(--blue-700);
-  --accent-soft: var(--blue-50);
-  --accent-border: var(--blue-200);
-  --accent-contrast: #ffffff;
-  --link: #0b58cf;
+  /* 图表配色 */
+  --viz-1: #1783ff;  --viz-2: #985ffb;  --viz-3: #16c456;
+  --viz-4: #ff9500;  --viz-5: #ffd230;  --viz-6: #8a8a8a;
+}
 
-  /* ---------- 2. Semantic：按钮 ---------- */
-  --btn-primary-bg: var(--gray-950);      /* 主按钮：墨黑胶囊（中性，不用品牌色） */
-  --btn-primary-fg: var(--gray-0);
-  --btn-primary-hover: rgba(26, 32, 41, 0.80);
-  --btn-secondary-bg: var(--gray-0);
-  --btn-secondary-fg: var(--gray-950);
-  --btn-secondary-border: var(--gray-500);
+/* ---------- 1. 主题层：月之暗面 ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
 
-  /* ---------- 2. Semantic：反色面（toast 等深底上的文字与图标） ---------- */
-  --inverse-bg: rgba(26, 32, 41, 0.96);
-  --inverse-fg: var(--gray-0);
-  --inverse-fg-2: rgba(255, 255, 255, 0.70);
-  --inverse-line: rgba(255, 255, 255, 0.25);
-  --inverse-ok: #7ee2a8;               /* 深底上的成功图标（状态色提亮版） */
-  --inverse-err: #ff9a94;              /* 深底上的错误图标 */
-  --stop-bg: rgba(73, 179, 252, 0.20); /* 停止生成钮底（浅蓝，区别于墨黑主按钮） */
+  /* 底色与面：夜比主区亮一级，向上逐级抬亮 */
+  --ground: #181817;
+  --surface: #121212;
+  --raised: #1f1f1f;
+  --surface-2: #1f1f1f;
+  --surface-3: #292929;
+  --surface-4: #4d4d4d;
 
-  /* ---------- 2. Semantic：状态 ---------- */
-  --ok: #067647;      --ok-soft: #e6f4ee;      --ok-dot: #3ac45a;
-  --warn: #b25e09;    --warn-soft: #fff4e5;    --warn-dot: #f58323;
-  --danger: #d92d20;  --danger-soft: #fee4e2;  --danger-dot: #f3554f;
+  /* 文字（白 + 透明度） */
+  --ink: rgba(255, 255, 255, 0.84);
+  --ink-hover: rgba(255, 255, 255, 0.94);
+  --ink-2: rgba(255, 255, 255, 0.62);
+  --ink-3: rgba(255, 255, 255, 0.5);
+  --ink-4: rgba(255, 255, 255, 0.42);
+  --ink-5: rgba(255, 255, 255, 0.26);
 
-  /* ClaimTrace 四态（论断校验语义色） */
+  /* 透明填充 */
+  --fill-1: rgba(255, 255, 255, 0.05);
+  --fill-2: rgba(255, 255, 255, 0.1);
+  --fill-2h: rgba(255, 255, 255, 0.14);
+  --fill-3: rgba(255, 255, 255, 0.18);
+  --fill-4: rgba(255, 255, 255, 0.25);
+
+  /* 边线 */
+  --line: rgba(255, 255, 255, 0.12);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.45);
+
+  /* 强调 / 链接 / 选区 */
+  --accent: #1a88ff;
+  --accent-soft: rgba(26, 136, 255, 0.15);
+  --accent-border: rgba(26, 136, 255, 0.45);
+  --link: #7f98b8;
+  --link-hover: #a3b9d4;
+  --sel: rgba(26, 136, 255, 0.3);
+
+  /* 状态 */
+  --danger-dot: #ff4756;    --danger-text: #ff6b75;    --danger-soft: rgba(255, 71, 86, 0.12);
+  --danger-strong: #ff4756; --on-danger: #121212;
+  --ok-dot: #16c456;        --ok-text: #4ade80;        --ok-soft: rgba(22, 196, 86, 0.12);
+  --warn-dot: #ff9f0a;      --warn-text: #ffb04d;      --warn-soft: rgba(255, 159, 10, 0.12);
+
+  /* 浮层 / Toast / 遮罩 */
+  --toast: #404040;
+  --toast-fg: rgba(255, 255, 255, 0.9);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --overlay-soft: rgba(0, 0, 0, 0.4);
+  --overlay-heavy: rgba(0, 0, 0, 0.7);
+
+  /* DiffLens 三色 */
+  --diff-add: #4ade80;
+  --diff-add-ink: #4ade80;
+  --hl-insert: rgba(22, 196, 86, 0.18);
+  --hl-replace: rgba(255, 159, 10, 0.2);
+  --hl-delete: rgba(255, 71, 86, 0.18);
+
+  /* 首页月面 */
+  --moon-base: rgba(255, 255, 255, 0.045);
+  --moon-crater: rgba(0, 0, 0, 0.22);
+  --moon-limb: rgba(255, 255, 255, 0.09);
+
+  /* 阴影 */
+  --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-composer: 0 4px 12px rgba(0, 0, 0, 0.2), 0 5px 16px -4px rgba(0, 0, 0, 0.3);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+
+  /* 图表配色 */
+  --viz-1: #1a88ff;  --viz-2: #a16bff;  --viz-3: #16c456;
+  --viz-4: #ff9f0a;  --viz-5: #ffd230;  --viz-6: #9a9a9a;
+}
+
+/* ---------- 2. 别名层：v3 旧名 → 月面令牌 ---------- */
+:root {
+  --bg: var(--surface);                    /* 主区底 */
+  --bg-home: var(--surface);               /* 首页空态底 */
+  --sidebar-bg: var(--ground);             /* 侧栏：纯色 */
+  --sidebar-line: var(--line);
+  --bubble: var(--surface-2);              /* 用户气泡 */
+  --hover-1: var(--fill-1);
+  --hover-2: var(--fill-2);
+  --hover-3: var(--fill-2h);
+  --hover-4: var(--fill-3);
+  --hover-5: var(--fill-4);
+  --ok: var(--ok-text);
+  --warn: var(--warn-text);
+  --danger: var(--danger-text);
   --claim-ok: var(--ok);
   --claim-check: var(--warn);
   --claim-bad: var(--danger);
-  --claim-absent: var(--gray-800);        /* absent 未涉及：中性灰，≠ unsupported 红 */
+  --claim-absent: var(--ink-2);            /* absent 未涉及：中性灰，≠ unsupported 红 */
+  --btn-primary-bg: var(--ink);            /* 主按钮：墨底 */
+  --btn-primary-fg: var(--surface);
+  --btn-primary-hover: var(--ink-hover);
+  --btn-secondary-bg: var(--surface);
+  --btn-secondary-fg: var(--ink);
+  --btn-secondary-border: var(--line-strong);
+  --inverse-bg: var(--toast);              /* Toast 等深底 */
+  --inverse-fg: var(--toast-fg);
+  --inverse-fg-2: rgba(255, 255, 255, 0.7);
+  --inverse-line: rgba(255, 255, 255, 0.25);
+  --inverse-ok: #7ee2a8;                   /* 深底上的成功图标 */
+  --inverse-err: #ff9a94;                  /* 深底上的错误图标 */
+  --stop-bg: var(--ink);                   /* 停止生成钮 */
+  --ring: 0 0 0 3px var(--fill-2);         /* 聚焦柔环 */
+  --shadow-sm: var(--shadow-seg);
+  --shadow-md: var(--shadow-pop);
+  --shadow-lg: var(--shadow-dialog);
 
-  /* ---------- 3. Component：字体与排版 ---------- */
-  --font: "PingFang SC", Arial, "Microsoft YaHei", "微软雅黑", "Noto Sans SC",
-    "Source Han Sans SC", sans-serif;
-  --font-display: "Space Grotesk", "Segoe UI", Arial, sans-serif;   /* 仅品牌字标 */
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, Menlo, monospace;
+  /* ---------- 3. 组件：字体与排版 ---------- */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Noto Sans", Ubuntu, Cantarell,
+    "Fira Sans", "Droid Sans", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "微软雅黑", "Noto Sans SC", sans-serif;
+  --font-mark: "Newsreader", Georgia, "Times New Roman", serif;   /* 仅品牌字标（斜体 500） */
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-data: var(--font-mono);
 
-  --text-xs: 12px;    --lh-xs: 16px;      /* 说明 / 页脚 / 快捷键 */
-  --text-sm: 13px;    --lh-sm: 20px;      /* 小控件 / 胶囊文字 */
+  --text-xs: 12px;    --lh-xs: 18px;      /* 说明 / 页脚 / 快捷键 / 徽章 */
+  --text-sm: 14px;    --lh-sm: 20px;      /* 小控件（与 md 同号，保留名字供存量引用） */
   --text-md: 14px;    --lh-md: 20px;      /* 界面文字：导航 / 按钮 / 表格 */
-  --text-lg: 15px;    --lh-lg: 27px;      /* 输入框 */
-  --text-body: 16px;  --lh-body: 27px;    /* 对话正文 / 用户气泡 */
-  --text-h4: 16px;    --lh-h4: 27px;
-  --text-h3: 18px;    --lh-h3: 30px;
-  --text-h2: 20px;    --lh-h2: 30px;
-  --text-h1: 24px;    --lh-h1: 32px;      /* 内页标题 / 统计大数 */
-  --text-hero: 32px;  --lh-hero: 46px;    /* 首页问候语 */
-  --lh-relaxed: 24px;                     /* 14px 的长段落 / 代码块（内页说明文字，1.71） */
-  --lh-loose: 28px;                        /* 14px 的可折叠标题行（深度思考、手风琴表头，参考站实测） */
+  --text-b1: 15px;    --lh-b1: 22px;      /* 紧凑正文 */
+  --text-lg: 16px;    --lh-lg: 24px;      /* 输入框 / 内页小标题 */
+  --text-body: 16px;  --lh-body: 26px;    /* 对话正文 / 用户气泡 */
+  --text-h4: 16px;    --lh-h4: 26px;
+  --text-h3: 18px;    --lh-h3: 28px;
+  --text-h2: 20px;    --lh-h2: 32px;
+  --text-h1: 22px;    --lh-h1: 36px;
+  --text-t1: 18px;    --lh-t1: 26px;      /* 页面标题 */
+  --text-hero: 72px;  --lh-hero: 82px;    /* 首页字标 */
+  --text-hero-sm: 56px; --lh-hero-sm: 66px; /* 手机上的首页字标 */
+  --lh-code: 22px;                        /* 代码块（配 14px） */
+  --lh-relaxed: 24px;                     /* 14px 的长段落 */
+  --lh-loose: 28px;                       /* 可折叠标题行 */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* ---------- 3. Component：间距（4px 网格） ---------- */
+  /* ---------- 3. 组件：间距（2px 网格；4px 为主刻度） ---------- */
   --space-05: 2px;
   --space-1: 4px;
   --space-15: 6px;
   --space-2: 8px;
   --space-25: 10px;
   --space-3: 12px;
+  --space-14: 14px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
@@ -156,50 +256,47 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* ---------- 3. Component：圆角 / 阴影 ---------- */
+  /* ---------- 3. 组件：圆角 ---------- */
   --radius-xs: 4px;
+  --radius-5: 5px;
+  --radius-6: 6px;
   --radius-sm: 8px;
+  --radius-btn: 10px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 20px;      /* 输入框 */
-  --radius-2xl: 24px;     /* 对话框 */
+  --radius-xl: 20px;
+  --radius-2xl: 24px;     /* 输入框 */
   --radius-full: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(26, 32, 41, 0.06);
-  --shadow-md: 0 4px 8px rgba(34, 34, 34, 0.08);                 /* 菜单 / 浮层 */
-  --shadow-lg: 0 22px 44px rgba(15, 23, 42, 0.08);               /* 抽屉 */
-  --shadow-composer: 0 2px 6px rgba(0, 0, 0, 0.04),
-    0 12px 32px rgba(0, 0, 0, 0.03);                             /* 输入框 */
-  --ring: 0 0 0 3px rgba(36, 86, 230, 0.10);                     /* 聚焦柔环 */
-
-  /* ---------- 3. Component：尺寸 ---------- */
-  --icon-sm: 14px;
-  --icon: 16px;
+  /* ---------- 3. 组件：尺寸 ---------- */
+  --icon-sm: 16px;
+  --icon: 18px;
   --icon-lg: 20px;
-  --ctl-xs: 24px;         /* 消息操作栏图标钮 */
-  --ctl-sm: 28px;         /* 顶栏 / 侧栏头部图标钮 */
+  --ctl-xs: 24px;         /* 消息操作行 / 代码块复制钮 */
+  --ctl-sm: 26px;         /* 小图标钮 / 顶栏方角钮 */
   --ctl: 32px;            /* 标准图标钮 / 行高 */
-  --ctl-lg: 36px;         /* 内页输入框 */
-  --avatar: 32px;
+  --ctl-lg: 36px;         /* 导航行 / 圆形图标钮 / 内页输入框 */
+  --avatar: 28px;
 
-  /* ---------- 3. Component：布局 ---------- */
-  --sidebar-w: 260px;
+  /* ---------- 3. 组件：布局 ---------- */
+  --sidebar-w: 240px;
   --sidebar-collapsed-w: 56px;
-  --topbar-h: 56px;
-  --chat-col: 896px;      /* 对话列：消息 / 输入框 / 空态同宽 */
+  --topbar-h: 44px;
+  --chat-col: 800px;      /* 对话内容列 */
   --content-w: var(--chat-col);
+  --composer-w: 768px;    /* 输入框 */
   --page-w: 1080px;       /* 内页内容最大宽 */
 
-  /* ---------- 3. Component：层级 ---------- */
+  /* ---------- 3. 组件：层级 ---------- */
   --z-sticky: 10;
   --z-dropdown: 100;
   --z-drawer: 200;
   --z-modal: 300;
   --z-toast: 400;
 
-  /* ---------- 3. Component：动效（克制：仅透明度 / 背景 / 位移） ---------- */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-fast: 0.12s;
-  --dur: 0.15s;
-  --dur-slow: 0.2s;
+  /* ---------- 3. 组件：动效（克制：仅透明度 / 背景 / 位移） ---------- */
+  --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 0.15s;
+  --dur: 0.2s;
+  --dur-slow: 0.5s;
 }

@@ -2,7 +2,7 @@
 
 /** 图谱工具条 + 信息条 + 批量选择器 + 节点抽屉（R14 自 app/graph/page.tsx 逐字迁出）。 */
 import Link from "next/link";
-import { Info, Maximize, X } from "@/components/icons";
+import { GitBranch, Info, Maximize, Pin, X } from "@/components/icons";
 import type { FullGraph, GraphNode, GraphSky, Paper } from "@/lib/api";
 import { ROLE_BADGE } from "@/features/graph/graph-constants";
 import { nodeLabel } from "@/features/graph/labels";
@@ -75,10 +75,10 @@ export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
             <span className="chip num">模块度 Q={graph.modularity}</span>
           )}
           {graph.insights?.cornerstone?.length > 0 && (
-            <span className="chip">🪨 基石 ×{graph.insights.cornerstone.length}</span>
+            <span className="chip"><Pin size={12} />基石 ×{graph.insights.cornerstone.length}</span>
           )}
           {graph.insights?.peripheral?.length > 0 && (
-            <span className="chip">🌿 边缘衍生 ×{graph.insights.peripheral.length}</span>
+            <span className="chip"><GitBranch size={12} />边缘衍生 ×{graph.insights.peripheral.length}</span>
           )}
           {(() => {
             // 含金量统计兼容：新后端写入 insights；旧响应/缓存挂在响应顶层
@@ -156,6 +156,7 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
             {selected.role && (
               <span className={`badge ${selected.role === "cornerstone" ? "ok" : "gray"}`}
                 title={selected.role_reason ?? undefined}>
+                {selected.role === "cornerstone" ? <Pin size={12} /> : <GitBranch size={12} />}
                 {ROLE_BADGE[selected.role] ?? selected.role}
               </span>
             )}
@@ -171,7 +172,7 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
           </div>
           {selected.role_reason && (
             <p className="kv gp-role-reason">
-              🧭 {selected.role_reason}
+              {selected.role_reason}
             </p>
           )}
           {/* 时序生态（第 4 步）：谱系——沿引用边的先后链（更早的=它引用的 /
@@ -216,4 +217,3 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
   );
 }
 
-import { ROLE_BADGE as ROLE_BADGE_LABEL } from "@/features/graph/graph-constants";

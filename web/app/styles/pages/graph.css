@@ -1,21 +1,21 @@
 /* ============================================================
- * 引用图谱 / 时间机 — v4 阶段二：清言式设计系统
+ * 引用图谱 / 时间机 — 月面设计系统（方向 C）
  * 结构：页头 → 工具条 → 图谱信息条 → 选择面板 → 画布卡
  *      （顶部浅色时间机工具条 + 画布 + 图例）→ 结果区 → 节点详情抽屉
  * 规则：颜色/字号/行高/圆角/阴影一律令牌；几何尺寸可字面量；不新增 keyframes。
  * ============================================================ */
 
-/* ---------- 工具条（页头下动作区；激活态点亮为品牌蓝） ---------- */
+/* ---------- 工具条（页头下动作区；激活态 = 填充 + 强边线） ---------- */
 .gp-toolbar .mini-btn.on,
 .time-machine .mini-btn.on {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--link);
+  border-color: var(--line-strong);
+  background: var(--hover-2);
+  color: var(--ink);
 }
 .gp-toolbar .mini-btn.on:hover:not(:disabled),
 .time-machine .mini-btn.on:hover:not(:disabled) {
-  background: var(--accent-soft);
-  color: var(--link);
+  background: var(--hover-2);
+  color: var(--ink);
 }
 .gp-comm-select { min-width: 148px; }
 /* 生成类动作组：整体换行（放不下时整组到第二行右对齐，不打散） */
@@ -95,14 +95,14 @@
 .gp-tm-row input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 14px; height: 14px; margin-top: -5px;
-  border: 0; border-radius: var(--radius-full); background: var(--accent);
+  border: 0; border-radius: var(--radius-full); background: var(--ink);
 }
 .gp-tm-row input[type="range"]::-moz-range-track {
   height: 4px; border-radius: var(--radius-full); background: var(--line-strong);
 }
 .gp-tm-row input[type="range"]::-moz-range-thumb {
   width: 14px; height: 14px; border: 0;
-  border-radius: var(--radius-full); background: var(--accent);
+  border-radius: var(--radius-full); background: var(--ink);
 }
 .gp-tm-row input[type="range"]:focus {
   outline: none; border-radius: var(--radius-full); box-shadow: var(--ring);

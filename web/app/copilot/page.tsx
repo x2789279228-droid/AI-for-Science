@@ -23,7 +23,8 @@ import {
 import { Copy, Upload } from "@/components/icons";
 import { useCopilot } from "@/features/copilot/useCopilot";
 import type { Paper } from "@/lib/api";
-import { canvasTheme } from "@/lib/canvas-palette";
+import { canvasTheme, mermaidConfig } from "@/lib/canvas-palette";
+import { useShell } from "@/components/ShellContext";
 
 type Tab = "write" | "viz" | "translate" | "diagram";
 
@@ -67,6 +68,7 @@ type ChartSpecExt = ChartOut["spec"] & {
 function EChart({ spec }: { spec: ChartOut["spec"] }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const instRef = useRef<EChartsType | null>(null);
+  const { theme } = useShell();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -76,14 +78,16 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
       instRef.current?.dispose();
       const chart = echarts.init(ref.current);
       instRef.current = chart;
-      const pal = canvasTheme();   // v3 单主题常量色板
+      const pal = canvasTheme(theme);   // 月面色板：亮 / 暗两套，主题变化时重建
+      // 提示框随面：默认是白底深字，暗面上会突兀
+      const tip = { backgroundColor: pal.fill2, borderColor: pal.edgeMid, textStyle: { color: pal.ink } };
       // v1.6 深色适配四件套：图例/轴文字、轴线、分隔线随肤取色（wuxia 深底下默认深灰文字不可读）
       const axis = {
         axisLabel: { color: pal.text },
         axisLine: { lineStyle: { color: pal.axisLine } },
         splitLine: { lineStyle: { color: pal.splitLine } },
       };
-      const common = { tooltip: {}, legend: { top: 4, textStyle: { color: pal.text } }, color: pal.community };
+      const common = { tooltip: tip, legend: { top: 4, textStyle: { color: pal.text } }, color: pal.community };
       if (spec.type === "line" || spec.type === "bar") {
         chart.setOption({
           ...common,
@@ -111,7 +115,7 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
         const s3 = spec as unknown as { axes: string[]; visual_dim: string | null;
                                         points: (number | string)[][] };
         chart.setOption({
-          tooltip: {},
+          tooltip: tip,
           visualMap: s3.visual_dim
             ? { show: true, dimension: 3, inRange: { color: pal.visualMap } }
             : undefined,
@@ -128,7 +132,7 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
       }
     })();
     return () => { alive = false; instRef.current?.dispose(); instRef.current = null; };
-  }, [spec]);
+  }, [spec, theme]);
   return <div ref={ref} className="cp-chart-box" />;
 }
 
@@ -166,16 +170,17 @@ function Radar3DLayers({ spec }: { spec: ChartOut["spec"] }) {
   );
 }
 
-/** mermaid 源码预览（render 通过才显示，语法校验可视化）。v3 固定 default 主题。 */
+/** mermaid 源码预览（render 通过才显示，语法校验可视化）。base 主题 + 月面色板，随主题重渲染。 */
 function MermaidPreview({ code }: { code: string }) {
   const [svg, setSvg] = useState("");
   const [err, setErr] = useState("");
+  const { theme } = useShell();
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
         const mermaid = (await import("mermaid")).default;
-        mermaid.initialize({ startOnLoad: false, theme: "default" });
+        mermaid.initialize(mermaidConfig(theme));
         const { svg } = await mermaid.render(`mmd-${Date.now()}`, code);
         if (alive) { setSvg(svg); setErr(""); }
       } catch (e) {
@@ -183,7 +188,7 @@ function MermaidPreview({ code }: { code: string }) {
       }
     })();
     return () => { alive = false; };
-  }, [code]);
+  }, [code, theme]);
   if (err) return <p className="kv cp-note-warn">mermaid 校验失败：{err.slice(0, 120)}</p>;
   return svg ? <div className="cp-mermaid" dangerouslySetInnerHTML={{ __html: svg }} /> : <p className="kv">渲染中…</p>;
 }

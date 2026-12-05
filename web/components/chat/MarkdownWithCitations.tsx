@@ -137,9 +137,9 @@ function CodeBlock({ node: _node, children, ...rest }: PreProps) {
     <div className="code-block">
       <div className="code-block-head">
         <span className="code-lang">{lang || "代码"}</span>
-        <button type="button" className="icon-btn xs" onClick={onCopy}
+        <button type="button" className="icon-btn sm" onClick={onCopy}
           aria-label="复制代码" title="复制代码">
-          {copied ? <Check size={14} /> : <Copy size={14} />}
+          {copied ? <Check size={16} /> : <Copy size={16} />}
         </button>
       </div>
       <pre {...rest}>{children}</pre>

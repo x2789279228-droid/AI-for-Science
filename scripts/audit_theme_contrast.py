@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""主题对比度门禁（v3 单主题版，design-tokens.md 使用规则 8）：校验核心语义色对的
+"""主题对比度门禁（v5 双主题版，design-tokens.md 使用规则 8）：校验核心语义色对的
 WCAG 对比度，产出 docs/acceptance/latest-verify/contrast.log。
 
 用法（系统 Python 均可，仅用标准库）：
@@ -7,18 +7,25 @@ WCAG 对比度，产出 docs/acceptance/latest-verify/contrast.log。
   python scripts/audit_theme_contrast.py --out -         # 仅打印到 stdout
   python scripts/audit_theme_contrast.py --globals path  # 时间机检查只扫单个文件
 
+令牌布局（v4.0「月面」）：tokens.css 有三个块——
+  :root, [data-theme="light"]  亮面主题层
+  [data-theme="dark"]          暗面主题层（与亮面同名令牌）
+  :root                        别名层（v3 旧名 → 月面令牌）+ 与主题无关的组件层
+每个主题的令牌表 = 别名层 ∪ 该主题层，两套各审一遍。
+
 门禁语义（退出码 0/1）：
-  FAIL  <3.0  核心文字对（--ink/--bg、--ink/--surface、--ink-2/--surface、
-              --accent/--accent-contrast、--accent/--surface）→ 拦截
-  WARN  <4.5  弱化/占位文字对（--ink-3 系、--claim-absent，WCAG 豁免弱化文字）→ 记录不拦截
-  PASS  >=4.5
+  FAIL  <4.5  核心文字对（主 / 次 / 三级文字压在纸、面、次级面、菜单面上；链接与引用芯片；
+              状态徽章文字；主按钮与危险按钮文字；Toast）→ 拦截
+  FAIL  <3.0  非文字对（控件强边线、强调蓝）→ 拦截
+  WARN  <4.5  占位 / 禁用 / 法务脚注文字对（WCAG 豁免，漂移需可见）→ 记录不拦截
+  背景可写 over(--x, --y)：透明色先压在 y 上再算（徽章底、引用芯片底都这么来）。
   时间机文字：.tm-year/.tm-stats 的全部 color 声明（含伪类/@media 内覆盖）必须
-  可解析为纯色，引用令牌 ∈ {--ink, --ink-2, --ink-3}，且对时间机底色 --surface 的
-  比值 ≥4.5（<4.5 拦截）——v4 时间机为浅色工具条（白底），文字走主/次/三级墨灰。
-  扫描范围：v4 起 globals.css 只是 @import 入口，样式按层拆在 web/app/styles/，
+  可解析为纯色，引用令牌 ∈ {--ink, --ink-2, --ink-3}，且对时间机底色 --surface
+  的比值 ≥4.5（<4.5 拦截）；两套主题各查一遍。
+  扫描范围：globals.css 只是 @import 入口，样式按层拆在 web/app/styles/，
   默认扫 globals.css + styles/**/*.css（时间机规则现住 pages/graph.css）。
 
-改 Semantic 取值后必须复跑；退出码非 0 不得合入。
+改主题层取值后必须复跑；退出码非 0 不得合入。
 """
 from __future__ import annotations
 
@@ -34,21 +41,48 @@ DEFAULT_GLOBALS = ROOT / "web" / "app" / "globals.css"      # v4 起仅为 @impo
 DEFAULT_CSS_DIR = ROOT / "web" / "app" / "styles"            # v4 分层样式目录
 DEFAULT_OUT = ROOT / "docs" / "acceptance" / "latest-verify" / "contrast.log"
 
-# 核心文字对：FAIL <3.0 拦截（4.5:1 为 WCAG AA 正文标准，此处门禁线取 3.0）
+THEMES = [("light", "月之亮面"), ("dark", "月之暗面")]
+CORE_MIN = 4.5      # 核心文字对：WCAG AA 正文
+UI_MIN = 3.0        # 非文字对：控件边线 / 图表色（WCAG 1.4.11）
+
+# 核心文字对：FAIL <4.5 拦截（清单与方向 C 样稿的断言一致，见 docs/前端重构方案-v5.md）
 CORE_PAIRS = [
-    ("--ink", "--bg", "主文字/主底"),
-    ("--ink", "--surface", "主文字/卡片"),
-    ("--ink-2", "--surface", "次级文字/卡片"),
-    ("--accent", "--accent-contrast", "主按钮字/accent 底"),
-    ("--accent", "--surface", "链接与激活文字/卡片"),
+    ("--ink", "--ground", "主文字 / 侧栏"),
+    ("--ink", "--surface", "主文字 / 卡片"),
+    ("--ink", "--surface-2", "气泡内文字"),
+    ("--ink", "--surface-3", "菜单项"),
+    ("--ink-2", "--surface", "次级文字 / 卡片"),
+    ("--ink-2", "--ground", "侧栏次级"),
+    ("--ink-2", "--surface-2", "输入框工具条"),
+    ("--ink-3", "--surface", "三级文字（节标题 / 占位）"),
+    ("--ink-3", "--ground", "侧栏节标题"),
+    ("--ink-3", "--surface-2", "气泡内三级"),
+    ("--ink-3", "--surface-3", "菜单内三级"),
+    ("--link", "--surface", "链接"),
+    ("--link", "over(--fill-2, --surface)", "引用芯片文字"),
+    ("--ok", "over(--ok-soft, --surface)", "成功徽章文字"),
+    ("--warn", "over(--warn-soft, --surface)", "警告徽章文字"),
+    ("--danger", "over(--danger-soft, --surface)", "失败徽章文字"),
+    ("--on-danger", "--danger-strong", "危险按钮文字"),
+    ("--surface", "over(--ink, --surface)", "主按钮文字"),
+    ("--toast-fg", "--toast", "Toast 文字"),
+    ("--claim-absent", "--surface", "absent 中性徽章"),
 ]
-# 弱化文字对：仅 WARN 记录（占位/禁用文字 WCAG 豁免，但漂移需可见）
+# 弱化文字对：仅 WARN 记录（占位 / 禁用 / 法务脚注 WCAG 豁免，但漂移需可见）
 SOFT_PAIRS = [
-    ("--ink-3", "--surface", "占位弱化文字/卡片"),
-    ("--ink-3", "--bg", "占位弱化文字/主底"),
-    ("--claim-absent", "--surface", "absent 中性徽章/卡片"),
+    ("--ink-4", "--surface", "占位 / 禁用文字"),
+    ("--ink-4", "--surface-2", "输入框占位"),
+    ("--ink-5", "--surface", "法务脚注（不作正文）"),
 ]
-# 时间机白名单：主 / 次 / 三级文字（坐在 --surface 白底工具条上；v4 起时间机不再是深墨浮条）
+# 非文字对：FAIL <3.0 拦截（控件边线与图表色要看得见，不要求 AA）
+UI_PAIRS = [
+    ("--line-strong", "--surface", "控件强边线 / 卡片"),
+    ("--line-strong", "--ground", "控件强边线 / 侧栏"),
+    ("--line-strong", "--surface-2", "控件强边线 / 输入底"),
+    ("--line-strong", "--surface-3", "控件强边线 / 菜单底"),
+    ("--accent", "--surface", "强调蓝（选区 / 光点 / 图表）"),
+]
+# 时间机白名单：主 / 次 / 三级文字（坐在 --surface 面上的工具条）
 TM_ALLOWED_VARS = {"--ink", "--ink-2", "--ink-3"}
 TM_BG_TOKEN = "--surface"
 TM_MIN_RATIO = 4.5
@@ -81,17 +115,31 @@ def default_css_sources() -> list[tuple[str, Path]]:
 
 # ---------- CSS 解析 ----------
 
-def parse_tokens(text: str) -> dict:
-    """tokens.css → :root 令牌表（v3 单主题，无 [data-theme] 覆盖块）。剥注释后提取声明。"""
+_DECL = re.compile(r"--[\w-]+\s*:\s*[^;{}]+;")
+
+
+def _decls(body: str) -> dict:
+    out = {}
+    for mm in _DECL.finditer(body):
+        name, _, value = mm.group(0).partition(":")
+        out[name.strip()] = value.rstrip(";").strip()
+    return out
+
+
+def parse_tokens(text: str) -> dict[str, dict]:
+    """tokens.css → {主题: 令牌表}。三个顶层块按选择器归类：含 data-theme="light" 的是亮面，
+    含 data-theme="dark" 的是暗面，纯 :root 是别名 / 组件层；主题表 = 别名层 ∪ 该主题层。"""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    decl = r"--[\w-]+\s*:\s*[^;{}]+;"
-    root = {}
-    m = re.search(r":root\s*\{([^{}]*)\}", text)
-    if m:
-        for mm in re.finditer(decl, m.group(1)):
-            name, _, value = mm.group(0).partition(":")
-            root[name.strip()] = value.rstrip(";").strip()
-    return root
+    layers: dict[str, dict] = {"light": {}, "dark": {}, "base": {}}
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", text):
+        selector, body = m.group(1).strip(), m.group(2)
+        if 'data-theme="light"' in selector:
+            layers["light"].update(_decls(body))
+        elif 'data-theme="dark"' in selector:
+            layers["dark"].update(_decls(body))
+        elif re.fullmatch(r":root", selector):
+            layers["base"].update(_decls(body))
+    return {theme: {**layers["base"], **layers[theme]} for theme, _ in THEMES}
 
 
 def resolve(name: str, table: dict, depth: int = 0) -> str | None:
@@ -150,6 +198,19 @@ def contrast(fg: tuple, bg: tuple) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
+def color_of(spec: str, table: dict) -> tuple[float, float, float, float] | None:
+    """色样 → 不透明颜色。`over(--x, --y)` 表示透明色 x 先压在 y 上（y 也可再嵌一层 over）。"""
+    m = re.fullmatch(r"over\(\s*(--[\w-]+)\s*,\s*(.+)\s*\)", spec)
+    if not m:
+        return parse_color(resolve(spec, table))
+    top, base = color_of(m.group(1), table), color_of(m.group(2), table)
+    if top is None or base is None:
+        return None
+    a = top[3]
+    return (top[0] * a + base[0] * (1 - a), top[1] * a + base[1] * (1 - a),
+            top[2] * a + base[2] * (1 - a), 1.0)
+
+
 # ---------- 审计 ----------
 
 def _iter_css_rules(text: str):
@@ -189,7 +250,7 @@ def _tm_declarations(css_text: str, source: str) -> dict[str, list[tuple[str, st
 
 
 def audit_tm_text(sources: list[tuple[str, Path]], root: dict) -> tuple[list[str], int, int]:
-    """时间机文字检查：.tm-year/.tm-stats 的全部 color 声明，引用令牌 ∈ 白名单，
+    """时间机文字检查（一个主题）：.tm-year/.tm-stats 的全部 color 声明，引用令牌 ∈ 白名单，
     且对 --surface 底比值 ≥4.5。返回 (报告行, FAIL 数, WARN 数)。"""
     lines: list[str] = []
     fails = warns = 0
@@ -230,83 +291,77 @@ def audit_tm_text(sources: list[tuple[str, Path]], root: dict) -> tuple[list[str
     return lines, fails, warns
 
 
+def audit_pairs(root: dict) -> tuple[list[str], int, int]:
+    """一个主题的色对检查。返回 (报告行, FAIL 数, WARN 数)。"""
+    lines = ["| 前景 | 背景 | 对比度 | 结论 | 用途 |", "|---|---|---|---|---|"]
+    fails = warns = passed = 0
+    pairs = [(f, b, CORE_MIN, "核心", p) for f, b, p in CORE_PAIRS] + \
+            [(f, b, 0.0, "弱化", p) for f, b, p in SOFT_PAIRS] + \
+            [(f, b, UI_MIN, "非文字", p) for f, b, p in UI_PAIRS]
+    for fg_name, bg_name, floor, kind, purpose in pairs:
+        fg_c, bg_c = color_of(fg_name, root), color_of(bg_name, root)
+        if fg_c is None or bg_c is None:
+            lines.append(f"| `{fg_name}` | `{bg_name}` | N/A | SKIP | 取值非纯色 |")
+            continue
+        ratio = contrast(fg_c, bg_c)
+        if floor and ratio < floor:
+            verdict, fails = "❌ FAIL", fails + 1
+        elif kind != "非文字" and ratio < CORE_MIN:   # 非文字对只看 3.0 线
+            verdict, warns = "⚠️ WARN", warns + 1
+        else:
+            verdict, passed = "✅ PASS", passed + 1
+        lines.append(f"| `{fg_name}` | `{bg_name}` | {ratio:.2f}:1 | {verdict} | {purpose} |")
+    lines.append("")
+    lines.append(f"小计：FAIL={fails} · WARN={warns} · PASS={passed}")
+    return lines, fails, warns
+
+
 def audit(tokens_path: Path, sources: list[tuple[str, Path]]) -> tuple[str, int]:
     """返回 (报告全文, FAIL 计数)。sources = 时间机文字检查的 (标签, 路径) 列表。"""
-    root = parse_tokens(tokens_path.read_text(encoding="utf-8"))
+    tables = parse_tokens(tokens_path.read_text(encoding="utf-8"))
     lines = [
         "# 主题对比度审计（自动生成，请勿手改）",
         "",
         f"- 生成时间：{datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M +08')}",
-        f"- 取值源：{tokens_path.relative_to(ROOT).as_posix()}",
-        ("- 门禁：核心文字对 FAIL <3.0（拦截）；弱化文字对 WARN <4.5（记录不拦截）；"
+        f"- 取值源：{tokens_path.relative_to(ROOT).as_posix()}（亮面 / 暗面两个主题层 + 别名层）",
+        (f"- 门禁：核心文字对 FAIL <{CORE_MIN}（拦截）；非文字对 FAIL <{UI_MIN}（拦截）；"
+         f"弱化文字对 WARN <{CORE_MIN}（记录不拦截）；"
          f"时间机文字：只允许 {sorted(TM_ALLOWED_VARS)} 且对 {TM_BG_TOKEN} 比值 ≥{TM_MIN_RATIO}"),
         "",
     ]
-    fail_total, warn_total = 0, 0
-    lines.append("## classic（单一主题）")
-    lines.append("")
-    lines.append("| 前景 | 背景 | 对比度 | 结论 | 用途 |")
-    lines.append("|---|---|---|---|---|")
-    fail_n = warn_n = 0
-    pairs = [(f, b, "核心", p) for f, b, p in CORE_PAIRS] + \
-            [(f, b, "弱化", p) for f, b, p in SOFT_PAIRS]
-    for fg_name, bg_name, kind, purpose in pairs:
-        fg, bg = resolve(fg_name, root), resolve(bg_name, root)
-        fg_c, bg_c = parse_color(fg), parse_color(bg)
-        if fg_c is None or bg_c is None:
-            lines.append(f"| {fg_name} | {bg_name} | N/A | SKIP | 取值非纯色（{fg} / {bg}） |")
+    fail_total, warn_total, tm_fail = 0, 0, 0
+    for theme, title in THEMES:
+        if not tables[theme]:
+            lines += [f"## classic（{title}）", "", f"❌ FAIL：tokens.css 里找不到 `{theme}` 主题层", ""]
+            fail_total += 1
             continue
-        ratio = contrast(fg_c, bg_c)
-        if kind == "核心" and ratio < 3.0:
-            verdict, fail_n = "❌ FAIL", fail_n + 1
-        elif ratio < 4.5:
-            verdict, warn_n = "⚠️ WARN", warn_n + 1
-        else:
-            verdict = "✅ PASS"
-        lines.append(f"| {fg_name} | {bg_name} | {ratio:.2f}:1 | {verdict} | {purpose} |")
-    lines.append("")
-    lines.append(f"小计：FAIL={fail_n} · WARN={warn_n} · PASS={len(pairs) - fail_n - warn_n}")
-    lines.append("")
-    fail_total, warn_total = fail_total + fail_n, warn_total + warn_n
-    # 时间机文字检查（B2 延续项）：白名单 + 全部声明 + 对深底比值门禁
-    tm_fail = tm_warn = 0
+        lines += [f"## classic（{title}）", ""]
+        block, f_n, w_n = audit_pairs(tables[theme])
+        lines += block + [""]
+        fail_total, warn_total = fail_total + f_n, warn_total + w_n
+    # 时间机文字检查（B2 延续项）：两套主题各查一遍
     if sources:
         scope = sources[0][0] if len(sources) == 1 else "web/app/globals.css + web/app/styles/**/*.css"
-        lines.append(f"## 时间机文字（{scope} · B2 检查项）")
-        lines.append("")
-        lines.append("| 选择器 | 所在背景 | color（比值） | 结论 | 用途 |")
-        lines.append("|---|---|---|---|---|")
-        tm_lines, tm_fail, tm_warn = audit_tm_text(sources, root)
-        lines.extend(tm_lines)
-        lines.append("")
-        lines.append(f"小计：FAIL={tm_fail} · WARN={tm_warn}（时间机文字，"
-                     f"{len(TM_TEXT_SELECTORS)} 个选择器的全部 color 声明；扫描 {len(sources)} 个文件）")
-        lines.append("")
+        lines += [f"## 时间机文字（{scope} · B2 检查项）", "",
+                  "| 选择器 | 所在背景 | color（比值） | 结论 | 用途 |", "|---|---|---|---|---|"]
+        for theme, title in THEMES:
+            lines.append(f"| **{title}** | | | | |")
+            tm_lines, tm_fail, _ = audit_tm_text(sources, tables[theme])
+            lines.extend(tm_lines)
+            fail_total += tm_fail
+        lines += ["", f"（{len(TM_TEXT_SELECTORS)} 个选择器的全部 color 声明 × {len(THEMES)} 套主题；"
+                      f"扫描 {len(sources)} 个文件）", ""]
     else:
-        lines.append("## 时间机文字（B2 检查项）")
-        lines.append("")
-        lines.append(f"❌ FAIL：找不到扫描范围（{DEFAULT_GLOBALS} / {DEFAULT_CSS_DIR}），检查项无法执行")
-        lines.append("")
-        tm_fail = 1
-    fail_total += tm_fail
-    warn_total += tm_warn
-    if fail_total == 0:
-        verdict = "✅ 门禁通过"
-    else:
-        parts: list[str] = []
-        if fail_total - tm_fail:
-            parts.append(f"核心文字对 FAIL={fail_total - tm_fail}")
-        if tm_fail:
-            parts.append(f"时间机文字 FAIL={tm_fail}")
-        verdict = "❌ 门禁拦截（" + " · ".join(parts) + "）"
-    lines.append("== 汇总 ==")
-    lines.append("")
-    lines.append(f"FAIL={fail_total} · WARN={warn_total} → {verdict}")
+        lines += ["## 时间机文字（B2 检查项）", "",
+                  f"❌ FAIL：找不到扫描范围（{DEFAULT_GLOBALS} / {DEFAULT_CSS_DIR}），检查项无法执行", ""]
+        fail_total += 1
+    lines += ["== 汇总 ==", "", f"FAIL={fail_total} · WARN={warn_total} → "
+              + ("✅ 门禁通过" if fail_total == 0 else "❌ 门禁拦截")]
     return "\n".join(lines) + "\n", fail_total
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="主题对比度门禁（WCAG，校验 tokens.css）")
+    ap = argparse.ArgumentParser(description="主题对比度门禁（WCAG，校验 tokens.css 的两套主题）")
     ap.add_argument("--tokens", type=Path, default=DEFAULT_TOKENS, help="tokens.css 路径")
     ap.add_argument("--globals", type=Path, default=None,
                     help="时间机检查只扫这一个 CSS 文件（默认扫 globals.css + web/app/styles/**/*.css）")
