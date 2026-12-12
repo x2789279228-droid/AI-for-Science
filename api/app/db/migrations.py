@@ -174,27 +174,91 @@ def _migrate_qa_prompt_version(conn: sqlite3.Connection) -> None:
 
 
 def _migrate_cjk_index(conn: sqlite3.Connection) -> None:
-    """旧库升级：chunks 加 text_cjk 列并回填，FTS 重建到 text_cjk（无需重解析 PDF）。"""
+    """旧库升级：chunks 加 text_cjk 列并回填，FTS 重建到 text_cjk（无需重解析 PDF）。
+
+    回填幂等且无条件（审查批 #5）：只补 text_cjk 为 NULL/'' 的行——此前 gated on
+    「列刚加上」的标记，进程若死在 ALTER 提交后、回填完成前，回填会被永久跳过。
+    已迁移库上这是一次空集 SELECT，启动开销可忽略。
+    FTS 回填（审查批 #4）：行数落后时只补缺失的 chunk_id（此前全量重插会让
+    已入索引的 chunk 重复出现，同 chunk 被召回多次、BM25 失真）；并在确有重复时
+    先按 chunk_id 去重（保留最小 rowid）。两条语句均幂等，3.8k 行量级毫秒级。"""
 
     chunk_cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
-    added = False
     if chunk_cols and "text_cjk" not in chunk_cols:
         conn.execute("ALTER TABLE chunks ADD COLUMN text_cjk TEXT DEFAULT ''")
-        added = True
     fts_cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks_fts)")]
     if fts_cols and "text" in fts_cols and "text_cjk" not in fts_cols:
         conn.execute("DROP TABLE chunks_fts")     # 旧列名 text → 重建为新 schema
         conn.executescript(SCHEMA)
-    if added:
-        rows = conn.execute("SELECT id, text FROM chunks").fetchall()
-        for r in rows:
-            conn.execute("UPDATE chunks SET text_cjk=? WHERE id=?", (cjk_bigram(r["text"]), r["id"]))
-    # FTS 行数落后于 chunks（重建后）→ 全量回填
-    n_chunks = conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
-    n_fts = conn.execute("SELECT COUNT(*) FROM chunks_fts").fetchone()[0]
-    if n_fts < n_chunks:
-        rows = conn.execute(
-            "SELECT id, paper_id, COALESCE(NULLIF(text_cjk,''), text) FROM chunks ORDER BY paper_id, seq"
-        ).fetchall()
-        for r in rows:
-            conn.execute("INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) VALUES(?,?,?)", tuple(r))
+    # text_cjk 回填：无条件、幂等（只动空行；同一行并发下也只写相同值）
+    empty = conn.execute(
+        "SELECT id, text FROM chunks WHERE text_cjk IS NULL OR text_cjk=''").fetchall()
+    for r in empty:
+        conn.execute(
+            "UPDATE chunks SET text_cjk=? WHERE id=? AND (text_cjk IS NULL OR text_cjk='')",
+            (cjk_bigram(r["text"]), r["id"]))
+    # FTS 重复行治理：同 chunk_id 只保留最小 rowid（仅确有重复时执行，幂等）。
+    # 两段式（先物化保留集入 TEMP 表再删）——SQLite 对「DELETE 的子查询读同一张
+    # 被删表」明确不保证行为，不能直接写 NOT IN (SELECT ... FROM chunks_fts)。
+    dups = conn.execute("SELECT COUNT(*) FROM (SELECT chunk_id FROM chunks_fts "
+                        "GROUP BY chunk_id HAVING COUNT(*) > 1)").fetchone()[0]
+    if dups:
+        # IF NOT EXISTS + 先清空：上一轮若在 CREATE 与 DROP 之间中断，同名临时表会残留
+        conn.execute("CREATE TEMP TABLE IF NOT EXISTS _fts_keep (rid INTEGER)")
+        conn.execute("DELETE FROM _fts_keep")
+        conn.execute("INSERT INTO _fts_keep(rid) SELECT MIN(rowid) FROM chunks_fts GROUP BY chunk_id")
+        conn.execute("DELETE FROM chunks_fts WHERE rowid NOT IN (SELECT rid FROM _fts_keep)")
+        conn.execute("DROP TABLE _fts_keep")
+    # FTS 孤儿行（chunk 已删、索引行还在）：既让已删除的块仍可被检索到，也会让下面的
+    # 缺失探测失真。子查询读的是 chunks（另一张表），可直接 NOT IN。
+    conn.execute("DELETE FROM chunks_fts WHERE chunk_id NOT IN (SELECT id FROM chunks)")
+    # FTS 缺行 → 只回填缺失的 chunk_id（一条 INSERT ... SELECT，不再全量重插）。
+    # 触发条件按「是否存在缺失的 id」判断，而不是比较两张表的总行数——总数比较在 FTS
+    # 存在孤儿行时会误判为「已齐」，真正缺失的行永远补不上。
+    missing = conn.execute(
+        "SELECT 1 FROM chunks WHERE id NOT IN (SELECT chunk_id FROM chunks_fts) LIMIT 1"
+    ).fetchone()
+    if missing:
+        conn.execute(
+            "INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) "
+            "SELECT id, paper_id, COALESCE(NULLIF(text_cjk,''), text) FROM chunks "
+            "WHERE id NOT IN (SELECT chunk_id FROM chunks_fts) ORDER BY paper_id, seq")
+
+
+def _migrate_indexes(conn: sqlite3.Connection) -> None:
+    """审查批（#9/#16）：高频聚合/过滤列补索引 + future_checks 去重键。
+
+    全部 CREATE INDEX IF NOT EXISTS（幂等，二次执行零副作用）；在 init_db 末尾调用，
+    此时 qa_logs/jobs/recommendations/annotations（表 DDL 已随 SCHEMA 建立）均存在。
+    future_checks 先按 idea_sig 去重（每组保留 checked_at 最新、平局取更大 rowid——
+    同一请求批量落库共享同一时间戳），再加唯一索引：此后 graph_routes 的
+    INSERT OR REPLACE 才是真正的按去重键 upsert。"""
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_qa_logs_ts ON qa_logs(ts)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_recommendations_user ON recommendations(user_id)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_annotations_user_paper "
+                 "ON annotations(user_id, paper_id)")
+    # references 按论文取（详情页 / 图谱批量连边）：此前没有 paper_id 索引，EXPLAIN 为全表 SCAN
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_refs_paper ON "references"(paper_id, idx)')
+    # 记忆事件流按用户 + 时间倒序取（/api/memory 时间线、漂移检测与巩固 worker 每轮都调）
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_ev_user_ts ON memory_events(user_id, ts)")
+    # future_checks 按 idea_sig 去重（幂等：仅确有重复时执行）。
+    # 同样两段式：保留集（每组 checked_at 最新，平局取更大 rowid——同一请求批量
+    # 落库共享同一时间戳）先物化进 TEMP 表，再按 rowid NOT IN 删除——
+    # DELETE 子查询不得读被删表本身（SQLite 不保证该行为，实测会多删）。
+    dups = conn.execute(
+        "SELECT COUNT(*) - COUNT(DISTINCT idea_sig) FROM future_checks").fetchone()[0]
+    if dups:
+        # IF NOT EXISTS + 先清空：上一轮若在 CREATE 与 DROP 之间中断，同名临时表会残留
+        conn.execute("CREATE TEMP TABLE IF NOT EXISTS _fc_keep (rid INTEGER)")
+        conn.execute("DELETE FROM _fc_keep")
+        conn.execute(
+            "INSERT INTO _fc_keep(rid) "
+            "SELECT f1.rowid FROM future_checks f1 WHERE NOT EXISTS ("
+            " SELECT 1 FROM future_checks f2 WHERE f2.idea_sig = f1.idea_sig"
+            " AND (f2.checked_at > f1.checked_at"
+            "      OR (f2.checked_at = f1.checked_at AND f2.rowid > f1.rowid)))")
+        conn.execute("DELETE FROM future_checks WHERE rowid NOT IN (SELECT rid FROM _fc_keep)")
+        conn.execute("DROP TABLE _fc_keep")
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_future_checks_sig "
+                 "ON future_checks(idea_sig)")

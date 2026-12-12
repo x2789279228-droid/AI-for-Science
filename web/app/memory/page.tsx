@@ -26,6 +26,27 @@ const STATUS_BADGE: Record<string, string> = {
   refuted: "badge danger", superseded: "badge gray",
 };
 
+/** 来源徽章（来源纪律）：假设/决定/偏好只来自用户本人的话；文献里的结论是「文献摘录」。
+ *  两类事件此前在时间线上长得一模一样——论文结论被当成「用户提出」。 */
+const OWN_KINDS = new Set(["hypothesis", "decision", "preference"]);
+
+/** ts_iso（UTC ISO 串）→ 本地时间文字：与 chat 的 toLocaleString 同一口径
+ *  （此前直接 slice UTC 串，展示时间比本地早 8 小时）。lib/format 无日期助手且不属本页写域，就地小工具。 */
+const fmtTs = (tsIso: string): string => {
+  const d = new Date(tsIso);
+  return Number.isNaN(d.getTime()) ? tsIso : d.toLocaleString();
+};
+
+function OriginBadge({ e }: { e: MemoryEvent }) {
+  if (e.origin === "literature") {
+    return <span className="badge gray mm-origin" title="来自所引论文的摘录，不是你本人的陈述">文献摘录</span>;
+  }
+  if (OWN_KINDS.has(e.kind)) {
+    return <span className="badge gray mm-origin" title="来自你在对话里亲口说的话">本人陈述</span>;
+  }
+  return null;
+}
+
 export default function MemoryPage() {
   const [tl, setTl] = useState<TimelineResp | null>(null);
   const [hyps, setHyps] = useState<HypothesisItem[]>([]);
@@ -60,10 +81,14 @@ export default function MemoryPage() {
         {/* 筛选行：自然语言时间表达式 → 后端 timeparse 解析（清单 §三#3） */}
         <div className="toolbar">
           <input className="input mm-expr" data-testid="memory-expr-input"
+            aria-label="时间表达式筛选"
             placeholder="时间表达式：上季度 / 最近两周 / last month…"
             value={expr}
             onChange={(e) => setExpr(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") apply(); }} />
+            onKeyDown={(e) => {
+              // IME 组合中的 Enter 是选字确认，不得触发筛选
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) apply();
+            }} />
           <button className="btn" data-testid="memory-apply" onClick={apply}>应用筛选</button>
           <button className="mini-btn" onClick={() => {
             setExpr(""); setApplied({ expr: "", kind: "" }); load({ expr: "", kind: "" });
@@ -107,7 +132,7 @@ export default function MemoryPage() {
             <div className="mm-list">
               {tl?.events.map((e: MemoryEvent) => {
                 const meta = [
-                  e.ts_iso.slice(0, 16).replace("T", " "),
+                  fmtTs(e.ts_iso),
                   e.conversation_id ? `会话 ${e.conversation_id.slice(0, 8)} · 第 ${e.turn} 轮` : "",
                   e.source === "llm" ? "抽取" : e.source === "rule" ? "规则" : e.source,
                 ].filter(Boolean).join(" · ");
@@ -117,6 +142,7 @@ export default function MemoryPage() {
                     <div className="row-main">
                       <div className="row-title mm-row-title">
                         <span className={kindBadge(e.kind)}>{KIND_LABEL[e.kind] ?? e.kind}</span>
+                        <OriginBadge e={e} />
                         <span className="mm-row-content">{e.content}</span>
                       </div>
                       <div className="row-meta">{meta}</div>

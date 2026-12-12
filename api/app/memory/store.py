@@ -36,6 +36,47 @@ HYPOTHESIS_TRANSITIONS: dict[str, set[str]] = {
     "superseded": set(),
 }
 
+# ---------- 来源标注（meta.origin：这句话是谁说的） ----------
+# 记忆库存的是**用户本人的研究历史**。文献说了什么 ≠ 用户做了什么，二者必须分得开：
+# - user：用户本人的陈述（假设/决定/偏好/实验/结论），只可能来自用户的提问或手动修正；
+# - literature：助手回答里来自论文的摘录（finding / experiment_result，带被引用的 E#）——
+#   只当假设复核的外部证据，不进「本人历史记忆」注入块，不进记忆问答时间线，不充当假设。
+OWN_ONLY_KINDS = frozenset({"hypothesis", "decision", "preference"})   # 只能由用户本人的话产生
+ORIGINS = frozenset({"user", "literature"})
+CLOSED_STATUSES = ("superseded", "refuted")      # 已退出活跃集：同内容再现算新事件
+
+
+def origin_of(ev: dict) -> str:
+    """事件陈述者。引入标注之前的事件没有 origin：按当时口径（一律当本人陈述）回填，
+    历史数据与种子库的行为不变；存量里确属文献摘录的事件由审计脚本改标。"""
+    o = (ev.get("meta") or {}).get("origin")
+    return o if o in ORIGINS else "user"
+
+
+def is_own(ev: dict) -> bool:
+    """是否用户本人的陈述（文献摘录一律不是）。"""
+    return origin_of(ev) == "user"
+
+
+def list_own_events(**kwargs) -> list[dict]:
+    """list_events 的本人陈述子集（kwargs 同 list_events）。"""
+    return [e for e in list_events(**kwargs) if is_own(e)]
+
+
+def update_meta(event_id: str, mutate) -> dict:
+    """读-改-写事件 meta（mutate 就地修改 dict）。content/status 不动——append-only 口径
+    只约束这两者；meta 记来源标注、判定记录等随认知更新的附加信息。"""
+    ev = get_event(event_id)
+    if not ev:
+        raise KeyError(f"记忆事件不存在：{event_id}")
+    mutate(ev["meta"])
+    with tx() as c:
+        c.execute("UPDATE memory_events SET meta_json=? WHERE id=?",
+                  (json.dumps(ev["meta"], ensure_ascii=False), event_id))
+    out = get_event(event_id)
+    assert out is not None
+    return out
+
 
 class FSMError(ValueError):
     """非法状态转移（guardrail 证据，不是 bug）：API 层转 400。"""
@@ -97,9 +138,15 @@ def get_event(event_id: str) -> dict | None:
 
 
 def list_events(*, kind: str = "", status: str = "", conversation_id: str = "",
-                t_start: float | None = None, t_end: float | None = None,
-                limit: int = 200) -> list[dict]:
-    sql = "SELECT * FROM memory_events WHERE 1=1"
+                user_id: str = "", t_start: float | None = None, t_end: float | None = None,
+                limit: int = 200, with_vec: bool = True) -> list[dict]:
+    """with_vec=False 时不取 vec BLOB（每行 ~KB 级 float32；只需元数据的批量扫描
+    如 drift/graph 链路可免载）。默认 True 保持既有行为；user_id 过滤本就下推 SQL。"""
+    cols = ("*" if with_vec else
+            "id,user_id,conversation_id,turn,thread_id,ts,kind,content,subject,"
+            "entities_json,t_valid_from,t_valid_to,status,confidence,verdict_source,"
+            "importance,access_count,last_access,strength,layer,source,meta_json")
+    sql = f"SELECT {cols} FROM memory_events WHERE 1=1"
     params: list = []
     if kind:
         sql += " AND kind=?"
@@ -110,6 +157,9 @@ def list_events(*, kind: str = "", status: str = "", conversation_id: str = "",
     if conversation_id:
         sql += " AND conversation_id=?"
         params.append(conversation_id)
+    if user_id:
+        sql += " AND user_id=?"
+        params.append(user_id)
     if t_start is not None:
         sql += " AND ts>=?"
         params.append(t_start)
@@ -117,7 +167,8 @@ def list_events(*, kind: str = "", status: str = "", conversation_id: str = "",
         sql += " AND ts<=?"
         params.append(t_end)
     sql += " ORDER BY ts DESC LIMIT ?"
-    params.append(int(limit))
+    # 负 LIMIT 在 SQLite 语义里等于「不设限」——下限钳 1（审查批 #8）
+    params.append(max(1, int(limit)))
     return [_dump_event(r) for r in query(sql, tuple(params))]
 
 
@@ -183,14 +234,17 @@ def _norm_name(name: str) -> str:
 
 
 def resolve_entity(name: str, *, user_id: str = "local", etype: str = "") -> dict:
-    """规则归一（大小写/空白）后按 canonical/别名精确匹配；未命中则建新实体。"""
+    """规则归一（大小写/空白）后按 canonical/别名精确匹配；未命中则建新实体。
+
+    SELECT 与 INSERT 在同一写事务里（审查批 #2：进程内写经写锁串行化）——
+    并发解析同名不再撞 UNIQUE(user_id, canonical_name) 抛 IntegrityError。"""
     norm = _norm_name(name)
-    rows = query("SELECT * FROM entities WHERE user_id=?", (user_id,))
-    for r in rows:
-        if _norm_name(r["canonical_name"]) == norm or norm in json.loads(r["aliases_json"] or "[]"):
-            return dict(r)
-    eid = new_id("ent_")
     with tx() as c:
+        rows = c.execute("SELECT * FROM entities WHERE user_id=?", (user_id,)).fetchall()
+        for r in rows:
+            if _norm_name(r["canonical_name"]) == norm or norm in json.loads(r["aliases_json"] or "[]"):
+                return dict(r)
+        eid = new_id("ent_")
         c.execute("INSERT INTO entities(id,user_id,canonical_name,aliases_json,type,created_at) "
                   "VALUES(?,?,?,?,?,?)",
                   (eid, user_id, name.strip(),
@@ -206,49 +260,55 @@ def upsert_edge(src: str, dst: str, relation: str, *, kind: str = "rule",
     """插入/确认一条因果边（清单 §2.5）：
     - 同三元组已有 active 边 → confirm_count+=1、ts 更新、evidence 追加、保留最早 t_valid_from；
     - 同三元组已被 superseded → 复活（status=active，新有效周期 t_valid_from=now）；
-    - supports↔refutes 互斥翻转 → 先把旧边标 superseded（保留演化史）再走上述分支。"""
+    - supports↔refutes 互斥翻转 → 先把旧边标 superseded（保留演化史）再走上述分支。
+
+    翻转探测、存在性 SELECT 与 INSERT/UPDATE 全部在同一写事务里（审查批 #2：写锁
+    串行化消除 check-then-insert 竞态——并发确认同三元组不再撞 UNIQUE 抛
+    IntegrityError，语义与串行执行逐字节一致）。"""
     if relation not in RELATIONS:
         raise ValueError(f"未知关系 relation={relation}，合法值：{sorted(RELATIONS)}")
     t = ts if ts is not None else now()
     conflict = _CONFLICTING.get(relation)
-    if conflict:
-        rows = query("SELECT evidence_json FROM memory_edges WHERE src=? AND dst=? AND relation=? "
-                     "AND status='active'", (src, dst, conflict))
-        if rows:
-            ev = json.loads(rows[0]["evidence_json"] or "{}")
-            ev["superseded_by_relation"] = relation
-            with tx() as c:
+    eid = new_id("edge_")
+    with tx() as c:
+        if conflict:
+            rows = c.execute("SELECT evidence_json FROM memory_edges WHERE src=? AND dst=? "
+                             "AND relation=? AND status='active'", (src, dst, conflict)).fetchall()
+            if rows:
+                ev = json.loads(rows[0]["evidence_json"] or "{}")
+                ev["superseded_by_relation"] = relation
                 c.execute("UPDATE memory_edges SET status='superseded', evidence_json=? "
                           "WHERE src=? AND dst=? AND relation=? AND status='active'",
                           (json.dumps(ev, ensure_ascii=False), src, dst, conflict))
-    rows = query("SELECT * FROM memory_edges WHERE src=? AND dst=? AND relation=?",
-                 (src, dst, relation))
-    if rows:
-        row = rows[0]
-        ev = json.loads(row["evidence_json"] or "{}")
-        if evidence:
-            ev.setdefault("evidence", []).append(evidence)
-        revived = row["status"] != "active"
-        vf = t if revived else (min(row["t_valid_from"], t) if row["t_valid_from"] is not None else t)
-        with tx() as c:
+        rows = c.execute("SELECT * FROM memory_edges WHERE src=? AND dst=? AND relation=?",
+                         (src, dst, relation)).fetchall()
+        if rows:
+            row = rows[0]
+            ev = json.loads(row["evidence_json"] or "{}")
+            if evidence:
+                ev.setdefault("evidence", []).append(evidence)
+            revived = row["status"] != "active"
+            vf = t if revived else (min(row["t_valid_from"], t) if row["t_valid_from"] is not None else t)
             c.execute("UPDATE memory_edges SET confirm_count=confirm_count+1, evidence_json=?, "
                       "verdict_source=?, ts=?, t_valid_from=?, status='active', kind=? WHERE id=?",
                       (json.dumps(ev, ensure_ascii=False), verdict_source or row["verdict_source"],
                        t, vf, kind, row["id"]))
-        return _dump_edge(query("SELECT * FROM memory_edges WHERE id=?", (row["id"],))[0])
-    eid = new_id("edge_")
-    with tx() as c:
-        c.execute("INSERT INTO memory_edges(id,src,dst,relation,kind,confirm_count,evidence_json,"
-                  "verdict_source,ts,t_valid_from,status) VALUES(?,?,?,?,?,?,?,?,?,?,'active')",
-                  (eid, src, dst, relation, kind, 1,
-                   json.dumps(({"evidence": [evidence]} if evidence else {}),
-                              ensure_ascii=False),
-                   verdict_source, t, t_valid_from if t_valid_from is not None else t))
-    return _dump_edge(query("SELECT * FROM memory_edges WHERE id=?", (eid,))[0])
+            out_id = row["id"]
+        else:
+            c.execute("INSERT INTO memory_edges(id,src,dst,relation,kind,confirm_count,evidence_json,"
+                      "verdict_source,ts,t_valid_from,status) VALUES(?,?,?,?,?,?,?,?,?,?,'active')",
+                      (eid, src, dst, relation, kind, 1,
+                       json.dumps(({"evidence": [evidence]} if evidence else {}),
+                                  ensure_ascii=False),
+                       verdict_source, t, t_valid_from if t_valid_from is not None else t))
+            out_id = eid
+    return _dump_edge(query("SELECT * FROM memory_edges WHERE id=?", (out_id,))[0])
 
 
 def list_edges(*, src: str = "", dst: str = "", relation: str = "",
-               status: str = "active") -> list[dict]:
+               status: str = "active", limit: int | None = None) -> list[dict]:
+    """limit=None（默认）= 不设上限（既有行为）；传入时下限钳 1（审查批 #8/#14：
+    负 LIMIT 在 SQLite 语义里等于「不设限」，不得借 limit=-1 全表导出）。"""
     sql = "SELECT * FROM memory_edges WHERE 1=1"
     params: list = []
     if src:
@@ -264,4 +324,7 @@ def list_edges(*, src: str = "", dst: str = "", relation: str = "",
         sql += " AND status=?"
         params.append(status)
     sql += " ORDER BY ts DESC"
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(max(1, int(limit)))
     return [_dump_edge(r) for r in query(sql, tuple(params))]

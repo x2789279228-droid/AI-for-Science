@@ -8,6 +8,7 @@ import {
   renameConversation,
 } from "@/lib/api";
 import { IslandProvider, useIsland } from "@/lib/island";
+import { lsGet, lsRemove, lsSet } from "@/lib/storage";
 import { ShellProvider, useShell } from "./ShellContext";
 import ThemeToggle from "./ThemeToggle";
 import Toast from "./ui/Toast";
@@ -57,12 +58,30 @@ function navActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
+/** 路由 → 页面名（document.title 用；书架=列表页，阅读器=详情页）。 */
+function pageTitle(pathname: string): string {
+  if (pathname === "/") return "对话";
+  if (pathname === "/library") return "文献库";
+  if (pathname === "/reader") return "书架";
+  if (pathname.startsWith("/reader/")) return "阅读器";
+  if (pathname === "/graph") return "引用图谱";
+  if (pathname === "/discover") return "检索发现";
+  if (pathname === "/copilot") return "写作 Copilot";
+  if (pathname === "/memory") return "记忆与研究状态";
+  if (pathname === "/health") return "健康中心";
+  if (pathname === "/audit") return "透明度中心";
+  if (pathname === "/judge") return "评审导览";
+  if (pathname.startsWith("/diff/")) return "版本差异";
+  return "科研助手";
+}
+
 function relTime(ts: number): string {
   const s = Date.now() / 1000 - ts;
+  // 数量词之间留空格，与同一行的「23 页」同一口径（此前「19天前」紧贴）
   if (s < 90) return "刚刚";
-  if (s < 3600) return `${Math.round(s / 60)}分钟前`;
-  if (s < 86400) return `${Math.round(s / 3600)}小时前`;
-  return `${Math.round(s / 86400)}天前`;
+  if (s < 3600) return `${Math.round(s / 60)} 分钟前`;
+  if (s < 86400) return `${Math.round(s / 3600)} 小时前`;
+  return `${Math.round(s / 86400)} 天前`;
 }
 
 /** 组合根:Shell(沉浸/折叠信号) + Island(全局事件 → Toast) */
@@ -80,7 +99,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 function ShellFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode } = useShell();
+  const { immersive, setImmersive, collapsed, toggleCollapsed, collapseAuto,
+    docMode, setDocMode, modeReady } = useShell();
   const isGeneral = docMode === "general";
   const isChatHome = pathname === "/";
   const [papers, setPapers] = useState<Paper[]>([]);
@@ -104,6 +124,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!modeReady) return;   // 等模式恢复：否则普通模式会先按专业模式拉一轮（文献 / 健康 / 会话各两次）
     let alive = true;
     const load = async () => {
       try {
@@ -118,7 +139,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     const t = setInterval(load, 6000);
     return () => { alive = false; clearInterval(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isGeneral]);
+  }, [isGeneral, modeReady]);
 
   // 最近对话：按模式过滤（专业/普通各自的历史）；conv-refresh 事件同步（chat 页广播）
   const convMode: "paper" | "general" = isGeneral ? "general" : "paper";
@@ -127,21 +148,30 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   }, [convMode]);
 
   useEffect(() => {
+    if (!modeReady) return;
     refreshConvs();
-    setActiveConv(localStorage.getItem(convKeyFor(convMode)) ?? "");
+    setActiveConv(lsGet(convKeyFor(convMode)) ?? "");
     const onRefresh = () => {
       refreshConvs();
-      setActiveConv(localStorage.getItem(convKeyFor(convMode)) ?? "");
+      setActiveConv(lsGet(convKeyFor(convMode)) ?? "");
     };
     window.addEventListener("meridian:conv-refresh", onRefresh);
     return () => window.removeEventListener("meridian:conv-refresh", onRefresh);
-  }, [refreshConvs, convMode]);
+  }, [refreshConvs, convMode, modeReady]);
 
-  // 窄屏一次性自动折叠（不监听 resize 防拉扯）
+  // 窄屏一次性自动折叠（不监听 resize 防拉扯）。等 modeReady（存储偏好已从 localStorage
+  // 恢复）再判定，且走不持久化的 collapseAuto——旧版先于恢复执行还顺手把「1」落盘，
+  // 桌面窄视口用户存的「展开」偏好会被永久覆盖成「折叠」。
   useEffect(() => {
-    if (window.innerWidth < 1024 && !collapsed) toggleCollapsed();
+    if (!modeReady) return;
+    if (window.innerWidth < 1024 && !collapsed) collapseAuto();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [modeReady]);
+
+  // 每页 document.title（读屏页漫游/浏览器标签页可辨识当前路由）
+  useEffect(() => {
+    document.title = `${pageTitle(pathname)} · Meridian`;
+  }, [pathname]);
 
   // 切到普通模式时若停在学术专属页 → 回首页对话（导航已隐藏，防滞留）。
   // 详情路由（如 /reader/[id]）按前缀匹配，不误伤普通模式内的子页面。
@@ -167,14 +197,14 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   // ---- 会话操作（侧栏上下文区块） ----
 
   const openConv = (id: string) => {
-    localStorage.setItem(convKeyFor(convMode), id);
+    lsSet(convKeyFor(convMode), id);
     setActiveConv(id);
     window.dispatchEvent(new CustomEvent("meridian:conv-open", { detail: { id } }));
     if (!isChatHome) router.push("/");
   };
 
   const newChat = useCallback(() => {
-    localStorage.removeItem(convKeyFor(convMode));
+    lsRemove(convKeyFor(convMode));
     setActiveConv("");
     window.dispatchEvent(new CustomEvent("meridian:conv-new"));
     if (!isChatHome) router.push("/");
@@ -192,7 +222,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         window.dispatchEvent(new CustomEvent("meridian:conv-refresh"));
         window.dispatchEvent(new CustomEvent("meridian:conv-deleted", { detail: { id } }));
         if (id === activeConv) {
-          localStorage.removeItem(convKeyFor(convMode));
+          lsRemove(convKeyFor(convMode));
           setActiveConv("");
         }
         island.emit({ key: "qa", kind: "success", title: "已删除会话" });
@@ -238,6 +268,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`app${immersive ? " immersive" : ""}${collapsed ? " nav-collapsed" : ""}`}>
+      {/* 跳转主内容：键盘用户的第一个可聚焦元素（聚焦态样式见 report「Needs CSS」） */}
+      <a className="sr-only skip-link" href="#main">跳到主内容</a>
       <aside className="sidebar">
         {/* 1. 印章 + 字标 + 折叠钮（收起态：印章本身即展开钮） */}
         <div className="side-head">
@@ -350,12 +382,13 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
                   <span className="side-profile-name">Meridian</span>
                   <span className="side-profile-status">
                     <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
-                    {statusText}
+                    <span className="side-status-text">{statusText}</span>
                   </span>
                 </div>
               )}
               {collapsed && (
-                <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`} />
+                <span className={`status-dot ${llmOk ? "dot-ok" : "dot-warn"}`}
+                  role="img" aria-label={statusText} title={statusTitle} />
               )}
             </div>
             <ThemeToggle />
@@ -363,7 +396,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         {children}
       </main>
 
@@ -401,7 +434,10 @@ function PaperTree({ papers, isGeneral }: { papers: Paper[]; isGeneral: boolean 
               <span className="paper-title">{p.title || "解析中…"}</span>
               {!isGeneral && p.version && <span className="paper-ver">{p.version}</span>}
             </span>
-            <span className="paper-meta">
+            {/* relTime 在渲染期读 Date.now()：SSR 与客户端水合之间跨过分钟界时「刚刚 / 1 分钟前」
+                文本不一致（水合报错）。suppressHydrationWarning 让 React 静默按客户端值收口，
+                服务端 HTML 仍输出真实相对时间，显示串与语义不变 */}
+            <span className="paper-meta" suppressHydrationWarning>
               {p.parsed ? `${p.page_count} 页 · ${relTime(p.created_at)}` : "解析中…"}
             </span>
           </Link>

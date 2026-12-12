@@ -2,7 +2,8 @@
 
 MinerU 引擎（批切页，docs/07 遗留项落地）：
   PyMuPDF 切 ~100 页/段 → 逐段送 MinerU（每段独立超时 min(段页数*12, 默认值)）→
-  page_offset 合并 → 每段增量落盘（大纲先出不变，正文渐进可见、进度真实）→
+  page_offset 合并 → 每段增量落盘（partial 侧车：正式文件全部完成后原子替换，
+  取消/异常不丢上次完整版；大纲先出不变，进度真实）→
   段间可取消（终止当前子进程）→ 单段失败该段 PyMuPDF 兜底（meta.fallback_segments
   如实记录，不冒充）。整本单次模式保留（mineru_chunk_pages=0 关闭批切）。
 PyMuPDF 引擎：50 页/批页范围直解析，批级进度细粒度可见。
@@ -12,6 +13,7 @@ PyMuPDF 引擎：50 页/批页范围直解析，批级进度细粒度可见。
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import threading
 import time
@@ -64,34 +66,51 @@ def parse_long_pdf(pdf_path: Path, probe: dict, decision: dict,
         except Exception:  # noqa: BLE001, S110 —— 启发式失败保持 stem 兜底，不阻断
             pass
     if toc and paper_id:
-        _write(paper_id, docir)   # 大纲先行：上传后秒级可见标题树
+        _write_partial(paper_id, docir)   # 大纲先出写 partial 侧车：正式文件全部完成后才替换
     progress(0.06, f"大纲已出（{len(toc)} 条书签）· 开始解析 {n} 页"
                    f"（{decision['engine']} · 共 {total_batches} 批）")
 
     # ---- 阶段 2：正文解析（MinerU 批切页/整本 或 PyMuPDF 逐批） ----
-    try:
-        if decision["engine"] == "mineru" and mineru_engine.available():
-            if settings.mineru_chunk_pages > 0:
-                _parse_chunked_mineru(doc, pdf_path, decision, progress, paper_id,
-                                      docir, toc, cancel_check)
-            else:
-                _parse_whole_mineru(doc, pdf_path, decision, progress, paper_id,
-                                    docir, toc, cancel_check)
-        else:
-            _parse_batched_pymupdf(doc, pdf_path, decision, progress, paper_id,
-                                   docir, toc, cancel_check)
-    finally:
-        doc.close()
-
     # ---- 阶段 3：灰区/扫描救援（空白页 → VLM，只对失败页调用） ----
-    if decision["mode"] == "gray" and vlm_engine.available():
-        docir = vlm_engine.rescue_blank_pages(pdf_path, docir, progress,
-                                              cancel_check=cancel_check)
-        if docir["meta"].get("rescued_pages"):
-            docir["meta"]["parse_engine"] = "mixed"
+    # ---- 阶段 4：0 文本产出诚实标注 ----
+    # 三个阶段包在同一个 except BaseException 里：取消/异常丢弃 partial——正式
+    # {paper_id}.json 保持上次完整版（此前每批直接覆盖正式文件，重解析取消后
+    # reader 后半本空白，直到下次成功重解析）
+    try:
+        try:
+            if decision["engine"] == "mineru" and mineru_engine.available():
+                if settings.mineru_chunk_pages > 0:
+                    _parse_chunked_mineru(doc, pdf_path, decision, progress, paper_id,
+                                          docir, toc, cancel_check)
+                else:
+                    _parse_whole_mineru(doc, pdf_path, decision, progress, paper_id,
+                                        docir, toc, cancel_check)
+            else:
+                _parse_batched_pymupdf(doc, pdf_path, decision, progress, paper_id,
+                                       docir, toc, cancel_check)
+        finally:
+            doc.close()
+
+        if decision["mode"] == "gray" and vlm_engine.available():
+            docir = vlm_engine.rescue_blank_pages(pdf_path, docir, progress,
+                                                  cancel_check=cancel_check)
+            if docir["meta"].get("rescued_pages"):
+                docir["meta"]["parse_engine"] = "mixed"
+
+        if not docir["blocks"] and not docir["tables"]:
+            docir["meta"]["parse_empty"] = True   # 正式落盘统一在尾部，此处不再补写
+    except BaseException:
+        if paper_id:
+            _discard_partial(paper_id)
+        raise
+
+    if paper_id:
+        _write(paper_id, docir)   # 全部完成 → 正式文件原子替换
+        _discard_partial(paper_id)
 
     progress(0.85, f"长文档解析完成：{len(docir['blocks'])} blocks / "
-                   f"{len(docir['tables'])} tables / toc {len(docir['toc'])} 条")
+                   f"{len(docir['tables'])} tables / toc {len(docir['toc'])} 条"
+                   + ("（parse_empty：无文本产出）" if docir["meta"].get("parse_empty") else ""))
     return docir
 
 
@@ -113,6 +132,55 @@ def _merge_part(docir: dict, part: dict, blocks_by_page: dict[int, list[dict]] |
         if r["index"] not in seen:
             seen.add(r["index"])
             docir["references"].append(r)
+
+
+def _rescue_chunk_figures(docir: dict, tmp_root: Path, prefix: str) -> None:
+    """批切页临时目录删除前，把 DocIR 引用的 MinerU 裁图迁入持久位置 data/figures。
+
+    段级 MinerU 输出（含 figures[].image_path 指向的裁图）都在 tmp_root 下，
+    finally 的 rmtree 后这些路径全部悬空（VLM 图描述无图可读、reader 图端点 404）。
+    迁入 data/figures（与 PyMuPDF 通道裁图同目录、library.cleanup 删除级联同口径：
+    DocIR 记录的 data 目录内路径随论文删除），并改写 image_path；
+    meta.mineru_output 若指向临时目录则一并移除（该目录即将不存在，不留悬空引用）。
+    取消/异常路径同样执行（段级增量落盘的半成品 DocIR 也引用这些裁图）。
+    """
+    if not docir.get("figures"):
+        return
+    try:
+        fig_dir = pipeline._figures_dir()
+    except Exception:  # noqa: BLE001 —— 裁图迁移失败不阻断解析主链路
+        return
+    try:
+        tmp_resolved = tmp_root.resolve()
+    except OSError:
+        tmp_resolved = tmp_root
+    for f in docir["figures"]:
+        raw = f.get("image_path") or ""
+        if not raw:
+            continue
+        p = Path(raw)
+        if not p.exists():
+            continue
+        try:
+            p.resolve().relative_to(tmp_resolved)
+        except (ValueError, OSError):
+            continue   # 不在临时目录内（如 PyMuPDF 兜底段已落 data/figures）：不动
+        dest = fig_dir / f"{prefix}_p{f.get('page', 0)}_{f.get('id', 'f')}{p.suffix or '.jpg'}"
+        try:
+            dest.unlink(missing_ok=True)   # 重解析幂等：同名覆盖语义
+            # 拷贝而非移动：多个 figure 条目可共享同一裁图源文件（MinerU 页眉/重复图
+            # 复用同一 image_path），move 会搬走源文件让后续条目悬空；原件随 rmtree 清理
+            shutil.copy2(str(p), str(dest))
+            f["image_path"] = str(dest)
+        except OSError:
+            continue   # 迁移失败保留原路径（诚实悬空），不阻断
+    mo = (docir.get("meta") or {}).get("mineru_output") or ""
+    if mo:
+        try:
+            Path(mo).resolve().relative_to(tmp_resolved)
+            docir["meta"].pop("mineru_output", None)
+        except (ValueError, OSError):
+            pass
 
 
 def _seg_progress(progress: ProgressCb, bi: int, total: int, base: float, span: float) -> None:
@@ -176,10 +244,11 @@ def _parse_chunked_mineru(doc: fitz.Document, pdf_path: Path, decision: dict,
                 toc = docir["toc"] = pipeline._build_toc(doc, blocks_by_page)
             pipeline.backfill_sections(docir["blocks"], toc, blocks_by_page)
             if paper_id:
-                _write(paper_id, docir)   # 段级增量落盘：reader 中途即可读已解析页
+                _write_partial(paper_id, docir)   # 段级增量写 partial（正式文件尾部才替换）
             progress(0.08 + 0.72 * (si + 1) / total,
                      f"已解析 {end}/{n} 页（段 {si + 1}/{total}）· {len(docir['blocks'])} blocks")
     finally:
+        _rescue_chunk_figures(docir, tmp_root, paper_id or pdf_path.stem)
         shutil.rmtree(tmp_root, ignore_errors=True)   # 临时段与 MinerU 输出清理
 
     if fallback_segments:
@@ -194,7 +263,7 @@ def _parse_chunked_mineru(doc: fitz.Document, pdf_path: Path, decision: dict,
         toc = docir["toc"] = [{"level": 1, "title": b["text"], "page": b["page"]}
                               for b in docir["blocks"] if b["type"] == "heading"]
     if paper_id:
-        _write(paper_id, docir)
+        _write_partial(paper_id, docir)   # 段级增量写 partial（正式文件尾部才替换）
     note = f"，{len(fallback_segments)} 段兜底" if fallback_segments else ""
     progress(0.8, f"MinerU 批切完成（{total} 段 / 耗时 {int(time.time() - t0)}s{note}）· "
                   f"{len(docir['blocks'])} blocks 已落盘")
@@ -238,7 +307,7 @@ def _parse_whole_mineru(doc: fitz.Document, pdf_path: Path, decision: dict,
             blocks_by_page.setdefault(b["page"], []).append(b)
         pipeline.backfill_sections(docir["blocks"], toc, blocks_by_page)
     if paper_id:
-        _write(paper_id, docir)
+        _write_partial(paper_id, docir)   # 增量写 partial（正式文件由 parse_long_pdf 尾部替换）
     progress(0.8, f"MinerU 完成（耗时 {int(time.time() - t0)}s）· "
                   f"{len(docir['blocks'])} blocks 已落盘")
 
@@ -262,16 +331,49 @@ def _parse_batched_pymupdf(doc: fitz.Document, pdf_path: Path, decision: dict,
             toc = docir["toc"] = pipeline._build_toc(doc, blocks_by_page)
         pipeline.backfill_sections(docir["blocks"], toc, blocks_by_page)
         if paper_id:
-            _write(paper_id, docir)
+            _write_partial(paper_id, docir)   # 批级增量写 partial（正式文件尾部才替换）
         progress(0.08 + 0.72 * (bi + 1) / total_batches,
                  f"已解析 {end}/{n} 页（批次 {bi + 1}/{total_batches}）"
                  f" · {len(docir['blocks'])} blocks")
 
 
 def _write(paper_id: str, docir: dict) -> None:
+    """DocIR 落盘：临时文件 + os.replace 原子替换（与 router.write_docir 同口径）。
+
+    长文档逐批重写频繁，裸 write_text 崩溃时留半截 JSON 被下游当「未解析」。
+    """
     DOCIR_DIR.mkdir(parents=True, exist_ok=True)
-    (DOCIR_DIR / f"{paper_id}.json").write_text(
-        json.dumps(docir, ensure_ascii=False), encoding="utf-8")
+    path = DOCIR_DIR / f"{paper_id}.json"
+    tmp = path.with_name(f".{paper_id}.json.tmp")
+    try:
+        tmp.write_text(json.dumps(docir, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def _partial_path(paper_id: str) -> Path:
+    """解析中途增量落盘的侧车文件（正式 {paper_id}.json 只在全部完成时替换）。"""
+    return DOCIR_DIR / f"{paper_id}.json.partial"
+
+
+def _write_partial(paper_id: str, docir: dict) -> None:
+    """批/段级增量落盘写 partial 侧车：取消/崩溃不再把完整 DocIR 覆盖成半成品。"""
+    DOCIR_DIR.mkdir(parents=True, exist_ok=True)
+    _partial_path(paper_id).write_text(json.dumps(docir, ensure_ascii=False),
+                                       encoding="utf-8")
+
+
+def _discard_partial(paper_id: str) -> None:
+    """取消/异常路径丢弃 partial 侧车（正式文件保持上次完整版）。"""
+    try:
+        _partial_path(paper_id).unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 __all__ = ["BATCH_PAGES", "parse_long_pdf"]

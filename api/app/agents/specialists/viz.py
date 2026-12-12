@@ -67,15 +67,15 @@ def viz_extract_node(state: AgentState, config=None) -> dict:
         if res.get("trace_card"):
             _emit(config, res["trace_card"])
         if res["ok"]:
-            all_tables.extend(res["data"].get("tables", []))
+            for t in res["data"].get("tables", []):
+                # 溯源跟抽取它的那篇论文走（工具只把 paper_id 放在返回值顶层，表本身不带）
+                t.setdefault("paper_id", pid)
+                all_tables.append(t)
         else:
             failures.append(res["failure"])
         if res["ok"] and not res["data"].get("parsed", True):
             failures.append({"node": "viz_extract", "kind": "tool_failure",
                              "detail": f"paper {pid} 未解析"})
-
-    for t in all_tables:
-        t.setdefault("paper_id", paper_ids[0] if paper_ids else "")
 
     if not all_tables:
         card = trace_card("viz_extract", "表格抽取", "0 张表 → 拒绝出图", {"tables": 0})

@@ -27,19 +27,23 @@ export function AnnoSidePanel({ annos, page, setPage, onJumpBlock, onRemove }: {
         <p className="kv muted">选中文本 → 划词浮窗「划线」，即可收藏到此（点条目跳块，点 × 删除）。</p>
       )}
       {[...annos].reverse().map((a) => (
-        <button key={a.id} type="button" className="anno-item"
-          onClick={() => {
-            if (a.page !== page) { setPage(a.page); }
-            onJumpBlock(a.block_id || null);
-          }}
-          title={(a.quote || a.note || "").slice(0, 80)}>
-          <b className="kv rd-side-idx">[p{a.page}]</b>
-          <span className="rd-side-item-main">
-            {a.note || a.quote || "(无文本)"}
-          </span>
-          <span className="anno-del"
-            onClick={(e) => { e.stopPropagation(); onRemove(a.id); }}><X size={12} /></span>
-        </button>
+        /* 原 span 删除钮嵌在跳转 <button> 里（button 不可嵌套，键盘用户删不了划线）：
+           行改为 div.anno-item-row（盒模型同 .anno-item），跳转与删除各是真 <button> */
+        <div key={a.id} className="anno-item-row">
+          <button type="button" className="anno-item-jump"
+            onClick={() => {
+              if (a.page !== page) { setPage(a.page); }
+              onJumpBlock(a.block_id || null);
+            }}
+            title={(a.quote || a.note || "").slice(0, 80)}>
+            <b className="kv rd-side-idx">[p{a.page}]</b>
+            <span className="rd-side-item-main">
+              {a.note || a.quote || "(无文本)"}
+            </span>
+          </button>
+          <button type="button" className="anno-del" aria-label="删除这条划线"
+            onClick={() => onRemove(a.id)}><X size={12} /></button>
+        </div>
       ))}
     </div>
   );

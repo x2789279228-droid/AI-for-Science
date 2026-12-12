@@ -1,6 +1,8 @@
 """推荐端点（模块四 P0-4）：推荐流 + 赞/踩反馈。多用户经 X-User-Id 头隔离。"""
 from __future__ import annotations
 
+import threading
+
 from fastapi import APIRouter, Header, HTTPException
 
 from ..agents import recommend
@@ -8,6 +10,10 @@ from ..agents import recommend
 router = APIRouter(prefix="/api")
 
 _MAX_USER_ID = 64
+# 刷新单飞：generate 对每个候选都要打 GitHub / S2，一次刷新可达数十个外呼——
+# 同一用户连点刷新不得并发起多份（GET 不在限流名单里）
+_refreshing: set[str] = set()
+_refresh_lock = threading.Lock()
 
 
 def _uid(x_user_id: str | None) -> str:
@@ -24,7 +30,17 @@ def get_recommendations(x_user_id: str | None = Header(None), limit: int = 10,
     """推荐流。refresh=true 重新打分生成（候选=追踪新条目）；默认读上次结果。"""
     user_id = _uid(x_user_id)
     if refresh:
-        out = recommend.generate(user_id, limit)
+        with _refresh_lock:
+            in_flight = user_id in _refreshing
+            if not in_flight:
+                _refreshing.add(user_id)
+        try:
+            out = ({"note": "refresh_in_progress：上一轮刷新仍在进行，先返回现有推荐"}
+                   if in_flight else recommend.generate(user_id, limit))
+        finally:
+            if not in_flight:
+                with _refresh_lock:
+                    _refreshing.discard(user_id)
         if "note" in out:
             return out | {"recommendations": recommend.list_for(user_id)}
     return {"user_id": user_id, "recommendations": recommend.list_for(user_id)}

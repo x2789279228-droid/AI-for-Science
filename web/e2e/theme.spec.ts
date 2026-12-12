@@ -119,6 +119,10 @@ test("㉖ 暗面下画布页无页面错误；图谱换面后重建、节点数�
   });
   await page.addInitScript(() => { try { localStorage.setItem("meridian:theme", "dark"); } catch { /* 忽略 */ } });
 
+  // 先把图谱缓存预热好再开页面：/api/graph 缓存只有 300s，本用例排在整套末尾，那时多半已
+  // 过期，重建要走 LLM 引用分类——慢的时候页面等满 90s 也拿不到画布（停在「加载图谱中…」）
+  await fetch("http://localhost:8100/api/graph", { signal: AbortSignal.timeout(150_000) })
+    .catch(() => { /* 预热失败不在这里判：页面断言会如实暴露 */ });
   await page.goto("/graph");
   const graph = page.getByTestId("graph-2d");
   await expect(graph).toHaveAttribute("data-visible-nodes", /^\d+$/, { timeout: 90_000 });

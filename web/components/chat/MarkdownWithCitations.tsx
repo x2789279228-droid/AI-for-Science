@@ -12,7 +12,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import type { Anchor } from "@/lib/api";
+import type { Anchor, MemoryAnchor } from "@/lib/api";
 import { copyText } from "@/lib/api";
 import { Check, Copy } from "@/components/icons";
 
@@ -69,8 +69,10 @@ function rehypeCitations() {
 interface Props {
   text: string;
   anchors?: Record<string, Anchor>;
+  /** 模块七：[M#] 的锚点表（final.memory_anchors）。缺省时 M 芯片只能灰显——点击没有可回放的内容。 */
+  memoryAnchors?: Record<string, MemoryAnchor>;
   onEvidence?: (eid?: string, anchor?: Anchor, quote?: string) => void;
-  /** 模块七：[M#] 点击 → 会话轮次回放（编号空间与 E# 独立）。 */
+  /** 模块七：[M#] 点击 → 会话回放（编号空间与 E# 独立）。 */
   onMemory?: (mid: string) => void;
   /** 流式中：尾部打字光标（ChatGLM ▍）。 */
   streaming?: boolean;
@@ -88,26 +90,46 @@ function ExternalLink({ node: _node, ...rest }: MdComponentProps<
 type FreshSpanProps = MdComponentProps<
   React.ClassAttributes<HTMLSpanElement> & React.HTMLAttributes<HTMLSpanElement>
   & { "data-eid"?: string }>
-  & { anchorsRef?: React.RefObject<Record<string, Anchor> | undefined> };
+  & {
+    anchorsRef?: React.RefObject<Record<string, Anchor> | undefined>;
+    memoryRef?: React.RefObject<Record<string, MemoryAnchor> | undefined>;
+    readyRef?: React.RefObject<boolean>;
+  };
 
 /** 引用 chip（模块级稳定组件，评审 D2）：此前该组件在渲染函数内定义，每次渲染
- * 身份都变，流式输出时正文里所有 span（含 KaTeX 公式输出）被反复重挂载（闪烁）；
- * anchors 经 ref 读取（流式增量不换组件身份）。 */
-function FreshSpan({ node: _node, anchorsRef, children, ...rest }: FreshSpanProps) {
+ *  身份都变，流式输出时正文里所有 span（含 KaTeX 公式输出）被反复重挂载（闪烁）；
+ *  anchors 经 ref 读取（流式增量不换组件身份）。 */
+function FreshSpan({ node: _node, anchorsRef, memoryRef, readyRef, children, ...rest }: FreshSpanProps) {
   // 时序生态（第 5 步）：按 data-eid 查锚点，超窗/有新版/被更晚引用的引用 chip
   // 加 data-fresh 与说明（悬停可读）；视觉只加 6px 圆点（数据密集区不加装饰）
   const eid = String(rest["data-eid"] ?? "").replace(/^\[|\]$/g, "");
-  const anchors = anchorsRef?.current;
-  const a = eid && !eid.startsWith("M") ? anchors?.[eid] : undefined;
+  const isMem = eid.startsWith("M");
+  // 锚点表尚未下发（流式定稿前）：芯片只是等待，不下「不可用」的结论
+  const pending = !readyRef?.current;
+  const a = eid && !isMem ? anchorsRef?.current?.[eid] : undefined;
+  // 定稿已到、这一枚却在锚点表里查无此号：点了没有可打开的内容，如实标成不可点
+  // （此前整篇一个口径——只要有锚点，所有芯片都是可点样式，点下去无声无息）
+  const unresolved = !pending && (isMem ? !memoryRef?.current?.[eid] : !a);
   const fresh = a && (a.in_window === false
     || !!a.superseded_by || (a.cited_by_newer ?? 0) > 0);
-  if (!fresh) return <span {...rest}>{children}</span>;
+  // 键盘可达：可点的引用是按钮（Tab 可达、Enter / 空格激活，见容器 onKeyDown 委托）；
+  // 等待锚点与查无此号的如实标成不可用、不进 Tab 序。此前只是裸 span + 鼠标点击——
+  // 「点引用看原文」是溯源问答的头号功能，键盘与读屏用户却一枚都打不开
+  const a11y = !eid ? {} : (pending || unresolved)
+    ? { "aria-disabled": true }
+    : { role: "button", tabIndex: 0,
+        "aria-label": isMem ? `记忆引用 ${eid}：查看当时的会话` : `引用 ${eid}：查看原文出处` };
+  if (!fresh && !unresolved) return <span {...rest} {...a11y}>{children}</span>;
+  if (unresolved) {
+    return <span {...rest} {...a11y} data-clickable="0"
+      title="引用不可用：定稿里没有这一条的锚点记录">{children}</span>;
+  }
   const note = a!.in_window === false
     ? "发表年份超出所问时间窗"
     : a!.superseded_by
       ? "该论文有新版本"
       : `库内 ${a!.cited_by_newer} 篇更晚论文引用了它`;
-  return <span {...rest} data-fresh={note} title={note}>{children}</span>;
+  return <span {...rest} {...a11y} data-fresh={note} title={note}>{children}</span>;
 }
 
 /** 递归取出 React 子树里的纯文本（复制代码块用）。 */
@@ -147,37 +169,65 @@ function CodeBlock({ node: _node, children, ...rest }: PreProps) {
   );
 }
 
-function MarkdownWithCitationsImpl({ text, anchors, onEvidence, onMemory, streaming }: Props) {
+function MarkdownWithCitationsImpl({
+  text, anchors, memoryAnchors, onEvidence, onMemory, streaming,
+}: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const hasAnchors = !!anchors && Object.keys(anchors).length > 0;
+  const hasMemory = !!memoryAnchors && Object.keys(memoryAnchors).length > 0;
+  // ready = 定稿的锚点表已到（论文证据或记忆任一）。由记忆作答的回答没有 E 锚点，
+  // 只看 E 的话它的 M 芯片永远停在「等待」的灰显态
+  const ready = hasAnchors || hasMemory;
   const plugins = useMemo(() => ({ remark: [remarkGfm, remarkMath], rehype: [rehypeKatex, rehypeCitations] }), []);
   // 评审 D2：组件表一次构建（恒等稳定），anchors 最新值经 ref 进入 FreshSpan
   const anchorsRef = useRef(anchors);
   anchorsRef.current = anchors;
+  const memoryRef = useRef(memoryAnchors);
+  memoryRef.current = memoryAnchors;
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
   const components = useMemo(() => ({
     a: ExternalLink,
     pre: CodeBlock,
-    span: (p: FreshSpanProps) => <FreshSpan {...p} anchorsRef={anchorsRef} />,
+    span: (p: FreshSpanProps) => (
+      <FreshSpan {...p} anchorsRef={anchorsRef} memoryRef={memoryRef} readyRef={readyRef} />
+    ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), []);
 
   // 事件委托：点击 [E#] chip → 原文浮层；[M#] chip → 会话回放（模块七）。
-  // 无锚点数据（流式中/降级）时 chip 灰显不可点。
+  // 锚点未到（流式中/降级）或查无此号的 chip 标了 data-clickable="0"，点击不响应。
   // 注意 anchors 键为 "E3"（无括号，见后端 build_anchors），data-eid 存的是原文 "[E3]" 需归一化
-  const handleClick = (e: React.MouseEvent) => {
-    const el = (e.target as HTMLElement).closest("[data-eid]") as HTMLElement | null;
-    if (!el) return;
+  const activate = (el: HTMLElement) => {
     const eid = (el.getAttribute("data-eid") ?? "").replace(/^\[|\]$/g, "");
     if (eid.startsWith("M")) {
-      if (onMemory) onMemory(eid);
+      if (onMemory && memoryAnchors?.[eid]) onMemory(eid);
       return;
     }
     const a = anchors?.[eid];
     if (a) onEvidence?.(eid, a);
   };
+  const chipOf = (target: EventTarget | null): HTMLElement | null => {
+    const el = (target as HTMLElement | null)?.closest?.("[data-eid]") as HTMLElement | null;
+    return el && el.dataset.clickable !== "0" ? el : null;
+  };
+  const handleClick = (e: React.MouseEvent) => {
+    const el = chipOf(e.target);
+    if (el) activate(el);
+  };
+  // 键盘激活（chip 自带 role="button" + tabIndex）：Enter / 空格等同点击。
+  // 空格要拦默认行为，否则页面跟着滚动；输入法合成中的 Enter 是确认候选，不响应
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.key !== "Enter" && e.key !== " ") || e.nativeEvent.isComposing) return;
+    const el = chipOf(e.target);
+    if (!el) return;
+    e.preventDefault();
+    activate(el);
+  };
 
   return (
-    <div ref={rootRef} className={`md-body${hasAnchors ? " ready" : ""}`} onClick={handleClick}>
+    <div ref={rootRef} className={`md-body${ready ? " ready" : ""}`}
+      onClick={handleClick} onKeyDown={handleKeyDown}>
       <ReactMarkdown
         remarkPlugins={plugins.remark}
         rehypePlugins={plugins.rehype}

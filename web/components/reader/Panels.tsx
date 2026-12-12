@@ -69,7 +69,13 @@ export function TocTree({ outline, activeToc, gotoSection, closeDrawer }: {
         <div key={i} style={{ paddingLeft: (t.level - 1) * 14 }}>
           <span
             className={`toc-item${activeToc && tocKey(t) === tocKey(activeToc) ? " active" : ""}`}
+            role="button" tabIndex={0}
             onClick={() => { gotoSection(t); closeDrawer(); }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              gotoSection(t); closeDrawer();
+            }}
             title="块级跳转：定位到本章首个标题块并高亮">
             {t.level === 1 ? <b>{t.title}</b> : t.title}
             {t.appendix && <span className="chip rd-toc-appendix"
@@ -94,7 +100,13 @@ export function SearchPanel({ searching, searchHits, query, onJump }: {
     <div className="card rd-search-panel">
       <h2>全文搜索{searching ? "中…" : `（${searchHits?.length ?? 0} 条 · FTS）`}</h2>
       {(searchHits ?? []).map((h) => (
-        <div key={h.chunk_id} className="rd-hit" onClick={() => onJump(h)}>
+        <div key={h.chunk_id} className="rd-hit" role="button" tabIndex={0}
+          onClick={() => onJump(h)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            onJump(h);
+          }}>
           <span className="chip">p{h.page + 1}</span>
           {h.section_path && (
             <span className="chip">

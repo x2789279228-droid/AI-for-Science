@@ -2,6 +2,7 @@
 
 /** 图谱工具条 + 信息条 + 批量选择器 + 节点抽屉（R14 自 app/graph/page.tsx 逐字迁出）。 */
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { GitBranch, Info, Maximize, Pin, X } from "@/components/icons";
 import type { FullGraph, GraphNode, GraphSky, Paper } from "@/lib/api";
 import { ROLE_BADGE } from "@/features/graph/graph-constants";
@@ -28,10 +29,12 @@ export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
     <>
       <div className="toolbar gp-toolbar">
         <button className={`mini-btn${infoOpen ? " on" : ""}`} data-testid="graph-info"
+          aria-expanded={infoOpen} aria-controls="graph-info-pop"
           onClick={() => setInfoOpen((v) => !v)}>
           <Info size={14} /> 图谱信息
         </button>
         <button className={`mini-btn${showPicker ? " on" : ""}`}
+          aria-expanded={showPicker}
           onClick={() => setShowPicker((v) => !v)}>
           选择论文（{pickedIds.length || "全部"}）
         </button>
@@ -62,7 +65,7 @@ export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
         </span>
       </div>
       {infoOpen && (
-        <div className="graph-info-pop" data-testid="graph-info-pop">
+        <div className="graph-info-pop" data-testid="graph-info-pop" id="graph-info-pop">
           <span className="chip num">{graph.nodes.length} 节点 · {graph.edge_count} 边</span>
           <span className="chip num">外部引用 {graph.external_count} 条</span>
           {sky && (
@@ -125,7 +128,7 @@ export function GraphPicker({ papers, pickedIds, togglePick, onPickAll, onClear 
             <input type="checkbox"
               checked={pickedIds.length ? pickedIds.includes(p.id) : true}
               onChange={() => togglePick(p.id)} />
-            <span>{(p.title || p.id).slice(0, 26)}</span>
+            <span title={p.title || p.id}>{(p.title || p.id).slice(0, 26)}</span>
           </label>
         ))}
       </div>
@@ -133,7 +136,7 @@ export function GraphPicker({ papers, pickedIds, togglePick, onPickAll, onClear 
   );
 }
 
-/** 节点详情抽屉：点击节点右侧滑入，点遮罩/空白画布关闭（v3：CSS 过渡替代 framer-motion）。 */
+/** 节点详情抽屉：点击节点右侧滑入，点遮罩/空白画布/Esc 关闭（v3：CSS 过渡替代 framer-motion）。 */
 export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
   selected: GraphNode;
   setSelected: (n: GraphNode | null) => void;
@@ -141,12 +144,35 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
   lineage: { earlier: { id: string; year: number | null; title: string }[];
              later: { id: string; year: number | null; title: string }[] } | null;
 }) {
+  const drawerRef = useRef<HTMLElement>(null);
+
+  // Esc 先关抽屉（document 捕获段截停）：否则 ShellContext 的全局 Esc 会直接退出沉浸模式，
+  // 用户想关的是抽屉。开时聚焦抽屉、关时还原焦点（最小 dialog 语义）。
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    drawerRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      setSelected(null);
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      prev?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <>
       <div className="drawer-mask" onClick={() => setSelected(null)} />
-      <aside className="drawer open gp-drawer" data-testid="graph-drawer">
+      <aside className="drawer open gp-drawer" data-testid="graph-drawer"
+        role="dialog" aria-modal="true" aria-label={`节点详情：${selected.title}`}
+        ref={drawerRef} tabIndex={-1}>
         <div className="gp-drawer-head">
-          <b className="gp-drawer-title">{selected.title}</b>
+          <b className="gp-drawer-title" title={selected.title}>{selected.title}</b>
           <button className="mini-btn" onClick={() => setSelected(null)}>
             <X size={14} /> 关闭
           </button>

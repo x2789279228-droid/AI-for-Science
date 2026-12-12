@@ -2,7 +2,7 @@
  *  模块一 CRUD·批量上传·去重决策 / 全文搜索。写路径统一失效 data-cache。 */
 import { cachedJSON, invalidate as _invalidate } from "@/lib/data-cache";
 
-import { API } from "./client";
+import { API, httpError } from "./client";
 
 /** 去重预警（双向 pending；direction=new 为新上传侧 / existing 为库中既有侧）。 */
 export interface DedupAlert {
@@ -43,6 +43,9 @@ export interface Paper {
   docir_path: string;
   created_at: number;
   references_count?: number;
+  /** 最近一次解析任务（列表可选载荷）：本地任务表只在内存里，离开页面/刷新后为空——
+   *  未解析论文用它兜底显示进度与失败原因（15a）。 */
+  last_job?: Job;
   dedup_alert?: DedupAlert;
   dedup_alerts?: DedupAlert[];
 }
@@ -121,7 +124,7 @@ export async function fetchFamilies(): Promise<FamilyGroup[]> {
 }
 
 export async function getPaper(id: string): Promise<Paper> {
-  return cachedJSON<Paper>(`${API}/api/papers/${id}`, 20000);
+  return cachedJSON<Paper>(`${API}/api/papers/${encodeURIComponent(id)}`, 20000);
 }
 
 // ---------------- DocIR 按需读取（阅读器页缓存 + 相邻页预取的数据底座） ----------------
@@ -150,25 +153,30 @@ export interface UploadResult {
   existing_title?: string;
 }
 
-/** 单文件上传（XHR 带字节进度，onProgress 0~1）。docType 决定文档归属模式。 */
+/** 单文件上传（XHR 带字节进度，onProgress 0~1）。docType 决定文档归属模式。
+ *  120s 超时：无超时的 XHR 遇网络停滞永不落定，会把顺序上传队列整条卡死。 */
 export function uploadPaperWithProgress(
   file: File, onProgress: (frac: number) => void, docType: DocType = "paper"
 ): Promise<UploadResult> {
   return new Promise<UploadResult>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}/api/papers`);
+    xhr.timeout = 120_000;
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);
     };
     xhr.onload = () => {
-      try {
-        const data = JSON.parse(xhr.responseText);
-        if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-        else reject(new Error(data.detail || `HTTP ${xhr.status}`));
-      } catch {
-        reject(new Error(`HTTP ${xhr.status}`));
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText) as UploadResult); }
+        catch { reject(new Error(`HTTP ${xhr.status}`)); }
+        return;
       }
+      // 统一错误口径（httpError）：detail 数组（FastAPI 校验错误）拼接 msg，
+      // HTML 错误页兜底——不再出现「[object Object]」
+      httpError(new Response(xhr.responseText, { status: xhr.status || 599 }))
+        .then(reject, () => reject(new Error(`HTTP ${xhr.status}`)));
     };
+    xhr.ontimeout = () => reject(new Error("上传超时：120 秒无响应，请检查网络后重试"));
     xhr.onerror = () => reject(new Error("网络错误"));
     const fd = new FormData();
     fd.append("file", file);
@@ -199,7 +207,7 @@ export async function batchUploadPapers(
   for (const f of files) fd.append("files", f);
   fd.append("doc_type", docType);
   const r = await fetch(`${API}/api/papers/batch`, { method: "POST", body: fd });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const data = await r.json();
   data.results.forEach((item: BatchItemResult, i: number) =>
     onProgress?.(i + 1, data.results.length, item));
@@ -224,7 +232,7 @@ export async function renamePaper(id: string, title: string): Promise<{ id: stri
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title }),
   });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const out = await r.json();
   _invalidate("api/papers");
   return out;
@@ -241,7 +249,7 @@ export async function restorePaper(id: string): Promise<{ id: string; status: st
 
 export async function reparsePaper(id: string): Promise<{ paper_id: string; job_id: string }> {
   const r = await fetch(`${API}/api/papers/${encodeURIComponent(id)}/reparse`, { method: "POST" });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const out = await r.json();
   _invalidate("docir");                     // DocIR 将被重写 → 页缓存/大纲缓存失效
   _invalidate("api/papers");
@@ -272,7 +280,7 @@ export async function dedupDecision(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ decision, target_id: targetId }),
   });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const out = await r.json();
   _invalidate("api/papers");               // 软归档/族变更 → 列表/族视图失效
   _invalidate("api/families");

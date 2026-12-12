@@ -16,13 +16,14 @@ export function ImmersiveToc({ open, onToggle, children }: {
     <>
       <button type="button" className="icon-btn outline toc-float" data-testid="toc-float"
         title="目录（章节树）" aria-label="目录（章节树）"
+        aria-expanded={open} aria-controls="toc-drawer"
         onClick={onToggle}>
         <List size={16} />
       </button>
       {open && (
         <div className="toc-drawer-mask" onClick={onToggle} />
       )}
-      <div className={`toc-drawer${open ? " open" : ""}`} data-testid="toc-drawer">
+      <div className={`toc-drawer${open ? " open" : ""}`} data-testid="toc-drawer" id="toc-drawer">
         {children}
       </div>
     </>

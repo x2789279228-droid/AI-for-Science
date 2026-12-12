@@ -24,6 +24,9 @@ html, body { height: 100%; }
 html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
+  /* 中西文自动间距（渐进增强）：未手写空格的「2019年」「BERT模型」按 1/8 em 自动拉开；
+     已写空格的不叠加，旧浏览器忽略。对话标题（用户输入 / LLM 生成）与 Markdown 正文受益最大 */
+  text-autospace: normal;
 }
 body {
   margin: 0;
@@ -52,12 +55,19 @@ ul, ol { margin: 0; }
 }
 ::selection { background: var(--sel); }
 
-/* ============ 滚动条（全站统一：8px、圆角；颜色随主题） ============ */
-* { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+/* ============ 滚动条（全站统一：8px、圆角、无箭头；颜色随主题） ============ */
+/* Chromium / Safari / Edge 走伪元素；Firefox 不支持伪元素，走标准属性。
+   注意：Chromium 121+ 一旦设置了 scrollbar-color / scrollbar-width，就会忽略整组
+   ::-webkit-scrollbar（退回带上下箭头的系统细条）——此前那条 `* { scrollbar-width: thin;
+   scrollbar-color: … }` 正是把自定义样式整个盖掉了，所以页面上到处是带箭头的灰条。
+   标准属性因此只在 Firefox 生效。 */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
 ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+}
 
 /* ============ 主题切换：月相图标随 <html data-theme> 换面；圆形揭示由 lib/theme.ts 驱动 ============ */
 .theme-btn {
@@ -74,13 +84,23 @@ ul, ol { margin: 0; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* ============ 工具类 ============ */
-.mono { font-family: var(--font-mono); font-size: 0.92em; }
+.mono { font-family: var(--font-mono); font-size: var(--text-mono); }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-3); }
 /* 只给读屏的文字（如字标的可读名称） */
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* 跳到主内容：平时与 .sr-only 同样不可见，键盘聚焦时浮现在左上角 */
+.skip-link:focus {
+  position: fixed; top: var(--space-2); left: var(--space-2); z-index: var(--z-toast);
+  width: auto; height: auto; margin: 0; padding: var(--space-1) var(--space-3);
+  clip: auto; clip-path: none; overflow: visible;
+  font-size: var(--text-md); line-height: var(--lh-md);
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
 }
 .kbd {
   display: inline-flex; align-items: center; justify-content: center;
@@ -96,7 +116,9 @@ ul, ol { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;   /* 入场错峰延迟（.card-in 最长 240ms）同样清零，否则延迟期仍是空白 */
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { listPapers } from "@/lib/api";
 import type { Paper } from "@/lib/api";
-import { Reader } from "@/components/icons";
+import { AlertCircle, Reader } from "@/components/icons";
 import { useShell } from "@/components/ShellContext";
 
 interface ShelfBook {
@@ -22,12 +22,17 @@ export default function ReaderShelfPage() {
   const [papers, setPapers] = useState<Paper[]>([]);
   const [books, setBooks] = useState<ShelfBook[]>([]);
   const [loading, setLoading] = useState(true);
+  // 列表拉取失败 ≠ 空架：此前 catch 只关 loading，页面落进「书架空空」误导用户去上传
+  const [failed, setFailed] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const { docMode } = useShell();
   const isGeneral = docMode === "general";
 
   useEffect(() => {
     // 双模式：书架只摆当前模式的文档
+    setLoading(true);
     listPapers(false, isGeneral ? "general" : "paper").then((ps) => {
+      setFailed(false);
       setPapers(ps);
       // 续读进度在客户端 localStorage(模块三 C 存档),挂载后读取避免水合不一致
       setBooks(ps.map((p) => {
@@ -37,8 +42,8 @@ export default function ReaderShelfPage() {
         } catch { return { paper: p }; }
       }));
       setLoading(false);
-    }).catch(() => setLoading(false));
-  }, [isGeneral]);
+    }).catch(() => { setFailed(true); setLoading(false); });
+  }, [isGeneral, retryTick]);
 
   const parsed = books.filter((b) => b.paper.parsed);
   const parsing = books.filter((b) => !b.paper.parsed);
@@ -55,9 +60,18 @@ export default function ReaderShelfPage() {
           </div>
         </div>
 
+        {failed && (
+          <div className="sh-error" data-testid="shelf-error">
+            <AlertCircle size={14} />
+            文献列表不可用——请确认 API 已启动后
+            <button type="button" className="mini-btn"
+              onClick={() => setRetryTick((n) => n + 1)}>重试</button>
+          </div>
+        )}
+
         {loading && <div className="card"><p className="kv">加载书架中…</p></div>}
 
-        {!loading && books.length === 0 && (
+        {!loading && !failed && books.length === 0 && (
           <div className="card card-in">
             <p className="sh-empty-title">书架空空</p>
             <p className="kv">先到「文献库」上传一份 PDF,解析完成后这里会摆上你的第一本书。</p>

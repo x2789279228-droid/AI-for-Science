@@ -92,14 +92,18 @@ def retrieve_task_node(payload: dict, config=None) -> dict:
     # 引用意图（细粒度 P0）：[n]/参考文献 类问题 → references 表伪命中补入
     # （中文引用问句对英文参考文献正文是 BM25/dense 双盲区——结构化表是唯一可靠来源）
     if _CITE_INTENT.search(question or "") or _CITE_INTENT.search(step.get("query", "")):
-        search["hits"] = list(search["hits"]) + _citation_reference_hits(step["paper_id"])
+        ref_hits = _citation_reference_hits(step["paper_id"])
+        if ref_hits:
+            search["hits"] = list(search["hits"]) + ref_hits
+            # 通道标记跟着真正的参考文献伪命中走（此前写在下面的样板重排分支里：
+            # 有伪命中不标、只有样板重排却标成走了参考文献通道）
+            search["channels"] = sorted(set(search.get("channels", []) + ["references"]))
     # 样板降级（Round6-P1）：版权/许可块移到分支列表尾部（只重排不删除——无更好
     # 候选时仍可入池）；RRF 按位次给分，样板块不再挤进 Evidence Pack 头部
     _boil = [h for h in search["hits"] if is_boilerplate_hit(h.get("text") or "")]
     if _boil and len(_boil) < len(search["hits"]):
         search["hits"] = ([h for h in search["hits"] if not is_boilerplate_hit(h.get("text") or "")]
                           + _boil)
-        search["channels"] = sorted(set(search.get("channels", []) + ["references"]))
     # 时间窗打标（时序生态第 2 步，三层防线第①层）：命中打 year/in_window（整支
     # 同篇论文 → 全组同值）。口径澄清（评审 C5）：每路分支只含单篇论文，全部命中
     # 同属窗内或窗外，此处的「移到分支尾部」不改变任何块的实际次序——真正起作用的

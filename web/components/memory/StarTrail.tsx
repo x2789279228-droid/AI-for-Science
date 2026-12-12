@@ -11,6 +11,13 @@ import { MemoryEvent } from "@/lib/api";
 import { useShell } from "@/components/ShellContext";
 import { KIND_LABEL, kindColors } from "@/components/memory/MemoryGraph";
 
+/** ts_iso（UTC ISO 串）→ 本地时间文字：与 chat/memory 事件流同口径（此前 slice UTC 串
+ *  会比本地时间早时差）；lib/format 无日期助手且不属本组件写域，就地小工具。 */
+const fmtTs = (tsIso: string): string => {
+  const d = new Date(tsIso);
+  return Number.isNaN(d.getTime()) ? tsIso : d.toLocaleString();
+};
+
 export default function StarTrail({ events }: { events: MemoryEvent[] }) {
   const { theme } = useShell();
   const colors = kindColors(theme);
@@ -33,7 +40,7 @@ export default function StarTrail({ events }: { events: MemoryEvent[] }) {
         color: colors[e.kind] ?? "var(--line-strong)",
         kind: e.kind,
         hypo: e.kind === "hypothesis",
-        title: `${KIND_LABEL[e.kind] ?? e.kind} · ${e.ts_iso.slice(5, 16).replace("T", " ")} · ${e.content.slice(0, 60)}`,
+        title: `${KIND_LABEL[e.kind] ?? e.kind} · ${fmtTs(e.ts_iso)} · ${e.content.slice(0, 60)}`,
       };
     });
     return { lanes: kinds, dots };

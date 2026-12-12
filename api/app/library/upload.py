@@ -3,10 +3,26 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 from .. import cache, db
 from ..config import UPLOAD_DIR
 from .dedup import _dedup_lock
+
+# 与路由层改名上限（papers_routes._MAX_TITLE）同口径
+_TITLE_MAX = 300
+_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def title_from_filename(filename: str) -> str:
+    """文件名去扩展名作初始标题：去控制字符、折叠空白、截到上限。
+
+    文件名是用户任意给的——改名路由限 300 字，这条入口却原样落库：换行 / 制表符会
+    带进列表、侧栏与图谱标签里撑破排版；Windows 路径上限 255 字符所以超长不常见，
+    但经 API 直传可以任意长。"""
+    stem = filename.rsplit(".", 1)[0] if "." in filename else filename
+    stem = " ".join(_CTRL_RE.sub(" ", stem).split())
+    return (stem or "untitled")[:_TITLE_MAX]
 
 
 def upload_pdf(filename: str, content: bytes, doc_type: str = "paper") -> dict:
@@ -35,13 +51,14 @@ def upload_pdf(filename: str, content: bytes, doc_type: str = "paper") -> dict:
                     "existing_title": exact[0]["title"], "job_id": None}
 
         paper_id = db.new_id("p_")
+        title = title_from_filename(filename)
         dest = UPLOAD_DIR / f"{paper_id}.pdf"
         dest.write_bytes(content)
         try:
             with db.tx() as c:
                 c.execute("INSERT INTO papers(id,title,file_path,file_hash,created_at,"
                           "meta_json,doc_type) VALUES(?,?,?,?,?,?,?)",
-                          (paper_id, filename.rsplit(".", 1)[0], str(dest), h, db.now(),
+                          (paper_id, title, str(dest), h, db.now(),
                            json.dumps({"orig_filename": filename}, ensure_ascii=False),
                            doc_type))
         except Exception:

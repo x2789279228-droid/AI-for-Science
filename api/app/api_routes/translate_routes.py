@@ -13,6 +13,10 @@ from ..http import etag_json as _etag_json
 
 router = APIRouter(prefix="/api")
 
+_MAX_IMPORT_CHARS = 256 * 1024   # 术语表导入上限：文本长度 / 条数（约数千条术语，远超正常用量）
+_MAX_IMPORT_ROWS = 5000
+_MAX_SELECTION_CHARS = 8000     # 划词翻译上限：前端选区 3–2000 字；不限长则数 MB 文本直拼进 LLM prompt
+
 
 class TranslateBody(BaseModel):
     lang: str = "zh"               # 兼容旧客户端（等价 target_lang）
@@ -73,7 +77,7 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
         raise HTTPException(404, "论文未解析或不存在")
     target = _validated_dir(paper_id, body)
 
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()   # EventQueue：客户端断开后不再堆积事件
     stop = threading.Event()
 
     def worker() -> None:
@@ -119,6 +123,8 @@ def translate_selection(body: SelectionBody):
         raise HTTPException(400, "text 为空")
     if body.target_lang not in ("zh", "en") or body.mode not in ("academic", "literal"):
         raise HTTPException(400, "target_lang/mode 参数不合法")
+    if len(body.text) > _MAX_SELECTION_CHARS or len(body.context) > _MAX_SELECTION_CHARS:
+        raise HTTPException(413, f"text/context 过长（最多 {_MAX_SELECTION_CHARS} 字符）")
     out = translate.translate_selection(body.text.strip(), body.context.strip(),
                                         target_lang=body.target_lang, mode=body.mode)
     if not out.get("ok") and not out.get("translation"):
@@ -154,8 +160,13 @@ def export_terminology():
     buf = _io.StringIO()
     w = _csv.writer(buf)
     w.writerow(["term", "translation", "source"])
+    from ..agents.csv_viz import neutralize_formula
+
     for t in db.list_terminology():
-        w.writerow([t.get("term", ""), t.get("translation", ""), t.get("source", "")])
+        # 术语与译法都是用户录入的：不加转义的话，一条「=WEBSERVICE(...)」术语会在有人
+        # 用 Excel 打开导出文件时被执行（数据集上传那条路径早已做了同样的清洗）
+        w.writerow([neutralize_formula(str(t.get(k, "") or ""))
+                    for k in ("term", "translation", "source")])
     from fastapi.responses import Response
     return Response(buf.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=terminology.csv"})
@@ -164,16 +175,23 @@ def export_terminology():
 @router.post("/terminology/import")
 def import_terminology(body: dict):
     """术语表批量导入：body.csv（CSV 文本，term,translation 列；兼容制表符/分号分隔）。
-    跳过空行/表头/非法行并如实计数，非法输入不静默。"""
+    跳过空行/表头/非法行并如实计数，非法输入不静默。
+
+    护栏：文本长度与条数都设上限，且整批在**一个**写事务里落库——此前每行各开一个
+    写事务，实测 11 万行要跑 233 秒，期间反复抢占全局写锁。"""
     import csv as _csv
     import io as _io
 
     csv_text = (body.get("csv") or "").strip()
     if not csv_text:
         raise HTTPException(400, "csv 为空")
-    delim = "\t" if "\t" in csv_text.splitlines()[0] else (";" if csv_text.splitlines()[0].count(";") > csv_text.splitlines()[0].count(",") else ",")
-    imported = skipped = 0
-    for i, row in enumerate(_csv.reader(_io.StringIO(csv_text), delimiter=delim)):
+    if len(csv_text) > _MAX_IMPORT_CHARS:
+        raise HTTPException(413, f"csv 过大（最多 {_MAX_IMPORT_CHARS // 1024}K 字符）")
+    first = csv_text.splitlines()[0]
+    delim = "\t" if "\t" in first else (";" if first.count(";") > first.count(",") else ",")
+    skipped = 0
+    rows: list[tuple] = []
+    for row in _csv.reader(_io.StringIO(csv_text), delimiter=delim):
         if not row or not (row[0] or "").strip():
             skipped += 1
             continue
@@ -181,7 +199,14 @@ def import_terminology(body: dict):
         if not trans or term.lower() in ("term", "术语"):
             skipped += 1
             continue
-        db.upsert_terminology(term, trans, source="import")
-        imported += 1
-    return {"ok": True, "imported": imported, "skipped": skipped,
+        if len(rows) >= _MAX_IMPORT_ROWS:
+            raise HTTPException(413, f"术语条数超过上限（最多 {_MAX_IMPORT_ROWS} 条）")
+        rows.append((term, trans, "import", db.now()))
+    if rows:   # 与 db.upsert_terminology 同一条 upsert 语句，只是合成一批
+        with db.tx() as c:
+            c.executemany(
+                "INSERT INTO terminology(term, translation, source, created_at) VALUES(?,?,?,?) "
+                "ON CONFLICT(term) DO UPDATE SET translation=excluded.translation, "
+                "source=excluded.source", rows)
+    return {"ok": True, "imported": len(rows), "skipped": skipped,
             "terms": db.list_terminology()}

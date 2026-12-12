@@ -25,6 +25,7 @@ import { useCopilot } from "@/features/copilot/useCopilot";
 import type { Paper } from "@/lib/api";
 import { canvasTheme, mermaidConfig } from "@/lib/canvas-palette";
 import { useShell } from "@/components/ShellContext";
+import { useIsland } from "@/lib/island";
 
 type Tab = "write" | "viz" | "translate" | "diagram";
 
@@ -199,8 +200,36 @@ export default function CopilotPage() {
   const dg = cp.diagram;   // const 别名：闭包（map 回调）内保持非空收窄
   const chartSpec = cp.chart?.spec as ChartSpecExt | undefined;
   const isRadar3d = chartSpec?.variant === "radar3d";
+  const island = useIsland();
+  // 动作级 busy（features 层无 pending 态）：双击会并发两次请求、慢的覆盖快的
+  const [chartBusy, setChartBusy] = useState(false);
+  const [trBusy, setTrBusy] = useState(false);
+  const [dgBusy, setDgBusy] = useState(false);
 
-  const copySrc = (s: string) => { void copyText(s); };   // HTTP 部署下自动降级 execCommand
+  /** 本地 busy 包一层：进行中禁用按钮 + 换「生成中…」文案，结束后 finally 复位。 */
+  const runChart = async () => {
+    if (chartBusy) return;
+    setChartBusy(true);
+    try { await cp.runChart(); } finally { setChartBusy(false); }
+  };
+  const runTranslate = async () => {
+    if (trBusy) return;
+    setTrBusy(true);
+    try { await cp.runTranslate(); } finally { setTrBusy(false); }
+  };
+  const runDiagram = async () => {
+    if (dgBusy) return;
+    setDgBusy(true);
+    try { await cp.runDiagram(); } finally { setDgBusy(false); }
+  };
+
+  const copySrc = (s: string) => {
+    void copyText(s).then((ok) => {
+      island.emit(ok
+        ? { key: "cp-copy", kind: "success", title: "源码已复制到剪贴板" }
+        : { key: "cp-copy", kind: "error", title: "复制失败", detail: "剪贴板不可用" });
+    });
+  };
 
 
 
@@ -231,7 +260,8 @@ export default function CopilotPage() {
                 正文 [R#] 白名单外引用自动剔除；References 由代码从正文实际引用组装（双向一致，0 编造）。
               </p>
               <input className="input cp-in-block" value={cp.idea} onChange={(e) => cp.setIdea(e.target.value)}
-                placeholder="研究 cp.idea，如：检索增强生成的证据可信度评测" />
+                aria-label="研究主题"
+                placeholder="研究主题，如：检索增强生成的证据可信度评测" />
               <div className="cp-picks">
                 {cp.papers.map((p) => (
                   <label key={p.id} className="check-chip">
@@ -329,7 +359,9 @@ export default function CopilotPage() {
                     </button>
                   ))}
                 </div>
-                <button className="btn" onClick={cp.runChart} disabled={!cp.dsId}>生成图表 + 图注</button>
+                <button className="btn" onClick={() => void runChart()} disabled={!cp.dsId || chartBusy}>
+                  {chartBusy ? "生成中…" : "生成图表 + 图注"}
+                </button>
               </div>
               {cp.dsId && (() => {
                 const ds = cp.datasets.find((d) => d.id === cp.dsId);
@@ -408,9 +440,12 @@ export default function CopilotPage() {
             <h2>中 → 英学术翻译</h2>
             <p className="cp-lead">中文摘要/段落 → 符合学术规范的英文：术语一致、不增删论断、公式与 [n] 引用原样保留（占位符校验不过自动回退）。</p>
             <textarea className="input cp-trans-in" value={cp.zhText} onChange={(e) => cp.setZhText(e.target.value)}
+              aria-label="中文原文"
               placeholder="粘贴中文摘要或段落……" />
             <div className="cp-acts">
-              <button className="btn" onClick={cp.runTranslate}>翻译为学术英文</button>
+              <button className="btn" onClick={() => void runTranslate()} disabled={trBusy}>
+                {trBusy ? "生成中…" : "翻译为学术英文"}
+              </button>
               {cp.enOut && (
                 <button className="mini-btn" onClick={() => {
                   const a = document.createElement("a");
@@ -440,9 +475,12 @@ export default function CopilotPage() {
                 guardrail=diagram_rule_fallback 如实标注。
               </p>
               <textarea className="input cp-dg-in" value={cp.archDesc} onChange={(e) => cp.setArchDesc(e.target.value)}
+                aria-label="架构描述"
                 placeholder="如：一个 RAG 系统：Query 改写器 → Retriever（从向量库取 top-k）→ Reranker → Generator 生成带引用的回答" />
               <div className="cp-acts">
-                <button className="btn" onClick={cp.runDiagram}>生成四种脚本</button>
+                <button className="btn" onClick={() => void runDiagram()} disabled={dgBusy}>
+                  {dgBusy ? "生成中…" : "生成四种脚本"}
+                </button>
               </div>
               {cp.dgNote && <p className="row-meta cp-status">{cp.dgNote}</p>}
               {cp.dgGuardrail === "diagram_rule_fallback" && (

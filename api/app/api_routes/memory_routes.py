@@ -37,8 +37,10 @@ def _parse_bound(value: str, name: str) -> float:
 
 
 def _dump_public(ev: dict) -> dict:
-    """事件 → API 形态：时间出 ISO 8601（DB 内为 UTC epoch，清单 §2.4）。"""
+    """事件 → API 形态：时间出 ISO 8601（DB 内为 UTC epoch，清单 §2.4）；
+    origin 单列（user=本人陈述 / literature=文献摘录，前端据此打来源徽章）。"""
     return {k: v for k, v in ev.items() if k != "vec"} | {
+        "origin": store.origin_of(ev),
         "ts_iso": _iso(ev["ts"]),
         "t_valid_from_iso": _iso(ev["t_valid_from"]),
         "t_valid_to_iso": _iso(ev["t_valid_to"]),
@@ -49,7 +51,7 @@ def _dump_public(ev: dict) -> dict:
 @router.get("/timeline")
 def timeline(start: str = "", end: str = "", kind: str = "", status: str = "",
              conversation_id: str = "", expr: str = "",
-             limit: int = Query(default=200, le=500)):
+             limit: int = Query(default=200, ge=1, le=500)):   # ge=1：负 LIMIT 在 SQLite = 不设限（审查批 #8）
     """expr（模块七时间表达式筛选框）：自然语言（"上季度/最近两周/last month"）→
     timeparse 解析为区间，与显式 start/end 互斥（expr 优先）。"""
     t_start = _parse_bound(start, "start") if start else None
@@ -76,8 +78,9 @@ def timeline(start: str = "", end: str = "", kind: str = "", status: str = "",
 
 @router.get("/hypotheses")
 def hypotheses(status: str = ""):
-    """假设 FSM 状态板数据：状态 + 转移历史 + 合法下一态（store.HYPOTHESIS_TRANSITIONS）。"""
-    events = store.list_events(kind="hypothesis", status=status, limit=200)
+    """假设 FSM 状态板数据：状态 + 转移历史 + 合法下一态（store.HYPOTHESIS_TRANSITIONS）。
+    只列**本人**假设——文献摘录不充当假设（来源纪律见 memory.store.OWN_ONLY_KINDS）。"""
+    events = store.list_own_events(kind="hypothesis", status=status, limit=200)
     out = []
     for ev in events:
         pub = _dump_public(ev)
@@ -136,7 +139,12 @@ def patch_event(event_id: str, body: PatchBody):
             entities=ev["entities"], t_valid_from=ev["t_valid_from"],
             t_valid_to=ev["t_valid_to"], importance=ev["importance"],
             status=new_status, source="manual",
-            meta={"corrected_from": event_id, "correction_note": body.note})
+            # 手动修正的假设 / 决定 / 偏好归本人（用户亲笔改的）；文献摘录改字仍是文献摘录
+            meta={"corrected_from": event_id, "correction_note": body.note,
+                  "origin": ("user" if ev["kind"] in store.OWN_ONLY_KINDS
+                             else store.origin_of(ev)),
+                  "e_refs": (ev.get("meta") or {}).get("e_refs") or [],
+                  "e_papers": (ev.get("meta") or {}).get("e_papers") or []})
         store.supersede_event(event_id, by_id=new_ev["id"],
                               why=body.note or "手动修正内容", source="manual")
         return {"mode": "corrected", "new_event": _dump_public(store.get_event(new_ev["id"])),

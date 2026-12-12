@@ -5,7 +5,7 @@
  * 工具行（框内右侧）：深度思考开关、发送·停止；托盘（框下）：检索范围胶囊（向上弹文献多选）、Agent 选择。
  * 纯展示组件：全部状态由 ChatScreen 持有并经 props 传入（流式机器不在本文件）。
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Paper } from "@/lib/api";
 import { ChevronDown, Library, Send, Spark, Stop } from "@/components/icons";
 
@@ -14,6 +14,9 @@ export interface ComposerProps {
   onQuestion: (v: string) => void;
   placeholder: string;
   busy: boolean;
+  /** 暂不可输入（会话历史加载中）：禁用输入与发送，但不显示成「执行中」的停止钮。 */
+  disabled?: boolean;
+  /** 发送可用性：发送按钮与 Enter 同口径（此前只有按钮受 canSend 约束，Enter 不看）。 */
   canSend: boolean;
   textareaRef: React.RefObject<HTMLTextAreaElement>;
   thinkEnabled: boolean;
@@ -36,11 +39,36 @@ export interface ComposerProps {
 
 export default function Composer(p: ComposerProps) {
   const parsed = p.papers.filter((x) => x.parsed);
+  const canSend = p.canSend && !p.busy && !p.disabled && p.question.trim().length > 0;
+  const locked = p.busy || !!p.disabled;
+  const scopeToggleRef = useRef<HTMLButtonElement>(null);
+  const scopePopRef = useRef<HTMLDivElement>(null);
+  const { scopeOpen, onScopeOpen } = p;
+
+  // 范围弹层：Esc / 点击弹层与触发器之外关闭（此前只能再点一次触发器）
+  useEffect(() => {
+    if (!scopeOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onScopeOpen(false);
+    };
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (scopePopRef.current?.contains(t) || scopeToggleRef.current?.contains(t)) return;
+      onScopeOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [scopeOpen, onScopeOpen]);
   return (
     <div className="dock">
       <div className="dock-box">
         <textarea ref={p.textareaRef} className="dock-input" rows={1}
           value={p.question}
+          aria-label="提问输入框"
           onChange={(e) => {
             p.onQuestion(e.target.value);
             e.target.style.height = "auto";
@@ -48,12 +76,14 @@ export default function Composer(p: ComposerProps) {
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              p.onSend();
+              e.preventDefault();   // 空输入 / 加载中：既不插入换行，也不发请求
+              if (canSend) p.onSend();
             }
           }}
-          placeholder={p.busy ? "Agent 执行中…" : p.placeholder}
-          disabled={p.busy}
+          placeholder={p.disabled
+            ? "正在加载会话历史…"
+            : p.busy ? "Agent 执行中…" : p.placeholder}
+          disabled={locked}
         />
         <div className="dock-tools">
           <button type="button" className={`tgl${p.thinkEnabled ? " on" : ""}`}
@@ -70,7 +100,7 @@ export default function Composer(p: ComposerProps) {
             </button>
           ) : (
             <button type="button" className="send-btn" onClick={p.onSend}
-              disabled={!p.canSend} aria-label="发送" title="发送（Enter）">
+              disabled={!canSend} aria-label="发送" title="发送（Enter）">
               <Send size={20} />
             </button>
           )}
@@ -78,8 +108,8 @@ export default function Composer(p: ComposerProps) {
       </div>
       {/* 托盘：文献范围与 Agent 选择放在输入框下方 */}
       <div className="dock-tray">
-        <button type="button" className="tray-btn" data-testid="scope-toggle"
-          title={`检索范围：${p.scopeTitle}`} aria-expanded={p.scopeOpen}
+        <button type="button" className="tray-btn" data-testid="scope-toggle" ref={scopeToggleRef}
+          title={`检索范围：${p.scopeTitle}`} aria-expanded={p.scopeOpen} aria-haspopup="true"
           onClick={() => p.onScopeOpen(!p.scopeOpen)}>
           <Library size={18} />
           <span>{p.scopeLabel}</span>
@@ -88,7 +118,7 @@ export default function Composer(p: ComposerProps) {
         <AgentDrop value={p.agent} options={p.agentOptions} onChange={p.onAgent} />
       </div>
       {p.scopeOpen && (
-        <div className="menu up scope-pop" role="group" aria-label="检索范围">
+        <div className="menu up scope-pop" role="group" aria-label="检索范围" ref={scopePopRef}>
           <div className="menu-label">{p.scopePickText}</div>
           {parsed.map((x) => (
             <label key={x.id} className="scope-item">
@@ -112,6 +142,16 @@ function AgentDrop({ value, options, onChange }: {
 }) {
   const [open, setOpen] = useState(false);
   const sel = options.find((o) => o.value === value) ?? options[0];
+
+  // 菜单：Esc 关闭（此前只有遮罩，键盘用户出不去）
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <div className="agent-drop">
       {open && (

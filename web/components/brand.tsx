@@ -26,10 +26,15 @@ export function Seal({ size = 26, className }: { size?: number; className?: stri
   );
 }
 
-/** 字标。视觉字面是 Merıd·an（点用元素画），读屏与 DOM 文本里是 Meridian。 */
-export function Wordmark({ className }: { className?: string }) {
+/** 字标。视觉字面是 Merıd·an（点用元素画），读屏与 DOM 文本里是 Meridian。
+ *  decorative：只管画、不报读——用在外层已有可读名称「Meridian」的容器（首页 h1）里，
+ *  否则标题会被念成「Meridian Meridian」。 */
+export function Wordmark({ className, decorative = false }: {
+  className?: string; decorative?: boolean;
+}) {
+  const a11y = decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "Meridian" };
   return (
-    <span className={className ? `wm ${className}` : "wm"} role="img" aria-label="Meridian">
+    <span className={className ? `wm ${className}` : "wm"} {...a11y}>
       <span className="wm-serif" aria-hidden="true">
         Mer<span className="wm-dot" />ıd<span className="wm-dot" />an
       </span>

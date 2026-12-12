@@ -43,3 +43,7 @@ def export_paper(paper_id: str, fmt: str = "pdf", target_lang: str = "zh",
         raise HTTPException(404, str(e)) from e
     except LookupError as e:
         raise HTTPException(400, str(e)) from e
+    except ValueError as e:
+        # DocIR JSON 损坏（load_docir on_corrupt="raise"）：与 papers 端点同一口径按「未解析」
+        # 回 404，而不是裸 500——此前这一支无人接，坏文件的论文一导出就是 500。
+        raise HTTPException(404, f"DocIR 损坏或不可读：{e}") from e

@@ -14,7 +14,7 @@ from ..config import settings
 from ..log import logger
 from ..rag import fingerprint, indexing
 from ..textutil import split_arxiv as _split_arxiv
-from .families import rebuild_families
+from .families import _FINAL_ALERT_STATUSES, rebuild_families
 from .versions import _norm_doi, _ver_int
 
 # TOCTOU 防线一：上传插入 + 去重扫描串行化（并发上传 v7/v1 时后完成方在锁内重查必见先完成方）
@@ -231,6 +231,17 @@ def _write_alert_pair(new, old_row, score: float, breakdown: dict,
             "reason": reason}
 
 
+# 已人工决策的终态：这类论文对不再参与自动查重（状态写法两套并存，见 families）
+def decided_partners(paper_id: str) -> set[str]:
+    """与 paper_id 已有过人工决策终态的对方论文 id 集合（双向）。"""
+    return {r["other"] for r in db.query(
+        "SELECT CASE WHEN new_paper_id=? THEN existing_paper_id ELSE new_paper_id END AS other "
+        "FROM dedup_alerts WHERE status IN ("
+        + ",".join("?" * len(_FINAL_ALERT_STATUSES)) + ") "
+        "AND (new_paper_id=? OR existing_paper_id=?)",
+        (paper_id, *_FINAL_ALERT_STATUSES, paper_id, paper_id))}
+
+
 def dedup_scan(paper_id: str) -> dict | None:
     """内容级语义查重（L3 blocking → 精判 → 三级候选选择 → 落 dedup_alerts）。
 
@@ -238,6 +249,8 @@ def dedup_scan(paper_id: str) -> dict | None:
     返回 dict（含 passed 标记）；无候选或灰区外未过阈返回 None。
     灰区近失对（阈值下方一个 dedup_gray_zone 带宽内）返回但不落警——
     由 post_parse_dedup 在锁外走 LLM 复核决定补警。
+    已人工决策的论文对跳过（重新解析不得把终态对写回 pending、指针改回自动判定）；
+    archived 不作候选（新上传只与库中在用版本比对，预警须指向可保留的那个版本）。
     """
     rows = db.query("SELECT * FROM papers WHERE id=?", (paper_id,))
     if not rows or not rows[0]["title"]:
@@ -252,9 +265,11 @@ def dedup_scan(paper_id: str) -> dict | None:
     candidates: list[tuple[float, object, dict]] = []
     best_miss: tuple[float, object, dict] | None = None
     th = settings.dedup_threshold
-    for row in db.query("SELECT * FROM papers WHERE id != ? AND COALESCE(doc_type,'paper')=?",
+    decided = decided_partners(paper_id)
+    for row in db.query("SELECT * FROM papers WHERE id != ? AND COALESCE(doc_type,'paper')=?"
+                        " AND status='active'",
                         (paper_id, new["doc_type"] or "paper")):
-        if not _blocking_hit(new, row, band_keys, title_tokens):
+        if row["id"] in decided or not _blocking_hit(new, row, band_keys, title_tokens):
             continue
         score, breakdown = _score_pair(new, row, rerank_budget=budget)
         if score >= th:
@@ -362,6 +377,14 @@ def post_parse_dedup(paper_id: str) -> dict | None:
 _DECISIONS = ("cover", "keep", "coexist")
 
 
+def later_upload(row_a, row_b) -> bool:
+    """row_a 是否比 row_b 后上传（created_at 严格更晚；同刻/缺失返回 False，并列规则由调用方定）。
+
+    去重里的「新/旧」是**上传顺序**语义（库中既有 vs 新上传），不是版本号大小——
+    「先传 v7 后传 v1」时 v7 版本号更大却是库中既有。"""
+    return (row_a["created_at"] or 0) > (row_b["created_at"] or 0)
+
+
 def apply_dedup_decision(new_paper_id: str, target_id: str, decision: str) -> dict:
     """三态决策落库（软归档：不物理删除，diff/审计链路始终可用）。
 
@@ -369,16 +392,22 @@ def apply_dedup_decision(new_paper_id: str, target_id: str, decision: str) -> di
     - keep   保留既有：旧版本 canonical，新上传 archived（对应「仅归档 v1」）
     - coexist 并存：双方 active，同族关联
     幂等：重复调用同一决策无副作用；决策后双向 pending alert 落终态。
+    新/旧角色按上传时间判定（见 later_upload），不依赖实参顺序——前端在「库中既有」
+    那一行决策时实参是反的，按实参会把归档对象弄反。响应里的 new/target 仍对应两个实参。
     """
     if decision not in _DECISIONS:
         raise ValueError(f"unknown decision: {decision}")
-    rows_new = db.query("SELECT * FROM papers WHERE id=?", (new_paper_id,))
-    rows_old = db.query("SELECT * FROM papers WHERE id=?", (target_id,))
-    if not rows_new or not rows_old:
+    if new_paper_id == target_id:
+        # 对自己决策：旧实现不拦，会把这篇论文自己归档并写出指向自身的 supersedes/superseded_by
+        raise ValueError("same paper: paper_id and target_id must differ")
+    rows_a = db.query("SELECT * FROM papers WHERE id=?", (new_paper_id,))
+    rows_b = db.query("SELECT * FROM papers WHERE id=?", (target_id,))
+    if not rows_a or not rows_b:
         raise LookupError("paper not found")
-    new, old = rows_new[0], rows_old[0]
+    a, b = rows_a[0], rows_b[0]
+    new, old = (b, a) if later_upload(b, a) else (a, b)   # 并列时路径论文视为新上传
     # 同族校验：family/arxiv/标题相似 任一成立才允许决策（防误传不相干的 id）
-    if new["id"] != old["id"] and not _score_pair(new, old)[0]:
+    if not _score_pair(new, old)[0]:
         t_sim = fingerprint.title_sim(new["title"], old["title"])
         if t_sim < 0.6:
             raise ValueError("papers are not the same family; refuse decision")
@@ -386,6 +415,10 @@ def apply_dedup_decision(new_paper_id: str, target_id: str, decision: str) -> di
     # family 归一：双方取同族键（旧版 family 为空时用新版回填）
     fam = new["family_id"] or old["family_id"]
     with db.tx() as c:
+        # 先清两篇的旧指针（预警写入的自动版本指针）再按决策写：不清会残留指向已归档那篇的
+        # 「取代/被取代」（keep 后被保留的论文仍显示「已被新版取代」，coexist 后双向指针都在）
+        c.execute("UPDATE papers SET supersedes='', superseded_by='' WHERE id IN (?,?)",
+                  (a["id"], b["id"]))
         if decision == "cover":
             c.execute("UPDATE papers SET status='active', supersedes=?, family_id=? WHERE id=?",
                       (old["id"], fam, new["id"]))
@@ -407,9 +440,7 @@ def apply_dedup_decision(new_paper_id: str, target_id: str, decision: str) -> di
                   (decision, db.now(), old["id"], new["id"]))
     rebuild_families()   # 已决策对成为族边（L8）：决策即成簇，闭包立即生效
     cache.bump_revision()   # 软归档/族变更 → 列表/族视图缓存失效
-    return {"decision": decision, "new": dict(db.query(
-        "SELECT id,title,status,supersedes,superseded_by,family_id FROM papers WHERE id=?",
-        (new["id"],))[0]),
-        "target": dict(db.query(
-            "SELECT id,title,status,supersedes,superseded_by,family_id FROM papers WHERE id=?",
-            (old["id"],))[0])}
+    cols = "SELECT id,title,status,supersedes,superseded_by,family_id FROM papers WHERE id=?"
+    # 响应键沿用请求实参（向后兼容）：new=路径论文，target=target_id 那篇——与角色无关
+    return {"decision": decision, "new": dict(db.query(cols, (a["id"],))[0]),
+            "target": dict(db.query(cols, (b["id"],))[0])}

@@ -4,7 +4,8 @@
  * 导航行高 36、内边距 0 8px、圆角 10、图标 18、字 14/20；项间距 1；悬停填充 3%、选中 5%。
  * ============================================================ */
 
-.app { display: flex; height: 100vh; overflow: hidden; background: var(--surface); }
+/* 100dvh：移动端浏览器地址栏收缩/展开时 100vh 大于可视高度，底部输入框托盘 / 侧栏页脚会被工具栏盖住 */
+.app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; background: var(--surface); }
 .main {
   flex: 1; min-width: 0;
   display: flex; flex-direction: column;
@@ -50,8 +51,11 @@
 .side-scroll {
   flex: 1; min-height: 0;
   overflow-y: auto; overflow-x: hidden;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-2) var(--space-3);
   display: flex; flex-direction: column;
+  /* 底缘 16px 渐隐：列表在页脚上方被截断时读作「下面还有」，而不是一行字被硬切一半 */
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16px), transparent 100%);
 }
 .side-group { display: flex; flex-direction: column; gap: 1px; flex: none; padding-bottom: var(--space-1); }
 
@@ -117,6 +121,25 @@
 }
 .paper-meta { font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3); }
 
+/* ---- 触屏：扩大点击热区而不改布局 ----
+   32 / 26 / 28 高的按钮在触屏上偏小（拇指难以点准）。热区用伪元素向外扩 6px，
+   视觉尺寸与间距完全不变；重叠处后者胜出，故只扩到 44px 量级而不再更大。 */
+@media (pointer: coarse) {
+  .icon-btn, .mini-btn, .msg-act, .conv-op, .theme-btn { position: relative; }
+  .icon-btn::after, .theme-btn::after { content: ""; position: absolute; inset: -6px; }
+  .mini-btn::after, .msg-act::after { content: ""; position: absolute; inset: -8px; }
+  /* 交互芯片（年份芯片 / 继续执行 / 引用溯源芯片 / 订阅删除 / References 凑数过滤）只有
+     20px 高，拇指点不中：同样外扩热区。data-fresh 芯片的 ::after 是「超窗/有新版」圆点
+     本身，须排除——两条 ::after 规则会叠加，把 5px 圆点错画成整片热区；
+     不可点芯片（data-clickable="0"）一并排除 */
+  .chip.clickable, .ds-sub-del, .rd-chip-btn,
+  .chip.anchor-chip:not([data-fresh]):not([data-clickable="0"]) { position: relative; }
+  .chip.clickable::after, .ds-sub-del::after, .rd-chip-btn::after,
+  .chip.anchor-chip:not([data-fresh]):not([data-clickable="0"])::after {
+    content: ""; position: absolute; inset: -8px;
+  }
+}
+
 /* ---- 底部：模式切换 + 身份行 + 月相钮 ---- */
 .side-foot {
   flex: none;
@@ -146,6 +169,12 @@
 .side-profile-status {
   display: inline-flex; align-items: center; gap: var(--space-15);
   font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-2);
+  min-width: 0;
+}
+/* 省略号只对块容器的直接文本生效：flex 容器里的裸文本是匿名 flex 项，截断时不出「…」
+   （此前状态行被硬切成「LLM 就绪 · doubao-seed-」）。文本单独包一层可收缩的 span。 */
+.side-status-text {
+  min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .status-dot {
@@ -249,8 +278,10 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .conv-item-ops { display: none; align-items: center; flex: none; }
-.conv-item:hover .conv-item-ops { display: inline-flex; }
-.conv-item:hover .conv-turns { display: none; }
+/* 键盘可达：focus-within 与 hover 同口径——此前只有 hover 才显示，操作钮 display:none
+   时不在 Tab 序列里，键盘用户无法重命名/删除会话 */
+.conv-item:hover .conv-item-ops, .conv-item:focus-within .conv-item-ops { display: inline-flex; }
+.conv-item:hover .conv-turns, .conv-item:focus-within .conv-turns { display: none; }
 .conv-turns {
   margin-left: auto;
   font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3);

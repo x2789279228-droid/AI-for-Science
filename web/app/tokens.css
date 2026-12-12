@@ -236,6 +236,7 @@
   --lh-code: 22px;                        /* 代码块（配 14px） */
   --lh-relaxed: 24px;                     /* 14px 的长段落 */
   --lh-loose: 28px;                       /* 可折叠标题行 */
+  --text-mono: 0.92em;                    /* 行内等宽（.mono）随上下文缩一档：基线对齐更稳，值原为 base.css 内字面量 */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;

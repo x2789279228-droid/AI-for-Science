@@ -1,7 +1,11 @@
 import { defineConfig } from "@playwright/test";
 import { resolve } from "path";
-// R0 起 package.json 为 ESM（"type": "module"）——本配置以 ESM 加载，__dirname 不可用
-const __dirname = new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+import { fileURLToPath } from "url";
+// R0 起 package.json 为 ESM（"type": "module"）——本配置以 ESM 加载，__dirname 不可用。
+// 必须经 fileURLToPath 解码：此前手工取 URL 的 .pathname，仓库路径含中文时它是百分号编码的
+// （D:/%E4%BC%A0…/api），webServer 的 cwd 指向一个不存在的目录——8100 没在跑、需要自起
+// API 时直接 spawn ENOENT（8100 已在跑时走复用分支，所以一直没暴露）
+const __dirname = fileURLToPath(new URL(".", import.meta.url));
 
 /**
  * E2E（模块验收）：并发 1（后端 SQLite 单写者 + LLM 限流友好）；

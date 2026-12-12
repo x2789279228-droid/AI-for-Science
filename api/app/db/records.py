@@ -5,10 +5,17 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from ..config import DATA_DIR, ROOT
+from ..textutil import scrub_paths
 from ._runtime import new_id, now, query, tx
 from .migrations import qa_doc_mode, qa_run_tag
 
 # ---------- jobs ----------
+
+# update_job 允许的列白名单（审查批 #10：列名此前直接由 kwarg 插值进 SQL——
+# 拼写错误会以 OperationalError 在写事务深处爆炸，恶意/越权字段则会静默进 SQL）
+_JOB_COLUMNS = frozenset({"status", "progress", "message", "payload", "paper_id"})
+
 
 def create_job(kind: str, paper_id: str = "", payload: dict | None = None) -> str:
     job_id = new_id("job_")
@@ -21,7 +28,16 @@ def create_job(kind: str, paper_id: str = "", payload: dict | None = None) -> st
 
 
 def update_job(job_id: str, **fields: Any) -> None:
+    unknown = set(fields) - _JOB_COLUMNS
+    if unknown:
+        raise ValueError(
+            f"update_job 非法列：{sorted(unknown)}（允许：{sorted(_JOB_COLUMNS)}）")
     fields["updated_at"] = now()
+    if "message" in fields:
+        # 解析异常文本常带 MinerU 输出目录 / 文件绝对路径，而 message 会经 /api/jobs 与
+        # 文献列表原样返回——落库前脱敏，完整信息仍在日志里
+        fields["message"] = scrub_paths(str(fields["message"] or ""),
+                                        {str(DATA_DIR): "<data>", str(ROOT): "<root>"})
     cols = ",".join(f"{k}=?" for k in fields)
     with tx() as c:
         c.execute(f"UPDATE jobs SET {cols} WHERE id=?", (*fields.values(), job_id))
@@ -32,7 +48,10 @@ def get_job(job_id: str) -> dict | None:
     if not row:
         return None
     d = dict(row[0])
-    d["payload"] = json.loads(d["payload"] or "{}")
+    try:
+        d["payload"] = json.loads(d["payload"] or "{}")
+    except ValueError:   # 半截 / 旧格式 payload：任务状态照常可读，负载按空处理
+        d["payload"] = {}
     return d
 
 
@@ -133,10 +152,53 @@ def log_qa(module: str, model: str = "", question: str = "", prompt: str = "",
             "INSERT INTO qa_logs(ts,module,model,question,prompt,answer,prompt_tokens,"
             "completion_tokens,latency_ms,guardrail,prompt_version,doc_mode,run_tag) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (now(), module, model, question, prompt[:4000], answer[:8000],
+            (now(), module, model, question[:2000], prompt[:4000], answer[:8000],
              prompt_tokens, completion_tokens, latency_ms, guardrail, prompt_version,
              qa_doc_mode.get(""), qa_run_tag.get("")),
         )
+
+
+# ---------- 数据保鲜（审查批 #18：保守的保留/孤儿清理，worker tick / 启动可调） ----------
+
+def prune_qa_logs(days: int = 90) -> int:
+    """删除超龄 qa_logs 审计行，返回删除条数。days<=0 = 永久保留（直接返回 0）。
+    调用方（worker/启动钩子）建议读 env QA_LOG_RETENTION_DAYS（未设=0=不清理，
+    默认行为与既往完全一致；显式设为正整数才启用）。"""
+    if days <= 0:
+        return 0
+    cutoff = now() - int(days) * 86400.0
+    with tx() as c:
+        cur = c.execute("DELETE FROM qa_logs WHERE ts < ?", (cutoff,))
+        return cur.rowcount
+
+
+def prune_orphan_feedback() -> int:
+    """清理 recommend_feedback 孤儿行（rec_id 已不在 recommendations——推荐流水
+    过期清理后遗留的赞/踩），返回删除条数。幂等；无孤儿时零写入。
+
+    NOT EXISTS 而非 NOT IN：SQLite 的 TEXT PRIMARY KEY 不隐含 NOT NULL，列表里只要
+    混进一个 NULL，`x NOT IN (...)` 整体就为假——清理会静默地一行都删不掉。"""
+    with tx() as c:
+        cur = c.execute("DELETE FROM recommend_feedback WHERE NOT EXISTS "
+                        "(SELECT 1 FROM recommendations r WHERE r.id = recommend_feedback.rec_id)")
+        return cur.rowcount
+
+
+def prune_traces(days: int) -> int:
+    """删除超龄的 Trace 回放账本（trace_events），返回删除条数。
+    days<=0 = 永久保留（直接返回 0）。与 prune_qa_logs 同口径（TRACE_RETENTION_DAYS，
+    默认 0 = 不清理）。单轮问答的空闲上限是 5 分钟，最后更新早于保留窗的账本不可能还在
+    执行中——不额外看 status。trace_events 表由 trace_store 首次使用时建，可能还不存在。"""
+    if days <= 0:
+        return 0
+    cutoff = now() - int(days) * 86400.0
+    with tx() as c:
+        has = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trace_events'"
+                        ).fetchone()
+        if not has:
+            return 0
+        cur = c.execute("DELETE FROM trace_events WHERE updated_at < ?", (cutoff,))
+        return cur.rowcount
 
 
 # ---------- 术语表（4.7 翻译） ----------

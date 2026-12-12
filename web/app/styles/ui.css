@@ -23,8 +23,10 @@
 }
 .card-lift { transition: border-color var(--dur) var(--ease-out); }
 .card-lift:hover { border-color: var(--line-strong); }
+/* 入场延迟随卡片序号递增，但封顶 240ms：延迟期间卡片是透明的（fill-mode: both），
+   序号一大（内页十几张卡）整页要空等一秒多才见内容 */
 .card-in { animation: cardIn var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 40ms); }
+  animation-delay: min(calc(var(--i, 0) * 40ms), 240ms); }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
@@ -139,6 +141,16 @@
 .badge.gray { background: var(--hover-2); color: var(--ink-2); }
 
 .kv { font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--ink-2); }
+/* 长英文词 / DOI / URL 没有断行机会，会把行内其它列挤出容器或被裁掉：仅在放不下时才断词。
+   同类远端文本容器一并覆盖（摘要节选 / 引用串 / 论断 / 证据引文 / 对照段落 / 综述正文等），
+   此前只有行基元四个类有，References 条目、发现页摘要、DiffLens 双栏等都会被长 DOI 顶破 */
+.row-title, .row-meta, .kv, .page-desc,
+.ds-abs, .ds-reason, .ds-note,
+.gp-evidence, .gp-quote, .gp-check-ext, .gp-claim, .gp-role-reason,
+.claim, .claim-row, .evidence, .hit-row,
+.brief-meta, .brief-row,
+.diff-col, .cp-trans-text, .cp-section-body,
+.rd-meta-abs, .rd-hit-snippet, .rd-ref-title, .rd-ref-sum { overflow-wrap: break-word; }
 
 /* ============ 页头（内页）：标题 + 说明 + 右侧操作 ============ */
 .page-head {
@@ -221,6 +233,20 @@
 }
 .row-meta { font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3); }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); flex: none; flex-wrap: wrap; }
+/* 窄屏（手机）：操作组是不伸缩项，按钮一多就按最大内容宽度占位，.row-main 被挤到只剩
+   一个字符宽——文献行的标题竖排成一条（静态审计看不出来：页面并不横向滚动）。
+   给标题一个基准宽度，放不下时整组操作换到下一行并左对齐；按钮少的行仍与标题同行 */
+@media (max-width: 700px) {
+  .row-item { flex-wrap: wrap; }
+  .row-main { flex: 1 1 160px; }
+  .row-actions { justify-content: flex-start; }
+  /* 页签条横向可滚动但滚动条隐藏：放不下时末尾的页签被硬裁切，没有「后面还有」的提示。
+     右缘渐隐（遮罩只取 alpha，黑色不是调色板颜色；同 shell.css 侧栏底渐隐的写法） */
+  .tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+  }
+}
 
 /* ============ 工具条 / 栅格 ============ */
 .toolbar {
@@ -304,6 +330,12 @@ textarea.input {
 }
 select.input { padding-right: var(--space-8); cursor: pointer; }
 .input-sm { height: var(--ctl-sm); font-size: var(--text-sm); }
+/* 触屏：输入类控件字号不低于 16px。iOS Safari 对 <16px 的输入框在聚焦时强制放大整页、
+   失焦后不回弹；对话输入框已是 16px，其余表单控件此前都是 14px。只动字号不动高度
+   （36 / 26 的高装得下 16/24），桌面鼠标环境不受影响。 */
+@media (pointer: coarse) {
+  .input, .input-sm, .conv-search { font-size: var(--text-lg); line-height: var(--lh-lg); }
+}
 
 /* 表单字段：标签 + 控件 */
 .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -489,8 +521,11 @@ select.input { padding-right: var(--space-8); cursor: pointer; }
 .empty-desc { max-width: 380px; margin: 0; }
 .empty-state b { font-size: var(--text-md); line-height: var(--lh-md);
   font-weight: var(--weight-medium); }
+/* 空态里的动作行（错误页的重试 / 返回） */
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-1); }
 /* 整页空态（404 等）：撑满 .page 的可用高度并居中（.page 上下内边距为 space-2 / space-6） */
-.page-fill { min-height: calc(100vh - var(--space-2) - var(--space-6)); display: grid; place-items: center; }
+.page-fill { min-height: calc(100vh - var(--space-2) - var(--space-6));
+  min-height: calc(100dvh - var(--space-2) - var(--space-6)); display: grid; place-items: center; }
 
 /* ============ 页内顶栏工具行（DiffLens 等内页） ============ */
 .topbar-row { display: flex; align-items: center; justify-content: space-between;

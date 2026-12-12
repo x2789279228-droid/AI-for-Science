@@ -134,6 +134,10 @@ export default function HealthPage() {
           <EmptyStateInline title="健康报告不可用" desc="后端聚合端点未响应——请确认 API 已启动后刷新。" />
         )}
 
+        {!report && !failed && (
+          <EmptyStateInline title="加载健康报告中…" desc="正在聚合最近 7 天生产轨迹、外部校准与工程快照。" />
+        )}
+
         {report && (
           <>
             {/* 总分区：运行时健康分；工程快照不计分 */}

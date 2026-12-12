@@ -291,11 +291,12 @@ def audit_tm_text(sources: list[tuple[str, Path]], root: dict) -> tuple[list[str
     return lines, fails, warns
 
 
-def audit_pairs(root: dict) -> tuple[list[str], int, int]:
-    """一个主题的色对检查。返回 (报告行, FAIL 数, WARN 数)。"""
+def audit_pairs(root: dict) -> tuple[list[str], int, int, dict[str, int]]:
+    """一个主题的色对检查。返回 (报告行, FAIL 数, WARN 数, 各类 FAIL 数)。"""
     lines = ["| 前景 | 背景 | 对比度 | 结论 | 用途 |", "|---|---|---|---|---|"]
     fails = warns = passed = 0
-    pairs = [(f, b, CORE_MIN, "核心", p) for f, b, p in CORE_PAIRS] + \
+    by_kind = {"核心文字对": 0, "非文字": 0}
+    pairs = [(f, b, CORE_MIN, "核心文字对", p) for f, b, p in CORE_PAIRS] + \
             [(f, b, 0.0, "弱化", p) for f, b, p in SOFT_PAIRS] + \
             [(f, b, UI_MIN, "非文字", p) for f, b, p in UI_PAIRS]
     for fg_name, bg_name, floor, kind, purpose in pairs:
@@ -306,6 +307,7 @@ def audit_pairs(root: dict) -> tuple[list[str], int, int]:
         ratio = contrast(fg_c, bg_c)
         if floor and ratio < floor:
             verdict, fails = "❌ FAIL", fails + 1
+            by_kind[kind] += 1
         elif kind != "非文字" and ratio < CORE_MIN:   # 非文字对只看 3.0 线
             verdict, warns = "⚠️ WARN", warns + 1
         else:
@@ -313,7 +315,7 @@ def audit_pairs(root: dict) -> tuple[list[str], int, int]:
         lines.append(f"| `{fg_name}` | `{bg_name}` | {ratio:.2f}:1 | {verdict} | {purpose} |")
     lines.append("")
     lines.append(f"小计：FAIL={fails} · WARN={warns} · PASS={passed}")
-    return lines, fails, warns
+    return lines, fails, warns, by_kind
 
 
 def audit(tokens_path: Path, sources: list[tuple[str, Path]]) -> tuple[str, int]:
@@ -329,16 +331,22 @@ def audit(tokens_path: Path, sources: list[tuple[str, Path]]) -> tuple[str, int]
          f"时间机文字：只允许 {sorted(TM_ALLOWED_VARS)} 且对 {TM_BG_TOKEN} 比值 ≥{TM_MIN_RATIO}"),
         "",
     ]
-    fail_total, warn_total, tm_fail = 0, 0, 0
+    fail_total, warn_total = 0, 0
+    # 汇总行按类别陈述失败（只有时间机文字失败时不得笼统写成「核心文字对 FAIL」）；
+    # 没有失败的类别不出现在括号里
+    by_cat = {"核心文字对": 0, "非文字": 0, "时间机文字": 0}
     for theme, title in THEMES:
         if not tables[theme]:
             lines += [f"## classic（{title}）", "", f"❌ FAIL：tokens.css 里找不到 `{theme}` 主题层", ""]
             fail_total += 1
+            by_cat["核心文字对"] += 1
             continue
         lines += [f"## classic（{title}）", ""]
-        block, f_n, w_n = audit_pairs(tables[theme])
+        block, f_n, w_n, kinds = audit_pairs(tables[theme])
         lines += block + [""]
         fail_total, warn_total = fail_total + f_n, warn_total + w_n
+        for k, v in kinds.items():
+            by_cat[k] += v
     # 时间机文字检查（B2 延续项）：两套主题各查一遍
     if sources:
         scope = sources[0][0] if len(sources) == 1 else "web/app/globals.css + web/app/styles/**/*.css"
@@ -349,14 +357,19 @@ def audit(tokens_path: Path, sources: list[tuple[str, Path]]) -> tuple[str, int]
             tm_lines, tm_fail, _ = audit_tm_text(sources, tables[theme])
             lines.extend(tm_lines)
             fail_total += tm_fail
+            by_cat["时间机文字"] += tm_fail
         lines += ["", f"（{len(TM_TEXT_SELECTORS)} 个选择器的全部 color 声明 × {len(THEMES)} 套主题；"
                       f"扫描 {len(sources)} 个文件）", ""]
     else:
         lines += ["## 时间机文字（B2 检查项）", "",
                   f"❌ FAIL：找不到扫描范围（{DEFAULT_GLOBALS} / {DEFAULT_CSS_DIR}），检查项无法执行", ""]
         fail_total += 1
-    lines += ["== 汇总 ==", "", f"FAIL={fail_total} · WARN={warn_total} → "
-              + ("✅ 门禁通过" if fail_total == 0 else "❌ 门禁拦截")]
+        by_cat["时间机文字"] += 1
+    named = " · ".join(f"{k} FAIL={v}" for k, v in by_cat.items() if v)
+    summary = f"FAIL={fail_total} · WARN={warn_total}"
+    if named:
+        summary += f"（{named}）"
+    lines += ["== 汇总 ==", "", summary + (" → ✅ 门禁通过" if fail_total == 0 else " → ❌ 门禁拦截")]
     return "\n".join(lines) + "\n", fail_total
 
 

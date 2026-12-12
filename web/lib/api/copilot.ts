@@ -1,6 +1,6 @@
 /** Copilot 域 API（R10 自 api.ts 逐字迁出，模块六）：写作 / CSV 数据集与图表 /
  *  拓扑图生成 / 短译。写作流经 sse._consumeSse 分发。 */
-import { API } from "./client";
+import { API, httpError } from "./client";
 import { _consumeSse } from "./sse";
 
 export interface WritingSection {
@@ -26,8 +26,7 @@ export async function streamWriting(
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idea, paper_ids: paperIds }),
   });
-  if (resp.status === 400) throw new Error((await resp.json()).detail ?? "参数不合法");
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   await _consumeSse(resp.body, (ev, data) => {
     if (ev === "status") on.status?.(data);
     else if (ev === "final") on.final?.(data);
@@ -45,14 +44,17 @@ export const datasetApi = {
     const fd = new FormData();
     fd.append("file", file);
     const r = await fetch(`${API}/api/copilot/datasets`, { method: "POST", body: fd });
-    if (!r.ok) throw new Error((await r.json()).detail ?? `HTTP ${r.status}`);
+    if (!r.ok) throw await httpError(r);
     return r.json();
   },
-  list: async (): Promise<DatasetMeta[]> =>
-    (await (await fetch(`${API}/api/copilot/datasets`, { cache: "no-store" })).json()).datasets ?? [],
+  list: async (): Promise<DatasetMeta[]> => {
+    const r = await fetch(`${API}/api/copilot/datasets`, { cache: "no-store" });
+    if (!r.ok) throw await httpError(r);   // HTML 错误页此前被解析成空数据集假成功
+    return (await r.json()).datasets ?? [];
+  },
   preview: async (id: string): Promise<{ name: string; columns: { name: string; dtype: string }[]; rows: string[][] }> => {
-    const r = await fetch(`${API}/api/copilot/datasets/${id}`, { cache: "no-store" });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const r = await fetch(`${API}/api/copilot/datasets/${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!r.ok) throw await httpError(r);
     return r.json();
   },
 };
@@ -70,7 +72,7 @@ export async function buildChart(body: { dataset_id: string; chart_type: string;
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!r.ok) throw new Error((await r.json()).detail ?? `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -86,7 +88,7 @@ export async function generateDiagram(description: string): Promise<DiagramOut> 
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ description }),
   });
-  if (!r.ok) throw new Error((await r.json()).detail ?? `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -95,6 +97,6 @@ export async function zh2enTranslate(text: string): Promise<{ translation: strin
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
   });
-  if (!r.ok) throw new Error((await r.json()).detail ?? `HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }

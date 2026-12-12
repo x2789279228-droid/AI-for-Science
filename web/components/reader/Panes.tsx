@@ -85,7 +85,14 @@ export default function ReaderPanes(p: ReaderPanesProps) {
               return (
                 <div key={b.id} data-bid={b.id}
                   className={`block-item rd-bi-block${p.flashBid === b.id ? " flash" : ""}${t ? "" : " rd-block-dim"}`}
-                  onClick={() => { if (b.bbox?.length === 4) p.setFocusBbox(b.bbox); p.flash(b.id); }}>
+                  role="button" tabIndex={0}
+                  onClick={() => { if (b.bbox?.length === 4) p.setFocusBbox(b.bbox); p.flash(b.id); }}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    if (b.bbox?.length === 4) p.setFocusBbox(b.bbox);
+                    p.flash(b.id);
+                  }}>
                   {b.type === "formula" ? (
                     <p className="kv">（公式块不翻译 · 原样见左栏 PDF）</p>
                   ) : t ? (

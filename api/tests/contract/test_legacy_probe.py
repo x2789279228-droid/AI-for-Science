@@ -51,7 +51,12 @@ def test_legacy_scholar_db_opens_and_migrations_preserve_data(tmp_path, monkeypa
     try:
         db.init_db()      # SCHEMA 幂等 + 全部列迁移
         after = _counts(work)
-        assert after == before, f"迁移改变了行数：{set(before) ^ set(after) or {k: (before[k], after[k]) for k in before if before[k] != after.get(k)}}"
+        # 审查批 #12：annotations 表自 annotation_routes 的请求时 DDL 迁入 SCHEMA——
+        # init_db 在旧库上会**新建空表**，这不属于「迁移改变行数/丢数据」；
+        # 其余表集合与行数仍须逐字一致（本探针的硬不变量）。
+        created_empty = {t for t in after.keys() - before.keys() if after[t] == 0}
+        assert {k: v for k, v in after.items() if k not in created_empty} == before, \
+            f"迁移改变了行数：{set(before) ^ set(after) or {k: (before[k], after[k]) for k in before if before[k] != after.get(k)}}"
 
         _db_rt._local = threading.local()
         db.init_db()      # 二次执行：迁移必须幂等

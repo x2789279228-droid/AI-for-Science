@@ -10,20 +10,27 @@ import queue
 import uuid
 
 from fastapi import HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import db, threads_store
+from .. import sse as sse_mod
 from .library import DOC_TYPES
 
 
 class ChatBody(BaseModel):
-    question: str
+    # 问题长度上限：原样进 planner / responder 提示词并整份落 qa_logs 与 chat_threads，
+    # 不设限则一条多 MB 的提问会占住内存、拖慢每次会话列表与回放（与翻译文本同口径 8000）
+    question: str = Field(max_length=8000)
     paper_ids: list[str] = []
     conversation_id: str = ""   # 会话标识：断点续跑按会话归属；空则后端生成并经事件返回
     agent: str = "auto"         # Agent 指定：auto/reader/compare/graph/writer/viz（最高优先级）
     doc_mode: str = "paper"     # 双模式：paper（学术文献）| general（普通文档）——决定工具/意图白名单
     thinking: bool = True       # 深度思考（ChatGLM 模式）：responder 流式 reasoning_delta；全局可熔断
     use_memory: bool = True     # 模块七：记忆时间线注入 + memory_brief 开场简报开关
+
+
+# 单次请求的选文 id 数上限：远高于实际参与检索的 8 篇，只为挡住把数万个 id 灌进 IN (...) 的构造请求
+_MAX_PAPER_IDS = 64
 
 
 def probe_doc_scope(paper_ids: list[str], question: str,
@@ -79,6 +86,10 @@ def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str],
 
     paper_ids: list[str] = []
     if body.paper_ids:
+        # 上限护栏：8 篇的截断在后面，但下面的混选校验先把全部 id 拼进 IN (?,?,…)——
+        # 数万个 id 会超 SQLite 的绑定变量上限（32766），未处理的 OperationalError 直接 500。
+        if len(body.paper_ids) > _MAX_PAPER_IDS:
+            raise HTTPException(400, f"paper_ids 过多（单次最多 {_MAX_PAPER_IDS} 个）")
         # 混选兜底：普通模式与专业模式的文档不得混在一轮问答里（前端按模式过滤，此为防线）
         qm = ",".join("?" * len(body.paper_ids))
         mismatch = db.query(f"SELECT id FROM papers WHERE id IN ({qm}) "
@@ -107,10 +118,13 @@ def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str],
         paper_ids = paper_ids[:8]
 
     conv = body.conversation_id.strip() or uuid.uuid4().hex
-    turn = threads_store.next_turn(conv)          # 每轮独立 thread，避免累加键跨轮污染
-    thread_id = threads_store.make_thread_id(conv, turn)
+    # 轮次分配 + 线程登记在同一写事务里（每轮独立 thread，避免累加键跨轮污染）：此前
+    # next_turn 与 runner 里的登记是两步，同一会话并发发送会拿到同一个 turn / thread_id，
+    # 两个 worker 往同一个 checkpoint 线程里交错写。runner 侧的 INSERT OR REPLACE 幂等。
+    thread_id, turn = threads_store.start_thread_next(
+        conv, question, paper_ids, doc_mode=body.doc_mode)
 
-    q: queue.Queue = queue.Queue()
+    q: queue.Queue = sse_mod.new_queue()
     if paper_cap_note:                            # 先入队保证顺序：runner 事件之前到达前端
         q.put(("guardrail", {"message": paper_cap_note, "kind": "paper_cap"}))
     if scope_note:                                # v2.3.0 范围收窄如实告知（可溯源）

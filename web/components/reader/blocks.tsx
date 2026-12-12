@@ -5,6 +5,7 @@
 import { Fragment, useMemo, useState } from "react";
 import katex from "katex";
 import { copyText } from "@/lib/api";
+import { useIsland } from "@/lib/island";
 import { Check, ChevronRight } from "@/components/icons";
 
 export function katexHtml(tex: string, display: boolean): string {
@@ -40,8 +41,14 @@ export function CitationChips({ text, onCite, highlightRef }: {
                   {j > 0 ? ", " : null}
                   <span
                     className={`chip anchor-chip clickable${highlightRef === n ? " on" : ""}`}
+                    role="button" tabIndex={0}
                     title={`跳转到参考文献 [${n}]`}
-                    onClick={() => onCite(n)}>[{n}]</span>
+                    onClick={() => onCite(n)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault();
+                      onCite(n);
+                    }}>[{n}]</span>
                 </Fragment>
               ))}
             </span>
@@ -56,6 +63,7 @@ export function CitationChips({ text, onCite, highlightRef }: {
 /** 公式块：KaTeX 渲染 + LaTeX 复制 + （对照模式）点击联动原文 bbox。 */
 export function FormulaBlock({ latex, onLocate }: { latex: string; onLocate?: () => void }) {
   const [copied, setCopied] = useState(false);
+  const island = useIsland();
   const html = useMemo(() => katexHtml(latex, true), [latex]);
   return (
     <div className="formula-block">
@@ -63,9 +71,13 @@ export function FormulaBlock({ latex, onLocate }: { latex: string; onLocate?: ()
       <div className="rd-formula-acts">
         <button type="button" className="mini-btn"
           onClick={() => {
-            copyText(latex).then(() => {
+            copyText(latex).then((ok) => {
+              if (!ok) throw new Error("clipboard unavailable");
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
+            }).catch(() => {
+              // 此前无 catch：剪贴板不可用时静默失败，用户以为已复制
+              island.emit({ key: "rd-copy", kind: "error", title: "复制失败", detail: "剪贴板不可用" });
             });
           }}>
           {copied ? <>已复制 <Check size={12} /></> : "复制 LaTeX"}
@@ -88,8 +100,12 @@ export function AccCard({ title, children, defaultOpen = false }: {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className={`card acc${open ? " open" : ""}`}>
-      <h2 className="acc-trigger" onClick={() => setOpen((v) => !v)}>
-        {title}<span className="acc-caret"><ChevronRight size={12} /></span>
+      {/* 触发器是 h2 内的真 <button>（键盘可达 + aria-expanded）；外观沿用标题（reader.css） */}
+      <h2 className="acc-trigger">
+        <button type="button" className="acc-head-btn" onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}>
+          {title}<span className="acc-caret"><ChevronRight size={12} /></span>
+        </button>
       </h2>
       <div className="acc-body"><div className="acc-inner">{children}</div></div>
     </div>

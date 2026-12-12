@@ -34,6 +34,17 @@ _BAR_TOP_N = 60          # bar 类别数上限（超过则 TopN + 其他聚合�
 _RADAR_MAX_SERIES = 30   # radar 多边形上限（每行一个多边形，防大表渲染爆炸）
 
 
+def neutralize_formula(v: str) -> str:
+    """CSV 单元格公式注入转义（所有对外导出的 CSV 共用）：以 = + - @ 或制表符开头的
+    单元格前缀一个单引号，Excel / WPS 打开导出文件时不再当公式执行。合法数值
+    （-5 / +3 / -1.5e-3）原样保留：整体转义会让负数不再匹配 _NUM_RE，数值列被推断成
+    string 或负数格变空值；纯数值字面量不构成公式注入。"""
+    v = (v or "").strip()
+    if v[:1] in _FORMULA_PREFIX and not _NUM_RE.match(v):
+        return "'" + v     # 公式注入转义
+    return v
+
+
 def _decode(raw: bytes) -> str:
     for enc in ("utf-8-sig", "utf-8", "gbk", "latin-1"):
         try:
@@ -76,10 +87,7 @@ def parse_csv(raw: bytes, name: str) -> dict:
         data_rows = data_rows[:_MAX_ROWS]
 
     def _clean(v: str) -> str:
-        v = (v or "").strip()
-        if v[:1] in _FORMULA_PREFIX:
-            return "'" + v     # 公式注入转义
-        return v
+        return neutralize_formula(v)
 
     cleaned = [[_clean(c) for c in r] + [""] * (len(header) - len(r)) for r in data_rows]
     cleaned = [r[:len(header)] for r in cleaned]
@@ -101,7 +109,8 @@ def parse_csv(raw: bytes, name: str) -> dict:
 def _serialize_rows_bounded(rows: list[list[str]], columns: list[dict],
                             budget: int = _MAX_BYTES) -> tuple[str, int]:
     """按**行**预算截断序列化（整行丢弃），保证产物永远是合法 JSON——
-    旧实现对 dumps 字符串做字节切片，超预算时会截出非法 JSON 导致库损坏。"""
+    旧实现对 dumps 字符串做字节切片，超预算时会截出非法 JSON 导致库损坏。
+    （columns 形参当前未参与序列化，仅为兼容既有调用方签名保留——勿删。）"""
     import json as _json
     kept: list[list[str]] = []
     size = 2   # '[]'

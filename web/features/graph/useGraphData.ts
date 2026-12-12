@@ -30,6 +30,7 @@ export function useGraphData() {
   }, []);
 
   useEffect(() => {
+    setErr("");   // 重拉前清掉上一次的错误卡：否则失败→重试成功后旧错误仍挂着并压住 loading 指示
     setGraph(null);
     setSelected(null);
     setSky(undefined);
@@ -47,6 +48,7 @@ export function useGraphData() {
         ? { ...g, nodes: g.nodes.filter((n) => !isolated.has(n.paper_id)) }
         : g;
       setGraph(cleaned);
+      setErr("");
       if (cleaned.communities.length) setCommId(cleaned.communities[0].id);
     }).catch((e) => setErr(String(e)));
     fetchGraphSky(pickedIds.length ? pickedIds : undefined).then(setSky).catch(() => setSky(null));

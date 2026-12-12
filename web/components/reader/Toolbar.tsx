@@ -3,6 +3,7 @@
 /** 阅读器顶栏（R13 自 reader 页逐字迁出）：返回/标题/视图 seg/页码/章节导航/
  *  翻译动作（方向/本页/全文/悬停即译/停止）/搜索（页内|全文）/沉浸/⋯菜单。 */
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import {
   ArrowLeft, ArrowRight, Columns, FileText, Languages, Maximize, More, PanelRight,
   Search, Stop,
@@ -50,12 +51,34 @@ export interface ReaderToolbarProps {
 }
 
 export default function ReaderToolbar(p: ReaderToolbarProps) {
+  const moreWrapRef = useRef<HTMLSpanElement>(null);
+  const { moreOpen, setMoreOpen } = p;
+
+  // ⋯ 菜单：Esc / 点击触发器与弹层之外关闭（此前只能再点一次触发器）
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    const onDown = (e: MouseEvent) => {
+      const wrap = moreWrapRef.current;
+      if (wrap && !wrap.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [moreOpen, setMoreOpen]);
+
   return (
     <div className="toolbar rd-toolbar">
       <Link href="/reader" className="icon-btn" aria-label="返回书架" title="返回书架">
         <ArrowLeft size={16} />
       </Link>
-      <span className="rd-toolbar-title" title={p.title}>{p.title}</span>
+      {/* 页面级 h1（原为 span，/reader/[id] 缺一级标题）：外观由 .rd-toolbar h1.rd-toolbar-title 保持不变 */}
+      <h1 className="rd-toolbar-title" title={p.title}>{p.title}</h1>
       <span className="toolbar-spacer" />
       {/* §6.1 视图分段控件（三视图）+ 画布视图入口 */}
       <span className="seg" role="group" aria-label="视图切换">
@@ -146,6 +169,7 @@ export default function ReaderToolbar(p: ReaderToolbarProps) {
         <Search size={12} /> {p.searchMode === "page" ? "页内" : "全文"}
       </button>
       <input ref={p.searchInputRef} className="input input-sm rd-search"
+        aria-label={p.searchMode === "page" ? "页内搜索" : "全文搜索"}
         placeholder={p.searchMode === "page" ? "页内搜索…" : "全文搜索…（≥2 字符，FTS）"}
         value={p.query} onChange={(e) => p.setQuery(e.target.value)} />
       <button type="button" className="mini-btn" data-testid="reader-immersive"
@@ -153,27 +177,29 @@ export default function ReaderToolbar(p: ReaderToolbarProps) {
         onClick={() => p.setImmersive(!p.immersive)}>
         <Maximize size={12} /> {p.immersive ? "退出沉浸" : "沉浸阅读"}
       </button>
-      <span className="more-menu-wrap">
+      <span className="more-menu-wrap" ref={moreWrapRef}>
         <button type="button" className="icon-btn" data-testid="reader-more"
           aria-label="更多操作" title="更多操作"
+          aria-haspopup="menu" aria-expanded={p.moreOpen}
           onClick={() => p.setMoreOpen((v) => !v)}><More size={16} /></button>
         {p.moreOpen && (
-          <div className="more-pop" data-testid="reader-more-pop">
-            <button type="button" disabled={p.exporting} onClick={() => { p.onExportDoc("md"); p.setMoreOpen(false); }}
+          <div className="more-pop" data-testid="reader-more-pop" role="menu"
+            aria-label="更多操作">
+            <button type="button" role="menuitem" disabled={p.exporting} onClick={() => { p.onExportDoc("md"); p.setMoreOpen(false); }}
               title="导出中英对照 Markdown（公式/代码保留英文 LaTeX；未译块仅原文）">
               {p.exporting ? "导出中…" : "导出 MD"}
             </button>
-            <button type="button" disabled={p.exporting} onClick={() => { p.onExportDoc("html"); p.setMoreOpen(false); }}
+            <button type="button" role="menuitem" disabled={p.exporting} onClick={() => { p.onExportDoc("html"); p.setMoreOpen(false); }}
               title="导出中英对照 HTML（内联样式，离线可看）">导出 HTML</button>
-            <button type="button" disabled={p.exporting} onClick={() => { p.onExportServerPdf("overlay"); p.setMoreOpen(false); }}
+            <button type="button" role="menuitem" disabled={p.exporting} onClick={() => { p.onExportServerPdf("overlay"); p.setMoreOpen(false); }}
               title="服务端导出：原 PDF 原位替换译文（公式/表格/图片不动；放不下的块进文末补遗页）">导出 PDF（原位）</button>
-            <button type="button" disabled={p.exporting} onClick={() => { p.onExportServerPdf("bilingual"); p.setMoreOpen(false); }}
+            <button type="button" role="menuitem" disabled={p.exporting} onClick={() => { p.onExportServerPdf("bilingual"); p.setMoreOpen(false); }}
               title="服务端导出：原页+译文页交替的双语 PDF">导出 PDF（双语）</button>
             <hr />
-            <button type="button" onClick={() => { p.onToggleMeta(); p.setMoreOpen(false); }}
+            <button type="button" role="menuitem" onClick={() => { p.onToggleMeta(); p.setMoreOpen(false); }}
               title={p.isPaperDoc ? "作者+机构/摘要/venue·DOI" : "作者/摘要等文档信息"}>
               {p.isPaperDoc ? "文献信息" : "文档信息"}</button>
-            <button type="button" onClick={() => { p.onToggleReport(); p.setMoreOpen(false); }}
+            <button type="button" role="menuitem" onClick={() => { p.onToggleReport(); p.setMoreOpen(false); }}
               title="六指标+解析引擎+峰值内存">解析报告 {p.parseEngine ?? ""}</button>
           </div>
         )}

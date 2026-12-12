@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from . import db
@@ -22,6 +23,17 @@ from .config import DOCIR_DIR
 
 # 路由侧热点文件缓存（原 routes._docir_file_cache：maxsize=16, ttl=120s）
 docir_file_cache = TTLCache(maxsize=16, ttl=120.0)
+
+# paper_id 会拼进文件路径（DOCIR_DIR/<id>.json、exports/<id>.<lang>…）：含分隔符或 `..`
+# 的值能读到/写到数据目录之外。装载器是全部「按 id 取 DocIR」的汇合点，在这里统一拒绝。
+_UNSAFE_ID = re.compile(r"[\\/:]|\.\.")
+_MAX_ID_LEN = 128
+
+
+def safe_paper_id(paper_id: str) -> bool:
+    """id 可否安全地拼进文件路径（无分隔符、无 `..`、长度受限）。"""
+    return (isinstance(paper_id, str) and 0 < len(paper_id) <= _MAX_ID_LEN
+            and not _UNSAFE_ID.search(paper_id))
 
 
 def _db_docir_path(paper_id: str) -> Path | None:
@@ -42,7 +54,11 @@ def load_docir(paper_id: str, *, source: str = "db_then_dir",
             | "dir_only"  （insights 基线：忽略 DB 路径）
     use_cache: 走 mtime/size 键的文件缓存（仅 routes 基线为 True）
     on_corrupt: "none"（JSON/IO 异常视同未解析返回 None）| "raise"（pdf_export 基线：不捕获）
+
+    id 不安全（含路径分隔符 / `..`，如 `..\\name`）→ 直接 None：不得按 id 拼路径去读。
     """
+    if not safe_paper_id(paper_id):
+        return None
     cands: list[Path] = []
     if source == "dir_only":
         cands = [DOCIR_DIR / f"{paper_id}.json"]

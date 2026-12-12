@@ -1,6 +1,12 @@
 {
  "objects": [
   {
+   "name": "idx_annotations_user_paper",
+   "sql": "CREATE INDEX idx_annotations_user_paper ON annotations(user_id, paper_id)",
+   "tbl_name": "annotations",
+   "type": "index"
+  },
+  {
    "name": "idx_chunks_paper",
    "sql": "CREATE INDEX idx_chunks_paper ON chunks(paper_id, seq)",
    "tbl_name": "chunks",
@@ -16,6 +22,18 @@
    "name": "idx_dedup_new",
    "sql": "CREATE INDEX idx_dedup_new ON dedup_alerts(new_paper_id, status)",
    "tbl_name": "dedup_alerts",
+   "type": "index"
+  },
+  {
+   "name": "idx_future_checks_sig",
+   "sql": "CREATE UNIQUE INDEX idx_future_checks_sig ON future_checks(idea_sig)",
+   "tbl_name": "future_checks",
+   "type": "index"
+  },
+  {
+   "name": "idx_jobs_created",
+   "sql": "CREATE INDEX idx_jobs_created ON jobs(created_at)",
+   "tbl_name": "jobs",
    "type": "index"
   },
   {
@@ -43,9 +61,33 @@
    "type": "index"
   },
   {
+   "name": "idx_mem_ev_user_ts",
+   "sql": "CREATE INDEX idx_mem_ev_user_ts ON memory_events(user_id, ts)",
+   "tbl_name": "memory_events",
+   "type": "index"
+  },
+  {
    "name": "idx_papers_file_type_hash",
    "sql": "CREATE UNIQUE INDEX idx_papers_file_type_hash ON papers(file_hash, doc_type)",
    "tbl_name": "papers",
+   "type": "index"
+  },
+  {
+   "name": "idx_qa_logs_ts",
+   "sql": "CREATE INDEX idx_qa_logs_ts ON qa_logs(ts)",
+   "tbl_name": "qa_logs",
+   "type": "index"
+  },
+  {
+   "name": "idx_recommendations_user",
+   "sql": "CREATE INDEX idx_recommendations_user ON recommendations(user_id)",
+   "tbl_name": "recommendations",
+   "type": "index"
+  },
+  {
+   "name": "idx_refs_paper",
+   "sql": "CREATE INDEX idx_refs_paper ON \"references\"(paper_id, idx)",
+   "tbl_name": "references",
    "type": "index"
   },
   {
@@ -53,6 +95,12 @@
    "sql": "CREATE INDEX idx_refs_title_norm ON \"references\"(title_norm)",
    "tbl_name": "references",
    "type": "index"
+  },
+  {
+   "name": "annotations",
+   "sql": "CREATE TABLE annotations (\n  id TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL DEFAULT '',\n  paper_id TEXT NOT NULL,\n  block_id TEXT DEFAULT '',\n  page INTEGER DEFAULT 1,\n  quote TEXT DEFAULT '',\n  note TEXT DEFAULT '',\n  bbox_json TEXT DEFAULT '[]',\n  created_at REAL NOT NULL\n)",
+   "tbl_name": "annotations",
+   "type": "table"
   },
   {
    "name": "chunk_contexts",

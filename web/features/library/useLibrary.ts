@@ -34,6 +34,10 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
   const [busyId, setBusyId] = useState("");
   const [families, setFamilies] = useState<FamilyGroup[]>([]);
   const [collapsedFams, setCollapsedFams] = useState<Record<string, boolean>>({});
+  // 列表拉取失败要显式暴露：此前失败被当成「暂无论文」空态（后端未起 ≠ 库为空），
+  // 且挂载 effect 不接 catch，整条 Promise 变成未处理 rejection
+  const [listFailed, setListFailed] = useState(false);
+  const [listRetryTick, setListRetryTick] = useState(0);
   // 行内重命名（v4：替换 window.prompt 的最小编辑态）
   const [renameId, setRenameId] = useState("");
   const [renameText, setRenameText] = useState("");
@@ -42,13 +46,36 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
 
   const refresh = useCallback(async () => {
     // 双模式：本页只展示当前模式的文档；族视图仅专业模式拉取（普通文档无版本族）
-    const [active, all, fams] = await Promise.all([
-      listPapers(false, docType), listPapers(true, docType),
-      isGeneral ? Promise.resolve([]) : fetchFamilies().catch(() => []),
-    ]);
-    setPapers(active);
-    setArchived(all.filter((p) => p.status === "archived"));
-    setFamilies(fams);
+    try {
+      const [active, all, fams] = await Promise.all([
+        listPapers(false, docType), listPapers(true, docType),
+        isGeneral ? Promise.resolve([]) : fetchFamilies().catch(() => []),
+      ]);
+      setPapers(active);
+      setArchived(all.filter((p) => p.status === "archived"));
+      setFamilies(fams);
+      setListFailed(false);
+      // 15a/刷新续追踪：把列表载荷的最近解析任务并入本地任务表。jobs 只在内存里，
+      // 离开页面再回来（或刷新）后为空——未解析论文的进度条/取消按钮/失败原因全都
+      // 无处安放，且「无 job 就不轮询」会让解析完成后也停在「解析中…」。
+      // 只补 !parsed 的行（已解析的终态任务不进轮询）；本地已有的记录（本会话更熟，
+      // 含查询失败占位）优先，不覆盖。
+      const seeding: Record<string, Job> = {};
+      const pjob: Record<string, string> = {};
+      for (const p of [...active, ...all]) {
+        if (p.parsed || !p.last_job) continue;
+        seeding[p.last_job.id] = p.last_job;
+        pjob[p.id] = p.last_job.id;
+      }
+      if (Object.keys(seeding).length) {
+        setJobs((prev) => ({ ...seeding, ...prev }));
+        setPaperJob((prev) => ({ ...pjob, ...prev }));
+      }
+    } catch {
+      // 不抛给调用方：写操作路径（decide/rowActions 等）await refresh 后自有一套提示，
+      // 这里失败统一落到列表失败横幅（页面据此渲染「端点不可用 + 重试」而非空态）
+      setListFailed(true);
+    }
   }, [docType, isGeneral]);
 
   // 族分组（L8 族视图）：≥2 成员的族成组渲染，散篇保持平铺
@@ -72,34 +99,59 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
     return { groups, singles };
   }, [papers, families]);
 
+  const pollBusyRef = useRef(false);                       // 轮询在途防重叠：interval 重建后上一轮 await 未归不得重入
+  const jobFailRef = useRef<Record<string, number>>({});   // 连续查询失败计数（404/断网此前被 r.ok 静默吞掉、永不终态）
+
   useEffect(() => {
     const timer = setInterval(async () => {
       const running = Object.values(jobs).filter(
         (j) => j.status === "queued" || j.status === "running"
           || j.status === "cancel_requested"
       );
-      if (!running.length) return;
-      for (const j of running) {
-        const r = await fetch(`${API}/api/jobs/${j.id}`, { cache: "no-store" });
-        if (r.ok) {
-          const fresh: Job = await r.json();
-          setJobs((prev) => ({ ...prev, [j.id]: fresh }));
-          if (["done", "error", "cancelled"].includes(fresh.status)) {
-            invalidateApiCache("api/papers");   // 解析终态 → 强制下次列表拉新（服务端也已 bump revision）
-            refresh();
-            setQueue((prev) => prev.map((q) => q.jobId === j.id && q.phase === "parsing"
-              ? { ...q, phase: fresh.status === "done" ? "done" : fresh.status === "error"
-                ? "error" : "done",
-                message: fresh.status === "done" ? "解析完成" : fresh.message }
-              : q));
+      if (!running.length || pollBusyRef.current) return;
+      pollBusyRef.current = true;
+      try {
+        for (const j of running) {
+          try {
+            const r = await fetch(`${API}/api/jobs/${j.id}`, { cache: "no-store" });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            jobFailRef.current[j.id] = 0;
+            const fresh: Job = await r.json();
+            setJobs((prev) => ({ ...prev, [j.id]: fresh }));
+            if (["done", "error", "cancelled"].includes(fresh.status)) {
+              delete jobFailRef.current[j.id];
+              invalidateApiCache("api/papers");   // 解析终态 → 强制下次列表拉新（服务端也已 bump revision）
+              refresh();
+              setQueue((prev) => prev.map((q) => q.jobId === j.id && q.phase === "parsing"
+                ? { ...q, phase: fresh.status === "done" ? "done" : fresh.status === "error"
+                  ? "error" : "done",
+                  message: fresh.status === "done" ? "解析完成" : fresh.message }
+                : q));
+            }
+          } catch (e) {
+            // 连续 N 次失败（404=任务已丢失 / 网关 5xx / 断网）→ 标记该任务失败并给出可见信息，
+            // 不再每秒空转。8 次 ≈ 8 秒，远大于正常查询抖动。
+            const n = (jobFailRef.current[j.id] ?? 0) + 1;
+            jobFailRef.current[j.id] = n;
+            if (n >= 8) {
+              delete jobFailRef.current[j.id];
+              const msg = `任务查询连续失败（${e instanceof Error ? e.message : e}），已停止追踪该任务`;
+              setJobs((prev) => ({ ...prev, [j.id]: { id: j.id, status: "error", progress: 0, message: msg } }));
+              setQueue((prev) => prev.map((q) => q.jobId === j.id && q.phase === "parsing"
+                ? { ...q, phase: "error", message: msg } : q));
+              island.emit({ key: "job", kind: "error", title: "解析任务失去响应", detail: msg });
+            }
           }
         }
+      } finally {
+        pollBusyRef.current = false;
       }
     }, 1000);
     return () => clearInterval(timer);
   }, [jobs, refresh]);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  // retryTick 只由失败横幅的「重试」钮触发：重跑 refresh 清 listFailed（成功时）
+  useEffect(() => { void refresh(); }, [refresh, listRetryTick]);
 
   const upload = async (files: File[]) => {
     island.emit({ key: "upload", kind: "progress", title: `上传 ${files.length} 个文件…`,
@@ -110,6 +162,7 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
     }));
     setQueue((prev) => [...items, ...prev].slice(0, 12));
     setNotice("");
+    let failed = 0;
     for (let i = 0; i < files.length; i++) {
       const key = items[i].key;
       try {
@@ -137,14 +190,21 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
             ? { ...q, phase: "done", message: "完成" } : q));
         }
       } catch (e) {
+        failed += 1;
         setQueue((prev) => prev.map((q) => q.key === key
           ? { ...q, phase: "error", message: e instanceof Error ? e.message : String(e) } : q));
         island.emit({ key: "upload", kind: "error", title: `《${files[i].name}》上传失败`,
           detail: e instanceof Error ? e.message : String(e) });
       }
     }
-    island.emit({ key: "upload", kind: "success",
-      title: `上传完成(${files.length} 个文件)`, detail: "解析在后台进行,进度见队列" });
+    // 全部失败不再报绿色成功：0 失败才报成功，否则给错误汇总
+    if (failed === 0) {
+      island.emit({ key: "upload", kind: "success",
+        title: `上传完成(${files.length} 个文件)`, detail: "解析在后台进行,进度见队列" });
+    } else {
+      island.emit({ key: "upload", kind: "error",
+        title: `上传完成：${failed}/${files.length} 个文件失败`, detail: "失败原因见队列与上方提示" });
+    }
     await refresh();
   };
 
@@ -225,12 +285,14 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
   const restore = async (p: Paper) => {
     setBusyId(p.id);
     try { await restorePaper(p.id); await refresh(); }
+    catch (e) { setNotice(e instanceof Error ? e.message : String(e)); }   // 与 decide 同一错误提示口径
     finally { setBusyId(""); }
   };
 
   const removeArchived = async (p: Paper) => {
     setBusyId(p.id);
     try { await deletePaper(p.id); await refresh(); }
+    catch (e) { setNotice(e instanceof Error ? e.message : String(e)); }
     finally { setBusyId(""); }
   };
 
@@ -240,5 +302,6 @@ export function useLibrary(docType: "paper" | "general", isGeneral: boolean) {
     renameId, renameText, setRenameText, fileRef,
     upload, onDrop, decide, diffHref,
     startRename, cancelRename, confirmRename, rowActions, restore, removeArchived,
+    listFailed, retryList: () => setListRetryTick((n) => n + 1),
   };
 }

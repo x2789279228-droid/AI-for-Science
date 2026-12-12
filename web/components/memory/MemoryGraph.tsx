@@ -261,7 +261,8 @@ export default function MemoryGraph({ events, edges, height = 320 }: {
   }
   return (
     <div className="mm-graph-wrap">
-      <div ref={containerRef} className="mm-graph" style={{ height }} data-testid="memory-graph" />
+      <div ref={containerRef} className="mm-graph" style={{ height }} data-testid="memory-graph"
+        role="img" aria-label="记忆因果图（节点=记忆事件 · 边=因果/支持等关系）" />
       {core.length > 0 ? (
         <>
           <div className="mm-legend">

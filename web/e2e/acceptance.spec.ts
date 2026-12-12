@@ -100,7 +100,10 @@ test("② [n] 引用标记 → References 跳转高亮", async ({ page }) => {
   await page.goto(`/reader/${pid}`);
   await page.getByRole("button", { name: "DocIR" }).click();   // C5 分段控件同 PR 同步
   const chip = page.locator("span.chip[data-bid], p span").filter({ hasText: /^\[\d+\]$/ }).first();
-  const hasCite = await chip.count();
+  // 等首个 [n] 芯片挂载后再判断有无：此前用不等渲染的 count()，首屏未渲染完就判成
+  // 「无引用」而静默跳过——芯片真坏了时这条也会跳过而不是失败
+  const hasCite = await chip.waitFor({ state: "attached", timeout: 8_000 })
+    .then(() => true).catch(() => false);
   test.skip(!hasCite, "该论文正文无 [n] 标记（换用含数字引用的论文）");
   const n = (await chip.textContent())?.replace(/[^\d]/g, "") ?? "";
   await chip.click();
@@ -182,7 +185,9 @@ test("⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定", async ({
   await expect(page.locator("canvas").first()).toBeVisible();
   // 点击首个带 bbox 的译文块 → PDF 出现红框锚定（PdfAnchored 高亮 div，含 e5484d 边框色）
   const block = page.locator('[data-bid]').first();
-  const hasBlock = await block.count();
+  // 同 ②：等首个译文块挂载再判断——不等渲染的 count() 会在块列尚未水合时判成「该页无译文块」
+  const hasBlock = await block.waitFor({ state: "attached", timeout: 8_000 })
+    .then(() => true).catch(() => false);
   test.skip(!hasBlock, "该页无译文块");
   await expect(async () => {   // dev 水合可能滞后：重试点击直到锚定出现
     await block.click({ force: true });
@@ -565,14 +570,16 @@ import { spawnSync } from "child_process";
 import { resolve as resolvePath } from "path";
 
 /** 后端工程目录（webServer 的 api 进程 cwd）——种子脚本直写同一 SQLite（WAL 并发安全），
- *  确定性：记忆内容不依赖 LLM 抽取输出。 */
+ *  确定性：记忆内容不依赖 LLM 抽取输出。
+ *  脚本只读写已存在的 memory_events / memory_edges 两张表，**不调 db.init_db()**：它连的是
+ *  共用库，而迁移是应用启动的职责——工作树里若有尚未上线的新迁移，在这里初始化就等于
+ *  借跑 e2e 之名把线上库迁到新结构，而正在运行的 API 还是旧代码。 */
 const MEM_API_DIR = resolvePath(import.meta.dirname, "../../api");
 
 function seedMemoryEvents(): { conv: string } {
   const script = `
 import json, time, uuid
 from app import db
-db.init_db()
 from app.memory import store, graph
 conv = "e2e_mem_" + uuid.uuid4().hex[:6]
 now = time.time()
@@ -601,6 +608,31 @@ print(json.dumps({"conv": conv}))
   if (!parsed.conv) throw new Error(`seed 失败：${out.stderr?.slice(0, 300)}`);
   return parsed;
 }
+
+/** 种子事件落在共用库（e2e 复用已在运行的 API，页面只能看到库里的数据），用完必须清。
+ *  此前只在下一次播种时清上一次的——整套跑完后最后一对永远留在库里，混进真实用户的
+ *  研究时间线，开场简报也一直挂着这条「将被推翻」的假假设。只删带种子标记的事件。 */
+function clearMemoryEvents(): void {
+  const script = `
+from app import db
+with db.tx() as c:
+    for mark in ("端到端种子假设 H", "端到端心跳"):
+        like = "%" + mark + "%"
+        ids = [r["id"] for r in c.execute(
+            "SELECT id FROM memory_events WHERE content LIKE ?", (like,))]
+        for i in ids:
+            c.execute("DELETE FROM memory_edges WHERE src=? OR dst=?", (i, i))
+        c.execute("DELETE FROM memory_events WHERE content LIKE ?", (like,))
+`;
+  const out = spawnSync(resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe"),
+    ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000 });
+  if (out.status !== 0) throw new Error(`清理记忆种子失败：${out.stderr?.slice(0, 300)}`);
+}
+
+// 播了种子的三个用例（⑳㉑㉒）结束即清，用例失败也清；e2e 单 worker 串行，不会清到别人正用的种子
+test.afterEach(async ({}, testInfo) => {
+  if (/^[⑳㉑㉒] /.test(testInfo.title)) clearMemoryEvents();
+});
 
 test("⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染", async ({ page }) => {
   seedMemoryEvents();
@@ -853,6 +885,9 @@ test("㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话",
 
 test("㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换", async ({ page }) => {
   await page.goto("/library");
+  // 等客户端水合完成再按键：goto 在 SSR HTML 上即返回，下一条断言对着服务端标记也能过，
+  // 紧接着的按键可能早于 React 挂上 keydown 监听——全量跑时系统负载一高就偶发失败
+  await page.waitForLoadState("networkidle");
   const app = page.locator(".app");
   await expect(app).not.toHaveClass(/nav-collapsed/);
   await page.keyboard.press("[");
@@ -872,4 +907,64 @@ test("㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内
   await page.getByTestId("new-chat").click();
   await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".dock textarea")).toBeVisible();
+});
+
+/** ================= 审查第二轮（㉚-㉛）：键盘可达 + 加载期不吞提问 ================= */
+
+test("㉚ 引用角标键盘可达：Enter / 空格打开原文浮层；查无此号的角标不进 Tab 序", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/chat");
+  await page.getByTestId("demo-q-0").click();
+  const chips = page.locator('.md-body .anchor-chip[role="button"]');
+  await expect(chips).toHaveCount(2, { timeout: 20_000 });   // E1 / E2 都有锚点 → 都是按钮
+  await expect(chips.first()).toHaveAccessibleName(/引用 E1/);
+
+  await chips.first().focus();
+  await expect(chips.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator('.ev-modal[role="dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await chips.nth(1).focus();
+  await page.keyboard.press(" ");                 // 空格等同点击（且不滚动页面）
+  await expect(dialog).toBeVisible();
+
+  // 定稿里查无此号的角标：如实标成不可用，不进 Tab 序
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", routeChatPost(PLAIN_ANCHORS));   // 只有 E1，正文里的 [E2] 无锚点
+  await page.reload();
+  await page.getByTestId("demo-q-0").click();
+  await expect(page.locator('.md-body .anchor-chip[aria-disabled="true"]')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator('.md-body .anchor-chip[role="button"]')).toHaveCount(1);
+  const disabled = page.locator('.md-body .anchor-chip[aria-disabled="true"]');
+  expect(await disabled.getAttribute("tabindex")).toBeNull();             // 未设 tabIndex 即不进 Tab 序
+});
+
+test("㉛ 会话历史加载期不吞提问：加载中不铺 hero，加载结束后点建议问法照常发出", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(PLAIN_ANCHORS));
+  await page.goto("/chat");
+  await page.getByTestId("demo-q-0").click();
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  // 首次提问后会话 id 已落 localStorage：刷新后页面要先把这个会话的历史加载回来。
+  // 把历史接口卡住，拉长「加载中」窗口——旧实现在这个窗口里按空态铺出 hero，建议卡可点却发不出去
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/conversations/*/turns*", async (route) => {
+    await gate;
+    await route.fulfill({ status: 404, headers: { "Content-Type": "application/json" }, body: "{}" });
+  });
+  try {
+    await page.reload();
+    await expect(page.getByRole("status").filter({ hasText: "正在载入会话" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("demo-q-0")).toHaveCount(0);           // 加载期不出现可点却发不出的建议卡
+    await expect(page.getByTestId("chat-empty")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  // 历史加载完（会话在后端不存在 → 回到空态）：此刻的点击必须照常变成回答
+  await page.getByTestId("demo-q-0").click();
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".answer-card").first()).toContainText("后续改进见", { timeout: 20_000 });
 });

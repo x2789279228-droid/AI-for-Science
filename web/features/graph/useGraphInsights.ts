@@ -42,6 +42,7 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
   // Future Work
   const [ideas, setIdeas] = useState<{ solved: IdeaItem[]; open: IdeaItem[] } | null>(null);
   const [ideasMsg, setIdeasMsg] = useState("");
+  const [ideasBusy, setIdeasBusy] = useState(false);   // 在途标志（原误用 ideasMsg 当 guard，跑过一次按钮就死）
 
   const runSummary = () => {
     if (summarizing || !optsRef.current.hasGraph) return;
@@ -52,9 +53,11 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
     setGuardrails([]);
     island.emit({ key: "summary", kind: "progress", title: `社区 ${commId} 综述生成中`,
       detail: "逐论断经 ClaimTrace 校验", indeterminate: true });
+    let terminal = false;   // final/error 是否到达：EOF 无终帧（后端重启/代理断流）→ busy 必须复位
     streamCommunitySummary(graphNodes, commId, {
       delta: (d) => setSummary((prev) => prev + d.text),
       final: (d) => {
+        terminal = true;
         setSummary(d.summary);
         setClaims(d.claims ?? []);
         setAnchors(d.anchors ?? {});
@@ -63,31 +66,43 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
         island.emit({ key: "summary", kind: "success", title: `社区 ${commId} 综述完成`,
           detail: `${d.claims?.length ?? 0} 条论断已校验` });
       },
-      error: (d) => { setSummary(`（出错：${d.message}）`); setSummarizing(false);
+      error: (d) => { terminal = true; setSummary(`（出错：${d.message}）`); setSummarizing(false);
         island.emit({ key: "summary", kind: "error", title: "社区综述失败", detail: d.message }); },
       done: () => setSummarizing(false),
+    }).then(() => {
+      if (terminal) return;
+      setSummarizing(false);
+      setSummary((prev) => `${prev ? prev + "\n" : ""}（连接中断：综述流未返回终态）`);
+      island.emit({ key: "summary", kind: "error", title: "社区综述连接中断", detail: "流提前结束，请重试" });
     }).catch((e) => { setSummary(`（请求失败：${e}）`); setSummarizing(false);
       island.emit({ key: "summary", kind: "error", title: "社区综述请求失败", detail: String(e) }); });
   };
 
   const runIdeas = () => {
-    if (!optsRef.current.hasGraph || ideasMsg) return;
+    if (!optsRef.current.hasGraph || ideasBusy) return;
+    setIdeasBusy(true);
     setIdeasMsg("扫描 Conclusion/Limitation…");
     island.emit({ key: "ideas", kind: "progress", title: "研究缝隙分析中",
       detail: "Future Work 去重过滤", indeterminate: true });
+    let terminal = false;
     streamIdeas(optsRef.current.graphNodes, {
       status: (d) => { setIdeasMsg(d.note);
         island.emit({ key: "ideas", kind: "progress", title: "研究缝隙分析中",
           detail: d.note, indeterminate: true }); },
-      final: (d) => { setIdeas({ solved: d.solved, open: d.open });
+      final: (d) => { terminal = true; setIdeas({ solved: d.solved, open: d.open });
         setIdeasMsg(`共 ${d.total} 条想法`);
         island.emit({ key: "ideas", kind: "success", title: `缝隙分析完成 · ${d.total} 条想法`,
           detail: `${d.open.length} 条 open · ${d.solved.length} 条已有进展` }); },
-      error: (d) => { setIdeasMsg(`出错：${d.message}`);
+      error: (d) => { terminal = true; setIdeasMsg(`出错：${d.message}`);
         island.emit({ key: "ideas", kind: "error", title: "缝隙分析失败", detail: d.message }); },
       done: () => { },
+    }).then(() => {
+      if (terminal) return;
+      setIdeasMsg("出错：连接中断，分析流未返回终态");
+      island.emit({ key: "ideas", kind: "error", title: "缝隙分析连接中断", detail: "流提前结束，请重试" });
     }).catch((e) => { setIdeasMsg(`请求失败：${e}`);
-      island.emit({ key: "ideas", kind: "error", title: "缝隙分析请求失败", detail: String(e) }); });
+      island.emit({ key: "ideas", kind: "error", title: "缝隙分析请求失败", detail: String(e) }); })
+      .finally(() => setIdeasBusy(false));
   };
 
   // ---- 模块五 P0-2：整批领域综述（SSE 流式，五节结构） ----
@@ -100,6 +115,7 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
     setSurveyNote("收集证据…");
     island.emit({ key: "survey", kind: "progress", title: `领域综述生成中（${activeIds.length} 篇）`,
       detail: "五节结构 · SSE 流式", indeterminate: true });
+    let terminal = false;   // final/error 是否到达：EOF 无终帧 → surveying 必须复位
     streamSurvey(activeIds, {
       status: (d) => { setSurveyNote(d.note);
         island.emit({ key: "survey", kind: "progress", title: "领域综述生成中",
@@ -114,6 +130,7 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
         return [...prev, { title: d.section, content: d.text, claims: [], anchors: {} }];
       }),
       final: (d) => {
+        terminal = true;
         setSurveySections(d.sections);
         setSurveyCached(Boolean(d.cached));
         setSurveyNote(`完成：${d.sections.length} 节 · ${Array.isArray(d.stats?.years) ? `${d.stats.years[0]}–${d.stats.years[1]}` : ""}`);
@@ -122,8 +139,13 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
           title: `领域综述完成 · ${d.sections.length} 节`,
           detail: d.cached ? "缓存命中" : undefined });
       },
-      error: (d) => { setSurveyNote(`出错：${d.message}`); setSurveying(false);
+      error: (d) => { terminal = true; setSurveyNote(`出错：${d.message}`); setSurveying(false);
         island.emit({ key: "survey", kind: "error", title: "领域综述失败", detail: d.message }); },
+    }).then(() => {
+      if (terminal) return;
+      setSurveying(false);
+      setSurveyNote("出错：连接中断，综述流未返回终态");
+      island.emit({ key: "survey", kind: "error", title: "领域综述连接中断", detail: "流提前结束，请重试" });
     }).catch((e) => { setSurveyNote(`请求失败：${e}`); setSurveying(false);
       island.emit({ key: "survey", kind: "error", title: "综述请求失败", detail: String(e) }); });
   };
@@ -135,7 +157,8 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
     a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
     a.download = "survey.md";
     a.click();
-    URL.revokeObjectURL(a.href);
+    // 延迟回收：click() 后同步 revoke 会取消部分浏览器（Firefox/Safari）刚发起的下载
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   };
 
   // ---- 模块五 P0-3：外部最新进展核查 ----
@@ -161,7 +184,7 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
   return {
     surveySections, setSurveySections, surveyNote, setSurveyNote,
     surveying, surveyCached, checks, checkMsg,
-    summary, claims, anchors, summarizing, guardrails, ideas, ideasMsg,
+    summary, claims, anchors, summarizing, guardrails, ideas, ideasMsg, ideasBusy,
     runSummary, runIdeas, runSurvey, runChecks, exportSurveyMd,
   };
 }

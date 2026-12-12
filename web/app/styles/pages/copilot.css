@@ -27,8 +27,10 @@
   max-height: 130px; overflow-y: auto;
   margin: var(--space-25) 0;
 }
-/* 论文标题芯片限宽，超出走省略号（完整标题在 title 里） */
-.cp-picks .check-chip { max-width: 320px; }
+/* 论文标题芯片限宽，超出走省略号（完整标题在 title 里）。上限不得超出容器：
+   写死 320px 会盖掉基元的 max-width: 100%——手机上卡片内容宽只有约 280px，胶囊溢出到
+   卡片外被硬裁，省略号落在看不见的位置 */
+.cp-picks .check-chip { max-width: min(320px, 100%); }
 /* 主操作行：一个墨黑主按钮 + 伴随 kv / mini-btn */
 .cp-acts {
   display: flex; align-items: center; flex-wrap: wrap;

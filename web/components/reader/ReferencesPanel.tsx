@@ -25,17 +25,22 @@ export default function ReferencesPanel(p: ReferencesPanelProps) {
   if (!p.visible) return null;
   return (
     <div className={`card acc rd-refs${p.open ? " open" : ""}`} ref={p.panelRef}>
-      <h2 className="acc-trigger rd-acc-head"
-        onClick={p.onToggle}
-        title={p.open ? "收起参考文献" : "展开参考文献"}>
-        References（{p.refs.length} 条 · 点击条目跳到正文首个引用处）
-        <span className="acc-caret"><ChevronRight size={12} /></span>
+      <h2 className="acc-trigger rd-acc-head">
+        {/* 手风琴触发器用真 <button>（键盘可达 + aria-expanded）；外观沿用标题（reader.css） */}
+        <button type="button" className="rd-acc-toggle"
+          onClick={p.onToggle}
+          aria-expanded={p.open}
+          title={p.open ? "收起参考文献" : "展开参考文献"}>
+          References（{p.refs.length} 条 · 点击条目跳到正文首个引用处）
+          <span className="acc-caret"><ChevronRight size={12} /></span>
+        </button>
         {p.refQuality && (
-          <span className={`chip rd-chip-btn${p.hideCheapRefs ? " accent" : ""}`}
+          <button type="button" className={`chip rd-chip-btn${p.hideCheapRefs ? " accent" : ""}`}
+            aria-pressed={p.hideCheapRefs}
             onClick={(e) => { e.stopPropagation(); p.onHideCheapRefs(); }}
             title="可逆过滤：只隐藏「凑数引用」（权重 0.1）；无引用句的条目保持显示为中性态；再次点击恢复">
             {p.hideCheapRefs ? "已隐藏凑数（点击恢复）" : "隐藏凑数引用"}
-          </span>
+          </button>
         )}
         {p.refQuality && (
           <span className="rd-ref-sum">
@@ -55,6 +60,12 @@ export default function ReferencesPanel(p: ReferencesPanelProps) {
             return (
               <div key={r.index} data-refidx={r.index}
                 onClick={() => p.onJump(r.index)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" && e.key !== " ") return;
+                  e.preventDefault();
+                  p.onJump(r.index);
+                }}
+                role="button" tabIndex={0}
                 title={q ? q.examples.join("\n——\n") : undefined}
                 className={`rd-ref-row${p.highlightRef === r.index ? " on" : ""}`}>
                 <b className="kv rd-ref-idx">[{r.index}]</b>

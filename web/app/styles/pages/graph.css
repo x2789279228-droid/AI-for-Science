@@ -52,9 +52,11 @@
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   padding: 0;
   height: max(560px, calc(100vh - var(--topbar-h) - 180px));
+  height: max(560px, calc(100dvh - var(--topbar-h) - 180px));
 }
 .graph-canvas-card.gp-immersive {
   height: calc(100vh - var(--topbar-h) - var(--space-8));
+  height: calc(100dvh - var(--topbar-h) - var(--space-8));
 }
 /* 抽屉开启时画布浮于遮罩之上（点节点直接切换详情）；与抽屉同层，抽屉因 DOM
  * 靠后仍盖在画布上——层级跟随 --z-drawer 令牌，不再用裸数字 */

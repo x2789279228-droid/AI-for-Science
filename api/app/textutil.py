@@ -12,6 +12,7 @@ R2 收敛原则：**只收真正等价的实现**。审计结论——
 """
 from __future__ import annotations
 
+import json
 import re
 
 _CJK_RUN = re.compile(r"[\u4e00-\u9fff]+")
@@ -40,3 +41,28 @@ def split_arxiv(arxiv_id: str) -> tuple[str, int]:
     if not m:
         return (arxiv_id or ""), 0
     return m.group(1), int(m.group(2) or 0)
+
+
+def loads_lenient(raw, default):
+    """JSON 列容错解析：损坏 / 半截 / 旧格式的行返回默认值。
+    一个坏字段不该让整个读接口变 500（任务状态、推荐列表、会话轮次都是整表整列地读）。"""
+    if not raw:
+        return default
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return default
+
+
+def scrub_paths(text, roots: dict[str, str]) -> str:
+    """把文本里的服务器绝对路径换成占位符——对外返回的错误信息（任务 message、SSE error、
+    502/503 detail）不得带出部署目录结构。roots：{绝对路径: 占位符}（调用方从 config 取，
+    本模块保持零依赖）。长路径先替换；Windows 盘符与分隔符大小写不敏感。"""
+    if not text:
+        return ""
+    out = str(text)
+    for raw in sorted((r for r in roots if r), key=len, reverse=True):
+        variants = {raw, raw.replace("\\", "/"), raw.replace("/", "\\")}
+        pattern = "|".join(re.escape(v) for v in variants)
+        out = re.sub(pattern, lambda _m, tag=roots[raw]: tag, out, flags=re.IGNORECASE)
+    return out

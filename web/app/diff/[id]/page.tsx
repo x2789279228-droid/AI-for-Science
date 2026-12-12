@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
   API, DiffPayload, DiffPara, DiffSection, Job,
@@ -35,6 +36,12 @@ const OP_LABEL: Record<string, string> = {
   added: "新增", removed: "删除", replaced: "修改", refs_changed: "参考文献条数变化",
 };
 
+/** diff 任务轮询（ChatScreen RUNNING_POLL_MAX_MS 同款上限口径）：间隔 1s、最长等 10 分钟、
+ *  连续 5 次查询失败即停——不再无限轮询。 */
+const POLL_MS = 1000;
+const POLL_MAX_MS = 10 * 60 * 1000;
+const POLL_MAX_FAILS = 5;
+
 export default function DiffPage() {
   const params = useParams<{ id: string }>();
   const search = useSearchParams();
@@ -46,8 +53,20 @@ export default function DiffPage() {
   const [error, setError] = useState("");
   const [titles, setTitles] = useState<{ base: string; target: string }>({ base: "", target: "" });
   const [showUnchanged, setShowUnchanged] = useState(false);
+  const timerRef = useRef<number | null>(null);   // 轮询定时器：卸载/终态/超限即清
+  const aliveRef = useRef(true);
+  const loadSeqRef = useRef(0);                   // 只接受最新一次 load 的轮询链
+
+  useEffect(() => {
+    aliveRef.current = true;   // StrictMode 的模拟卸载会置 false，重挂时复位
+    return () => {
+      aliveRef.current = false;
+      if (timerRef.current != null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const load = useCallback(async () => {
+    const seq = ++loadSeqRef.current;
     if (!baseId) { setError("缺少 ?base= 旧版本 id"); return; }
     try {
       const [bp, tp] = await Promise.all([getPaper(baseId), getPaper(targetId)]);
@@ -57,20 +76,60 @@ export default function DiffPage() {
         setPayload((await fetchVersionDiff(targetId, baseId)).payload);
         return;
       }
-      // 轮询 diff 任务
-      const timer = setInterval(async () => {
-        const r = await fetch(`${API}/api/jobs/${start.job_id}`, { cache: "no-store" });
-        if (!r.ok) return;
-        const j: Job = await r.json();
-        setJob(j);
-        if (j.status === "done") {
-          clearInterval(timer);
-          setPayload((await fetchVersionDiff(targetId, baseId)).payload);
-        } else if (j.status === "error" || j.status === "cancelled") {
-          clearInterval(timer);
-          setError(j.message || "差异任务失败");
+      // 轮询 diff 任务（setTimeout 链，可清理）：旧版 setInterval 从不清理——卸载后
+      // 仍在轮询并 setState，后端持续非 200 也无限打。终态/超时/连续失败一律收口。
+      const startedAt = Date.now();
+      let badResponses = 0;
+      const stopTimer = () => {
+        if (timerRef.current != null) { window.clearTimeout(timerRef.current); timerRef.current = null; }
+      };
+      const poll = () => {
+        if (!aliveRef.current || seq !== loadSeqRef.current) return;
+        if (Date.now() - startedAt > POLL_MAX_MS) {
+          setError("差异任务超时：后端长时间未完成，请稍后重试。");
+          return;
         }
-      }, 1000);
+        fetch(`${API}/api/jobs/${start.job_id}`, { cache: "no-store" })
+          .then(async (r) => {
+            if (!aliveRef.current || seq !== loadSeqRef.current) return;
+            if (!r.ok) {
+              badResponses += 1;
+            } else {
+              badResponses = 0;
+              const j: Job = await r.json();
+              setJob(j);
+              if (j.status === "done") {
+                stopTimer();
+                setPayload((await fetchVersionDiff(targetId, baseId)).payload);
+                return;
+              }
+              if (j.status === "error" || j.status === "cancelled") {
+                stopTimer();
+                setError(j.message || "差异任务失败");
+                return;
+              }
+            }
+            if (badResponses >= POLL_MAX_FAILS) {
+              stopTimer();
+              setError("差异任务查询失败：后端无响应，请稍后重试。");
+              return;
+            }
+            stopTimer();
+            timerRef.current = window.setTimeout(poll, POLL_MS);
+          })
+          .catch(() => {
+            if (!aliveRef.current || seq !== loadSeqRef.current) return;
+            badResponses += 1;
+            if (badResponses >= POLL_MAX_FAILS) {
+              stopTimer();
+              setError("差异任务查询失败：网络异常，请稍后重试。");
+              return;
+            }
+            stopTimer();
+            timerRef.current = window.setTimeout(poll, POLL_MS);
+          });
+      };
+      poll();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -140,10 +199,10 @@ export default function DiffPage() {
       <div className="page-inner">
         <div className="page-head">
           <div className="df-head-main">
-            <a className="icon-btn df-back" href={`/reader/${targetId}`}
+            <Link className="icon-btn df-back" href={`/reader/${targetId}`}
               aria-label="返回" title="返回阅读">
               <ArrowLeft size={18} />
-            </a>
+            </Link>
             <div className="page-head-main">
               <h1>DiffLens · 版本差异</h1>
               <p className="page-sub">旧版《{titles.base}》 → 新版《{titles.target}》</p>

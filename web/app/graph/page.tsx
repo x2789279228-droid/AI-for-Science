@@ -12,6 +12,7 @@
  * 工具条/信息条/选择器/抽屉迁 components/graph/GraphChrome，洞察卡迁
  * InsightCards；本页承载编排与画布卡（行为逐字保留）。
  */
+import { useEffect, useRef } from "react";
 import { useShell } from "@/components/ShellContext";
 import TimeMachine from "@/components/graph/TimeMachine";
 import { GraphDrawer, GraphPicker, GraphToolbar } from "@/components/graph/GraphChrome";
@@ -34,6 +35,21 @@ export default function GraphPage() {
     hasGraph: !!d.graph, graphNodes: d.graph?.nodes.map((n) => n.paper_id) ?? [],
     activeIds: d.activeIds, commId: d.commId,
   });
+
+  // 评审导览的「分析研究缝隙」落到 /graph#ideas：锚点卡片要分析完才存在，落地时什么都看不到。
+  // 图谱就绪后自动开跑一次（只跑一次），结果出来再滚到卡片。
+  const ideasAutoRef = useRef({ ran: false, scrolled: false });
+  const wantIdeas = typeof window !== "undefined" && window.location.hash === "#ideas";
+  useEffect(() => {
+    if (!wantIdeas || !d.graph || ideasAutoRef.current.ran || ins.ideasBusy || ins.ideas) return;
+    ideasAutoRef.current.ran = true;
+    ins.runIdeas();
+  }, [wantIdeas, d.graph, ins]);
+  useEffect(() => {
+    if (!wantIdeas || !ins.ideas || ideasAutoRef.current.scrolled) return;
+    ideasAutoRef.current.scrolled = true;
+    document.getElementById("ideas")?.scrollIntoView({ block: "start" });
+  }, [wantIdeas, ins.ideas]);
 
   return (
     <div className="page">
@@ -95,12 +111,12 @@ export default function GraphPage() {
                 range={tm.tmRange} onRange={tm.setTmRange} stats={tm.tmStats} />
               <div className="gp-canvas-wrap">
                 <div ref={containerRef} className="gp-canvas" data-testid="graph-2d"
+                  role="img" aria-label="引用图谱画布（节点大小=PageRank · 颜色=社区 · 边粗=引用含金量）"
                   data-visible-nodes={tm.graph2d?.nodes.length ?? 0}
                   data-visible-edges={tm.graph2d?.edges.length ?? 0} />
                 <div className="graph-legend">
                   <span className="gp-leg"><i className="dot" aria-hidden="true" />大小=PageRank</span>
                   <span className="gp-leg"><i className="dot accent" aria-hidden="true" />颜色=社区</span>
-                  <span className="gp-leg">证=已验证</span>
                   <span className="gp-leg">基=基石论文</span>
                   <span className="gp-leg"><i className="gp-leg-line" aria-hidden="true" />边粗=含金量</span>
                   <span className="gp-leg">背景星=共同引用的外部文献</span>

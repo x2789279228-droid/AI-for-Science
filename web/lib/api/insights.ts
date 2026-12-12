@@ -1,7 +1,7 @@
 /** 学术洞察域 API（R10 自 api.ts 逐字迁出，模块五）：整批综述 / 外部进展核查 /
  *  社区综述 / Future Work 去重。status/final 类流经 sse._consumeSse 分发，
  *  含 delta/done 的流保留内联帧循环（逐字不动）。 */
-import { API } from "./client";
+import { API, httpError } from "./client";
 import { _consumeSse } from "./sse";
 
 // ---- 模块五：整批领域综述 / 外部进展核查 ----
@@ -28,8 +28,7 @@ export async function streamSurvey(
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paper_ids: paperIds, refresh }),
   });
-  if (resp.status === 400) throw new Error((await resp.json()).detail ?? "参数不合法");
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);   // detail 数组/HTML 错误页统一口径
   await _consumeSse(resp.body, (ev, data) => {
     if (ev === "status") on.status?.(data);
     else if (ev === "delta") on.delta?.(data);

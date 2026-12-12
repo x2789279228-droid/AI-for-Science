@@ -3,12 +3,13 @@
 /** 检索发现域逻辑（R14 自 app/discover/page.tsx 逐字迁出，模块四）：
  *  ① 多源搜索（streamMultiSearch + auto 闭环 streamDiscover）/ ② 参考文献下钻
  *  （粘贴补全 + 库内导入含金量）/ ③ 追踪订阅（Sickle/Atom）/ ④ 推荐流（画像打分+反馈）。 */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   API, ArxivEntry, discoverDownload, fetchRepro, listPapers, multiDownload, ReproRepo,
   recommendApi, Recommendation, streamDiscover, streamMultiSearch,
   trackingApi, TrackingSub, TrackedItem, MultiEntry,
 } from "@/lib/api";
+import { httpError } from "@/lib/api/client";
 import type { Paper } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 
@@ -30,23 +31,28 @@ export function useDiscover(zone: string) {
   const [dlState, setDlState] = useState<{ key: string; msg: string } | null>(null);
   const [finalPaper, setFinalPaper] = useState("");
   const [repros, setRepros] = useState<Record<string, ReproRepo[]>>({});
+  const searchSeqRef = useRef(0);   // 搜索序号：只接受最新一次搜索的回调（重发搜索后旧流的晚到事件一律丢弃）
 
   const run = (overrideQ?: string) => {
     const qv = (typeof overrideQ === "string" ? overrideQ : query).trim();
     if (!qv || phase === "searching") return;
+    const seq = ++searchSeqRef.current;
     setQuery(qv);
     setPhase("searching");
     setEntries([]);
     setStatusLine("多源检索中…");
     island.emit({ key: "search", kind: "progress", title: "多源检索中",
       detail: qv, indeterminate: true });
+    let terminal = false;   // final/error 是否到达：EOF 无终帧（后端重启/代理断流）→ 按失败收尾
     streamMultiSearch({ query: qv }, {
       status: (d) => {
+        if (seq !== searchSeqRef.current) return;
         setStatusLine(`[${d.source ?? d.stage}] ${d.note}`);
         island.emit({ key: "search", kind: "progress", title: `多源检索中 · [${d.source ?? d.stage}]`,
           detail: d.note, indeterminate: true });
       },
       results: (d) => {
+        if (seq !== searchSeqRef.current) return;
         setEntries(d.entries as unknown as MultiEntry[]);
         setSource(d.source);
         setStatusLine(`检索完成：${(d.entries ?? []).length} 篇（多源去重后）`);
@@ -54,22 +60,32 @@ export function useDiscover(zone: string) {
         island.emit({ key: "search", kind: "success",
           title: `检索完成：${(d.entries ?? []).length} 篇`, detail: "多源去重后" });
       },
-      final: (d) => { if (d.paper_id) setFinalPaper(String(d.paper_id)); },
-      error: (d) => { setStatusLine(`出错：${d.message}`); setPhase("error");
+      final: (d) => { if (seq !== searchSeqRef.current) return; terminal = true;
+        if (d.paper_id) setFinalPaper(String(d.paper_id)); },
+      error: (d) => { if (seq !== searchSeqRef.current) return; terminal = true;
+        setStatusLine(`出错：${d.message}`); setPhase("error");
         island.emit({ key: "search", kind: "error", title: "检索出错", detail: d.message }); },
-    }).catch((e) => { setStatusLine(`请求失败：${e}`); setPhase("error");
+    }).then(() => {
+      if (seq !== searchSeqRef.current || terminal) return;
+      setStatusLine("连接中断：检索流未返回终态"); setPhase("error");
+      island.emit({ key: "search", kind: "error", title: "检索连接中断", detail: "流提前结束，请重试" });
+    }).catch((e) => { if (seq !== searchSeqRef.current) return;
+      setStatusLine(`请求失败：${e}`); setPhase("error");
       island.emit({ key: "search", kind: "error", title: "检索请求失败", detail: String(e) }); });
     void auto; // auto 闭环沿用旧端点（保持行为）：勾选后同样可下载
   };
 
   const runAuto = () => {
     if (!query.trim() || phase === "searching") return;
+    const seq = ++searchSeqRef.current;
     setPhase("searching");
     setEntries([]);
     setStatusLine("auto 闭环：改写检索词…");
+    let terminal = false;
     streamDiscover(query.trim(), {
-      status: (d) => setStatusLine(`[${d.stage}] ${d.note}`),
+      status: (d) => { if (seq !== searchSeqRef.current) return; setStatusLine(`[${d.stage}] ${d.note}`); },
       results: (d) => {
+        if (seq !== searchSeqRef.current) return;
         setEntries((d.entries as unknown as ArxivEntry[]).map((e) => ({
           title: e.title, authors: e.authors, year: Number(e.published?.slice(0, 4)) || 0,
           venue: "", doi: "", arxiv_id: e.arxiv_id, citation_count: null,
@@ -78,17 +94,26 @@ export function useDiscover(zone: string) {
         setSource(d.source);
         setPhase("done");
       },
-      final: (d) => { if (d.paper_id) setFinalPaper(String(d.paper_id)); },
-      error: (d) => { setStatusLine(`出错：${d.message}`); setPhase("error"); },
-    }, true).catch((e) => { setStatusLine(`请求失败：${e}`); setPhase("error"); });
+      final: (d) => { if (seq !== searchSeqRef.current) return; terminal = true;
+        if (d.paper_id) setFinalPaper(String(d.paper_id)); },
+      error: (d) => { if (seq !== searchSeqRef.current) return; terminal = true;
+        setStatusLine(`出错：${d.message}`); setPhase("error"); },
+    }, true).then(() => {
+      if (seq !== searchSeqRef.current || terminal) return;
+      setStatusLine("连接中断：检索流未返回终态"); setPhase("error");
+    }).catch((e) => { if (seq !== searchSeqRef.current) return;
+      setStatusLine(`请求失败：${e}`); setPhase("error"); });
   };
 
+  const dlBusyRef = useRef<string | null>(null);   // 在途下载条目键：同一条目下载中禁止重入
   const download = async (e: MultiEntry) => {
     const key = e.arxiv_id || e.title;
     if (!e.arxiv_id && !e.pdf_url) {
       setDlState({ key, msg: "无开放 PDF 链接（该条目不可下载，如实标注）" });
       return;
     }
+    if (dlBusyRef.current === key) return;   // 同一条目已在下载：忽略重复点击（避免并发双下载）
+    dlBusyRef.current = key;
     setPicked(key);
     setDlState({ key, msg: "下载中…" });
     island.emit({ key: "dl", kind: "progress", title: `下载解析《${(e.title || key).slice(0, 24)}》`,
@@ -107,16 +132,27 @@ export function useDiscover(zone: string) {
     } catch (err) {
       setDlState({ key, msg: `失败：${err}` });
       island.emit({ key: "dl", kind: "error", title: "下载失败", detail: String(err) });
+    } finally {
+      if (dlBusyRef.current === key) dlBusyRef.current = null;
     }
   };
 
+  const [reproBusy, setReproBusy] = useState(false);   // 复现仓库查询在途：按钮防连点
   const loadRepro = async (key: string, title: string) => {
+    if (reproBusy) return;
+    setReproBusy(true);
     setRepros((prev) => ({ ...prev, [key]: prev[key] ?? [] }));
-    const out = await fetchRepro(title);
-    if (out.ok) {
-      setRepros((prev) => ({ ...prev, [key]: out.repos }));
-      island.emit({ key: "repro", kind: "info", title: `复现仓库 ${out.repos.length} 个`,
-        detail: title.slice(0, 40) });
+    try {
+      const out = await fetchRepro(title);
+      if (out.ok) {
+        setRepros((prev) => ({ ...prev, [key]: out.repos }));
+        island.emit({ key: "repro", kind: "info", title: `复现仓库 ${out.repos.length} 个`,
+          detail: title.slice(0, 40) });
+      }
+    } catch (e) {
+      island.emit({ key: "repro", kind: "error", title: "复现仓库查询失败", detail: String(e) });
+    } finally {
+      setReproBusy(false);
     }
   };
 
@@ -155,8 +191,14 @@ export function useDiscover(zone: string) {
     setRefsNote("读取论文参考文献与引用含金量…");
     try {
       const [docir, quality] = await Promise.all([
-        fetch(`${API}/api/papers/${pid}/docir?outline=1`).then((r) => r.json()),
-        fetch(`${API}/api/papers/${pid}/ref-quality`).then((r) => r.json()),
+        fetch(`${API}/api/papers/${pid}/docir?outline=1`).then(async (r) => {
+          if (!r.ok) throw await httpError(r);   // HTML 错误页不得当 JSON 解析（否则 SyntaxError/空数据）
+          return r.json();
+        }),
+        fetch(`${API}/api/papers/${pid}/ref-quality`).then(async (r) => {
+          if (!r.ok) throw await httpError(r);
+          return r.json();
+        }),
       ]);
       const q = quality?.qualities ?? {};
       const entries: MultiEntry[] = (docir?.references ?? []).map((r: {
@@ -293,17 +335,29 @@ export function useDiscover(zone: string) {
 
   const vote = async (r: Recommendation, v: 1 | -1) => {
     if (!r.id) return;
+    const prevVote = voted[r.id!];
     setVoted((prev) => ({ ...prev, [r.id!]: v }));
     island.emit({ key: "vote", kind: "info", title: v === 1 ? "已标记有用" : "已标记不相关",
       detail: "反馈将实时重加权你的画像" });
-    try { await recommendApi.vote(r.id!, v); } catch { /* 失败回滚提示 */ }
+    try {
+      await recommendApi.vote(r.id!, v);
+    } catch (e) {
+      // 提交失败 → 回滚乐观态（原先只标记不回滚，界面与画像实际状态脱节）
+      setVoted((prev) => {
+        const cp = { ...prev };
+        if (prevVote === undefined) delete cp[r.id!];
+        else cp[r.id!] = prevVote;
+        return cp;
+      });
+      island.emit({ key: "vote", kind: "error", title: "反馈提交失败", detail: "已回滚，请稍后重试" });
+    }
   };
 
   return {
     papers,
     // ①
     query, setQuery, auto, setAuto, phase, statusLine, entries, source,
-    picked, dlState, finalPaper, repros, run, runAuto, download, loadRepro,
+    picked, dlState, finalPaper, repros, reproBusy, run, runAuto, download, loadRepro,
     // ②
     refsText, setRefsText, refsBusy, refsNote, libRefs, hideCheap, setHideCheap,
     visibleLibRefs, runRefs, importLibRefs,

@@ -101,7 +101,7 @@ def _trace_rows(cutoff: float) -> list:
     """① 生产轨迹窗口行：最近 7 天 trace_events，排除评测/测试 thread 前缀。"""
     return [r for r in db.query(
         "SELECT thread_id, status, events_json, updated_at FROM trace_events "
-        "WHERE CAST(updated_at AS REAL) >= ? ORDER BY updated_at DESC", (cutoff,))
+        "WHERE updated_at >= ? ORDER BY updated_at DESC", (cutoff,))
         if _is_production_thread(str(r["thread_id"] or ""))]
 
 
@@ -118,26 +118,24 @@ def _aggregate_traces(rows: list) -> dict:
     failed_traces = failed_user_input = answered = 0
     last_fail_ts = None        # 最近一次 verifier 失败时刻（连续通过轮数的锚点）
     v_streak = 0               # 该失败之后的连续通过轮数
+    parsed: list[tuple[object, list]] = []   # (row, events)——events_json 每行只解析一次（审查批 #17）
     for r in rows:
-        if r["status"] == "failed":
-            # 失败分类（Round6）：图级异常多为「断点已保存可续跑」的可恢复中断
-            # （runner 设计如此），与任务取消同属中断类；仅无法恢复的执行异常
-            # 计为可靠性失败。判定：final 无 answer 且 guardrail 含 graph_error。
-            try:
-                ev = json.loads(r["events_json"] or "[]")
-            except ValueError:
-                ev = []
-            resumable = any(
-                isinstance(e, dict) and e.get("kind") == "final"
-                and ((e.get("data") or {}).get("resumable") is True) for e in ev)
-            if resumable:
-                failed_user_input += 1   # 可恢复中断：不计可靠性失败
-            else:
-                failed_traces += 1
         try:
             events = json.loads(r["events_json"] or "[]")
         except ValueError:
             events = []
+        parsed.append((r, events))
+        if r["status"] == "failed":
+            # 失败分类（Round6）：图级异常多为「断点已保存可续跑」的可恢复中断
+            # （runner 设计如此），与任务取消同属中断类；仅无法恢复的执行异常
+            # 计为可靠性失败。判定：final 无 answer 且 guardrail 含 graph_error。
+            resumable = any(
+                isinstance(e, dict) and e.get("kind") == "final"
+                and ((e.get("data") or {}).get("resumable") is True) for e in events)
+            if resumable:
+                failed_user_input += 1   # 可恢复中断：不计可靠性失败
+            else:
+                failed_traces += 1
         verdict = None
         for e in events:
             if not isinstance(e, dict):
@@ -166,16 +164,12 @@ def _aggregate_traces(rows: list) -> dict:
             k = c.get("status")
             if k in claims:
                 claims[k] += 1
-    # 连续通过轮数（时间序）：自最近一次 verifier 失败以来的全部通过轮
+    # 连续通过轮数（时间序）：自最近一次 verifier 失败以来的全部通过轮（复用已解析 events）
     if last_fail_ts is not None:
-        for r in rows:
-            try:
-                events2 = json.loads(r["events_json"] or "[]")
-            except ValueError:
-                continue
-            v2 = next(((e.get("data") or {}).get("verdict") for e in reversed(events2)
+        for _r, events in parsed:
+            v2 = next(((e.get("data") or {}).get("verdict") for e in reversed(events)
                        if isinstance(e, dict) and e.get("kind") == "verifier"), None)
-            if v2 == "pass" and float(r["updated_at"] or 0) > last_fail_ts:
+            if v2 == "pass" and float(_r["updated_at"] or 0) > last_fail_ts:
                 v_streak += 1
     return {
         "n_traces": len(rows), "claims": claims, "modes": modes,
@@ -194,7 +188,7 @@ def _aggregate_jobs_llm(cutoff: float) -> dict:
     （server restarted / 重解析超时被取消）不算可靠性失败——只有真实执行
     失败（解析/索引/生成异常）进可靠性分母；LLM 错误只作展示与审计。
     """
-    jrows = db.query("SELECT status, message FROM jobs WHERE CAST(created_at AS REAL) >= ?", (cutoff,))
+    jrows = db.query("SELECT status, message FROM jobs WHERE created_at >= ?", (cutoff,))
     jobs_total = len(jrows)
     jobs_cancelled = jobs_infra = 0
     jobs_failed = 0
@@ -208,9 +202,9 @@ def _aggregate_jobs_llm(cutoff: float) -> dict:
             else:
                 jobs_failed += 1
     llm_rows = db.query(
-        "SELECT COUNT(*) c FROM qa_logs WHERE CAST(ts AS REAL) >= ?", (cutoff,))[0]["c"]
+        "SELECT COUNT(*) c FROM qa_logs WHERE ts >= ?", (cutoff,))[0]["c"]
     llm_errors = db.query(
-        "SELECT COUNT(*) c FROM qa_logs WHERE CAST(ts AS REAL) >= ? "
+        "SELECT COUNT(*) c FROM qa_logs WHERE ts >= ? "
         "AND guardrail LIKE 'llm_error:%'", (cutoff,))[0]["c"]
     return {"jobs_total": jobs_total, "jobs_cancelled": jobs_cancelled,
             "jobs_infra": jobs_infra, "jobs_failed": jobs_failed,
@@ -346,7 +340,7 @@ def _memory_disclosure() -> dict | None:
 def _performance(cutoff: float) -> dict:
     """④ 性能：窗口内问答调用 p50/p95 SLO + 每模式分列（样本 <20 不出分位数）。"""
     lat_rows = db.query(
-        "SELECT latency_ms FROM qa_logs WHERE CAST(ts AS REAL) >= ? "
+        "SELECT latency_ms FROM qa_logs WHERE ts >= ? "
         "AND module IN ('qa', 'chat') AND latency_ms > 0 ORDER BY latency_ms", (cutoff,))
     lat = [float(r["latency_ms"]) for r in lat_rows]
     p50 = _percentile(lat, 0.50) if len(lat) >= 20 else None
@@ -361,7 +355,7 @@ def _performance(cutoff: float) -> dict:
     perf_by_mode: dict[str, dict] = {}
     for mrow in db.query(
             "SELECT COALESCE(NULLIF(doc_mode,''),'unknown') AS dm, latency_ms "
-            "FROM qa_logs WHERE CAST(ts AS REAL) >= ? "
+            "FROM qa_logs WHERE ts >= ? "
             "AND module IN ('qa', 'chat') AND latency_ms > 0", (cutoff,)):
         perf_by_mode.setdefault(mrow["dm"], []).append(float(mrow["latency_ms"]))
     mode_slo = {dm: {"n": len(v),
@@ -380,7 +374,7 @@ def _data_hygiene(cutoff: float, parse_fail: int, papers_total: int) -> dict:
     dedup_pending = dedup.get("pending", 0)
     stale_pending = db.query(
         "SELECT COUNT(*) c FROM dedup_alerts WHERE status='pending' "
-        "AND CAST(created_at AS REAL) < ?", (cutoff,))[0]["c"]
+        "AND created_at < ?", (cutoff,))[0]["c"]
     dedup_fresh = 1.0
     if dedup_total:
         dedup_fresh = 1 - stale_pending / dedup_total

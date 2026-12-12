@@ -25,14 +25,16 @@
 }
 .msgs-inner { max-width: var(--chat-col); margin: 0 auto; }
 
-/* Trace 抽屉打开时（宽屏）主区让位，不遮挡消息 */
+/* Trace 抽屉打开时（宽屏）主区让位，不遮挡消息（抽屉宽 380 + 左右各 12 边距） */
 @media (min-width: 1280px) {
-  .chat-shell.with-trace .chat-main { padding-right: 404px; }
+  .chat-shell.with-trace .chat-main { padding-right: calc(380px + 2 * var(--space-3)); }
 }
 
 /* ============ 空态：月面字标 + 标语 + 输入框 + 建议胶囊 ============ */
 .chat-home .msgs { display: flex; flex-direction: column; }
-.chat-home .msgs-inner { width: 100%; padding-top: 108px; }
+/* 顶部留白对齐原型稿（152px），并随视口高度收缩：此前固定 108px，900 高的窗口里
+   字标 + 输入框挤在上半部、下方空出 300 多像素 */
+.chat-home .msgs-inner { width: 100%; padding-top: clamp(108px, 17vh, 152px); }
 .chat-home .brief-card { margin-top: var(--space-8); }
 .chat-hero { display: flex; flex-direction: column; align-items: center; width: 100%; }
 /* 字标 72/82；月面图以字标中心为圆心垫在下面（色随主题：--moon-*） */
@@ -74,7 +76,7 @@
 }
 /* 手机（≤700px）：字标 56/66、月面 260，建议胶囊横向一行并在右侧渐隐 */
 @media (max-width: 700px) {
-  .chat-home .msgs-inner { padding-top: 72px; }
+  .chat-home .msgs-inner { padding-top: clamp(72px, 12vh, 96px); }
   .chat-hero-brand { font-size: var(--text-hero-sm); line-height: var(--lh-hero-sm); }
   .hmoon { width: 260px; height: 260px; }
   .chat-suggest { position: relative; flex-wrap: nowrap; justify-content: flex-start; width: 100%; gap: var(--space-2); overflow: hidden; }
@@ -105,7 +107,9 @@
   box-shadow: var(--shadow-composer);
   transition: border-color var(--dur) var(--ease-out);
 }
-.dock-box:focus-within { border-color: var(--line); }
+/* 聚焦态要看得见：dock-input 自身 outline:none，仅把 9% 边线提到 13% 键盘用户几乎
+   察觉不到——改强边线 + 柔环（与 .input:focus / .conv-search:focus 同一口径） */
+.dock-box:focus-within { border-color: var(--line-strong); box-shadow: var(--ring); }
 .dock-input {
   display: block; width: 100%;
   min-height: 68px; max-height: 220px; padding: var(--space-3) var(--space-4) var(--space-2);
@@ -191,6 +195,16 @@
 }
 .msg.bot { padding: var(--space-4) 0 var(--space-3) var(--space-4); }
 .answer-card { position: relative; max-width: 100%; }
+/* 在途轮次占位（重新进入会话时后端仍在生成）：呼吸点 + 文案，终态到达即被回答替换 */
+.chat-running {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  margin: var(--space-05) 0 var(--space-2);
+  color: var(--ink-3); font-size: var(--text-md); line-height: var(--lh-md);
+}
+.chat-running::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink-3); animation: tl-pulse 1.2s ease-in-out infinite;
+}
 .final-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1);
   margin-top: var(--space-2);
@@ -219,6 +233,7 @@
   display: inline-flex; align-items: center; gap: var(--space-15);
   margin-left: auto; padding: 0 var(--space-15);
   font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3); white-space: nowrap;
+  font-variant-numeric: tabular-nums;   /* 「引用 12 条」流式跳动时数字等宽，右端元信息不左右抖 */
 }
 
 /* 回到底部：36 圆钮，浮起面 */
@@ -607,7 +622,7 @@
 }
 .ev-modal {
   display: flex; flex-direction: column;
-  width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto;
+  width: 100%; max-width: 760px; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: var(--radius-2xl);

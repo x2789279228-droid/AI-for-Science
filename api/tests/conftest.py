@@ -22,15 +22,24 @@ os.environ.setdefault("MINERU_ENABLED", "off")
 os.environ.setdefault("EMBEDDING_BACKEND", "off")
 # Round4：限流在密闭测试中关闭（限流专项测试自行注入桶参数）
 os.environ["RATE_LIMIT_PER_MIN"] = "0"
+# 每日 LLM 额度同样关闭：全套用例在同一进程里打桩调用 chat() 上千次，按默认 2000 计
+# 跑到后半程就会被自己的额度拒绝（额度专项测试自行 monkeypatch settings.daily_llm_limit）
+os.environ["DAILY_LLM_LIMIT"] = "0"
 
-# 上一批会话目录清理（保留最近 3 个，防积盘）
+# 上一批会话目录清理（防积盘）。只删 2 小时前的目录且始终保留最近 8 个：
+# 多个 pytest 进程并行时（每进程一个会话目录），按「最近 3 个」清理会把仍在运行的
+# 进程的目录删掉，表现为随机的文件缺失失败。
 def _prune_old_sessions() -> None:
     import shutil
+    import time
 
     try:
-        sessions = sorted(Path(__file__).parent.glob("_ses_*"), key=lambda p: p.stat().st_mtime)
-        for old in sessions[:-3]:
-            shutil.rmtree(old, ignore_errors=True)
+        now = time.time()
+        sessions = sorted(Path(__file__).parent.glob("_ses_*"),
+                          key=lambda p: p.stat().st_mtime, reverse=True)
+        for old in sessions[8:]:
+            if now - old.stat().st_mtime > 2 * 3600:
+                shutil.rmtree(old, ignore_errors=True)
     except OSError:
         pass
 

@@ -27,10 +27,15 @@ export function useCopilot(tab: string) {
     setBusy(true);
     setWriting(null);
     setWriteNote("构建 References 白名单…");
+    let terminal = false;   // final/error 是否到达：EOF 无终帧（后端重启/代理断流）→ busy 必须复位
     streamWriting(idea.trim(), picked, {
       status: (d) => setWriteNote(d.note),
-      final: (d) => { setWriting(d); setWriteNote(`完成：白名单 ${d.references.whitelist_size} 条 · 正文引用 ${d.references.used.length} 条`); setBusy(false); },
-      error: (d) => { setWriteNote(`出错：${d.message}`); setBusy(false); },
+      final: (d) => { terminal = true; setWriting(d); setWriteNote(`完成：白名单 ${d.references.whitelist_size} 条 · 正文引用 ${d.references.used.length} 条`); setBusy(false); },
+      error: (d) => { terminal = true; setWriteNote(`出错：${d.message}`); setBusy(false); },
+    }).then(() => {
+      if (terminal) return;
+      setWriteNote("出错：连接中断，写作流未返回终态");
+      setBusy(false);
     }).catch((e) => { setWriteNote(`请求失败：${e}`); setBusy(false); });
   };
 
@@ -42,7 +47,8 @@ export function useCopilot(tab: string) {
     a.href = URL.createObjectURL(new Blob([content], { type: `text/${fmt};charset=utf-8` }));
     a.download = `draft.${fmt}`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    // 延迟回收：click() 后同步 revoke 会取消部分浏览器（Firefox/Safari）刚发起的下载
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   };
 
   // ---- ② 数据可视化 ----

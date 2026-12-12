@@ -60,8 +60,17 @@ def resume_chat(thread_id: str):
         raise HTTPException(409, "该轮已完成，无需恢复")
     if row["status"] == "running":
         raise HTTPException(409, "该轮仍在执行中（崩溃遗留线程由服务启动时自动恢复）")
+    if row["resume_attempts"] >= threads_store.MAX_RESUME_ATTEMPTS:
+        raise HTTPException(409, f"该轮已超出恢复预算（{threads_store.MAX_RESUME_ATTEMPTS} 次）")
 
-    q: queue_mod.Queue = queue_mod.Queue()
+    # 原子占位：状态检查（上面）与 worker 真正开跑（下面的 mark_resume）之间有窗口——双击 /
+    # 并发两个 resume 都读到 failed、双双放行，两个线程对同一 checkpoint 线程并发 invoke：
+    # 剩余节点重复执行、LLM 花两份、事件分叉到两条 SSE。条件 UPDATE 在写事务里串行化，
+    # 只有一个请求能把状态翻成 running，另一个按「执行中」409。
+    if not threads_store.claim_resume(thread_id):
+        raise HTTPException(409, "该轮已在恢复中")
+
+    q: queue_mod.Queue = sse_mod.new_queue()
     cancel.register(thread_id)   # 续跑同样可被停止
     sse_mod.spawn(runner.resume_stream, args=(thread_id, q))
     # R2：SSE 样板统一至 app/sse.py（超时 final+done 兜底逐字节同基线）
@@ -98,8 +107,15 @@ def rename_conversation(conversation_id: str, body: _RenameBody):
 
 @router.delete("/conversations/{conversation_id}")
 def delete_conversation(conversation_id: str):
-    """删除会话：线程账本+标题行硬删；回放账本随删，checkpoint 逐线程 best-effort 清（孤儿无害）。"""
-    thread_ids = [r["thread_id"] for r in threads_store.list_threads(conversation_id, limit=500)]
+    """删除会话：线程账本+标题行硬删；回放账本随删，checkpoint 逐线程 best-effort 清（孤儿无害）。
+
+    仍在执行的轮次先取消：否则 worker 收尾时 append_trace 的 UPSERT 会给已删会话重新插回
+    一条孤儿 trace 行。"""
+    rows = threads_store.list_threads(conversation_id, limit=500)
+    for t in rows:
+        if t.get("status") == "running":
+            cancel.cancel(t["thread_id"])   # 协作式：responder 逐段检查后以已生成部分收尾
+    thread_ids = [r["thread_id"] for r in rows]
     n = threads_store.delete_conversation(conversation_id)
     if n == 0:
         raise HTTPException(404, "会话不存在")

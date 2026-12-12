@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 
 from .. import cache, db, jobs
-from ..config import DOCIR_DIR
 from ..docir import load_docir
+from ..library.dedup import later_upload
 
 # ---- 热点只读载荷缓存（写路径 bump revision 整体失效，见 app/cache.py） ----
 papers_cache = cache.TTLCache(maxsize=32, ttl=5.0)
@@ -75,29 +75,49 @@ def build_families() -> dict:
     return {"families": out}
 
 
+def _alert_direction(me, other, alert_row) -> str:
+    """本篇（me）相对对方（other）的角色：上传更晚者为新上传（direction=new）。
+    同刻并列时退回预警行的实参方向。"""
+    if later_upload(me, other):
+        return "new"
+    if later_upload(other, me):
+        return "existing"
+    return "new" if alert_row["new_paper_id"] == me["id"] else "existing"
+
+
 def pending_alert_map(paper_ids: list[str]) -> dict[str, list[dict]]:
-    """双向 pending 去重预警 map：{paper_id: [alert...]}，带对方标题/版本与方向。"""
+    """双向 pending 去重预警 map：{paper_id: [alert...]}，带对方标题/版本与方向。
+
+    同一对论文在 dedup_alerts 里有双向两条行（对称补警），本 map 对每篇只出一条、
+    other_paper_id 恒为对方：旧实现对每条预警行只算一次对方，列表里两篇同在时
+    existing 侧那条的 other_paper_id 就等于本篇自己（「库中新上传了同族版本：《自己》」，
+    对它决策会把自己归档）。
+    """
     if not paper_ids:
         return {}
+    pids = set(paper_ids)
     qm = ",".join("?" * len(paper_ids))
     rows = db.query(
         f"SELECT * FROM dedup_alerts WHERE status='pending' "
         f"AND (new_paper_id IN ({qm}) OR existing_paper_id IN ({qm})) "
         f"ORDER BY created_at DESC", (*paper_ids, *paper_ids))
-    pmeta = {r["id"]: r for r in db.query("SELECT id,title,version,arxiv_id FROM papers")}
+    pmeta = {r["id"]: r for r in db.query("SELECT id,title,version,arxiv_id,created_at "
+                                          "FROM papers")}
     out: dict[str, list[dict]] = {}
+    seen: dict[tuple[str, str], int] = {}   # (本篇, 对方) → 该篇列表里已写入的条目下标
     for a in rows:
         try:
             breakdown = json.loads(a["breakdown_json"] or "{}")
         except ValueError:
             breakdown = {}
-        is_new_side = a["new_paper_id"] in set(paper_ids)
-        other_id = a["existing_paper_id"] if is_new_side else a["new_paper_id"]
-        # 同一篇既是 alert 的新方又是旧方（对称补警）→ 归一为 new 侧语义
-        other = pmeta.get(other_id)
-        for pid in {a["new_paper_id"], a["existing_paper_id"]} & set(paper_ids):
-            direction = "new" if pid == a["new_paper_id"] else "existing"
-            out.setdefault(pid, []).append({
+        for pid in {a["new_paper_id"], a["existing_paper_id"]} & pids:
+            # 对方按本篇求；方向按上传时间——都不取预警行的实参（反向行的实参是反的）
+            other_id = a["existing_paper_id"] if pid == a["new_paper_id"] else a["new_paper_id"]
+            other = pmeta.get(other_id)
+            me = pmeta.get(pid)
+            direction = (_alert_direction(me, other, a) if me and other
+                         else ("new" if pid == a["new_paper_id"] else "existing"))
+            entry = {
                 "id": a["id"], "score": a["score"], "breakdown": breakdown,
                 "reason": a["reason"], "direction": direction,
                 "other_paper_id": other_id,
@@ -106,7 +126,33 @@ def pending_alert_map(paper_ids: list[str]) -> dict[str, list[dict]]:
                 # 旧口径别名（duplicate_of/title）：官方用例断言与既有前端兼容
                 "duplicate_of": other_id,
                 "title": other["title"] if other else "",
-            })
+            }
+            key = (pid, other_id)
+            idx = seen.get(key)
+            if idx is None:
+                seen[key] = len(out.setdefault(pid, []))
+                out[pid].append(entry)
+            elif (a["new_paper_id"] == pid) == (direction == "new"):
+                out[pid][idx] = entry   # 同对的另一条行：取与本篇角色同视角的那条（文案不矛盾）
+    return out
+
+
+def _last_parse_jobs(paper_ids: list[str]) -> dict[str, dict]:
+    """{paper_id: 最近一次解析任务 {id,status,progress,message}}。
+
+    前端的任务表只存于内存，离开页面/刷新后为空——未解析论文因此永远显示「解析中…」，
+    失败/取消/重启的原因无处可见。载荷按论文带最近解析任务：前端的在途任务可据此续轮询，
+    终态则直接展示。只取 kind='parse'（图描述/版本差异任务不代表解析状态）。
+    """
+    if not paper_ids:
+        return {}
+    qm = ",".join("?" * len(paper_ids))
+    out: dict[str, dict] = {}
+    for j in db.query(
+            f"SELECT paper_id,id,status,progress,message FROM jobs WHERE kind='parse' "
+            f"AND paper_id IN ({qm}) ORDER BY created_at, rowid", tuple(paper_ids)):
+        out[j["paper_id"]] = {"id": j["id"], "status": j["status"],
+                              "progress": j["progress"] or 0.0, "message": j["message"] or ""}
     return out
 
 
@@ -123,10 +169,12 @@ def build_papers(include_archived: bool, doc_type: str | None) -> dict:
                     "COALESCE(doc_type,'paper') AS doc_type"
                     f" FROM papers {where} ORDER BY created_at DESC", params)
     alerts = pending_alert_map([r["id"] for r in rows])
+    last_jobs = _last_parse_jobs([r["id"] for r in rows])
     out = []
     for r in rows:
         d = dict(r)
         d["parsed"] = bool(r["docir_path"])
+        d.pop("docir_path", None)   # 服务器绝对路径不出接口（前端只用 parsed 判是否已解析）
         try:
             d["authors"] = json.loads(d.pop("authors_json") or "[]")
         except ValueError:
@@ -135,6 +183,8 @@ def build_papers(include_archived: bool, doc_type: str | None) -> dict:
         if lst:
             d["dedup_alerts"] = lst
             d["dedup_alert"] = lst[0]   # 兼容旧前端单数口径
+        if r["id"] in last_jobs:
+            d["last_job"] = last_jobs[r["id"]]   # 可选字段：最近一次解析任务（前端有则用）
         out.append(d)
     return {"papers": out}
 
@@ -147,6 +197,10 @@ def build_paper_detail(paper_id: str) -> dict | None:
     p.pop("meta_json", None)
     p.pop("content_sig", None)   # BLOB 不入 JSON（bytes 无法被 jsonable_encoder 编码）
     p.pop("paper_vec", None)
+    # 服务器上的文件路径不出接口：此前把 `D:\...\data\docir\xxx.json` 这类绝对路径原样回给浏览器，
+    # 对前端毫无用处，却把服务器的目录结构与用户名暴露给任何能访问 API 的页面。
+    p.pop("docir_path", None)
+    p.pop("file_path", None)
     refs = db.query('SELECT idx,title,arxiv_id,doi FROM "references" WHERE paper_id=? ORDER BY idx',
                     (paper_id,))
     p["references_count"] = len(refs)
@@ -177,15 +231,25 @@ def rename_paper(paper_id: str, title: str) -> dict:
         fam = fingerprint.family_id((row["arxiv_id"] or "").split("v")[0], title)
         with db.tx() as c:
             c.execute("UPDATE papers SET title=?, family_id=? WHERE id=?", (title, fam, paper_id))
+        # 无 arXiv 号的论文族键取自标题：改名后须整体重建，否则与同族其它成员的键对不上，
+        # 同族立即被拆成两个单成员族
+        jobs.rebuild_families()
+        fam = db.query("SELECT family_id FROM papers WHERE id=?", (paper_id,))[0]["family_id"]
     else:
         with db.tx() as c:
             c.execute("UPDATE papers SET title=? WHERE id=?", (title, paper_id))
     cache.bump_revision()   # 列表/详情缓存失效
     data = resolve_paper_data(paper_id)
     if data is not None:
-        data.setdefault("meta", {})["title"] = title
-        (DOCIR_DIR / f"{paper_id}.json").write_text(
-            json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        # ① 不原地改缓存对象（docir.py 约定装载结果视为只读）：浅拷贝后再改 meta；
+        # ② 落盘走 write_docir（临时文件 + os.replace）——裸 write_text 被中途打断会留下半截
+        #    JSON，该论文从此按「未解析」处理（解析管线两处都是原子写，唯独改名这里是裸写）。
+        from ..docir import docir_file_cache
+        from ..parsing.router import write_docir
+        updated = {**data, "meta": {**(data.get("meta") or {}), "title": title}}
+        path = write_docir(paper_id, updated)
+        st = path.stat()   # 文件缓存键 = (路径, mtime_ns, size)：按新键预热，读到的即新标题
+        docir_file_cache.set((str(path), st.st_mtime_ns, st.st_size), updated)
     return {"id": paper_id, "title": title, "family_id": fam}
 
 

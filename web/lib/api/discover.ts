@@ -1,7 +1,8 @@
 /** Discover 域 API（R10 自 api.ts 逐字迁出，4.4 + 模块四）：arXiv/多源检索 SSE、
- *  下载入库、复现查分、订阅追踪与推荐（trackingApi/recommendApi，用户隔离头
- *  来自 client._uidHeaders）。SSE 帧循环逐字保留内联。 */
-import { API, _uidHeaders } from "./client";
+ *  下载入库、复现查分、订阅追踪与推荐。注意：tracking 订阅/条目在后端是全局共享
+ *  （非用户隔离），仅 recommendApi 携带用户隔离头（来自 client._uidHeaders）。
+ *  SSE 帧循环逐字保留内联。 */
+import { API, _uidHeaders, httpError } from "./client";
 
 // ---------------- 4.4 Discover 闭环 ----------------
 
@@ -153,27 +154,37 @@ export interface TrackedItem {
 }
 
 export const trackingApi = {
-  subs: async (): Promise<TrackingSub[]> =>
-    (await (await fetch(`${API}/api/tracking/subscriptions`)).json()).subscriptions ?? [],
+  subs: async (): Promise<TrackingSub[]> => {
+    const r = await fetch(`${API}/api/tracking/subscriptions`);
+    if (!r.ok) throw await httpError(r);   // HTML 错误页不得当 JSON 解析
+    return (await r.json()).subscriptions ?? [];
+  },
   addSub: async (name: string, query_type: string, value: string) => {
     const r = await fetch(`${API}/api/tracking/subscriptions`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, query_type, value }),
     });
-    if (!r.ok) throw new Error((await r.json()).detail ?? `HTTP ${r.status}`);
+    if (!r.ok) throw await httpError(r);
   },
-  delSub: async (id: string) => { await fetch(`${API}/api/tracking/subscriptions/${id}`, { method: "DELETE" }); },
+  delSub: async (id: string) => {
+    const r = await fetch(`${API}/api/tracking/subscriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!r.ok) throw await httpError(r);   // 删除失败此前被静默吞掉（列表刷新装作成功）
+  },
   refresh: async () => {
     const r = await fetch(`${API}/api/tracking/refresh`, { method: "POST" });
-    if (!r.ok) throw new Error((await r.json()).detail ?? `HTTP ${r.status}`);
+    if (!r.ok) throw await httpError(r);
     return (await r.json()).results as { sub_id: string; channel: string; fetched: number; added: number }[];
   },
   items: async (params: { sub_id?: string; status?: string } = {}): Promise<TrackedItem[]> => {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
     const r = await fetch(`${API}/api/tracking/items?${q}`, { cache: "no-store" });
+    if (!r.ok) throw await httpError(r);   // HTML 错误页不得当 JSON 解析
     return (await r.json()).items ?? [];
   },
-  dismiss: async (id: string) => { await fetch(`${API}/api/tracking/items/${id}/dismiss`, { method: "POST" }); },
+  dismiss: async (id: string) => {
+    const r = await fetch(`${API}/api/tracking/items/${encodeURIComponent(id)}/dismiss`, { method: "POST" });
+    if (!r.ok) throw await httpError(r);
+  },
 };
 
 export interface Recommendation {
@@ -185,6 +196,7 @@ export const recommendApi = {
   list: async (refresh = false): Promise<{ recommendations: Recommendation[]; note?: string; profile_keywords?: Record<string, number> }> => {
     const r = await fetch(`${API}/api/recommendations?refresh=${refresh ? "true" : "false"}`,
       { headers: _uidHeaders(), cache: "no-store" });
+    if (!r.ok) throw await httpError(r);   // HTML 错误页不得当 JSON 解析（否则空数据假成功）
     return r.json();
   },
   vote: async (recId: string, vote: 1 | -1) => {

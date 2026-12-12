@@ -7,7 +7,7 @@
  * framer-motion layout 接管。任何页面/组件 `const island = useIsland()` 后一行 emit 即接入。
  */
 import {
-  createContext, useCallback, useContext, useMemo, useRef, useState,
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
 } from "react";
 
 export type IslandKind = "progress" | "success" | "error" | "info";
@@ -51,6 +51,11 @@ export function IslandProvider({ children }: { children: React.ReactNode }) {
   const dismiss = useCallback(() => {
     if (timer.current) { window.clearTimeout(timer.current); timer.current = null; }
     setEvent(null);
+  }, []);
+
+  // 卸载清理：TTL 定时器不清会悬挂到 Provider 卸载之后（HMR/路由级卸载时触发 setState）
+  useEffect(() => () => {
+    if (timer.current) { window.clearTimeout(timer.current); timer.current = null; }
   }, []);
 
   const emit = useCallback((e: IslandEmit) => {

@@ -21,6 +21,7 @@ import httpx
 from .. import db
 from ..config import settings
 from ..log import logger
+from ..textutil import loads_lenient as _loads
 
 _stop = threading.Event()
 _worker: threading.Thread | None = None
@@ -210,7 +211,7 @@ def list_items(sub_id: str | None = None, status: str | None = None,
         sql += " WHERE " + " AND ".join(conds)
     sql += " ORDER BY added_at DESC LIMIT ?"
     args.append(max(1, min(limit, 500)))
-    return [dict(r) | {"authors": json.loads(r["authors"] or "[]")} for r in db.query(sql, tuple(args))]
+    return [dict(r) | {"authors": _loads(r["authors"], [])} for r in db.query(sql, tuple(args))]
 
 
 def dismiss_item(item_id: str) -> bool:

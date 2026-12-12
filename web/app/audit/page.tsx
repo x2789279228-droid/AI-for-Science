@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { API, Health, fetchHealth } from "@/lib/api";
+import { AlertCircle } from "@/components/icons";
 
 interface LogRow {
   id: number; ts: number; module: string; model: string; question: string;
@@ -26,18 +27,29 @@ export default function AuditPage() {
   const [catalog, setCatalog] = useState<PromptCatalogItem[]>([]);
   const [variant, setVariant] = useState("default");
   const [info, setInfo] = useState<(Partial<Health> & { llm_available?: boolean; dense_enabled?: boolean }) | undefined>();
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);   // 后端不可用 ≠ 空日志，要显式区分
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
+    setFailed(false);
     fetch(`${API}/api/audit/prompts?limit=100`, { cache: "no-store" })
-      .then((r) => r.json()).then((d) => {
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }).then((d) => {
         setLogs(d.logs ?? []);
         setVersions(d.prompt_versions ?? []);
         setCatalog(d.prompt_catalog ?? []);
         setVariant(d.prompt_variant ?? "default");
         setInfo((prev) => ({ ...(prev ?? ({} as Health)), llm_available: d.llm_available, dense_enabled: d.dense_enabled }));
-      });
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
     fetchHealth().then(setInfo).catch(() => {});
   }, []);
+
+  useEffect(() => { load(); }, [load]);
 
   return (
     <div className="page">
@@ -57,14 +69,23 @@ export default function AuditPage() {
             <span className={`chip ${info?.dense ? "ok" : "warn"}`}>
               Dense 检索 {info?.dense ? "开" : "关（BM25 单路）"}
             </span>
-            <span className="chip">累计调用 {logs.length} 条</span>
+            {/* 只载入最近一批（limit=100）：如实写「本次载入」，不冒充累计总量 */}
+            <span className="chip">本次载入最近 {logs.length} 条调用</span>
             <span className="chip">A/B 档位 PROMPT_VARIANT={variant}</span>
           </div>
         </div>
 
         <div className="card">
           <h2>Prompt 版本目录（app/prompts/*.yaml · 改一字 bump 一次版本）</h2>
-          {catalog.length === 0 && <p className="kv muted">未加载到 YAML prompt 目录。</p>}
+          {failed && (
+            <div className="kv">
+              <AlertCircle size={14} />
+              {" "}审计端点不可用——请确认 API 已启动后重试。
+              <button type="button" className="mini-btn" onClick={load}>重试</button>
+            </div>
+          )}
+          {loading && !failed && <p className="kv muted">加载审计数据中…</p>}
+          {!loading && !failed && catalog.length === 0 && <p className="kv muted">未加载到 YAML prompt 目录。</p>}
           <div className="au-catalog">
             {catalog.map((c) => (
               <div key={c.module} className="row-item">
@@ -113,7 +134,9 @@ export default function AuditPage() {
                     <td>{guardrailBadge(l.guardrail || "")}</td>
                   </tr>
                 ))}
-                {logs.length === 0 && <tr><td colSpan={8}>暂无调用记录。</td></tr>}
+                {!loading && !failed && logs.length === 0 && <tr><td colSpan={8}>暂无调用记录。</td></tr>}
+                {loading && !failed && logs.length === 0 && <tr><td colSpan={8}>加载中…</td></tr>}
+                {failed && <tr><td colSpan={8}>调用日志不可用（端点异常，见上方错误提示）。</td></tr>}
               </tbody>
             </table>
           </div>

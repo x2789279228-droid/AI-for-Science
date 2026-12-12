@@ -145,7 +145,8 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
 
   return (
     <div className="rd-pdf-wrap" style={{ maxWidth: width }} onMouseUp={onMouseUp}>
-      <canvas ref={canvasRef} className="rd-canvas" style={{ width }} />
+      <canvas ref={canvasRef} className="rd-canvas" style={{ width }}
+        role="img" aria-label={`论文 PDF 第 ${page} 页`} />
       {/* 取词文本层：--scale-factor 必须由容器提供（pdf.js 4.x TextLayer 约定的 CSS 变量） */}
       <div ref={textLayerRef} className="textLayer" aria-hidden="true"
         style={{ ["--scale-factor" as string]: String(scaleFactor) } as CSSProperties} />
@@ -178,7 +179,15 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
       ))}
       {/* Round4 反向联动：块级透明热点（虚线极淡指示可点）→ onBlockClick(bid) */}
       {ready && (blocks ?? []).filter((b) => b.bbox?.length === 4).map((b) => (
-        <div key={b.id} className="rd-hotspot" data-pdf-bid={b.id} onClick={() => onBlockClick?.(b.id)}
+        <div key={b.id} className="rd-hotspot" data-pdf-bid={b.id}
+          role="button" tabIndex={0}
+          onClick={() => onBlockClick?.(b.id)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            onBlockClick?.(b.id);
+          }}
+          aria-label={`定位译文块 ${b.id}`}
           title="点击定位右侧译文块"
           style={{
             left: `${b.bbox[0] * 100}%`,

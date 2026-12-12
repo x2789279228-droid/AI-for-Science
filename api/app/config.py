@@ -129,6 +129,20 @@ class Settings(BaseSettings):
     # Round4 横切：匿名用户限流（重端点 POST 每分钟次数；0 = 关闭）。单机单进程
     # 令牌桶口径——比赛演示档，非分布式限流（如实注明，不冒充多租户治理）
     rate_limit_per_min: int = 30
+    # 数据保鲜（挂在巩固 worker 的维护 tick 上；worker 关闭则都不跑）：
+    # qa_logs 审计行保留天数，0 = 永久保留；推荐反馈孤儿行清理默认关；
+    # 已结束会话的冗余 checkpoint 修剪默认开（checkpoints.db 只增不删，本机已 400MB+）
+    qa_log_retention_days: int = 0
+    prune_orphan_feedback: bool = False
+    checkpoint_prune: bool = True
+    # Trace 回放账本（trace_events）保留天数，0 = 永久保留。每轮问答的事件流（证据包 /
+    # 工具结果）整份落库，实测均 25KB/轮、是主库里仅次于 dense 向量的第二大表，且只增不删。
+    # 显式设为正整数后，超龄且已结束的轮次账本随维护 tick 清理（会话问答正文不受影响，
+    # 只是这些旧轮次的「执行 / 证据」回放不再可用）。
+    trace_retention_days: int = 0
+    # 反向代理之后取真实客户端 IP 做限流分桶（仅当对端是环回地址时采信 X-Real-IP /
+    # X-Forwarded-For；Nginx / Caddy 与 API 同机的部署才需要，见 deploy/nginx.conf）。
+    trust_proxy: bool = False
 
     # --- 派生属性 ---
 

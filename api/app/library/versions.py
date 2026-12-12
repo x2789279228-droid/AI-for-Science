@@ -45,6 +45,9 @@ def _ver_int(paper_row) -> int:
 
 
 def _run_version_diff(job_id: str, base_id: str, target_id: str) -> None:
+    # 开工前先看取消：排队期间已请求取消的任务直接落 cancelled（下一行 running 会覆盖 cancel_requested）
+    if _hit_cancel(job_id, "排队"):
+        return
     db.update_job(job_id, status="running", progress=0.05, message="加载两版 DocIR")
     try:
         from ..parsing._types import ParseCancelled  # noqa: F401 —— 语义对齐（此任务无子进程）

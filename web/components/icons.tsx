@@ -41,14 +41,7 @@ export const Alert = (p: IconProps) => (
     </svg>
 );
 
-/** 图标族 alert */
-export const AlertCircle = (p: IconProps) => (
-  <svg {...svgProps(p)}>
-      <path d="M12 4.6 20.6 19.2a.7.7 0 0 1-.6 1.1H4a.7.7 0 0 1-.6-1.1z" />
-      <path d="M12 10v4.5" />
-      <circle cx="12" cy="17.2" r="0.95" fill="currentColor" stroke="none" />
-    </svg>
-);
+/** 图标族 alert（AlertCircle 与 Alert 字形完全相同 → 别名，见文件尾导出） */
 
 /** 图标族 chevron-down */
 export const ArrowDown = (p: IconProps) => (
@@ -93,12 +86,7 @@ export const CheckCircle = (p: IconProps) => (
     </svg>
 );
 
-/** 图标族 chevron-down */
-export const ChevronDown = (p: IconProps) => (
-  <svg {...svgProps(p)}>
-      <path d="M6.5 9.5 12 15l5.5-5.5" />
-    </svg>
-);
+/** 图标族 chevron-down（与 ArrowDown 同形 → 别名，见文件尾导出） */
 
 /** 图标族 chevron-right */
 export const ChevronRight = (p: IconProps) => (
@@ -405,3 +393,6 @@ export const X = (p: IconProps) => (
 );
 
 export const Pencil = Pen;
+/** 同形去重：AlertCircle ≡ Alert、ChevronDown ≡ ArrowDown（所有导出名保留，调用方不动） */
+export const AlertCircle = Alert;
+export const ChevronDown = ArrowDown;

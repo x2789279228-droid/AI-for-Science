@@ -62,7 +62,12 @@
   "ret_stale_penalty",
   "ret_hop_penalty",
   "tracking_max_items",
-  "rate_limit_per_min"
+  "rate_limit_per_min",
+  "qa_log_retention_days",
+  "prune_orphan_feedback",
+  "checkpoint_prune",
+  "trace_retention_days",
+  "trust_proxy"
  ],
  "fields": {
   "api_port": {
@@ -76,6 +81,10 @@
   "batch_upload_max": {
    "default": 20,
    "type": "<class 'int'>"
+  },
+  "checkpoint_prune": {
+   "default": true,
+   "type": "<class 'bool'>"
   },
   "chunk_context_mode": {
    "default": "llm",
@@ -241,6 +250,14 @@
    "default": "default",
    "type": "<class 'str'>"
   },
+  "prune_orphan_feedback": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "qa_log_retention_days": {
+   "default": 0,
+   "type": "<class 'int'>"
+  },
   "rate_limit_per_min": {
    "default": 30,
    "type": "<class 'int'>"
@@ -293,6 +310,10 @@
    "default": 1.0,
    "type": "<class 'float'>"
   },
+  "trace_retention_days": {
+   "default": 0,
+   "type": "<class 'int'>"
+  },
   "tracking_interval_s": {
    "default": 21600,
    "type": "<class 'int'>"
@@ -300,6 +321,10 @@
   "tracking_max_items": {
    "default": 30,
    "type": "<class 'int'>"
+  },
+  "trust_proxy": {
+   "default": false,
+   "type": "<class 'bool'>"
   },
   "vlm_api_key": {
    "default": "",

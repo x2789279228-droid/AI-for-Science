@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from .. import cache, db, jobs
 from ..config import DOCIR_DIR, settings
@@ -19,6 +20,9 @@ from ..http import etag_json as _etag_json
 from ..services import library as svc
 
 router = APIRouter()   # 前缀由 routes 门面统一携带（防双 /api）
+
+_MAX_UPLOAD = 200 * 1024 * 1024
+_MAX_TITLE = 300
 
 
 class PaperRename(BaseModel):
@@ -53,14 +57,21 @@ async def upload_paper(file: UploadFile = File(...),                       # noq
         raise HTTPException(400, f"doc_type 仅支持 {'|'.join(svc.DOC_TYPES)}")
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "仅支持 PDF")
-    content = await file.read()
-    if len(content) > 200 * 1024 * 1024:
+    content = await _read_upload(file)
+    if len(content) > _MAX_UPLOAD:
         raise HTTPException(413, "文件超过 200MB")
     try:
-        result = jobs.upload_pdf(file.filename, content, doc_type=doc_type)
+        result = await run_in_threadpool(jobs.upload_pdf, file.filename, content, doc_type=doc_type)
     except ValueError as e:   # Round4 安全体检：魔数/大小护栏 → 400（而非 500）
         raise HTTPException(400, str(e)) from e
     return result
+
+
+async def _read_upload(file: UploadFile) -> bytes:
+    """读取上传内容；已知大小（multipart 解析时记下的字节数）已超限就不再读进内存。"""
+    if file.size is not None and file.size > _MAX_UPLOAD:
+        raise HTTPException(413, "文件超过 200MB")
+    return await file.read()
 
 
 @router.post("/papers/batch")
@@ -80,10 +91,10 @@ async def upload_papers_batch(files: list[UploadFile] = File(...),         # noq
         try:
             if not name.lower().endswith(".pdf"):
                 raise HTTPException(400, "仅支持 PDF")
-            content = await f.read()
-            if len(content) > 200 * 1024 * 1024:
+            content = await _read_upload(f)
+            if len(content) > _MAX_UPLOAD:
                 raise HTTPException(413, "文件超过 200MB")
-            item.update(jobs.upload_pdf(name, content, doc_type=doc_type))
+            item.update(await run_in_threadpool(jobs.upload_pdf, name, content, doc_type=doc_type))
         except HTTPException as e:
             item["error"] = e.detail
         except Exception as e:  # noqa: BLE001 —— 单文件失败隔离（批量要求）
@@ -116,8 +127,12 @@ def get_paper(paper_id: str, request: Request):
 
 @router.patch("/papers/{paper_id}")
 def rename_paper(paper_id: str, body: PaperRename):
-    """改名（CRUD）：papers.title 同步 DocIR meta.title；family 归一重算。"""
-    return svc.rename_paper(paper_id, body.title.strip())
+    """改名（CRUD）：papers.title 同步 DocIR meta.title；family 归一重算。标题长度设上限
+    （原样落库并写进 DocIR，不限长则可把任意长的串塞进列表 / 图谱 / 简报）。"""
+    title = body.title.strip()
+    if len(title) > _MAX_TITLE:
+        raise HTTPException(400, f"标题过长（最多 {_MAX_TITLE} 字符）")
+    return svc.rename_paper(paper_id, title)
 
 
 @router.delete("/papers/{paper_id}")

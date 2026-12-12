@@ -8,8 +8,10 @@ from ...llm import client as llm
 from ...llm.prompts import resolve as _resolve
 from ...llm.schemas import ClaimList
 from .. import answering as _pkg
+from ..cjk import cjk_bigram
 from .compose import (
     _EXTRACTIVE_STOP,
+    CONTEXT_CAP,
     _with_language,
 )
 from .prompts import (
@@ -21,19 +23,48 @@ from .prompts import (
     SYSTEM_QA_GENERAL,
 )
 
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+# 二元词里出现这些纯语法字就不是实义词（「这篇」「的和」「是什么」）：留着只会稀释重合比例
+_CJK_STOP_CHARS = frozenset("的了吗呢吧啊这那是和与或及")
+_SENT_SPLIT = re.compile(r"(?<=[。！？])\s*|(?<=[.!?])\s+")
+
+
+def _query_terms(question: str) -> list[str]:
+    """问题 → 摘句用的匹配词（≤12）：拉丁词整词，汉字串切二元。
+
+    此前只按「非单词字符」切分，而单词字符类含汉字：一整句中文成了一个「词」，等于要求
+    证据句包含整句问题才算命中——LLM 不可用时的降级问答对中文问题必然「未找到依据」。
+    汉字串改用与入库检索同一套二元切法（cjk_bigram），「核心方法」→ 核心 / 心方 / 方法。"""
+    terms: list[str] = []
+    for tok in re.split(r"[^\w]+", question):
+        if len(tok) < 2:
+            continue
+        if _CJK.search(tok):
+            terms += [g for g in cjk_bigram(tok).split() if len(g) == 2 and _CJK.search(g)]
+        else:
+            terms.append(tok.lower())
+    terms = [t for t in terms if t not in _EXTRACTIVE_STOP and not (set(t) & _CJK_STOP_CHARS)]
+    return list(dict.fromkeys(terms))[:12]
+
+
+def _split_sentences(text: str) -> list[str]:
+    """句级切分。拉丁终止符后仍要求空白（保留原口径）；中文终止符后不必有空白——
+    中文段落句号后通常紧跟下一句，原口径整段算一句、因超长被整段跳过，一句也摘不出。"""
+    return [s.strip() for s in _SENT_SPLIT.split(text) if s and s.strip()]
+
 
 def extractive_answer(question: str, hits: list[dict]) -> tuple[str, list[dict]]:
     """无 LLM 降级：句子级关键词匹配摘句，逐句挂 [E#] 原文锚点。诚实标注模式。"""
-    q_terms = [t.lower() for t in re.split(r"[^\w]+", question) if len(t) > 1][:20]
-    q_terms = [t for t in q_terms if t not in _EXTRACTIVE_STOP][:12]
+    q_terms = _query_terms(question)
     if not q_terms:
         q_terms = [question.lower()[:20]]
 
     scored: list[tuple[float, str, dict, int]] = []
     for n, h in enumerate(hits, 1):
-        for sent in re.split(r"(?<=[.!?。！？])\s+", h["text"]):
-            sent = sent.strip()
-            if len(sent) < 25 or len(sent) > 400:
+        for sent in _split_sentences(h["text"]):
+            # 汉字信息密度高：25 个字符的中文是一句长话，最短句长按是否含汉字分别取
+            min_len = 8 if _CJK.search(sent) else 25
+            if len(sent) < min_len or len(sent) > 400:
                 continue
             s_low = sent.lower()
             overlap = sum(1 for t in set(q_terms) if t in s_low)
@@ -87,7 +118,7 @@ def llm_claims(answer: str, hits: list[dict]) -> tuple[list[dict], dict[int, dic
     system, pv = _resolve("claims", "system_claims", SYSTEM_CLAIMS)
     data = llm.chat_json_validated(
         [{"role": "system", "content": system},
-         {"role": "user", "content": f"<answer>\n{answer}\n</answer>\n<context>\n{context[:6000]}\n</context>"}],
+         {"role": "user", "content": f"<answer>\n{answer}\n</answer>\n<context>\n{context[:CONTEXT_CAP]}\n</context>"}],
         ClaimList, retries=1, module="claims", audit_prompt=answer[:200], prompt_version=pv,
     )
     if not data:

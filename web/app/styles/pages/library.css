@@ -20,13 +20,25 @@
 }
 .lib-drop b { font-weight: var(--weight-semibold); color: var(--ink); }
 .lib-drop small { font-size: var(--text-xs); line-height: var(--lh-xs); }
-.lib-file-input { display: none; }
+/* 键盘焦点环沿用虚线框自己的圆角（全局 :focus-visible 会改成小圆角） */
+.lib-drop:focus-visible { border-radius: var(--radius-lg); }
+.lib-drop:focus-visible:not(:hover) { background: var(--hover-1); }
+
+/* 行内操作是无描边文字钮：一行五个描边按钮太吵，悬停才浮出填充（观感更轻，点按面积不变） */
+.lib-paper .row-actions .mini-btn { border-color: transparent; background: transparent; }
+.lib-paper .row-actions .mini-btn:hover:not(:disabled) { background: var(--hover-2); }
 
 /* ============ 上传队列（row-item 列表） ============ */
 .queue-list { display: flex; flex-direction: column; margin-top: var(--space-3); }
 .queue-item .progress { margin-top: var(--space-1); }
 .queue-item.done, .queue-item.reused { opacity: 0.75; }
 .queue-item.error .queue-msg { color: var(--warn); }
+
+/* ============ 列表拉取失败（与「暂无论文」的空态区分） ============ */
+.lib-error {
+  display: flex; align-items: center; gap: var(--space-1);
+  color: var(--danger); margin-bottom: var(--space-3);
+}
 
 /* ============ 去重预警（同族版本提示条） ============ */
 .lib-alert { flex-wrap: wrap; }
@@ -52,6 +64,9 @@
   transition: background-color var(--dur) var(--ease-out);
 }
 .lib-fam-head:hover { background: var(--hover-1); }
+/* 行头由 div 改为真 <button>（键盘可达 + aria-expanded）：清掉按钮默认底色/边框/居中。
+   :where 零特异性——.row-item 上的 border-top / padding 不被覆盖，盒模型不变 */
+:where(button).lib-fam-head { background: none; border: 0; text-align: inherit; }
 .lib-meta-row { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
 .lib-meta-row svg { color: var(--ink-3); flex: none; }
 .lib-caret { color: var(--ink-3); flex: none;
@@ -64,4 +79,7 @@
 
 /* ============ 归档手风琴 ============ */
 .lib-acc-trigger { display: flex; align-items: center; gap: var(--space-2); }
+/* 触发器内改为真 <button class=acc-head-btn>（键盘可达）：其自带 gap 是 6px，
+   与原 h2 行内 8px 的字标/箭头间距对齐 */
+.lib-acc-trigger .acc-head-btn { gap: var(--space-2); }
 .lib-acc.open .lib-acc-trigger .lib-caret { transform: rotate(90deg); }

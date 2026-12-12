@@ -194,21 +194,23 @@ def responder_node(state: AgentState, config=None) -> dict:
         from ...memory import store as mem_store
         from ...memory.memory_qa import answer_from_memory
         # 盘点/历史类问题需要覆盖全部假设：检索 top-k 只带回 recency 优势的近期记忆，
-        # 库内其余 hypothesis 事件并入时间线锚点（去重、统一编号），否则合成必漏报
-        merged = dict(m_anchors)
-        seen = {a["memory_id"] for a in merged.values()}
-        nxt = len(merged) + 1
-        for h in mem_store.list_events(kind="hypothesis", limit=50):
-            if h["user_id"] != "local" or h["id"] in seen:
+        # 库内其余**本人**假设并入时间线（去重），否则合成必漏报。
+        # 并入后按发生时间重排、统一编号——「时间线」要先来后到，而不是「检索命中的
+        # 在前、其余按新到旧」。m_anchors 换成合并后的全量：final 下发的就是回答能引用
+        # 的全部编号（此前仍下发检索那几条，回答里的 [M7] 点开没有回放）。
+        timeline = {a["memory_id"]: a for a in m_anchors.values() if a.get("memory_id")}
+        for h in mem_store.list_own_events(kind="hypothesis", limit=500):
+            if h["user_id"] != "local" or h["id"] in timeline:
                 continue
-            seen.add(h["id"])
-            merged[f"M{nxt}"] = {
+            timeline[h["id"]] = {
                 "memory_id": h["id"], "kind": h["kind"], "status": h["status"],
                 "conversation_id": h["conversation_id"], "turn": h["turn"],
                 "thread_id": h["thread_id"], "content": h["content"], "ts": h["ts"]}
-            nxt += 1
-        qa = answer_from_memory(question, merged)
+        m_anchors = {f"M{i}": a for i, a in enumerate(
+            sorted(timeline.values(), key=lambda a: a.get("ts") or 0.0), 1)}
+        qa = answer_from_memory(question, m_anchors)
         guardrails.append("memory_qa_path")
+        guardrails += qa.get("invalid", [])
         return finish(qa["answer"], [],
                       "generative" if qa["mode"] == "llm" else "extractive",
                       f"记忆问答 · 时间线 {len(m_anchors)} 条（[M#] 引用）")
@@ -310,11 +312,13 @@ def responder_node(state: AgentState, config=None) -> dict:
     parts: list[str] = []
     streamed = False
     stopped = False
+    stream_close: dict = {}   # stream_chat 收尾上报（评审：截断流不再冒充完整回答）
     try:
         for piece in llm.stream_chat(messages, max_tokens=12000 if thinking_on else 1500,
                                      module=pv_module, audit_prompt=question,
                                      prompt_version=prompt_version, thinking=thinking_on,
-                                     on_reasoning=on_reason, should_stop=should_stop):
+                                     on_reasoning=on_reason, should_stop=should_stop,
+                                     on_close=stream_close.update):
             streamed = True
             parts.append(piece)
             if q is not None:
@@ -338,6 +342,10 @@ def responder_node(state: AgentState, config=None) -> dict:
         answer = res.get("text", "")
         if answer and q is not None:
             q.put(("delta", {"text": answer}))
+    elif stream_close.get("done") is False:
+        # 流被截断（未收到 [DONE] 终止标记且非用户停止）：不自动重答（成本），
+        # 但如实打标——前端既有 guardrail 提示条会显示，答案按已显示的部分收尾
+        guardrails.append("stream_interrupted")
 
     if not answer.strip():
         # 策略②：生成工具失败 → 交 recover 降级；恢复预算尽则就地抽取式
@@ -356,10 +364,11 @@ def responder_node(state: AgentState, config=None) -> dict:
 
     answer, cited_guards = validate_citations(answer, eid_map)
     guardrails += cited_guards
-    # 模块七：[M#] 独立编号校验（L1 存在性 + 无效剔除；不参与 L2/重生成，清单 §2.9）
-    if m_anchors:
-        answer, m_guards = validate_memory_citations(answer, len(m_anchors))
-        guardrails += m_guards
+    # 模块七：[M#] 独立编号校验（L1 存在性 + 无效剔除；不参与 L2/重生成，清单 §2.9）。
+    # 未注入记忆的轮次同样要过：此前只在 m_anchors 非空时校验，模型凭空写出的 [M3]
+    # 原样留在正文里，既没有可回放的锚点，也没被记为越界引用
+    answer, m_guards = validate_memory_citations(answer, len(m_anchors))
+    guardrails += m_guards
 
     # 拒答语义（Round6 修复「自相矛盾输出」）：LLM 偶发在**已带 [E#] 引用的主体**
     # 末尾追加「未找到依据」模板句（对未覆盖子问题的诚实说明被误拼接）。旧逻辑
@@ -384,7 +393,9 @@ def responder_node(state: AgentState, config=None) -> dict:
 
     invalid = [g for g in cited_guards
                if g == "no_citation_found" or g.startswith("invalid_citation:E")]
-    if invalid:
+    # 用户已手动停止：截下来的半句本来就可能没有引用，不进重生成——重生成等于违背停止
+    # 指令，且取消标志还在，新一轮的流刚开头又被打断，白跑到重生成预算耗尽
+    if invalid and not stopped:
         # 策略③：格式非法 → 交 recover 定向重生成；预算尽则警告放行
         if (state.get("regen_count", 0) < MAX_REGEN
                 and state.get("recover_count", 0) < MAX_RECOVER):

@@ -10,7 +10,7 @@ import { useState } from "react";
 import { cancelJob } from "@/lib/api";
 import { useShell } from "@/components/ShellContext";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { Alert, ChevronDown, ChevronRight, Refresh, Upload } from "@/components/icons";
+import { Alert, AlertCircle, ChevronDown, ChevronRight, Refresh, Upload } from "@/components/icons";
 import PaperRow, { famChips, famMeta } from "@/components/library/PaperRow";
 import { useLibrary } from "@/features/library/useLibrary";
 
@@ -37,10 +37,20 @@ export default function LibraryPage() {
           <h2>{isGeneral ? "上传文档 PDF" : "上传论文 PDF"}</h2>
           <div
             className={`lib-drop${lib.dragging ? " drag" : ""}`}
+            role="button" tabIndex={0}
+            aria-label="上传 PDF：拖拽文件到此处，或按 Enter 选择文件（支持批量）"
             onDragOver={(e) => { e.preventDefault(); lib.setDragging(true); }}
             onDragLeave={() => lib.setDragging(false)}
             onDrop={lib.onDrop}
-            onClick={() => lib.fileRef.current?.click()}
+            onClick={(e) => {
+              // 点击落在原生 input 上时不再转触发（否则双重唤起文件选择器）
+              if ((e.target as HTMLElement).tagName !== "INPUT") lib.fileRef.current?.click();
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              lib.fileRef.current?.click();
+            }}
           >
             <Upload size={22} />
             <div><b>拖拽 PDF 到此处</b>，或点击选择文件（支持批量）</div>
@@ -49,9 +59,13 @@ export default function LibraryPage() {
                 ? "教材 / 讲义 / 报告 / 手册 / 合同等任意 PDF；矢量 PDF / 扫描件 / 超长文档均可，同名同文件自动去重"
                 : "矢量 PDF / 扫描件 / 超长文档；同名同文件自动去重，语义同族上传后预警"}
             </small>
+            {/* 原生文件输入只保留程序触发（原 display:none 让键盘用户无法上传）：焦点停在
+                外层 dropzone 这一个 Tab 停靠点上，Enter/Space 唤起选择器——输入自身若也可聚焦，
+                同一操作会出现两个连续的 Tab 停靠点 */}
             <input ref={lib.fileRef} type="file" accept="application/pdf" multiple
+              tabIndex={-1} aria-hidden="true"
               onChange={(e) => e.target.files && lib.upload(Array.from(e.target.files))}
-              className="lib-file-input" />
+              className="sr-only" />
           </div>
           {lib.queue.length > 0 && (
             <div className="queue-list">
@@ -84,9 +98,18 @@ export default function LibraryPage() {
           )}
         </div>
 
+        {/* 列表拉取失败 ≠ 空库：显式报错 + 重试（此前失败被当成「暂无论文」并静默抛未处理 rejection） */}
+        {lib.listFailed && (
+          <div className="lib-error" data-testid="library-list-error">
+            <AlertCircle size={14} />
+            文献列表不可用——请确认 API 已启动后
+            <button type="button" className="mini-btn" onClick={lib.retryList}>重试</button>
+          </div>
+        )}
+
         <div className="card card-in" style={{ ["--i" as string]: 1 }}>
           <h2>已入库（{lib.papers.length}）</h2>
-          {lib.papers.length === 0 && (
+          {!lib.listFailed && lib.papers.length === 0 && (
             <p className="kv">{isGeneral ? "暂无文档，先上传一份 PDF。" : "暂无论文，先上传一份 PDF。"}</p>
           )}
           {lib.grouped.groups.map(({ group, rows }) => {
@@ -98,8 +121,9 @@ export default function LibraryPage() {
             return (
               <div key={group.family_id} className="lib-fam">
                 {collapsed ? (
-                  /* 收纳态（v4 平面化）：一行摘要 + 计数芯片，点击展开完整列表 */
-                  <div className="row-item lib-fam-head" title="展开列表" onClick={expand}>
+                  /* 收纳态（v4 平面化）：一行摘要 + 计数芯片，点击展开完整列表（真 <button>，键盘可达） */
+                  <button type="button" className="row-item lib-fam-head" title="展开列表"
+                    aria-expanded={false} onClick={expand}>
                     <div className="row-main">
                       <div className="row-title">{group.canonical_title}</div>
                       <div className="row-meta lib-meta-row">
@@ -111,10 +135,11 @@ export default function LibraryPage() {
                     </div>
                     {famChips(group)}
                     <ChevronDown size={16} className="lib-caret" />
-                  </div>
+                  </button>
                 ) : (
                   <>
-                    <div className="row-item lib-fam-head" title="收起为书堆" onClick={collapse}>
+                    <button type="button" className="row-item lib-fam-head" title="收起为书堆"
+                      aria-expanded={true} onClick={collapse}>
                       <div className="row-main">
                         <div className="row-title">{group.canonical_title}</div>
                         <div className="row-meta lib-meta-row">
@@ -125,7 +150,7 @@ export default function LibraryPage() {
                         </div>
                       </div>
                       {famChips(group)}
-                    </div>
+                    </button>
                     <div className="lib-fam-versions">
                       {group.versions.map((v) => (
                         <span key={v.id}
@@ -175,9 +200,12 @@ export default function LibraryPage() {
         {lib.archived.length > 0 && (
           <div className={`card acc lib-acc${showArchived ? " open" : ""} card-in`}
             style={{ ["--i" as string]: 2 }}>
-            <h2 className="acc-trigger lib-acc-trigger"
-              onClick={() => setShowArchived((v) => !v)}>
-              已归档（{lib.archived.length}）<ChevronRight size={14} className="lib-caret" />
+            {/* 触发器内嵌真 <button>（原 onClick 挂在 h2 上，键盘开不了归档；AccCard 同款做法） */}
+            <h2 className="acc-trigger lib-acc-trigger">
+              <button type="button" className="acc-head-btn" aria-expanded={showArchived}
+                onClick={() => setShowArchived((v) => !v)}>
+                已归档（{lib.archived.length}）<ChevronRight size={14} className="lib-caret" />
+              </button>
             </h2>
             <div className="acc-body"><div className="acc-inner">
               <p className="kv muted">

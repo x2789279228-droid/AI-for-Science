@@ -4,6 +4,7 @@
  *  含金量 chips + 差异链接）/ 行内重命名 / 解析进度 / 动作列（阅读/问答/取消/
  *  重命名/重解析/删除）。 */
 import { Fragment } from "react";
+import Link from "next/link";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { Alert, ChevronDown, ChevronRight, Refresh } from "@/components/icons";
 import type { DedupAlert, FamilyGroup, Job, Paper } from "@/lib/api";
@@ -33,9 +34,11 @@ export interface PaperRowProps {
 }
 
 export default function PaperRow(p: PaperRowProps) {
-  const jobId = p.paperJob[p.p.id];
-  const job = jobId ? p.jobs[jobId] : undefined;
-  const active = job && !["done", "error", "cancelled"].includes(job.status);
+  const localJob = p.paperJob[p.p.id] ? p.jobs[p.paperJob[p.p.id]] : undefined;
+  // 列表载荷兜底（15a）：本地任务表只在内存里，离开页面/刷新后为空——未解析论文
+  // 用服务端最近一次解析任务显示进度与失败原因；已解析论文不再需要它
+  const job = localJob ?? (p.p.parsed ? undefined : p.p.last_job);
+  const active = !!job && !["done", "error", "cancelled"].includes(job.status);
   const alerts = p.p.dedup_alerts ?? (p.p.dedup_alert ? [p.p.dedup_alert] : []);
   const renaming = p.renameId === p.p.id;
   return (
@@ -107,23 +110,29 @@ export default function PaperRow(p: PaperRowProps) {
           )}
           {active && job && (
             <div className="progress lib-progress">
-              <div style={{ width: `${Math.round(job.progress * 100)}%` }} />
+              <div style={{ width: `${Math.round((job.progress || 0) * 100)}%` }} />
             </div>
           )}
         </div>
         <div className="row-actions">
           {p.p.parsed ? (
             <>
-              <a className="mini-btn" href={`/reader/${p.p.id}`}>阅读</a>
-              <a className="mini-btn" href={`/chat?paper=${p.p.id}`}>问答</a>
+              {/* 站内导航用 next/link（原 <a href> 整页重载，丢失 SPA 状态） */}
+              <Link className="mini-btn" href={`/reader/${p.p.id}`}>阅读</Link>
+              <Link className="mini-btn" href={`/chat?paper=${p.p.id}`}>问答</Link>
             </>
-          ) : active ? (
+          ) : job?.status === "error" ? (
+            /* 终态失败也要可见（本地或服务端）：此前失败落进「解析中…」兜底分支 */
+            <span className="chip" title={job.message}>失败：{job.message}</span>
+          ) : job?.status === "cancelled" ? (
+            <span className="chip">已取消（可点「重新解析」）</span>
+          ) : active && job ? (
             <span className="chip">
-              {job!.status === "error" ? `失败：${job!.message}`
-                : `${job!.message || job!.status} ${Math.round(job!.progress * 100)}%`}
+              {`${job.message || job.status} ${Math.round((job.progress || 0) * 100)}%`}
             </span>
           ) : (
-            <span className="chip">解析中…</span>
+            /* 无任何任务记录（旧数据/记录被清）：如实说未解析，不再冒充「解析中…」 */
+            <span className="chip">未解析（可点「重新解析」）</span>
           )}
           {active && job && (
             <button className="mini-btn" disabled={p.busyId === p.p.id}

@@ -41,7 +41,7 @@ export async function createAnnotation(body: {
 }
 
 export async function deleteAnnotation(aid: string): Promise<void> {
-  const r = await fetch(`${API}/api/annotations/${aid}`, {
+  const r = await fetch(`${API}/api/annotations/${encodeURIComponent(aid)}`, {
     method: "DELETE", headers: { "X-User-Id": userId() },
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);

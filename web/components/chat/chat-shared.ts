@@ -1,12 +1,18 @@
 /**
  * 对话页共享常量与小工具（ChatScreen / Composer / AnswerParts 共用，无 React 依赖）。
  */
+// localStorage 安全读写：定义在 lib/storage.ts（阅读器 / 外壳 / API 客户端共用），这里转出
+export { lsGet, lsRemove, lsSet } from "@/lib/storage";
 
 const GUARD_LABEL: Record<string, string> = {   // 死导出清理（R15）：仅 guardLabel 内部消费
   no_citation_found: "回答无引用锚点",
   invalid_citation_removed: "无效引用已剔除",
   llm_unavailable_fallback: "LLM 不可用，已降级为抽取式",
   empty_index: "索引为空",
+  timeout: "执行超时",
+  memory_qa_path: "由你的历史研究记忆作答",
+  stream_interrupted: "连接中断：回答可能不完整",
+  request_failed: "请求失败",
   compare_scope_refusal: "Compare 范围校验：单篇拒绝转介",
   reader_scope_locked: "Reader 范围锁定：仅精读首篇",
   writer_insufficient_evidence: "Writer 证据池不足，拒写（Evidence-First）",
@@ -40,6 +46,11 @@ export const guardLabel = (g: string): string => {
     return `部分回答：${g.slice("partial_answer:".length)} 个子问题有据可答，其余如实标注未明确说明`;
   if (g.startsWith("doc_scope_pruned"))
     return "未指定文档：已按相关度自动收窄检索范围";
+  if (g.startsWith("invalid_citation:E")) return `越界引用 ${g.slice("invalid_citation:".length)} 已剔除`;
+  if (g.startsWith("invalid_memory_citation:"))
+    return `越界记忆引用 ${g.slice("invalid_memory_citation:".length)} 已剔除`;
+  if (g.startsWith("time_window_mismatch:"))
+    return `引用了时间窗之外的证据：${g.slice("time_window_mismatch:".length)}`;
   return "";
 };
 
@@ -65,5 +76,9 @@ export const AGENT_OPTIONS: { value: string; label: string; ready: boolean; note
 /** 图级失败判定：runner 兜底文本或 graph_error 前缀。 */
 export const isFailedFinal = (d: { answer: string; guardrails: string[] }): boolean =>
   d.answer.startsWith("[执行失败") || d.guardrails.some((g) => g.startsWith("graph_error:"));
+
+/** 执行超时：sse.py 的 300s 空闲超时 final——不是成功稿，也不带断点（续跑按钮不适用）。 */
+export const isTimeoutFinal = (d: { answer: string; guardrails: string[] }): boolean =>
+  d.answer.startsWith("[执行超时") || d.guardrails.includes("timeout");
 
 export const secName = (s: string) => (s === "_front" || !s ? "前言" : s);

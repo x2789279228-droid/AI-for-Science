@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TranslationEntry, fetchTranslation, streamTranslate } from "@/lib/api";
 import { useIsland } from "@/lib/island";
+import { lsGet, lsSet } from "@/lib/storage";
 
 export interface TranslateOpts {
   id: string;
@@ -28,18 +29,26 @@ export function useReaderTranslate(opts: TranslateOpts) {
   const [translatingAll, setTranslatingAll] = useState(false);            // G：整篇翻译
   const [autoHover, setAutoHover] = useState(false);                       // P1：悬停即译开关
   const [hoverTrans, setHoverTrans] = useState<{ x: number; y: number; bid: string } | null>(null); // F
-  const abortRef = useRef<AbortController | null>(null);                  // G：整篇翻译中断（断流即停）
+  const abortRef = useRef<AbortController | null>(null);                  // 在途翻译流的中断句柄（整篇 / 整页 / 单块共用；同一时刻只有一条在跑）
   const hoverTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    setAutoHover(localStorage.getItem("hover_auto_translate") === "1");
+    setAutoHover(lsGet("hover_auto_translate") === "1");
   }, []);
   const toggleAutoHover = () => {
     setAutoHover((v) => {
-      localStorage.setItem("hover_auto_translate", v ? "0" : "1");
+      lsSet("hover_auto_translate", v ? "0" : "1");
       return !v;
     });
   };
+
+  // 卸载即中断在途翻译并清掉悬停计时器：离开阅读器后请求原本会在后台一路跑完
+  // （翻译 = LLM 调用，只落缓存不进任何人的视野），进度吐司也一直挂着。
+  // 此前只断整篇（abortRef 只归 translateAll 用）——整页 / 单块流照样跑完
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+  }, []);
 
   // Round4：方向切换（或自动定向生效）→ 清空当前译文并拉取该方向缓存
   useEffect(() => {
@@ -49,6 +58,8 @@ export function useReaderTranslate(opts: TranslateOpts) {
 
   const translateOneBlock = (bid: string) => {
     if (translating) return;
+    const ac = new AbortController();   // 单块流同样挂中断句柄（与整篇共用 abortRef：同一时刻只有一条流）
+    abortRef.current = ac;
     streamTranslate(optsRef.current.id, { block_ids: [bid], lang: transLang }, {
       tDelta: (d) => {
         setTrans((prev) => ({ ...prev, [d.block_id]: { text: d.text, format_ok: d.format_ok } }));
@@ -57,7 +68,10 @@ export function useReaderTranslate(opts: TranslateOpts) {
       final: () => setTranslating(null),
       error: (d) => { island.emit({ key: "trans", kind: "error", title: "翻译失败", detail: d.message }); setTranslating(null); },
       done: () => setTranslating(null),
-    }).catch((e) => { island.emit({ key: "trans", kind: "error", title: "翻译请求失败", detail: String(e) }); setTranslating(null); });
+    }, ac.signal).catch((e) => {
+      if (e instanceof DOMException && e.name === "AbortError") return;   // 卸载中断：静默，不打失败吐司
+      island.emit({ key: "trans", kind: "error", title: "翻译请求失败", detail: String(e) }); setTranslating(null);
+    }).finally(() => { if (abortRef.current === ac) abortRef.current = null; });
   };
 
   // ---- 模块三 F：悬停翻译——hover ≥500ms 只读缓存；点按触发单块翻译；
@@ -79,6 +93,8 @@ export function useReaderTranslate(opts: TranslateOpts) {
     if (translating) return;
     const { id, page } = optsRef.current;
     setTranslating({ done: 0, total: 0 });
+    const ac = new AbortController();   // 页级流挂中断句柄：卸载/中断不再让 SSE 在后台跑完
+    abortRef.current = ac;
     island.emit({ key: "trans-page", kind: "progress", title: `翻译第 ${page} 页中`,
       indeterminate: true });
     streamTranslate(id as string, { page: page - 1, lang: transLang }, {
@@ -93,7 +109,16 @@ export function useReaderTranslate(opts: TranslateOpts) {
       error: (d) => { island.emit({ key: "trans-page", kind: "error", title: "翻译失败", detail: d.message }); setTranslating(null); },
       done: () => { setTranslating(null);
         island.emit({ key: "trans-page", kind: "success", title: `第 ${page} 页翻译完成` }); },
-    }).catch((e) => { island.emit({ key: "trans-page", kind: "error", title: "翻译请求失败", detail: String(e) }); setTranslating(null); });
+    }, ac.signal).catch((e) => {
+      if (e instanceof DOMException && e.name === "AbortError") {
+        // 中断（卸载等）也要收掉 progress 吐司——progress 态没有 ttl，不替换会一直挂着
+        island.emit({ key: "trans-page", kind: "info", title: `第 ${page} 页翻译已停止`,
+          detail: "已完成块已落缓存,重试即续译" });
+        setTranslating(null);
+        return;
+      }
+      island.emit({ key: "trans-page", kind: "error", title: "翻译请求失败", detail: String(e) }); setTranslating(null);
+    }).finally(() => { if (abortRef.current === ac) abortRef.current = null; });
   };
 
   // ---- 模块三 G：整篇翻译（缓存续译 + AbortController 断流即停） ----
@@ -120,7 +145,10 @@ export function useReaderTranslate(opts: TranslateOpts) {
           progress: d.total ? d.done / d.total : undefined, indeterminate: !d.total });
       },
       final: () => setTranslating(null),
-      error: (d) => { island.emit({ key: "trans-all", kind: "error", title: "翻译失败", detail: d.message }); },
+      error: (d) => {
+        island.emit({ key: "trans-all", kind: "error", title: "翻译失败", detail: d.message });
+        setTranslating(null); setTranslatingAll(false); abortRef.current = null;
+      },
       done: () => { setTranslating(null); setTranslatingAll(false); abortRef.current = null;
         island.emit({ key: "trans-all", kind: "success", title: "整篇翻译完成",
           detail: "公式块不译,占位符已校验" }); },
@@ -134,6 +162,12 @@ export function useReaderTranslate(opts: TranslateOpts) {
       setTranslating(null);
       setTranslatingAll(false);
       abortRef.current = null;
+    }).finally(() => {
+      // 兜底复位：无论流以何种方式结束（done / error / EOF 无终帧 / 请求抛错 / 中断），
+      // 进度态与中断句柄都必须归零——此前 error 路径漏复位，一次失败把后续翻译全部挡死。
+      setTranslating(null);
+      setTranslatingAll(false);
+      if (abortRef.current === ac) abortRef.current = null;
     });
   };
 

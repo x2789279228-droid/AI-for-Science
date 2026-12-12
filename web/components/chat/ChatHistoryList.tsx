@@ -7,7 +7,7 @@
  * 数据源 GET /api/conversations（AppShell 拉取），跨组件协调走 window CustomEvent：
  *   meridian:conv-refresh（AppShell↔chat 互相同步列表）/ conv-deleted（删除回传）。
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { More, Pencil, Trash } from "@/components/icons";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
@@ -66,6 +66,24 @@ export default function ChatHistoryList({ items, activeId,
     if (t) onRename(id, t);
   };
 
+  // 「更多」菜单：Esc 关闭（此前只有遮罩，键盘用户出不去）
+  useEffect(() => {
+    if (!menuId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuId]);
+
+  /** conv-item 键盘开启：Enter/Space 与点击同口径；来自内层 input/按钮的按键不劫持。 */
+  const openOnKey = (e: React.KeyboardEvent, id: string) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    if (id !== activeId) onOpen(id);
+  };
+
   const delTarget = delId ? items.find((c) => c.id === delId) : undefined;
 
   return (
@@ -83,12 +101,17 @@ export default function ChatHistoryList({ items, activeId,
               <div key={c.id}
                 className={`conv-item${c.id === activeId ? " active" : ""}`}
                 data-testid="conv-item"
-                onClick={() => c.id !== activeId && onOpen(c.id)}>
+                role={editing === c.id ? undefined : "button"}
+                tabIndex={editing === c.id ? undefined : 0}
+                aria-current={c.id === activeId || undefined}
+                onClick={() => c.id !== activeId && onOpen(c.id)}
+                onKeyDown={(e) => openOnKey(e, c.id)}>
                 {editing === c.id ? (
                   <input className="conv-rename" autoFocus value={draft} aria-label="会话标题"
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") commitRename(c.id);
+                      // IME 组合中的 Enter 是选字确认，不得提交重命名
+                      if (e.key === "Enter" && !e.nativeEvent.isComposing) commitRename(c.id);
                       if (e.key === "Escape") setEditing(null);
                     }}
                     onBlur={() => commitRename(c.id)}

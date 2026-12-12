@@ -93,6 +93,8 @@ p.ds-status.alert { margin: var(--space-2) 0 0; align-items: center; }
   margin-left: var(--space-2); cursor: pointer;
   color: var(--ink-3); text-decoration: underline;
 }
+/* 真 <button>（原 <a> 无 href 不可聚焦）：去掉按钮默认底色与边框 */
+button.ds-sub-del { background: none; border: 0; padding: 0; font: inherit; }
 .ds-sub-del:hover { color: var(--ink); }
 
 /* ============ 推荐流 ============ */

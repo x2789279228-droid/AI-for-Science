@@ -2,8 +2,9 @@
 
 /** 阅读器信息卡（R13 自 reader 页逐字迁出）：解析报告 / 文献信息 / 划词浮窗。
  *  三者均自带局部状态，仅以 props 承载数据与回调。 */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { addTerm, copyText, translateSelection } from "@/lib/api";
+import { useIsland } from "@/lib/island";
 import { Alert, Check, ChevronDown, ChevronRight, X } from "@/components/icons";
 import type { DocIRMeta } from "@/features/reader/docir-types";
 
@@ -11,6 +12,7 @@ import type { DocIRMeta } from "@/features/reader/docir-types";
 export function QualityPanel({ meta, paperId, showRefs = true }:
   { meta: DocIRMeta; paperId?: string; showRefs?: boolean }) {
   const [reparsing, setReparsing] = useState(false);
+  const island = useIsland();
   const q = meta.quality ?? {};
   const row = (k: string, v: React.ReactNode) => (
     <div key={k} className="rd-q-row">
@@ -68,6 +70,10 @@ export function QualityPanel({ meta, paperId, showRefs = true }:
               const { reparsePaper } = await import("@/lib/api");
               await reparsePaper(paperId);
               window.location.reload();
+            } catch (e) {
+              // 此前无 catch：提交失败静默回到可点状态，用户不知道失败
+              island.emit({ key: "rd-reparse", kind: "error", title: "重新解析提交失败",
+                detail: e instanceof Error ? e.message : String(e) });
             } finally { setReparsing(false); }
           }}>
           {reparsing ? "已提交…" : "重新解析"}
@@ -109,20 +115,27 @@ export function PaperMetaCard({ meta, arxivId }: { meta: DocIRMeta; arxivId?: st
           {meta.year ? <span className="chip">{meta.year} 年</span> : null}
           {arxivId && (
             <a className="chip"
-              href={`https://arxiv.org/abs/${arxivId.split("v")[0]}`} target="_blank">
+              href={`https://arxiv.org/abs/${arxivId.split("v")[0]}`} target="_blank"
+              rel="noopener noreferrer">
               arXiv:{arxivId.split("v")[0]}
             </a>
           )}
           {meta.doi && (
             <a className="chip" href={`https://doi.org/${meta.doi}`}
-              target="_blank">DOI</a>
+              target="_blank" rel="noopener noreferrer">DOI</a>
           )}
         </div>
       )}
       {meta.abstract && (
         <div className="rd-meta-abs-wrap">
-          <b className="kv rd-meta-abs-toggle"
-            onClick={() => setShowAbstract((v) => !v)}>
+          <b className="kv rd-meta-abs-toggle" role="button" tabIndex={0}
+            aria-expanded={showAbstract}
+            onClick={() => setShowAbstract((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              setShowAbstract((v) => !v);
+            }}>
             摘要 {showAbstract ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           </b>
           {showAbstract && (
@@ -147,13 +160,22 @@ export function SelectionPopup({ sel, targetLang, onClose, onHighlight, highligh
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const selSeqRef = useRef(0);   // 只接受最新一次选择的翻译结果（A 慢于 B 不得回写覆盖）
 
   useEffect(() => {
-    if (!sel) { setResult(null); setAdded(false); return; }
+    const seq = ++selSeqRef.current;
+    setAdded(false);   // 换一次选择就重置操作态（此前残留「已加入/已复制」）
+    setCopied(false);
+    if (!sel) { setResult(null); setLoading(false); return; }
     setLoading(true);
     translateSelection(sel.text, sel.context, targetLang)
-      .then(setResult)
-      .finally(() => setLoading(false));
+      .then((r) => { if (seq === selSeqRef.current) setResult(r); })
+      .catch(() => {
+        // 翻译失败不再静默空转：置空结果 → 渲染「（翻译不可用）」
+        if (seq === selSeqRef.current) setResult({ translation: "", term_hit: null, ok: false });
+      })
+      .finally(() => { if (seq === selSeqRef.current) setLoading(false); });
+    return () => { selSeqRef.current += 1; };   // 卸载作废在途响应
   }, [sel, targetLang]);
 
   if (!sel) return null;
@@ -180,19 +202,22 @@ export function SelectionPopup({ sel, targetLang, onClose, onHighlight, highligh
           )}
           <div className="rd-pop-acts">
             <button type="button" className="mini-btn"
+              disabled={!result.translation}
               onClick={() => {
                 const t = term?.term ?? sel.text.slice(0, 60);
                 const tr = term?.translation ?? result.translation;
-                if (t && tr) addTerm(t, tr).then(() => setAdded(true));
+                if (t && tr) addTerm(t, tr).then(() => setAdded(true))
+                  .catch(() => setAdded(false));   // 加入失败：不留在「已加入」假成功态
               }}>
               {added ? <>已加入 <Check size={12} /></> : "加入术语表"}
             </button>
             <button type="button" className="mini-btn"
               onClick={() => {
-                copyText(sel.text).then(() => {
+                copyText(sel.text).then((ok) => {
+                  if (!ok) throw new Error("clipboard unavailable");
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1500);
-                });
+                }).catch(() => setCopied(false));   // 复制失败不显示「已复制」
               }}>
               {copied ? <>已复制 <Check size={12} /></> : "复制原文"}
             </button>

@@ -18,6 +18,9 @@ export interface MemoryEvent {
   strength: number;
   layer: string;           // LML | SML（FadeMem 双层，P1 起迁移）
   source: string;          // llm | rule | manual | agent
+  /** 来源纪律：user=用户本人的陈述（假设/决定/偏好只认这一种）；literature=所引论文的
+   *  摘录（带 e_refs）。旧事件缺此字段时后端按 user 兜底。 */
+  origin?: "user" | "literature";
   entities: string[];
   meta: Record<string, unknown>;
   t_valid_from_iso: string | null;

@@ -70,6 +70,13 @@ def build_paper_labels(hits: list[dict]) -> dict[str, str]:
     return {pid: f"P{i + 1}" for i, pid in enumerate(papers)}
 
 
+# 送进「复核类」调用（检索面可答性判定 / 论断拆分）的证据包字符上限。生成回答时用的是
+# 完整证据包，复核却曾截到 6000 字符——每条证据最多 1200 字符，第五条起就被整条切掉：
+# 可答性判定看不见后面的证据，把有据可答的检索面判成「未获得直接证据」；论断拆分看不到
+# 答案里引用的 [E7]、[E8]。上限只防极端情况，常规证据包（十几条）远在限内。
+CONTEXT_CAP = 24000
+
+
 def format_context(hits: list[dict], time_window: dict | None = None) -> tuple[str, dict[int, dict]]:
     """hits → 显式编号 Evidence Pack（E1..En）；返回 (文本, eid→hit 映射用于后验与溯源)。
 
@@ -128,19 +135,42 @@ def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
     return out
 
 
+# 合并写法（[E2,E3] / [E2, E3] / [E2、E3] / [E2,3]）与前导零（[E02]）：模型偶尔不按
+# 「逐个 [E#]」的格式写。编号段整体捕获，再从中取全部数字
+_CIT_MERGED = re.compile(r"\[E(\d+(?:\s*[,，、;；]\s*E?\d+)*)\]", re.IGNORECASE)
+_CIT_LEAD = re.compile(r"[ \t]*\[E(\d+)\][ \t]*")
+_SPACE_BEFORE_PUNCT = re.compile(r"(\[E\d+\])[ \t]+([,.;:!?，。；：！？)])")
+
+
+def _normalize_citations(text: str) -> str:
+    """合并 / 前导零写法规范化成逐个 [E#]：[E2,E3] → [E2][E3]，[E02] → [E2]。
+
+    此前合并写法不匹配 CIT——既不被校验也不被剔除，原样留在正文里（前端也不认，
+    芯片渲染不出来），里面的编号还逃过了存在性校验，可能正是证据包里没有的编号。"""
+    def norm(m: re.Match) -> str:
+        return "".join(f"[E{int(n)}]" for n in re.findall(r"\d+", m.group(1)))
+    return _CIT_MERGED.sub(norm, text)
+
+
 def validate_citations(answer: str, eid_map: dict[int, dict]) -> tuple[str, list[str]]:
     """引用后验校验（L1 存在性）：每个 [E#] 的编号必须在本次证据包内，无效锚点剔除。"""
     guardrails: list[str] = []
     valid = set(eid_map)
+    answer = _normalize_citations(answer)
 
     def check(m: re.Match) -> str:
         n = int(m.group(1))
         if n in valid:
-            return m.group(0)
+            return m.group(0)   # 有效引用连同两侧空白原样保留
         guardrails.append(f"invalid_citation:E{n}")
+        # 无效引用连同两侧的空格 / 制表一起剔除，否则留下「结论 。」或行首多一个空格；
+        # 不吞换行（那是分段）
         return ""
 
-    cleaned = CIT.sub(check, answer)
+    cleaned = _CIT_LEAD.sub(check, answer)
+    if "invalid_citation" in "".join(guardrails) or any(g.startswith("invalid_citation:") for g in guardrails):
+        # 剔除后可能剩下「引用 空格 标点」（两个引用之间的空格留在了句号前）
+        cleaned = _SPACE_BEFORE_PUNCT.sub(r"\1\2", cleaned)
     if not CIT.search(answer):
         guardrails.append("no_citation_found")
     return cleaned, sorted(set(guardrails))

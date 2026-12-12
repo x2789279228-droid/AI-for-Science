@@ -15,7 +15,9 @@ router = APIRouter()   # 前缀由 routes 门面统一携带（防双 /api）
 
 @router.get("/audit/prompts")
 def audit_prompts(limit: int = 50):
-    rows = db.query("SELECT * FROM qa_logs ORDER BY ts DESC LIMIT ?", (min(limit, 200),))
+    # 下限必夹：SQLite 把负 LIMIT 当「不限」，?limit=-1 会倒出整张 qa_logs
+    rows = db.query("SELECT * FROM qa_logs ORDER BY ts DESC LIMIT ?",
+                    (max(1, min(limit, 200)),))
     versions = db.query(
         "SELECT COALESCE(NULLIF(prompt_version,''),'legacy') AS version, COUNT(*) AS n "
         "FROM qa_logs GROUP BY version ORDER BY n DESC")

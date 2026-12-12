@@ -8,6 +8,12 @@ R0 勘误（2026-12-03）：v4 收尾把脚本改为单一主题 + `audit_tm_tex
 新签名（sources=(标签, 路径) 列表），本测试当时未同步——基线上即为 9 ERROR + 1 FAIL。
 本文件对齐新 API；各用例断言语义与旧版逐字一致（绕过手法全拦截 / 近似类不误报 /
 缺失声明 fail-closed / 失败信息按类别陈述）。
+
+v5 勘误（2026-12-06）：v5 把脚本改为双主题（`parse_tokens` 返回 {light, dark} 两张令牌表，
+`audit()` 的时间机检查两套主题各查一遍），本测试当时又未同步——把两张表的字典当单张
+令牌表传进 `audit_tm_text`，令牌一律解不出，基线即 4 FAIL。现对齐双主题 API：
+`audit_tm_text` 按单套令牌表断言（语义与旧版逐字一致）；`audit()` 的全量门禁两套主题各
+计一次，同一处违规记 2 条，汇总行按类别陈述。
 """
 from __future__ import annotations
 
@@ -33,9 +39,11 @@ def audit_mod():
     return _load()
 
 
-@pytest.fixture(scope="module")
-def token_root(audit_mod):
-    return audit_mod.parse_tokens(audit_mod.DEFAULT_TOKENS.read_text(encoding="utf-8"))
+@pytest.fixture(scope="module", params=["light", "dark"], ids=lambda t: f"{t}-theme")
+def token_root(request, audit_mod):
+    """单套主题的令牌表（audit_tm_text 的口径）。亮 / 暗两面各跑一遍。"""
+    return audit_mod.parse_tokens(
+        audit_mod.DEFAULT_TOKENS.read_text(encoding="utf-8"))[request.param]
 
 
 BASE = ".tm-year { color: var(--ink); }\n.tm-stats { color: var(--ink); }\n"
@@ -91,13 +99,23 @@ def test_tm_text_missing_declaration_fails(audit_mod, token_root):
 
 
 def test_gate_message_names_failing_category(audit_mod, tmp_path):
-    """失败信息按类别陈述：只有时间机文字失败时，不得写成「核心文字对 FAIL」。"""
+    """失败信息按类别陈述：只有时间机文字失败时，不得写成「核心文字对 FAIL」。
+    全量门禁两套主题各查一遍——同一处违规记 2 条，且两条都归在时间机文字名下。"""
     bad = tmp_path / "globals.css"
     bad.write_text(BASE + ".tm-year { color: var(--accent); }\n", encoding="utf-8")
     report, fails = audit_mod.audit(audit_mod.DEFAULT_TOKENS, [("test", bad)])
-    assert fails == 1
+    assert fails == len(audit_mod.THEMES), "一处违规 × 两套主题"
     tail = report.split("== 汇总 ==")[-1]      # 只看结论行（表头的门禁说明本就含「核心文字对 FAIL」字样）
-    assert "时间机文字 FAIL=1" in tail
-    assert "核心文字对 FAIL=" not in tail
+    assert "时间机文字 FAIL=2" in tail
+    assert "核心文字对 FAIL=" not in tail and "非文字 FAIL=" not in tail
     # 证据计数：时间机的 WARN 计入汇总
     assert "WARN=" in tail
+
+
+def test_gate_summary_clean_when_nothing_fails(audit_mod):
+    """真实 tokens.css + 真实样式：门禁通过，汇总行不带任何失败类别。"""
+    report, fails = audit_mod.audit(audit_mod.DEFAULT_TOKENS, audit_mod.default_css_sources())
+    assert fails == 0
+    tail = report.split("== 汇总 ==")[-1]
+    assert "门禁通过" in tail and "FAIL=0" in tail
+    assert "时间机文字 FAIL" not in tail and "核心文字对 FAIL" not in tail

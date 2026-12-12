@@ -226,19 +226,21 @@ export function useGraphCanvas(
         }).catch(() => { /* 忽略 */ });
       }
       graphRef.current = null;
+      if (roT != null) window.clearTimeout(roT);   // 防抖计时器一并取消：销毁后不得再 resize 已死实例
       try { ro?.disconnect(); } catch { /* 忽略 */ }
     };
     // 容器尺寸自适应（修复：节点详情面板开合会改变画布宽度，autoFit 只在
     // 首次 render 生效——不跟随时图会缩成一小团挤在旧区域）。ResizeObserver
     // 防抖 200ms 后 resize + fitView。
+    let roT: number | null = null;   // 防抖计时器（局部变量；原先挂在 (ro as any)._t 上且清理时漏取消）
     const ro = new ResizeObserver((entries) => {
       const inst = graphRef.current;
       const box = containerRef.current;
       if (!inst || !box) return;
       const { width, height } = entries[0].contentRect;
       if (width < 50 || height < 50) return;   // 面板动画中间态忽略
-      clearTimeout((ro as any)._t);
-      (ro as any)._t = setTimeout(() => {
+      if (roT != null) window.clearTimeout(roT);
+      roT = window.setTimeout(() => {
         try {
           inst.resize(Math.round(width), Math.round(height));
           inst.fitView();

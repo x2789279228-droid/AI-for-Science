@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -78,14 +79,30 @@ def _memory_save(content: str, kind: str = "finding", subject: str = "",
 
     只写事件（append-only，source=agent 如实标注）；实体消解/建边/衰减由巩固 worker
     异步补——工具内零 LLM 调用，不阻塞问答主链路。会话/轮次溯源由 runner 置入
-    memory.turn_ctx（ContextVar，与 set_doc_mode 同机制）。与轮末抽取按同轮同内容去重。"""
+    memory.turn_ctx（ContextVar，与 set_doc_mode 同机制）。与轮末抽取按同轮同内容去重。
+
+    来源纪律与轮末抽取同口径（memory.extract）：假设 / 决定 / 偏好必须是用户本人说过的话
+    （落在 runner 置入的 question_ctx 里），否则拒绝并提示改记为文献摘录——agent 看到的
+    是论文证据，不设这道闸，论文结论就会从这里以「用户假设」的身份进记忆库。"""
     from ...memory import store
-    from ...memory.extract import turn_ctx
+    from ...memory.extract import _stated_by_user, question_ctx, turn_ctx
     conv, turn, thread_id = turn_ctx.get(("", 0, ""))
+    kind = (kind or "").strip()
+    if kind not in store.EVENT_KINDS:
+        raise ValueError(f"未知记忆类型 kind={kind}，合法值：{sorted(store.EVENT_KINDS)}")
+    if kind == "topic" or _stated_by_user(content, question_ctx.get(""), kind):
+        origin = "user"
+    elif kind in store.OWN_ONLY_KINDS:
+        raise ValueError(
+            f"{kind} 只能记用户本人在提问里说过的话；这条内容在用户提问里找不到依据。"
+            "论文里的结论请用 kind=finding 或 experiment_result 记为文献摘录。")
+    else:
+        origin = "literature"
     ev = store.add_event(kind, content, conversation_id=conv, turn=turn,
                          thread_id=thread_id, subject=subject[:60],
-                         importance=int(importance), source="agent")
-    return {"ok": True, "memory_id": ev["id"], "kind": ev["kind"],
+                         importance=int(importance), source="agent",
+                         meta={"origin": origin, "e_refs": []})
+    return {"ok": True, "memory_id": ev["id"], "kind": ev["kind"], "origin": origin,
             "note": "已写入记忆流（消解/建边由巩固 worker 异步补）"}
 
 
@@ -359,23 +376,84 @@ def _arxiv_search(query: str, max_results: int = 8) -> dict:
                 "error": f"{type(e).__name__}: {e}"[:120]}
 
 
+_MAX_PDF_BYTES = 100 * 1024 * 1024
+
+
+class _PdfTooLarge(Exception):
+    """下载内容超过 100MB 上限。"""
+
+
+def _read_pdf_body(resp) -> bytearray:
+    """把流式响应读全；超过上限即停（不再把剩下的上百 MB 读进内存）。"""
+    buf = bytearray()
+    for chunk in resp.iter_bytes():
+        buf.extend(chunk)
+        if len(buf) > _MAX_PDF_BYTES:
+            raise _PdfTooLarge
+    return buf
+
+
+def _download_guarded(url: str, max_hops: int = 5) -> bytearray:
+    """下载用户给出的链接：重定向逐跳手动跟随，**每一跳**（含首跳）都过 SSRF 护栏。
+
+    follow_redirects=True 时 httpx 只按首跳地址连接、不会重跑任何校验——公网地址 302 到
+    内网 / 云元数据地址即可绕过下载前的那一次校验。不合规抛 ValueError（消息可直接回给
+    调用方），超上限抛 _PdfTooLarge。arXiv 主源/备源不走这里（固定官方域名，保持自动跟随）。"""
+    from urllib.parse import urljoin
+
+    from ...netguard import ensure_public_http_url
+    cur = url
+    for _hop in range(max_hops + 1):
+        ensure_public_http_url(cur)
+        with httpx.stream("GET", cur, follow_redirects=False, timeout=180) as resp:
+            location = resp.headers.get("location") if resp.is_redirect else None
+            if location:
+                nxt = resp.next_request
+                cur = str(nxt.url) if nxt is not None else urljoin(cur, location)
+                continue
+            resp.raise_for_status()
+            return _read_pdf_body(resp)
+    raise ValueError("重定向次数过多")
+
+
 def _paper_download(arxiv_id: str = "", pdf_url: str = "") -> dict:
-    """下载 arXiv PDF（主源 arxiv.org，备源 export.arxiv.org）→ 复用 upload_pdf 入库+解析。"""
+    """下载 arXiv PDF（主源 arxiv.org，备源 export.arxiv.org）→ 复用 upload_pdf 入库+解析。
+
+    pdf_url 由服务端代为请求，先过 SSRF 护栏（工具可经 REST / Agent 两条路进来，护栏放在
+    这里而不是只放路由）；重定向的每一跳同样过护栏（见 _download_guarded）。"""
     if not arxiv_id and not pdf_url:
         return {"ok": False, "error": "arxiv_id_or_pdf_url_required"}
     aid = (arxiv_id or "").strip()
     sources = ([f"https://arxiv.org/pdf/{aid}", f"https://export.arxiv.org/pdf/{aid}"]
                if aid else [pdf_url])
+    if not aid:
+        from ...netguard import ensure_public_http_url
+        try:
+            ensure_public_http_url(pdf_url)
+        except ValueError as e:
+            return {"ok": False, "error": f"pdf_url_rejected:{e}"}
     last_err = ""
     for src in sources:
+        # ① 取字节：arXiv 固定主源/备源自动跟随重定向；用户链接逐跳校验
         try:
-            with httpx.stream("GET", src, follow_redirects=True, timeout=180) as resp:
-                resp.raise_for_status()
-                buf = bytearray()
-                for chunk in resp.iter_bytes():
-                    buf.extend(chunk)
-                    if len(buf) > 100 * 1024 * 1024:
-                        return {"ok": False, "error": "pdf_too_large_over_100mb"}
+            if aid:
+                with httpx.stream("GET", src, follow_redirects=True, timeout=180) as resp:
+                    resp.raise_for_status()
+                    buf = _read_pdf_body(resp)
+            else:
+                buf = _download_guarded(src)
+        except _PdfTooLarge:
+            return {"ok": False, "error": "pdf_too_large_over_100mb"}
+        except ValueError as e:
+            if not aid:
+                return {"ok": False, "error": f"pdf_url_rejected:{e}"[:160]}
+            last_err = f"{type(e).__name__}: {e}"
+            continue
+        except Exception as e:  # noqa: BLE001 —— 主源失败换备源
+            last_err = f"{type(e).__name__}: {e}"
+            continue
+        # ② 校验魔数并入库
+        try:
             if len(buf) < 1024 or bytes(buf[:5]) != b"%PDF-":
                 last_err = f"not_a_pdf:{src}"
                 continue
@@ -388,6 +466,7 @@ def _paper_download(arxiv_id: str = "", pdf_url: str = "") -> dict:
 
 def _pdf_parse(paper_id: str, wait_s: int = 90) -> dict:
     """触发解析并等待（评分表"异步 task_id"两种形态都给：等完返回结果 / 超时返回 job_id）。"""
+    wait_s = max(0, min(int(wait_s), 300))   # 钳制等待上限（评审：参数外露，防 5 分钟阻塞循环）
     rows = db.query("SELECT docir_path FROM papers WHERE id=?", (paper_id,))
     if rows and rows[0]["docir_path"]:
         return {"ok": True, "status": "already_parsed", "paper_id": paper_id}
@@ -447,6 +526,24 @@ def _github_repro(title: str) -> dict:
 
 
 _SANDBOX_PREAMBLE = (
+    # 评审加固·防线②：审计钩子（PEP 578，钩子一经注册不可被脚本移除/绕过）——
+    # 禁 socket 创建与连接、禁 os.system/subprocess/os.exec*/spawn/fork 族。
+    # 边界如实（不是完整沙箱）：①名单只管「禁网 + 禁起进程」，脚本仍可读文件系统内可读的
+    # 文件、写自身临时目录之外的位置；②ctypes 不在名单里——numpy / matplotlib 自身就要
+    # import 它，在 import 处拦会让绘图脚本全部失败，而经 sys.modules 取用也拦不住。
+    # 当前没有任何路由把用户代码送进来（工具未对 Agent 开放，唯一调用方 diagram 用
+    # repr() 字面量拼脚本）——将来若对外开放，须换成进程级隔离（容器 / 低权限账户 + rlimit）。
+    # 比 monkey-patch 更稳：C 层每次触发审计事件都会经过本钩子。
+    "import sys as _sys\n"
+    "def _sbx_guard(event, args):\n"
+    "    if event in ('socket.__new__', 'socket.connect', 'socket.bind',\n"
+    "                 'socket.getaddrinfo', 'socket.gethostbyname',\n"
+    "                 'socket.getservbyport', 'socket.sethostname',\n"
+    "                 'subprocess.Popen', 'os.system', 'os.exec', 'os.spawn',\n"
+    "                 'os.fork', 'os.startfile'):\n"
+    "        raise PermissionError('sandbox_blocked:' + event)\n"
+    "_sys.addaudithook(_sbx_guard)\n"
+    "del _sys, _sbx_guard\n"
     # matplotlib 为可选依赖（pip 组 sandbox）：未安装时非绘图脚本仍可执行；
     # CJK 字体族按序回退（容器=fonts-wqy-microhei / 宿主机=微软雅黑等）——
     # 无此行中文标签在 PNG 里渲染为方框
@@ -464,12 +561,31 @@ _SANDBOX_PREAMBLE = (
 )
 
 
+def _sandbox_env(tmp: Path) -> dict[str, str]:
+    """评审加固·防线③：子进程最小环境——不继承父进程 env（LLM 影响的脚本从此读不到
+    .env 注入的 API key/数据库路径等机密），仅保留本平台 Python/matplotlib 必需的
+    系统变量；临时目录指向沙箱 tmp（MPLCONFIGDIR 使 matplotlib 字体缓存不写用户目录）。"""
+    env: dict[str, str] = {"MPLCONFIGDIR": str(tmp), "TMPDIR": str(tmp),
+                           "TMP": str(tmp), "TEMP": str(tmp)}
+    if sys.platform == "win32":
+        for key in ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "PATHEXT"):
+            val = os.environ.get(key)
+            if val:
+                env[key] = val
+    else:
+        env["PATH"] = "/usr/bin:/bin"
+        env["HOME"] = str(tmp)
+        env["LANG"] = "C.UTF-8"
+    return env
+
+
 def _python_sandbox(code: str) -> dict:
-    """受限 Python 执行：独立子进程 `-I`（隔离 sys.path/环境变量）+ 30s 超时 + 临时目录。
+    """受限 Python 执行：独立子进程 `-I`（隔离 sys.path/PYTHON* 变量）+ 30s 超时
+    + 临时目录 + 最小 env（不继承父进程机密）+ 审计钩子禁网/禁子进程。
 
     matplotlib 预置 Agg 离线渲染；脚本结束时若存在 figure.png 自动收编到
-    data/figures/sandbox/。网络隔离口径见实现方案文档（演示环境无外网依赖，
-    子进程隔离 + 超时 + 只写临时目录为本实现的三道硬防线）。
+    data/figures/sandbox/。四道硬防线：-I 隔离、最小 env、审计钩子（socket/
+    subprocess/exec 族即抛）、30s 超时 + 只写临时目录。
     """
     tmp = Path(tempfile.mkdtemp(prefix="sbx_"))
     fig = tmp / "figure.png"
@@ -478,7 +594,8 @@ def _python_sandbox(code: str) -> dict:
     try:
         proc = subprocess.run([sys.executable, "-I", str(script)], check=False,
                               capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=30, cwd=str(tmp))
+                              errors="replace", timeout=30, cwd=str(tmp),
+                              env=_sandbox_env(tmp))
         image_path = None
         if fig.exists():
             dest = DATA_DIR / "figures" / "sandbox" / \

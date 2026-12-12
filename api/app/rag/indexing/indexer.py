@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from typing import Any
 
 from ... import cache, db
 from ...config import settings
+from ...log import logger
 from ...rag.cjk import cjk_bigram
 from .. import indexing as _pkg
 from .embeddings import _pack
@@ -110,7 +112,23 @@ def fts_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
             f" ORDER BY score LIMIT ?",
             (match, *paper_ids, top_k),
         )
-    except Exception:  # noqa: BLE001 —— FTS 查询失败返回空集
+    except sqlite3.OperationalError as e:
+        # 审查批 #1：FTS 故障一律返回空集（调用方契约不变），但不再静默——
+        # 此前 except Exception 吞掉锁/缺表/损坏等数据库级错误，Q&A 会把
+        # 「检索坏了」伪装成「库里没有」，用户只看到不知所以的「未找到」。
+        msg = str(e).lower()
+        if "fts5" in msg or "syntax" in msg:
+            # MATCH 语法问题（查询串由用户输入构造）= 查询侧降级，预期内
+            logger.warning(f"FTS 查询语法问题，按空集降级: {type(e).__name__}: {e}",
+                           module="indexer")
+        else:
+            # 数据库级故障（锁超时/缺表/损坏）：同样降级为空集，但必须大声留痕
+            logger.warning(f"FTS 检索数据库错误（空集降级，需排查）: {type(e).__name__}: {e}",
+                           module="indexer")
+        return []
+    except sqlite3.Error as e:  # 连接/事务等其它 SQLite 错误：同上，降级但留痕
+        logger.warning(f"FTS 检索数据库错误（空集降级，需排查）: {type(e).__name__}: {e}",
+                       module="indexer")
         return []
     return [_row_to_hit(r, score=-r["score"]) for r in rows]
 

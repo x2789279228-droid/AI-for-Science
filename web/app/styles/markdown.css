@@ -142,7 +142,14 @@
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 .md-body.ready .anchor-chip:hover { background: var(--hover-4); }
+/* 键盘焦点（chip 是带 tabIndex 的 role=button）：与悬停同底色；圆角沿用芯片自己的，
+   否则被全局 :focus-visible 的小圆角改掉 */
+.md-body.ready .anchor-chip[role="button"]:focus-visible { background: var(--hover-4); }
+.md-body .anchor-chip:focus-visible { border-radius: var(--radius-6); }
 .md-body:not(.ready) .anchor-chip { opacity: 0.55; cursor: default; }
+/* 定稿里查无此号的芯片：与等待态同灰度，但那是终态——不可点，悬停说明原因 */
+.md-body .anchor-chip[data-clickable="0"] { opacity: 0.55; cursor: default; }
+.md-body.ready .anchor-chip[data-clickable="0"]:hover { background: var(--hover-2); }
 .md-body .anchor-chip.m-cite { background: var(--hover-4); color: var(--ink); }
 .md-body .anchor-chip[data-fresh]::after {
   content: ""; width: 5px; height: 5px; margin-left: var(--space-05);

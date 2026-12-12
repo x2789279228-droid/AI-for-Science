@@ -15,10 +15,6 @@ from .. import db
 from ..config import settings
 from ..log import logger
 
-_VLM_AVAILABLE: bool | None = None
-_VLM_CHECKED_AT: float = 0.0
-_CHECK_TTL = 300  # seconds
-
 _DASHSCOPE_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 _DASHSCOPE_MODEL = "qwen-vl-max"
 
@@ -38,18 +34,13 @@ def _endpoint() -> tuple[str, str, str] | None:
 
 
 def available(force: bool = False) -> bool:
-    """VLM 是否可用（有 key 即认为可用；真实连通性在调用时失败静默降级）。"""
-    global _VLM_AVAILABLE, _VLM_CHECKED_AT
+    """VLM 是否可用（有 key 即认为可用；真实连通性在调用时失败静默降级）。
+
+    评审简化：旧实现残留 TTL/元组缓存机制（_VLM_AVAILABLE 恒被置 True，TTL 判断
+    是死逻辑），现收敛为纯配置存在性检查（force 形参保留以兼容既有调用方签名）。"""
     if not settings.vlm_enabled:
         return False
-    ep = _endpoint()
-    if not ep:
-        return False
-    now = time.time()
-    if _VLM_AVAILABLE is None or force or (now - _VLM_CHECKED_AT) > _CHECK_TTL:
-        _VLM_AVAILABLE = True  # 仅探测配置存在性；网络故障在调用层兜底
-        _VLM_CHECKED_AT = now
-    return _VLM_AVAILABLE
+    return _endpoint() is not None
 
 
 def image_data_url(png_bytes: bytes) -> str:

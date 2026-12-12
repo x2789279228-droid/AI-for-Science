@@ -4,7 +4,7 @@ from __future__ import annotations
 import queue as queue_mod
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import cache
 from .. import sse as sse_mod
@@ -16,6 +16,7 @@ from ..agents.insights import (
     reference_quality,
     survey,
 )
+from ..agents.insights import citations as _cite_mod
 from ..http import etag_json as _etag_json
 from ..services.graph import build_graph as _build_graph
 from ..services.graph import graph_cache as _graph_cache
@@ -34,7 +35,12 @@ def get_ref_quality(paper_id: str):
     row = db.query("SELECT doc_type FROM papers WHERE id=?", (paper_id,))[0]
     if (row["doc_type"] or "paper") == "general":
         raise HTTPException(400, "普通文档不支持引用含金量分析——该能力仅对学术文献开放")
-    return reference_quality(paper_id)
+    # 请求路径标记：未判的引用意图交后台线程补判（此前冷数据下同步等 6 批 LLM ≈ 31 秒）
+    _token = _cite_mod.REQUEST_PATH.set(True)
+    try:
+        return reference_quality(paper_id)
+    finally:
+        _cite_mod.REQUEST_PATH.reset(_token)
 
 
 @router.get("/graph")
@@ -140,14 +146,14 @@ def get_graph_sky(request: Request, paper_ids: str | None = None,
 
 
 class SummaryBody(BaseModel):
-    paper_ids: list[str]
+    paper_ids: list[str] = Field(max_length=64)   # 与问答同上限：每篇都会触发检索与 LLM 调用
     community_id: int
 
 
 @router.post("/graph/summary")
 def graph_summary(body: SummaryBody):
     """社区综述 SSE：status → delta（流式）→ final（含 claims/anchors，逐论断校验过）。"""
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:
@@ -205,7 +211,7 @@ def graph_survey(body: SurveyBody):
             return _SR(cached(), media_type="text/event-stream",
                        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         import json as _json
@@ -245,7 +251,7 @@ def future_checks_route(body: IdeasBody):
     verdict ∈ solved|partial|open|open_unverified（无外部证据=未验证，不冒充已排除）。"""
     if not body.paper_ids:
         raise HTTPException(400, "paper_ids 为空")
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         import json as _json
@@ -287,7 +293,7 @@ def _stream_by_sentence(text: str):
 
 
 class IdeasBody(BaseModel):
-    paper_ids: list[str]
+    paper_ids: list[str] = Field(max_length=64)   # 与问答同上限：每篇都会触发检索与 LLM 调用
 
 
 @router.post("/ideas")
@@ -295,7 +301,7 @@ def ideas(body: IdeasBody):
     """Future Work 去重过滤 SSE：status → final {solved, open, total}。"""
     if not body.paper_ids:
         raise HTTPException(400, "paper_ids 为空")
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:

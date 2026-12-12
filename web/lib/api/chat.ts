@@ -2,7 +2,7 @@
  *  Trace 回放兜底。SSE 帧解析复用 sse.consumeSSE。 */
 import { cachedJSON, invalidate as _invalidate } from "@/lib/data-cache";
 
-import { API } from "./client";
+import { API, httpError } from "./client";
 import { fetchQaTrace } from "./trace";
 import type { QaTrace, SSEHandlers } from "./types";
 import { consumeSSE } from "./sse";
@@ -10,7 +10,8 @@ import { consumeSSE } from "./sse";
 /** POST SSE 流式问答。conversationId 可选：断点续跑按会话归属，缺省由后端生成。
  * agent 为 UI 强制指定的 Agent（auto/reader/…），最高路由优先级，缺省 auto。
  * docMode：paper（学术文献）| general（普通文档）——决定后端工具/意图白名单。
- * thinking：深度思考（ChatGLM 模式）开关，responder 流式 reasoning_delta。 */
+ * thinking：深度思考（ChatGLM 模式）开关，responder 流式 reasoning_delta。
+ * signal：卸载/取消时中断下载（useChatStream 按 run 传入）。 */
 export async function streamChat(
   question: string,
   paperIds: string[],
@@ -18,7 +19,8 @@ export async function streamChat(
   conversationId?: string,
   agent: string = "auto",
   docMode: "paper" | "general" = "paper",
-  thinking: boolean = true
+  thinking: boolean = true,
+  signal?: AbortSignal
 ): Promise<void> {
   const resp = await fetch(`${API}/api/chat`, {
     method: "POST",
@@ -31,23 +33,24 @@ export async function streamChat(
       doc_mode: docMode,
       thinking,
     }),
+    signal,
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   await consumeSSE(resp, on);
 }
 
 /** 断点续跑：从最近 checkpoint 继续失败的线程，SSE 事件协议与 streamChat 一致。 */
-export async function resumeChat(threadId: string, on: SSEHandlers): Promise<void> {
+export async function resumeChat(threadId: string, on: SSEHandlers, signal?: AbortSignal): Promise<void> {
   const resp = await fetch(
-    `${API}/api/chat/${encodeURIComponent(threadId)}/resume`, { method: "POST" });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+    `${API}/api/chat/${encodeURIComponent(threadId)}/resume`, { method: "POST", signal });
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   await consumeSSE(resp, on);
 }
 
 /** 停止生成（协作式）：后端置位取消标志，responder 中断并以已生成部分收尾。 */
 export async function stopChat(threadId: string): Promise<void> {
   const r = await fetch(`${API}/api/chat/${encodeURIComponent(threadId)}/stop`, { method: "POST" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
 }
 
 // ---------------- 会话管理（ChatGLM 式会话侧栏数据源） ----------------
@@ -83,9 +86,10 @@ export async function listConversations(
   return d.conversations;
 }
 
-export async function getConversationTurns(conversationId: string): Promise<TurnRecord[]> {
+/** 会话轮次。force=true 绕过 10s 缓存：在途轮次（running）的轮询必须每次都回源。 */
+export async function getConversationTurns(conversationId: string, force = false): Promise<TurnRecord[]> {
   const d = await cachedJSON<{ turns: TurnRecord[] }>(
-    `${API}/api/conversations/${encodeURIComponent(conversationId)}/turns`, 10000);
+    `${API}/api/conversations/${encodeURIComponent(conversationId)}/turns`, 10000, { force });
   return d.turns;
 }
 
@@ -95,7 +99,7 @@ export async function renameConversation(conversationId: string, title: string):
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title }),
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   _invalidate("api/conversations");
 }
 
@@ -103,7 +107,7 @@ export async function deleteConversation(conversationId: string): Promise<void> 
   const r = await fetch(`${API}/api/conversations/${encodeURIComponent(conversationId)}`, {
     method: "DELETE",
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   _invalidate("api/conversations");
 }
 

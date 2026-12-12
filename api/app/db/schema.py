@@ -1,7 +1,9 @@
 """SQLite SCHEMA（R9 自 db.py 逐字迁出）：papers/chunks(FTS5)/jobs/qa_logs/references 等全量 DDL。
 
-**DDL 逐字节不变**——data-real 快照与用户现有库必须零迁移可开
-（tests/contract/test_ddl_contract.py 钉住）。"""
+历史 DDL 逐字节不变（data-real 快照与用户现有库零迁移可开）；审查批的唯一新增是
+annotations 表（自 annotation_routes 的请求时 ad-hoc DDL 迁入，列定义与其逐字一致——
+存量库已建该表时 CREATE TABLE IF NOT EXISTS 为 no-op）。配套索引走 migrations._migrate_indexes。
+（tests/contract/test_ddl_contract.py 钉住最终形态，有意变更须再生金样。）"""
 from __future__ import annotations
 
 SCHEMA = """
@@ -374,4 +376,18 @@ CREATE TABLE IF NOT EXISTS memory_edges (
   UNIQUE(src, dst, relation)
 );
 CREATE INDEX IF NOT EXISTS idx_mem_edges_dst ON memory_edges(dst, status);
+
+-- 读书台注释层（子午星图 P5）：划线/批注持久化（审查批 #12：自 annotation_routes
+-- 的请求时 ad-hoc DDL 迁入 SCHEMA——不再每请求抢写锁建表，且纳入 DDL 契约）
+CREATE TABLE IF NOT EXISTS annotations (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL DEFAULT '',
+  paper_id TEXT NOT NULL,
+  block_id TEXT DEFAULT '',
+  page INTEGER DEFAULT 1,
+  quote TEXT DEFAULT '',
+  note TEXT DEFAULT '',
+  bbox_json TEXT DEFAULT '[]',
+  created_at REAL NOT NULL
+);
 """

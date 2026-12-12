@@ -7,7 +7,7 @@
  * MemoryBriefCard 研究简报卡 / MemoryLocModal 会话轮次回放浮层。
  */
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Anchor, API, BriefItem, Claim, CompareCell, CompareTable, FinalEvent, GraphData, Hit, MemoryAnchor,
   MemoryBriefEvent, Outline, TraceCard,
@@ -19,6 +19,14 @@ import { AlertCircle, Check, ChevronRight, X } from "@/components/icons";
 import { guardLabel, secName } from "./chat-shared";
 
 type EvidenceHandler = (eid?: string, anchor?: Anchor, quote?: string) => void;
+
+/** span/div chip 的键盘可达（role+tabIndex+Enter/Space 的最小公共片段）。 */
+const keyActivate = (fn: () => void) => (e: React.KeyboardEvent) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  e.stopPropagation();
+  fn();
+};
 
 /** 证据浮层定位：anchor（paper/page/bbox）+ 可选引文与编号。 */
 export interface EvidenceLoc {
@@ -38,7 +46,10 @@ export function Pipeline({ cards, done }: { cards: TraceCard[]; done?: boolean }
     } else chips.push(c.title);
   }
   return (
-    <div className={`pipeline acc${open ? " open" : ""}`} onClick={() => setOpen((o) => !o)}>
+    <div className={`pipeline acc${open ? " open" : ""}`} role="button" tabIndex={0}
+      aria-expanded={open}
+      onClick={() => setOpen((o) => !o)}
+      onKeyDown={keyActivate(() => setOpen((o) => !o))}>
       <div className="pipe-row">
         {chips.map((t, i) => (
           <span key={i} className="pipe-step">
@@ -149,7 +160,7 @@ export function CompareTableView({ table, anchors, onEvidence }: {
         <tbody>
           {table.rows.map((r) => (
             <tr key={r.dimension}>
-              <td className="dim">
+              <td className="dim" title={r.dimension}>
                 {r.dimension}
                 {r.conflict && <span className="badge warn" title="双侧数值集合不相交——请人工核对原文（冲突双侧并列，系统不裁决）">
                   <AlertCircle size={12} />冲突</span>}
@@ -159,10 +170,18 @@ export function CompareTableView({ table, anchors, onEvidence }: {
                   {c.found ? (
                     <>
                       <span className={`chip accent anchor-chip ${anchorForChunk(c.chunk_id) ? "clickable" : ""}`}
+                        role={anchorForChunk(c.chunk_id) ? "button" : undefined}
+                        tabIndex={anchorForChunk(c.chunk_id) ? 0 : undefined}
                         onClick={() => {
                           const a = anchorForChunk(c.chunk_id);
                           if (a) onEvidence?.(c.eid, a, c.quote);
                         }}
+                        onKeyDown={anchorForChunk(c.chunk_id)
+                          ? keyActivate(() => {
+                            const a = anchorForChunk(c.chunk_id);
+                            if (a) onEvidence?.(c.eid, a, c.quote);
+                          })
+                          : undefined}
                         title={anchorForChunk(c.chunk_id) ? "点击查看原文页 + 高亮" : undefined}>
                         {c.eid ? `${c.eid} · ` : ""}原文 p{c.page ?? 1} · §{secName(c.section_path ?? "")}
                       </span>
@@ -230,7 +249,9 @@ export function Claims({ claims, anchors, hits, onEvidence }: {
               className={`claim ${c.status === "unsupported" ? "unverified"
                 : c.status === "absent" ? "absent"
                 : c.status === "needs_check" ? "needs-check" : ""}`}
-              onClick={() => setOpen(open === i ? null : i)}>
+              role="button" tabIndex={0} aria-expanded={open === i}
+              onClick={() => setOpen(open === i ? null : i)}
+              onKeyDown={keyActivate(() => setOpen(open === i ? null : i))}>
               <div className="claim-row">
                 {c.status === "supported"
                   ? <span className="badge ok"><Check size={12} />已验证</span>
@@ -263,10 +284,12 @@ export function Claims({ claims, anchors, hits, onEvidence }: {
                     const a = a0 && s.block_bbox?.length === 4 ? { ...a0, bbox: s.block_bbox } : a0;
                     return (
                       <span key={k} className="chip anchor-chip clickable"
+                        role="button" tabIndex={0}
                         onClick={(e) => {
                           e.stopPropagation();
                           onEvidence?.(s.eid, a, s.quote);
                         }}
+                        onKeyDown={keyActivate(() => onEvidence?.(s.eid, a, s.quote))}
                         title={a ? `点击查看原文 p${s.page}${s.block_bbox ? "（原句块级高亮）" : ""}` : undefined}>
                         {s.eid ? `${s.eid} · ` : ""}p{s.page} §{secName(s.section_path)}
                       </span>
@@ -297,12 +320,39 @@ export function Claims({ claims, anchors, hits, onEvidence }: {
   );
 }
 
+/** 浮层的最小 dialog 语义：开时聚焦浮层、关时还原焦点、Esc 关闭（在 document 捕获段
+ *  截停，不再让全局 Esc 处理器——如退出沉浸——同时触发）。 */
+function useDialogA11y(onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      prev?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return ref;
+}
+
 /** 原文溯源浮层：PDF 画布渲染对应页 + bbox 红框高亮；无 PDF 数据时回退引文卡片。 */
 export function EvidenceModal({ loc, onClose }: { loc: EvidenceLoc; onClose: () => void }) {
   const { anchor: a, quote, eid } = loc;
+  const dialogRef = useDialogA11y(onClose);
   return (
     <div className="ev-overlay" onClick={onClose}>
-      <div className="ev-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="ev-modal" role="dialog" aria-modal="true"
+        aria-label={eid ? `${eid} 原文溯源` : "原文溯源"}
+        ref={dialogRef} tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}>
         <div className="ev-head">
           <b>{eid ? `${eid} · ` : ""}原文溯源</b>
           <span className="chip accent">p{a.page} · §{secName(a.section_path)}</span>
@@ -452,6 +502,8 @@ export function MemoryBriefCard({ brief, onReplay, collapsed = false }: {
                 {it.evidence.slice(0, 4).map((e, i) => (
                   <span key={i} className="chip anchor-chip clickable" data-testid="memory-evidence-chip"
                     data-clickable={e.thread_id ? "1" : "0"}
+                    role={e.thread_id ? "button" : undefined}
+                    tabIndex={e.thread_id ? 0 : undefined}
                     title={e.thread_id ? "点击回放该轮问答（M# 会话回放）" : "图谱边证据（无会话上下文）"}
                     onClick={() => {
                       if (!e.thread_id) return;
@@ -460,7 +512,14 @@ export function MemoryBriefCard({ brief, onReplay, collapsed = false }: {
                         turn: e.turn, thread_id: e.thread_id, content: e.content,
                         ts: e.ts_iso ? Date.parse(e.ts_iso) / 1000 : 0,
                       });
-                    }}>
+                    }}
+                    onKeyDown={e.thread_id ? keyActivate(() => {
+                      onReplay(e.memory_id || `M${i + 1}`, {
+                        memory_id: e.memory_id, kind: e.kind, conversation_id: e.conversation_id,
+                        turn: e.turn, thread_id: e.thread_id, content: e.content,
+                        ts: e.ts_iso ? Date.parse(e.ts_iso) / 1000 : 0,
+                      });
+                    }) : undefined}>
                     {e.relation ? `${e.relation} · ` : ""}{e.content.slice(0, 26)}…
                   </span>
                 ))}
@@ -482,9 +541,13 @@ export function MemoryLocModal({ loc, onOpenConv, onClose }: {
 }) {
   const { mid, a } = loc;
   const when = a.ts ? new Date(a.ts * 1000).toLocaleString() : "";
+  const dialogRef = useDialogA11y(onClose);
   return (
     <div className="ev-overlay" onClick={onClose}>
-      <div className="ev-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="ev-modal" role="dialog" aria-modal="true"
+        aria-label={`${mid} 会话轮次回放`}
+        ref={dialogRef} tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}>
         <div className="ev-head">
           <b>{mid} · 会话轮次回放</b>
           <span className="chip accent">{a.kind}</span>

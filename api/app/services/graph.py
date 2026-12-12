@@ -9,6 +9,7 @@ from __future__ import annotations
 from fastapi import HTTPException
 
 from .. import cache, db
+from ..agents.insights import citations as _cite_mod
 from ..agents.insights import classify_citations, enrich
 from ..agents.tools import _citation_graph
 
@@ -38,7 +39,13 @@ def build_graph(ids: list[str], weighted: bool) -> dict:
     graph = _citation_graph(ids)
     g = enrich(graph)
     if weighted:
-        w = classify_citations(ids, graph=graph)   # 复用已建图（此前内部重复建一遍）
+        # 请求路径标记：未判的引用意图交后台线程补判，本次不阻塞在 LLM 批次上
+        # （此前冷缓存首访要同步等 6 批 LLM ≈ 45 秒）
+        _token = _cite_mod.REQUEST_PATH.set(True)
+        try:
+            w = classify_citations(ids, graph=graph)   # 复用已建图（此前内部重复建一遍）
+        finally:
+            _cite_mod.REQUEST_PATH.reset(_token)
         weight_map = {f"{e['source']}|{e['target']}": e for e in w["edges"]}
         g["edges"] = [weight_map.get(f"{e['source']}|{e['target']}",
                                      {"source": e["source"], "target": e["target"],

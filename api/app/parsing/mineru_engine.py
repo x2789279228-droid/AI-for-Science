@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -48,56 +49,63 @@ def parse(pdf_path: str | Path, progress: ProgressCb | None = None,
 
     timeout_s：覆盖默认超时（长文档批切页按段页数收窄，见 longdoc.parse_long_pdf）。
     cancel_check：协作式取消——每秒轮询，命中即 terminate/kill 子进程并抛 ParseCancelled。
+    失败路径（超时/非零退出/异常/取消）清理本次调用自建的时间戳输出目录，
+    防 data/parsing 孤儿目录累积；调用方显式传入的 out_dir 归调用方管理，不动。
     """
     pdf_path = Path(pdf_path)
+    own_out_dir = out_dir is None
     out_dir = Path(out_dir) if out_dir else DOCIR_DIR.parent / "parsing" / \
         f"{pdf_path.stem}_{int(time.time())}"
     out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        if progress:
+            progress(0.05, f"MinerU 解析中（{pdf_path.name}）…")
+        env = dict(os.environ)
+        env["MINERU_MODEL_SOURCE"] = env.get("MINERU_MODEL_SOURCE", "modelscope")
+        deadline = time.monotonic() + (timeout_s or settings.mineru_timeout_s)
+        # stderr 落临时文件而非 PIPE：避免长时运行撑满管道缓冲把子进程卡死
+        import tempfile
 
-    if progress:
-        progress(0.05, f"MinerU 解析中（{pdf_path.name}）…")
-    env = dict(os.environ)
-    env["MINERU_MODEL_SOURCE"] = env.get("MINERU_MODEL_SOURCE", "modelscope")
-    deadline = time.monotonic() + (timeout_s or settings.mineru_timeout_s)
-    # stderr 落临时文件而非 PIPE：避免长时运行撑满管道缓冲把子进程卡死
-    import tempfile
+        with tempfile.TemporaryFile() as err_f:
+            try:
+                proc = subprocess.Popen(
+                    [settings.mineru_cmd, "-p", str(pdf_path), "-o", str(out_dir), "-m", "auto"],
+                    stdout=subprocess.DEVNULL, stderr=err_f, env=env)
+            except FileNotFoundError as e:
+                raise RuntimeError(f"mineru CLI 不存在：{settings.mineru_cmd}") from e
+            while True:
+                code = proc.poll()
+                if code is not None:
+                    break
+                if cancel_check is not None and cancel_check():
+                    _kill(proc)
+                    raise ParseCancelled(f"MinerU 解析已取消（{pdf_path.name}）")
+                if time.monotonic() > deadline:
+                    _kill(proc)
+                    raise RuntimeError(f"MinerU 超时（>{timeout_s or settings.mineru_timeout_s}s）")
+                time.sleep(1.0)
+            if code != 0:
+                err_f.seek(max(0, err_f.seek(0, 2) - 2000))
+                err_tail = err_f.read().decode("utf-8", "ignore")[-400:]
+                raise RuntimeError(f"MinerU 失败 rc={code}: {err_tail or '无 stderr 输出'}")
 
-    with tempfile.TemporaryFile() as err_f:
-        try:
-            proc = subprocess.Popen(
-                [settings.mineru_cmd, "-p", str(pdf_path), "-o", str(out_dir), "-m", "auto"],
-                stdout=subprocess.DEVNULL, stderr=err_f, env=env)
-        except FileNotFoundError as e:
-            raise RuntimeError(f"mineru CLI 不存在：{settings.mineru_cmd}") from e
-        while True:
-            code = proc.poll()
-            if code is not None:
-                break
-            if cancel_check is not None and cancel_check():
-                _kill(proc)
-                raise ParseCancelled(f"MinerU 解析已取消（{pdf_path.name}）")
-            if time.monotonic() > deadline:
-                _kill(proc)
-                raise RuntimeError(f"MinerU 超时（>{timeout_s or settings.mineru_timeout_s}s）")
-            time.sleep(1.0)
-        if code != 0:
-            err_f.seek(max(0, err_f.seek(0, 2) - 2000))
-            err_tail = err_f.read().decode("utf-8", "ignore")[-400:]
-            raise RuntimeError(f"MinerU 失败 rc={code}: {err_tail or '无 stderr 输出'}")
-
-    middle_path = _find_middle(out_dir)
-    if middle_path is None:
-        raise RuntimeError(f"MinerU 未产出 middle.json（输出目录 {out_dir}）")
-    if progress:
-        progress(0.6, "MinerU 完成 → middle.json 映射 DocIR")
-    middle = json.loads(middle_path.read_text(encoding="utf-8"))
-    docir = middle_to_docir(middle, pdf_path, page_offset=page_offset,
-                            base_dir=middle_path.parent)
-    docir["meta"]["mineru_output"] = str(middle_path.parent)
-    if progress:
-        progress(0.75, f"middle.json → {len(docir['blocks'])} blocks / "
-                       f"{len(docir['tables'])} tables / {len(docir['figures'])} figures")
-    return docir
+        middle_path = _find_middle(out_dir)
+        if middle_path is None:
+            raise RuntimeError(f"MinerU 未产出 middle.json（输出目录 {out_dir}）")
+        if progress:
+            progress(0.6, "MinerU 完成 → middle.json 映射 DocIR")
+        middle = json.loads(middle_path.read_text(encoding="utf-8"))
+        docir = middle_to_docir(middle, pdf_path, page_offset=page_offset,
+                                base_dir=middle_path.parent)
+        docir["meta"]["mineru_output"] = str(middle_path.parent)
+        if progress:
+            progress(0.75, f"middle.json → {len(docir['blocks'])} blocks / "
+                           f"{len(docir['tables'])} tables / {len(docir['figures'])} figures")
+        return docir
+    except BaseException:
+        if own_out_dir:   # 只清本次自建目录；成功时保留（mineru_output/cleanup 删除级联用）
+            shutil.rmtree(out_dir, ignore_errors=True)
+        raise
 
 
 def _kill(proc: subprocess.Popen) -> None:
@@ -390,6 +398,8 @@ def _calibrate(pages: list[dict], pdf_path: Path, page_offset: int) -> str:
     """抽一个文本层页，比较 MinerU 文本块与 PyMuPDF 文本块的平均 IoU。
 
     返回应使用的坐标变换："none" 或 "flip"（y 轴翻转）。无文本层页 → "none"。
+    page_offset 参数仅为调用方签名兼容保留：标定一律按段内页号（pdf_path 即本次
+    middle.json 对应的段 PDF），不参与页定位。
     """
     doc = fitz.open(pdf_path)
     try:
@@ -397,7 +407,10 @@ def _calibrate(pages: list[dict], pdf_path: Path, page_offset: int) -> str:
             page_idx = int(page.get("page_idx", 0))
             if page_idx >= doc.page_count:
                 continue
-            pym = doc[page_idx + page_offset]
+            # pdf_path 即本次 middle.json 对应的（段）PDF：标定按段内页号取页——
+            # 旧实现 doc[page_idx + page_offset] 在批切页第 2 段起越界（IndexError
+            # 被调用方 except 吞掉 → 标定恒 none，需 y 翻转的环境高亮框全错位）
+            pym = doc[page_idx]
             pw, ph = page.get("page_size") or (pym.rect.width, pym.rect.height)
             pw, ph = float(pw) or 1.0, float(ph) or 1.0
             pm_rects = []

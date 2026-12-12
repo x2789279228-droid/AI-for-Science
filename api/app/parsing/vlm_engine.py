@@ -1,9 +1,12 @@
 """扫描件 VLM 引擎：Qwen-VL 整页结构化 → DocIR（方案 docs/01 §4.2 扫描件通道）。
 
-- parse_scanned：扫描件全文档逐页 VLM（有文本层的页跳过，节约调用）
-- rescue_blank_pages：灰区文档的空白页逐页救援（评分表口径"只对失败页调用"）
-- 诚实标注：VLM 页块 bbox 为全页占位（无版面坐标），meta.scanned_pages 留痕，
-  前端显示"扫描件 · 识别结果可能不准"徽章；调用失败该页退回空层不冒充。
+- parse_scanned：扫描件路由引擎。有文本层的页走 PyMuPDF 同口径解析（复用
+  pipeline.parse_pdf 逐页抽取，不调 VLM 省调用），无文本层的页逐页 VLM，按页序并入
+- rescue_blank_pages：灰区文档的空白页逐页救援（评分表口径"只对失败页调用"；
+  上限 _MAX_RESCUE_PAGES 页防账单失控，截断如实记 meta.rescue_capped）
+- 诚实标注：VLM 页块 bbox 为全页占位（无版面坐标），meta.scanned_pages /
+  text_layer_pages / vlm_failed_pages 留痕，前端显示"扫描件 · 识别结果可能不准"
+  徽章；调用失败该页退回空层不冒充。
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ from .pipeline import (
     _mark_appendix,
     _parse_references,
     backfill_sections,
+    parse_pdf,
 )
 from .tables import parse_md_table
 
@@ -39,6 +43,8 @@ _FORMULA_LINE = re.compile(r"^\$\$(.+?)\$\$\s*$")
 _FIG_CAPTION = re.compile(r"^\[图\]\s*(.+)$")
 _BBOX_TAG = re.compile(r"^<<bbox:(\d{1,4}),(\d{1,4}),(\d{1,4}),(\d{1,4})>>\s*")
 _RENDER_DPI = 150
+_RENDER_MAX_PX = 2200    # 渲染位图最长边像素上限（巨型 MediaBox 防数百 MB 内存分配）
+_MAX_RESCUE_PAGES = 30   # 灰区救援单次调用页数上限（防整本空白页 × VLM 账单失控）
 
 
 def _parse_bbox_prefix(line: str) -> tuple[str, list[float] | None]:
@@ -62,8 +68,16 @@ def available() -> bool:
 
 
 def render_page_png(doc: fitz.Document, pageno: int) -> bytes:
+    """页 → PNG 字节。DPI 目标 _RENDER_DPI；最长边超 _RENDER_MAX_PX 时按页面实际
+    矩形收缩缩放矩阵 clamp（巨型 MediaBox 按裸 DPI 渲染会产生数百 MB 位图）。
+    未触线的普通页走原 dpi 路径，渲染结果与历史逐字节一致。"""
     page = doc[pageno]
-    pix = page.get_pixmap(dpi=_RENDER_DPI)
+    longest = max(abs(page.rect.width), abs(page.rect.height)) * _RENDER_DPI / 72.0
+    if longest > _RENDER_MAX_PX:
+        scale = _RENDER_DPI / 72.0 * (_RENDER_MAX_PX / longest)
+        pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale))
+    else:
+        pix = page.get_pixmap(dpi=_RENDER_DPI)
     return pix.tobytes("png")
 
 
@@ -238,15 +252,47 @@ def _assemble(docir: dict, parts: list[dict], pdf_path: Path, page_count: int) -
     return docir
 
 
+def _text_page_runs(pages: list[int]) -> list[tuple[int, int]]:
+    """升序页号列表 → 连续段 (首页, 末页) 闭区间（每段一次 PyMuPDF 解析调用）。"""
+    runs: list[tuple[int, int]] = []
+    for p in pages:
+        if runs and p == runs[-1][1] + 1:
+            runs[-1] = (runs[-1][0], p)
+        else:
+            runs.append((p, p))
+    return runs
+
+
 def parse_scanned(pdf_path: str | Path, progress: ProgressCb | None = None,
                   cancel_check: CancelCheck | None = None) -> dict:
-    """扫描件全文档：逐页 VLM（跳过有文本层的页，只对失败页调用）。"""
+    """扫描件路由引擎：有文本层的页走 PyMuPDF 同口径解析（不调 VLM，省调用），
+    无文本层的页逐页 VLM，全部按页序并入同一 DocIR。
+
+    此前有文本层的页被整体跳过：OCR 文本层扫描件解析成 0 块、混合文档文本页
+    整页丢失。现复用 pipeline.parse_pdf 的逐页抽取（阅读顺序/表格/裁图与
+    PyMuPDF 通道逐块同口径），meta 如实区分三类页：
+    text_layer_pages（PyMuPDF 解析）/ scanned_pages（VLM 识别）/
+    vlm_failed_pages（VLM 调用无产出，诚实留痕不冒充）。
+    """
     pdf_path = Path(pdf_path)
     doc = fitz.open(pdf_path)
     n = doc.page_count
     char_counts = [len(p.get_text("text").strip()) for p in doc]
+    doc.close()
+    text_layer_pages = [i for i, c in enumerate(char_counts) if c >= 50]
     scanned_pages = [i for i, c in enumerate(char_counts) if c < 50]
+
     parts: list[dict] = []
+    vlm_pages: list[int] = []
+    vlm_failed_pages: list[int] = []
+    # 有文本层的页：连续段一次 pipeline.parse_pdf（块形态/类型归一/裁图与主通道一致）
+    for a, b in _text_page_runs(text_layer_pages):
+        if cancel_check is not None and cancel_check():
+            raise ParseCancelled(f"扫描件解析已取消（第 {a} 页边界）")
+        part = parse_pdf(pdf_path, pages=(a, b + 1), cancel_check=cancel_check)
+        parts.append({"page": a, "blocks": part["blocks"], "tables": part["tables"],
+                      "figures": part["figures"]})
+    doc = fitz.open(pdf_path)
     done = 0
     try:
         for pageno in scanned_pages:
@@ -255,10 +301,13 @@ def parse_scanned(pdf_path: str | Path, progress: ProgressCb | None = None,
             md = vision.vlm_chat(PAGE_PROMPT, [render_page_png(doc, pageno)],
                                  module="vlm_parse", audit_prompt=f"scanned p{pageno + 1}"
                                  f" prompt={PROMPT_VERSION}", max_tokens=3600)
-            if md:
-                parts.append(markdown_to_docir(md, pageno))
+            part = markdown_to_docir(md, pageno) if md else \
+                {"blocks": [], "tables": [], "figures": [], "page": pageno}
+            parts.append(part)
+            if part["blocks"] or part["tables"] or part["figures"]:
+                vlm_pages.append(pageno)
             else:
-                parts.append({"blocks": [], "tables": [], "figures": [], "page": pageno})
+                vlm_failed_pages.append(pageno)
             done += 1
             if progress:
                 progress(0.05 + 0.75 * done / max(len(scanned_pages), 1),
@@ -266,22 +315,29 @@ def parse_scanned(pdf_path: str | Path, progress: ProgressCb | None = None,
     finally:
         doc.close()
     docir: dict[str, Any] = {}
-    _assemble(docir, parts, pdf_path, n)
+    _assemble(docir, parts, pdf_path, n)   # 按页序合并 + id 重排 + 章节/文献回填
+    docir["meta"]["text_layer_pages"] = text_layer_pages
     docir["meta"]["scanned_pages"] = scanned_pages
-    docir["meta"]["vlm_failed_pages"] = [p for p, part in zip(scanned_pages, parts)
-                                         if not part["blocks"] and not part["tables"]]
+    docir["meta"]["vlm_pages"] = vlm_pages
+    docir["meta"]["vlm_failed_pages"] = vlm_failed_pages
     docir["meta"]["vlm_prompt"] = PROMPT_VERSION
     docir["meta"]["vlm_bbox_mode"] = "grounding" if any(
         not b.get("bbox_estimated") for b in docir.get("blocks", [])) else "placeholder"
     if not docir.get("blocks") and not docir.get("tables"):
-        docir["meta"]["parse_empty"] = True   # 全页识别失败：诚实标注，功能上无产出
+        docir["meta"]["parse_empty"] = True   # 全部页无产出：诚实标注，功能上无产出
     return docir
 
 
 def rescue_blank_pages(pdf_path: str | Path, docir: dict,
                        progress: ProgressCb | None = None,
                        cancel_check: CancelCheck | None = None) -> dict:
-    """灰区文档救援：对 PyMuPDF 解析后仍近乎空白的页逐页 VLM，块并入 DocIR。"""
+    """灰区文档救援：对 PyMuPDF 解析后仍近乎空白的页逐页 VLM，块并入 DocIR。
+
+    上限 _MAX_RESCUE_PAGES 页：超出部分不调 VLM（账单防线），截断如实记
+    meta.rescue_capped=True + rescue_skipped_pages（页号列表）。
+    救援块按页序并入（此前甩在末尾）、id 全局重排（此前从 b1 重排与正文撞号）、
+    与正文一起重跑章节回填（此前救援块无 section_path）。
+    """
     pdf_path = Path(pdf_path)
     doc = fitz.open(pdf_path)
     try:
@@ -293,6 +349,10 @@ def rescue_blank_pages(pdf_path: str | Path, docir: dict,
              and p < docir["meta"]["page_count"]]
     if not blank:
         return docir
+    if len(blank) > _MAX_RESCUE_PAGES:
+        docir["meta"]["rescue_capped"] = True
+        docir["meta"]["rescue_skipped_pages"] = blank[_MAX_RESCUE_PAGES:]
+        blank = blank[:_MAX_RESCUE_PAGES]
 
     rescued: list[dict] = []
     for i, pageno in enumerate(blank):
@@ -313,13 +373,27 @@ def rescue_blank_pages(pdf_path: str | Path, docir: dict,
     if not rescued:
         return docir
 
-    for part in rescued:
-        docir["blocks"].extend(part["blocks"])
-        docir["tables"].extend(part["tables"])
-        docir["figures"].extend(part["figures"])
+    # 救援块并入：页序稳定排序（救援页原为空白页，同页无既有块）→ id 全局重排
+    docir["blocks"] = sorted(docir["blocks"] + [b for part in rescued for b in part["blocks"]],
+                             key=lambda b: b["page"])
+    docir["tables"] = sorted(docir["tables"] + [t for part in rescued for t in part["tables"]],
+                             key=lambda t: t["page"])
+    docir["figures"] = sorted(docir["figures"] + [f for part in rescued for f in part["figures"]],
+                              key=lambda f: f["page"])
+    for i, b in enumerate(docir["blocks"], 1):
+        b["id"] = f"b{i}"
+    for i, t in enumerate(docir["tables"], 1):
+        t["id"] = f"t{i}"
+    for i, f in enumerate(docir["figures"], 1):
+        f["id"] = f"f{i}"
     docir["meta"]["rescued_pages"] = sorted(p["page"] for p in rescued)
     sp = docir["meta"].setdefault("scanned_pages", [])
     sp.extend(p for p in docir["meta"]["rescued_pages"] if p not in sp)
+    # 救援块随正文重跑章节回填（补 section_path/section_id；正文块幂等不变）
+    blocks_by_page: dict[int, list[dict]] = {}
+    for b in docir["blocks"]:
+        blocks_by_page.setdefault(b["page"], []).append(b)
+    backfill_sections(docir["blocks"], docir.get("toc", []), blocks_by_page)
     # 救援页并入后重新累计 bbox 统计
     docir["meta"]["vlm_bbox_stats"] = {
         "text": bbox_stats([b for b in docir["blocks"]

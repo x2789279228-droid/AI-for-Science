@@ -6,6 +6,11 @@ from ..rag import fingerprint
 from ..textutil import split_arxiv as _split_arxiv
 from .versions import _norm_doi
 
+# dedup_alerts 的人工决策终态：决策落库写的是决策名（cover/keep/coexist，见
+# apply_dedup_decision），建表注释与旧版族重建只认 covered/kept/coexisted——两套写法并存，
+# 只认一套会让「仅靠人工决策成簇」的论文对在下一次族重建时被拆开
+_FINAL_ALERT_STATUSES = ("covered", "kept", "coexisted", "cover", "keep", "coexist")
+
 
 def rebuild_families() -> dict:
     """全库族重建：边 = 确定性同源（arXiv 基/DOI 相同）∪ 人工已决策对
@@ -45,7 +50,8 @@ def rebuild_families() -> dict:
             else:
                 doi_of[d] = r["id"]
     for a in db.query("SELECT new_paper_id, existing_paper_id FROM dedup_alerts "
-                      "WHERE status IN ('covered','kept','coexisted')"):
+                      f"WHERE status IN ({','.join('?' * len(_FINAL_ALERT_STATUSES))})",
+                      _FINAL_ALERT_STATUSES):
         if a["new_paper_id"] in parent and a["existing_paper_id"] in parent:
             union(a["new_paper_id"], a["existing_paper_id"])
 

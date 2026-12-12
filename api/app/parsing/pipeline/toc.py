@@ -25,7 +25,9 @@ def _build_toc(doc: fitz.Document, blocks_by_page: dict[int, list[dict]]) -> lis
                 for span in line["spans"]:
                     if len(span["text"].strip()) > 2:
                         sizes.append(round(span["size"], 1))
-    if not sizes:
+    # 分位下标固定取到 sizes[2]：span 不足 3 个时越界（一两行文字的 PDF 解析必崩）——
+    # 样本太少字号分位无统计意义，按无书签可建处理
+    if len(sizes) < 3:
         return []
     sizes.sort(reverse=True)
     big = sizes[max(int(len(sizes) * 0.03), 0)]     # 前 3% 字号 → level1

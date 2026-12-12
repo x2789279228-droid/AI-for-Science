@@ -104,7 +104,11 @@ export default function DiscoverPage() {
               </p>
               <div className="input-row">
                 <input className="input lg" value={d.query} onChange={(e) => d.setQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && d.run()}
+                  aria-label="研究方向检索"
+                  onKeyDown={(e) => {
+                    // IME 组合中的 Enter 是选字确认，不得触发检索
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) d.run();
+                  }}
                   placeholder="研究方向，如：线性注意力 Mamba（arXiv + Semantic Scholar + OpenAlex 三源去重）" />
                 <button className="btn" onClick={() => d.run()} disabled={d.phase === "searching"}>
                   {d.phase === "searching" ? "检索中…" : "多源检索"}
@@ -193,7 +197,7 @@ export default function DiscoverPage() {
               const q = d.libRefs!.quality[refIdx];
               return (
                 <div className={`card card-in card-lift ds-ref${q?.cls === "perfunctory" ? " ds-ref-cheap" : ""}`}
-                  key={`lr-${i}`} style={{ ["--i" as string]: i }}>
+                  key={e.arxiv_id || e.title || `lr-${i}`} style={{ ["--i" as string]: i }}>
                   <div className="row-item">
                     <div className="row-main">
                       <div className="row-title">{e.title}</div>
@@ -241,6 +245,7 @@ export default function DiscoverPage() {
               <h2>arXiv 动态追踪（Sickle OAI-PMH / Atom 双通道）</h2>
               <div className="input-row ds-track-row">
                 <input className="input ds-in-name" value={d.subName} onChange={(e) => d.setSubName(e.target.value)}
+                  aria-label="订阅名"
                   placeholder="订阅名，如：线性注意力" />
                 <select className="input" value={d.subType} onChange={(e) => d.setSubType(e.target.value as typeof d.subType)}>
                   <option value="keyword">关键词</option>
@@ -248,6 +253,7 @@ export default function DiscoverPage() {
                   <option value="category">分类 (cs.CL…)</option>
                 </select>
                 <input className="input" value={d.subValue} onChange={(e) => d.setSubValue(e.target.value)}
+                  aria-label="订阅值"
                   placeholder={d.subType === "category" ? "cs.CL" : d.subType === "author" ? "Yann LeCun" : "mamba attention"} />
                 <button className="btn" onClick={() => void d.addSub()}>订阅</button>
                 <button className="btn ghost" onClick={() => void d.refreshTrack()}>立即刷新</button>
@@ -258,10 +264,12 @@ export default function DiscoverPage() {
                   {d.subs.map((s) => (
                     <span key={s.id} className="chip" title={`类型 ${s.query_type} · 新条目 ${s.new_count ?? 0}`}>
                       <Pin size={12} /> {s.name}（{s.value}）· 新 {s.new_count ?? 0}
-                      <a className="ds-sub-del"
+                      {/* 真 <button>：原 <a> 无 href 不可聚焦，键盘无法删除订阅（复位样式在 discover.css） */}
+                      <button type="button" className="ds-sub-del"
+                        aria-label={`删除订阅 ${s.name}`}
                         onClick={() => void d.delSub(s.id)}>
                         删除
-                      </a>
+                      </button>
                     </span>
                   ))}
                 </div>

@@ -110,10 +110,14 @@ TOOLS: dict[str, ToolSpec] = {spec.name: spec for spec in [
         allowed_agents={"reader", "explore"}, fn=_github_repro,
         returns='{"ok","repos":[{repo,stars,pushed_at,license,repro_score}],"source"}',
         retryable=True),
+    # 评审加固：代码执行工具不对 LLM 暴露——allowed_agents 清空（reader/writer 白名单
+    # 摘除，任何 agent 经 call_tool 都 ToolDenied）。唯一调用方 diagram.render_matplotlib_png
+    # 直接导入 _python_sandbox 函数（不经注册表），渲染管线不受影响；条目保留是为
+    # 14 工具注册表面契约与导入面契约不变。
     ToolSpec(
         name="python_sandbox", desc="受限 Python 执行（子进程 -I 隔离 + 30s 超时 + Agg 离线出图）",
         params={"code": "str"},
-        allowed_agents={"reader", "writer"}, fn=_python_sandbox,
+        allowed_agents=set(), fn=_python_sandbox,
         returns='{"ok","exit_code","stdout","stderr","image_path"}'),
     ToolSpec(
         name="translate_block", desc="翻译指定论文的单个 DocIR 块（占位符保护 + 术语表 + 缓存）",

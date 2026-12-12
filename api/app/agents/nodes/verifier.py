@@ -7,6 +7,7 @@ from ...log import logger
 from ...rag.answering import (
     format_context,
 )
+from ...rag.answering.compose import CONTEXT_CAP
 from ..events import _emit, _emit_event
 from ..state import (
     AgentState,
@@ -91,7 +92,7 @@ def _aspect_judge(state: AgentState) -> dict | None:
             [{"role": "system", "content": prompt},
              {"role": "user", "content":
                  "原问题：" + question + "\n检索面：\n" + "\n".join(f"- {a}" for a in plan_aspects)
-                 + f"\n\n证据包：\n{context[:6000]}"}],
+                 + f"\n\n证据包：\n{context[:CONTEXT_CAP]}"}],
             json_mode=True, temperature=0, module="verifier", audit_prompt=question[:200],
         )
         data = llm.parse_json(res.get("text", ""))

@@ -12,6 +12,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useParams, useSearchParams } from "next/navigation";
 import { API, Paper, SearchHit } from "@/lib/api";
 import { useIsland } from "@/lib/island";
+import { lsGet, lsSet } from "@/lib/storage";
 import { useShell } from "@/components/ShellContext";
 import { Check, X } from "@/components/icons";
 import EmptyState from "@/components/EmptyState";
@@ -98,7 +99,7 @@ export default function ReaderView() {
    *  useDocir 的 latest-ref 在详情 resolve 时调用（晚于 tr 初始化，无 TDZ）。 */
   function onPaperLoaded(p: Paper) {
     const cjk = ((p.title ?? "").match(/[\u4e00-\u9fff]/g) ?? []).length;
-    tr.setTransLang((cur) => (cjk >= 2 && !localStorage.getItem("trans_lang_manual") ? "en" : cur));
+    tr.setTransLang((cur) => (cjk >= 2 && !lsGet("trans_lang_manual") ? "en" : cur));
   }
 
   // ---- 双栏联动（pane refs + observer 同步 + 章节推导） ----
@@ -380,7 +381,9 @@ export default function ReaderView() {
               {b.id}{b.rawIdx != null ? ` · ${b.orderMode === "simulated" ? "模拟序" : "原始序"} #${b.rawIdx}` : ""}
               {" · "}§{b.section_path === "_front" || !b.section_path ? "前言" : b.section_path}
               {b.type === "formula" ? " · formula" : ""}
-              {" · "}bbox [{b.bbox.map((x) => Number(x).toFixed(2)).join(", ")}]
+              {" · "}bbox {b.bbox
+                ? `[${b.bbox.map((x) => Number(x).toFixed(2)).join(", ")}]`
+                : "—"}
             </span>
           </div>
         );
@@ -403,7 +406,7 @@ export default function ReaderView() {
             gotoSection={bj.gotoSection}
             transLang={tr.transLang}
             onSwitchLang={(l) => {
-              localStorage.setItem("trans_lang_manual", "1");
+              lsSet("trans_lang_manual", "1");
               tr.setTransLang(l);
             }}
             translating={tr.translating} translatingAll={tr.translatingAll}

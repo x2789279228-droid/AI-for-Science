@@ -120,16 +120,18 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
 
   return (
     <aside className="trace-panel">
-      <div className="trace-tabs" role="tablist" aria-label="溯源面板分页">
-        <button type="button" role="tab" aria-selected={tab === "run"}
+      {/* 分段按钮（aria-pressed，与全站分段控件同款）而非 role=tab——后者需
+          aria-controls/tabpanel/方向键导航才合规，这里的改动面更小 */}
+      <div className="trace-tabs" role="group" aria-label="溯源面板分页">
+        <button type="button" aria-pressed={tab === "run"}
           className={`trace-tab-btn${tab === "run" ? " on" : ""}`}
           onClick={() => setTab("run")}>执行</button>
-        <button type="button" role="tab" aria-selected={tab === "ev"}
+        <button type="button" aria-pressed={tab === "ev"}
           className={`trace-tab-btn${tab === "ev" ? " on" : ""}`}
           onClick={() => setTab("ev")}>
           证据包{anchorEntries.length > 0 ? ` ${anchorEntries.length}` : ""}
         </button>
-        <button type="button" role="tab" aria-selected={tab === "claims"}
+        <button type="button" aria-pressed={tab === "claims"}
           className={`trace-tab-btn${tab === "claims" ? " on" : ""}`}
           onClick={() => setTab("claims")}>
           论断{final?.claims?.length ? ` ${final.claims.length}` : ""}
@@ -344,7 +346,14 @@ function StepView({ s, open, toggle }: {
   const isOpen = open.has(s.step_id) || s.status === "running";
   return (
     <div className="tl-step">
-      <div className="tl-step-head" onClick={() => toggle(s.step_id)}
+      <div className="tl-step-head" role="button" tabIndex={0}
+        onClick={() => toggle(s.step_id)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          toggle(s.step_id);
+        }}
+        aria-expanded={isOpen}
         title={`${s.title} — ${s.query}`}>
         <span className={`tl-dot ${DOT_CLS[s.status]}`} />
         <span className="tl-step-title">{s.title}</span>

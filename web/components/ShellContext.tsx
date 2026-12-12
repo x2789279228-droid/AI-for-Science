@@ -24,8 +24,14 @@ interface ShellCtx {
   setImmersive: (v: boolean) => void;
   collapsed: boolean;
   toggleCollapsed: () => void;
+  /** 窄屏自动折叠专用：只改内存态，不持久化（不覆盖用户手动偏好，见 AppShell） */
+  collapseAuto: () => void;
   docMode: DocMode;
   setDocMode: (m: DocMode) => void;
+  /** docMode 是否已从 localStorage 恢复。子组件的挂载 effect 先于 Provider 的 effect 执行——
+   *  恢复前 docMode 恒为初值 scholar；按模式取数的页面要等它为 true 再发请求，否则普通模式
+   *  用户每次打开都会先按专业模式加载一遍（会话 / 文献各发两次，谁后返回谁生效） */
+  modeReady: boolean;
   /** 当前主题；画布类组件（G6 / ECharts / Mermaid）据此重新取色 */
   theme: Theme;
   /** 切换主题并记住选择；origin 为触发控件的视口坐标，圆形揭示以它为圆心 */
@@ -38,6 +44,7 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   const [immersive, setImmersiveState] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [docMode, setDocModeState] = useState<DocMode>("scholar");
+  const [modeReady, setModeReady] = useState(false);
   // 初值直接读 <html data-theme>(lib/theme.ts 的内联脚本已在首屏前写好),服务端与客户端的标记都不随主题变化
   const [theme, setThemeState] = useState<Theme>(() => currentTheme());
 
@@ -48,6 +55,7 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
       const savedMode = localStorage.getItem("meridian:doc-mode");
       if (isDocMode(savedMode)) setDocModeState(savedMode);
     } catch { /* 隐私模式忽略 */ }
+    setModeReady(true);
   }, []);
 
   // 主题的统一出口:属性、React 状态、存储在同一次更新里完成(转场回调内同步执行,新画面才抓得到)
@@ -88,6 +96,9 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  // 窄屏自动折叠：不落盘——只有用户手动开合（toggleCollapsed）才值得记住
+  const collapseAuto = useCallback(() => setCollapsed(true), []);
+
   const setDocMode = useCallback((m: DocMode) => {
     setDocModeState(m);
     try { localStorage.setItem("meridian:doc-mode", m); } catch { /* 忽略 */ }
@@ -102,8 +113,10 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   }, [immersive]);
 
   const value = useMemo(() => ({
-    immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode, theme, toggleTheme,
-  }), [immersive, setImmersive, collapsed, toggleCollapsed, docMode, setDocMode, theme, toggleTheme]);
+    immersive, setImmersive, collapsed, toggleCollapsed, collapseAuto,
+    docMode, setDocMode, modeReady, theme, toggleTheme,
+  }), [immersive, setImmersive, collapsed, toggleCollapsed, collapseAuto, docMode, setDocMode,
+    modeReady, theme, toggleTheme]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

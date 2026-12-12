@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+import time
+from contextvars import ContextVar
 
 from ... import cache, db
 from ...cache import TTLCache
@@ -209,6 +212,77 @@ def _cite_cache() -> TTLCache:
     return _cite_cls_cache
 
 
+# 请求路径标记：services.graph 在调 classify_citations 前置位。直接调用方（脚本、测试）
+# 不置位 → 仍是同步 LLM 的原行为。
+REQUEST_PATH: ContextVar[bool] = ContextVar("cite_request_path", default=False)
+# 后台补判线程自身的标记： exempt 于「请求路径不调 LLM」的抑制
+_DRAINING: ContextVar[bool] = ContextVar("cite_draining", default=False)
+_drain_lock = threading.Lock()
+_drain_keys: set[tuple] = set()        # 正在后台补判的论文集合（sorted ids）
+_last_pending: dict[tuple, int] = {}   # 最近一次调用后仍是规则版的条目数（按论文集合）
+_DRAIN_MAX_ROUNDS = 12                 # 每轮最多判 _CITE_LLM_TOTAL_CAP 条；防 LLM 持续失败时打转
+
+
+def _schedule_drain(paper_ids: list[str]) -> None:
+    """后台线程补判引用意图（同一论文集合只跑一个线程）。"""
+    key = tuple(sorted(paper_ids))
+    with _drain_lock:
+        if key in _drain_keys:
+            return
+        _drain_keys.add(key)
+    threading.Thread(target=_drain_loop, args=(list(paper_ids), key),
+                     daemon=True, name="cite-intent-drain").start()
+
+
+def _drain_loop(paper_ids: list[str], key: tuple) -> None:
+    """逐轮把「仍是规则版」的引用条目交给 LLM 判定并落库。
+
+    此前这段工作跑在 GET /api/graph 的请求线程里：每轮 6 批 LLM、约 45 秒，缓存一冷
+    首访就卡住（库里有上千条待判时每次冷构建都如此）。挪到后台后请求立即返回
+    「已落库 + 规则兜底」的结果；每判完一轮 bump revision，下一次加载即用上新判定。
+    一轮下来待判数没有下降（LLM 不可用 / 持续失败 / prompt 缺失）就停，避免打转。
+    """
+    token = _DRAINING.set(True)
+    try:
+        graph = _citation_graph(paper_ids)
+        prev = None
+        for _ in range(_DRAIN_MAX_ROUNDS):
+            if not llm.available():
+                break
+            classify_citations(paper_ids, graph=graph)
+            pending = _last_pending.get(key, 0)
+            cache.bump_revision()   # 新判定已落库：让图谱/含金量缓存按新数据重算
+            if pending <= 0 or (prev is not None and pending >= prev):
+                break
+            prev = pending
+            time.sleep(2.0)   # 轮间隔：给在线请求让路，也避开模型限流
+    except Exception as e:  # noqa: BLE001 —— 后台任务失败不影响图谱（请求路径有规则兜底）
+        logger.warning(f"引用意图后台补判中断（规则结果照常可用）: {type(e).__name__}: {e}",
+                       module="insights")
+    finally:
+        with _drain_lock:
+            _drain_keys.discard(key)
+        _DRAINING.reset(token)
+
+
+def schedule_startup_drain(delay_s: float = 15.0) -> None:
+    """应用启动后延迟在后台补判全库引用意图：第一个打开图谱的人不必撞上冷构建里的 LLM 批次。"""
+    def _run() -> None:
+        try:
+            if not llm.available():
+                return
+            ids = [r["id"] for r in db.query(
+                "SELECT id FROM papers WHERE status='active' ORDER BY created_at")]
+            if ids:
+                _schedule_drain(ids)
+        except Exception as e:  # noqa: BLE001 —— 启动期后台任务，失败只记日志
+            logger.warning(f"引用意图启动补判未触发: {type(e).__name__}: {e}", module="insights")
+
+    timer = threading.Timer(delay_s, _run)
+    timer.daemon = True
+    timer.start()
+
+
 def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
     """扫描正文引用标记 → 句子级分类 → 边含金量加权。
 
@@ -224,7 +298,7 @@ def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
     """
     ids_key = tuple(sorted(paper_ids))
     cached = _cite_cache().get(cache.rev_key("cite_cls", ids_key))
-    if cached is not None:
+    if cached is not None and not _DRAINING.get():   # 后台补判要的是 LLM 落库，不吃结果缓存
         return cached[0]
     graph = graph if graph is not None else _citation_graph(paper_ids)
     # ref idx → 库内目标（与 _citation_graph 相同的匹配规则）
@@ -286,6 +360,12 @@ def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
             cls_by_idx[i] = prior[0]
     llm_on = bool(system) and llm.available() and settings.semantic_judge
     to_classify = [i for i in range(len(mentions)) if i not in cls_by_idx]
+    if REQUEST_PATH.get() and not _DRAINING.get() and llm_on and to_classify:
+        # 请求路径不等 LLM：待判条目交后台线程（去重），本次用「已落库 + 规则兜底」立即返回
+        guardrails.append("cite_llm_deferred")
+        _schedule_drain(paper_ids)
+    if REQUEST_PATH.get() and not _DRAINING.get():
+        llm_on = False
     llm_intent_by_key: dict[str, str] = {}
     if llm_on:
         cap = min(len(to_classify), _CITE_LLM_TOTAL_CAP)
@@ -400,6 +480,11 @@ def classify_citations(paper_ids: list[str], graph: dict | None = None) -> dict:
                 if best["cls"] == "substantive":
                     examples.append(best)
         weighted_edges.append({**e, "weight": weight, "examples": examples[:2]})
+
+    # 仍是规则版的条目数（按条目 key 去重）：后台补判线程据此判断还有没有待判、本轮是否有进展
+    done_keys = set(llm_intent_by_key)
+    done_keys.update(k for k, (_i, v) in persisted.items() if v == pv)
+    _last_pending[ids_key] = len({m["key"] for m in mentions} - done_keys)
 
     result = {"edges": weighted_edges, "edge_weights": edge_weights,
               "class_stat": class_stat, "intent_stat": intent_stat,

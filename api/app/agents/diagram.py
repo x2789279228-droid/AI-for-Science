@@ -112,35 +112,72 @@ def _safe(s: str) -> str:
     return (s or "").replace('"', "'").replace("\n", " ")[:40]
 
 
+_SAFE_ID_RE = re.compile(r"[^A-Za-z0-9_]")
+
+
+def _safe_ids(spec: DiagramSpec) -> dict[str, str]:
+    """节点 id 清洗为 [A-Za-z0-9_]（其余字符映射 '_'；同映射用于边端点，三格式一致）。
+
+    LLM 产 id 原样内插进 DOT/TikZ/mermaid 脚本——`"` 可越出 DOT 字符串字面量、
+    `)`/`{` 可破坏 TikZ 节点名（脚本注入到用户编译产物）；标签本就走 _safe/esc，
+    只有 id 是裸的。已是干净 id 时映射为恒等（渲染输出逐字节不变，重复 id 亦同旧
+    行为合并为同名节点）；**不同**原始 id 清洗后相撞（如 "a-b"/"a b"）按节点顺序
+    追加 `_2` 确定性去重。"""
+    mapping: dict[str, str] = {}
+    used: set[str] = set()
+    for n in spec.nodes:
+        base = _SAFE_ID_RE.sub("_", n.id or "") or "_"
+        cand, k = base, 1
+        while cand in used:
+            k += 1
+            cand = f"{base}_{k}"
+        used.add(cand)
+        mapping.setdefault(n.id, cand)
+    return mapping
+
+
+def _sid(mapping: dict[str, str], raw: str) -> str:
+    """边端点取清洗 id；引用未知 id 的手工 spec 兜底同样清洗（不 KeyError）。"""
+    return mapping.get(raw) or _SAFE_ID_RE.sub("_", raw or "") or "_"
+
+
 def render_mermaid(spec: DiagramSpec) -> str:
+    ids = _safe_ids(spec)
     lines = ["graph TD"]
     for n in spec.nodes:
-        lines.append(f'    {n.id}["{_safe(n.label or n.id)}"]')
+        lines.append(f'    {_sid(ids, n.id)}["{_safe(n.label or n.id)}"]')
     for e in spec.edges:
         tag = f'|{_safe(e.label)}|' if e.label else ""
-        lines.append(f"    {e.from_} -->{tag} {e.to}")
+        lines.append(f"    {_sid(ids, e.from_)} -->{tag} {_sid(ids, e.to)}")
     return "\n".join(lines)
 
 
 def render_dot(spec: DiagramSpec) -> str:
+    ids = _safe_ids(spec)
     lines = ["digraph G {", "  rankdir=TB;", "  node [shape=box, style=rounded, fontname=\"Helvetica\"];"]
     for n in spec.nodes:
-        lines.append(f'  "{n.id}" [label="{_safe(n.label or n.id)}"];')
+        lines.append(f'  "{_sid(ids, n.id)}" [label="{_safe(n.label or n.id)}"];')
     for e in spec.edges:
         attr = f' [label="{_safe(e.label)}"]' if e.label else ""
-        lines.append(f'  "{e.from_}" -> "{e.to}"{attr};')
+        lines.append(f'  "{_sid(ids, e.from_)}" -> "{_sid(ids, e.to)}"{attr};')
     lines.append("}")
     return "\n".join(lines)
 
 
 def render_tikz(spec: DiagramSpec) -> str:
-    """TikZ standalone 源码（nodes 网格布局 + arrows；标签转义 &/{}/）。"""
+    """TikZ standalone 源码（nodes 网格布局 + arrows；标签转义 &/{}/；id 走 _safe_ids）。"""
     def esc(s: str) -> str:
+        # 反斜杠先换成占位符、最后还原成 \textbackslash{}：直接替换会把它自己引入的
+        # 反斜杠和花括号再转义一遍。不转义反斜杠的话，标签里的 \input{...} / \write18
+        # 在用户本地编译时就是一条活的 LaTeX 命令
+        s = s.replace("\\", "\x00")
         for ch in ("&", "%", "$", "#", "_", "{", "}"):
             s = s.replace(ch, "\\" + ch)
-        return s
+        s = s.replace("~", "\\textasciitilde{}").replace("^", "\\textasciicircum{}")
+        return s.replace("\x00", "\\textbackslash{}")
 
     import math
+    ids = _safe_ids(spec)
     cols = math.ceil(math.sqrt(len(spec.nodes)))
     pos = {n.id: ((i % cols) * 2.6, -(i // cols) * 1.6) for i, n in enumerate(spec.nodes)}
     lines = ["\\documentclass[tikz,border=6pt]{standalone}",
@@ -149,10 +186,10 @@ def render_tikz(spec: DiagramSpec) -> str:
              "  box/.style={draw, rounded corners, align=center, minimum width=22mm, font=\\small}]"]
     for n in spec.nodes:
         x, y = pos[n.id]
-        lines.append(f'  \\node[box] ({n.id}) at ({x:.1f},{y:.1f}) {{{esc(_safe(n.label or n.id))}}};')
+        lines.append(f'  \\node[box] ({_sid(ids, n.id)}) at ({x:.1f},{y:.1f}) {{{esc(_safe(n.label or n.id))}}};')
     for e in spec.edges:
         label = f' [midway, above, font=\\scriptsize] node {{{esc(_safe(e.label))}}}' if e.label else ""
-        lines.append(f'  \\draw[-{{Stealth}}] ({e.from_}) -- ({e.to}){label};')
+        lines.append(f'  \\draw[-{{Stealth}}] ({_sid(ids, e.from_)}) -- ({_sid(ids, e.to)}){label};')
     lines += ["\\end{tikzpicture}", "\\end{document}"]
     return "\n".join(lines)
 

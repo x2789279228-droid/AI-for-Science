@@ -18,7 +18,10 @@ function fmt(v: number): string {
 /** bar / line：直角坐标系。 */
 function Cartesian({ spec }: { spec: ChartSpec }) {
   const data = spec.data.slice(0, 12);           // 超 12 类降采样展示，provenance 说明全量
-  const max = Math.max(...data.map((d) => d.value), 0.0001);
+  // 负值在零基线柱图无法绘制（会算出高度为负的非法 rect，浏览器拒渲染）：显式省略并标注
+  const negCount = data.filter((d) => d.value < 0).length;
+  const max = Math.max(...data.filter((d) => !(spec.type === "bar" && d.value < 0))
+    .map((d) => d.value), 0.0001);
   const iw = W - PAD_L - PAD_R, ih = H - PAD_T - PAD_B;
   const step = iw / data.length;
   const y = (v: number) => PAD_T + ih * (1 - v / max);
@@ -26,7 +29,8 @@ function Cartesian({ spec }: { spec: ChartSpec }) {
   const rot = data.some((d) => String(d.label).length > 6) && data.length > 5;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img"
-      aria-label={spec.title || "数据图表"}>
+      aria-label={`${spec.title || "数据图表"}${negCount > 0
+        ? `（${negCount} 个负值未绘制）` : ""}`}>
       {ticks.map(({ f, v }, i) => (
         <g key={i}>
           <line x1={PAD_L} x2={W - PAD_R} y1={y(v)} y2={y(v)}
@@ -38,17 +42,23 @@ function Cartesian({ spec }: { spec: ChartSpec }) {
         </g>
       ))}
       {spec.type === "bar" && data.map((d, i) => {
+        if (d.value < 0) return null;   // 省略负值柱（见 negCount 标注），不渲染非法 rect
         const bw = Math.min(step * 0.62, 42);
         const x = PAD_L + step * i + (step - bw) / 2;
-        const top = y(d.value);
+        const top = Math.max(y(d.value), PAD_T);
         return (
           <g key={i}>
-            <rect x={x} y={top} width={bw} height={PAD_T + ih - top} rx={3}
+            <rect x={x} y={top} width={bw} height={Math.max(PAD_T + ih - top, 0)} rx={3}
               fill="var(--accent)" opacity={0.88} />
             <title>{`${d.label}：${d.value}`}</title>
           </g>
         );
       })}
+      {negCount > 0 && (
+        <text x={PAD_L} y={PAD_T + 10} fontSize={10} fill="var(--warn)">
+          含 {negCount} 个负值未绘制（零基线柱图不表示负值）
+        </text>
+      )}
       {spec.type === "line" && (
         <g>
           <polyline fill="none" stroke="var(--accent)" strokeWidth={2.4}

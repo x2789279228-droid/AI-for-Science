@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from . import cache, db
@@ -80,6 +81,7 @@ __all__ = [
     "post_parse_dedup",
     "rebuild_families",
     "start",
+    "stop",
     "submit_figure_desc",
     "submit_parse",
     "submit_version_diff",
@@ -87,19 +89,48 @@ __all__ = [
 ]
 
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="job")
+_pool_stopped = False
+_pool_lock = threading.Lock()
+
+
+def _live_pool() -> ThreadPoolExecutor:
+    """取可用的任务池：已被 stop() 关闭则重建。
+
+    同进程里应用生命周期可能多次结束（测试进出 lifespan、脚本里反复起停），关闭后的池
+    再 submit 会抛「cannot schedule new futures after shutdown」——提交方不该为此失败。
+    重建持锁：两个线程同时看到 stopped 各建一个池，其中一个池的作业会脱离 stop() 的管理
+    （cancel_futures 够不到它）。"""
+    global _pool, _pool_stopped
+    with _pool_lock:
+        if _pool_stopped:
+            _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="job")
+            _pool_stopped = False
+        return _pool
 
 
 def start() -> None:
     """应用启动时调用。"""
+    _live_pool()
     # 重启自愈：把上次中断的 running/queued 重置
     with db.tx() as c:
         c.execute("UPDATE jobs SET status='error', message='server restarted' "
                   "WHERE status IN ('queued','running','cancel_requested')")
 
 
+def stop() -> None:
+    """应用关闭时调用：排队中的任务不再开工，运行中的任务由协作式取消在阶段边界收尾。
+
+    ThreadPoolExecutor 注册了 atexit 钩子会等线程结束——不主动 shutdown 时，一次长解析
+    （MinerU 超时上限 30 分钟）会让 Ctrl+C / 重启后的旧进程一直挂着。"""
+    global _pool_stopped
+    with _pool_lock:
+        _pool.shutdown(wait=False, cancel_futures=True)
+        _pool_stopped = True
+
+
 def submit_parse(paper_id: str) -> str:
     job_id = db.create_job("parse", paper_id=paper_id)
-    _pool.submit(_run_parse, job_id, paper_id)
+    _live_pool().submit(_run_parse, job_id, paper_id)
     return job_id
 
 
@@ -118,7 +149,7 @@ def cancel_job(job_id: str) -> dict | None:
 def submit_version_diff(base_id: str, target_id: str) -> str:
     """DiffLens 版本差异任务（rag/version_diff.compute_diff → version_diffs 缓存）。"""
     job_id = db.create_job("version_diff", paper_id=target_id)
-    _pool.submit(_run_version_diff, job_id, base_id, target_id)
+    _live_pool().submit(_run_version_diff, job_id, base_id, target_id)
     return job_id
 
 
@@ -128,5 +159,5 @@ def submit_figure_desc(paper_id: str) -> str:
     生成 figure_descs / formula_reads（幂等缓存）后重建该篇索引——描述/读法进
     索引文本，展示文本不变；作业失败不影响论文入库（job message 如实标注）。"""
     job_id = db.create_job("figure_desc", paper_id=paper_id)
-    _pool.submit(_run_figure_desc, job_id, paper_id)
+    _live_pool().submit(_run_figure_desc, job_id, paper_id)
     return job_id

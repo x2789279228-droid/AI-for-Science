@@ -67,9 +67,16 @@ def recover_node(state: AgentState, config=None) -> dict:
         re_retrieve = state.get("re_retrieve_count", 0) + 1
         rewrites = _rewrite_aspects(missing, state.get("question", ""),
                                     doc_mode=state.get("doc_mode", "paper"))
-        old_aspects = list(dict.fromkeys(
-            s.get("aspect", "") for s in state.get("plan", {}).get("steps", []))) or missing
-        steps = [{"paper_id": pid, "query": rewrites.get(a, a), "aspect": a}
+        old_steps = state.get("plan", {}).get("steps", [])
+        # 各检索面在原计划里的查询（规划器改写过的措辞）：没缺失的面重建时沿用。
+        # 此前所有面都用「改写表里有就用、没有就用检索面原文」——不在缺失名单里的面
+        # 被打回原文，规划器的改写在重检索这一轮全部丢失
+        prior_query: dict[str, str] = {}
+        for s in old_steps:
+            prior_query.setdefault(s.get("aspect", ""), s.get("query", ""))
+        old_aspects = list(prior_query) or missing
+        steps = [{"paper_id": pid, "query": rewrites.get(a) or prior_query.get(a) or a,
+                  "aspect": a}
                  for a in old_aspects for pid in state.get("paper_ids", [])]
         steps, trunc = _cap_steps(steps)
         if trunc:
