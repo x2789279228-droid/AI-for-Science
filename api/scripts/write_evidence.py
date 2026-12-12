@@ -252,7 +252,31 @@ def _gen_rerank_block(d: dict) -> str:
     return "\n".join(lines)
 
 
-def gen_readme_blocks(ev: dict, rerank: dict | None) -> dict[str, str]:
+def _gen_bench_block(bench: dict) -> str:
+    """README bench 区块：数字全部由 bench.json 生成（T5-3）。
+
+    bench.json 顶层键（scripts/bench.py）：graph_build / csv_100k / chat_concurrent /
+    pdf_overlay（①②③④ 是打印表头，不是键）。"""
+    g = bench.get("graph_build") or {}
+    c = bench.get("csv_100k") or {}
+    q = bench.get("chat_concurrent") or {}
+    lines = []
+    if g:
+        lines.append(f"- 建图（{g.get('papers', '?')} 篇全库）：**{g.get('elapsed_s', '?')}s**"
+                     f"（nodes={g.get('nodes')}，edges={g.get('edges')}）")
+    if c:
+        lines.append(f"- 100k CSV：parse **{c.get('parse_s', '?')}s** / serialize "
+                     f"{c.get('serialize_s', '?')}s（json_valid={c.get('json_valid')}）")
+    if q:
+        lines.append(f"- 10 并发问答（LLM off）：p50 **{q.get('p50_ms', '?')}ms** / "
+                     f"p95 **{q.get('p95_ms', '?')}ms** / errors={q.get('errors', '?')}")
+    o = bench.get("pdf_overlay") or {}
+    if o.get("skipped"):
+        lines.append(f"- PDF overlay：跳过（{o['skipped']}）")
+    return "\n".join(lines)
+
+
+def gen_readme_blocks(ev: dict, rerank: dict | None, bench: dict | None = None) -> dict[str, str]:
     """README 标记区块生成内容（深挖工程 0.7：数字不再手写）。"""
     e = ev["eval"]
     kk = e.get("kappa") or {}
@@ -292,6 +316,10 @@ def gen_readme_blocks(ev: dict, rerank: dict | None) -> dict[str, str]:
     }
     if rerank:
         blocks["rerank_ab"] = _gen_rerank_block(rerank)
+    if bench:
+        b = _gen_bench_block(bench)
+        if b:
+            blocks["bench"] = b
     return blocks
 
 
@@ -446,9 +474,16 @@ def main() -> int:
             rerank = json.loads(rj.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             rerank = None
+    bench = None
+    bj = ROOT / "docs" / "acceptance" / "_bench" / "bench.json"
+    if bj.exists():
+        try:
+            bench = json.loads(bj.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            bench = None
     readme = ROOT / args.readme
     if readme.exists():
-        n = render_readme(readme, gen_readme_blocks(ev, rerank))
+        n = render_readme(readme, gen_readme_blocks(ev, rerank, bench))
         print(f"[evidence] README 标记区块更新 {n} 个 -> {readme}")
     print(json.dumps(ev, ensure_ascii=False, indent=2))
     return 0

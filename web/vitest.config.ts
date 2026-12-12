@@ -13,6 +13,9 @@ import { resolve } from "path";
  */
 export default defineConfig({
   resolve: { alias: { "@": resolve(import.meta.dirname, ".") } },
+  // JSX 转换（T4-1 实测记录）：vite8 用 oxc 读项目 tsconfig（jsx=preserve），
+  // esbuild/oxc 转换选项在此都调不动 tsx——hook 测试因此 mock 掉全部 tsx 依赖
+  // （island 等）；组件级 tsx 单测待 tsconfig 拆分或升级 oxc 选项后再落地。
   test: {
     environment: "jsdom",
     globals: true,

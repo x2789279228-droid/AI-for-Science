@@ -78,8 +78,15 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱 + **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
 | 六 写作与可视化 Copilot | ✅ | `/copilot` 四 Tab：**① 无幻觉论文框架**（固定章节 Abstract→…→References；References 白名单=选中论文 references+库内条目按篇配额（每篇≤20/总≤60，每篇保底 5），正文 [R#] 白名单外自动剔除；used<3 时一次补引重试，仍不足如实 `refs_underused`；导出只列被引条目，未引用单列不编号；guardrails 审计）**② CSV 可视化**（≤5MB/10 万行护栏+编码嗅探+公式注入清洗+按行预算截断防烂 JSON；table/line/bar/radar（多维，轴语义修正）/radar3d（3D 透视层叠，如实标注 ECharts 无原生 radar3D）/scatter3d 真 3D 散点；bar 类别>60 时 Top60+其他聚合且图注仍用全量统计；Figure Caption 数字全部可回溯数据集，LLM 润色数字越界自动回退模板）**③ 中→英学术翻译**（复用模块三管线）**④ 拓扑图脚本**（LLM 只产 DiagramSpec→确定性渲染 Mermaid/Graphviz DOT/TikZ + matplotlib sandbox PNG；LLM 不可用时规则图降级 `guardrail=diagram_rule_fallback`；幽灵边剔除+语法校验） |
 | 翻译底座 | ✅ | 占位符保护（公式/代码/[n]）+术语表优先+缓存续译+2 并发限流；SSE；导出审计 translation_exports |
-| 横切生产化（Round4） | ✅ | 重端点 POST 令牌桶限流（30/min/匿名用户，429+Retry-After）· X-Request-Id · `GET /api/metrics`（请求/LLM 聚合/进程资源）· 上传 %PDF- 魔数护栏 · 匿名多用户画像隔离（**非多租户鉴权，如实口径**）· bench 性能基准（建图 0.2s/100k CSV 0.8s/10 并发 p95 5.7s 0 错） |
+| 横切生产化（Round4） | ✅ | 重端点 POST 令牌桶限流（30/min/匿名用户，429+Retry-After）· X-Request-Id · `GET /api/metrics`（请求/LLM 聚合/进程资源）· 上传 %PDF- 魔数护栏 · 匿名多用户画像隔离（**非多租户鉴权，如实口径**）· bench 性能基准（数字见下方区块，由 `scripts/bench.py` → `write_evidence.py` 自动渲染） |
 | Prompt 审计 | ✅ | `app/prompts/*.yaml` 版本化（translate 1.1.0 / insights 1.1.0 / copilot 1.0.0 新增）；qa_logs.prompt_version；`/audit` 版本分布 |
+
+<!-- EVIDENCE:BEGIN bench -->
+- 建图（24 篇全库）：**9.6s**（nodes=24，edges=82）
+- 100k CSV：parse **0.52s** / serialize 0.37s（json_valid=True）
+- 10 并发问答（LLM off）：p50 **8367.0ms** / p95 **9020.0ms** / errors=0
+- PDF overlay：跳过（该论文无缓存译文（先翻 2-3 页再跑；如实跳过））
+<!-- EVIDENCE:END bench -->
 
 ### 诚实边界（如实标注，不冒充）
 
@@ -152,7 +159,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
 
 <!-- EVIDENCE:BEGIN gates_recent -->
-ruff 0 error · tsc 绿 · build 绿 · pytest **981 passed** · vitest **0/0** · Playwright e2e **37 条**（pytest 2026-12-12 20:53 · vitest 2026-12-12 20:39 · e2e 2026-12-12 21:00，详见 `docs/acceptance/latest-verify/`）（生成时工作区有未提交改动；源码晚于门禁日志：STALE）
+ruff 0 error · tsc 绿 · build 绿 · pytest **981 passed** · vitest **41/41** · Playwright e2e **5 条**（pytest 2026-12-12 20:53 · vitest 2026-12-12 20:39 · e2e 2026-12-13 01:53，详见 `docs/acceptance/latest-verify/`）（生成时工作区有未提交改动；源码晚于门禁日志：STALE）
 <!-- EVIDENCE:END gates_recent -->
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明；**历史口径 2026-11-15，与现行 n=100 校准不可比**——现行口径见「测试」段：人工标注单值化 κ 退化、判卷器未激活，详见 eval-spec.md §3）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
@@ -222,8 +229,8 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **981 passed** · vitest **0/0** 
 ```bash
 # EVIDENCE:BEGIN test_numbers
 cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（982 用例，HTTP 全 mock）
-cd web && pnpm test:unit            # 前端单测（vitest，0 条）
-cd web && pnpm e2e                  # Playwright UI 验收 37 条
+cd web && pnpm test:unit            # 前端单测（vitest，41 条）
+cd web && pnpm e2e                  # Playwright UI 验收 5 条
 # 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
 #   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-20261130-full1：20/23 gates（profile full）
 #   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-11-30）
