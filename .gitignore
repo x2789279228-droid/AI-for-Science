@@ -82,3 +82,5 @@ api/tmp*
 backup-*/
 !api/tests/fixtures_ci/**/*.pdf
 !web/e2e/fixtures/**/*.pdf
+web/coverage/
+runs-*.log

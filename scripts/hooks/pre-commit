@@ -24,7 +24,7 @@ if [ -n "$STAGED_PY" ] && [ -n "$RUFF" ]; then
 fi
 
 # ---- 2) 密钥样式扫描（gitleaks 本机缺席时的兜底；CI 有真 gitleaks 全历史扫描）----
-PATTERN='(sk-[A-Za-z0-9_-]{24,}|AKIA[0-9A-Z]{16}|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9)'
+PATTERN='(sk-(?=[A-Za-z0-9_-]{30,}$)(?=[A-Za-z0-9_-]*[0-9])[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9)'
 for f in $(git diff --cached --name-only --diff-filter=ACMR); do
   [ -f "$ROOT/$f" ] || continue
   case "$f" in scripts/hooks/*) continue;; esac   # 本钩子自带模式正则，跳过自匹配

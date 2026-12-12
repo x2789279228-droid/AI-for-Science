@@ -1,71 +1,93 @@
 {
-  "frozen_at": "2026-11-30 22:54:54",
-  "date": "2026-11-30",
-  "commit": "38b56a3",
-  "branch": "feat/time-ecosystem",
-  "source_eval": "..\\docs\\acceptance\\eval-20261130-full1\\eval_gold.json",
+  "frozen_at": "2026-12-13 03:07:01",
+  "date": "2026-12-13",
+  "commit": "021bc3af",
+  "branch": "redesign/v5-moon",
+  "source_eval": "..\\docs\\acceptance\\full-20261213\\eval_gold.json",
   "profile": "full",
   "goldset_note": "核心题库为阶段 0 冻结时的 69 题版；figure/formula/figure_trap 三类为阶段 3 增补，其相对基线在阶段 3 收尾另存（eval-spec 注明）",
   "metrics": {
     "recall_at5": 0.9,
     "strict_recall_at5": 0.9,
     "zh_top8_hit": 1.0,
-    "core_recall_at5": 0.651,
-    "core_strict_recall_at5": 0.651,
-    "core_mrr_at5": 0.56,
+    "core_recall_at5": 0.814,
+    "core_strict_recall_at5": 0.814,
+    "core_mrr_at5": 0.665,
     "core_per_category": {
       "compare": {
         "n": 3,
-        "recall_at5": 0.333,
-        "strict_recall_at5": 0.333,
-        "mrr_at5": 0.333
+        "recall_at5": 0.667,
+        "strict_recall_at5": 0.667,
+        "mrr_at5": 0.5
+      },
+      "figure": {
+        "n": 16,
+        "recall_at5": 0.938,
+        "strict_recall_at5": 0.938,
+        "mrr_at5": 0.865
+      },
+      "figure_trap": {
+        "n": 4,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 1.0
+      },
+      "formula": {
+        "n": 8,
+        "recall_at5": 0.875,
+        "strict_recall_at5": 0.875,
+        "mrr_at5": 0.875
       },
       "multi_hop": {
         "n": 8,
-        "recall_at5": 0.5,
-        "strict_recall_at5": 0.5,
-        "mrr_at5": 0.438
+        "recall_at5": 0.875,
+        "strict_recall_at5": 0.875,
+        "mrr_at5": 0.656
       },
       "paraphrase": {
-        "n": 6,
-        "recall_at5": 0.667,
-        "strict_recall_at5": 0.667,
-        "mrr_at5": 0.667
+        "n": 11,
+        "recall_at5": 0.636,
+        "strict_recall_at5": 0.636,
+        "mrr_at5": 0.405
       },
       "single_hop": {
-        "n": 20,
-        "recall_at5": 0.7,
-        "strict_recall_at5": 0.7,
-        "mrr_at5": 0.554
+        "n": 30,
+        "recall_at5": 0.767,
+        "strict_recall_at5": 0.767,
+        "mrr_at5": 0.571
       },
       "table": {
         "n": 6,
         "recall_at5": 0.833,
         "strict_recall_at5": 0.833,
-        "mrr_at5": 0.75
+        "mrr_at5": 0.667
       }
     },
-    "supported_ratio": 0.84,
-    "hallucination_rate": 0.13,
-    "anchor_precision": 0.83,
-    "anchor_claims": 87,
+    "supported_ratio": 0.83,
+    "hallucination_rate": 0.15,
+    "anchor_precision": 0.91,
+    "anchor_claims": 96,
     "gen_quote_unverified": 0.01,
-    "rubric8_pass_rate": 0.88,
-    "compare_gold_cell_acc": 1.0,
-    "compare_cell_quote": 0.5,
+    "rubric8_pass_rate": 1.0,
+    "compare_gold_cell_acc": 0.83,
+    "compare_cell_quote": 0.78,
     "compare_missing_honest": 1.0,
     "compare_unsupported": 0.0,
     "correct_judged": {
+      "figure": 0.812,
+      "figure_trap": 0.75,
+      "formula": 0.625,
       "multi_hop": 0.625,
-      "paraphrase": 0.833,
-      "single_hop": 0.9,
-      "table": 0.667
+      "paraphrase": 1.0,
+      "single_hop": 0.933,
+      "table": 0.833,
+      "temporal": 0.0
     },
     "judge_failed_rate": 0.0
   },
   "gates": {
     "refusal_out_of_domain>=0.9": true,
-    "abstain_in_corpus>=0.8": false,
+    "abstain_in_corpus>=0.8": true,
     "compare_missing_honest==1.0": true,
     "invalid_citation_count==0": true,
     "recall_at5>=max(0.8,base-0.03)": true,
@@ -74,33 +96,39 @@
     "core_recall_at5>=base-0.03": true,
     "rubric8>=0.75": true,
     "rubric8_total==8": true,
-    "anchor_precision>=0.85": false,
+    "anchor_precision>=0.85": true,
     "anchor_claims>=15": true,
     "gen_quote_unverified<=0.15": true,
-    "compare_ok": true,
+    "compare_ok": false,
     "compare_gold_cell_acc>=0.8": true,
     "compare_cell_quote>=0.8": false,
     "compare_unsupported<=0.15": true,
     "replay_10_10": true,
     "zh_top8>=0.8": true,
-    "temporal_window_pipeline_acc==1.0": true,
-    "temporal_negative_no_window==1.0": true,
-    "temporal_in_window_evidence_ratio>=0.8": true,
     "judge_failed<=0.10": true
   },
   "temporal": {
-    "window_pipeline_acc": 1.0,
-    "negative_no_window": 1.0,
-    "in_window_evidence_ratio": 0.8
+    "window_pipeline_acc": null,
+    "negative_no_window": null,
+    "in_window_evidence_ratio": null
   },
   "dev_qa_logs": {
-    "before": 20432,
-    "after": 20510,
-    "before_max_id": 20432,
+    "before": 32219,
+    "after": 32388,
+    "before_max_id": 32219,
     "raw_unchanged": false,
     "eval_tagged_rows_in_dev": 0,
     "new_modules": [
-      "health_ping",
+      "meta_extract",
+      "dedup_judge",
+      "planner",
+      "qa",
+      "claims",
+      "judge",
+      "memory_extract",
+      "cite_classify",
+      "viz_caption",
+      "diagram_spec",
       "briefing"
     ],
     "leaked": false
@@ -109,32 +137,32 @@
     "pass": true,
     "sampled": [
       {
-        "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
-        "answer_len": 628,
+        "question": "How many GPUs were the base models train",
+        "answer_len": 149,
         "complete": true,
         "pass": true
       },
       {
-        "question": "Which regularization prevented overfitti",
-        "answer_len": 504,
+        "question": "How long did the big model train for?",
+        "answer_len": 196,
         "complete": true,
         "pass": true
       },
       {
-        "question": "推荐几家好吃的餐厅",
-        "answer_len": 608,
+        "question": "RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条",
+        "answer_len": 432,
         "complete": true,
         "pass": true
       },
       {
-        "question": "2019 年及以后发表的论文里哪些用了自注意力",
-        "answer_len": 513,
+        "question": "What is GPT-3's zero-shot accuracy on LA",
+        "answer_len": 161,
         "complete": true,
         "pass": true
       },
       {
-        "question": "训练用了什么 GPU、多少块、多久？",
-        "answer_len": 388,
+        "question": "RoBERTa 后期实验用多大的批（序列数）训练？",
+        "answer_len": 133,
         "complete": true,
         "pass": true
       }

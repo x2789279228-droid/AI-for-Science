@@ -86,6 +86,9 @@ def test_freshness_stale_when_sources_newer(tmp_path, monkeypatch):
     os.utime(src / "late.py", (future, future))
     monkeypatch.setattr(we, "ROOT", tmp_path)
     monkeypatch.setattr(we, "STALE_SOURCE_DIRS", ("api/app",))
+    monkeypatch.setattr(we, "STALE_SKIP_PREFIXES", ())   # 夹具路径本身在 _ses_ 下，绕过前缀跳过
+    monkeypatch.setattr(we, "STALE_SKIP_PARTS", {"__pycache__"})   # tmp 路径含 pytest-of-Admin，同样绕过
+    monkeypatch.setattr(we, "STALE_SKIP_PREFIXES", ())
     out = we.freshness(pl, el, vl)
     assert out["stale"] is True and out["staleNote"] != ""
     assert set(out["dates"]) == {"pytest", "e2e", "vitest"}
@@ -103,6 +106,7 @@ def test_freshness_fresh_when_logs_newer(tmp_path, monkeypatch):
     os.utime(src / "early.py", (past, past))
     monkeypatch.setattr(we, "ROOT", tmp_path)
     monkeypatch.setattr(we, "STALE_SOURCE_DIRS", ("scripts",))
+    monkeypatch.setattr(we, "STALE_SKIP_PREFIXES", ())
     out = we.freshness(pl, el, vl)
     assert out["stale"] is False and out["staleNote"] == ""
 

@@ -1,0 +1,261 @@
+{
+  "question": "What BLEU score did the big model achieve on EN-DE?",
+  "answer": "The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task. This score established a new state-of-the-art result on the task, outperforming the best previously reported models (including ensembles) by more than 2.0 BLEU[E1][E3][E4].",
+  "mode": "generative",
+  "claims": [
+    {
+      "text": "The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 1,
+          "section_path": "_front",
+          "chunk_id": "c_fbb60938fbc9",
+          "quote": "Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task",
+          "block_id": "b12",
+          "block_bbox": [
+            0.2337,
+            0.5189,
+            0.7663,
+            0.726
+          ]
+        },
+        {
+          "eid": "E3",
+          "page": 8,
+          "section_path": "Machine Translation",
+          "chunk_id": "c_7fc8e4e0e78a",
+          "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+          "block_id": "b84",
+          "block_bbox": [
+            0.1748,
+            0.5253,
+            0.8252,
+            0.6086
+          ]
+        },
+        {
+          "eid": "E4",
+          "page": 8,
+          "section_path": "Results",
+          "chunk_id": "c_f83c58777fa0",
+          "quote": "Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task"
+        }
+      ],
+      "quote_coverages": [
+        1.0,
+        1.0,
+        0.853
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 0.853,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "This score established a new state-of-the-art result on the task, outperforming the best previously reported models (including ensembles) by more than 2.0 BLEU.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 1,
+          "section_path": "_front",
+          "chunk_id": "c_fbb60938fbc9",
+          "quote": "improving over the existing best results, including\nensembles, by over 2 BLEU.",
+          "block_id": "b12",
+          "block_bbox": [
+            0.2337,
+            0.5189,
+            0.7663,
+            0.726
+          ]
+        },
+        {
+          "eid": "E3",
+          "page": 8,
+          "section_path": "Machine Translation",
+          "chunk_id": "c_7fc8e4e0e78a",
+          "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+          "block_id": "b84",
+          "block_bbox": [
+            0.1748,
+            0.5253,
+            0.8252,
+            0.6086
+          ]
+        },
+        {
+          "eid": "E4",
+          "page": 8,
+          "section_path": "Results",
+          "chunk_id": "c_f83c58777fa0",
+          "quote": "| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |"
+        }
+      ],
+      "quote_coverages": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    }
+  ],
+  "anchors": {
+    "E1": {
+      "page": 1,
+      "section_path": "_front",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1993,
+        0.0896,
+        0.799,
+        0.1427
+      ],
+      "chunk_id": "c_fbb60938fbc9",
+      "block_ids": [
+        "b10",
+        "b12"
+      ],
+      "kind": "detail"
+    },
+    "E2": {
+      "page": 1,
+      "section_path": "_front",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1993,
+        0.0896,
+        0.799,
+        0.1427
+      ],
+      "chunk_id": "c_283a511e65e6",
+      "block_ids": [
+        "b12"
+      ],
+      "kind": "detail"
+    },
+    "E3": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_7fc8e4e0e78a",
+      "block_ids": [
+        "b84",
+        "b85"
+      ],
+      "kind": "detail"
+    },
+    "E4": {
+      "page": 8,
+      "section_path": "Results",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.2092,
+        0.1174,
+        0.7892,
+        0.3081
+      ],
+      "chunk_id": "c_f83c58777fa0",
+      "block_ids": [
+        "t2"
+      ],
+      "kind": "table"
+    },
+    "E5": {
+      "page": 8,
+      "section_path": "Results",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1765,
+        0.8548,
+        0.8235,
+        0.8826
+      ],
+      "chunk_id": "c_4fb0f9db52e3",
+      "block_ids": [
+        "b91",
+        "b92"
+      ],
+      "kind": "detail"
+    },
+    "E6": {
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1716,
+        0.1616,
+        0.8333,
+        0.4861
+      ],
+      "chunk_id": "c_4e67f81e13de",
+      "block_ids": [
+        "t3"
+      ],
+      "kind": "table"
+    },
+    "E7": {
+      "page": 8,
+      "section_path": "Results",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1765,
+        0.8548,
+        0.8235,
+        0.8826
+      ],
+      "chunk_id": "c_1afaafde4d8f",
+      "block_ids": [
+        "b89",
+        "b90",
+        "b91"
+      ],
+      "kind": "detail"
+    },
+    "E8": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_748384a8fa4f",
+      "block_ids": [
+        "b85",
+        "b86"
+      ],
+      "kind": "detail"
+    }
+  },
+  "guardrails": [
+    "fast_path_plan"
+  ],
+  "elapsed_s": 18.8,
+  "conversation_id": "gold_81a60aa7",
+  "thread_id": "gold_81a60aa7:1",
+  "model": "doubao-seed-2.1-lite",
+  "usage": {
+    "prompt_tokens": 1965,
+    "completion_tokens": 14,
+    "latency_ms": 1139
+  }
+}

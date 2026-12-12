@@ -1,18 +1,183 @@
-........................................................................ [  9%]
-........................................................................ [ 19%]
-........................................................................ [ 28%]
-........................................................................ [ 38%]
-.............s.......................................................... [ 48%]
-........................................................................ [ 57%]
-........................................................................ [ 67%]
-........................................................................ [ 77%]
+........................................................................ [  6%]
+........................................................................ [ 13%]
+.............................................................ssss....... [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
 ........................................................................ [ 86%]
-........................................................................ [ 96%]
-............................                                             [100%]
+........................................................................ [ 93%]
+....................................................................     [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fitz\__init__.py:17
   D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-747 passed, 1 skipped, 1 warning in 205.35s (0:03:25)
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.13-final-0 _______________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+app\__init__.py                             0      0   100%
+app\agents\__init__.py                      0      0   100%
+app\agents\_debug.py                       26      0   100%
+app\agents\cancel.py                       18      1    94%
+app\agents\checkpointer.py                 67      3    96%
+app\agents\copilot.py                     179     14    92%
+app\agents\csv_viz.py                     251     27    89%
+app\agents\diagram.py                     163      7    96%
+app\agents\events.py                       10      0   100%
+app\agents\graph.py                        88      3    97%
+app\agents\insights\__init__.py             9      0   100%
+app\agents\insights\citations.py          351     51    85%
+app\agents\insights\common.py             182     16    91%
+app\agents\insights\future.py             188     31    84%
+app\agents\insights\ideas.py              150     17    89%
+app\agents\insights\survey.py              61      2    97%
+app\agents\nodes\__init__.py               15      0   100%
+app\agents\nodes\common.py                  5      0   100%
+app\agents\nodes\executor.py               78      3    96%
+app\agents\nodes\fuse.py                   81      0   100%
+app\agents\nodes\planner.py                78      0   100%
+app\agents\nodes\recover.py                67      3    96%
+app\agents\nodes\responder.py             274     48    82%
+app\agents\nodes\router.py                 74     15    80%
+app\agents\nodes\verifier.py              103     16    84%
+app\agents\recommend.py                   149      7    95%
+app\agents\recovery.py                     23      2    91%
+app\agents\runner.py                      195     30    85%
+app\agents\specialists\__init__.py          7      0   100%
+app\agents\specialists\compare.py          52      5    90%
+app\agents\specialists\graph.py            42      8    81%
+app\agents\specialists\reader.py           25      0   100%
+app\agents\specialists\viz.py              63      5    92%
+app\agents\specialists\writer.py           12      0   100%
+app\agents\state.py                        80      0   100%
+app\agents\tools\__init__.py               20      0   100%
+app\agents\tools\impls.py                 345     42    88%
+app\agents\tools\registry.py               72      0   100%
+app\agents\trace_ledger.py                 20      4    80%
+app\agents\tracker.py                     128     15    88%
+app\api_routes\__init__.py                  0      0   100%
+app\api_routes\annotation_routes.py        66      2    97%
+app\api_routes\audit_routes.py             48      2    96%
+app\api_routes\chat_routes.py              11      0   100%
+app\api_routes\copilot_routes.py          139     42    70%
+app\api_routes\discover_routes.py         142     47    67%
+app\api_routes\export_routes.py            26      3    88%
+app\api_routes\graph_routes.py            193     17    91%
+app\api_routes\health_report.py             2      0   100%
+app\api_routes\jobs_routes.py              16      0   100%
+app\api_routes\memory_routes.py            83      1    99%
+app\api_routes\papers_routes.py           158     11    93%
+app\api_routes\recommend_routes.py         37      2    95%
+app\api_routes\routes.py                   20      0   100%
+app\api_routes\threads_routes.py           79      9    89%
+app\api_routes\tracking_routes.py          55     11    80%
+app\api_routes\translate_routes.py        138     16    88%
+app\cache.py                               58      2    97%
+app\citation_graph.py                      66      1    98%
+app\config.py                             115      9    92%
+app\db\__init__.py                         36      1    97%
+app\db\_runtime.py                         52      2    96%
+app\db\migrations.py                      113     15    87%
+app\db\records.py                         107     11    90%
+app\db\schema.py                            2      0   100%
+app\docir.py                               62      3    95%
+app\envcheck.py                            15      0   100%
+app\export\__init__.py                      0      0   100%
+app\export\pdf_export.py                  200     17    92%
+app\http.py                                22      0   100%
+app\jobs.py                                50      1    98%
+app\library\__init__.py                     0      0   100%
+app\library\cleanup.py                     80      0   100%
+app\library\dedup.py                      250     31    88%
+app\library\families.py                    54      1    98%
+app\library\pipeline.py                   236     59    75%
+app\library\upload.py                      42      8    81%
+app\library\versions.py                    48      7    85%
+app\llm\__init__.py                         0      0   100%
+app\llm\client.py                         230     33    86%
+app\llm\prompts.py                         66      3    95%
+app\llm\schemas.py                        128     19    85%
+app\llm\vision.py                          60      2    97%
+app\log.py                                 50      5    90%
+app\main.py                               251     12    95%
+app\memory\__init__.py                      0      0   100%
+app\memory\briefing.py                    280     26    91%
+app\memory\drift.py                        67      2    97%
+app\memory\extract.py                     189     15    92%
+app\memory\graph.py                       137     17    88%
+app\memory\memory_qa.py                    53      3    94%
+app\memory\retrieve.py                    215     19    91%
+app\memory\store.py                       174      2    99%
+app\memory\timeparse.py                    73      7    90%
+app\memory\worker.py                       91      9    90%
+app\netguard.py                            36      4    89%
+app\parsing\__init__.py                     0      0   100%
+app\parsing\_types.py                       5      0   100%
+app\parsing\longdoc.py                    247     80    68%
+app\parsing\mineru_engine.py              317     43    86%
+app\parsing\pipeline\__init__.py            9      0   100%
+app\parsing\pipeline\main.py              192     18    91%
+app\parsing\pipeline\reading_order.py      46      1    98%
+app\parsing\pipeline\references.py        175      6    97%
+app\parsing\pipeline\toc.py                64      0   100%
+app\parsing\pipeline\tools.py              52      6    88%
+app\parsing\quality.py                     73      2    97%
+app\parsing\router.py                     139     12    91%
+app\parsing\tables.py                      78      7    91%
+app\parsing\vlm_engine.py                 252     17    93%
+app\rag\__init__.py                         0      0   100%
+app\rag\answering\__init__.py               6      0   100%
+app\rag\answering\compose.py              115     12    90%
+app\rag\answering\generate.py             118     16    86%
+app\rag\answering\prompts.py               33      0   100%
+app\rag\answering\support.py               74      9    88%
+app\rag\chunking\__init__.py                5      0   100%
+app\rag\chunking\context.py                31      0   100%
+app\rag\chunking\sections.py              107      7    93%
+app\rag\chunking\structural.py            164      4    98%
+app\rag\citation_match.py                  92      3    97%
+app\rag\cjk.py                              3      0   100%
+app\rag\discovery.py                      258     54    79%
+app\rag\fingerprint.py                    180     23    87%
+app\rag\indexing\__init__.py               17      0   100%
+app\rag\indexing\dense.py                  93     10    89%
+app\rag\indexing\embeddings.py             78      3    96%
+app\rag\indexing\hybrid.py                157     20    87%
+app\rag\indexing\indexer.py                87     12    86%
+app\rag\indexing\media.py                  42     12    71%
+app\rag\indexing\rerank.py                 68      0   100%
+app\rag\media_desc.py                      94     13    86%
+app\rag\metadata.py                       264     22    92%
+app\rag\timewindow.py                     174      9    95%
+app\rag\verify.py                         218     15    93%
+app\rag\version_diff.py                   180     21    88%
+app\ratelimit.py                           36      1    97%
+app\services\__init__.py                    0      0   100%
+app\services\chat.py                       82     14    83%
+app\services\graph.py                      37      4    89%
+app\services\health.py                    323     23    93%
+app\services\library.py                   219     20    91%
+app\sse.py                                 54      0   100%
+app\textutil.py                            33      4    88%
+app\threads_store.py                      110      6    95%
+app\tool_cache.py                          21      4    81%
+app\trace_store.py                         44      3    93%
+app\translate.py                          234     13    94%
+-----------------------------------------------------------
+TOTAL                                   14172   1433    90%
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_engine_smoke.py:18: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
+SKIPPED [1] tests\test_engine_smoke.py:26: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
+SKIPPED [1] tests\test_engine_smoke.py:33: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
+SKIPPED [1] tests\test_engine_smoke.py:47: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
+1072 passed, 4 skipped, 1 warning in 373.90s (0:06:13)
+EXIT=0

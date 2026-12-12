@@ -175,7 +175,11 @@ STALE_SOURCE_DIRS = ("api/app", "api/scripts", "api/tests", "scripts",
                      "web/app", "web/components", "web/features", "web/lib", "web/e2e")
 STALE_SOURCE_SUFFIXES = (".py", ".ts", ".tsx", ".css", ".yaml", ".yml")
 STALE_SKIP_PARTS = {"__pycache__", "node_modules", ".venv", ".next", ".next-prod",
-                    ".pytest_cache", ".ruff_cache", "test-results"}
+                    ".pytest_cache", ".ruff_cache", "test-results",
+                    "pytest-of-Admin"}   # 运行期会话目录（测试自造的假源码在里面）
+STALE_SKIP_PREFIXES = ("_ses_",)   # 会话目录名是 _ses_<hex>，按前缀匹配（测试可 monkeypatch）
+# 生成物自身：write_evidence 刚写出的 evidence.ts 必然比日志新——不能自证 STALE
+STALE_SKIP_FILES = {"web/lib/evidence.ts"}
 
 
 def _newest_source_mtime() -> float:
@@ -188,7 +192,12 @@ def _newest_source_mtime() -> float:
         for p in base.rglob("*"):
             if not p.is_file() or p.suffix not in STALE_SOURCE_SUFFIXES:
                 continue
-            if any(part in STALE_SKIP_PARTS for part in p.parts):
+            if any(part in STALE_SKIP_PARTS
+                   or any(part.startswith(pre) for pre in STALE_SKIP_PREFIXES)
+                   for part in p.parts):
+                continue
+            rel = p.relative_to(ROOT).as_posix()
+            if rel in STALE_SKIP_FILES:
                 continue
             try:
                 newest = max(newest, p.stat().st_mtime)
