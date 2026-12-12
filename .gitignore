@@ -1,79 +1,12 @@
 # 密钥与本地数据绝不入仓库
+# 注意：本文件不支持行内注释——注释必须独占一行，否则整行变成无效模式
+# （实证：曾把 backup-*/ 写成 "backup-*/ # 注释"，572MB 备份目录整包进过提交）
 .env
 data/
 data-*/
+backup-*/
 api/tests/_data_*/
 *.pdf
 !docs/**/*.pdf
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-.ruff_cache/
-
-# Node
-node_modules/
-.next/
-out/
-
-# 系统与编辑器
-.DS_Store
-Thumbs.db
-
-# 测试临时数据目录与构建产物
-api/tests/_agt_*/
-api/.langgraph_api/
-api/tests/_ses_*/
-api/tests/_prs_*/
-api/tests/_smoke_seal*/
-api/tests/_cases_*/
-api/tests/_p43_*/
-api/tests/_pmp_*/
-api/tests/_trl_*/
-api/tests/_ins_*/
-api/tests/_tl4_*/
-api/tests/_dbg_*/
-web/tsconfig.tsbuildinfo
-api/scripts/eval_quick_last.json
-runs/
-api/_papers_check.json
-api/tests/_tr_*.txt
-api/tests/_cal_*/
-api/tests/_fanout_*
-api/dbg_*/
-api/docir/
-api/parsing/
-api/fastembed_cache/
-api/scholar.db
-api/uploads/
-api/.coverage
-api/tests/contract/_golden_/
-
-# Playwright 产物（.last-run.json 已另行归档 docs/acceptance）
-web/test-results/
-web/playwright-report/
-web/dbg_*.mjs
-api/_tmp_dbg*
-api/tests/_[a-z]*_[0-9a-f]*/
-api/fgv_*/
-api/pytest-of-*/
-api/tmp_*/
-
-# 运行期服务日志（持续增长，不入仓库；验收日志另行归档）
-docs/acceptance/uvicorn.log
-
-# 深挖工程（0.1）：评测隔离副本与冒烟产物（可再生，不入库）
-_smoke_eval*/
-_smoke_judge*/
-_fast_check*/
-_smoke_eval_run*.log
-_smoke_judge.log
-_fast_check*.log
-docs/acceptance/**/_isolated/
-
-# 深挖工程外审遗留：计时评测临时副本与产物
-_fast_timed/
-_fast_timed.log
-api/tmp*
+# CI 集成夹具：小型 arXiv 真论文 + mini 演示快照（make_ci_snapshot 产物）
+!api/tests/fixtures_ci/**/*.pdf

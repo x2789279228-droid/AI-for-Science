@@ -4,7 +4,7 @@
 
 SHELL := /bin/bash
 
-.PHONY: install api web dev demo test lint cases smoke corpus contrast clean verify e2e
+.PHONY: install api web dev demo test lint cases smoke corpus contrast clean verify e2e hooks gates-local eval-fast
 
 install:            ## 安装后端 + 前端依赖
 	cd api && uv sync
@@ -28,12 +28,13 @@ corpus:             ## 对比语料收录：BERT/PreLN/GPT-2 下载→入库→�
 verify:             ## 一键验证门禁：后端 ruff+pytest + 前端 tsc（-Full 加 build，见 scripts/verify.ps1）
 	powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 
-test:               ## 全量门禁：后端 ruff+pytest、前端 tsc+build
+test:               ## 全量门禁：后端 ruff+pytest、前端 tsc+lint+vitest+build+对比度
 	cd api && uv run ruff check app/ tests/ && uv run pytest -q
-	cd web && npx tsc --noEmit && pnpm build
+	cd web && npx tsc --noEmit && pnpm lint && pnpm test:unit && pnpm build
+	python scripts/audit_theme_contrast.py
 
-cov:                ## 后端覆盖率报告（pytest-cov 为本机 venv 开发依赖，不入 uv.lock）
-	cd api && uv run python -m pytest -q --cov=app --cov-report=term-missing
+cov:                ## 后端覆盖率报告 + 85% 总量门禁（pytest-cov 为本机 venv 开发依赖，不入 uv.lock）
+	cd api && uv run python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=85
 
 lint:               ## 仅静态检查
 	cd api && uv run ruff check app/ tests/
@@ -53,5 +54,17 @@ clean:              ## 清理本地运行数据（保留 data-real 快照）
 	docker compose down -v 2>/dev/null || true
 
 
-e2e:              ## Playwright UI 验收 29 条（自起 api:8100 + web:3005）
-	cd web && pnpm e2e
+e2e:              ## Playwright UI 验收（自起 api:8100 + web:3005；条数由 write_evidence 渲染入 README，勿手写）
+	cd web && pnpm e2e && cp test-results/.last-run.json ../docs/acceptance/latest-verify/ 2>/dev/null || true
+
+hooks:              ## 安装原生 git 钩子（pre-commit: ruff+密钥兜底扫描 · pre-push: ruff+vitest+tsc）
+	cp scripts/hooks/pre-commit scripts/hooks/pre-push .git/hooks/
+	chmod +x .git/hooks/pre-commit .git/hooks/pre-push
+	@echo "已安装：.git/hooks/{pre-commit,pre-push}（框架用户可用 pre-commit install 走 .pre-commit-config.yaml）"
+
+gates-local:        ## 本机全套门禁（含 e2e + 官方用例；比 make test 多真 HTTP 部分，约 10 分钟）
+	$(MAKE) test
+	cd api && uv run python scripts/run_official_cases.py
+
+eval-fast:          ## 检索档金标评测（不调 LLM，约 1 分钟；出门禁失败码）
+	cd api && uv run python scripts/eval_gold.py --profile fast --out ../docs/acceptance/latest-verify/eval-fast/

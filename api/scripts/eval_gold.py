@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import time
 import uuid
@@ -1611,8 +1612,23 @@ def main() -> int:
         from app.config import settings as _settings
         _settings.chunk_context_mode = {"legacy": "none", "ctx_title": "title_section",
                                         "ctx_llm": "llm"}[args.variant]
+    def _git_state() -> dict:
+        """归档绑定代码版本：eval 结果不可复现的最大根因是不知道当时跑的哪份代码。"""
+        def _g(a: list[str]) -> str:
+            try:
+                return subprocess.check_output(["git", *a], cwd=ROOT_DIR, text=True,
+                                               stderr=subprocess.DEVNULL).strip()
+            except (OSError, subprocess.CalledProcessError):
+                return ""
+
+        head = _g(["rev-parse", "--short", "HEAD"])
+        dirty = bool(_g(["status", "--porcelain"]))
+        return {"git_head": head or None, "dirty": dirty}
+
     report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id,
                     "isolated": isolated, "profile": profile,
+                    **_git_state(),
+                    "eval_spec_version": "v2",          # 口径版本（docs/acceptance/eval-spec.md）
                     **({"variant": args.variant} if args.variant else {})}
     # ---- 检索段（fast/full 都跑）：legacy 英文/中文 + 核心题库按类别 ----
     report.update(retrieval_metrics(paper_id))
@@ -1624,6 +1640,11 @@ def main() -> int:
         core_path = alt if alt.exists() else core_path
     if core_path.exists():
         core_entries = filter_goldset(load_goldset(core_path), only)
+        try:
+            report["goldset_version"] = json.loads(
+                core_path.read_text(encoding="utf-8")).get("version") or "unknown"
+        except (OSError, ValueError):
+            report["goldset_version"] = "unknown"
         report["core_retrieval"] = core_retrieval_metrics(core_entries)
     else:
         print(f"[core] 核心题库不存在，跳过：{core_path}")

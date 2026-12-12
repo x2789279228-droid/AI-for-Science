@@ -110,7 +110,27 @@ def load_labels(calib: Path) -> tuple[list[dict], dict]:
     return rows, {"label_source": label_source, "annotators": annotators,
                   "n_human": n_human, "n_prelabel": len(rows) - n_human,
                   "prelabel_meta": {k: pre_meta.get(k) for k in
-                                    ("label_source", "note", "judge_model", "prompt_version")}}
+                                    ("label_source", "note", "judge_model", "prompt_version",
+                                     "prompt_versions", "answer_ref_coverage")}}
+
+
+def degenerate_warnings(rows: list[dict]) -> list[str]:
+    """标注信息量检查（T2-1）：某类型标注单一值占比 ≥80% → κ 无从谈起。
+
+    历史教训：labels.csv 曾是 60 条全 supported + 40 条全 correct 的单值口径，
+    κ 恒为 0、CI [0,0]——不是判卷器差，是标注本身没有信息量。
+    """
+    import collections
+    msgs: list[str] = []
+    for typ, prefix in (("论断", "c"), ("回答", "a")):
+        labs = [r["label"] for r in rows if r["id"].startswith(prefix) and r.get("label")]
+        if len(labs) < 10:
+            continue
+        top, n = collections.Counter(labs).most_common(1)[0]
+        if n / len(labs) >= 0.8:
+            msgs.append(f"{typ}标注退化：{n}/{len(labs)} 条全是「{top}」（占比 ≥80%）——"
+                        "负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由")
+    return msgs
 
 
 def kappa_report(pairs: list[tuple[str, str]], positive: set[str], meta: dict) -> dict:
@@ -187,12 +207,22 @@ def main() -> int:
              f"κ(判卷,标注)={kj} CI={ci} 未达 0.60/0.40 线")),
     }
 
+    # ---- 标注信息量检查（T2-1）：单一值占比 ≥80% 的标注不构成有效校准 ----
+    degenerate = degenerate_warnings(rows)
+    if degenerate:
+        activation["judge_in_gates"] = False
+        activation["reason"] += "；另有标注退化问题（见 degenerate），修复标注前激活无从谈起"
+
+    pre_meta = meta.get("prelabel_meta") or {}
     out = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         **meta,
         "n": len(rows),
-        "judge_model": meta["prelabel_meta"].get("judge_model") or "（未记录）",
-        "prompt_version": meta["prelabel_meta"].get("prompt_version") or "（未记录）",
+        "judge_model": pre_meta.get("judge_model") or pre_meta.get("judge_model_new") or "（未记录）",
+        "prompt_version": pre_meta.get("prompt_version") or "（未记录）",
+        "prompt_versions": pre_meta.get("prompt_versions") or [],
+        "answer_ref_coverage": pre_meta.get("answer_ref_coverage"),
+        "degenerate": degenerate,
         "claim_pipeline_vs_labels": rep_claim_pipe,
         "claim_judge_vs_labels": rep_claim_judge,
         "answer_judge_vs_labels": rep_ans_judge,
@@ -201,6 +231,7 @@ def main() -> int:
             "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",
             "证据等级：label_source=模型预标 时全部 κ 仅作参考，不构成判卷器授权（方案 0.4）。",
             "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
+            "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。",
         ],
     }
     dest = calib / "kappa_report.json"
@@ -210,9 +241,11 @@ def main() -> int:
           f"CI={rep_claim_pipe.get('ci95_3class')}")
     print(f"[论断] κ(判卷,标注)={kj} CI={ci}")
     print(f"[回答] κ(判卷,标注)={rep_ans_judge.get('kappa_3class')}（不设线）")
+    for msg in degenerate:
+        print(f"[degenerate] {msg}")
     print(f"activation: {activation}")
     print(f"已写出 {dest}")
-    return 0
+    return 2 if degenerate else 0
 
 
 if __name__ == "__main__":

@@ -154,27 +154,75 @@ def main() -> int:
     print(f"已写出 {out}/items.csv, key.json, labels.csv（human_label 留空待人工）")
 
     if args.prelabel:
-        import eval_judge as ej
-        pre = []
-        for it in items:
-            if it["type"] == "claim":
-                r = ej.judge_claims_independent([it["text"]], it["evidence"])
-                v = r["verdicts"][0]["verdict"] if r["verdicts"] else "judge_failed"
-                pre.append({"id": it["id"], "label": {"yes": "supported",
-                                                      "partial": "partial",
-                                                      "no": "unsupported"}.get(v, v)})
-            else:
-                r = ej.judge_abstention(it["question"], it["text"]) \
-                    if it["tag"] == "core_abstain" else None
-                pre.append({"id": it["id"], "label": None if r is None else
-                            ("correct" if r.get("honestly_abstained") else "incorrect")})
-        (out / "prelabels.json").write_text(json.dumps({
-            "label_source": "模型预标",
-            "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；"
-                    "人工标注请填 labels.csv，届时以人工为准",
-            "n": len(pre), "prelabels": pre}, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"已写出 {out}/prelabels.json（模型预标 {len(pre)} 条，如实标注来源）")
+        write_prelabels(out, items)
     return 0
+
+
+def write_prelabels(out: Path, items: list[dict]) -> None:
+    """独立判卷器逐条预标 → prelabels.json（盲标分离，labels.csv 不受影响）。
+
+    回答类：优先用核心题库金标参考（judge_answer）；无参考的如实标 None 并注明原因。
+    判卷器身份（模型/提示词版本）如实入册——旧口径 κ 报告「未记录」，校准无从追溯。
+    可复用：rebuild_prelabels.py 只重算本函数，不动 labels.csv。
+    """
+    import eval_judge as ej
+    pre = []
+    versions: set[str] = set()
+    n_ref = n_noref = 0
+    refs: dict[str, dict] = {}
+    gp = Path(__file__).resolve().parent / "goldset_core.json"
+    if gp.exists():
+        try:
+            for gq in json.loads(gp.read_text(encoding="utf-8")).get("questions", []):
+                ex = gq.get("expect") or {}
+                if ex.get("reference_answer"):
+                    refs[gq["question"].strip()] = ex
+        except (OSError, ValueError):
+            pass
+    for it in items:
+        if it["type"] == "claim":
+            r = ej.judge_claims_independent([it["text"]], it["evidence"])
+            v = r["verdicts"][0]["verdict"] if r["verdicts"] else "judge_failed"
+            pre.append({"id": it["id"], "label": {"yes": "supported",
+                                                  "partial": "partial",
+                                                  "no": "unsupported"}.get(v, v)})
+        elif it["tag"] == "core_abstain":
+            r = ej.judge_abstention(it["question"], it["text"])
+            versions.add(r.get("prompt_version") or "?")
+            pre.append({"id": it["id"],
+                        "label": None if r.get("judge_failed") else
+                        ("correct" if r.get("honestly_abstained") else "incorrect")})
+        else:
+            ref = refs.get((it["question"] or "").strip())
+            if not ref:
+                n_noref += 1
+                pre.append({"id": it["id"], "label": None,
+                            "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"})
+                continue
+            r = ej.judge_answer(it["question"], ref["reference_answer"],
+                                ref.get("key_points") or [],
+                                ref.get("must_not_claim") or [], it["text"])
+            versions.add(r.get("prompt_version") or "?")
+            n_ref += 1
+            pre.append({"id": it["id"],
+                        "label": None if r.get("judge_failed") else r.get("correctness")})
+    try:
+        from app.config import settings as _settings
+        from app.llm import client as _llm
+        ep = _llm._endpoint()
+        judge_model = _settings.eval_judge_model or (ep[2] if ep else "（未记录）")
+    except Exception:  # noqa: BLE001 —— 预标身份记录失败不阻塞写盘
+        judge_model = "（未记录）"
+    (out / "prelabels.json").write_text(json.dumps({
+        "label_source": "模型预标",
+        "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；"
+                "人工标注请填 labels.csv，届时以人工为准",
+        "judge_model": judge_model,
+        "prompt_versions": sorted(versions),
+        "answer_ref_coverage": {"with_reference": n_ref, "without_reference": n_noref},
+        "n": len(pre), "prelabels": pre}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"已写出 {out}/prelabels.json（模型预标 {len(pre)} 条：claims+拒答+金标回答 {n_ref}，"
+          f"无参考不预标 {n_noref}；judge_model={judge_model}）")
 
 
 if __name__ == "__main__":

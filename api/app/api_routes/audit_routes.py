@@ -34,12 +34,14 @@ def audit_prompts(limit: int = 50):
 
 @router.get("/health")
 def health():
+    from ..envcheck import tempdir_ok
     ep = llm._endpoint()
     return {"status": "ok", "llm": {"configured": bool(ep),
                                     "available": llm.available(),
                                     "provider": settings.llm_provider or "auto",
                                     "model": ep[2] if ep else ""},
             "dense": settings.dense_enabled,
+            "tempdir": tempdir_ok(),
             "papers": db.query("SELECT COUNT(*) c FROM papers")[0]["c"]}
 
 

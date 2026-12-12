@@ -11,7 +11,11 @@ import pytest
 from app.parsing.quality import _has_repeated_header, compute
 from app.parsing.vlm_engine import bbox_stats, markdown_to_docir
 
-REAL_DOCIR = Path(__file__).resolve().parents[2] / "data-real" / "docir"
+_FULL_DOCIR = Path(__file__).resolve().parents[2] / "data-real" / "docir"
+# CI/新克隆回退 mini 快照（make_ci_snapshot.py 生成，2 篇随仓库分发）——
+# references 健康度回归不再在本机之外整组失明；本机有 data-real 时仍用全量。
+REAL_DOCIR = _FULL_DOCIR if _FULL_DOCIR.exists() else \
+    Path(__file__).resolve().parent / "fixtures_ci" / "snapshot" / "docir"
 
 
 # ---------- VLM 表格/图 bbox（Round4：不再硬编码整页占位） ----------
@@ -101,7 +105,10 @@ def test_data_real_refs_health():
     快照 raw 截断到 500 字符，mega-block 断言口径 ≤520（快照格式不变式）。
     """
     files = sorted(REAL_DOCIR.glob("*.json"))
-    assert len(files) >= 6, "data-real 语料应 ≥6 篇"
+    is_full = REAL_DOCIR == _FULL_DOCIR
+    assert len(files) >= (6 if is_full else 2), \
+        f"语料应 ≥{6 if is_full else 2} 篇（{'data-real' if is_full else 'CI mini 快照'}）"
+    baseline_expect = 6 if is_full else 1   # mini 快照含 Attention（基线篇）+ BERT
     total = baseline_n = 0
     for f in files:
         d = json.loads(f.read_text(encoding="utf-8"))
@@ -117,5 +124,6 @@ def test_data_real_refs_health():
         assert titled / len(refs) >= (0.95 if base else 0.80),             f"{f.name}: titled {titled}/{len(refs)}"
         anom = sum(1 for r in refs if r.get("anomaly"))
         assert anom / len(refs) < (0.10 if base else 0.25),             f"{f.name}: anomaly {anom}/{len(refs)}"
-    assert baseline_n >= 6, "六篇 round3 基线语料必须在快照内"
-    assert total >= 580, f"refs 总数 {total} < 580（语料退化）"
+    assert baseline_n >= baseline_expect, \
+        f"round3 基线篇须在快照内（期望 ≥{baseline_expect}，实际 {baseline_n}）"
+    assert total >= (580 if is_full else 90), f"refs 总数 {total} 低于下限（语料退化）"

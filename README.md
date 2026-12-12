@@ -152,9 +152,9 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
 
 <!-- EVIDENCE:BEGIN gates_recent -->
-ruff 0 error · tsc 绿 · build 绿 · pytest **747 passed** · Playwright e2e **29 条**（详见 `docs/acceptance/latest-verify/`）
+ruff 0 error · tsc 绿 · build 绿 · pytest **981 passed** · vitest **0/0** · Playwright e2e **37 条**（pytest 2026-12-12 20:53 · vitest 2026-12-12 20:39 · e2e 2026-12-12 21:00，详见 `docs/acceptance/latest-verify/`）（生成时工作区有未提交改动；源码晚于门禁日志：STALE）
 <!-- EVIDENCE:END gates_recent -->
-- **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
+- **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明；**历史口径 2026-11-15，与现行 n=100 校准不可比**——现行口径见「测试」段：人工标注单值化 κ 退化、判卷器未激活，详见 eval-spec.md §3）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
 
 ## 子午星图 v2（前端重构 2026-11-28 落地，分支 redesign/starmap；v3 已收编其数据能力）
@@ -221,15 +221,16 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **747 passed** · Playwright e2e 
 
 ```bash
 # EVIDENCE:BEGIN test_numbers
-cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（748 用例，HTTP 全 mock）
-cd web && pnpm e2e                  # Playwright UI 验收 29 条
+cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（982 用例，HTTP 全 mock）
+cd web && pnpm test:unit            # 前端单测（vitest，0 条）
+cd web && pnpm e2e                  # Playwright UI 验收 37 条
 # 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
 #   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-20261130-full1：20/23 gates（profile full）
 #   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-11-30）
 #   κ 校准：判卷 vs 标注 0.0 / 管线 vs 标注 0.0（n=100，人工；判卷器激活判据见 eval-spec.md §3）
 EVIDENCE:END test_numbers
-cd web && node --test lib/__tests__/tm-stats.test.ts   # 前端纯函数单测（Node ≥23.6 内置运行器，零依赖）：
-                                    #   星图时间机共享口径——入库年/未知年份恒显、背景星随最早引用论文、窗口统计
+cd web && pnpm test:unit            # vitest（lib/features/components 的 __tests__，jsdom 环境）：
+                                    #   纯函数（流式累积/时间机统计/SSE 解析/API 面/存储降级）+ 组件与 hook
 # e2e 用例明细：双语滚动同步 / [n]→References / CSV 出图+图注 / 多源搜索 / G6 /
 #   PDF↔译文 bbox 双向（⑦反向）/ discover 含金量可逆过滤 / 滚动同步中线块锚定量化 /
 #   拓扑四格式渲染 / 首页工作台 / Chat 空态演示卡 / 图谱舞台 / 评审导览 / 健康中心 /

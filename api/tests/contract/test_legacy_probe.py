@@ -14,11 +14,15 @@ import pytest
 
 from app import db
 
-REAL = Path(__file__).resolve().parents[3] / "data-real"
-SCHOLAR = REAL / "scholar.db"
-CHECKPOINTS = REAL / "checkpoints.db"
+_FULL = Path(__file__).resolve().parents[3] / "data-real"
+# CI/新克隆回退 mini 快照（make_ci_snapshot.py，2 篇论文真实行级子集随仓库分发）：
+# 「迁移不改行数、零迁移可开」这条最硬的不变量不再只在开发机上被验证。
+_REAL_DIR = _FULL if (_FULL / "scholar.db").exists() else \
+    Path(__file__).resolve().parents[1] / "fixtures_ci" / "snapshot"
+SCHOLAR = _REAL_DIR / "scholar.db"
+CHECKPOINTS = _REAL_DIR / "checkpoints.db"
 
-pytestmark = pytest.mark.skipif(not SCHOLAR.exists(), reason="data-real 快照缺席（CI/新克隆）")
+pytestmark = pytest.mark.skipif(not SCHOLAR.exists(), reason="演示快照缺席（data-real 与 CI mini 快照均不在）")
 
 
 def _counts(path: Path) -> dict:
@@ -67,11 +71,14 @@ def test_legacy_scholar_db_opens_and_migrations_preserve_data(tmp_path, monkeypa
         _db_rt._local = threading.local()
 
 
-def test_legacy_checkpoints_db_readable():
+def test_legacy_checkpoints_db_readable(tmp_path):
     """旧 checkpoint 库可打开且含续跑线索（完整续跑行为由 test_checkpoint.py 在新库验证）。"""
     if not CHECKPOINTS.exists():
         pytest.skip("data-real/checkpoints.db 缺席")
-    work = tmp_copy(CHECKPOINTS)
+    # 副本必须落 tmp_path：旧实现写进 data-real/ 本身（_legacy_probe_copy.db），
+    # 用完不删——冻结的演示快照目录被测试产物污染，还会被 make demo 一起拷进 data/。
+    work = tmp_path / "checkpoints_copy.db"
+    shutil.copy2(CHECKPOINTS, work)
     conn = sqlite3.connect(f"file:{work.as_posix()}?mode=ro", uri=True)
     try:
         tables = {r[0] for r in conn.execute(
@@ -81,9 +88,3 @@ def test_legacy_checkpoints_db_readable():
         assert n >= 0
     finally:
         conn.close()
-
-
-def tmp_copy(src: Path) -> Path:
-    dst = src.parent / "_legacy_probe_copy.db"
-    shutil.copy2(src, dst)
-    return dst

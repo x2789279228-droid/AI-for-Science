@@ -9,7 +9,7 @@
 
 常用参数：
     --repo PATH       仓库根目录（默认自动向上查找 scholar-agent/api/pyproject.toml）
-    --min-tests N     pytest 通过数下限（默认 109；修复 P0 后应 ≥116）
+    --min-tests N     pytest 通过数下限（默认取 web/lib/evidence.ts 最近用例总数，动态）
     --min-p0-tests N  P0 回归测试条数下限（默认 7）
     --skip-cases      跳过官方用例（节省 ~3~8 分钟）
     --skip-smoke      跳过 smoke
@@ -257,11 +257,11 @@ def _node_bin(ctx: Ctx, rel: str) -> list[str] | None:
 
 def step_web(ctx: Ctx, skip: bool) -> None:
     if skip:
-        for n in ("tsc", "next lint", "next build"):
+        for n in ("tsc", "next lint", "vitest", "next build", "contrast"):
             ctx.add(Result(f"web {n}", "SKIP", "--skip-web"))
         return
     if not (ctx.web / "node_modules").is_dir():
-        for n in ("tsc", "next lint", "next build"):
+        for n in ("tsc", "next lint", "vitest", "next build", "contrast"):
             ctx.add(Result(f"web {n}", "SKIP", "web/node_modules 不存在，先 pnpm install"))
         return
     tsc = _node_bin(ctx, "node_modules/typescript/bin/tsc")
@@ -274,10 +274,22 @@ def step_web(ctx: Ctx, skip: bool) -> None:
     if nxt:
         code, _ = run(ctx, "web_lint", [*nxt, "lint"], cwd=ctx.web, timeout=600)
         ctx.add(Result("web next lint", "PASS" if code == 0 else "FAIL"))
+    else:
+        ctx.add(Result("web lint", "SKIP", "未找到 next"))
+    vit = _node_bin(ctx, "node_modules/vitest/vitest.mjs")
+    if vit:
+        code, _ = run(ctx, "web_vitest", [*vit, "run"], cwd=ctx.web, timeout=600)
+        ctx.add(Result("web vitest 单测", "PASS" if code == 0 else "FAIL"))
+    else:
+        ctx.add(Result("web vitest 单测", "SKIP", "未找到 vitest"))
+    if nxt:
         code, _ = run(ctx, "web_build", [*nxt, "build"], cwd=ctx.web, timeout=1800)
         ctx.add(Result("web next build", "PASS" if code == 0 else "FAIL"))
     else:
-        ctx.add(Result("web lint/build", "SKIP", "未找到 next"))
+        ctx.add(Result("web build", "SKIP", "未找到 next"))
+    code, _ = run(ctx, "web_contrast", [ctx.py, "scripts/audit_theme_contrast.py",
+                                        "--out", "-"], cwd=ctx.repo, timeout=300)
+    ctx.add(Result("web 对比度门禁（双主题）", "PASS" if code == 0 else "FAIL"))
 
 
 def step_docker(ctx: Ctx, skip: bool) -> None:
@@ -377,7 +389,7 @@ def step_round_evidence(ctx: Ctx, round_name: str) -> None:
     outdir = ctx.repo / "docs" / "acceptance" / round_name
     outdir.mkdir(parents=True, exist_ok=True)
     ok = _evidence(ctx, "eval_gold", "eval_gold.py", outdir, timeout=3600)
-    ctx.add(Result("证据：eval_gold（真实 LLM，16 门禁）", "PASS" if ok else "FAIL",
+    ctx.add(Result("证据：eval_gold（真实 LLM，口径 v2：23 门禁）", "PASS" if ok else "FAIL",
                    "详见 eval_gold.json/log"))
     # e2e（Playwright 自起 api+web）
     if ctx.node and (ctx.web / "node_modules").is_dir():
@@ -386,7 +398,7 @@ def step_round_evidence(ctx: Ctx, round_name: str) -> None:
             code, out = run(ctx, "ev_e2e", [*pw, "test", "--reporter=line"], cwd=ctx.web,
                             timeout=1800)
             (outdir / "playwright.log").write_text(out, encoding="utf-8")
-            ctx.add(Result("证据：Playwright e2e（10 用例）", "PASS" if code == 0 else "FAIL",
+            ctx.add(Result("证据：Playwright e2e", "PASS" if code == 0 else "FAIL",
                            "log=playwright.log"))
         else:
             ctx.add(Result("证据：Playwright e2e", "SKIP", "未找到 @playwright/test"))
@@ -437,6 +449,21 @@ def write_summary(ctx: Ctx) -> int:
     return 1 if fail else 0
 
 
+def _default_min_tests(repo: Path) -> int:
+    """pytest 通过数下限：从 web/lib/evidence.ts 读最近快照的用例总数（T1-3 动态化）。
+
+    旧口径写死 109，早就远低于实际规模（982+）——下限永远不设防。现在下限=最近
+    一次证据的 total：新增测试后没再生成证据，验收会亮红灯提示补跑。evidence.ts
+    缺席（新克隆/极端情况）时退回 0（不设下限），避免把一键验收卡死在环境问题上。
+    """
+    ev = repo / "web" / "lib" / "evidence.ts"
+    try:
+        m = re.search(r"pytest:\s*\{[^}]*total:\s*(\d+)", ev.read_text(encoding="utf-8"))
+        return int(m.group(1)) if m else 0
+    except OSError:
+        return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Round 一键验收（quick / --full / --round）")
     ap.add_argument("--repo", default=None)
@@ -445,7 +472,8 @@ def main() -> int:
                     help="Round4 证据链：eval_gold/e2e/bench/live_probe/graph20+survey/"
                          "audit/copilot_live/pdf_export/OCR → docs/acceptance/<NAME>/（宿主机）")
     ap.add_argument("--strict-git", action="store_true")
-    ap.add_argument("--min-tests", type=int, default=109)
+    ap.add_argument("--min-tests", type=int, default=None,
+                    help="pytest 通过数下限（默认取 web/lib/evidence.ts 的最近用例总数）")
     ap.add_argument("--min-p0-tests", type=int, default=7)
     ap.add_argument("--skip-cases", action="store_true")
     ap.add_argument("--skip-smoke", action="store_true")
@@ -465,7 +493,8 @@ def main() -> int:
     step_git(ctx, args.strict_git)
     step_static_redlines(ctx)
     step_ruff(ctx)
-    step_pytest(ctx, args.min_tests)
+    step_pytest(ctx, args.min_tests if args.min_tests is not None
+                else _default_min_tests(repo))
     step_p0_regressions(ctx, args.min_p0_tests)
     step_official_cases(ctx, args.skip_cases)
     if args.full:

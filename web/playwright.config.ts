@@ -18,7 +18,8 @@ export default defineConfig({
   timeout: 120_000,
   workers: 1,
   retries: 0,
-  use: { baseURL: "http://localhost:3005", trace: "off" },
+  // trace：失败留痕（旧口径 off——失败只剩 .last-run.json 一行状态，无从排查）
+  use: { baseURL: "http://localhost:3005", trace: "retain-on-failure" },
   webServer: [
     {
       command: `"${resolve(API_DIR, ".venv/Scripts/python.exe")}" -m uvicorn app.main:app --port 8100`,

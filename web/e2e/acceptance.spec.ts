@@ -1,5 +1,5 @@
 /**
- * 模块验收 E2E（Playwright，9 条关键用例）：
+ * 模块验收 E2E（Playwright，31 条；主题切换 6 条见 theme.spec.ts ㊱-㊶，合计 37）：
  * ① 阅读器双语对照滚动同步（拖左栏 → 右栏跟随）
  * ② [n] 引用标记 → References 面板跳转高亮（双向跳转正向链路）
  * ③ Copilot：CSV 上传 → 柱状图 canvas 渲染 + 图注展示
@@ -9,21 +9,11 @@
  * ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮（Round4）
  * ⑧ Discover 从库内导入参考文献：含金量徽章 + 可逆「隐藏凑数」过滤（Round4）
  * ⑨ 双语滚动同步量化：中线块锚定一致（Round4）
- * ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮（W6）
- * ⑰ [n, m] 分组引用：逐号 chip + 双向跳转（W6）
- * ⑱ 大纲加载失败错误态 + 重试恢复（W6）
- * ⑲ PDF TextLayer 提供 --scale-factor（取词框对齐，W6）
- * ⑳ 图谱含金量 chip 渲染（W3）
+ * ⑩-⑲ v3 对话优先/阅读器回归（标题树跨页/分组引用/大纲错误态/TextLayer）
+ * ⑳-㉛ 记忆页/简报/回放/时间机/时效条/线程/键盘可达/历史加载
  */
 import { expect, test } from "@playwright/test";
-
-const API = "http://localhost:8100";
-
-async function firstPaperId(): Promise<string> {
-  const r = await fetch(`${API}/api/papers`);
-  const j = await r.json();
-  return j.papers?.[0]?.id ?? "";
-}
+import { API, attentionPaperId, firstPaperId } from "./preflight";
 
 async function fetchDocir(paperId: string): Promise<any> {
   const r = await fetch(`${API}/api/papers/${paperId}/docir`);
@@ -33,14 +23,6 @@ async function fetchDocir(paperId: string): Promise<any> {
 async function fetchOutline(paperId: string): Promise<any> {
   const r = await fetch(`${API}/api/papers/${paperId}/docir?outline=1`);
   return r.ok ? r.json() : {};
-}
-
-async function attentionPaperId(): Promise<string> {
-  const r = await fetch(`${API}/api/papers`);
-  const j = await r.json();
-  const hit = j.papers?.find((p: { title?: string }) =>
-    (p.title ?? "").includes("Attention"));
-  return hit?.id ?? j.papers?.[0]?.id ?? "";
 }
 
 test("① 双语对照：左栏滚动 → 右栏跟随", async ({ page }) => {

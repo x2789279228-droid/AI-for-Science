@@ -7,7 +7,7 @@ name: acceptance
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]   # T1-1：全分支触发——此前只盯 main，开发分支的回归从不进 CI
     paths-ignore:
       - "docs/**"
       - "**.md"
@@ -58,9 +58,11 @@ jobs:
       - name: ruff
         working-directory: api
         run: uv run ruff check app tests
-      - name: pytest
+      - name: pytest（含覆盖率门禁，pytest-cov 经 --with 临时注入不改锁）
         working-directory: api
-        run: uv run pytest -q -p no:cacheprovider | tee pytest.log
+        run: |
+          uv run --with pytest-cov pytest -q -p no:cacheprovider \
+            --cov=app --cov-report=term-missing --cov-fail-under=82 | tee pytest.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -155,3 +157,30 @@ jobs:
         with:
           name: smoke-log
           path: api/smoke.log
+  web-unit:
+    name: web · vitest 单测
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: install
+        working-directory: web
+        run: corepack enable && pnpm install --frozen-lockfile
+      - name: vitest（含覆盖率，阈值在 vitest.config.ts）
+        working-directory: web
+        run: pnpm exec vitest run --coverage
+
+  gitleaks:
+    name: gitleaks · 密钥扫描
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # gitleaks 全历史扫描需要完整历史
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

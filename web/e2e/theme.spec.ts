@@ -1,11 +1,11 @@
 /**
  * 主题切换 E2E（月之亮面 / 月之暗面，v5 月面设计系统）：
- * ㉑ 点月相钮 → <html data-theme="dark">、body 底色换成夜色；再点回亮面
- * ㉒ 选择被记住：刷新后仍是暗面
- * ㉓ 没有存储偏好时跟随系统 colorScheme
- * ㉔ 系统要求「减少动态效果」时仍能切换，且不调用圆形揭示
- * ㉕ 常规设置下切换走 View Transition（圆形揭示），结束后页面恢复可点
- * ㉖ 暗面下画布页无页面错误；图谱切回亮面后重建，可见节点数不变
+ * ㊱ 点月相钮 → <html data-theme="dark">、body 底色换成夜色；再点回亮面
+ * ㊲ 选择被记住：刷新后仍是暗面
+ * ㊳ 没有存储偏好时跟随系统 colorScheme
+ * ㊴ 系统要求「减少动态效果」时仍能切换，且不调用圆形揭示
+ * ㊵ 常规设置下切换走 View Transition（圆形揭示），结束后页面恢复可点
+ * ㊶ 暗面下画布页无页面错误；图谱切回亮面后重建，可见节点数不变
  * 每条用例的浏览器上下文独立，localStorage 互不影响。
  */
 import { expect, test, type Page } from "@playwright/test";
@@ -38,7 +38,7 @@ const countViewTransitions = (page: Page) => page.addInitScript(() => {
   };
 });
 
-test("㉑ 月相钮切换亮暗两面", async ({ page }) => {
+test("㊱ 月相钮切换亮暗两面", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 30_000 });
   await expect(html(page)).toHaveAttribute("data-theme", "light");
@@ -57,7 +57,7 @@ test("㉑ 月相钮切换亮暗两面", async ({ page }) => {
   await revealDone(page);
 });
 
-test("㉒ 选择被记住：刷新后仍是暗面", async ({ page }) => {
+test("㊲ 选择被记住：刷新后仍是暗面", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 30_000 });
   await toggle(page).click();
@@ -70,7 +70,7 @@ test("㉒ 选择被记住：刷新后仍是暗面", async ({ page }) => {
   await expect(body(page)).toHaveCSS("background-color", DARK);
 });
 
-test("㉓ 没有存储偏好时跟随系统", async ({ browser }) => {
+test("㊳ 没有存储偏好时跟随系统", async ({ browser }) => {
   for (const [scheme, theme] of [["dark", "dark"], ["light", "light"]] as const) {
     const ctx = await browser.newContext({ colorScheme: scheme });
     const page = await ctx.newPage();
@@ -82,7 +82,7 @@ test("㉓ 没有存储偏好时跟随系统", async ({ browser }) => {
   }
 });
 
-test("㉔ 减少动态效果时直接切换，不走圆形揭示", async ({ browser }) => {
+test("㊴ 减少动态效果时直接切换，不走圆形揭示", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await countViewTransitions(page);
@@ -95,7 +95,7 @@ test("㉔ 减少动态效果时直接切换，不走圆形揭示", async ({ brow
   await ctx.close();
 });
 
-test("㉕ 常规设置下切换走圆形揭示，结束后页面恢复可点", async ({ page }) => {
+test("㊵ 常规设置下切换走圆形揭示，结束后页面恢复可点", async ({ page }) => {
   await countViewTransitions(page);
   await page.goto("/");
   await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 30_000 });
@@ -109,7 +109,7 @@ test("㉕ 常规设置下切换走圆形揭示，结束后页面恢复可点", a
   await revealDone(page);
 });
 
-test("㉖ 暗面下画布页无页面错误；图谱换面后重建、节点数不变", async ({ page }) => {
+test("㊶ 暗面下画布页无页面错误；图谱换面后重建、节点数不变", async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));

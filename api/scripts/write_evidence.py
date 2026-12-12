@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]  # scholar-agent/（api/scripts/ → 
 
 
 def _read(path: Path) -> str:
-    """读日志：兼容 PowerShell Tee-Object 的 UTF-16LE 与常规 UTF-8。"""
+    """读日志：兼容 PowerShell Tee-Object 的 UTF-16LE 与常规 UTF-8；剥离 ANSI 色码。"""
     try:
         data = path.read_bytes()
     except OSError:
@@ -36,10 +36,13 @@ def _read(path: Path) -> str:
             pass
     for enc in ("utf-8-sig", "utf-8", "gb18030"):
         try:
-            return data.decode(enc)
+            text = data.decode(enc)
+            break
         except UnicodeDecodeError:
             continue
-    return data.decode("utf-8", errors="replace")
+    else:
+        text = data.decode("utf-8", errors="replace")
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
 
 def parse_pytest(text: str) -> dict:
@@ -53,6 +56,24 @@ def parse_pytest(text: str) -> dict:
     skipped = _n(r"(\d+)\s+skipped")
     return {"passed": passed, "failed": failed, "errors": errors, "skipped": skipped,
             "total": passed + failed + errors + skipped}
+
+
+def parse_vitest(text: str) -> dict:
+    """vitest run 汇总行：`Tests  41 passed (41)` / 带 failed、skipped 的变体。
+
+    只认 `Tests` 行——`Test Files  10 passed` 行也含 "passed"，先匹配会取错数。
+    """
+    m = re.search(r"^\s*Tests\s+(\d+)\s+passed", text, re.MULTILINE)
+    passed = int(m.group(1)) if m else 0
+
+    def _n(pat: str) -> int:
+        m2 = re.search(pat, text)
+        return int(m2.group(1)) if m2 else 0
+
+    failed = _n(r"(\d+)\s+failed")
+    skipped = _n(r"(\d+)\s+skipped")
+    return {"passed": passed, "failed": failed, "skipped": skipped,
+            "total": passed + failed + skipped}
 
 
 def parse_playwright(text: str) -> dict:
@@ -132,6 +153,68 @@ def git_commit() -> tuple[str, str]:
     return _run(["git", "rev-parse", "--short", "HEAD"]), _run(["git", "branch", "--show-current"])
 
 
+def git_dirty() -> bool:
+    """工作区是否有未提交改动（含未跟踪文件）——证据须绑定到可复现的提交。"""
+    out = subprocess.run(["git", "status", "--porcelain"], check=False, cwd=ROOT,
+                         capture_output=True, text=True)
+    return bool(out.stdout.strip())
+
+
+def _log_mtime(path: Path) -> str:
+    """门禁日志的落盘时间（本地时区），空文件返回空串。"""
+    try:
+        if path.exists() and path.stat().st_size > 0:
+            import time
+            return time.strftime("%Y-%m-%d %H:%M", time.localtime(path.stat().st_mtime))
+    except OSError:
+        pass
+    return ""
+
+
+STALE_SOURCE_DIRS = ("api/app", "api/scripts", "api/tests", "scripts",
+                     "web/app", "web/components", "web/features", "web/lib", "web/e2e")
+STALE_SOURCE_SUFFIXES = (".py", ".ts", ".tsx", ".css", ".yaml", ".yml")
+STALE_SKIP_PARTS = {"__pycache__", "node_modules", ".venv", ".next", ".next-prod",
+                    ".pytest_cache", ".ruff_cache", "test-results"}
+
+
+def _newest_source_mtime() -> float:
+    """源码树里最新的文件 mtime——比门禁日志新 = 证据已过时（STALE）。"""
+    newest = 0.0
+    for d in STALE_SOURCE_DIRS:
+        base = ROOT / d
+        if not base.exists():
+            continue
+        for p in base.rglob("*"):
+            if not p.is_file() or p.suffix not in STALE_SOURCE_SUFFIXES:
+                continue
+            if any(part in STALE_SKIP_PARTS for part in p.parts):
+                continue
+            try:
+                newest = max(newest, p.stat().st_mtime)
+            except OSError:
+                continue
+    return newest
+
+
+def freshness(pytest_log: Path, e2e_log: Path, vitest_log: Path) -> dict:
+    """证据新鲜度：各门禁日志日期 + 源码是否晚于全部日志（STALE 守卫）。"""
+    dates = {"pytest": _log_mtime(pytest_log), "e2e": _log_mtime(e2e_log),
+             "vitest": _log_mtime(vitest_log)}
+    mtimes = []
+    for p in (pytest_log, e2e_log, vitest_log):
+        try:
+            if p.exists() and p.stat().st_size > 0:
+                mtimes.append(p.stat().st_mtime)
+        except OSError:
+            continue
+    newest_src = _newest_source_mtime()
+    stale = bool(mtimes) and newest_src > max(mtimes)
+    return {"dates": dates, "stale": stale,
+            "staleNote": ("有源码文件晚于全部门禁日志——证据已过时，请重跑门禁并再生成"
+                          if stale else "")}
+
+
 def find_latest_eval() -> Path | None:
     candidates = sorted(ROOT.glob("docs/acceptance/eval-*/**/eval_gold.json"),
                         key=lambda p: p.stat().st_mtime, reverse=True)
@@ -173,10 +256,21 @@ def gen_readme_blocks(ev: dict, rerank: dict | None) -> dict[str, str]:
     """README 标记区块生成内容（深挖工程 0.7：数字不再手写）。"""
     e = ev["eval"]
     kk = e.get("kappa") or {}
+    fresh = ev.get("freshness") or {}
+    dates = fresh.get("dates") or {}
+    marks = []
+    if ev.get("dirty"):
+        marks.append("生成时工作区有未提交改动")
+    if fresh.get("stale"):
+        marks.append("源码晚于门禁日志：STALE")
+    mark_s = ("（" + "；".join(marks) + "）") if marks else ""
     blocks = {
         "gates_recent": (
             f"ruff 0 error · tsc 绿 · build 绿 · pytest **{ev['pytest']['passed']} passed** · "
-            f"Playwright e2e **{ev['e2e']['total']} 条**（详见 `docs/acceptance/latest-verify/`）"),
+            f"vitest **{ev['vitest']['passed']}/{ev['vitest']['total']}** · "
+            f"Playwright e2e **{ev['e2e']['total']} 条**（pytest {dates.get('pytest') or 'n/a'} · "
+            f"vitest {dates.get('vitest') or 'n/a'} · e2e {dates.get('e2e') or 'n/a'}，"
+            f"详见 `docs/acceptance/latest-verify/`）{mark_s}"),
         "temporal_gates": (
             "`temporal_window_pipeline_acc==1.0`、`temporal_negative_no_window==1.0`、"
             "`temporal_in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1`"
@@ -184,6 +278,7 @@ def gen_readme_blocks(ev: dict, rerank: dict | None) -> dict[str, str]:
         "test_numbers": (
             f"cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E"
             f"（{ev['pytest']['total']} 用例，HTTP 全 mock）\n"
+            f"cd web && pnpm test:unit            # 前端单测（vitest，{ev['vitest']['total']} 条）\n"
             f"cd web && pnpm e2e                  # Playwright UI 验收 {ev['e2e']['total']} 条\n"
             f"# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full"
             f" --out ../docs/acceptance/<round>/\n"
@@ -235,6 +330,13 @@ def render_ts(ev: dict) -> str:
         f"total: {ev['pytest']['total']} }},\n"
         f"  e2e: {{ passed: {ev['e2e']['passed']}, failed: {ev['e2e']['failed']}, "
         f"skipped: {ev['e2e']['skipped']}, total: {ev['e2e']['total']} }},\n"
+        f"  vitest: {{ passed: {ev['vitest']['passed']}, failed: {ev['vitest']['failed']}, "
+        f"skipped: {ev['vitest']['skipped']}, total: {ev['vitest']['total']} }},\n"
+        f"  gateDates: {{ pytest: {q((ev.get('freshness') or {}).get('dates', {}).get('pytest', ''))}, "
+        f"vitest: {q((ev.get('freshness') or {}).get('dates', {}).get('vitest', ''))}, "
+        f"e2e: {q((ev.get('freshness') or {}).get('dates', {}).get('e2e', ''))} }},\n"
+        f"  dirty: {json.dumps(bool(ev.get('dirty')))},\n"
+        f"  stale: {json.dumps(bool((ev.get('freshness') or {}).get('stale')))},\n"
         f"  eval: {{ round: {q(ev['eval']['round'])}, gatesPassed: {ev['eval']['gatesPassed']}, "
         f"gatesTotal: {ev['eval']['gatesTotal']}, compareOk: {json.dumps(ev['eval']['compareOk'])}, "
         f"profile: {q(ev['eval'].get('profile', ''))}, "
@@ -252,15 +354,27 @@ def render_ts(ev: dict) -> str:
 
 def render_summary(ev: dict) -> str:
     p, e, evl, c = ev["pytest"], ev["e2e"], ev["eval"], ev["corpus"]
+    v = ev["vitest"]
+    fresh = ev.get("freshness") or {}
+    dates = fresh.get("dates") or {}
+    marks = []
+    if ev.get("dirty"):
+        marks.append("生成时工作区有未提交改动")
+    if fresh.get("stale"):
+        marks.append("源码晚于门禁日志：STALE（" + fresh.get("staleNote", "") + "）")
+    marks_s = ("；".join(marks)) if marks else "干净"
     return (
         "# 最近一次可复跑证据（自动生成）\n\n"
         f"- 生成时间：{ev['generatedAt']}\n"
-        f"- 代码基线：`{ev['branch']}` @ `{ev['commit']}`\n\n"
+        f"- 代码基线：`{ev['branch']}` @ `{ev['commit']}`\n"
+        f"- 工作区状态：{marks_s}\n\n"
         "| 门禁 | 结果 |\n|---|---|\n"
         f"| pytest | {p['passed']} passed / {p['failed']} failed / {p['errors']} errors "
-        f"（total {p['total']}） |\n"
+        f"（total {p['total']}，{dates.get('pytest') or '日志日期未知'}） |\n"
+        f"| vitest 前端单测 | {v['passed']} passed / {v['failed']} failed / {v['skipped']} skipped "
+        f"（total {v['total']}，{dates.get('vitest') or '日志日期未知'}） |\n"
         f"| Playwright e2e | {e['passed']} passed / {e['failed']} failed / {e['skipped']} skipped "
-        f"（total {e['total']}） |\n"
+        f"（total {e['total']}，{dates.get('e2e') or '日志日期未知'}） |\n"
         f"| 诚实评测 eval | {evl['gatesPassed']}/{evl['gatesTotal']} gates"
         f"（compare_ok={evl['compareOk']}；round {evl['round'] or 'n/a'}；"
         f"profile {evl.get('profile') or 'n/a'}） |\n"
@@ -278,6 +392,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pytest-log", default="docs/acceptance/latest-verify/pytest.log")
     ap.add_argument("--e2e-log", default="docs/acceptance/latest-verify/playwright.log")
+    ap.add_argument("--vitest-log", default="docs/acceptance/latest-verify/vitest.log")
     ap.add_argument("--eval-json", default="")
     ap.add_argument("--db", default="data-real/scholar.db")
     ap.add_argument("--out", default="web/lib/evidence.ts")
@@ -290,6 +405,7 @@ def main() -> int:
 
     pytest_log = ROOT / args.pytest_log
     e2e_log = ROOT / args.e2e_log
+    vitest_log = ROOT / args.vitest_log
     eval_path = ROOT / args.eval_json if args.eval_json else find_latest_eval()
 
     commit, branch = git_commit()
@@ -299,11 +415,14 @@ def main() -> int:
         "generatedAt": now,
         "commit": commit or "unknown",
         "branch": branch or "unknown",
+        "dirty": git_dirty(),
         "pytest": parse_pytest(_read(pytest_log)),
         "e2e": parse_playwright(_read(e2e_log)),
+        "vitest": parse_vitest(_read(vitest_log)),
         "eval": parse_eval(eval_path),
         "corpus": parse_corpus(ROOT / args.db),
     }
+    ev["freshness"] = freshness(pytest_log, e2e_log, vitest_log)
     baseline_date, kappa = parse_baseline_and_kappa(ROOT)
     ev["eval"]["baselineDate"] = baseline_date
     ev["eval"]["kappa"] = kappa

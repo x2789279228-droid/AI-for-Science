@@ -6,7 +6,8 @@
 # 可选参数：-DataDir <目录>（默认按 SCHOLAR_DATA_DIR，否则 <仓库>\data）  -Keep <份数>（默认 7）
 param(
     [string]$DataDir = "",
-    [int]$Keep = 7
+    [int]$Keep = 7,
+    [switch]$Snapshot   # 连同 data-real 演示快照一起备（默认不备：200MB 体量按需）
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot          # scholar-agent/
@@ -52,6 +53,19 @@ try {
     foreach ($dir in @("docir", "uploads")) {
         $src = Join-Path $DataDir $dir
         if (Test-Path $src) { Copy-Item -Recurse -Force $src (Join-Path $dest $dir) }
+    }
+    # -Snapshot：连同 data-real 演示快照一起备（T2-3）。快照是官方演示的唯一素材
+    # （20 篇语料 + 解析产物，200MB，只存在本机一处）——丢了只能花一天重抓重解析。
+    if ($Snapshot) {
+        $snap = Join-Path $root "data-real"
+        if (Test-Path (Join-Path $snap "scholar.db")) {
+            Backup-Sqlite (Join-Path $snap "scholar.db") (Join-Path $dest "snapshot_scholar.db")
+            foreach ($dir in @("docir", "uploads")) {
+                $src = Join-Path $snap $dir
+                if (Test-Path $src) { Copy-Item -Recurse -Force $src (Join-Path $dest "snapshot_$dir") }
+            }
+            Write-Host "已含 data-real 快照（snapshot_scholar.db / snapshot_docir / snapshot_uploads）"
+        }
     }
 } catch {
     # 半份备份比没有备份更危险（恢复时才发现缺库）：失败即清掉本次目录，以非零码退出

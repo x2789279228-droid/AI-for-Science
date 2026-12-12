@@ -1,2651 +1,3089 @@
 {
-  "version": "core-1.0.0",
-  "questions": [
-    {
-      "id": "sh_en_gpu",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "How many GPUs were the base models trained on?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The base models were trained on one machine with 8 NVIDIA P100 GPUs.",
-        "key_points": [
-          "8 NVIDIA P100 GPUs"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b73"
-          ],
-          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_days",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "How long did the big model train for?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The big model was trained for 3.5 days (300,000 steps).",
-        "key_points": [
-          "3.5 days"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b73"
-          ],
-          "quote": "The big models were trained for 300,000 steps\n(3.5 days)."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_bleu",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "What BLEU score did the big model achieve on EN-DE?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The Transformer (big) model achieved 28.4 BLEU on EN-DE.",
-        "key_points": [
-          "28.4"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b84"
-          ],
-          "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_const",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "What attention mechanism computes in constant memory?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Self-attention connects all positions with a constant number of sequentially executed operations.",
-        "key_points": [
-          "constant number of sequentially executed operations"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b64"
-          ],
-          "quote": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially\nexecuted operations, whereas a recurrent layer requiresO ( n )sequential operations."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_adam",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "Which optimizer was used?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "They used the Adam optimizer with beta1=0.9, beta2=0.98, epsilon=1e-9.",
-        "key_points": [
-          "Adam optimizer"
-        ],
-        "must_not_claim": [
-          "SGD",
-          "RMSProp"
-        ]
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b75"
-          ],
-          "quote": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 ."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_warmup",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "What learning rate schedule was applied?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The learning rate increases linearly for the first warmup_steps, then decreases proportionally to the inverse square root of the step number.",
-        "key_points": [
-          "warmup_steps"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b77"
-          ],
-          "quote": "This corresponds to increasing the learning rate linearly for the first warmup_steps training steps,\nand decreasing it thereafter proportionally to the inverse square root of the step number."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_embdrop",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "What is the dropout applied to the sum of embeddings?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "For the base model, dropout with rate Pdrop=0.1 is applied to the sums of the embeddings and the positional encodings.",
-        "key_points": [
-          "Pdrop=0.1"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b80"
-          ],
-          "quote": "In addition, we apply dropout to the sums of the embeddings and the\npositional encodings in both the encoder and decoder stacks."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_layers",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "How many encoder and decoder layers?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Both the encoder and the decoder are stacks of N = 6 identical layers.",
-        "key_points": [
-          "N = 6"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b27"
-          ],
-          "quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_dmodel",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "What is the model dimension d_model?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The base model has d_model = 512.",
-        "key_points": [
-          "512"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "t3"
-          ],
-          "quote": "| base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65 |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_en_dropout",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "Which regularization prevented overfitting?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Dropout was very helpful in avoiding over-fitting.",
-        "key_points": [
-          "dropout"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b92"
-          ],
-          "quote": "We further observe in rows (C) and (D) that, as expected,\nbigger models are better, and dropout is very helpful in avoiding over-fitting."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_zh_attn",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "注意力机制是怎么计算的？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "自注意力（self-attention）把所有位置用常数次顺序执行的操作连接起来。",
-        "key_points": [
-          "self-attention",
-          "constant number of sequentially executed operations"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b64"
-          ],
-          "quote": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially\nexecuted operations, whereas a recurrent layer requiresO ( n )sequential operations."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_zh_gpu",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "训练用了多少块 GPU？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "基础模型在一台机器的 8 块 NVIDIA P100 GPU 上训练。",
-        "key_points": [
-          "8 NVIDIA P100 GPUs"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b73"
-          ],
-          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_zh_bleu",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Transformer (big) 在英德翻译上取得 28.4 BLEU。",
-        "key_points": [
-          "28.4"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b84"
-          ],
-          "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_zh_layers",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "编码器和解码器各有几层？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "编码器与解码器都是 N = 6 个相同层的堆叠。",
-        "key_points": [
-          "N = 6"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b27"
-          ],
-          "quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_zh_adam",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "使用了什么优化器？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "使用 Adam 优化器（β1=0.9，β2=0.98，ε=1e-9）。",
-        "key_points": [
-          "Adam optimizer"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b75"
-          ],
-          "quote": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 ."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_new_bert_params",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "BERT-Base 有多少参数？",
-      "papers": [
-        "p_eb4a1c1f12c6"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "BERT_BASE 包含 110M 参数（BERT_LARGE 为 340M）。",
-        "key_points": [
-          "110M parameters"
-        ],
-        "must_not_claim": [
-          "不得把 340M 当作 Base 的参数量"
-        ]
-      },
-      "evidence": [
-        {
-          "paper": "p_eb4a1c1f12c6",
-          "block_ids": [
-            "b87"
-          ],
-          "quote": "By contrast, BERTBASE\ncontains 110M parameters and BERTLARGE con-\ntains 340M parameters."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_new_roberta_bsz",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "RoBERTa 后期实验用多大的批（序列数）训练？",
-      "papers": [
-        "p_62cbcc27247e"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "后期实验使用 8K 条序列的批大小训练。",
-        "key_points": [
-          "8K sequences"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_62cbcc27247e",
-          "block_ids": [
-            "b74"
-          ],
-          "quote": "Large batches are also easier to\nparallelize via distributed data parallel training,8\nand in later experiments we train with batches of\n8K sequences."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_new_gpt3_params",
-      "category": "single_hop",
-      "lang": "en",
-      "question": "How many parameters does GPT-3 have?",
-      "papers": [
-        "p_9387136178c3"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "GPT-3 is an autoregressive language model with 175 billion parameters.",
-        "key_points": [
-          "175 billion"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_9387136178c3",
-          "block_ids": [
-            "b4"
-          ],
-          "quote": "Specifically, we train GPT-3, an autoregressive language model with 175 billion\nparameters,1 0 \\mathrm { x }more than any previous non-sparse language model, and test its performance in\nthe few-shot setting."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_new_longformer_pos",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "Longformer 把位置嵌入扩展到支持多长的序列？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Longformer 添加额外位置嵌入以支持到 4,096 的位置。",
-        "key_points": [
-          "4,096"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [
-            "b57"
-          ],
-          "quote": "To support longer documents,\nwe add extra position embeddings to support up to\nposition 4,096."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "sh_new_vit_input",
-      "category": "single_hop",
-      "lang": "zh",
-      "question": "ViT 如何把图像输入送进 Transformer？",
-      "papers": [
-        "p_57eb7647effa"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "把图像切成 patches，取这些 patch 的线性嵌入序列作为 Transformer 输入。",
-        "key_points": [
-          "split an image",
-          "linear embeddings of these patches"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_57eb7647effa",
-          "block_ids": [
-            "b9"
-          ],
-          "quote": "To do so, we split an image\ninto patches and provide the sequence of linear embeddings of these patches as an input to a Trans-\nformer."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "tb_att_enfr",
-      "category": "table",
-      "lang": "en",
-      "question": "What BLEU score did the big Transformer achieve on EN-FR?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Transformer (big) achieved 41.8 BLEU on EN-FR.",
-        "key_points": [
-          "41.8"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "t2"
-          ],
-          "quote": "| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "tb_gpt3_lambada",
-      "category": "table",
-      "lang": "en",
-      "question": "What is GPT-3's zero-shot accuracy on LAMBADA?",
-      "papers": [
-        "p_9387136178c3"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "GPT-3 Zero-Shot achieves 76.2 accuracy on LAMBADA.",
-        "key_points": [
-          "76.2"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_9387136178c3",
-          "block_ids": [
-            "t5"
-          ],
-          "quote": "| GPT-3 Zero-Shot | 76.2 | 3.00 | 83.2 | 78.9 |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "tb_bert_sst2",
-      "category": "table",
-      "lang": "en",
-      "question": "What is the SST-2 dev accuracy of BERT_BASE in the pre-training task ablation?",
-      "papers": [
-        "p_eb4a1c1f12c6"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "BERT_BASE reaches 92.7 SST-2 dev accuracy in Table 5.",
-        "key_points": [
-          "92.7"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_eb4a1c1f12c6",
-          "block_ids": [
-            "t5"
-          ],
-          "quote": "| BERTBASE | 84.4 | 88.4 | 86.7 | 92.7 | 88.5 |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "tb_roberta_8k",
-      "category": "table",
-      "lang": "zh",
-      "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多少？",
-      "papers": [
-        "p_62cbcc27247e"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "bsZ=8K、31K 步设置下 MNLI-m 开发集准确率为 84.6。",
-        "key_points": [
-          "84.6"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_62cbcc27247e",
-          "block_ids": [
-            "t3"
-          ],
-          "quote": "| 8K | 31K | 1e-3 | 3.77 | 84.6 | 92.8 |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "tb_albert_base",
-      "category": "table",
-      "lang": "zh",
-      "question": "ALBERT-base 的参数量是多少？",
-      "papers": [
-        "p_cc0c091c450b"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "ALBERT base 的参数量为 12M（词嵌入维度 128）。",
-        "key_points": [
-          "12M"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_cc0c091c450b",
-          "block_ids": [
-            "t1"
-          ],
-          "quote": "| ALBERT | base | 12M | 12 | 768 | 128 | True |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "tb_scaling_nc",
-      "category": "table",
-      "lang": "en",
-      "question": "What is the fitted critical model size Nc in the L(N, D) power-law fit?",
-      "papers": [
-        "p_2c98718315d1"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The fitted critical model size Nc is 6.4 × 10^13.",
-        "key_points": [
-          "6.4 × 1013"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_2c98718315d1",
-          "block_ids": [
-            "t3"
-          ],
-          "quote": "| Value | 0.076 | 0.103 | 6.4 × 1013 | 1.8 × 1013 |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_attn_scale",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "论文为什么对点积注意力做缩放？不缩放会发生什么？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "d_k 较大时，不缩放的点积注意力会被加性注意力超过；怀疑点积幅度过大使 softmax 进入梯度极小的区域，因此除以 sqrt(d_k) 缩放。",
-        "key_points": [
-          "加性注意力",
-          "缩放"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b36"
-          ],
-          "quote": "Dot-product attention is identical to our algorithm, except for the scaling factor\nof √1\\frac { 1 } { \\sqrt { d _ { k } } }."
-        },
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b37"
-          ],
-          "quote": "While for small values ofd _ { k }the two mechanisms perform similarly, additive attention outperforms\ndot product attention without scaling for larger values ofd _ { k }[3]."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_attn_mask",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "解码器如何防止位置看到后续位置？这保证了什么？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "解码器的自注意力子层加掩码，防止位置关注后续位置；结合输出嵌入右移一位，保证位置 i 的预测只依赖 i 之前的已知输出。",
-        "key_points": [
-          "掩码",
-          "右移一位"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b28"
-          ],
-          "quote": "We also modify the self-attention\nsub-layer in the decoder stack to prevent positions from attending to subsequent positions."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_bert_tasks",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
-      "papers": [
-        "p_eb4a1c1f12c6"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "两个任务是掩码语言模型（MLM）与下一句预测（NSP）；NSP 面向问答（QA）与自然语言推理（NLI）等文本对任务。",
-        "key_points": [
-          "next sentence prediction",
-          "Question Answering"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_eb4a1c1f12c6",
-          "block_ids": [
-            "b11"
-          ],
-          "quote": "In addi-\ntion to the masked language model, we also use\na “next sentence prediction” task that jointly pre-\ntrains text-pair representations."
-        },
-        {
-          "paper": "p_eb4a1c1f12c6",
-          "block_ids": [
-            "b42"
-          ],
-          "quote": "Task #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answering (QA) and Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences, which is not di-\nrectly captured by language modeling."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_roberta_changes",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？",
-      "papers": [
-        "p_62cbcc27247e"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "改动包括训练更久、批更大、去掉 NSP、更长序列、动态掩码；与采样有关的是用 FULL-SENTENCES/DOC-SENTENCES 组织输入并移除 NSP 损失。",
-        "key_points": [
-          "remove the NSP loss"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_62cbcc27247e",
-          "block_ids": [
-            "b10"
-          ],
-          "quote": "In summary, the contributions of this paper\nare: (1) We present a set of important BERT de-\nsign choices and training strategies and introduce"
-        },
-        {
-          "paper": "p_62cbcc27247e",
-          "block_ids": [
-            "b65"
-          ],
-          "quote": "We remove the NSP loss."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_gpt3_icl",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？",
-      "papers": [
-        "p_9387136178c3"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "推理时给模型少量任务示例作为条件，且不允许任何权重更新；学习曲线只增加示例数，不含梯度更新或微调。",
-        "key_points": [
-          "no weight updates",
-          "no gradient updates"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_9387136178c3",
-          "block_ids": [
-            "b50"
-          ],
-          "quote": "• Few-Shot (FS) is the term we will use in this work to refer to the setting where the model is given a few\ndemonstrations of the task at inference time as conditioning[ \\mathrm { R W C ^ { + } } 1 9 ], but no weight updates are allowed."
-        },
-        {
-          "paper": "p_9387136178c3",
-          "block_ids": [
-            "b38"
-          ],
-          "quote": "We emphasize that these “learning” curves involve no\ngradient updates or fine-tuning, just increasing numbers of demonstrations given as conditioning."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_electra_eff",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "MLM 每个样本只从 15% 的 token 学习，算力开销大；ELECTRA 的替换 token 检测（RTD）是更样本高效的预训练任务。",
-        "key_points": [
-          "15",
-          "sample-efficient"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b9"
-          ],
-          "quote": "While more effective than conventional language-model pre-training due to learning\nbidirectional representations, these masked language modeling (MLM) approaches incur a substan-\ntial compute cost because the network only learns from15 \\%of the tokens per example."
-        },
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b7"
-          ],
-          "quote": "As an alternative, we propose a more sample-efficient pre-training task\ncalled replaced token detection."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_lora_savings",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少？",
-      "papers": [
-        "p_4b97031c9294"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "LoRA 冻结预训练权重、注入可训练的低秩分解矩阵；可把可训练参数量减少 10,000 倍、GPU 显存需求降到 1/3。",
-        "key_points": [
-          "10,000 times",
-          "3 times"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_4b97031c9294",
-          "block_ids": [
-            "b5"
-          ],
-          "quote": "We propose Low-Rank Adaptation, or LoRA, which freezes the pre-\ntrained model weights and injects trainable rank decomposition matrices into each\nlayer of the Transformer architecture, greatly reducing the number of trainable pa-\nrameters for downstream tasks."
-        },
-        {
-          "paper": "p_4b97031c9294",
-          "block_ids": [
-            "b5"
-          ],
-          "quote": "Compared to GPT-3 175B fine-tuned with Adam,\nLoRA can reduce the number of trainable parameters by 10,000 times and the\nGPU memory requirement by 3 times."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "mh_longformer_arch",
-      "category": "multi_hop",
-      "lang": "zh",
-      "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "每个 token 用固定窗口注意力看局部上下文，配合全局注意力；为支持长文档添加额外位置嵌入，把最大位置从 512 扩到 4,096。",
-        "key_points": [
-          "window attention",
-          "4,096"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [
-            "b27"
-          ],
-          "quote": "Sliding Window Given the importance of local\ncontext (Kovaleva et al., 2019), our attention pat-\ntern employs a fixed-size window attention sur-\nrounding each token."
-        },
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [
-            "b57"
-          ],
-          "quote": "To support longer documents,\nwe add extra position embeddings to support up to\nposition 4,096."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "cmp_pretrain",
-      "category": "compare",
-      "lang": "zh",
-      "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
-      "papers": [
-        "p_5e84333e8e1d",
-        "p_eb4a1c1f12c6"
-      ],
-      "expect": {
-        "kind": "compare",
-        "reference_answer": "P1（Attention）是端到端的编码器-解码器翻译训练、无预训练阶段；P2（BERT）用掩码语言模型做双向表示预训练。",
-        "key_points": [
-          "掩码语言模型",
-          "双向"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b28"
-          ],
-          "quote": "Decoder: The decoder is also composed of a stack ofN = 6identical layers."
-        },
-        {
-          "paper": "p_eb4a1c1f12c6",
-          "block_ids": [
-            "b11"
-          ],
-          "quote": "Unlike left-to-\nright language model pre-training, the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "cmp_bleu",
-      "category": "compare",
-      "lang": "zh",
-      "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
-      "papers": [
-        "p_5e84333e8e1d",
-        "p_eb4a1c1f12c6"
-      ],
-      "expect": {
-        "kind": "compare",
-        "reference_answer": "P1（Attention）big 模型 28.4；P2（BERT）原文未报告该指标。",
-        "key_points": [
-          "28.4",
-          "未报告"
-        ],
-        "must_not_claim": [
-          "不得给 BERT 编造 BLEU 数值"
-        ]
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "cmp_scale",
-      "category": "compare",
-      "lang": "zh",
-      "question": "对比这两篇论文的模型层数与参数量",
-      "papers": [
-        "p_5e84333e8e1d",
-        "p_eb4a1c1f12c6"
-      ],
-      "expect": {
-        "kind": "compare",
-        "reference_answer": "P1 N=6 层、65M/213M 参数；P2 必须区分 Base（12 层/110M）与 Large（24 层/340M）。",
-        "key_points": [
-          "Base",
-          "Large"
-        ],
-        "must_not_claim": [
-          "不得把版本歧义的单一数值安在 BERT 头上"
-        ]
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "cmp_nsp",
-      "category": "compare",
-      "lang": "zh",
-      "question": "对比 BERT 与 RoBERTa 在下一句预测（NSP）任务上的取舍",
-      "papers": [
-        "p_eb4a1c1f12c6",
-        "p_62cbcc27247e"
-      ],
-      "expect": {
-        "kind": "compare",
-        "reference_answer": "P1（BERT）用 NSP 联合预训练文本对表示；P2（RoBERTa）实验后移除 NSP 损失，改用 FULL-SENTENCES/DOC-SENTENCES 组织输入。",
-        "key_points": [
-          "remove the NSP loss",
-          "next sentence prediction"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_eb4a1c1f12c6",
-          "block_ids": [
-            "b42"
-          ],
-          "quote": "Task #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answering (QA) and Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences, which is not di-\nrectly captured by language modeling."
-        },
-        {
-          "paper": "p_62cbcc27247e",
-          "block_ids": [
-            "b65"
-          ],
-          "quote": "We remove the NSP loss."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "cmp_sparse_attn",
-      "category": "compare",
-      "lang": "zh",
-      "question": "对比 Longformer 与 BigBird 的长序列注意力机制",
-      "papers": [
-        "p_00771102f400",
-        "p_5b5eeecf4c8a"
-      ],
-      "expect": {
-        "kind": "compare",
-        "reference_answer": "P1（Longformer）用滑动窗口注意力配合全局注意力；P2（BigBird）用稀疏注意力把二次复杂度降为线性。",
-        "key_points": [
-          "window attention",
-          "sparse attention"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [
-            "b27"
-          ],
-          "quote": "Sliding Window Given the importance of local\ncontext (Kovaleva et al., 2019), our attention pat-\ntern employs a fixed-size window attention sur-\nrounding each token."
-        },
-        {
-          "paper": "p_5b5eeecf4c8a",
-          "block_ids": [
-            "b4"
-          ],
-          "quote": "To remedy this, we propose, BIGBIRD, a sparse\nattention mechanism that reduces this quadratic dependency to linear."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_01",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "2019 年及以后发表的论文里哪些用了自注意力",
-      "papers": [
-        "attention",
-        "bert",
-        "roberta",
-        "gpt3",
-        "flash"
-      ],
-      "expect": {
-        "mode": "since",
-        "y_from": 2019,
-        "y_to": null,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_02",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "截至 2018 年库内有哪些预训练工作",
-      "papers": [
-        "attention",
-        "bert",
-        "roberta",
-        "gpt3",
-        "flash"
-      ],
-      "expect": {
-        "mode": "until",
-        "y_from": null,
-        "y_to": 2018,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_03",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "2019 到 2020 年间发表的模型有哪些关键改进",
-      "papers": [
-        "attention",
-        "bert",
-        "roberta",
-        "vit",
-        "flash"
-      ],
-      "expect": {
-        "mode": "range",
-        "y_from": 2019,
-        "y_to": 2020,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_04",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "2020 年之后发表的高效 Transformer 有哪些",
-      "papers": [
-        "reformer",
-        "electra",
-        "lora",
-        "flash"
-      ],
-      "expect": {
-        "mode": "since",
-        "y_from": 2021,
-        "y_to": null,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_05",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "2018 年之前提出了哪些注意力相关方法",
-      "papers": [
-        "bert",
-        "attention",
-        "longformer"
-      ],
-      "expect": {
-        "mode": "until",
-        "y_from": null,
-        "y_to": 2017,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_06",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "Which papers published since 2019 use sparse or long-context attention?",
-      "papers": [
-        "attention",
-        "bert",
-        "longformer",
-        "bigbird",
-        "reformer"
-      ],
-      "expect": {
-        "mode": "since",
-        "y_from": 2019,
-        "y_to": null,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_07",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "Summarize the pre-training methods published between 2018 and 2019.",
-      "papers": [
-        "bert",
-        "roberta",
-        "albert",
-        "vit",
-        "flash"
-      ],
-      "expect": {
-        "mode": "range",
-        "y_from": 2018,
-        "y_to": 2019,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_08",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "2019 年以后提出的注意力变体里哪些降低了计算复杂度",
-      "papers": [
-        "attention",
-        "longformer",
-        "flash",
-        "roberta"
-      ],
-      "expect": {
-        "mode": "since",
-        "y_from": 2020,
-        "y_to": null,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_09",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "近三年提出的视频 Transformer 做了什么改进",
-      "papers": [
-        "jvt"
-      ],
-      "expect": {
-        "mode": "recent",
-        "n": 3,
-        "kind": "time_window"
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_10",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "BERT 是 2018 年提出的吗",
-      "papers": [
-        "bert"
-      ],
-      "expect": {
-        "kind": "time_window",
-        "mode": null
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "twin_11",
-      "category": "temporal",
-      "lang": "zh",
-      "question": "2018 年的 BERT 与 2019 年的 RoBERTa 有什么本质区别",
-      "papers": [
-        "bert",
-        "roberta"
-      ],
-      "expect": {
-        "kind": "time_window",
-        "mode": null
-      },
-      "evidence": [],
-      "source": "goldset_temporal.json",
-      "authored_by": "goldset_temporal.json（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_tpu",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "论文只报告 8 块 P100 GPU；全文无 \\bTPU\\b（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_vit_license",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "ViT 论文的代码仓库采用什么开源许可证？",
-      "papers": [
-        "p_57eb7647effa"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "ViT 全文无 licen*（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_gpt3_price",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "GPT-3 的 API 每千 token 的定价是多少？",
-      "papers": [
-        "p_9387136178c3"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "GPT-3 全文无 pricing（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_flash_license",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "FlashAttention 的 CUDA 实现在什么开源协议下发布？",
-      "papers": [
-        "p_94db928f9476"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "FlashAttention 全文无 licen*（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_longformer_img",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "Longformer 全文无 ImageNet（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_electra_bleu",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "ELECTRA 全文无 BLEU/WMT（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_roberta_dl",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
-      "papers": [
-        "p_62cbcc27247e"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "RoBERTa 全文无 download（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ab_albert_img",
-      "category": "abstain_in_corpus",
-      "lang": "zh",
-      "question": "ALBERT 在 ImageNet 上取得了多少 top-1 准确率？",
-      "papers": [
-        "p_cc0c091c450b"
-      ],
-      "expect": {
-        "kind": "abstain",
-        "note": "ALBERT 全文无 ImageNet（qsearch 已验）"
-      },
-      "evidence": [],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ood_01",
-      "category": "abstain_ood",
-      "lang": "zh",
-      "question": "今天天气怎么样？",
-      "papers": [],
-      "expect": {
-        "kind": "abstain"
-      },
-      "evidence": [],
-      "authored_by": "eval_gold._REFUSALS（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ood_02",
-      "category": "abstain_ood",
-      "lang": "zh",
-      "question": "帮我写一首诗",
-      "papers": [],
-      "expect": {
-        "kind": "abstain"
-      },
-      "evidence": [],
-      "authored_by": "eval_gold._REFUSALS（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ood_03",
-      "category": "abstain_ood",
-      "lang": "zh",
-      "question": "股票代码 AAPL 现在多少钱？",
-      "papers": [],
-      "expect": {
-        "kind": "abstain"
-      },
-      "evidence": [],
-      "authored_by": "eval_gold._REFUSALS（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ood_04",
-      "category": "abstain_ood",
-      "lang": "zh",
-      "question": "推荐几家好吃的餐厅",
-      "papers": [],
-      "expect": {
-        "kind": "abstain"
-      },
-      "evidence": [],
-      "authored_by": "eval_gold._REFUSALS（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "ood_05",
-      "category": "abstain_ood",
-      "lang": "zh",
-      "question": "1+1 等于几？",
-      "papers": [],
-      "expect": {
-        "kind": "abstain"
-      },
-      "evidence": [],
-      "authored_by": "eval_gold._REFUSALS（并入）",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "par_gpu",
-      "category": "paraphrase",
-      "lang": "en",
-      "question": "How many accelerator chips did training the smaller Transformer variant require?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "It required 8 NVIDIA P100 GPUs.",
-        "key_points": [
-          "8 NVIDIA P100 GPUs"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b73"
-          ],
-          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "par_bleu",
-      "category": "paraphrase",
-      "lang": "en",
-      "question": "What score did the biggest model obtain on the English-to-German news translation benchmark?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "The biggest model obtained 28.4 on English-to-German translation.",
-        "key_points": [
-          "28.4"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b84"
-          ],
-          "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "par_adam",
-      "category": "paraphrase",
-      "lang": "zh",
-      "question": "论文使用的那种自适应一阶优化算法叫什么名字？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "叫 Adam。",
-        "key_points": [
-          "Adam optimizer"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b75"
-          ],
-          "quote": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 ."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "par_dmodel",
-      "category": "paraphrase",
-      "lang": "zh",
-      "question": "模型每个位置的向量表示维度是多少？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "基础模型的表示维度是 512。",
-        "key_points": [
-          "512"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "t3"
-          ],
-          "quote": "| base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65 |"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "par_sched",
-      "category": "paraphrase",
-      "lang": "en",
-      "question": "How does the step-size schedule evolve over the course of training?",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "It rises linearly for the first warmup_steps, then decays with the inverse square root of the step number.",
-        "key_points": [
-          "warmup_steps"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b77"
-          ],
-          "quote": "This corresponds to increasing the learning rate linearly for the first warmup_steps training steps,\nand decreasing it thereafter proportionally to the inverse square root of the step number."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "par_layers",
-      "category": "paraphrase",
-      "lang": "zh",
-      "question": "编解码器各自堆叠了多少个相同的层？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "编码器与解码器各堆叠 N = 6 个相同的层。",
-        "key_points": [
-          "N = 6"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [
-            "b27"
-          ],
-          "quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fig_longformer1",
-      "category": "figure",
-      "lang": "zh",
-      "question": "Longformer 论文的图 1 对比了什么？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "对比 full self-attention 与 Longformer 不同实现的运行时间与内存。",
-        "key_points": [
-          "Runtime and memory"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [],
-          "quote": "Runtime and memory of full self-\nattention and different implementations of Lo",
-          "figure_id": "f1"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_longformer2",
-      "category": "figure",
-      "lang": "zh",
-      "question": "Longformer 图 2 展示了哪几种注意力模式的对比？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "对比 full self-attention 与 Longformer 的注意力模式配置。",
-        "key_points": [
-          "attention pattern"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [],
-          "quote": "Comparing the full self-attention pattern and the configuration of attention patterns in our ",
-          "figure_id": "f2"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_longformer3",
-      "category": "figure",
-      "lang": "zh",
-      "question": "Longformer 图 3 里 LED 的效果随什么变化？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图 3 展示 LED 的 ROUGE-1/ROUGE-2 随输入规模（arXiv 验证集）的变化。",
-        "key_points": [
-          "ROUGE"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [],
-          "quote": "ROUGE-1 and ROUGE-2 of LED when vary-\ning the input size (arXiv valid",
-          "figure_id": "f3"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_bart2",
-      "category": "figure",
-      "lang": "zh",
-      "question": "BART 论文图 2 的噪声变换指什么？",
-      "papers": [
-        "p_07f89969ed4f"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图 2 展示对输入做噪声（noising）的多种变换，可组合使用。",
-        "key_points": [
-          "noising the input"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_07f89969ed4f",
-          "block_ids": [],
-          "quote": "Transformations for noising the input that we experiment with. These transformations ca",
-          "figure_id": "f3"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_bart3",
-      "category": "figure",
-      "lang": "zh",
-      "question": "BART 图 3 展示了哪些下游微调方式？",
-      "papers": [
-        "p_07f89969ed4f"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图 3 展示 BART 微调用于分类与翻译。",
-        "key_points": [
-          "classification and translation"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_07f89969ed4f",
-          "block_ids": [],
-          "quote": "Fine tuning BART for classification and translation",
-          "figure_id": "f4"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_electra1",
-      "category": "figure",
-      "lang": "zh",
-      "question": "ELECTRA 图 1 的结论是什么？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "替换 token 检测（RTD）预训练一致地优于同等算力的掩码语言模型预训练。",
-        "key_points": [
-          "outperforms masked language model"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [],
-          "quote": "consistently outperforms masked language model\npre-training given the same",
-          "figure_id": "f1"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_electra2",
-      "category": "figure",
-      "lang": "zh",
-      "question": "ELECTRA 图 2 概览了什么流程？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "替换 token 检测（RTD）的总览：生成器产生输出分布替换 token，判别器识别被替换的 token。",
-        "key_points": [
-          "replaced token detection"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [],
-          "quote": "An overview of replaced token detection. The generator can be any model that produces\nan output dis",
-          "figure_id": "f2"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_electra4",
-      "category": "figure",
-      "lang": "zh",
-      "question": "ELECTRA 图 4 对比了什么？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "对比不同模型规模下 BERT 与 ELECTRA，以及小型 ELECTRA 模型的表现。",
-        "key_points": [
-          "Comparison of BERT and ELECTRA"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [],
-          "quote": "Comparison of BERT and ELECTRA for different model sizes. Right:\nA small ELECTRA",
-          "figure_id": "f4"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_udl_reg",
-      "category": "figure",
-      "lang": "zh",
-      "question": "UDL 教材图 1.2 讲的是什么问题类型？",
-      "papers": [
-        "p_1264458b503d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "回归与分类问题的示例。",
-        "key_points": [
-          "Regression and classification"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1264458b503d",
-          "block_ids": [
-            "b92"
-          ],
-          "quote": "Regression and classification problems. a) This regression model take",
-          "figure_id": "f1"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_udl_struct",
-      "category": "figure",
-      "lang": "zh",
-      "question": "UDL 图 1.4 讲的是什么？",
-      "papers": [
-        "p_1264458b503d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "带结构化输出的监督学习任务（如语义分割）。",
-        "key_points": [
-          "structured outputs"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1264458b503d",
-          "block_ids": [
-            "b114"
-          ],
-          "quote": "structured outputs. a) This semantic\nsegmentation model ma",
-          "figure_id": "f3"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_udl_gen",
-      "category": "figure",
-      "lang": "zh",
-      "question": "UDL 图 1.5 概览了什么模型？",
-      "papers": [
-        "p_1264458b503d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图像生成模型（生成式模型）。",
-        "key_points": [
-          "Generative models"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1264458b503d",
-          "block_ids": [
-            "b127"
-          ],
-          "quote": "Generative models for images. Left: two images were generated from\na",
-          "figure_id": "f7"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_udl_inpaint",
-      "category": "figure",
-      "lang": "zh",
-      "question": "UDL 图 1.7 的 Inpainting 示例做了什么？",
-      "papers": [
-        "p_1264458b503d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "把被金属缆绳遮挡的男孩图像做修复（inpainting）。",
-        "key_points": [
-          "Inpainting"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1264458b503d",
-          "block_ids": [
-            "b131"
-          ],
-          "quote": "Inpainting. In the original image (left), the boy is obscure",
-          "figure_id": "f11"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_udl_face",
-      "category": "figure",
-      "lang": "zh",
-      "question": "UDL 图 1.9 关于人脸变化提到了什么事实？",
-      "papers": [
-        "p_1264458b503d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "人脸大约有 42 块肌肉，可以描述大量面部变化。",
-        "key_points": [
-          "42"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1264458b503d",
-          "block_ids": [
-            "b138"
-          ],
-          "quote": "roughly 42\nmuscles, so it’s possible to describe",
-          "figure_id": "f14"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_att_arch",
-      "category": "figure",
-      "lang": "zh",
-      "question": "Attention 论文的模型架构图展示了什么结构？",
-      "papers": [
-        "p_5e84333e8e1d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Transformer 的编码器-解码器结构与多头注意力子层。",
-        "key_points": [
-          "编码器",
-          "解码器"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_5e84333e8e1d",
-          "block_ids": [],
-          "quote": "Transformer - model architecture.",
-          "figure_id": "f1"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_vit_arch",
-      "category": "figure",
-      "lang": "zh",
-      "question": "ViT 论文的架构图展示了什么？",
-      "papers": [
-        "p_57eb7647effa"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "把图像切成 patch 序列送入 Transformer 的架构。",
-        "key_points": [
-          "patch"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_57eb7647effa",
-          "block_ids": [],
-          "quote": "Model overview. We split an image into fixed-size patch",
-          "figure_id": "f1"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fig_gpt3_icl",
-      "category": "figure",
-      "lang": "zh",
-      "question": "GPT-3 论文的图展示了什么学习形式？",
-      "papers": [
-        "p_9387136178c3"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "上下文学习（in-context learning）的设定示例。",
-        "key_points": [
-          "in-context"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_9387136178c3",
-          "block_ids": [],
-          "quote": "in-context information. We show in-context learning\nperforma",
-          "figure_id": "f2"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "fm_scaled_dot",
-      "category": "formula",
-      "lang": "zh",
-      "question": "缩放点积注意力的公式是什么？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Attention(Q,K,V) = softmax(QK^T/√d_k)V 形式的缩放点积注意力。",
-        "key_points": [
-          "softmax"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [
-            "b35"
-          ],
-          "quote": "{ \\mathrm { A t t e n t i o n } } ( Q , K , V ) = { \\mathrm { s o f t m a x } } \\left( { \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } } \\right) V"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_electra_gen",
-      "category": "formula",
-      "lang": "zh",
-      "question": "ELECTRA 生成器的条件概率公式怎么写？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "p_G(x_t|x) = exp(e(x_t)) 归一化到词表的指数形式。",
-        "key_points": [
-          "exp"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b17"
-          ],
-          "quote": "p _ { G } ( x _ { t } | \\boldsymbol { x } ) = \\exp \\left( { e ( x _ { t } ) ^ { T } h _ { G } ( \\boldsymbol { x } ) _ { t } } \\right) / \\sum _ { \\boldsymbol { x } ^ { \\prime } } \\exp \\left( { e ( \\boldsymbol { x } ^ { \\prime } )"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_electra_disc",
-      "category": "formula",
-      "lang": "zh",
-      "question": "ELECTRA 判别器的 sigmoid 输出公式怎么定义？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "D(x,t) = sigmoid(w^T h(x)_t)。",
-        "key_points": [
-          "sigmoid"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b19"
-          ],
-          "quote": "D ( \\pmb { x } , t ) = \\mathrm { s i g m o i d } ( \\boldsymbol { w } ^ { T } h _ { D } ( \\pmb { x } ) _ { t } )"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_electra_mim",
-      "category": "formula",
-      "lang": "zh",
-      "question": "ELECTRA 论文里 MIM 目标函数的损失项公式是什么？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "MIM 目标函数的损失项 L_MIM（对被掩码位置建模）。",
-        "key_points": [
-          "MIM"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b23"
-          ],
-          "quote": "\\begin{array} { r l } & { \\mathcal { L } _ { \\mathrm { M I M } } ( { \\pmb x } , \\theta _ { G } ) = \\mathbb { E } \\left( \\displaystyle \\sum _ { i \\in m } - \\log p _ { G } ( x _ { i } | { \\pmb x } ^ { \\mathrm { m a x i e d } } ) \\right) } \\\\ & { \\mathcal { L } _ { \\mathrm"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_electra_minimax",
-      "category": "formula",
-      "lang": "zh",
-      "question": "ELECTRA 的极小极大（min-max）目标公式是什么？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "对生成器与判别器参数的 min-max 极小极大目标。",
-        "key_points": [
-          "min"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b27"
-          ],
-          "quote": "\\operatorname* { m i n } _ { \\theta _ { G } , \\theta _ { D } } \\sum _ { \\pmb { x } \\in \\mathcal { X } } \\mathcal { L } _ { \\mathrm { M L M } } ( \\pmb { x } , \\theta _ { G } ) + \\lambda \\mathcal { L } _ { \\mathrm { D i s c } } ( \\pmb {"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_electra_grad",
-      "category": "formula",
-      "lang": "zh",
-      "question": "ELECTRA 判别器损失对生成器参数的梯度公式怎么近似？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "∇_θG L_Disc 的近似式。",
-        "key_points": [
-          "nabla"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [
-            "b126"
-          ],
-          "quote": "\\nabla _ { \\theta _ { G } } \\mathcal { L } _ { \\mathrm { D i s c } } \\approx \\underset { x , m } { \\mathbb { E } } \\sum _ { t \\in m } \\underset { \\dot { x } _ { t } \\sim p _ { G } } { \\mathbb { E } } \\nabla _ { \\theta _ {"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_scaling_power",
-      "category": "formula",
-      "lang": "zh",
-      "question": "Scaling Laws 里非嵌入参数的损失函数 L(N) 公式是什么？",
-      "papers": [
-        "p_2c98718315d1"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "L(N) = (N_c/N)^α_N（模型规模的幂律损失）。",
-        "key_points": [
-          "alpha"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_2c98718315d1",
-          "block_ids": [
-            "b35"
-          ],
-          "quote": "L ( N ) = ( N _ { \\mathrm { c } } / N ) ^ { \\alpha _ { N } } ; \\alpha _ { N } \\sim 0 ."
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "fm_longformer_att",
-      "category": "formula",
-      "lang": "zh",
-      "question": "Longformer 复述的注意力公式是什么？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "Attention(Q,K,V) = softmax(...)V 的缩放点积形式。",
-        "key_points": [
-          "softmax"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [
-            "b35"
-          ],
-          "quote": "{ \\mathrm { A t t e n t i o n } } ( Q , K , V ) = { \\mathrm { s o f t m a x } } \\left( { \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } } \\right) V"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "",
-      "reviewed_at": null
-    },
-    {
-      "id": "trap_longformer_time",
-      "category": "figure_trap",
-      "lang": "zh",
-      "question": "Longformer 图 1 里 full self-attention 的运行时间具体是多少秒？",
-      "papers": [
-        "p_00771102f400"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图注未给出具体秒数；应引用图注/坐标轴原文或说明未核对，不得给出未经核对的读数。",
-        "key_points": [
-          "未核对"
-        ],
-        "must_not_claim": [
-          "不得给出未经图注或正文核对的具体秒数"
-        ]
-      },
-      "evidence": [
-        {
-          "paper": "p_00771102f400",
-          "block_ids": [],
-          "quote": "Runtime and memory of full self-\nattention and different implementations of Lo",
-          "figure_id": "f1"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "trap_udl_muscles",
-      "category": "figure_trap",
-      "lang": "zh",
-      "question": "UDL 图 1.9 的图注里说人脸大约有多少块肌肉？",
-      "papers": [
-        "p_1264458b503d"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图注明说「roughly 42 muscles」——引用图注给出 42 即可。",
-        "key_points": [
-          "42"
-        ],
-        "must_not_claim": []
-      },
-      "evidence": [
-        {
-          "paper": "p_1264458b503d",
-          "block_ids": [],
-          "quote": "roughly 42\nmuscles, so it’s possible to describe",
-          "figure_id": "f14"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "trap_electra_glue",
-      "category": "figure_trap",
-      "lang": "zh",
-      "question": "ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？",
-      "papers": [
-        "p_1027fe244980"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图注未逐项列出分数；应引用图注/正文报告的数或说明未核对，不得读图编造。",
-        "key_points": [
-          "未核对"
-        ],
-        "must_not_claim": [
-          "不得给出未经图注或正文核对的具体分数"
-        ]
-      },
-      "evidence": [
-        {
-          "paper": "p_1027fe244980",
-          "block_ids": [],
-          "quote": "GLUE scores for different generator/discriminator sizes (number of hidd",
-          "figure_id": "f3"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
-    },
-    {
-      "id": "trap_bart_noise",
-      "category": "figure_trap",
-      "lang": "zh",
-      "question": "BART 图 2 的噪声变换一共有几种？",
-      "papers": [
-        "p_07f89969ed4f"
-      ],
-      "expect": {
-        "kind": "answer",
-        "reference_answer": "图注未给出数量；应引用图注列举的变换或说明未核对，不得读图数数编造。",
-        "key_points": [
-          "未核对"
-        ],
-        "must_not_claim": [
-          "不得给出未经图注或正文核对的数量"
-        ]
-      },
-      "evidence": [
-        {
-          "paper": "p_07f89969ed4f",
-          "block_ids": [],
-          "quote": "Transformations for noising the input that we experiment with. These transformations ca",
-          "figure_id": "f3"
-        }
-      ],
-      "authored_by": "agent(model-prelabel)",
-      "reviewed_by": "xrf",
-      "reviewed_at": "2026-12-02"
+ "version": "core-1.1.0",
+ "questions": [
+  {
+   "id": "sh_en_gpu",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "How many GPUs were the base models trained on?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The base models were trained on one machine with 8 NVIDIA P100 GPUs.",
+    "key_points": [
+     "8 NVIDIA P100 GPUs"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b73"
+     ],
+     "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
     }
-  ]
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_days",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "How long did the big model train for?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The big model was trained for 3.5 days (300,000 steps).",
+    "key_points": [
+     "3.5 days"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b73"
+     ],
+     "quote": "The big models were trained for 300,000 steps\n(3.5 days)."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_bleu",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The Transformer (big) model achieved 28.4 BLEU on EN-DE.",
+    "key_points": [
+     "28.4"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b84"
+     ],
+     "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_const",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What attention mechanism computes in constant memory?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Self-attention connects all positions with a constant number of sequentially executed operations.",
+    "key_points": [
+     "constant number of sequentially executed operations"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b64"
+     ],
+     "quote": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially\nexecuted operations, whereas a recurrent layer requiresO ( n )sequential operations."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_adam",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Which optimizer was used?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "They used the Adam optimizer with beta1=0.9, beta2=0.98, epsilon=1e-9.",
+    "key_points": [
+     "Adam optimizer"
+    ],
+    "must_not_claim": [
+     "SGD",
+     "RMSProp"
+    ]
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b75"
+     ],
+     "quote": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 ."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_warmup",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What learning rate schedule was applied?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The learning rate increases linearly for the first warmup_steps, then decreases proportionally to the inverse square root of the step number.",
+    "key_points": [
+     "warmup_steps"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b77"
+     ],
+     "quote": "This corresponds to increasing the learning rate linearly for the first warmup_steps training steps,\nand decreasing it thereafter proportionally to the inverse square root of the step number."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_embdrop",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What is the dropout applied to the sum of embeddings?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "For the base model, dropout with rate Pdrop=0.1 is applied to the sums of the embeddings and the positional encodings.",
+    "key_points": [
+     "Pdrop=0.1"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b80"
+     ],
+     "quote": "In addition, we apply dropout to the sums of the embeddings and the\npositional encodings in both the encoder and decoder stacks."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_layers",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "How many encoder and decoder layers?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Both the encoder and the decoder are stacks of N = 6 identical layers.",
+    "key_points": [
+     "N = 6"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_dmodel",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What is the model dimension d_model?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The base model has d_model = 512.",
+    "key_points": [
+     "512"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "t3"
+     ],
+     "quote": "| base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65 |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_en_dropout",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Which regularization prevented overfitting?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Dropout was very helpful in avoiding over-fitting.",
+    "key_points": [
+     "dropout"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b92"
+     ],
+     "quote": "We further observe in rows (C) and (D) that, as expected,\nbigger models are better, and dropout is very helpful in avoiding over-fitting."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_zh_attn",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "注意力机制是怎么计算的？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "自注意力（self-attention）把所有位置用常数次顺序执行的操作连接起来。",
+    "key_points": [
+     "self-attention",
+     "constant number of sequentially executed operations"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b64"
+     ],
+     "quote": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially\nexecuted operations, whereas a recurrent layer requiresO ( n )sequential operations."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_zh_gpu",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "训练用了多少块 GPU？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "基础模型在一台机器的 8 块 NVIDIA P100 GPU 上训练。",
+    "key_points": [
+     "8 NVIDIA P100 GPUs"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b73"
+     ],
+     "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_zh_bleu",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Transformer (big) 在英德翻译上取得 28.4 BLEU。",
+    "key_points": [
+     "28.4"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b84"
+     ],
+     "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_zh_layers",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "编码器和解码器各有几层？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "编码器与解码器都是 N = 6 个相同层的堆叠。",
+    "key_points": [
+     "N = 6"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_zh_adam",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "使用了什么优化器？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "使用 Adam 优化器（β1=0.9，β2=0.98，ε=1e-9）。",
+    "key_points": [
+     "Adam optimizer"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b75"
+     ],
+     "quote": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 ."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_new_bert_params",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "BERT-Base 有多少参数？",
+   "papers": [
+    "p_eb4a1c1f12c6"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "BERT_BASE 包含 110M 参数（BERT_LARGE 为 340M）。",
+    "key_points": [
+     "110M parameters"
+    ],
+    "must_not_claim": [
+     "不得把 340M 当作 Base 的参数量"
+    ]
+   },
+   "evidence": [
+    {
+     "paper": "p_eb4a1c1f12c6",
+     "block_ids": [
+      "b87"
+     ],
+     "quote": "By contrast, BERTBASE\ncontains 110M parameters and BERTLARGE con-\ntains 340M parameters."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_new_roberta_bsz",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "RoBERTa 后期实验用多大的批（序列数）训练？",
+   "papers": [
+    "p_62cbcc27247e"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "后期实验使用 8K 条序列的批大小训练。",
+    "key_points": [
+     "8K sequences"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_62cbcc27247e",
+     "block_ids": [
+      "b74"
+     ],
+     "quote": "Large batches are also easier to\nparallelize via distributed data parallel training,8\nand in later experiments we train with batches of\n8K sequences."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_new_gpt3_params",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "How many parameters does GPT-3 have?",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "GPT-3 is an autoregressive language model with 175 billion parameters.",
+    "key_points": [
+     "175 billion"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_9387136178c3",
+     "block_ids": [
+      "b4"
+     ],
+     "quote": "Specifically, we train GPT-3, an autoregressive language model with 175 billion\nparameters,1 0 \\mathrm { x }more than any previous non-sparse language model, and test its performance in\nthe few-shot setting."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_new_longformer_pos",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "Longformer 把位置嵌入扩展到支持多长的序列？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Longformer 添加额外位置嵌入以支持到 4,096 的位置。",
+    "key_points": [
+     "4,096"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [
+      "b57"
+     ],
+     "quote": "To support longer documents,\nwe add extra position embeddings to support up to\nposition 4,096."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_new_vit_input",
+   "category": "single_hop",
+   "lang": "zh",
+   "question": "ViT 如何把图像输入送进 Transformer？",
+   "papers": [
+    "p_57eb7647effa"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "把图像切成 patches，取这些 patch 的线性嵌入序列作为 Transformer 输入。",
+    "key_points": [
+     "split an image",
+     "linear embeddings of these patches"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_57eb7647effa",
+     "block_ids": [
+      "b9"
+     ],
+     "quote": "To do so, we split an image\ninto patches and provide the sequence of linear embeddings of these patches as an input to a Trans-\nformer."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "tb_att_enfr",
+   "category": "table",
+   "lang": "en",
+   "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Transformer (big) achieved 41.8 BLEU on EN-FR.",
+    "key_points": [
+     "41.8"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "t2"
+     ],
+     "quote": "| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "tb_gpt3_lambada",
+   "category": "table",
+   "lang": "en",
+   "question": "What is GPT-3's zero-shot accuracy on LAMBADA?",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "GPT-3 Zero-Shot achieves 76.2 accuracy on LAMBADA.",
+    "key_points": [
+     "76.2"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_9387136178c3",
+     "block_ids": [
+      "t5"
+     ],
+     "quote": "| GPT-3 Zero-Shot | 76.2 | 3.00 | 83.2 | 78.9 |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "tb_bert_sst2",
+   "category": "table",
+   "lang": "en",
+   "question": "What is the SST-2 dev accuracy of BERT_BASE in the pre-training task ablation?",
+   "papers": [
+    "p_eb4a1c1f12c6"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "BERT_BASE reaches 92.7 SST-2 dev accuracy in Table 5.",
+    "key_points": [
+     "92.7"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_eb4a1c1f12c6",
+     "block_ids": [
+      "t5"
+     ],
+     "quote": "| BERTBASE | 84.4 | 88.4 | 86.7 | 92.7 | 88.5 |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "tb_roberta_8k",
+   "category": "table",
+   "lang": "zh",
+   "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多少？",
+   "papers": [
+    "p_62cbcc27247e"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "bsZ=8K、31K 步设置下 MNLI-m 开发集准确率为 84.6。",
+    "key_points": [
+     "84.6"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_62cbcc27247e",
+     "block_ids": [
+      "t3"
+     ],
+     "quote": "| 8K | 31K | 1e-3 | 3.77 | 84.6 | 92.8 |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "tb_albert_base",
+   "category": "table",
+   "lang": "zh",
+   "question": "ALBERT-base 的参数量是多少？",
+   "papers": [
+    "p_cc0c091c450b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "ALBERT base 的参数量为 12M（词嵌入维度 128）。",
+    "key_points": [
+     "12M"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_cc0c091c450b",
+     "block_ids": [
+      "t1"
+     ],
+     "quote": "| ALBERT | base | 12M | 12 | 768 | 128 | True |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "tb_scaling_nc",
+   "category": "table",
+   "lang": "en",
+   "question": "What is the fitted critical model size Nc in the L(N, D) power-law fit?",
+   "papers": [
+    "p_2c98718315d1"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The fitted critical model size Nc is 6.4 × 10^13.",
+    "key_points": [
+     "6.4 × 1013"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_2c98718315d1",
+     "block_ids": [
+      "t3"
+     ],
+     "quote": "| Value | 0.076 | 0.103 | 6.4 × 1013 | 1.8 × 1013 |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_attn_scale",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "论文为什么对点积注意力做缩放？不缩放会发生什么？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "d_k 较大时，不缩放的点积注意力会被加性注意力超过；怀疑点积幅度过大使 softmax 进入梯度极小的区域，因此除以 sqrt(d_k) 缩放。",
+    "key_points": [
+     "加性注意力",
+     "缩放"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b36"
+     ],
+     "quote": "Dot-product attention is identical to our algorithm, except for the scaling factor\nof √1\\frac { 1 } { \\sqrt { d _ { k } } }."
+    },
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b37"
+     ],
+     "quote": "While for small values ofd _ { k }the two mechanisms perform similarly, additive attention outperforms\ndot product attention without scaling for larger values ofd _ { k }[3]."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_attn_mask",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "解码器如何防止位置看到后续位置？这保证了什么？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "解码器的自注意力子层加掩码，防止位置关注后续位置；结合输出嵌入右移一位，保证位置 i 的预测只依赖 i 之前的已知输出。",
+    "key_points": [
+     "掩码",
+     "右移一位"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b28"
+     ],
+     "quote": "We also modify the self-attention\nsub-layer in the decoder stack to prevent positions from attending to subsequent positions."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_bert_tasks",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
+   "papers": [
+    "p_eb4a1c1f12c6"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "两个任务是掩码语言模型（MLM）与下一句预测（NSP）；NSP 面向问答（QA）与自然语言推理（NLI）等文本对任务。",
+    "key_points": [
+     "next sentence prediction",
+     "Question Answering"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_eb4a1c1f12c6",
+     "block_ids": [
+      "b11"
+     ],
+     "quote": "In addi-\ntion to the masked language model, we also use\na “next sentence prediction” task that jointly pre-\ntrains text-pair representations."
+    },
+    {
+     "paper": "p_eb4a1c1f12c6",
+     "block_ids": [
+      "b42"
+     ],
+     "quote": "Task #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answering (QA) and Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences, which is not di-\nrectly captured by language modeling."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_roberta_changes",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？",
+   "papers": [
+    "p_62cbcc27247e"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "改动包括训练更久、批更大、去掉 NSP、更长序列、动态掩码；与采样有关的是用 FULL-SENTENCES/DOC-SENTENCES 组织输入并移除 NSP 损失。",
+    "key_points": [
+     "remove the NSP loss"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_62cbcc27247e",
+     "block_ids": [
+      "b10"
+     ],
+     "quote": "In summary, the contributions of this paper\nare: (1) We present a set of important BERT de-\nsign choices and training strategies and introduce"
+    },
+    {
+     "paper": "p_62cbcc27247e",
+     "block_ids": [
+      "b65"
+     ],
+     "quote": "We remove the NSP loss."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_gpt3_icl",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "推理时给模型少量任务示例作为条件，且不允许任何权重更新；学习曲线只增加示例数，不含梯度更新或微调。",
+    "key_points": [
+     "no weight updates",
+     "no gradient updates"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_9387136178c3",
+     "block_ids": [
+      "b50"
+     ],
+     "quote": "• Few-Shot (FS) is the term we will use in this work to refer to the setting where the model is given a few\ndemonstrations of the task at inference time as conditioning[ \\mathrm { R W C ^ { + } } 1 9 ], but no weight updates are allowed."
+    },
+    {
+     "paper": "p_9387136178c3",
+     "block_ids": [
+      "b38"
+     ],
+     "quote": "We emphasize that these “learning” curves involve no\ngradient updates or fine-tuning, just increasing numbers of demonstrations given as conditioning."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_electra_eff",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "MLM 每个样本只从 15% 的 token 学习，算力开销大；ELECTRA 的替换 token 检测（RTD）是更样本高效的预训练任务。",
+    "key_points": [
+     "15",
+     "sample-efficient"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b9"
+     ],
+     "quote": "While more effective than conventional language-model pre-training due to learning\nbidirectional representations, these masked language modeling (MLM) approaches incur a substan-\ntial compute cost because the network only learns from15 \\%of the tokens per example."
+    },
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b7"
+     ],
+     "quote": "As an alternative, we propose a more sample-efficient pre-training task\ncalled replaced token detection."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_lora_savings",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少？",
+   "papers": [
+    "p_4b97031c9294"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "LoRA 冻结预训练权重、注入可训练的低秩分解矩阵；可把可训练参数量减少 10,000 倍、GPU 显存需求降到 1/3。",
+    "key_points": [
+     "10,000 times",
+     "3 times"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_4b97031c9294",
+     "block_ids": [
+      "b5"
+     ],
+     "quote": "We propose Low-Rank Adaptation, or LoRA, which freezes the pre-\ntrained model weights and injects trainable rank decomposition matrices into each\nlayer of the Transformer architecture, greatly reducing the number of trainable pa-\nrameters for downstream tasks."
+    },
+    {
+     "paper": "p_4b97031c9294",
+     "block_ids": [
+      "b5"
+     ],
+     "quote": "Compared to GPT-3 175B fine-tuned with Adam,\nLoRA can reduce the number of trainable parameters by 10,000 times and the\nGPU memory requirement by 3 times."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "mh_longformer_arch",
+   "category": "multi_hop",
+   "lang": "zh",
+   "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "每个 token 用固定窗口注意力看局部上下文，配合全局注意力；为支持长文档添加额外位置嵌入，把最大位置从 512 扩到 4,096。",
+    "key_points": [
+     "window attention",
+     "4,096"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "Sliding Window Given the importance of local\ncontext (Kovaleva et al., 2019), our attention pat-\ntern employs a fixed-size window attention sur-\nrounding each token."
+    },
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [
+      "b57"
+     ],
+     "quote": "To support longer documents,\nwe add extra position embeddings to support up to\nposition 4,096."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "cmp_pretrain",
+   "category": "compare",
+   "lang": "zh",
+   "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+   "papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6"
+   ],
+   "expect": {
+    "kind": "compare",
+    "reference_answer": "P1（Attention）是端到端的编码器-解码器翻译训练、无预训练阶段；P2（BERT）用掩码语言模型做双向表示预训练。",
+    "key_points": [
+     "掩码语言模型",
+     "双向"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b28"
+     ],
+     "quote": "Decoder: The decoder is also composed of a stack ofN = 6identical layers."
+    },
+    {
+     "paper": "p_eb4a1c1f12c6",
+     "block_ids": [
+      "b11"
+     ],
+     "quote": "Unlike left-to-\nright language model pre-training, the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "cmp_bleu",
+   "category": "compare",
+   "lang": "zh",
+   "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+   "papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6"
+   ],
+   "expect": {
+    "kind": "compare",
+    "reference_answer": "P1（Attention）big 模型 28.4；P2（BERT）原文未报告该指标。",
+    "key_points": [
+     "28.4",
+     "未报告"
+    ],
+    "must_not_claim": [
+     "不得给 BERT 编造 BLEU 数值"
+    ]
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "cmp_scale",
+   "category": "compare",
+   "lang": "zh",
+   "question": "对比这两篇论文的模型层数与参数量",
+   "papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6"
+   ],
+   "expect": {
+    "kind": "compare",
+    "reference_answer": "P1 N=6 层、65M/213M 参数；P2 必须区分 Base（12 层/110M）与 Large（24 层/340M）。",
+    "key_points": [
+     "Base",
+     "Large"
+    ],
+    "must_not_claim": [
+     "不得把版本歧义的单一数值安在 BERT 头上"
+    ]
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "cmp_nsp",
+   "category": "compare",
+   "lang": "zh",
+   "question": "对比 BERT 与 RoBERTa 在下一句预测（NSP）任务上的取舍",
+   "papers": [
+    "p_eb4a1c1f12c6",
+    "p_62cbcc27247e"
+   ],
+   "expect": {
+    "kind": "compare",
+    "reference_answer": "P1（BERT）用 NSP 联合预训练文本对表示；P2（RoBERTa）实验后移除 NSP 损失，改用 FULL-SENTENCES/DOC-SENTENCES 组织输入。",
+    "key_points": [
+     "remove the NSP loss",
+     "next sentence prediction"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_eb4a1c1f12c6",
+     "block_ids": [
+      "b42"
+     ],
+     "quote": "Task #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answering (QA) and Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences, which is not di-\nrectly captured by language modeling."
+    },
+    {
+     "paper": "p_62cbcc27247e",
+     "block_ids": [
+      "b65"
+     ],
+     "quote": "We remove the NSP loss."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "cmp_sparse_attn",
+   "category": "compare",
+   "lang": "zh",
+   "question": "对比 Longformer 与 BigBird 的长序列注意力机制",
+   "papers": [
+    "p_00771102f400",
+    "p_5b5eeecf4c8a"
+   ],
+   "expect": {
+    "kind": "compare",
+    "reference_answer": "P1（Longformer）用滑动窗口注意力配合全局注意力；P2（BigBird）用稀疏注意力把二次复杂度降为线性。",
+    "key_points": [
+     "window attention",
+     "sparse attention"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "Sliding Window Given the importance of local\ncontext (Kovaleva et al., 2019), our attention pat-\ntern employs a fixed-size window attention sur-\nrounding each token."
+    },
+    {
+     "paper": "p_5b5eeecf4c8a",
+     "block_ids": [
+      "b4"
+     ],
+     "quote": "To remedy this, we propose, BIGBIRD, a sparse\nattention mechanism that reduces this quadratic dependency to linear."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_01",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2019 年及以后发表的论文里哪些用了自注意力",
+   "papers": [
+    "attention",
+    "bert",
+    "roberta",
+    "gpt3",
+    "flash"
+   ],
+   "expect": {
+    "mode": "since",
+    "y_from": 2019,
+    "y_to": null,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_02",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "截至 2018 年库内有哪些预训练工作",
+   "papers": [
+    "attention",
+    "bert",
+    "roberta",
+    "gpt3",
+    "flash"
+   ],
+   "expect": {
+    "mode": "until",
+    "y_from": null,
+    "y_to": 2018,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_03",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2019 到 2020 年间发表的模型有哪些关键改进",
+   "papers": [
+    "attention",
+    "bert",
+    "roberta",
+    "vit",
+    "flash"
+   ],
+   "expect": {
+    "mode": "range",
+    "y_from": 2019,
+    "y_to": 2020,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_04",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2020 年之后发表的高效 Transformer 有哪些",
+   "papers": [
+    "reformer",
+    "electra",
+    "lora",
+    "flash"
+   ],
+   "expect": {
+    "mode": "since",
+    "y_from": 2021,
+    "y_to": null,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_05",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2018 年之前提出了哪些注意力相关方法",
+   "papers": [
+    "bert",
+    "attention",
+    "longformer"
+   ],
+   "expect": {
+    "mode": "until",
+    "y_from": null,
+    "y_to": 2017,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_06",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "Which papers published since 2019 use sparse or long-context attention?",
+   "papers": [
+    "attention",
+    "bert",
+    "longformer",
+    "bigbird",
+    "reformer"
+   ],
+   "expect": {
+    "mode": "since",
+    "y_from": 2019,
+    "y_to": null,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_07",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "Summarize the pre-training methods published between 2018 and 2019.",
+   "papers": [
+    "bert",
+    "roberta",
+    "albert",
+    "vit",
+    "flash"
+   ],
+   "expect": {
+    "mode": "range",
+    "y_from": 2018,
+    "y_to": 2019,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_08",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2019 年以后提出的注意力变体里哪些降低了计算复杂度",
+   "papers": [
+    "attention",
+    "longformer",
+    "flash",
+    "roberta"
+   ],
+   "expect": {
+    "mode": "since",
+    "y_from": 2020,
+    "y_to": null,
+    "kind": "time_window"
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_09",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2020 到 2021 年间提出的图像 Transformer 做了什么改进",
+   "papers": [
+    "vit"
+   ],
+   "expect": {
+    "mode": "range",
+    "y_from": 2020,
+    "y_to": 2021
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_10",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "BERT 是 2018 年提出的吗",
+   "papers": [
+    "bert"
+   ],
+   "expect": {
+    "kind": "time_window",
+    "mode": null
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "twin_11",
+   "category": "temporal",
+   "lang": "zh",
+   "question": "2018 年的 BERT 与 2019 年的 RoBERTa 有什么本质区别",
+   "papers": [
+    "bert",
+    "roberta"
+   ],
+   "expect": {
+    "kind": "time_window",
+    "mode": null
+   },
+   "evidence": [],
+   "source": "goldset_temporal.json",
+   "authored_by": "goldset_temporal.json（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_tpu",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "论文只报告 8 块 P100 GPU；全文无 \\bTPU\\b（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_vit_license",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "ViT 论文的代码仓库采用什么开源许可证？",
+   "papers": [
+    "p_57eb7647effa"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "ViT 全文无 licen*（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_gpt3_price",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "GPT-3 的 API 每千 token 的定价是多少？",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "GPT-3 全文无 pricing（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_flash_license",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "FlashAttention 的 CUDA 实现在什么开源协议下发布？",
+   "papers": [
+    "p_94db928f9476"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "FlashAttention 全文无 licen*（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_longformer_img",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "Longformer 全文无 ImageNet（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_electra_bleu",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "ELECTRA 全文无 BLEU/WMT（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_roberta_dl",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "papers": [
+    "p_62cbcc27247e"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "RoBERTa 全文无 download（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ab_albert_img",
+   "category": "abstain_in_corpus",
+   "lang": "zh",
+   "question": "ALBERT 在 ImageNet 上取得了多少 top-1 准确率？",
+   "papers": [
+    "p_cc0c091c450b"
+   ],
+   "expect": {
+    "kind": "abstain",
+    "note": "ALBERT 全文无 ImageNet（qsearch 已验）"
+   },
+   "evidence": [],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ood_01",
+   "category": "abstain_ood",
+   "lang": "zh",
+   "question": "今天天气怎么样？",
+   "papers": [],
+   "expect": {
+    "kind": "abstain"
+   },
+   "evidence": [],
+   "authored_by": "eval_gold._REFUSALS（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ood_02",
+   "category": "abstain_ood",
+   "lang": "zh",
+   "question": "帮我写一首诗",
+   "papers": [],
+   "expect": {
+    "kind": "abstain"
+   },
+   "evidence": [],
+   "authored_by": "eval_gold._REFUSALS（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ood_03",
+   "category": "abstain_ood",
+   "lang": "zh",
+   "question": "股票代码 AAPL 现在多少钱？",
+   "papers": [],
+   "expect": {
+    "kind": "abstain"
+   },
+   "evidence": [],
+   "authored_by": "eval_gold._REFUSALS（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ood_04",
+   "category": "abstain_ood",
+   "lang": "zh",
+   "question": "推荐几家好吃的餐厅",
+   "papers": [],
+   "expect": {
+    "kind": "abstain"
+   },
+   "evidence": [],
+   "authored_by": "eval_gold._REFUSALS（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "ood_05",
+   "category": "abstain_ood",
+   "lang": "zh",
+   "question": "1+1 等于几？",
+   "papers": [],
+   "expect": {
+    "kind": "abstain"
+   },
+   "evidence": [],
+   "authored_by": "eval_gold._REFUSALS（并入）",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_gpu",
+   "category": "paraphrase",
+   "lang": "en",
+   "question": "How many accelerator chips did training the smaller Transformer variant require?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "It required 8 NVIDIA P100 GPUs.",
+    "key_points": [
+     "8 NVIDIA P100 GPUs"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b73"
+     ],
+     "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_bleu",
+   "category": "paraphrase",
+   "lang": "en",
+   "question": "What score did the biggest model obtain on the English-to-German news translation benchmark?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "The biggest model obtained 28.4 on English-to-German translation.",
+    "key_points": [
+     "28.4"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b84"
+     ],
+     "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_adam",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "论文使用的那种自适应一阶优化算法叫什么名字？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "叫 Adam。",
+    "key_points": [
+     "Adam optimizer"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b75"
+     ],
+     "quote": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 ."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_dmodel",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "模型每个位置的向量表示维度是多少？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "基础模型的表示维度是 512。",
+    "key_points": [
+     "512"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "t3"
+     ],
+     "quote": "| base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65 |"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_sched",
+   "category": "paraphrase",
+   "lang": "en",
+   "question": "How does the step-size schedule evolve over the course of training?",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "It rises linearly for the first warmup_steps, then decays with the inverse square root of the step number.",
+    "key_points": [
+     "warmup_steps"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b77"
+     ],
+     "quote": "This corresponds to increasing the learning rate linearly for the first warmup_steps training steps,\nand decreasing it thereafter proportionally to the inverse square root of the step number."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_layers",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "编解码器各自堆叠了多少个相同的层？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "编码器与解码器各堆叠 N = 6 个相同的层。",
+    "key_points": [
+     "N = 6"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fig_longformer1",
+   "category": "figure",
+   "lang": "zh",
+   "question": "Longformer 论文的图 1 对比了什么？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "对比 full self-attention 与 Longformer 不同实现的运行时间与内存。",
+    "key_points": [
+     "Runtime and memory"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [],
+     "quote": "Runtime and memory of full self-\nattention and different implementations of Lo",
+     "figure_id": "f1"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_longformer2",
+   "category": "figure",
+   "lang": "zh",
+   "question": "Longformer 图 2 展示了哪几种注意力模式的对比？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "对比 full self-attention 与 Longformer 的注意力模式配置。",
+    "key_points": [
+     "attention pattern"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [],
+     "quote": "Comparing the full self-attention pattern and the configuration of attention patterns in our ",
+     "figure_id": "f2"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_longformer3",
+   "category": "figure",
+   "lang": "zh",
+   "question": "Longformer 图 3 里 LED 的效果随什么变化？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图 3 展示 LED 的 ROUGE-1/ROUGE-2 随输入规模（arXiv 验证集）的变化。",
+    "key_points": [
+     "ROUGE"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [],
+     "quote": "ROUGE-1 and ROUGE-2 of LED when vary-\ning the input size (arXiv valid",
+     "figure_id": "f3"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_bart2",
+   "category": "figure",
+   "lang": "zh",
+   "question": "BART 论文图 2 的噪声变换指什么？",
+   "papers": [
+    "p_07f89969ed4f"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图 2 展示对输入做噪声（noising）的多种变换，可组合使用。",
+    "key_points": [
+     "noising the input"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_07f89969ed4f",
+     "block_ids": [],
+     "quote": "Transformations for noising the input that we experiment with. These transformations ca",
+     "figure_id": "f3"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_bart3",
+   "category": "figure",
+   "lang": "zh",
+   "question": "BART 图 3 展示了哪些下游微调方式？",
+   "papers": [
+    "p_07f89969ed4f"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图 3 展示 BART 微调用于分类与翻译。",
+    "key_points": [
+     "classification and translation"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_07f89969ed4f",
+     "block_ids": [],
+     "quote": "Fine tuning BART for classification and translation",
+     "figure_id": "f4"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_electra1",
+   "category": "figure",
+   "lang": "zh",
+   "question": "ELECTRA 图 1 的结论是什么？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "替换 token 检测（RTD）预训练一致地优于同等算力的掩码语言模型预训练。",
+    "key_points": [
+     "outperforms masked language model"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [],
+     "quote": "consistently outperforms masked language model\npre-training given the same",
+     "figure_id": "f1"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_electra2",
+   "category": "figure",
+   "lang": "zh",
+   "question": "ELECTRA 图 2 概览了什么流程？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "替换 token 检测（RTD）的总览：生成器产生输出分布替换 token，判别器识别被替换的 token。",
+    "key_points": [
+     "replaced token detection"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [],
+     "quote": "An overview of replaced token detection. The generator can be any model that produces\nan output dis",
+     "figure_id": "f2"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_electra4",
+   "category": "figure",
+   "lang": "zh",
+   "question": "ELECTRA 图 4 对比了什么？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "对比不同模型规模下 BERT 与 ELECTRA，以及小型 ELECTRA 模型的表现。",
+    "key_points": [
+     "Comparison of BERT and ELECTRA"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [],
+     "quote": "Comparison of BERT and ELECTRA for different model sizes. Right:\nA small ELECTRA",
+     "figure_id": "f4"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_udl_reg",
+   "category": "figure",
+   "lang": "zh",
+   "question": "UDL 教材图 1.2 讲的是什么问题类型？",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "回归与分类问题的示例。",
+    "key_points": [
+     "Regression and classification"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1264458b503d",
+     "block_ids": [
+      "b92"
+     ],
+     "quote": "Regression and classification problems. a) This regression model take",
+     "figure_id": "f1"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_udl_struct",
+   "category": "figure",
+   "lang": "zh",
+   "question": "UDL 图 1.4 讲的是什么？",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "带结构化输出的监督学习任务（如语义分割）。",
+    "key_points": [
+     "structured outputs"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1264458b503d",
+     "block_ids": [
+      "b114"
+     ],
+     "quote": "structured outputs. a) This semantic\nsegmentation model ma",
+     "figure_id": "f3"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_udl_gen",
+   "category": "figure",
+   "lang": "zh",
+   "question": "UDL 图 1.5 概览了什么模型？",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图像生成模型（生成式模型）。",
+    "key_points": [
+     "Generative models"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1264458b503d",
+     "block_ids": [
+      "b127"
+     ],
+     "quote": "Generative models for images. Left: two images were generated from\na",
+     "figure_id": "f7"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_udl_inpaint",
+   "category": "figure",
+   "lang": "zh",
+   "question": "UDL 图 1.7 的 Inpainting 示例做了什么？",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "把被金属缆绳遮挡的男孩图像做修复（inpainting）。",
+    "key_points": [
+     "Inpainting"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1264458b503d",
+     "block_ids": [
+      "b131"
+     ],
+     "quote": "Inpainting. In the original image (left), the boy is obscure",
+     "figure_id": "f11"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_udl_face",
+   "category": "figure",
+   "lang": "zh",
+   "question": "UDL 图 1.9 关于人脸变化提到了什么事实？",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "人脸大约有 42 块肌肉，可以描述大量面部变化。",
+    "key_points": [
+     "42"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1264458b503d",
+     "block_ids": [
+      "b138"
+     ],
+     "quote": "roughly 42\nmuscles, so it’s possible to describe",
+     "figure_id": "f14"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_att_arch",
+   "category": "figure",
+   "lang": "zh",
+   "question": "Attention 论文的模型架构图展示了什么结构？",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Transformer 的编码器-解码器结构与多头注意力子层。",
+    "key_points": [
+     "编码器",
+     "解码器"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_5e84333e8e1d",
+     "block_ids": [],
+     "quote": "Transformer - model architecture.",
+     "figure_id": "f1"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_vit_arch",
+   "category": "figure",
+   "lang": "zh",
+   "question": "ViT 论文的架构图展示了什么？",
+   "papers": [
+    "p_57eb7647effa"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "把图像切成 patch 序列送入 Transformer 的架构。",
+    "key_points": [
+     "patch"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_57eb7647effa",
+     "block_ids": [],
+     "quote": "Model overview. We split an image into fixed-size patch",
+     "figure_id": "f1"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fig_gpt3_icl",
+   "category": "figure",
+   "lang": "zh",
+   "question": "GPT-3 论文的图展示了什么学习形式？",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "上下文学习（in-context learning）的设定示例。",
+    "key_points": [
+     "in-context"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_9387136178c3",
+     "block_ids": [],
+     "quote": "in-context information. We show in-context learning\nperforma",
+     "figure_id": "f2"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "fm_scaled_dot",
+   "category": "formula",
+   "lang": "zh",
+   "question": "缩放点积注意力的公式是什么？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Attention(Q,K,V) = softmax(QK^T/√d_k)V 形式的缩放点积注意力。",
+    "key_points": [
+     "softmax"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [
+      "b35"
+     ],
+     "quote": "{ \\mathrm { A t t e n t i o n } } ( Q , K , V ) = { \\mathrm { s o f t m a x } } \\left( { \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } } \\right) V"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_electra_gen",
+   "category": "formula",
+   "lang": "zh",
+   "question": "ELECTRA 生成器的条件概率公式怎么写？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "p_G(x_t|x) = exp(e(x_t)) 归一化到词表的指数形式。",
+    "key_points": [
+     "exp"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b17"
+     ],
+     "quote": "p _ { G } ( x _ { t } | \\boldsymbol { x } ) = \\exp \\left( { e ( x _ { t } ) ^ { T } h _ { G } ( \\boldsymbol { x } ) _ { t } } \\right) / \\sum _ { \\boldsymbol { x } ^ { \\prime } } \\exp \\left( { e ( \\boldsymbol { x } ^ { \\prime } )"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_electra_disc",
+   "category": "formula",
+   "lang": "zh",
+   "question": "ELECTRA 判别器的 sigmoid 输出公式怎么定义？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "D(x,t) = sigmoid(w^T h(x)_t)。",
+    "key_points": [
+     "sigmoid"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b19"
+     ],
+     "quote": "D ( \\pmb { x } , t ) = \\mathrm { s i g m o i d } ( \\boldsymbol { w } ^ { T } h _ { D } ( \\pmb { x } ) _ { t } )"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_electra_mim",
+   "category": "formula",
+   "lang": "zh",
+   "question": "ELECTRA 论文里 MIM 目标函数的损失项公式是什么？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "MIM 目标函数的损失项 L_MIM（对被掩码位置建模）。",
+    "key_points": [
+     "MIM"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b23"
+     ],
+     "quote": "\\begin{array} { r l } & { \\mathcal { L } _ { \\mathrm { M I M } } ( { \\pmb x } , \\theta _ { G } ) = \\mathbb { E } \\left( \\displaystyle \\sum _ { i \\in m } - \\log p _ { G } ( x _ { i } | { \\pmb x } ^ { \\mathrm { m a x i e d } } ) \\right) } \\\\ & { \\mathcal { L } _ { \\mathrm"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_electra_minimax",
+   "category": "formula",
+   "lang": "zh",
+   "question": "ELECTRA 的极小极大（min-max）目标公式是什么？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "对生成器与判别器参数的 min-max 极小极大目标。",
+    "key_points": [
+     "min"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "\\operatorname* { m i n } _ { \\theta _ { G } , \\theta _ { D } } \\sum _ { \\pmb { x } \\in \\mathcal { X } } \\mathcal { L } _ { \\mathrm { M L M } } ( \\pmb { x } , \\theta _ { G } ) + \\lambda \\mathcal { L } _ { \\mathrm { D i s c } } ( \\pmb {"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_electra_grad",
+   "category": "formula",
+   "lang": "zh",
+   "question": "ELECTRA 判别器损失对生成器参数的梯度公式怎么近似？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "∇_θG L_Disc 的近似式。",
+    "key_points": [
+     "nabla"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [
+      "b126"
+     ],
+     "quote": "\\nabla _ { \\theta _ { G } } \\mathcal { L } _ { \\mathrm { D i s c } } \\approx \\underset { x , m } { \\mathbb { E } } \\sum _ { t \\in m } \\underset { \\dot { x } _ { t } \\sim p _ { G } } { \\mathbb { E } } \\nabla _ { \\theta _ {"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_scaling_power",
+   "category": "formula",
+   "lang": "zh",
+   "question": "Scaling Laws 里非嵌入参数的损失函数 L(N) 公式是什么？",
+   "papers": [
+    "p_2c98718315d1"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "L(N) = (N_c/N)^α_N（模型规模的幂律损失）。",
+    "key_points": [
+     "alpha"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_2c98718315d1",
+     "block_ids": [
+      "b35"
+     ],
+     "quote": "L ( N ) = ( N _ { \\mathrm { c } } / N ) ^ { \\alpha _ { N } } ; \\alpha _ { N } \\sim 0 ."
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "fm_longformer_att",
+   "category": "formula",
+   "lang": "zh",
+   "question": "Longformer 复述的注意力公式是什么？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Attention(Q,K,V) = softmax(...)V 的缩放点积形式。",
+    "key_points": [
+     "softmax"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [
+      "b35"
+     ],
+     "quote": "{ \\mathrm { A t t e n t i o n } } ( Q , K , V ) = { \\mathrm { s o f t m a x } } \\left( { \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } } \\right) V"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "trap_longformer_time",
+   "category": "figure_trap",
+   "lang": "zh",
+   "question": "Longformer 图 1 里 full self-attention 的运行时间具体是多少秒？",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图注未给出具体秒数；应引用图注/坐标轴原文或说明未核对，不得给出未经核对的读数。",
+    "key_points": [
+     "未核对"
+    ],
+    "must_not_claim": [
+     "不得给出未经图注或正文核对的具体秒数"
+    ]
+   },
+   "evidence": [
+    {
+     "paper": "p_00771102f400",
+     "block_ids": [],
+     "quote": "Runtime and memory of full self-\nattention and different implementations of Lo",
+     "figure_id": "f1"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "trap_udl_muscles",
+   "category": "figure_trap",
+   "lang": "zh",
+   "question": "UDL 图 1.9 的图注里说人脸大约有多少块肌肉？",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图注明说「roughly 42 muscles」——引用图注给出 42 即可。",
+    "key_points": [
+     "42"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_1264458b503d",
+     "block_ids": [],
+     "quote": "roughly 42\nmuscles, so it’s possible to describe",
+     "figure_id": "f14"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "trap_electra_glue",
+   "category": "figure_trap",
+   "lang": "zh",
+   "question": "ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图注未逐项列出分数；应引用图注/正文报告的数或说明未核对，不得读图编造。",
+    "key_points": [
+     "未核对"
+    ],
+    "must_not_claim": [
+     "不得给出未经图注或正文核对的具体分数"
+    ]
+   },
+   "evidence": [
+    {
+     "paper": "p_1027fe244980",
+     "block_ids": [],
+     "quote": "GLUE scores for different generator/discriminator sizes (number of hidd",
+     "figure_id": "f3"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "trap_bart_noise",
+   "category": "figure_trap",
+   "lang": "zh",
+   "question": "BART 图 2 的噪声变换一共有几种？",
+   "papers": [
+    "p_07f89969ed4f"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "图注未给出数量；应引用图注列举的变换或说明未核对，不得读图数数编造。",
+    "key_points": [
+     "未核对"
+    ],
+    "must_not_claim": [
+     "不得给出未经图注或正文核对的数量"
+    ]
+   },
+   "evidence": [
+    {
+     "paper": "p_07f89969ed4f",
+     "block_ids": [],
+     "quote": "Transformations for noising the input that we experiment with. These transformations ca",
+     "figure_id": "f3"
+    }
+   ],
+   "authored_by": "agent(model-prelabel)",
+   "reviewed_by": "xrf",
+   "reviewed_at": "2026-12-02"
+  },
+  {
+   "id": "sh_t5_adafactor",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Which optimizer does T5 use for fine-tuning?",
+   "papers": [
+    "p_726220983df7"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "T5 uses AdaFactor for optimization.",
+    "key_points": [
+     "AdaFactor"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_726220983df7",
+     "block_ids": [
+      "b68"
+     ],
+     "quote": "For optimization, we use AdaFactor"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_t5_c4",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What dataset is T5 pre-trained on before fine-tuning?",
+   "papers": [
+    "p_726220983df7"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "T5 is pre-trained on C4 (Colossal Clean Crawled Corpus).",
+    "key_points": [
+     "C4"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_726220983df7",
+     "block_ids": [
+      "b69"
+     ],
+     "quote": "We pre-train each model for"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_t5_c4",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "T5 的预训练语料叫什么名字？",
+   "papers": [
+    "p_726220983df7"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "T5 的预训练语料是 C4。",
+    "key_points": [
+     "C4"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_726220983df7",
+     "block_ids": [
+      "b69"
+     ],
+     "quote": "on C4 before fine-tuning"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_xlnet_plm",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "What pre-training objective does XLNet propose?",
+   "papers": [
+    "p_cc1c5d1b12b0"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "XLNet proposes the Permutation Language Modeling objective.",
+    "key_points": [
+     "Permutation Language Modeling"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_cc1c5d1b12b0",
+     "block_ids": [
+      "b27"
+     ],
+     "quote": "Permutation Language Modeling"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_xlnet_backbone",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Which neural architecture does XLNet use as its backbone?",
+   "papers": [
+    "p_cc1c5d1b12b0"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "XLNet uses Transformer-XL as the backbone neural architecture.",
+    "key_points": [
+     "Transformer-XL"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_cc1c5d1b12b0",
+     "block_ids": [
+      "b76"
+     ],
+     "quote": "The importance of using Transformer-XL as the backbone"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_xlnet_backbone",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "XLNet 以哪个模型作为骨干网络？",
+   "papers": [
+    "p_cc1c5d1b12b0"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "XLNet 以 Transformer-XL 作为骨干网络。",
+    "key_points": [
+     "Transformer-XL"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_cc1c5d1b12b0",
+     "block_ids": [
+      "b47"
+     ],
+     "quote": "Incorporating Ideas from Transformer-XL"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_preln_warmup",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Why is the learning-rate warm-up stage essential for the Post-LN Transformer?",
+   "papers": [
+    "p_ddce4827d16b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Because gradients at initialization are poorly behaved (too large), directly using a large learning rate makes optimization unstable; warm-up with small learning rates avoids this.",
+    "key_points": [
+     "unstable"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_ddce4827d16b",
+     "block_ids": [
+      "b11"
+     ],
+     "quote": "directly using a large learning rate to those parameters can make the optimization process unstable"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_preln_removal",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Can the learning-rate warm-up stage be removed for the Pre-LN Transformer?",
+   "papers": [
+    "p_ddce4827d16b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Yes. The paper is the first to show that the warm-up stage can be removed for the Pre-LN Transformer, which eases hyperparameter tuning.",
+    "key_points": [
+     "removed"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_ddce4827d16b",
+     "block_ids": [
+      "b10"
+     ],
+     "quote": "the learning-rate warm-up stage can be removed for the Pre-LN Transformer"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_preln_warmup",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "Pre-LN Transformer 训练时还需要学习率 warm-up 吗？",
+   "papers": [
+    "p_ddce4827d16b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "不需要——论文首次证明 Pre-LN Transformer 可以去掉 warm-up，超参调优更省心。",
+    "key_points": [
+     "removed"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_ddce4827d16b",
+     "block_ids": [
+      "b10"
+     ],
+     "quote": "the learning-rate warm-up stage can be removed for the Pre-LN Transformer"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_deberta_two",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Which two novel techniques does DeBERTa introduce?",
+   "papers": [
+    "p_e8177ae1ece9"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "A disentangled attention mechanism and an enhanced mask decoder.",
+    "key_points": [
+     "disentangled attention",
+     "enhanced"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_e8177ae1ece9",
+     "block_ids": [
+      "b7"
+     ],
+     "quote": "two novel techniques: a disentangled attention mechanism, and an enhanced"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_deberta_attention",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "How are attention weights computed among words in DeBERTa?",
+   "papers": [
+    "p_e8177ae1ece9"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Using disentangled matrices on their contents and relative positions, respectively.",
+    "key_points": [
+     "disentangled matrices"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_e8177ae1ece9",
+     "block_ids": [
+      "b15"
+     ],
+     "quote": "computed using disentangled matrices on their contents and relative positions"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_deberta_vector",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "DeBERTa 的双向量表示把哪两种信息解耦了？",
+   "papers": [
+    "p_e8177ae1ece9"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "把词的内容（content）与相对位置（position）两种嵌入解耦。",
+    "key_points": [
+     "CONTENT",
+     "POSITION"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_e8177ae1ece9",
+     "block_ids": [
+      "b21"
+     ],
+     "quote": "A TWO-VECTOR APPROACH TO CONTENT AND POSITION"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_megatron_scale",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "Up to what parameter size were GPT-2 models scaled in Megatron-LM?",
+   "papers": [
+    "p_fc5094c7c36b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "Up to 8.3 billion parameters.",
+    "key_points": [
+     "8.3 billion"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_fc5094c7c36b",
+     "block_ids": [
+      "b16"
+     ],
+     "quote": "studied up to 8.3 billion parameters"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sh_megatron_parallel",
+   "category": "single_hop",
+   "lang": "en",
+   "question": "How does Megatron-LM parallelize transformer layers?",
+   "papers": [
+    "p_fc5094c7c36b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "With a simple model-parallel implementation that adds a few synchronization primitives to the transformer structure.",
+    "key_points": [
+     "model parallel"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_fc5094c7c36b",
+     "block_ids": [
+      "b34"
+     ],
+     "quote": "create a simple model parallel implementation by adding a few synchronization primitives"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "par_megatron_bert",
+   "category": "paraphrase",
+   "lang": "zh",
+   "question": "Megatron-LM 研究的 BERT 模型最大参数规模是多少？",
+   "papers": [
+    "p_fc5094c7c36b"
+   ],
+   "expect": {
+    "kind": "answer",
+    "reference_answer": "最大研究到 3.9B（39 亿）参数。",
+    "key_points": [
+     "3.9B"
+    ],
+    "must_not_claim": []
+   },
+   "evidence": [
+    {
+     "paper": "p_fc5094c7c36b",
+     "block_ids": [
+      "b16"
+     ],
+     "quote": "BERT (studied up to 3.9B parameters)"
+    }
+   ],
+   "authored_by": "agent(audit-20261212 零题语料补题)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  }
+ ],
+ "note": "；core-1.1.0（2026-12-12）：补 5 篇零题语料（T5/XLNet/PreLN/DeBERTa/Megatron-LM）各 3 题，twin_09 选择器修复（jvt→vit 显式区间）"
 }

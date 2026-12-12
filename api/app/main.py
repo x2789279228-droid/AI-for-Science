@@ -218,6 +218,17 @@ async def lifespan(_app: FastAPI):
     db.init_db()
     threads_store.init()
     jobs.start()
+    # 环境自检（T1）：临时目录不可用时 SQLite 溢出/VACUUM/评测脚本都会随机炸——
+    # 启动即如实告警（细节见 app/envcheck.py；不改 env，处置留给启动脚本/运维）
+    from .envcheck import tempdir_ok
+    _td = tempdir_ok()
+    if not _td["writable"]:
+        logger.warning(f"临时目录不可用（{_td}）——SQLite 溢出/评测脚本可能随机失败，"
+                       "请修正 TMPDIR/TEMP 指向存在的本机路径", module="envcheck")
+    elif _td.get("fell_back_to_cwd"):
+        logger.warning(f"tempfile 退回当前目录（{_td['path']}）——TMPDIR/TEMP 指向了"
+                       "Python 无法解析的路径（如 Git Bash 的 /tmp），临时文件会写进仓库",
+                       module="envcheck")
     _limiter.rate = max(0, int(settings.rate_limit_per_min))   # 与导入期同源（env 可调）
     n = recovery.start_recovery_worker()  # 断点续跑：恢复上次崩溃/失败遗留的会话线程
     if n:
