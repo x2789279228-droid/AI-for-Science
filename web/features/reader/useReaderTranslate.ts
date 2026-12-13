@@ -50,11 +50,14 @@ export function useReaderTranslate(opts: TranslateOpts) {
     if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
   }, []);
 
-  // Round4：方向切换（或自动定向生效）→ 清空当前译文并拉取该方向缓存
+  // Round4：方向切换（或自动定向生效）/ 切换论文 → 清空当前译文并拉取该 (论文, 方向) 的缓存
+  //（依赖与迁出前一致：[id, transLang]——id 在依赖里而不走 latest-ref，否则 hook 在已挂载状态下
+  // 换论文不会重拉缓存）
+  const { id } = opts;
   useEffect(() => {
     setTrans({});
-    fetchTranslation(optsRef.current.id, transLang).then(setTrans).catch(() => {});
-  }, [transLang]);
+    fetchTranslation(id, transLang).then(setTrans).catch(() => {});
+  }, [id, transLang]);
 
   const translateOneBlock = (bid: string) => {
     if (translating) return;

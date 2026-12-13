@@ -16,13 +16,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { EChartsType } from "echarts";
-import {
-  ChartOut, DatasetMeta, DiagramOut, WritingOut, buildChart, copyText, datasetApi,
-  generateDiagram, listPapers, streamWriting, zh2enTranslate,
-} from "@/lib/api";
+import { ChartOut, copyText } from "@/lib/api";
 import { Copy, Upload } from "@/components/icons";
 import { useCopilot } from "@/features/copilot/useCopilot";
-import type { Paper } from "@/lib/api";
 import { canvasTheme, mermaidConfig } from "@/lib/canvas-palette";
 import { useShell } from "@/components/ShellContext";
 import { useIsland } from "@/lib/island";

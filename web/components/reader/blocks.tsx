@@ -8,7 +8,7 @@ import { copyText } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 import { Check, ChevronRight } from "@/components/icons";
 
-export function katexHtml(tex: string, display: boolean): string {
+function katexHtml(tex: string, display: boolean): string {
   try {
     return katex.renderToString(tex, { displayMode: display, throwOnError: false });
   } catch {

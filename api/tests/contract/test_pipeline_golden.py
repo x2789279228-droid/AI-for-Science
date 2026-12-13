@@ -31,8 +31,9 @@ def _sha(obj) -> str:
 def _normalize(docir: dict) -> dict:
     """抹掉解析产物里固有的运行环境痕迹，保留字段**形态**作为契约：
     - mineru_output：绝对路径含 pytest 临时目录号与 10 位时间戳 → 只留 parsing/ 之后的
-      相对结构（目录名 `_&lt;ts&gt;` 化）；键的存在性仍由 docir_meta_keys 金样钉住
+      相对结构（目录名 `_<ts>` 化）；键的存在性仍由 docir_meta_keys 金样钉住
     - parse_memory：峰值内存属运行期测量（跨进程天然波动）→ 值置空，键保留
+    - 会话目录的绝对前缀（figures[].image_path 等）：见 _desession
     """
     d = json.loads(json.dumps(docir, ensure_ascii=False))
     meta = d.setdefault("meta", {})
@@ -47,14 +48,42 @@ def _normalize(docir: dict) -> dict:
 
 def _desession(obj):
     """递归抹掉密闭测试会话目录痕迹（conftest 每进程随机 `_ses_<hex8>`）：
-    任何字符串里的绝对路径段 `_ses_xxx/` 统一成 `_ses_<x>/`，保结构、去环境。"""
+    任何字符串里的绝对路径段 `_ses_xxx/` 统一成 `_ses_<x>/`，保结构、去环境。
+    绝对路径里会话目录**之前**的前缀是仓库检出位置，同样抹掉（只留 `_ses_<x>/` 起的
+    相对结构）——否则金样哈希会绑定在生成它的那个检出路径上，换个目录克隆即变红。"""
     if isinstance(obj, dict):
         return {k: _desession(v) for k, v in obj.items()}
     if isinstance(obj, list):
         return [_desession(v) for v in obj]
     if isinstance(obj, str):
-        return re.sub(r"_ses_[0-9a-f]{8}", "_ses_<x>", obj)
+        s = re.sub(r"_ses_[0-9a-f]{8}", "_ses_<x>", obj)
+        if "_ses_<x>" in s and re.match(r"^(?:[A-Za-z]:[\\/]|/|\\\\)", s):
+            s = s[s.index("_ses_<x>"):]
+        return s
     return obj
+
+
+@pytest.mark.parametrize("sep, other_root", [
+    ("\\", r"Z:\别处\checkout\api\tests"),
+    ("/", "/elsewhere/checkout/api/tests"),
+])
+def test_normalize_is_checkout_location_independent(sep, other_root):
+    """密闭性：金样哈希不得依赖仓库检出在哪（会话目录前的绝对前缀一律抹掉）。"""
+    root = ("D:\\某处\\repo\\api\\tests" if sep == "\\" else "/home/someone/repo/api/tests")
+
+    def docir(r: str) -> dict:
+        ses = f"{r}{sep}_ses_ab12cd34"
+        return {"figures": [{"id": "f1", "page": 0, "bbox": [0, 0, 1, 1], "caption": "",
+                             "image_path": f"{ses}{sep}figures{sep}p0_f1.png"}],
+                "meta": {"file": "x.pdf"}, "toc": [], "blocks": [], "tables": [],
+                "references": []}
+
+    here, there = _normalize(docir(root)), _normalize(docir(other_root))
+    assert here == there
+    assert here["figures"][0]["image_path"] == f"_ses_<x>{sep}figures{sep}p0_f1.png"
+    # 非绝对路径 / 不含会话目录的字符串原样保留
+    assert _desession("parsing/p_1700000000/auto") == "parsing/p_1700000000/auto"
+    assert _desession(r"C:\Windows\_非会话\x.png") == r"C:\Windows\_非会话\x.png"
 
 
 @pytest.fixture(scope="module")
@@ -88,6 +117,17 @@ def goldens(tmp_path_factory):
     sd = parse_document(scanned)
     out["scanned_docir_sha"] = _sha(_normalize(sd))
     out["scanned_scanned_flag"] = bool(sd.get("meta", {}).get("scanned"))
+    # 扫描页整页存图：figures[].image_path 是落在会话数据目录 figures/ 下的绝对路径
+    #（清理/删除按「是否在 DATA_DIR 内」判定图片归属）。哈希已抹掉绝对前缀，
+    # 「绝对 + 落在 DATA_DIR/figures 内」这一形态在此单列钉住，不因归一化而失守。
+    #（密闭环境下 DATA_DIR 即 conftest 设的 SCHOLAR_DATA_DIR）
+    fig_paths = [f.get("image_path") for f in sd.get("figures", [])]
+    out["scanned_figure_paths"] = [_desession(p) for p in fig_paths]
+    figures_dir = Path(os.environ["SCHOLAR_DATA_DIR"]).resolve() / "figures"
+    out["scanned_figure_paths_in_data_figures"] = bool(fig_paths) and all(
+        isinstance(p, str) and Path(p).is_absolute()
+        and figures_dir in Path(p).resolve().parents
+        for p in fig_paths)
 
     longp = root / "long.pdf"
     make_long_pdf(longp)          # 默认 220 页向量 PDF（触发 long 路由）

@@ -10,7 +10,7 @@ import { computeWindowStats, paperEffectiveYear, starVisible, type WindowStats }
 export interface LineageEntry { id: string; year: number | null; title: string }
 
 export function useTimeMachine(
-  graph: FullGraph | null, sky: GraphSky | null | undefined, selected: GraphNode | null,
+  graph: FullGraph | null, sky: GraphSky | null | undefined,
 ) {
   // ---- 时序生态（第 4 步）：星图时间机 ----
   // tmRange=[null,null] 为默认（与今天渲染一致）；上/下界取自 graph.nodes 与 sky.refs

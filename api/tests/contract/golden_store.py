@@ -60,7 +60,7 @@ def assert_golden(name: str, actual) -> None:
 
 
 def write_golden(name: str, data) -> Path:
-    """仅在按 README 流程重建金样时使用（pytest --golden-regen 或手动）。"""
+    """仅在按 README 流程重建金样时使用（GOLDEN_REGEN=1 时由 assert_golden 调用，或手动）。"""
     GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
     path = GOLDEN_DIR / name
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n",

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   API, DedupAlert, FamilyGroup, Job, Paper,
-  cancelJob, dedupDecision, deletePaper, fetchFamilies, invalidateApiCache, listPapers,
+  dedupDecision, deletePaper, fetchFamilies, invalidateApiCache, listPapers,
   renamePaper, reparsePaper, restorePaper, uploadPaperWithProgress,
 } from "@/lib/api";
 import { useIsland } from "@/lib/island";

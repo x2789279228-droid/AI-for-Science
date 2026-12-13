@@ -1,14 +1,33 @@
 "use client";
 
 /**
- * 阅读器编排视图（R13 自 app/reader/[id]/page.tsx 迁入）：
- * 域逻辑（features/reader/* 十 hooks + 纯函数）在此接线，视图拆分至
- * components/reader/*（Toolbar/Panels/Panes/ReferencesPanel/SidePanels/
- * Overlays/MetaCards/blocks）。本文件承载：状态编排、视图派生（displayBlocks/
+ * 阅读器：PDF 原文 / DocIR 文本 / 双语对照 / 原版对照 四视图。
+ * - 按需加载（4.3）：首屏只拉 outline（meta+toc+references，几 KB）→ 秒开标题树；
+ *   正文按页 ?page=N 拉取（541 页书不再一次拖数 MB）
+ * - 对照模式（4.3）：左原版 PDF + 右 DocIR 文本，页码联动；公式点击 → 左栏 bbox 红框联动
+ * - 阅读顺序红绿开关（4.3 + 模块三 E 泛化）：demo 素材 / meta.raw_orders 解析记录（真实，红）
+ *   / x0 启发（模拟，黄）三级还原，text/compare 视图常驻，如实标注
+ * - 双语对照（4.7）：block 级原文/译文两栏 + IntersectionObserver 滚动同步（防回环 +
+ *   F 比例对齐微调；流式翻译期间不再重建 observer）
+ * - 划词翻译浮窗 + 术语表 / [n] ↔ References 双向跳转（4.7）；PDF 视图 TextLayer 取词（B0）
+ * - 模块三 A：标题树块级跳转（section_id）+ 当前章节高亮/面包屑 + 跳转 flash
+ * - 模块三 C：阅读进度条 + 前后章按钮 + localStorage 续读恢复（?page= 深链优先）
+ * - 模块三 D：页内/全文双模式搜索（FTS 端点跨页命中 → 块级定位）
+ * - 模块三 F：悬停翻译（只读缓存，点按才译单块）+ 快捷键 ←/→ j/k t / Esc
+ * - 模块三 G：整篇翻译（缓存续译 + AbortController 中断）+ 中英对照 MD/HTML 导出
+ * - 公式 KaTeX + 扫描件徽章 + 解析报告（含解析峰值内存曲线，4.3）
+ *
+ * v4 展示层：顶部 .toolbar（返回/标题/视图 seg/页码/操作）+ .rd-layout 三栏（目录树/
+ * 主体/批注侧栏，全部 .card）；内联视觉样式迁 reader.css；window.confirm → ConfirmDialog；
+ * 文字符号图标 → @/components/icons SVG。业务逻辑、数据请求与事件语义保持不变。
+ *
+ * 编排（R13 自 app/reader/[id]/page.tsx 迁入）：域逻辑在 features/reader/*（十 hooks +
+ * 纯函数），视图拆分至 components/reader/*（Toolbar/Panels/Panes/ReferencesPanel/
+ * SidePanels/Overlays/MetaCards/blocks）。本文件承载：状态编排、视图派生（displayBlocks/
  * activeToc/blocks 过滤）、块渲染闭包、导出/跳转动作与页面组合。
  * 所有行为语义与拆分前一致（JSX 逐字，回调经 props 直传）。
  */
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { API, Paper, SearchHit } from "@/lib/api";
 import { useIsland } from "@/lib/island";
@@ -24,7 +43,7 @@ import { AnnoSidePanel, FigureIndexPanel, PageFiguresTables } from "@/components
 import { ConfirmHost, HoverPop, ImmersiveToc } from "@/components/reader/Overlays";
 import { QualityPanel, PaperMetaCard, SelectionPopup } from "@/components/reader/MetaCards";
 import { CitationChips, FormulaBlock } from "@/components/reader/blocks";
-import type { Block, DisplayBlock, TocEntry, ViewMode } from "@/features/reader/docir-types";
+import type { Block, TocEntry, ViewMode } from "@/features/reader/docir-types";
 import { computeDisplayBlocks, computeOrderOffMode } from "@/features/reader/order-restore";
 import { buildBilingualDoc, downloadName } from "@/features/reader/export-doc";
 import { buildRefsIndex } from "@/features/reader/refs-index";

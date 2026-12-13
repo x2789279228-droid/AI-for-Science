@@ -6,9 +6,8 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { Alert, ChevronDown, ChevronRight, Refresh } from "@/components/icons";
+import { Alert } from "@/components/icons";
 import type { DedupAlert, FamilyGroup, Job, Paper } from "@/lib/api";
-import type { QueueItem } from "@/features/library/useLibrary";
 
 const BREAKDOWN_LABELS: Record<string, string> = {
   title: "标题", vector: "摘要向量", author: "作者", minhash: "正文指纹",

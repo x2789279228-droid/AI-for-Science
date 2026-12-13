@@ -2,7 +2,6 @@
 
 /** 图谱洞察卡组（R14 自 app/graph/page.tsx 逐字迁出）：
  *  领域综述（五节结构）/ 外部进展核查 / 社区综述（论断校验）/ 研究缝隙。 */
-import Link from "next/link";
 import { Check, X } from "@/components/icons";
 import { EvidenceText } from "@/features/graph/labels";
 import type { FutureCheckItem, IdeaItem, SurveySection } from "@/lib/api";

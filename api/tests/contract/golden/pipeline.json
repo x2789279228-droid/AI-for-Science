@@ -33,6 +33,12 @@
  "paper_docir_sha": "db32b1d406532930d9eb0331f33cf30db2558d7b7dc4f7b6e1b6be72705de8de",
  "paper_ref_count": 2,
  "paper_toc_len": 5,
- "scanned_docir_sha": "8e7739aab0c38f1cc912c2476b742b1837a18817b26bf410fe31a60bfd03e229",
+ "scanned_docir_sha": "ddfb30eaa2ad3899f1a44bf2569cbae53d1615a66bdeac15cb0c9475fbf23300",
+ "scanned_figure_paths": [
+  "_ses_<x>\\figures\\scanned_p0_f1.png",
+  "_ses_<x>\\figures\\scanned_p1_f2.png",
+  "_ses_<x>\\figures\\scanned_p2_f3.png"
+ ],
+ "scanned_figure_paths_in_data_figures": true,
  "scanned_scanned_flag": true
 }

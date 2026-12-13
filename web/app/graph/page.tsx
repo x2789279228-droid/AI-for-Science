@@ -27,7 +27,7 @@ export default function GraphPage() {
   const { immersive, setImmersive, theme } = useShell();
   const island = useIsland();
   const d = useGraphData();
-  const tm = useTimeMachine(d.graph, d.sky, d.selected);
+  const tm = useTimeMachine(d.graph, d.sky);
   const lineage = useLineage(d.graph, d.selected);
   const { containerRef, exportPng } = useGraphCanvas(
     tm.graph2d, d.setSelected, d.setSelectedEdges, (s) => d.setErr(s), theme);
