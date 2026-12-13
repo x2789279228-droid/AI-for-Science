@@ -1,6 +1,6 @@
 ........................................................................ [  6%]
 ........................................................................ [ 13%]
-.............................................................ssss....... [ 20%]
+...............................................................ssss..... [ 20%]
 ........................................................................ [ 26%]
 ........................................................................ [ 33%]
 ........................................................................ [ 40%]
@@ -12,7 +12,7 @@
 ........................................................................ [ 80%]
 ........................................................................ [ 86%]
 ........................................................................ [ 93%]
-....................................................................     [100%]
+......................................................................   [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fitz\__init__.py:17
   D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
@@ -63,7 +63,7 @@ app\agents\tools\__init__.py               20      0   100%
 app\agents\tools\impls.py                 345     42    88%
 app\agents\tools\registry.py               72      0   100%
 app\agents\trace_ledger.py                 20      4    80%
-app\agents\tracker.py                     128     15    88%
+app\agents\tracker.py                     128     20    84%
 app\api_routes\__init__.py                  0      0   100%
 app\api_routes\annotation_routes.py        66      2    97%
 app\api_routes\audit_routes.py             48      2    96%
@@ -97,7 +97,7 @@ app\http.py                                22      0   100%
 app\jobs.py                                50      1    98%
 app\library\__init__.py                     0      0   100%
 app\library\cleanup.py                     80      0   100%
-app\library\dedup.py                      250     31    88%
+app\library\dedup.py                      250     30    88%
 app\library\families.py                    54      1    98%
 app\library\pipeline.py                   236     59    75%
 app\library\upload.py                      42      8    81%
@@ -147,7 +147,7 @@ app\rag\chunking\structural.py            164      4    98%
 app\rag\citation_match.py                  92      3    97%
 app\rag\cjk.py                              3      0   100%
 app\rag\discovery.py                      258     54    79%
-app\rag\fingerprint.py                    180     23    87%
+app\rag\fingerprint.py                    180     22    88%
 app\rag\indexing\__init__.py               17      0   100%
 app\rag\indexing\dense.py                  93     10    89%
 app\rag\indexing\embeddings.py             78      3    96%
@@ -173,11 +173,11 @@ app\tool_cache.py                          21      4    81%
 app\trace_store.py                         44      3    93%
 app\translate.py                          234     13    94%
 -----------------------------------------------------------
-TOTAL                                   14172   1433    90%
+TOTAL                                   14172   1436    90%
 =========================== short test summary info ===========================
 SKIPPED [1] tests\test_engine_smoke.py:18: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
 SKIPPED [1] tests\test_engine_smoke.py:26: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
 SKIPPED [1] tests\test_engine_smoke.py:33: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
 SKIPPED [1] tests\test_engine_smoke.py:47: 设 SCHOLAR_ENGINE_TESTS=1 才跑密闭自证
-1072 passed, 4 skipped, 1 warning in 373.90s (0:06:13)
+1074 passed, 4 skipped, 1 warning in 443.54s (0:07:23)
 EXIT=0
