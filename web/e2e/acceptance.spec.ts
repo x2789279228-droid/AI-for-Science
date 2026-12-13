@@ -13,7 +13,7 @@
  * ⑳-㉛ 记忆页/简报/回放/时间机/时效条/线程/键盘可达/历史加载
  */
 import { expect, test } from "@playwright/test";
-import { API, attentionPaperId, firstPaperId } from "./preflight";
+import { API, attentionPaperId } from "./preflight";
 
 async function fetchDocir(paperId: string): Promise<any> {
   const r = await fetch(`${API}/api/papers/${paperId}/docir`);

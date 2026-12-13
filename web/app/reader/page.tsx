@@ -19,7 +19,7 @@ interface ShelfBook {
 }
 
 export default function ReaderShelfPage() {
-  const [papers, setPapers] = useState<Paper[]>([]);
+  const [, setPapers] = useState<Paper[]>([]);
   const [books, setBooks] = useState<ShelfBook[]>([]);
   const [loading, setLoading] = useState(true);
   // 列表拉取失败 ≠ 空架：此前 catch 只关 loading，页面落进「书架空空」误导用户去上传

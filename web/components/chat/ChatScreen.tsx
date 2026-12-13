@@ -31,7 +31,7 @@ import EvidenceTimeBand from "@/components/chat/EvidenceTimeBand";
 import Composer from "@/components/chat/Composer";
 import {
   Claims, CompareTableView, EvidenceModal, Fold, FinalMeta, GraphView, MemoryBriefCard,
-  MemoryLocModal, OutlineView, Pipeline, hasBriefContent, type EvidenceLoc,
+  MemoryLocModal, OutlineView, Pipeline, type EvidenceLoc,
 } from "@/components/chat/AnswerParts";
 import { AGENT_LABEL, AGENT_OPTIONS, lsGet, lsRemove, lsSet, secName } from "@/components/chat/chat-shared";
 import { turnFromRecord, splitUnanswered, type Turn } from "@/features/chat/stream-acc";
@@ -580,7 +580,7 @@ export default function ChatScreen() {
                   <div key={turn.threadId ?? `local-${ti}`} className="turn">
                     <div className="msg user"><div className="msg-bubble">{turn.question}</div></div>
                     <div className="msg bot">
-                      {turn.trace.length > 0 && <Pipeline cards={turn.trace} done={!!turn.final} />}
+                      {turn.trace.length > 0 && <Pipeline cards={turn.trace} />}
                       {turn.retrieval && turn.retrieval.hits.length > 0 && (
                         <Fold title={`检索明细 · ${turn.retrieval.hits.length} 块`}>
                           {turn.retrieval.hits.slice(0, 5).map((h) => (

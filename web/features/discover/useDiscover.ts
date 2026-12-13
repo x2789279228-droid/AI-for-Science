@@ -204,7 +204,7 @@ export function useDiscover(zone: string) {
       const entries: MultiEntry[] = (docir?.references ?? []).map((r: {
         index: number; title?: string; raw?: string; arxiv_id?: string; doi?: string;
         authors?: string; year?: number; venue?: string;
-      }, i: number) => ({
+      }) => ({
         title: r.title || r.raw || `（未解析标题 #${r.index}）`,
         authors: r.authors ? r.authors.split(/,| and /).slice(0, 6) : [],
         year: r.year || 0, venue: r.venue || "", doi: r.doi || "",

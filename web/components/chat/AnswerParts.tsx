@@ -13,7 +13,6 @@ import {
   MemoryBriefEvent, Outline, TraceCard,
 } from "@/lib/api";
 import PdfAnchored from "@/components/PdfAnchored";
-import ChartCard from "@/components/chat/ChartCard";
 import GraphConstellation from "@/components/chat/GraphConstellation";
 import { AlertCircle, Check, ChevronRight, X } from "@/components/icons";
 import { guardLabel, secName } from "./chat-shared";
@@ -36,7 +35,7 @@ export interface EvidenceLoc {
 }
 
 /** 节点即卡片：内嵌可展开执行管线（面包屑行 + 展开后的节点卡）。 */
-export function Pipeline({ cards, done }: { cards: TraceCard[]; done?: boolean }) {
+export function Pipeline({ cards }: { cards: TraceCard[] }) {
   const [open, setOpen] = useState(false);
   const retrieveCount = cards.filter((c) => c.node === "retrieve_task").length;
   const chips: string[] = [];
@@ -482,7 +481,7 @@ export function MemoryBriefCard({ brief, onReplay, collapsed = false }: {
             {brief.drift_hint}
           </div>
         )}
-      {items.map((it, idx) => {
+      {items.map((it) => {
         const v = VERDICT[it.verdict] ?? { label: it.verdict, cls: "v-neutral" };
         return (
           <div key={it.hypothesis.id} className="brief-item">
