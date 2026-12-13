@@ -7,7 +7,7 @@
  *
  * E2E_PAPER_ID / E2E_ATTENTION_ID：显式指定目标论文（换库/演示复跑不猜 papers[0]）。
  */
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 export const API = "http://localhost:8100";
 export const STRICT = process.env.E2E_STRICT === "1";
@@ -51,17 +51,24 @@ export async function corpusChecks(): Promise<Record<string, { ok: boolean; note
   if (!dense) return out;
   // 2) 密页（双语滚动同步 ①⑨ 依赖）
   let bestBlocks = 0;
-  let translated = 0;
+  const pageBlockIds: string[] = [];
   for (const p of [10, 20, 40, 60, 80]) {
     const resp = await fetch(`${API}/api/papers/${dense.id}/docir?page=${p - 1}`);
     if (!resp.ok) continue;
     const docir = await resp.json();
-    const blocks = docir.blocks ?? [];
+    const blocks: { id: string }[] = docir.blocks ?? [];
     bestBlocks = Math.max(bestBlocks, blocks.length);
-    translated = Math.max(translated,
-      blocks.filter((b: { translation?: string }) => b.translation).length);
+    pageBlockIds.push(...blocks.map((b) => b.id));
   }
   out.dense_blocks = { ok: bestBlocks >= 12, note: `最密页 ${bestBlocks} 块（需 ≥12）` };
+  // 3) 缓存译文：查译文缓存接口。阅读器是拉 /translation 叠加显示的，DocIR 页载荷里
+  //    块的 translation 字段后端从不填充——按该字段统计恒为 0，严格模式下必红。
+  let translated = 0;
+  try {
+    const tr = await (await fetch(`${API}/api/papers/${dense.id}/translation?lang=zh`)).json();
+    const cached = new Set(Object.keys(tr?.blocks ?? {}));
+    translated = pageBlockIds.filter((id) => cached.has(id)).length;
+  } catch { /* 缓存接口不可用：按 0 块计，照常判不满足 */ }
   out.translated_blocks = { ok: translated > 0, note: `密页缓存译文 ${translated} 块（⑥⑦ 依赖；无则先跑一次双语视图）` };
   return out;
 }
