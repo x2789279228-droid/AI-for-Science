@@ -187,20 +187,36 @@ def _kind_only_search(paper_ids: list[str], q: str = "", kind: str = "",
     return [_row_to_hit(r, score=0.5) for s, r in scored[:top_k]]
 
 
-def _table_only_search(paper_ids: list[str], top_k: int = 3) -> list[dict]:
+def _table_only_search(paper_ids: list[str], q: str = "", top_k: int = 3) -> list[dict]:
     """Round8：表块保位——直接查 kind=table 的 chunk（跳过 BM25/dense 正文竞争）。
 
     超参/数值类查询（层数/参数量/d_model…）的关键数据住在 Table 1/3 里，但
     「章节概览」summary 块与正文块在 RRF 融合中可整体挤掉表块（boost 只作用于
     已入 top_k 的命中，表块根本不在列表内时无物可加权——Q3 gold 0.67 实证）。
-    中文超参词 BM25 对英文表格内容零命中，dense 不稳——直接按 kind 取表块。
+    S1-4：不再按页序盲取前 top_k 张——长书 18 张表按页序取前 2 张永远是最前面
+    的附录表（与问题无关，分级索引 S0 实证）；改为按查询词面命中打分（IDF 同
+    _kind_only_search），零命中不注入——诚实缺位，不拿无关表凑数。
     """
     ph = ",".join("?" * len(paper_ids))
     rows = db.query(f"SELECT id AS chunk_id, paper_id, text, page, bbox_json, "
                     f"section_path, block_ids, kind FROM chunks "
-                    f"WHERE paper_id IN ({ph}) AND kind='table' "
-                    f"ORDER BY page LIMIT ?", (*paper_ids, top_k))
-    return [_row_to_hit(r, score=0.5) for r in rows]
+                    f"WHERE paper_id IN ({ph}) AND kind='table' LIMIT 400", tuple(paper_ids))
+    terms = {t2.lower() for t2 in (_query_terms(q) if q else set())}   # hay 一律小写，词面同步归一
+    if not terms:
+        return []
+    hays = [(r["text"] or "").lower() for r in rows]
+    n_cand = max(1, len(hays))
+    df = {t2: 1 + sum(1 for hay in hays if t2 in hay) for t2 in terms}
+    import math as _math
+    scored: list[tuple[float, dict]] = []
+    for r, hay in zip(rows, hays):
+        hay_ns = re.sub(r"\s+", "", hay)
+        score = sum(1.0 + _math.log(n_cand / df[t2])
+                    for t2 in terms if t2 in hay or t2 in hay_ns)
+        if score > 0:
+            scored.append((score, r))
+    scored.sort(key=lambda x: (-x[0], x[1]["page"]))
+    return [_row_to_hit(r, score=0.5 + s) for s, r in scored[:top_k]]
 
 
 def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
@@ -244,9 +260,10 @@ def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
     if is_table_query:
         hits = _boost_table_hits(hits)[:top_k]
         # Round8 表块保位：若 top_k 内无 kind=table 命中（被 summary/正文块挤掉），
-        # 强制注入 BM25 最优表块——超参数值的唯一可靠来源是表格，不许丢失
+        # 注入词面命中的最优表块（S1-4：不再页序盲取）——超参数值的唯一可靠来源
+        # 是表格；零词面命中则诚实缺位
         if not any(h.get("kind") == "table" for h in hits):
-            rescued = _table_only_search(paper_ids, top_k=2)
+            rescued = _table_only_search(paper_ids, q=q, top_k=2)
             if rescued:
                 seen = {h.get("chunk_id") for h in hits}
                 for r in rescued:

@@ -152,8 +152,15 @@ def test_kind_only_search_figure_and_formula(indexed_paper):
 
 
 def test_table_only_search(indexed_paper):
-    hits = indexing._table_only_search([indexed_paper])
+    """S1-4：按查询词面命中打分——「BLEU」命中的是 c_tab，不再是页序盲取。"""
+    hits = indexing._table_only_search([indexed_paper], q="BLEU 分数")
     assert hits and hits[0]["chunk_id"] == "c_tab"
+
+
+def test_table_only_search_no_lexical_match_injects_nothing(indexed_paper):
+    """S1-4：查询词与任何表块零命中 / 无查询词 → 不注入（诚实缺位，不凑数）。"""
+    assert indexing._table_only_search([indexed_paper], q="量子波动") == []
+    assert indexing._table_only_search([indexed_paper]) == []
 
 
 # ---------- hybrid 主分支（dense 关闭 → BM25 单通道降级） ----------
