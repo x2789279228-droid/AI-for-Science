@@ -5,7 +5,7 @@
 用例 3.2a 多模态扫描件：v1_img → 断言路由 scanned；OCR 覆盖率 ≥60%（OCR 引擎可用时），
   密闭/容器（无 MinerU+VLM）下如实降级为「诚实兜底」断言并标注。
 用例 3.2b 超长书：UDL 541 页（无真素材时 220 页 fixture 兜底）→ 断言完整章节树 +
-  索引仅前 N 页 + 峰值内存 <2GB + outline 大纲级载荷。
+  分级索引（正文块限同步段 + 目录层覆盖全书）+ 峰值内存 <2GB + outline 大纲级载荷。
 
 用法：cd api && uv run python scripts/run_official_cases.py
 进程内 TestClient（无需起服务）；真素材缺失时 fixture 兜底并如实标注（fallback）。
@@ -204,12 +204,18 @@ def case_3_2b(client) -> None:
     peak = (meta.get("parse_memory") or {}).get("peak_mb")
     from app import db
     from app.config import settings
-    cap = settings.long_doc_index_pages
-    row = db.query("SELECT MAX(page) AS mp, COUNT(*) AS n FROM chunks WHERE paper_id=?", (pid,))
-    max_chunk_page, n_chunks = row[0]["mp"], row[0]["n"]
+    cap = max(int(settings.long_doc_sync_pages or 0), 1)
+    row = db.query("SELECT COUNT(*) AS n FROM chunks WHERE paper_id=?", (pid,))
+    n_chunks = row[0]["n"]
+    body = db.query("SELECT MAX(page) AS mp, COUNT(*) AS n FROM chunks "
+                    "WHERE paper_id=? AND kind != 'toc'", (pid,))
+    toc_rows = db.query("SELECT COUNT(*) AS n FROM chunks WHERE paper_id=? AND kind='toc'", (pid,))
+    toc_layer_n = toc_rows[0]["n"]
     ok_toc = toc_n >= (100 if not fallback else 10)
     ok_mem = peak is not None and peak < 2048
-    ok_index = n_chunks == 0 or (max_chunk_page is not None and max_chunk_page < cap)
+    # 分级索引口径（S2）：正文/概览/表/图块全部落在同步段内；目录层覆盖 cap 外章节
+    ok_index = ((body[0]["n"] == 0 or (body[0]["mp"] is not None and body[0]["mp"] < cap))
+                and toc_layer_n > 0)
     # 批切页 MinerU 增强（P1）：真素材 + MinerU 分批路径时，公式必须被结构化（全本
     # PyMuPDF 兜底的 latex 全空是老缺口）；engine=mineru-chunked / mixed 均视为批切路径
     chunked = meta.get("chunked") or {}
@@ -220,11 +226,12 @@ def case_3_2b(client) -> None:
         ok_toc = ok_toc and (formulas or 0) > 0
         chunked_note = (f" · 批切 {chunked.get('segments')} 段（MinerU ok "
                         f"{chunked.get('mineru_ok')}）· 公式 {formulas}")
-    record("3.2b 超长书（大纲先出+索引降级+内存<2GB）"
+    record("3.2b 超长书（大纲先出+分级索引+内存<2GB）"
            + ("（UDL 真素材）" if not fallback else "（220 页 fixture）"),
            status == "done" and ok_toc and ok_mem and ok_index,
            f"{elapsed:.0f}s · engine={engine}{chunked_note} · toc={toc_n} · 页数={n_pages} · "
-           f"峰值内存={peak}MB · chunk 最大页={max_chunk_page}(<{cap}) 共 {n_chunks} chunks")
+           f"峰值内存={peak}MB · 正文块最大页={body[0]['mp']}(<{cap}) · "
+           f"目录层 {toc_layer_n} 条 · 共 {n_chunks} chunks")
 
 
 def main() -> int:

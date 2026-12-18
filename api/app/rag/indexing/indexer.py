@@ -92,6 +92,73 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
     return len(chunks)
 
 
+def refresh_media_chunks(paper_id: str, docir: dict) -> int:
+    """图描述/公式读法生成后的定向刷新（分级索引 S2）。
+
+    此前本作业把整篇 chunk 推倒重建（index_chunks DELETE+INSERT 全表 + 三套向量
+    重嵌）——与 parse 作业合计每篇 6 趟嵌入 pass（UDL 基线 75min 实证），是上传
+    路径嵌入双倍成本的根因。现只对 kind='figure' 的块行做「文本有变才更新」：
+    三列索引文本 + 三套向量重嵌 + 三张 FTS 影子行同步；向量嵌入失败（逐批降级
+    的 None 位）保留旧向量、文本照常更新（FTS 已新、dense 短暂陈旧——诚实降级，
+    backfill_embeddings 可补）。figure_id 对不上的新增/删除图沿用重解析全量链路，
+    此处只计数不改行。
+    返回更新的块数。
+    """
+    from ..chunking import build_index_text, chunk_block_key, chunk_docir
+
+    descs = {r["figure_id"]: r["descr"] for r in db.query(
+        "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (paper_id,))}
+    reads = {r["block_id"]: r["reading"] for r in db.query(
+        "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (paper_id,))}
+    ctx_map = {r["block_key"]: r["context"] for r in db.query(
+        "SELECT block_key, context FROM chunk_contexts WHERE paper_id=?", (paper_id,))}
+    trow = db.query("SELECT title FROM papers WHERE id=?", (paper_id,))
+    title = (trow[0]["title"] if trow else "") or ""
+    fresh = {c.get("figure_id"): c for c in
+             chunk_docir(docir, figure_descs=descs, formula_reads=reads)
+             if c.get("kind") == "figure" and c.get("figure_id")}
+    old = db.query("SELECT id, text, text_index, text_index_llm, figure_id FROM chunks "
+                   "WHERE paper_id=? AND kind='figure' AND figure_id != ''", (paper_id,))
+    todo: list[tuple[str, list[str]]] = []
+    for r in old:
+        f = fresh.get(r["figure_id"])
+        if not f:
+            continue   # 新增图（重解析后）不在旧行集合：交给全量链路
+        hier = f.get("section_hier") or f.get("section_path") or ""
+        extra = f.get("index_extra") or ""
+        ctx = ctx_map.get(chunk_block_key(f.get("block_ids") or [], f["text"])) or ""
+        texts = [f["text"],
+                 build_index_text(title, hier, f["text"], None, extra),
+                 build_index_text(title, hier, f["text"], ctx or None, extra)]
+        if texts[0] != r["text"] or texts[1] != r["text_index"] or texts[2] != r["text_index_llm"]:
+            todo.append((r["id"], texts))
+    if not todo:
+        return 0
+    vecs = _pkg._embed_texts([t[1][0] for t in todo])
+    vecs_ctx = _pkg._embed_texts([t[1][1] for t in todo])
+    vecs_llm = _pkg._embed_texts([t[1][2] for t in todo])
+    updated = 0
+    with db.tx() as c:
+        for k, (cid, texts) in enumerate(todo):
+            v0 = vecs[k] if vecs and k < len(vecs) else None
+            v1 = vecs_ctx[k] if vecs_ctx and k < len(vecs_ctx) else None
+            v2 = vecs_llm[k] if vecs_llm and k < len(vecs_llm) else None
+            c.execute("UPDATE chunks SET text=?, text_cjk=?, text_index=?, text_index_llm=?,"
+                      " vec=COALESCE(?, vec), vec_ctx=COALESCE(?, vec_ctx),"
+                      " vec_ctx_llm=COALESCE(?, vec_ctx_llm) WHERE id=?",
+                      (texts[0], cjk_bigram(texts[0]), texts[1], texts[2],
+                       _pack(v0) if v0 else None, _pack(v1) if v1 else None,
+                       _pack(v2) if v2 else None, cid))
+            c.execute("UPDATE chunks_fts SET text_cjk=? WHERE chunk_id=?",
+                      (cjk_bigram(texts[0]), cid))
+            c.execute("UPDATE chunks_fts_ctx SET text_cjk=? WHERE chunk_id=?",
+                      (cjk_bigram(texts[1]), cid))
+            c.execute("UPDATE chunks_fts_ctx_llm SET text_cjk=? WHERE chunk_id=?",
+                      (cjk_bigram(texts[2]), cid))
+            updated += 1
+    return updated
+
+
 def fts_search(paper_ids: list[str], q: str, top_k: int = 20) -> list[dict]:
     """BM25 检索。查询先过 CJK bigram（中文可命中），英文词安全转义；多词 OR 提高召回。"""
     if not paper_ids:

@@ -284,12 +284,17 @@ def chunk_docir(docir: dict[str, Any], figure_descs: dict[str, str] | None = Non
         if freads:
             ch["index_extra"] = "\n".join(freads)
 
-    # ---- 3.1 图块：figures → kind="figure"（短边 <200px 不索引；每篇上限 150）----
+    # ---- 3.1 图块：figures → kind="figure"（短边 <200px 不索引；上限随页数放大）----
+    # S2：固定 150 张的护栏在全量索引下把后段图整体挡在索引外（UDL 403 张图的
+    # 150 张名额被前 360 页用完，p360+ 的 84 张一张不进）——改为每 120 页放宽一档。
+    _meta = docir.get("meta") or {}
+    _pages = int(_meta.get("page_count", 0) or 0)
+    fig_cap = FIGURE_CAP * max(1, -(-_pages // 120))
     descs = figure_descs or {}
     figs = sorted(docir.get("figures") or [], key=lambda f: (f.get("page", 0), str(f.get("id"))))
     added = 0
     for f in figs:
-        if added >= FIGURE_CAP:
+        if added >= fig_cap:
             break
         path = f.get("image_path") or ""
         size = _figure_pixel_size(path) if path else None
@@ -325,4 +330,93 @@ def chunk_docir(docir: dict[str, Any], figure_descs: dict[str, str] | None = Non
             "index_extra": (f"上文：{prev}" if prev else ""),
         })
         added += 1
+    return chunks
+
+
+def toc_layer_chunks(docir: dict[str, Any], covered_max_page: int) -> list[dict]:
+    """目录层（分级索引 S2）：正文索引未覆盖的 toc 条目 → kind="toc" 定位块。
+
+    官方 3.2「长上下文分级加载」的索引侧落地之一：后段章节没有正文/概览块，
+    但每条 toc 锚定 DocIR 中该页的标题块（±1 页，标题前缀匹配）+ 其后首个正文块
+    ——页码/bbox/块 id 齐全，命中可跳转、可溯源（verifier 有真锚可验）。无锚命中
+    如实降级为仅页码（block_ids 空）。level-2 条目一并入层（UDL 541 页：cap 外
+    113 条二级 + 21 条一级 ≈ 134 条，全书目录可按小节检索）。
+    """
+    blocks = docir.get("blocks", [])
+    out: list[dict] = []
+    for t in docir.get("toc", []):
+        page = int(t.get("page", 0) or 0)
+        if page < covered_max_page:
+            continue
+        title = (t.get("title") or "").strip()
+        if not title:
+            continue
+        # 锚定：±1 页内标题块优先，其次该页任意含标题的块（PyMuPDF 兜底段的
+        # 章首页 opener 常被标为 paragraph，heading-only 匹配在 UDL 上只有 ~70%）；
+        # 书签页与解析页常有 ±1 偏差，标题带编号前缀（"8.2\nSGD"）须子串匹配
+        probe = title.lower()[:24].strip()
+
+        def _norm(b: dict) -> str:
+            return " ".join((b.get("text") or "").lower().split())
+
+        anchor: dict | None = None
+        for p in (page, page + 1, page - 1):
+            cands = [b for b in blocks if b.get("page") == p]
+            for b in cands:
+                if b.get("type") == "heading" and probe and probe in _norm(b):
+                    anchor = b
+                    break
+            if anchor is None:
+                for b in cands:
+                    if probe and probe in _norm(b):
+                        anchor = b
+                        break
+            if anchor:
+                break
+        ids: list[str] = []
+        bbox: list = []
+        if anchor and anchor.get("id"):
+            ids.append(anchor["id"])
+            bbox = anchor.get("bbox") or []
+            # 追加标题块后的首个正文块（同块 id 去重由下游 dict.fromkeys 兜底）
+            try:
+                start = blocks.index(anchor)
+            except ValueError:
+                start = -1
+            for b in blocks[start + 1:]:
+                if b.get("type") != "heading" and b.get("id"):
+                    ids.append(b["id"])
+                    break
+        lvl = int(t.get("level", 1) or 1)
+        out.append({
+            "text": f"[目录] {title}（p{page}）",
+            "page": page,
+            "pages": [page],
+            "bbox": bbox,
+            "section_path": title,
+            "section_hier": ("› " * max(lvl - 1, 0)) + title,
+            "block_ids": ids,
+            "kind": "toc",
+        })
+    return out
+
+
+def build_index_chunks(docir: dict[str, Any], cap: int | None = None,
+                       figure_descs: dict[str, str] | None = None,
+                       formula_reads: dict[str, str] | None = None) -> list[dict]:
+    """分级索引入口（S2）：四个调用点（parse / figure_desc / 重建脚本 ×2）的
+    唯一视图与切块口径。
+
+    cap=None 不截（短文档全量）；cap=N：正文/表/图截到前 N 页（同步段），toc
+    全量参与——章内概览块因正文在视图内自然受限，cap 外章节由 toc_layer_chunks
+    出目录层块兜底（不再用「截 toc」制造缺口，旧 P0-3 口径作废）。
+    """
+    if cap is None:
+        return chunk_docir(docir, figure_descs=figure_descs, formula_reads=formula_reads)
+    view = {**docir,
+            "blocks": [b for b in docir.get("blocks", []) if b.get("page", 0) < cap],
+            "tables": [t for t in docir.get("tables", []) if t.get("page", 0) < cap],
+            "figures": [f for f in docir.get("figures", []) if f.get("page", 0) < cap]}
+    chunks = chunk_docir(view, figure_descs=figure_descs, formula_reads=formula_reads)
+    chunks.extend(toc_layer_chunks(docir, cap))
     return chunks

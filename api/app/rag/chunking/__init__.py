@@ -24,7 +24,9 @@ from .structural import (
                       SECTION_GAP_PAGES,
                       SUMMARY_TOC_TOL_PAGES,
                       TARGET,
+                      build_index_chunks,
                       chunk_docir,
+                      toc_layer_chunks,
 )
 
 __all__ = [
@@ -42,10 +44,12 @@ __all__ = [
                       "_table_prev_text",
                       "_table_section",
                       "_table_section_hier",
+                      "build_index_chunks",
                       "build_index_text",
                       "chunk_block_key",
                       "chunk_context_guard",
                       "chunk_context_llm",
                       "chunk_docir",
                       "hierarchical_path",
+                      "toc_layer_chunks",
 ]

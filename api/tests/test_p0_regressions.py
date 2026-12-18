@@ -132,10 +132,13 @@ def test_p0_2_dedup_alert_before_job_done(monkeypatch):
     assert "建议保留" in payload and "v7" in payload
 
 
-# ---------- P0-3 长文档索引上限覆盖 summary 块 ----------
+# ---------- P0-3 长文档分级索引（S2 语义） ----------
 
-def test_p0_3_summary_chunk_within_index_cap():
-    """toc 后段章节 → summary 块也必须被 cap 过滤（max chunk page < cap）。"""
+def test_p0_3_body_capped_and_toc_layer_covers_tail():
+    """正文/概览/表/图块必须落在同步段内；cap 外章节由目录层块（kind=toc）兜底。
+
+    旧口径（toc 一并截断）作废：概览块由正文视图派生后天然不外溢，cap 外章节
+    改由目录层覆盖——全书目录可按小节检索（官方 3.2「长上下文分级加载」）。"""
     docir = {
         "meta": {"title": "Long", "page_count": 300},
         "toc": [
@@ -150,12 +153,15 @@ def test_p0_3_summary_chunk_within_index_cap():
         ],
         "tables": [],
     }
-    from app.rag.chunking import chunk_docir
-    view = jobs._index_view(docir, cap=120)
-    assert all(t.get("page", 0) < 120 for t in view["toc"]), "index 视图的 toc 必须被 cap 过滤"
-    chunks = chunk_docir(view)
-    assert chunks, "cap 内应有 chunk"
-    assert max(c["page"] for c in chunks) < 120, "summary/detail 全部块都必须在索引上限内"
+    from app.rag.chunking import build_index_chunks
+    chunks = build_index_chunks(docir, cap=120)
+    body = [c for c in chunks if c["kind"] != "toc"]
+    assert body, "cap 内应有正文 chunk"
+    assert max(c["page"] for c in body) < 120, "正文类块（detail/summary/table/figure）都必须在同步段内"
+    toc_chunks = [c for c in chunks if c["kind"] == "toc"]
+    assert toc_chunks, "cap 外章节必须有目录层兜底"
+    assert all(c["page"] >= 120 for c in toc_chunks), "目录层只覆盖 cap 外章节"
+    assert any("Far Chapter" in c["text"] for c in toc_chunks)
 
 
 # ---------- P0-4 Dockerfile 含 uv.lock ----------

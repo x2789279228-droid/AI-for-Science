@@ -220,7 +220,8 @@ def _table_only_search(paper_ids: list[str], q: str = "", top_k: int = 3) -> lis
 
 
 def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
-    """章节概览块（kind=summary）融合后乘 weight 再稳定排序（§三.3 开关）。
+    """章节概览块（kind=summary）与目录层块（kind=toc）融合后乘 weight 再稳定排序
+    （§三.3 开关；S2 起目录层与概览同为「定位面」块，同等降权让位正文/表证据）。
 
     现象（_table_only_search 注释实证）：概览块在 RRF 均值化下挤掉真正含数据的
     表/正文块——降权让位。weight=1.0 时零行为变化；排序稳定（同分保持原相对序）。"""
@@ -229,7 +230,7 @@ def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
     scaled = []
     for h in hits:
         h = dict(h)
-        if h.get("kind") == "summary":
+        if h.get("kind") in ("summary", "toc"):
             key = "rrf" if h.get("rrf") is not None else "score"
             h[key] = round(float(h[key] or 0.0) * weight, 6)
         scaled.append(h)

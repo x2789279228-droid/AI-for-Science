@@ -22,10 +22,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from app import db
-from app.config import DOCIR_DIR, settings
-from app.jobs import _index_view
-from app.rag.chunking import chunk_docir
-from app.rag.indexing import index_chunks
+from app.config import DOCIR_DIR
+from app.rag import indexing
 from app.rag.media_desc import ensure_figure_descs, ensure_formula_reads
 
 
@@ -57,17 +55,11 @@ def main() -> int:
         ra, rs, rd = ensure_formula_reads(pid, docir)
         tot["desc_added"] += a; tot["desc_skip"] += s; tot["nocrop"] += n
         tot["read_added"] += ra; tot["read_skip"] += rs; tot["read_drop"] += rd
-        # 描述/读法进索引后重建该篇 chunk 索引（展示文本不变）
-        view = _index_view(docir, settings.long_doc_index_pages) \
-            if (docir.get("meta") or {}).get("long_doc") else docir
-        descs = {x["figure_id"]: x["descr"] for x in db.query(
-            "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (pid,))}
-        reads = {x["block_id"]: x["reading"] for x in db.query(
-            "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (pid,))}
-        chunks = chunk_docir(view, figure_descs=descs, formula_reads=reads)
-        index_chunks(pid, chunks)
+        # S2：定向刷新（与 _run_figure_desc 同口径）——不再全量重建（每篇 6 趟
+        # 嵌入 pass 的双倍成本实证），只更新文本有变的图/公式相关块行
+        refreshed = indexing.refresh_media_chunks(pid, docir)
         print(f"{pid} · 描述 +{a}/跳 {s}/无裁图 {n} · 读法 +{ra}/跳 {rs}/弃 {rd} · "
-              f"重建 {len(chunks)} chunks")
+              f"定向刷新 {refreshed} 块")
     print(f"== 汇总：{tot} ==")
     return 0
 

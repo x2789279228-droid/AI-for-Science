@@ -63,8 +63,11 @@ class Settings(BaseSettings):
     vlm_api_key: str = ""          # 空 → 用 llm_api_key
     vlm_model: str = ""            # 空 → 用 llm_model
     vlm_enabled: bool = True       # 0 关闭（扫描件回退 MinerU OCR / 诚实标注）
-    # 长文档：全文 chunk/索引的页数上限（超出部分仅入 DocIR 按需阅读）
-    long_doc_index_pages: int = 120
+    # 长文档分级索引（S2）：sync_pages=上传同步建索引的正文页数（前段，秒级~分钟级）；
+    # index_pages=全书目标覆盖页数（后段由 index_tail 后台续建作业补齐，S3；
+    # ≤0 表示不限页数）。目录层块（全书 toc）随同步段一并入索引。
+    long_doc_sync_pages: int = 120
+    long_doc_index_pages: int = 600
     # 长文档批切页 MinerU：每段页数（0=关闭批切、维持整本单次调用）
     mineru_chunk_pages: int = 100
     # 语义去重综合分阈值（scripts/calibrate_dedup.py 扫 0.80~0.95 标定）

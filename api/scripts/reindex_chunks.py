@@ -24,8 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import db
 from app.config import DOCIR_DIR, settings
-from app.jobs import _index_view
-from app.rag.chunking import chunk_block_key, chunk_context_llm, chunk_docir
+from app.rag.chunking import build_index_chunks, chunk_block_key, chunk_context_llm
 from app.rag.indexing import index_chunks
 
 
@@ -82,15 +81,16 @@ def main() -> int:
             skipped += 1
             continue
         docir = json.loads(path.read_text(encoding="utf-8"))
-        # 与入库管线同口径（jobs.py）：长文档只对前 N 页做全文 chunk/索引
-        if (docir.get("meta") or {}).get("long_doc"):
-            docir = _index_view(docir, settings.long_doc_index_pages)
+        # 与入库管线完全同口径（build_index_chunks，S2）：长文档正文截到同步段页数、
+        # 全书目录层入索引；重建时描述/读法已在库 → 全量注入（含图块文本）
+        cap = max(int(settings.long_doc_sync_pages or 0), 1) \
+            if (docir.get("meta") or {}).get("long_doc") else None
         # 深挖工程 3.2/3.4：图描述与公式读法随重建注入索引文本（展示不变）
         descs = {x["figure_id"]: x["descr"] for x in db.query(
             "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (pid,))}
         reads = {x["block_id"]: x["reading"] for x in db.query(
             "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (pid,))}
-        chunks = chunk_docir(docir, figure_descs=descs, formula_reads=reads)
+        chunks = build_index_chunks(docir, cap=cap, figure_descs=descs, formula_reads=reads)
         old_n = db.query("SELECT COUNT(*) c FROM chunks WHERE paper_id=?", (pid,))[0]["c"]
         print(f"{'DRY ' if dry else ''}{pid} · {title[:30]} · "
               f"chunks {old_n} → {len(chunks)}")

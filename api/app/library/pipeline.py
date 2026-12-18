@@ -19,7 +19,7 @@ from ..log import logger
 from ..parsing._types import ParseCancelled
 from ..parsing.router import write_docir
 from ..rag import fingerprint, indexing
-from ..rag.chunking import chunk_docir
+from ..rag.chunking import build_index_chunks
 from ..rag.metadata import extract_and_store_metadata
 from ..textutil import split_arxiv as _split_arxiv
 from .cleanup import purge_derived_rows, remove_paper_files
@@ -105,25 +105,19 @@ def _run_figure_desc(job_id: str, paper_id: str) -> None:
     if _hit_cancel(job_id, "排队"):
         return
     try:
-        from ..rag.chunking import chunk_docir
-        from ..rag.indexing import index_chunks
         from ..rag.media_desc import ensure_figure_descs, ensure_formula_reads
         db.update_job(job_id, status="running", progress=0.1, message="图描述/公式读法生成中")
         path = DOCIR_DIR / f"{paper_id}.json"
         docir = json.loads(path.read_text(encoding="utf-8"))
         a, s, n = ensure_figure_descs(paper_id, docir)
         ra, rs, rd = ensure_formula_reads(paper_id, docir)
-        view = _index_view(docir, settings.long_doc_index_pages)             if (docir.get("meta") or {}).get("long_doc") else docir
-        descs = {x["figure_id"]: x["descr"] for x in db.query(
-            "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (paper_id,))}
-        reads = {x["block_id"]: x["reading"] for x in db.query(
-            "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (paper_id,))}
-        chunks = chunk_docir(view, figure_descs=descs, formula_reads=reads)
-        index_chunks(paper_id, chunks)
+        # S2：不再全量重建索引——parse 与本作业各建一遍 = 每篇 6 趟嵌入 pass
+        # （UDL 基线 75min 实证）。改为定向刷新图/公式相关块行（文本有变才重嵌）。
+        refreshed = indexing.refresh_media_chunks(paper_id, docir)
         cache.bump_revision()
         db.update_job(job_id, status="done", progress=1.0,
                       message=f"图描述 +{a}/跳 {s}/无裁图 {n} · 读法 +{ra}/跳 {rs}/弃 {rd}"
-                              f" · 重建 {len(chunks)} chunks")
+                              f" · 定向刷新 {refreshed} 块")
     except Exception as e:  # noqa: BLE001 —— 3.2：失败不影响论文入库，如实标注
         db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
 
@@ -202,14 +196,14 @@ def _run_parse(job_id: str, paper_id: str) -> None:
             _store_paper_signature(paper_id, docir)
 
         db.update_job(job_id, progress=0.92, message="切块与索引")
-        index_docir = docir
+        sync_cap = None
         long_note = ""
         if docir["meta"].get("long_doc"):
-            # 降级矩阵：长文档只对前 N 页做全文 chunk/索引，全书标题树已在 DocIR
-            cap = settings.long_doc_index_pages
-            index_docir = _index_view(docir, cap)
-            long_note = f"（长文档：前 {cap} 页全文索引）"
-        chunks = chunk_docir(index_docir)
+            # 分级索引（S2）：正文只对前 N 页同步建索引（嵌入限流 ~6.2 批/min，
+            # 后段由 index_tail 后台续建）；全书目录层（toc）随同步段一并入索引
+            sync_cap = max(int(settings.long_doc_sync_pages or 0), 1)
+            long_note = f"（长文档：前 {sync_cap} 页同步索引 + 全书目录层）"
+        chunks = build_index_chunks(docir, cap=sync_cap)
         n = indexing.index_chunks(paper_id, chunks)
         vec_rows = db.query("SELECT COUNT(*) c FROM chunks WHERE paper_id=? AND vec IS NOT NULL",
                             (paper_id,))
@@ -357,15 +351,16 @@ def _store_paper_signature(paper_id: str, docir: dict) -> None:
 
 
 def _index_view(docir: dict, cap: int) -> dict:
-    """长文档索引视图：blocks/tables/**toc** 全部截断到前 cap 页（P0-3）。
+    """长文档索引视图（S2 语义）：blocks/tables/figures 截到前 cap 页，**toc 不再截**。
 
-    旧实现只过滤 blocks/tables——chunking 的章节概览块（summary）直接用 docir["toc"] 页码，
-    后段章节会产生 page≥cap 的 summary chunk，官方用例 3.2b 的 max(chunk.page)<120 断言失败。
+    旧口径截 toc 是为压制「概览块用 toc 页码」的 cap 外溢出（P0-3）；S2 起概览块
+    由正文视图派生（cap 外章节无正文 → 无概览），cap 外章节改由目录层块兜底
+    （build_index_chunks → toc_layer_chunks），全书目录不再缺席。保留函数名：
+    scripts/reindex_chunks、backfill_figure_desc 与导入面契约仍引用。
     """
     # 深挖工程 3.1：figures 一并截断——否则长文档（UDL 541 页）后段的图
     # 在索引视图里整批丢失（图块永远进不了索引）
     return {**docir,
-            "blocks": [b for b in docir["blocks"] if b["page"] < cap],
-            "tables": [t for t in docir["tables"] if t["page"] < cap],
-            "figures": [f for f in docir.get("figures", []) if f.get("page", 0) < cap],
-            "toc": [t for t in docir.get("toc", []) if t.get("page", 0) < cap]}
+            "blocks": [b for b in docir["blocks"] if b.get("page", 0) < cap],
+            "tables": [t for t in docir["tables"] if t.get("page", 0) < cap],
+            "figures": [f for f in docir.get("figures", []) if f.get("page", 0) < cap]}
