@@ -1,0 +1,1172 @@
+{
+ "generated_at": "2026-12-18 12:40:23",
+ "thresholds": {
+  "far_gap": 3,
+  "stitch_gap": 20
+ },
+ "dbs": {
+  "data": {
+   "totals": {
+    "chunks": 3835,
+    "anchored": 3332,
+    "page_mismatch": 1325,
+    "far_fwd": 194,
+    "far_bwd": 0,
+    "stitched": 0,
+    "summary_misplaced": 1,
+    "missing_block_refs": 326
+   },
+   "papers": [
+    {
+     "paper_id": "p_5e84333e8e1d",
+     "title": "Attention Is All You Need",
+     "page_count": 15,
+     "long_doc": false,
+     "chunks": 70,
+     "anchored": 61,
+     "page_mismatch": 13,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 5,
+     "index_max_page": 14,
+     "body_max_page": 11,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_eb4a1c1f12c6",
+     "title": "BERT: Pre-training of Deep Bidirecti",
+     "page_count": 16,
+     "long_doc": false,
+     "chunks": 128,
+     "anchored": 115,
+     "page_mismatch": 23,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 15,
+     "index_max_page": 15,
+     "body_max_page": 15,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_ddce4827d16b",
+     "title": "On Layer Normalization in the Transf",
+     "page_count": 17,
+     "long_doc": false,
+     "chunks": 167,
+     "anchored": 160,
+     "page_mismatch": 52,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 1,
+     "index_max_page": 16,
+     "body_max_page": 15,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_2c98718315d1",
+     "title": "Scaling Laws for Neural Language Mod",
+     "page_count": 30,
+     "long_doc": false,
+     "chunks": 168,
+     "anchored": 137,
+     "page_mismatch": 88,
+     "far_fwd": 19,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 7,
+     "index_max_page": 26,
+     "body_max_page": 29,
+     "coverage_pct": 90.0,
+     "samples": {
+      "far_fwd": [
+       "p8315d1 标注1 正文[5] span0 kind=detail",
+       "p8315d1 标注1 正文[5] span0 kind=detail",
+       "p8315d1 标注1 正文[5] span0 kind=detail",
+       "p8315d1 标注13 正文[17] span0 kind=detail",
+       "p8315d1 标注22 正文[26] span0 kind=detail",
+       "p8315d1 标注22 正文[26, 27] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_1264458b503d",
+     "title": "Understanding Deep Learning",
+     "page_count": 541,
+     "long_doc": true,
+     "chunks": 618,
+     "anchored": 597,
+     "page_mismatch": 282,
+     "far_fwd": 88,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 6,
+     "index_max_page": 116,
+     "body_max_page": 119,
+     "coverage_pct": 21.6,
+     "samples": {
+      "far_fwd": [
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18, 19] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_9387136178c3",
+     "title": "Language Models are Few-Shot Learner",
+     "page_count": 75,
+     "long_doc": false,
+     "chunks": 422,
+     "anchored": 310,
+     "page_mismatch": 145,
+     "far_fwd": 23,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 1,
+     "missing_block_refs": 38,
+     "index_max_page": 69,
+     "body_max_page": 74,
+     "coverage_pct": 93.3,
+     "samples": {
+      "far_fwd": [
+       "p6178c3 标注20 正文[24] span0 kind=detail",
+       "p6178c3 标注20 正文[24] span0 kind=detail",
+       "p6178c3 标注20 正文[24] span0 kind=detail",
+       "p6178c3 标注20 正文[24, 25] span1 kind=detail",
+       "p6178c3 标注20 正文[25] span0 kind=detail",
+       "p6178c3 标注20 正文[25] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": [
+       "p6178c3 §标注62 正文[67, 68, 69]"
+      ]
+     }
+    },
+    {
+     "paper_id": "p_62cbcc27247e",
+     "title": "RoBERTa: A Robustly Optimized BERT P",
+     "page_count": 13,
+     "long_doc": false,
+     "chunks": 101,
+     "anchored": 91,
+     "page_mismatch": 17,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 14,
+     "index_max_page": 12,
+     "body_max_page": 11,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_cc0c091c450b",
+     "title": "ALBERT: A LITE BERT FOR SELF-SUPERVI",
+     "page_count": 17,
+     "long_doc": false,
+     "chunks": 117,
+     "anchored": 101,
+     "page_mismatch": 23,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 16,
+     "index_max_page": 16,
+     "body_max_page": 16,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_1027fe244980",
+     "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\n",
+     "page_count": 18,
+     "long_doc": false,
+     "chunks": 120,
+     "anchored": 108,
+     "page_mismatch": 36,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 10,
+     "index_max_page": 17,
+     "body_max_page": 17,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_cc1c5d1b12b0",
+     "title": "XLNet: Generalized Autoregressive Pr",
+     "page_count": 18,
+     "long_doc": false,
+     "chunks": 114,
+     "anchored": 100,
+     "page_mismatch": 36,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 8,
+     "index_max_page": 17,
+     "body_max_page": 15,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_07f89969ed4f",
+     "title": "BART: Denoising Sequence-to-Sequence",
+     "page_count": 10,
+     "long_doc": false,
+     "chunks": 76,
+     "anchored": 65,
+     "page_mismatch": 11,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 8,
+     "index_max_page": 8,
+     "body_max_page": 9,
+     "coverage_pct": 90.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_00771102f400",
+     "title": "Longformer: The Long-Document Transf",
+     "page_count": 17,
+     "long_doc": false,
+     "chunks": 139,
+     "anchored": 122,
+     "page_mismatch": 39,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 20,
+     "index_max_page": 15,
+     "body_max_page": 16,
+     "coverage_pct": 94.1,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_5b5eeecf4c8a",
+     "title": "Big Bird: Transformers for Longer Se",
+     "page_count": 42,
+     "long_doc": false,
+     "chunks": 271,
+     "anchored": 239,
+     "page_mismatch": 109,
+     "far_fwd": 10,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 22,
+     "index_max_page": 40,
+     "body_max_page": 41,
+     "coverage_pct": 97.6,
+     "samples": {
+      "far_fwd": [
+       "pcf4c8a 标注9 正文[13] span0 kind=detail",
+       "pcf4c8a 标注9 正文[13] span0 kind=detail",
+       "pcf4c8a 标注9 正文[13] span0 kind=detail",
+       "pcf4c8a 标注9 正文[13, 14] span1 kind=detail",
+       "pcf4c8a 标注9 正文[14] span0 kind=detail",
+       "pcf4c8a 标注9 正文[14] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_f33df402c407",
+     "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+     "page_count": 12,
+     "long_doc": false,
+     "chunks": 76,
+     "anchored": 67,
+     "page_mismatch": 19,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 4,
+     "index_max_page": 11,
+     "body_max_page": 11,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_e8177ae1ece9",
+     "title": "DEBERTA: DECODING-ENHANCED BERT WITH",
+     "page_count": 23,
+     "long_doc": false,
+     "chunks": 126,
+     "anchored": 106,
+     "page_mismatch": 43,
+     "far_fwd": 4,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 16,
+     "index_max_page": 22,
+     "body_max_page": 22,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "pe1ece9 标注9 正文[13] span0 kind=detail",
+       "pe1ece9 标注9 正文[13, 14] span1 kind=detail",
+       "pe1ece9 标注9 正文[14] span0 kind=detail",
+       "pe1ece9 标注9 正文[14] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_57eb7647effa",
+     "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANS",
+     "page_count": 22,
+     "long_doc": false,
+     "chunks": 121,
+     "anchored": 98,
+     "page_mismatch": 31,
+     "far_fwd": 2,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 13,
+     "index_max_page": 21,
+     "body_max_page": 19,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p47effa 标注8 正文[12] span0 kind=detail",
+       "p47effa 标注8 正文[12] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_4b97031c9294",
+     "title": "LORA: LOW-RANK ADAPTATION OF LARGE L",
+     "page_count": 26,
+     "long_doc": false,
+     "chunks": 150,
+     "anchored": 125,
+     "page_mismatch": 49,
+     "far_fwd": 5,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 25,
+     "index_max_page": 25,
+     "body_max_page": 25,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_94db928f9476",
+     "title": "FlashAttention: Fast and Memory-Effi",
+     "page_count": 34,
+     "long_doc": false,
+     "chunks": 202,
+     "anchored": 173,
+     "page_mismatch": 81,
+     "far_fwd": 12,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 22,
+     "index_max_page": 33,
+     "body_max_page": 33,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13, 14] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_fc5094c7c36b",
+     "title": "Megatron-LM: Training Multi-Billion ",
+     "page_count": 15,
+     "long_doc": false,
+     "chunks": 129,
+     "anchored": 113,
+     "page_mismatch": 35,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 9,
+     "index_max_page": 14,
+     "body_max_page": 14,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_726220983df7",
+     "title": "Exploring the Limits of Transfer Lea",
+     "page_count": 67,
+     "long_doc": false,
+     "chunks": 300,
+     "anchored": 278,
+     "page_mismatch": 134,
+     "far_fwd": 24,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 16,
+     "index_max_page": 57,
+     "body_max_page": 66,
+     "coverage_pct": 86.6,
+     "samples": {
+      "far_fwd": [
+       "p983df7 标注3 正文[10] span0 kind=detail",
+       "p983df7 标注3 正文[10] span0 kind=detail",
+       "p983df7 标注57 正文[61] span0 kind=detail",
+       "p983df7 标注57 正文[61] span0 kind=detail",
+       "p983df7 标注57 正文[61] span0 kind=detail",
+       "p983df7 标注57 正文[61, 62] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_125e75386f44",
+     "title": "JVT: JUST VIDEO TRANSFORMER MAKES\nPI",
+     "page_count": 23,
+     "long_doc": false,
+     "chunks": 131,
+     "anchored": 108,
+     "page_mismatch": 53,
+     "far_fwd": 7,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 17,
+     "index_max_page": 22,
+     "body_max_page": 21,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p386f44 标注8 正文[12] span0 kind=detail",
+       "p386f44 标注8 正文[12] span0 kind=detail",
+       "p386f44 标注8 正文[12] span0 kind=detail",
+       "p386f44 标注8 正文[12] span0 kind=detail",
+       "p386f44 标注13 正文[17] span0 kind=detail",
+       "p386f44 标注13 正文[17] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_42ec1eb45bc4",
+     "title": "茶叶/g 热水/g 温度 泡时间 焖时间 冰块/g",
+     "page_count": 5,
+     "long_doc": false,
+     "chunks": 53,
+     "anchored": 43,
+     "page_mismatch": 2,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 12,
+     "index_max_page": 4,
+     "body_max_page": 2,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_781994900566",
+     "title": "伴碟",
+     "page_count": 24,
+     "long_doc": false,
+     "chunks": 29,
+     "anchored": 8,
+     "page_mismatch": 4,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 22,
+     "index_max_page": 23,
+     "body_max_page": 23,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_3b1ed1ef8f1f",
+     "title": "Smoke Test Paper",
+     "page_count": 3,
+     "long_doc": false,
+     "chunks": 7,
+     "anchored": 7,
+     "page_mismatch": 0,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 0,
+     "index_max_page": 2,
+     "body_max_page": 2,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    }
+   ]
+  },
+  "data-real": {
+   "totals": {
+    "chunks": 3615,
+    "anchored": 3166,
+    "page_mismatch": 1266,
+    "far_fwd": 187,
+    "far_bwd": 0,
+    "stitched": 0,
+    "summary_misplaced": 1,
+    "missing_block_refs": 275
+   },
+   "papers": [
+    {
+     "paper_id": "p_00771102f400",
+     "title": "Longformer: The Long-Document Transf",
+     "page_count": 17,
+     "long_doc": false,
+     "chunks": 139,
+     "anchored": 122,
+     "page_mismatch": 39,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 20,
+     "index_max_page": 15,
+     "body_max_page": 16,
+     "coverage_pct": 94.1,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_07f89969ed4f",
+     "title": "BART: Denoising Sequence-to-Sequence",
+     "page_count": 10,
+     "long_doc": false,
+     "chunks": 76,
+     "anchored": 65,
+     "page_mismatch": 11,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 8,
+     "index_max_page": 8,
+     "body_max_page": 9,
+     "coverage_pct": 90.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_1027fe244980",
+     "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\n",
+     "page_count": 18,
+     "long_doc": false,
+     "chunks": 120,
+     "anchored": 108,
+     "page_mismatch": 36,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 10,
+     "index_max_page": 17,
+     "body_max_page": 17,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_1264458b503d",
+     "title": "Understanding Deep Learning",
+     "page_count": 541,
+     "long_doc": true,
+     "chunks": 618,
+     "anchored": 597,
+     "page_mismatch": 282,
+     "far_fwd": 88,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 6,
+     "index_max_page": 116,
+     "body_max_page": 119,
+     "coverage_pct": 21.6,
+     "samples": {
+      "far_fwd": [
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18] span0 kind=detail",
+       "p8b503d 标注14 正文[18, 19] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_2c98718315d1",
+     "title": "Scaling Laws for Neural Language Mod",
+     "page_count": 30,
+     "long_doc": false,
+     "chunks": 168,
+     "anchored": 137,
+     "page_mismatch": 88,
+     "far_fwd": 19,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 7,
+     "index_max_page": 26,
+     "body_max_page": 29,
+     "coverage_pct": 90.0,
+     "samples": {
+      "far_fwd": [
+       "p8315d1 标注1 正文[5] span0 kind=detail",
+       "p8315d1 标注1 正文[5] span0 kind=detail",
+       "p8315d1 标注1 正文[5] span0 kind=detail",
+       "p8315d1 标注13 正文[17] span0 kind=detail",
+       "p8315d1 标注22 正文[26] span0 kind=detail",
+       "p8315d1 标注22 正文[26, 27] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_4b97031c9294",
+     "title": "LORA: LOW-RANK ADAPTATION OF LARGE L",
+     "page_count": 26,
+     "long_doc": false,
+     "chunks": 150,
+     "anchored": 125,
+     "page_mismatch": 49,
+     "far_fwd": 5,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 25,
+     "index_max_page": 25,
+     "body_max_page": 25,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail",
+       "p1c9294 标注11 正文[15] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_57eb7647effa",
+     "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANS",
+     "page_count": 22,
+     "long_doc": false,
+     "chunks": 121,
+     "anchored": 98,
+     "page_mismatch": 31,
+     "far_fwd": 2,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 13,
+     "index_max_page": 21,
+     "body_max_page": 19,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p47effa 标注8 正文[12] span0 kind=detail",
+       "p47effa 标注8 正文[12] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_5b5eeecf4c8a",
+     "title": "Big Bird: Transformers for Longer Se",
+     "page_count": 42,
+     "long_doc": false,
+     "chunks": 271,
+     "anchored": 239,
+     "page_mismatch": 109,
+     "far_fwd": 10,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 22,
+     "index_max_page": 40,
+     "body_max_page": 41,
+     "coverage_pct": 97.6,
+     "samples": {
+      "far_fwd": [
+       "pcf4c8a 标注9 正文[13] span0 kind=detail",
+       "pcf4c8a 标注9 正文[13] span0 kind=detail",
+       "pcf4c8a 标注9 正文[13] span0 kind=detail",
+       "pcf4c8a 标注9 正文[13, 14] span1 kind=detail",
+       "pcf4c8a 标注9 正文[14] span0 kind=detail",
+       "pcf4c8a 标注9 正文[14] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_5e84333e8e1d",
+     "title": "Attention Is All You Need",
+     "page_count": 15,
+     "long_doc": false,
+     "chunks": 70,
+     "anchored": 61,
+     "page_mismatch": 13,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 5,
+     "index_max_page": 14,
+     "body_max_page": 11,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_62cbcc27247e",
+     "title": "RoBERTa: A Robustly Optimized BERT P",
+     "page_count": 13,
+     "long_doc": false,
+     "chunks": 101,
+     "anchored": 91,
+     "page_mismatch": 17,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 14,
+     "index_max_page": 12,
+     "body_max_page": 11,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_726220983df7",
+     "title": "Exploring the Limits of Transfer Lea",
+     "page_count": 67,
+     "long_doc": false,
+     "chunks": 300,
+     "anchored": 278,
+     "page_mismatch": 134,
+     "far_fwd": 24,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 16,
+     "index_max_page": 57,
+     "body_max_page": 66,
+     "coverage_pct": 86.6,
+     "samples": {
+      "far_fwd": [
+       "p983df7 标注3 正文[10] span0 kind=detail",
+       "p983df7 标注3 正文[10] span0 kind=detail",
+       "p983df7 标注57 正文[61] span0 kind=detail",
+       "p983df7 标注57 正文[61] span0 kind=detail",
+       "p983df7 标注57 正文[61] span0 kind=detail",
+       "p983df7 标注57 正文[61, 62] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_9387136178c3",
+     "title": "Language Models are Few-Shot Learner",
+     "page_count": 75,
+     "long_doc": false,
+     "chunks": 422,
+     "anchored": 310,
+     "page_mismatch": 145,
+     "far_fwd": 23,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 1,
+     "missing_block_refs": 38,
+     "index_max_page": 69,
+     "body_max_page": 74,
+     "coverage_pct": 93.3,
+     "samples": {
+      "far_fwd": [
+       "p6178c3 标注20 正文[24] span0 kind=detail",
+       "p6178c3 标注20 正文[24] span0 kind=detail",
+       "p6178c3 标注20 正文[24] span0 kind=detail",
+       "p6178c3 标注20 正文[24, 25] span1 kind=detail",
+       "p6178c3 标注20 正文[25] span0 kind=detail",
+       "p6178c3 标注20 正文[25] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": [
+       "p6178c3 §标注62 正文[67, 68, 69]"
+      ]
+     }
+    },
+    {
+     "paper_id": "p_94db928f9476",
+     "title": "FlashAttention: Fast and Memory-Effi",
+     "page_count": 34,
+     "long_doc": false,
+     "chunks": 202,
+     "anchored": 173,
+     "page_mismatch": 81,
+     "far_fwd": 12,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 22,
+     "index_max_page": 33,
+     "body_max_page": 33,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13] span0 kind=detail",
+       "p8f9476 标注9 正文[13, 14] span1 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_cc0c091c450b",
+     "title": "ALBERT: A LITE BERT FOR SELF-SUPERVI",
+     "page_count": 17,
+     "long_doc": false,
+     "chunks": 117,
+     "anchored": 101,
+     "page_mismatch": 23,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 16,
+     "index_max_page": 16,
+     "body_max_page": 16,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_cc1c5d1b12b0",
+     "title": "XLNet: Generalized Autoregressive Pr",
+     "page_count": 18,
+     "long_doc": false,
+     "chunks": 114,
+     "anchored": 100,
+     "page_mismatch": 36,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 8,
+     "index_max_page": 17,
+     "body_max_page": 15,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_ddce4827d16b",
+     "title": "On Layer Normalization in the Transf",
+     "page_count": 17,
+     "long_doc": false,
+     "chunks": 167,
+     "anchored": 160,
+     "page_mismatch": 52,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 1,
+     "index_max_page": 16,
+     "body_max_page": 15,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_e8177ae1ece9",
+     "title": "DEBERTA: DECODING-ENHANCED BERT WITH",
+     "page_count": 23,
+     "long_doc": false,
+     "chunks": 126,
+     "anchored": 106,
+     "page_mismatch": 43,
+     "far_fwd": 4,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 16,
+     "index_max_page": 22,
+     "body_max_page": 22,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [
+       "pe1ece9 标注9 正文[13] span0 kind=detail",
+       "pe1ece9 标注9 正文[13, 14] span1 kind=detail",
+       "pe1ece9 标注9 正文[14] span0 kind=detail",
+       "pe1ece9 标注9 正文[14] span0 kind=detail"
+      ],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_eb4a1c1f12c6",
+     "title": "BERT: Pre-training of Deep Bidirecti",
+     "page_count": 16,
+     "long_doc": false,
+     "chunks": 128,
+     "anchored": 115,
+     "page_mismatch": 23,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 15,
+     "index_max_page": 15,
+     "body_max_page": 15,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_f33df402c407",
+     "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+     "page_count": 12,
+     "long_doc": false,
+     "chunks": 76,
+     "anchored": 67,
+     "page_mismatch": 19,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 4,
+     "index_max_page": 11,
+     "body_max_page": 11,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    },
+    {
+     "paper_id": "p_fc5094c7c36b",
+     "title": "Megatron-LM: Training Multi-Billion ",
+     "page_count": 15,
+     "long_doc": false,
+     "chunks": 129,
+     "anchored": 113,
+     "page_mismatch": 35,
+     "far_fwd": 0,
+     "far_bwd": 0,
+     "stitched": 0,
+     "summary_misplaced": 0,
+     "missing_block_refs": 9,
+     "index_max_page": 14,
+     "body_max_page": 14,
+     "coverage_pct": 100.0,
+     "samples": {
+      "far_fwd": [],
+      "far_bwd": [],
+      "stitched": [],
+      "summary": []
+     }
+    }
+   ]
+  }
+ }
+}
