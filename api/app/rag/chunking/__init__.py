@@ -15,7 +15,17 @@ from .sections import (
                       _table_section_hier,
                       hierarchical_path,
 )
-from .structural import ENUM_MIN, FIGURE_CAP, FIGURE_MIN_PX, MIN_LEN, OVERLAP, TARGET, chunk_docir
+from .structural import (
+                      ENUM_MIN,
+                      FIGURE_CAP,
+                      FIGURE_MIN_PX,
+                      MIN_LEN,
+                      OVERLAP,
+                      SECTION_GAP_PAGES,
+                      SUMMARY_TOC_TOL_PAGES,
+                      TARGET,
+                      chunk_docir,
+)
 
 __all__ = [
                       "ENUM_MIN",
@@ -23,6 +33,8 @@ __all__ = [
                       "FIGURE_MIN_PX",
                       "MIN_LEN",
                       "OVERLAP",
+                      "SECTION_GAP_PAGES",
+                      "SUMMARY_TOC_TOL_PAGES",
                       "TARGET",
                       "_chunk_section_hier",
                       "_is_noise_toc",

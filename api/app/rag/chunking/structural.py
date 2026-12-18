@@ -57,6 +57,9 @@ def _enum_items(text: str) -> list[str]:
 
 FIGURE_CAP = 150        # 3.1：每篇图块上限（UDL 403 张图的规模护栏）
 FIGURE_MIN_PX = 200     # 3.1：短边 <200px 的图不索引
+SECTION_GAP_PAGES = 15      # S1-3：同名 section 页断档超阈 → 另起一组（导言小节 vs 后文整章；
+                            # UDL 实测 15 即全书拼块归零且 cap 视图与基线逐类一致）
+SUMMARY_TOC_TOL_PAGES = 35  # S1-3：概览组与 toc 条目页距容差，超出不产概览（宁缺毋错）
 
 _FIG_NUM = re.compile(r"^(?:Figure|Fig\.?|图)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
 
@@ -93,40 +96,68 @@ def chunk_docir(docir: dict[str, Any], figure_descs: dict[str, str] | None = Non
     figure_descs / formula_reads 表取（键：figure_id / block_id）。"""
     blocks = docir.get("blocks", [])
     # 无 blocks 也继续：图块/表块/公式段各自独立（3.1 纯图版面也应出图块）
-    # 按 section 分组，保持阅读顺序
-    sections: dict[str, list[dict]] = {}
-    order: list[str] = []
+    # 按 section 分组，保持阅读顺序。组键与展示名分离（S1-3）：section_path 以标题
+    # 字符串为键，同名小节与后文整章会并成一组（UDL 导言 1.2 "Unsupervised
+    # learning" p20 vs 第 12 章 p282）——页断档超阈即另起一组，展示 section_path
+    # 保持原名；块页码按各引擎阅读序单调不减。
+    sections: dict[str, list[dict]] = {}   # 组键 -> 块列表
+    order: list[str] = []                  # 组键出现序
+    display: dict[str, str] = {}           # 组键 -> 展示用 section_path
+    group_span: dict[str, list[int]] = {}  # 组键 -> [min_page, max_page]
+    current_gk: dict[str, str] = {}        # 展示名 -> 当前接块的组键
     for blk in blocks:
         sp = blk.get("section_path") or "_front"
-        if sp not in sections:
-            sections[sp] = []
-            order.append(sp)
-        sections[sp].append(blk)
+        gk = current_gk.get(sp, sp)
+        page = int(blk.get("page", 0) or 0)
+        span = group_span.get(gk)
+        if span and page - span[1] > SECTION_GAP_PAGES:
+            n = 1
+            while f"{sp}@@{n}" in sections:
+                n += 1
+            gk = f"{sp}@@{n}"
+            current_gk[sp] = gk
+        if gk not in sections:
+            sections[gk] = []
+            order.append(gk)
+            display[gk] = sp
+        sections[gk].append(blk)
+        span = group_span.setdefault(gk, [page, page])
+        span[0] = min(span[0], page)
+        span[1] = max(span[1], page)
 
     chunks: list[dict] = []
+    group_chunks: dict[str, list[dict]] = {}   # 组键 -> 该组产出的 detail chunks（概览绑定用）
     last_real_id = ""   # Round6：上一 flush 的最后真实块 id（重叠尾巴的锚）
-    for sp in order:
-        sec_blocks = sections[sp]
+    for gk in order:
+        sec_blocks = sections[gk]
+        disp = display[gk]
         buf: list[dict] = []
         buf_len = 0
 
-        def flush(section: str = sp) -> None:
+        def flush(section: str = disp, _gk: str = gk) -> None:
             nonlocal buf, buf_len, last_real_id
             if not buf:
                 return
             text = "\n".join(b["text"] for b in buf).strip()
             if len(text) >= MIN_LEN:
-                pages = sorted({b["page"] for b in buf})
-                chunks.append({
+                # S1-2：页锚/bbox 只取真实正文块——重叠尾巴伪块（无 type，id 指上一
+                # chunk 尾块）此前把上一块的页码一路继承下去（UDL 现网 88 处偏差>
+                # 3 页、全书视图 Summary 143 块标 p50 正文 p125+ 的实证根因）。
+                # block_ids 保留伪块 id：尾巴文本确实出自该块，溯源不少锚。
+                anchor = [b for b in buf if b.get("type")] or buf
+                pages = sorted({b["page"] for b in anchor})
+                ch = {
                     "text": text,
                     "page": pages[0],
                     "pages": pages,
-                    "bbox": buf[0]["bbox"],
+                    "bbox": anchor[0]["bbox"],
                     "section_path": section,
                     "section_hier": _chunk_section_hier(docir, buf, section),
                     "block_ids": list(dict.fromkeys(b["id"] for b in buf if b.get("id"))),
                     "kind": "detail",
-                })
+                }
+                chunks.append(ch)
+                group_chunks.setdefault(_gk, []).append(ch)
                 # Round6：记最后真实块 id——下一块的重叠尾巴文本出自它。取上一
                 # chunk 的 block_ids[-1] 会漏锚（其 ids 可能为空，如标题后首块）
                 last_real_id = next((b["id"] for b in reversed(buf) if b.get("id")),
@@ -197,11 +228,22 @@ def chunk_docir(docir: dict[str, Any], figure_descs: dict[str, str] | None = Non
             "kind": "table",
         })
 
-    # 章节摘要块：每个 level-1 章节生成一条概览（页范围）
+    # 章节摘要块：每个 level-1 章节生成一条概览（页范围）。同名多组时绑定到
+    # 起始页距 toc 条目最近的组（±容差），导言小节的块不再冒充后文整章的概览
+    # （UDL：标 p282 的概览引用 p20 正文，S1-3 实证）；超容差不产概览——宁缺毋错。
     for t in docir.get("toc", []):
         if t.get("level") != 1:
             continue
-        sec_chunks = [c for c in chunks if c["section_path"] == t["title"]]
+        best: tuple[int, str, list[dict]] | None = None
+        for gk, gc in group_chunks.items():
+            if display[gk] != t.get("title") or not gc:
+                continue
+            d = abs(group_span[gk][0] - int(t.get("page", 0) or 0))
+            if best is None or d < best[0]:
+                best = (d, gk, gc)
+        if best is None or best[0] > SUMMARY_TOC_TOL_PAGES:
+            continue
+        sec_chunks = best[2]
         if sec_chunks:
             # Round6：概览块回填该章块 id 并集（cap 8）——概览 text 取自首块正文，
             # 空 block_ids 使其命中时溯源无锚（round5 cell_quote 残余之一）
