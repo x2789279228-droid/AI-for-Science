@@ -25,6 +25,9 @@ for _k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_PROVIDER", "DEEPSEEK_API_KEY",
     os.environ[_k] = ""
 os.environ.setdefault("MINERU_ENABLED", "off")
 os.environ.setdefault("EMBEDDING_BACKEND", "off")
+# 分级索引 S3：自动后段续建在测试密闭中关闭（长文档夹具上传会触发 index_tail，
+# 百分钟级作业会拖死测试进程；续建专项测试直接调 _run_index_tail / 门面）
+os.environ["SCHOLAR_DISABLE_INDEX_TAIL"] = "1"
 # Round4：限流在密闭测试中关闭（限流专项测试自行注入桶参数）
 os.environ["RATE_LIMIT_PER_MIN"] = "0"
 # 每日 LLM 额度同样关闭：全套用例在同一进程里打桩调用 chat() 上千次，按默认 2000 计

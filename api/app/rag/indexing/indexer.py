@@ -13,22 +13,16 @@ from .. import indexing as _pkg
 from .embeddings import _pack
 
 
-def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) -> int:
-    """落库 + 双索引（深挖工程 2.1）。
-
-    展示文本 text 只管展示与引文核对；检索文本 text_index 按 chunk_context_mode
-    组成（none=与 text 一致；title_section=「论文标题 › 层级章节」前缀；llm=再加
-    LLM 上下文句——上下文句从 chunk_contexts 缓存取，缺失则该块不带句）。vec 照旧；
-    vec_ctx 在档位不为 none 时一并算出。影子全文表 chunks_fts_ctx 始终与 chunks
-    行数一致（验收线），none 档查询读 chunks_fts 不受影响。
-    """
+def _prepare_texts(paper_id: str, chunks: list[dict],
+                   with_context: bool = False) -> tuple[list[str], list[str], list[str], bool, bool]:
+    """三套索引文本（展示 / title_section / llm 档）——index_chunks 与
+    index_chunks_range 共用（2.1 检索文本口径不变）。"""
     from ..chunking import build_index_text, chunk_block_key
 
     title_row = db.query("SELECT title FROM papers WHERE id=?", (paper_id,))
     paper_title = (title_row[0]["title"] if title_row else "") or ""
     mode = settings.chunk_context_mode or "none"
     texts = [ch["text"] for ch in chunks]
-    index_texts: list[str] = []
     ctx_rows = db.query("SELECT block_key, context FROM chunk_contexts WHERE paper_id=?",
                         (paper_id,)) if chunks else []
     ctx_map = {r["block_key"]: r["context"] for r in ctx_rows}
@@ -36,6 +30,7 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
     # 否则按档位建（none 档与旧版逐字节一致）
     build_title = with_context or mode in ("title_section", "llm")
     build_llm = with_context or mode == "llm"
+    index_texts: list[str] = []
     llm_texts: list[str] = []
     for ch in chunks:
         hier = ch.get("section_hier") or ch.get("section_path") or ""
@@ -45,50 +40,138 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
                            if build_title else ch["text"])
         # llm 档：title 前缀 + LLM 上下文句 + 正文（上下文句缺失时退化为 title 档文本）
         llm_texts.append(build_index_text(paper_title, hier, ch["text"], llm_ctx or None, extra))
+    return texts, index_texts, llm_texts, build_title, build_llm
+
+
+def _vec_at(chunks: list[dict], seq: int, col_vecs) -> list[float] | None:
+    """图块向量按 figure_vector_mode 合成（3.3）：image/fused 时用图像向量
+    替换/融合文本向量；文本向量缺失而图向量可得时同样落库。"""
+    if col_vecs is None:
+        return _pkg._figure_vec(chunks[seq], None)
+    # 逐批降级（S1-1）：失败批的位为 None → 按无文本向量处理（图向量仍可补位）
+    v = col_vecs[seq] if seq < len(col_vecs) else None
+    return _pkg._figure_vec(chunks[seq], v)
+
+
+def _insert_rows(c, paper_id: str, chunks: list[dict], texts: list[str],
+                 index_texts: list[str], llm_texts: list[str], build_llm: bool,
+                 vecs, vecs_ctx, vecs_ctx_llm, seq0: int = 0) -> None:
+    """chunks 行 + 三张 FTS 影子行落库（index_chunks 全量 / index_chunks_range 页窗共用）。"""
+    for i, ch in enumerate(chunks):
+        seq = seq0 + i
+        cid = db.new_id("c_")
+        v0 = _vec_at(chunks, i, vecs)
+        v1 = _vec_at(chunks, i, vecs_ctx) if vecs_ctx is not None else None
+        v2 = _vec_at(chunks, i, vecs_ctx_llm) if vecs_ctx_llm is not None else None
+        vec_blob = _pack(v0) if v0 else None
+        vec_ctx_blob = _pack(v1) if v1 else None
+        vec_ctx_llm_blob = _pack(v2) if v2 else None
+        c.execute(
+            "INSERT INTO chunks(id,paper_id,seq,text,text_cjk,page,bbox_json,section_path,"
+            "block_ids,kind,vec,text_index,section_hier,pages_json,vec_ctx,"
+            "text_index_llm,vec_ctx_llm,figure_id,has_formula) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (cid, paper_id, seq, ch["text"], cjk_bigram(ch["text"]), ch["page"],
+             json.dumps(ch["bbox"]), ch["section_path"], json.dumps(ch["block_ids"]),
+             ch["kind"], vec_blob, index_texts[seq - seq0], ch.get("section_hier", ""),
+             json.dumps(ch.get("pages") or []), vec_ctx_blob,
+             llm_texts[i] if build_llm else "", vec_ctx_llm_blob,
+             ch.get("figure_id", ""), int(bool(ch.get("has_formula")))),
+        )
+        c.execute("INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
+                  (cid, paper_id, cjk_bigram(ch["text"])))
+        c.execute("INSERT INTO chunks_fts_ctx(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
+                  (cid, paper_id, cjk_bigram(index_texts[i])))
+        c.execute("INSERT INTO chunks_fts_ctx_llm(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
+                  (cid, paper_id, cjk_bigram(llm_texts[i])))
+
+
+def _embed_segmented(texts: list[str], *, seg: int = 200,
+                     progress=None, cancel_cb=None) -> list:
+    """分段子嵌入（S3）：每 seg 条一段调 _embed_texts（内部分批 8 + 限流退避），
+    段间上报 progress(0..1) 与 cancel_cb()——后段百页一次性调用会让 index_tail
+    作业百分钟无进度、不可取消。返回与 texts 等长的列表（失败段为 None 洞）。"""
+    out: list = [None] * len(texts)
+    if not texts:
+        return out
+    for s in range(0, len(texts), seg):
+        if cancel_cb is not None:
+            cancel_cb()
+        part = _pkg._embed_texts(texts[s:s + seg])
+        out[s:s + seg] = part if part else [None] * len(texts[s:s + seg])
+        if progress is not None:
+            progress(min((s + seg) / len(texts), 1.0))
+    return out
+
+
+def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) -> int:
+    """落库 + 双索引（深挖工程 2.1）。
+
+    展示文本 text 只管展示与引文核对；检索文本 text_index 按 chunk_context_mode
+    组成（none=与 text 一致；title_section=「论文标题 › 层级章节」前缀；llm=再加
+    LLM 上下文句——上下文句从 chunk_contexts 缓存取，缺失则该块不带句）。vec 照旧；
+    vec_ctx 在档位不为 none 时一并算出。影子全文表 chunks_fts_ctx 始终与 chunks
+    行数一致（验收线），none 档查询读 chunks_fts 不受影响。
+    """
+    texts, index_texts, llm_texts, build_title, build_llm = (
+        _prepare_texts(paper_id, chunks, with_context))
     vecs = _pkg._embed_texts(texts) if chunks else None
     vecs_ctx = _pkg._embed_texts(index_texts) if (chunks and build_title) else None
     vecs_ctx_llm = _pkg._embed_texts(llm_texts) if (chunks and build_llm) else None
-
-    def _vec_at(col_vecs, seq):
-        """图块向量按 figure_vector_mode 合成（3.3）：image/fused 时用图像向量
-        替换/融合文本向量；文本向量缺失而图向量可得时同样落库。"""
-        if col_vecs is None:
-            return _pkg._figure_vec(chunks[seq], None)
-        # 逐批降级（S1-1）：失败批的位为 None → 按无文本向量处理（图向量仍可补位）
-        v = col_vecs[seq] if seq < len(col_vecs) else None
-        return _pkg._figure_vec(chunks[seq], v)
     with db.tx() as c:
         c.execute("DELETE FROM chunks WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts_ctx WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts_ctx_llm WHERE paper_id=?", (paper_id,))
-        for seq, ch in enumerate(chunks):
-            cid = db.new_id("c_")
-            v0 = _vec_at(vecs, seq)
-            v1 = _vec_at(vecs_ctx, seq) if vecs_ctx is not None else None
-            v2 = _vec_at(vecs_ctx_llm, seq) if vecs_ctx_llm is not None else None
-            vec_blob = _pack(v0) if v0 else None
-            vec_ctx_blob = _pack(v1) if v1 else None
-            vec_ctx_llm_blob = _pack(v2) if v2 else None
-            c.execute(
-                "INSERT INTO chunks(id,paper_id,seq,text,text_cjk,page,bbox_json,section_path,"
-                "block_ids,kind,vec,text_index,section_hier,pages_json,vec_ctx,"
-                "text_index_llm,vec_ctx_llm,figure_id,has_formula) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (cid, paper_id, seq, ch["text"], cjk_bigram(ch["text"]), ch["page"],
-                 json.dumps(ch["bbox"]), ch["section_path"], json.dumps(ch["block_ids"]),
-                 ch["kind"], vec_blob, index_texts[seq], ch.get("section_hier", ""),
-                 json.dumps(ch.get("pages") or []), vec_ctx_blob,
-                 llm_texts[seq] if build_llm else "", vec_ctx_llm_blob,
-                 ch.get("figure_id", ""), int(bool(ch.get("has_formula")))),
-            )
-            c.execute("INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
-                      (cid, paper_id, cjk_bigram(ch["text"])))
-            c.execute("INSERT INTO chunks_fts_ctx(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
-                      (cid, paper_id, cjk_bigram(index_texts[seq])))
-            c.execute("INSERT INTO chunks_fts_ctx_llm(chunk_id,paper_id,text_cjk) VALUES(?,?,?)",
-                      (cid, paper_id, cjk_bigram(llm_texts[seq])))
+        _insert_rows(c, paper_id, chunks, texts, index_texts, llm_texts, build_llm,
+                     vecs, vecs_ctx, vecs_ctx_llm)
     cache.bump_revision()   # 重索引即失效 dense 矩阵缓存（jobs 解析链路末尾另有一 bump）
+    return len(chunks)
+
+
+def index_chunks_range(paper_id: str, chunks: list[dict], *, page_lo: int,
+                       page_hi: int = 0, progress=None, cancel_cb=None,
+                       embed_seg: int = 200) -> int:
+    """页窗追加索引（分级索引 S3）：只替换 [page_lo, page_hi) 的块行（hi<=0=开区间）。
+
+    上传同步段只建前 N 页（嵌入限流 ~6.2 批/min 实测，同步做后段会把上传卡一个多
+    小时），后段由 index_tail 作业分窗补齐。幂等 = 页窗删旧插新（含三张 FTS 影子
+    行，先按 chunk_id 子查询清 FTS 再删块行），seq 接现有最大值续排。嵌入按
+    embed_seg 条分段（默认 200），段间上报 progress(0..1)（三列合计口径）与
+    cancel_cb()（可抛异常中断，已入库的完整段保留）。
+    返回落库块数。
+    """
+    if not chunks:
+        return 0
+    texts, index_texts, llm_texts, build_title, build_llm = _prepare_texts(paper_id, chunks)
+    columns = [True, build_title, build_llm]
+    total_steps = sum(1 for f in columns if f)
+    done_steps = 0
+
+    def _report(frac: float) -> None:
+        if progress is not None:
+            progress(min((done_steps + frac) / max(total_steps, 1), 0.99))
+
+    vecs = _embed_segmented(texts, seg=embed_seg, progress=_report, cancel_cb=cancel_cb)
+    done_steps += 1
+    vecs_ctx = (_embed_segmented(index_texts, seg=embed_seg, progress=_report,
+                                 cancel_cb=cancel_cb) if build_title else None)
+    done_steps += 1
+    vecs_llm = (_embed_segmented(llm_texts, seg=embed_seg, progress=_report,
+                                 cancel_cb=cancel_cb) if build_llm else None)
+    max_seq = db.query("SELECT COALESCE(MAX(seq), -1) AS m FROM chunks WHERE paper_id=?",
+                       (paper_id,))[0]["m"]
+    with db.tx() as c:
+        rng = "AND page>=? AND (?<=0 OR page<?)"
+        for tbl in ("chunks_fts", "chunks_fts_ctx", "chunks_fts_ctx_llm"):
+            c.execute(f"DELETE FROM {tbl} WHERE chunk_id IN "
+                      f"(SELECT id FROM chunks WHERE paper_id=? {rng})",
+                      (paper_id, page_lo, page_hi, page_hi))
+        c.execute(f"DELETE FROM chunks WHERE paper_id=? {rng}",
+                  (paper_id, page_lo, page_hi, page_hi))
+        _insert_rows(c, paper_id, chunks, texts, index_texts, llm_texts, build_llm,
+                     vecs, vecs_ctx, vecs_llm, seq0=max_seq + 1)
+    cache.bump_revision()
     return len(chunks)
 
 

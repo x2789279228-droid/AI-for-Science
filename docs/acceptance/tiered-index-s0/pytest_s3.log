@@ -1,0 +1,131 @@
+F....................................................................... [  6%]
+........................................................................ [ 13%]
+....................................................................ssss [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+...........F............................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+..............                                                           [100%]
+================================== FAILURES ===================================
+________________________ test_settings_fields_contract ________________________
+
+    def test_settings_fields_contract():
+        from golden_store import assert_golden
+>       assert_golden("config.json", _settings_snapshot())
+
+tests\contract\test_config_contract.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'config.json'
+actual = {'fields': {'llm_provider': {'type': "<class 'str'>", 'default': ''}, 'deepseek_api_key': {'type': "<class 'str'>", 'd...field_order': ['llm_provider', 'deepseek_api_key', 'minimax_api_key', 'llm_base_url', 'llm_api_key', 'llm_model', ...]}
+
+    def assert_golden(name: str, actual) -> None:
+        if os.environ.get("GOLDEN_REGEN") == "1":
+            path = write_golden(name, actual)
+            print(f"[golden] 已生成 {path}（GOLDEN_REGEN=1，须人工 diff 审查后入库）")
+            return
+        expected = load_golden(name)
+        out: list[str] = []
+        _diff(name, expected, actual, out)
+        if out:
+            head = "\n".join(out[:30])
+            more = f"\n…（共 {len(out)} 处差异）" if len(out) > 30 else ""
+>           raise AssertionError(
+                f"行为快照不一致：{name}\n外部可观察行为相对基线发生变化——"
+                f"若是无意变更请回退；若是有意变更请按 golden/README.md 重建金样。\n{head}{more}")
+E           AssertionError: 行为快照不一致：config.json
+E           外部可观察行为相对基线发生变化——若是无意变更请回退；若是有意变更请按 golden/README.md 重建金样。
+E           config.json.field_order: 长度 金样=68 当前=69
+E           config.json.field_order[28]: 金样="long_doc_index_pages" 当前="long_doc_sync_pages"
+E           config.json.field_order[29]: 金样="mineru_chunk_pages" 当前="long_doc_index_pages"
+E           config.json.field_order[30]: 金样="dedup_threshold" 当前="mineru_chunk_pages"
+E           config.json.field_order[31]: 金样="dedup_rerank_max" 当前="dedup_threshold"
+E           config.json.field_order[32]: 金样="dedup_llm_judge" 当前="dedup_rerank_max"
+E           config.json.field_order[33]: 金样="dedup_llm_judge_max" 当前="dedup_llm_judge"
+E           config.json.field_order[34]: 金样="dedup_gray_zone" 当前="dedup_llm_judge_max"
+E           config.json.field_order[35]: 金样="batch_upload_max" 当前="dedup_gray_zone"
+E           config.json.field_order[36]: 金样="daily_llm_limit" 当前="batch_upload_max"
+E           config.json.field_order[37]: 金样="api_port" 当前="daily_llm_limit"
+E           config.json.field_order[38]: 金样="semantic_judge" 当前="api_port"
+E           config.json.field_order[39]: 金样="aspect_judge" 当前="semantic_judge"
+E           config.json.field_order[40]: 金样="prompt_variant" 当前="aspect_judge"
+E           config.json.field_order[41]: 金样="eval_judge_thinking" 当前="prompt_variant"
+E           config.json.field_order[42]: 金样="eval_judge_model" 当前="eval_judge_thinking"
+E           config.json.field_order[43]: 金样="citation_match_mode" 当前="eval_judge_model"
+E           config.json.field_order[44]: 金样="chunk_context_mode" 当前="citation_match_mode"
+E           config.json.field_order[45]: 金样="figure_vector_mode" 当前="chunk_context_mode"
+E           config.json.field_order[46]: 金样="figure_index_enabled" 当前="figure_vector_mode"
+E           config.json.field_order[47]: 金样="formula_read_enabled" 当前="figure_index_enabled"
+E           config.json.field_order[48]: 金样="github_token" 当前="formula_read_enabled"
+E           config.json.field_order[49]: 金样="tracking_interval_s" 当前="github_token"
+E           config.json.field_order[50]: 金样="memory_worker_interval_s" 当前="tracking_interval_s"
+E           config.json.field_order[51]: 金样="fade_mu" 当前="memory_worker_interval_s"
+E           config.json.field_order[52]: 金样="fade_beta_lml" 当前="fade_mu"
+E           config.json.field_order[53]: 金样="fade_beta_sml" 当前="fade_beta_lml"
+E           config.json.field_order[54]: 金样="fade_theta_promote" 当前="fade_beta_sml"
+E           config.json.field_order[55]: 金样="fade_theta_demote" 当前="fade_theta_promote"
+E           config.json.field_order[56]: 金样="ret_w_recency" 当前="fade_theta_demote"
+E           …（共 43 处差异）
+
+tests\contract\golden_store.py:57: AssertionError
+_______________ test_figure_desc_job_success_and_index_rebuild ________________
+
+parsed_paper = ('p_media_a5298fb6', {'meta': {'title': 'Media Test', 'page_count': 1, 'long_doc': False}, 'toc': [], 'blocks': [{'id'...text', 'page': 0, ...}, {'id': 'b2', 'type': 'formula', 'text': 'E=mc^2', 'latex': 'E=mc^2', ...}], 'tables': [], ...})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000230FACB7260>
+
+    def test_figure_desc_job_success_and_index_rebuild(parsed_paper, monkeypatch):
+        """成功路径：descs/reads 进 chunk 参数、索引重建、done 消息带统计、revision bump。"""
+        paper_id, _ = parsed_paper
+        calls: dict = {}
+        _seed_desc_and_read(paper_id)
+    
+        monkeypatch.setattr("app.rag.media_desc.ensure_figure_descs",
+                            lambda pid, d: calls.__setitem__("descs", (pid, d)) or (1, 0, 0))
+        monkeypatch.setattr("app.rag.media_desc.ensure_formula_reads",
+                            lambda pid, d: (1, 0, 0))
+    
+        def fake_chunk(view, figure_descs=None, formula_reads=None):
+            calls["chunk_kwargs"] = {"figure_descs": figure_descs, "formula_reads": formula_reads}
+            return [{"id": "c1", "paper_id": paper_id, "seq": 0, "text": "t", "page": 0,
+                     "bbox": [0, 0, 1, 1], "kind": "detail", "section_path": ""}]
+    
+        captured: dict = {}
+        monkeypatch.setattr("app.rag.chunking.chunk_docir", fake_chunk)
+        monkeypatch.setattr("app.rag.indexing.index_chunks",
+                            lambda pid, chunks: captured.update(pid=pid, n=len(chunks)) or len(chunks))
+    
+        rev_before = cache.get_revision()
+        job_id = jobs.submit_figure_desc(paper_id)
+        _wait_job_done(job_id)
+    
+        job = db.get_job(job_id)
+        assert job["status"] == "done"
+        assert "图描述 +1" in job["message"] and "读法 +1" in job["message"]
+        assert calls["chunk_kwargs"]["figure_descs"] == {"f1": "fig desc"}
+        assert calls["chunk_kwargs"]["formula_reads"] == {"b2": "质能等价"}
+>       assert captured == {"pid": paper_id, "n": 1}
+E       AssertionError: assert {} == {'pid': 'p_me...8fb6', 'n': 1}
+E         
+E         Right contains 2 more items:
+E         {'n': 1, 'pid': 'p_media_a5298fb6'}
+E         Use -v to get more diff
+
+tests\test_m1_media_jobs.py:88: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fitz\__init__.py:17
+  D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/contract/test_config_contract.py::test_settings_fields_contract
+FAILED tests/test_m1_media_jobs.py::test_figure_desc_job_success_and_index_rebuild
+2 failed, 1088 passed, 4 skipped, 1 warning in 414.91s (0:06:54)

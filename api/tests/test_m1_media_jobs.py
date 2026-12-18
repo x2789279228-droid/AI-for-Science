@@ -55,8 +55,11 @@ def _seed_desc_and_read(paper_id: str) -> None:
                   " VALUES('k2',?,?,?,?)", (paper_id, "b2", "质能等价", time.time()))
 
 
-def test_figure_desc_job_success_and_index_rebuild(parsed_paper, monkeypatch):
-    """成功路径：descs/reads 进 chunk 参数、索引重建、done 消息带统计、revision bump。"""
+def test_figure_desc_job_success_and_index_refresh(parsed_paper, monkeypatch):
+    """成功路径：descs/reads 落库后定向刷新图块行、done 消息带统计、revision bump。
+
+    （S2 起不再全量重建索引——每篇 6 趟嵌入 pass 的双倍成本实证；改为
+    refresh_media_chunks 只更新文本有变的图块行。）"""
     paper_id, _ = parsed_paper
     calls: dict = {}
     _seed_desc_and_read(paper_id)
@@ -65,16 +68,9 @@ def test_figure_desc_job_success_and_index_rebuild(parsed_paper, monkeypatch):
                         lambda pid, d: calls.__setitem__("descs", (pid, d)) or (1, 0, 0))
     monkeypatch.setattr("app.rag.media_desc.ensure_formula_reads",
                         lambda pid, d: (1, 0, 0))
-
-    def fake_chunk(view, figure_descs=None, formula_reads=None):
-        calls["chunk_kwargs"] = {"figure_descs": figure_descs, "formula_reads": formula_reads}
-        return [{"id": "c1", "paper_id": paper_id, "seq": 0, "text": "t", "page": 0,
-                 "bbox": [0, 0, 1, 1], "kind": "detail", "section_path": ""}]
-
     captured: dict = {}
-    monkeypatch.setattr("app.rag.chunking.chunk_docir", fake_chunk)
-    monkeypatch.setattr("app.rag.indexing.index_chunks",
-                        lambda pid, chunks: captured.update(pid=pid, n=len(chunks)) or len(chunks))
+    monkeypatch.setattr("app.rag.indexing.refresh_media_chunks",
+                        lambda pid, d: captured.update(pid=pid, refreshed=1) or 1)
 
     rev_before = cache.get_revision()
     job_id = jobs.submit_figure_desc(paper_id)
@@ -83,11 +79,10 @@ def test_figure_desc_job_success_and_index_rebuild(parsed_paper, monkeypatch):
     job = db.get_job(job_id)
     assert job["status"] == "done"
     assert "图描述 +1" in job["message"] and "读法 +1" in job["message"]
-    assert calls["chunk_kwargs"]["figure_descs"] == {"f1": "fig desc"}
-    assert calls["chunk_kwargs"]["formula_reads"] == {"b2": "质能等价"}
-    assert captured == {"pid": paper_id, "n": 1}
-    assert cache.get_revision() > rev_before
+    assert "定向刷新 1 块" in job["message"]
     assert calls["descs"][0] == paper_id
+    assert captured == {"pid": paper_id, "refreshed": 1}
+    assert cache.get_revision() > rev_before
 
 
 def test_figure_desc_job_failure_is_honest(parsed_paper, monkeypatch):

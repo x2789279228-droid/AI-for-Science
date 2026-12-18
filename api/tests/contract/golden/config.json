@@ -28,6 +28,7 @@
   "vlm_api_key",
   "vlm_model",
   "vlm_enabled",
+  "long_doc_sync_pages",
   "long_doc_index_pages",
   "mineru_chunk_pages",
   "dedup_threshold",
@@ -219,6 +220,10 @@
    "type": "<class 'bool'>"
   },
   "long_doc_index_pages": {
+   "default": 600,
+   "type": "<class 'int'>"
+  },
+  "long_doc_sync_pages": {
    "default": 120,
    "type": "<class 'int'>"
   },

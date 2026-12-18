@@ -40,6 +40,7 @@ from .library.pipeline import (
     _hit_cancel,
     _index_view,
     _run_figure_desc,
+    _run_index_tail,
     _run_parse,
     _store_paper_signature,
 )
@@ -62,6 +63,7 @@ __all__ = [
     "_refine_with_judge",
     "_rerank_pair",
     "_run_figure_desc",
+    "_run_index_tail",
     "_run_parse",
     "_run_version_diff",
     "_score_pair",
@@ -83,6 +85,7 @@ __all__ = [
     "start",
     "stop",
     "submit_figure_desc",
+    "submit_index_tail",
     "submit_parse",
     "submit_version_diff",
     "upload_pdf",
@@ -91,6 +94,9 @@ __all__ = [
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="job")
 _pool_stopped = False
 _pool_lock = threading.Lock()
+_tail_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tail")
+_tail_pool_stopped = False
+_tail_pool_lock = threading.Lock()
 
 
 def _live_pool() -> ThreadPoolExecutor:
@@ -108,6 +114,16 @@ def _live_pool() -> ThreadPoolExecutor:
         return _pool
 
 
+def _live_tail_pool() -> ThreadPoolExecutor:
+    """后段续建专用单工池（S3）：与主池隔离，stop() 时一并关闭。"""
+    global _tail_pool, _tail_pool_stopped
+    with _tail_pool_lock:
+        if _tail_pool_stopped:
+            _tail_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tail")
+            _tail_pool_stopped = False
+        return _tail_pool
+
+
 def start() -> None:
     """应用启动时调用。"""
     _live_pool()
@@ -122,10 +138,13 @@ def stop() -> None:
 
     ThreadPoolExecutor 注册了 atexit 钩子会等线程结束——不主动 shutdown 时，一次长解析
     （MinerU 超时上限 30 分钟）会让 Ctrl+C / 重启后的旧进程一直挂着。"""
-    global _pool_stopped
+    global _pool_stopped, _tail_pool_stopped
     with _pool_lock:
         _pool.shutdown(wait=False, cancel_futures=True)
         _pool_stopped = True
+    with _tail_pool_lock:
+        _tail_pool.shutdown(wait=False, cancel_futures=True)
+        _tail_pool_stopped = True
 
 
 def submit_parse(paper_id: str) -> str:
@@ -156,8 +175,23 @@ def submit_version_diff(base_id: str, target_id: str) -> str:
 def submit_figure_desc(paper_id: str) -> str:
     """深挖工程 3.2：图描述 + 公式读法作业（入库完成后异步触发，不阻塞上传）。
 
-    生成 figure_descs / formula_reads（幂等缓存）后重建该篇索引——描述/读法进
+    生成 figure_descs / formula_reads（幂等缓存）后定向刷新图块行——描述/读法进
     索引文本，展示文本不变；作业失败不影响论文入库（job message 如实标注）。"""
     job_id = db.create_job("figure_desc", paper_id=paper_id)
     _live_pool().submit(_run_figure_desc, job_id, paper_id)
+    return job_id
+
+
+def submit_index_tail(paper_id: str, page_lo: int, page_hi: int) -> str:
+    """分级索引 S3：后段正文后台续建（[page_lo, page_hi) 页窗，hi<=0 = 至末页）。
+
+    幂等：提交前清掉同篇 queued 的旧续建作业（重解析后重新提交时旧窗口作废）；
+    running 中的旧作业不强行中断（页窗删旧插新幂等，竞态窗口极小）。
+    独立单工池：续建一次可达 ~2h（嵌入限流 6.2 批/min 实测），与上传解析共享
+    2-worker 主池会占住一个 worker、演示期间上传被排队。"""
+    with db.tx() as c:
+        c.execute("UPDATE jobs SET status='cancelled', message='新的续建作业已提交，旧窗口作废' "
+                  "WHERE paper_id=? AND kind='index_tail' AND status='queued'", (paper_id,))
+    job_id = db.create_job("index_tail", paper_id=paper_id)
+    _live_tail_pool().submit(_run_index_tail, job_id, paper_id, page_lo, page_hi)
     return job_id

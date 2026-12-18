@@ -38,7 +38,13 @@ from .hybrid import (
                      hybrid_search,
                      rrf_fuse,
 )
-from .indexer import _row_to_hit, fts_search, index_chunks, refresh_media_chunks
+from .indexer import (
+                     _row_to_hit,
+                     fts_search,
+                     index_chunks,
+                     index_chunks_range,
+                     refresh_media_chunks,
+)
 from .media import _figure_vec, embed_image
 from .rerank import (
                      _RERANK_LAST_ERROR,
@@ -82,6 +88,7 @@ __all__ = [
                      "fts_search",
                      "hybrid_search",
                      "index_chunks",
+                     "index_chunks_range",
                      "last_embed_error",
                      "pack_vec",
                      "query_vector",

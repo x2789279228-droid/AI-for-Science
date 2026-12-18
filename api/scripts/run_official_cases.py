@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # 密闭（同 pytest 头部约定）：屏蔽全局凭据 env 泄漏；MINERU_ENABLED 尊重宿主机（真验收用真引擎）
 os.environ.setdefault("SCHOLAR_DATA_DIR",
                       str(Path(__file__).parent.parent / "tests" / f"_cases_{int(time.time())}"))
+os.environ.setdefault("SCHOLAR_DISABLE_INDEX_TAIL", "1")   # 后段续建 ~2h，验收脚本不等它
 for _k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_PROVIDER", "DEEPSEEK_API_KEY",
            "MINIMAX_API_KEY", "DASHSCOPE_API_KEY"):
     os.environ.setdefault(_k, "")   # setdefault：宿主机显式设置时保留（真 LLM 验收通道）

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 import time
 
@@ -276,12 +277,91 @@ def _run_parse(job_id: str, paper_id: str) -> None:
                 _jobs.submit_figure_desc(paper_id)
             except Exception as e:  # noqa: BLE001 —— 提交失败不翻转 parse 结果
                 logger.warning(f"figure_desc 作业提交失败（不阻塞 parse）: {e}", module="jobs")
+        # 分级索引 S3：后段正文后台续建（嵌入限流 ~6.2 批/min，同步做会把上传卡
+        # 一个多小时）。目标页数 env 可调（long_doc_index_pages，≤0=不限）。
+        if docir["meta"].get("long_doc") and not _index_tail_disabled():
+            try:
+                _jobs.submit_index_tail(paper_id, sync_cap or 0, _tail_hi(docir))
+            except Exception as e:  # noqa: BLE001 —— 提交失败不影响 parse 结果
+                logger.warning(f"index_tail 作业提交失败（不阻塞 parse）: {e}", module="jobs")
     except ParseCancelled:
         db.update_job(job_id, status="cancelled", message="解析已取消")
     except Exception as e:  # noqa: BLE001
         db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
     finally:
         stop_sampler.set()
+
+
+def _tail_hi(docir: dict) -> int:
+    """后段窗口上限：min(long_doc_index_pages, page_count)，≤0 视为全书。"""
+    target = int(settings.long_doc_index_pages or 0)
+    n_total = int(docir["meta"].get("page_count", 0) or 0)
+    if target <= 0 or (n_total and target > n_total):
+        return n_total
+    return target
+
+
+def _index_tail_disabled() -> bool:
+    """SCHOLAR_DISABLE_INDEX_TAIL=1 关闭自动续建（官方用例脚本 / 测试密闭环境）。"""
+    return os.environ.get("SCHOLAR_DISABLE_INDEX_TAIL", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _run_index_tail(job_id: str, paper_id: str, page_lo: int, page_hi: int) -> None:
+    """后台续建作业（分级索引 S3）：把 [page_lo, page_hi) 的正文补进索引。
+
+    同步段只有前 sync_pages 页，目录层已随同步段覆盖全书章节；本作业补后段
+    正文/表/图块。幂等：页窗删旧插新（index_chunks_range，含 FTS 影子行），重复
+    提交/重跑安全；页窗边界以块级页码切齐。取消：嵌入分段循环里逐段协作式查。
+    注意：重解析期间已 running 的旧续建作业不互斥（窗口极小，且行为幂等）——
+    提交侧已清掉 queued 旧作业。"""
+    if _hit_cancel(job_id, "排队"):
+        return
+    try:
+        from ..rag.chunking import chunk_docir
+        path = DOCIR_DIR / f"{paper_id}.json"
+        docir = json.loads(path.read_text(encoding="utf-8"))
+        if not docir.get("meta", {}).get("long_doc"):
+            db.update_job(job_id, status="done", progress=1.0, message="非长文档，无需续建")
+            return
+        n_total = int(docir["meta"].get("page_count", 0) or 0)
+        hi = min(page_hi, n_total) if (page_hi and page_hi > 0 and n_total) else page_hi
+        lo = max(int(page_lo or 0), 0)
+        if hi and hi <= lo:
+            db.update_job(job_id, status="done", progress=1.0,
+                          message=f"目标覆盖 ≤ 同步段（p{lo}），无需续建")
+            return
+        descs = {x["figure_id"]: x["descr"] for x in db.query(
+            "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (paper_id,))}
+        reads = {x["block_id"]: x["reading"] for x in db.query(
+            "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (paper_id,))}
+        window = {**docir,
+                  "blocks": [b for b in docir.get("blocks", []) if lo <= b.get("page", 0) < (hi or 10 ** 9)],
+                  "tables": [t for t in docir.get("tables", []) if lo <= t.get("page", 0) < (hi or 10 ** 9)],
+                  "figures": [f for f in docir.get("figures", []) if lo <= f.get("page", 0) < (hi or 10 ** 9)]}
+        chunks = chunk_docir(window, figure_descs=descs, formula_reads=reads)
+        hi_label = str(hi) if hi else "末页"
+        # 嵌入耗时粗估：块数 × 3 列 ÷ 8/批 ÷ 6.2 批/min（S0 基线实测有效吞吐）
+        est_min = int(len(chunks) * 3 / 8 / 6.2) if chunks else 0
+        db.update_job(job_id, status="running", progress=0.02,
+                      message=f"后段索引 p{lo + 1}-{hi_label}：{len(chunks)} 块（嵌入约 {est_min} 分钟）")
+
+        def _progress(frac: float) -> None:
+            db.update_job(job_id, progress=round(min(0.02 + 0.96 * frac, 0.99), 3),
+                          message=f"后段索引 p{lo + 1}-{hi_label}：嵌入 {int(frac * 100)}%")
+
+        def _cancel() -> None:
+            if _hit_cancel(job_id, "后段嵌入"):
+                raise ParseCancelled("后段索引已取消")
+
+        n = indexing.index_chunks_range(paper_id, chunks, page_lo=lo, page_hi=hi or 0,
+                                        progress=_progress, cancel_cb=_cancel)
+        cache.bump_revision()
+        db.update_job(job_id, status="done", progress=1.0,
+                      message=f"后段索引完成：p{lo + 1}-{hi_label} 落库 {n} 块（全书检索覆盖）")
+    except ParseCancelled:
+        db.update_job(job_id, status="cancelled", message="后段索引已取消")
+    except Exception as e:  # noqa: BLE001
+        db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
 
 
 # ---------- 论文级签名（语义去重输入） ----------
