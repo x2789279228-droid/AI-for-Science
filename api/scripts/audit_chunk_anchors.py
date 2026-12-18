@@ -37,7 +37,18 @@ def _audit_paper_impl(con: sqlite3.Connection, docir_dir: Path, pid: str) -> dic
     if not path.is_file():
         return None
     docir = json.loads(path.read_text(encoding="utf-8"))
-    bpage: dict[str, int] = {b["id"]: b.get("page", 0) for b in docir.get("blocks", []) if b.get("id")}
+    # id→页映射覆盖三个 id 空间：正文块 b* / 表 t* / 图 f*（表/图块引用各自 id，
+    # 旧口径只映射正文块会把 18 个表块锚误判为悬空——分级索引 S4 实证）
+    bpage: dict[str, int] = {}
+    for b in docir.get("blocks", []):
+        if b.get("id"):
+            bpage[b["id"]] = b.get("page", 0)
+    for t in docir.get("tables", []):
+        if t.get("id"):
+            bpage.setdefault(t["id"], t.get("page", 0))
+    for f in docir.get("figures", []):
+        if f.get("id"):
+            bpage.setdefault(f["id"], f.get("page", 0))
     rows = con.execute(
         "SELECT page, kind, block_ids FROM chunks WHERE paper_id=?", (pid,)).fetchall()
 
@@ -52,7 +63,15 @@ def _audit_paper_impl(con: sqlite3.Connection, docir_dir: Path, pid: str) -> dic
         page = int(page or 0)
         max_labeled = max(max_labeled, page)
         ids = json.loads(bids_raw or "[]")
-        real = sorted({bpage[i] for i in ids if i in bpage})
+        # 排除伪块锚（S1-2 重叠尾巴：首 id 指上一 chunk 尾块，页码早于内容页是
+        # 合法继承——页锚本身取真实内容首块页）。判定：首 id 页 < 其余最小页时剔除。
+        ids = list(ids)
+        if len(ids) > 1 and ids[0] in bpage and bpage[ids[0]] < min(
+                (bpage[i] for i in ids[1:] if i in bpage), default=10 ** 9):
+            ids_body = ids[1:]
+        else:
+            ids_body = ids
+        real = sorted({bpage[i] for i in ids_body if i in bpage})
         missing_ids += len([i for i in ids if i not in bpage])
         if not real:
             continue
