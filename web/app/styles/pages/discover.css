@@ -1,0 +1,114 @@
+/* ============================================================
+ * 检索发现页（discover）— v4 清言式设计系统 · 阶段二
+ * 页面级样式，前缀 .ds-；卡片 / 行 / 输入 / 标签页等基元复用 ui.css。
+ * 分区：说明与状态 / 搜索区 / 结果列表 / 参考文献下钻 / 追踪订阅 / 推荐流。
+ * ============================================================ */
+
+/* ============ 说明与状态 ============ */
+/* 卡片首句说明：14/24 ink-2 */
+.ds-lead {
+  font-size: var(--text-md); line-height: var(--lh-relaxed);
+  color: var(--ink-2); margin: 0 0 var(--space-3);
+}
+/* 状态行（多源检索中 / [arxiv] / 检索完成 / 请求失败等） */
+.ds-status { margin: var(--space-2) 0 0; }
+/* 出错态：alert 基元内嵌状态行 */
+p.ds-status.alert { margin: var(--space-2) 0 0; align-items: center; }
+/* 空态提示文字 */
+.ds-note {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  color: var(--ink-3); margin: 0;
+}
+
+/* ============ 搜索区 ============ */
+/* auto 闭环勾选 + 联动按钮一行 */
+.ds-opt-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2); margin-top: var(--space-2);
+}
+/* 检索完成后的跳转链接 */
+.ds-follow {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.ds-link {
+  display: inline-flex; align-items: center; gap: var(--space-05);
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  color: var(--link); text-decoration: none;
+}
+.ds-link:hover { color: var(--link-hover); }
+/* 空态演示词一行（试试: + 示例检索） */
+.ds-hint-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-15);
+}
+
+/* ============ 结果列表（行基元） ============ */
+.ds-results { padding-bottom: var(--space-2); }
+/* 元数据芯片一行（来源 / 被引 / arXiv 号 / 复现仓库 / 未解析） */
+.ds-meta {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.ds-meta .chip svg { flex: none; }
+/* 摘要节选 */
+.ds-abs {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  color: var(--ink-2); margin: var(--space-1) 0 0;
+}
+/* 未解析条目整体降权呈现 */
+.ds-row-soft { opacity: 0.65; }
+/* 已选中（下载完成）的行内主操作 */
+.ds-on {
+  background: var(--hover-2); border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+/* ============ 参考文献下钻 ============ */
+/* BibTeX/RIS 粘贴框：等宽小字 */
+.ds-refs-in {
+  width: 100%; min-height: 100px;
+  font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--lh-sm);
+}
+/* 主操作行：解析按钮 + 库内导入下拉 + 可逆过滤开关 */
+.ds-acts-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2); margin-top: var(--space-2);
+}
+/* 参考文献条目卡：内边距收紧 */
+.ds-ref { padding: var(--space-4); }
+/* 凑数引用（过滤恢复显示时）降权呈现 */
+.ds-ref-cheap { opacity: 0.6; }
+
+/* ============ 追踪订阅 ============ */
+/* 订阅名 / 类型 / 值 / 订阅 / 刷新一行（窄屏换行） */
+.ds-track-row { flex-wrap: wrap; }
+.ds-in-name { width: 160px; flex: none; }
+/* 已有订阅芯片流式排布 */
+.ds-subs {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2); margin-top: var(--space-25);
+}
+.ds-sub-del {
+  margin-left: var(--space-2); cursor: pointer;
+  color: var(--ink-3); text-decoration: underline;
+}
+/* 真 <button>（原 <a> 无 href 不可聚焦）：去掉按钮默认底色与边框 */
+button.ds-sub-del { background: none; border: 0; padding: 0; font: inherit; }
+.ds-sub-del:hover { color: var(--ink); }
+
+/* ============ 推荐流 ============ */
+/* 推荐理由（火花图标 + 文字） */
+.ds-reason {
+  display: flex; align-items: center; gap: var(--space-1);
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  color: var(--ink-2); margin: var(--space-1) 0 0;
+}
+.ds-reason svg { flex: none; color: var(--ink-3); }
+/* 赞踩反馈后的选中态 */
+.ds-vote-yes {
+  background: var(--ok-soft); border-color: transparent; color: var(--ok);
+}
+.ds-vote-no {
+  background: var(--warn-soft); border-color: transparent; color: var(--warn);
+}

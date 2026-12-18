@@ -1,0 +1,11 @@
+{
+ "checkpoints": "checkpoints.db",
+ "ckpt_under_data": true,
+ "data_dir_is_root": true,
+ "db": "scholar.db",
+ "db_under_data": true,
+ "docir": "docir",
+ "docir_under_data": true,
+ "uploads": "uploads",
+ "uploads_under_data": true
+}

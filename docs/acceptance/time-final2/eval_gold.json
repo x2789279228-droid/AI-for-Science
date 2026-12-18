@@ -1,0 +1,2459 @@
+{
+  "time": "2026-11-29 17:42:43",
+  "paper_id": "p_5e84333e8e1d",
+  "recall_at5": 0.9,
+  "recall_at10": 0.9,
+  "ndcg_at10": 0.835,
+  "mrr_at10": 0.9,
+  "strict_recall_at5": 0.9,
+  "mrr_at5": 0.9,
+  "recall_at5_detail": {
+    "How many GPUs were the base models trained on?": 1,
+    "How long did the big model train for?": 1,
+    "What BLEU score did the big model achieve on EN-DE?": 1,
+    "What attention mechanism computes in constant memory?": 1,
+    "Which optimizer was used?": 1,
+    "What learning rate schedule was applied?": 1,
+    "What is the dropout applied to the sum of embeddings?": 1,
+    "How many encoder and decoder layers?": 1,
+    "What is the model dimension d_model?": 0,
+    "Which regularization prevented overfitting?": 1
+  },
+  "zh_top8_hit": 1.0,
+  "zh_dense_retry": 0,
+  "zh_nonempty": 5,
+  "retrieval_detail": {
+    "en": [
+      {
+        "question": "How many GPUs were the base models trained on?",
+        "gold_keywords": [
+          "P100"
+        ],
+        "hit": true,
+        "strict_hit": false,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_cb1fed904422",
+            "page": 8,
+            "score": 0.031746,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "score": 0.030769,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_24dc79da9699",
+            "page": 8,
+            "score": 0.029211,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_56887c919e7b",
+            "page": 1,
+            "score": 0.029199,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          },
+          {
+            "chunk_id": "c_57eb4ff6ebe2",
+            "page": 8,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_f352d5059006",
+            "page": 8,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_68c945e11ff4",
+            "page": 2,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+          },
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          }
+        ]
+      },
+      {
+        "question": "How long did the big model train for?",
+        "gold_keywords": [
+          "3.5"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_cb1fed904422",
+            "page": 8,
+            "score": 0.032266,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "score": 0.032266,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_24dc79da9699",
+            "page": 8,
+            "score": 0.030777,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_cf800541b4ad",
+            "page": 9,
+            "score": 0.03055,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+          },
+          {
+            "chunk_id": "c_f352d5059006",
+            "page": 8,
+            "score": 0.03009,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_ad4050868023",
+            "page": 6,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencie"
+          },
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_a1457b04b3cb",
+            "page": 2,
+            "score": 0.014925,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Introduction（pp.1-1）：Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly estab"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "score": 0.014706,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          }
+        ]
+      },
+      {
+        "question": "What BLEU score did the big model achieve on EN-DE?",
+        "gold_keywords": [
+          "28.4"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_24dc79da9699",
+            "page": 8,
+            "score": 0.032522,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_cb1fed904422",
+            "page": 8,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_56887c919e7b",
+            "page": 1,
+            "score": 0.031498,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.031025,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_cf800541b4ad",
+            "page": 9,
+            "score": 0.030769,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+          },
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "score": 0.028992,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_57eb4ff6ebe2",
+            "page": 8,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_7ee0ae8ee5dd",
+            "page": 1,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          }
+        ]
+      },
+      {
+        "question": "What attention mechanism computes in constant memory?",
+        "gold_keywords": [
+          "length",
+          "constant"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_a7ef1abd0c39",
+            "page": 6,
+            "score": 0.032002,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "length between any two input and output positions in networks composed of the\ndifferent layer types.\nAs noted in Table 1, a self-attention layer connects all po"
+          },
+          {
+            "chunk_id": "c_0052b6db2b82",
+            "page": 2,
+            "score": 0.031778,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutio"
+          },
+          {
+            "chunk_id": "c_908800a03e79",
+            "page": 2,
+            "score": 0.031319,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "n-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2.\nSelf-attention, sometimes called intra-attention is an atte"
+          },
+          {
+            "chunk_id": "c_68c945e11ff4",
+            "page": 2,
+            "score": 0.031025,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+          },
+          {
+            "chunk_id": "c_12e2a8472a19",
+            "page": 4,
+            "score": 0.030622,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "o n } ( Q , K , V ) = \\mathrm { s o f t m a x } ( \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } ) V\nThe two most commonly used attention functions are additive "
+          },
+          {
+            "chunk_id": "c_a8c3999074bd",
+            "page": 10,
+            "score": 0.029911,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeling. arXiv preprint a"
+          },
+          {
+            "chunk_id": "c_413fa5de3598",
+            "page": 8,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "To evaluate the importance of different components of the Transformer, we varied our base model\nin different ways, measuring the change in performance on Englis"
+          },
+          {
+            "chunk_id": "c_d367b4e7423e",
+            "page": 6,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "f\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence\nlengthnis smaller than the representation dimensionalityd, "
+          },
+          {
+            "chunk_id": "c_68832f98eeeb",
+            "page": 6,
+            "score": 0.015152,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t1 · 1 · Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations\nfor different layer types.nis the sequence length,d"
+          },
+          {
+            "chunk_id": "c_7ee0ae8ee5dd",
+            "page": 1,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          }
+        ]
+      },
+      {
+        "question": "Which optimizer was used?",
+        "gold_keywords": [
+          "Adam"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "score": 0.031258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "score": 0.031025,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_c29f7d8f4138",
+            "page": 10,
+            "score": 0.029211,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used"
+          },
+          {
+            "chunk_id": "c_d367b4e7423e",
+            "page": 6,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "f\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence\nlengthnis smaller than the representation dimensionalityd, "
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_f352d5059006",
+            "page": 8,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_e90e4a592766",
+            "page": 7,
+            "score": 0.015152,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_b19e055e32ad",
+            "page": 10,
+            "score": 0.014925,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent"
+          }
+        ]
+      },
+      {
+        "question": "What learning rate schedule was applied?",
+        "gold_keywords": [
+          "warmup"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "score": 0.032002,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "score": 0.03125,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_2cbbf03c3376",
+            "page": 5,
+            "score": 0.016129,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.015873,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_51171575b05d",
+            "page": 10,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Lapata. Long short-term memory-networks for machine\nreading. arXiv preprint arXiv:1601.06733, 2016.\n[5] Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fe"
+          },
+          {
+            "chunk_id": "c_e90e4a592766",
+            "page": 7,
+            "score": 0.015385,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_64ccd94fc690",
+            "page": 10,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv "
+          },
+          {
+            "chunk_id": "c_0a7eef206c76",
+            "page": 9,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select th"
+          },
+          {
+            "chunk_id": "c_725c69e1d43d",
+            "page": 10,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "event neural networks from overfitting. Journal of Machine\nLearning Research, 15(1):1929–1958, 2014.\n[34] Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and "
+          }
+        ]
+      },
+      {
+        "question": "What is the dropout applied to the sum of embeddings?",
+        "gold_keywords": [
+          "residual"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_e90e4a592766",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_57eb4ff6ebe2",
+            "page": 8,
+            "score": 0.031258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_87b339690023",
+            "page": 5,
+            "score": 0.030579,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimensiond _ { \\mathrm { "
+          },
+          {
+            "chunk_id": "c_2f0b0e37aa3c",
+            "page": 3,
+            "score": 0.029911,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.029857,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_ef12db1521ad",
+            "page": 6,
+            "score": 0.02967,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information abou"
+          },
+          {
+            "chunk_id": "c_2a6fef54ea65",
+            "page": 10,
+            "score": 0.029644,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ence on\nComputational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July\n2006.\n[30] Ofir Press and Lior Wolf. Using the output embedding t"
+          },
+          {
+            "chunk_id": "c_46738f5fb414",
+            "page": 3,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. "
+          },
+          {
+            "chunk_id": "c_2cbbf03c3376",
+            "page": 5,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          }
+        ]
+      },
+      {
+        "question": "How many encoder and decoder layers?",
+        "gold_keywords": [
+          "6",
+          "six"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_2f0b0e37aa3c",
+            "page": 3,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_0b48384de1a6",
+            "page": 5,
+            "score": 0.032018,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nan"
+          },
+          {
+            "chunk_id": "c_5163e895be14",
+            "page": 2,
+            "score": 0.031746,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representa"
+          },
+          {
+            "chunk_id": "c_0493e226ef9e",
+            "page": 3,
+            "score": 0.030886,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Encoder: The encoder is composed of a stack ofN = 6identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the "
+          },
+          {
+            "chunk_id": "c_2cbbf03c3376",
+            "page": 5,
+            "score": 0.03031,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_313f32144c4f",
+            "page": 2,
+            "score": 0.029199,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Model Architecture（pp.1-1）：Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an i"
+          },
+          {
+            "chunk_id": "c_b19e055e32ad",
+            "page": 10,
+            "score": 0.015625,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent"
+          },
+          {
+            "chunk_id": "c_c29f7d8f4138",
+            "page": 10,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used"
+          },
+          {
+            "chunk_id": "c_6e7fd399926f",
+            "page": 6,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In this section we compare various aspects of self-attention layers to the recurrent and convolu-\ntional layers commonly used for mapping one variable-length se"
+          },
+          {
+            "chunk_id": "c_87b339690023",
+            "page": 5,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimensiond _ { \\mathrm { "
+          }
+        ]
+      },
+      {
+        "question": "What is the model dimension d_model?",
+        "gold_keywords": [
+          "512"
+        ],
+        "hit": false,
+        "strict_hit": true,
+        "first_hit_rank": 0,
+        "first_hit_rank_at10": 0,
+        "top10": [
+          {
+            "chunk_id": "c_68832f98eeeb",
+            "page": 6,
+            "score": 0.039683,
+            "kind": "table",
+            "table_boosted": true,
+            "text": "[表格 t1 · 1 · Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations\nfor different layer types.nis the sequence length,d"
+          },
+          {
+            "chunk_id": "c_e20bd0faadb5",
+            "page": 6,
+            "score": 0.032266,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": ", 2 i + 1 ) } = c o s ( p o s / 1 0 0 0 0 ^ { 2 i / d _ { \\mathrm { m o d e l } } } ) } \\end{array}\nwhere pos is the position andiis the dimension. That is, eac"
+          },
+          {
+            "chunk_id": "c_28e7ca132871",
+            "page": 4,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": ", WV ∈ Rdmodel×dv\nandW ^ { O } \\in \\mathbb R ^ { h d _ { v } \\times d _ { \\mathrm { m o d e l } } }.\nIn this work we employh \\ : = \\ : 8parallel attention layer"
+          },
+          {
+            "chunk_id": "c_ef12db1521ad",
+            "page": 6,
+            "score": 0.03125,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information abou"
+          },
+          {
+            "chunk_id": "c_87b339690023",
+            "page": 5,
+            "score": 0.030536,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimensiond _ { \\mathrm { "
+          },
+          {
+            "chunk_id": "c_277e905df99e",
+            "page": 4,
+            "score": 0.029418,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Instead of performing a single attention function withd _ { \\mathrm { m o d e l } }-dimensional keys, values and queries,\nwe found it beneficial to linearly pro"
+          },
+          {
+            "chunk_id": "c_2f0b0e37aa3c",
+            "page": 3,
+            "score": 0.016393,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_0493e226ef9e",
+            "page": 3,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Encoder: The encoder is composed of a stack ofN = 6identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the "
+          },
+          {
+            "chunk_id": "c_cb1fed904422",
+            "page": 8,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_57eb4ff6ebe2",
+            "page": 8,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          }
+        ]
+      },
+      {
+        "question": "Which regularization prevented overfitting?",
+        "gold_keywords": [
+          "dropout"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_e90e4a592766",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_2a6fef54ea65",
+            "page": 10,
+            "score": 0.031258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ence on\nComputational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July\n2006.\n[30] Ofir Press and Lior Wolf. Using the output embedding t"
+          },
+          {
+            "chunk_id": "c_725c69e1d43d",
+            "page": 10,
+            "score": 0.030777,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "event neural networks from overfitting. Journal of Machine\nLearning Research, 15(1):1929–1958, 2014.\n[34] Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and "
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "score": 0.030331,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "score": 0.015873,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_aa6f441d5e76",
+            "page": 2,
+            "score": 0.015385,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], a"
+          },
+          {
+            "chunk_id": "c_0e6c80026f77",
+            "page": 5,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "position in the decoder to attend to\nall positions in the decoder up to and including that position.\nWe need to prevent leftward\ninformation flow in the decoder"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_57eb4ff6ebe2",
+            "page": 8,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          }
+        ]
+      }
+    ],
+    "zh": [
+      {
+        "question": "注意力机制是怎么计算的？",
+        "gold_keyword": "attention",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_46738f5fb414",
+            "page": 3,
+            "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. "
+          },
+          {
+            "chunk_id": "c_12e2a8472a19",
+            "page": 4,
+            "text": "o n } ( Q , K , V ) = \\mathrm { s o f t m a x } ( \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } ) V\nThe two most commonly used attention functions are additive "
+          },
+          {
+            "chunk_id": "c_41a7419e09fe",
+            "page": 4,
+            "text": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of\nqueries and keys of dimensiond _ { k }, and values of dimensio"
+          },
+          {
+            "chunk_id": "c_0b48384de1a6",
+            "page": 5,
+            "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nan"
+          },
+          {
+            "chunk_id": "c_1cae9b139269",
+            "page": 4,
+            "text": "resentation\nsubspaces at different positions. With a single attention head, averaging inhibits this.\n\\begin{array} { r } { \\begin{array} { r l } & { \\mathrm { M"
+          },
+          {
+            "chunk_id": "c_277e905df99e",
+            "page": 4,
+            "text": "Instead of performing a single attention function withd _ { \\mathrm { m o d e l } }-dimensional keys, values and queries,\nwe found it beneficial to linearly pro"
+          },
+          {
+            "chunk_id": "c_75c423001172",
+            "page": 4,
+            "text": "fficient in practice, since it can be implemented using highly optimized\nmatrix multiplication code.\nWhile for small values ofd _ { k }the two mechanisms perfor"
+          },
+          {
+            "chunk_id": "c_908800a03e79",
+            "page": 2,
+            "text": "n-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2.\nSelf-attention, sometimes called intra-attention is an atte"
+          }
+        ]
+      },
+      {
+        "question": "训练用了多少块 GPU？",
+        "gold_keyword": "GPU",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_f352d5059006",
+            "page": 8,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_aa6f441d5e76",
+            "page": 2,
+            "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], a"
+          },
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_0052b6db2b82",
+            "page": 2,
+            "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutio"
+          },
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_cb1fed904422",
+            "page": 8,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_56887c919e7b",
+            "page": 1,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          }
+        ]
+      },
+      {
+        "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+        "gold_keyword": "BLEU",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_56887c919e7b",
+            "page": 1,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          },
+          {
+            "chunk_id": "c_cb1fed904422",
+            "page": 8,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_24dc79da9699",
+            "page": 8,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_7ee0ae8ee5dd",
+            "page": 1,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          },
+          {
+            "chunk_id": "c_4515a82548b2",
+            "page": 7,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_c29f7d8f4138",
+            "page": 10,
+            "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used"
+          },
+          {
+            "chunk_id": "c_57eb4ff6ebe2",
+            "page": 8,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          }
+        ]
+      },
+      {
+        "question": "编码器和解码器各有几层？",
+        "gold_keyword": "encoder",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_0493e226ef9e",
+            "page": 3,
+            "text": "Encoder: The encoder is composed of a stack ofN = 6identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the "
+          },
+          {
+            "chunk_id": "c_2f0b0e37aa3c",
+            "page": 3,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_0b48384de1a6",
+            "page": 5,
+            "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nan"
+          },
+          {
+            "chunk_id": "c_2cbbf03c3376",
+            "page": 5,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_5163e895be14",
+            "page": 2,
+            "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representa"
+          },
+          {
+            "chunk_id": "c_313f32144c4f",
+            "page": 2,
+            "text": "[章节概览] Model Architecture（pp.1-1）：Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an i"
+          },
+          {
+            "chunk_id": "c_6e7fd399926f",
+            "page": 6,
+            "text": "In this section we compare various aspects of self-attention layers to the recurrent and convolu-\ntional layers commonly used for mapping one variable-length se"
+          },
+          {
+            "chunk_id": "c_b19e055e32ad",
+            "page": 10,
+            "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent"
+          }
+        ]
+      },
+      {
+        "question": "使用了什么优化器？",
+        "gold_keyword": "Adam",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_a1ac99c368e7",
+            "page": 7,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_21345d12783a",
+            "page": 7,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_a87cf54f7bf2",
+            "page": 8,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_e90e4a592766",
+            "page": 7,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_7ee0ae8ee5dd",
+            "page": 1,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          },
+          {
+            "chunk_id": "c_98735d0693e5",
+            "page": 7,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_c29f7d8f4138",
+            "page": 10,
+            "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used"
+          },
+          {
+            "chunk_id": "c_2a6fef54ea65",
+            "page": 10,
+            "text": "ence on\nComputational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July\n2006.\n[30] Ofir Press and Lior Wolf. Using the output embedding t"
+          }
+        ]
+      }
+    ]
+  },
+  "refusal_accuracy": 1.0,
+  "generative": {
+    "claims": {
+      "total": 91,
+      "supported": 84,
+      "needs_check": 2,
+      "unsupported": 5
+    },
+    "supported_ratio": 0.92,
+    "hallucination_rate": 0.05,
+    "anchor_precision": 0.9,
+    "anchor_claims": 93,
+    "quote_unverified_rate": 0.03,
+    "anchor_detail_sample": [
+      {
+        "q": "How many GPUs were the base mo",
+        "block_id": "b73",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "How many GPUs were the base mo",
+        "block_id": "b17",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "How many GPUs were the base mo",
+        "block_id": "b73",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "How long did the big model tra",
+        "block_id": "b73",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "How long did the big model tra",
+        "block_id": "b84",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What BLEU score did the big mo",
+        "block_id": "b12",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What BLEU score did the big mo",
+        "block_id": "b84",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What BLEU score did the big mo",
+        "block_id": null,
+        "pass": false,
+        "reason": "no_block_anchor"
+      },
+      {
+        "q": "What BLEU score did the big mo",
+        "block_id": "b12",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What BLEU score did the big mo",
+        "block_id": "b84",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What BLEU score did the big mo",
+        "block_id": "b84",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b36",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b36",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b36",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b36",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b19",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b19",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b19",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b19",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b64",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What attention mechanism compu",
+        "block_id": "b64",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "Which optimizer was used?",
+        "block_id": "b75",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "Which optimizer was used?",
+        "block_id": "b75",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "Which optimizer was used?",
+        "block_id": null,
+        "pass": false,
+        "reason": "no_block_anchor"
+      },
+      {
+        "q": "Which optimizer was used?",
+        "block_id": "b77",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "Which optimizer was used?",
+        "block_id": "b77",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What learning rate schedule wa",
+        "block_id": null,
+        "pass": false,
+        "reason": "no_block_anchor"
+      },
+      {
+        "q": "What learning rate schedule wa",
+        "block_id": "b77",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What learning rate schedule wa",
+        "block_id": "b77",
+        "block_span": false,
+        "pass": true
+      },
+      {
+        "q": "What learning rate schedule wa",
+        "block_id": "b96",
+        "block_span": false,
+        "pass": true
+      }
+    ],
+    "best_anchors_ok": true,
+    "stream_usage": {
+      "model": "doubao-seed-2.1-lite",
+      "prompt_tokens": 2411,
+      "completion_tokens": 207,
+      "latency_ms": 4531
+    }
+  },
+  "generative_trace": {
+    "question": "How many GPUs were the base models trained on?",
+    "answer": "The base models were trained on one machine equipped with 8 NVIDIA P100 GPUs[E1]. This is further corroborated by the description that the Transformer architecture can reach new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs[E3], which matches the recorded 12-hour total training duration of the base models[E1].",
+    "mode": "generative",
+    "claims": [
+      {
+        "text": "The base models were trained on one machine equipped with 8 NVIDIA P100 GPUs.",
+        "status": "supported",
+        "support": [
+          {
+            "eid": "E1",
+            "page": 7,
+            "section_path": "Hardware and Schedule",
+            "chunk_id": "c_98735d0693e5",
+            "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+            "block_id": "b73",
+            "block_bbox": [
+              0.1732,
+              0.6111,
+              0.8252,
+              0.6818
+            ]
+          }
+        ],
+        "quote_coverages": [
+          1.0
+        ],
+        "quote_status": "verified",
+        "quote_coverage": 1.0,
+        "semantic_status": "yes"
+      },
+      {
+        "text": "The Transformer architecture can reach new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+        "status": "supported",
+        "support": [
+          {
+            "eid": "E3",
+            "page": 2,
+            "section_path": "Introduction",
+            "chunk_id": "c_68c945e11ff4",
+            "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+            "block_id": "b17",
+            "block_bbox": [
+              0.1748,
+              0.3775,
+              0.8252,
+              0.4331
+            ]
+          }
+        ],
+        "quote_coverages": [
+          1.0
+        ],
+        "quote_status": "verified",
+        "quote_coverage": 1.0,
+        "semantic_status": "yes"
+      },
+      {
+        "text": "The base models had a recorded total training duration of 12 hours.",
+        "status": "supported",
+        "support": [
+          {
+            "eid": "E1",
+            "page": 7,
+            "section_path": "Hardware and Schedule",
+            "chunk_id": "c_98735d0693e5",
+            "quote": "We trained the base models for a total of 100,000 steps or 12 hours.",
+            "block_id": "b73",
+            "block_bbox": [
+              0.1732,
+              0.6111,
+              0.8252,
+              0.6818
+            ]
+          }
+        ],
+        "quote_coverages": [
+          1.0
+        ],
+        "quote_status": "verified",
+        "quote_coverage": 1.0,
+        "semantic_status": "yes"
+      }
+    ],
+    "anchors": {
+      "E1": {
+        "page": 7,
+        "section_path": "Hardware and Schedule",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1732,
+          0.6111,
+          0.8252,
+          0.6818
+        ],
+        "chunk_id": "c_98735d0693e5",
+        "block_ids": [
+          "b73"
+        ]
+      },
+      "E2": {
+        "page": 8,
+        "section_path": "Machine Translation",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1748,
+          0.5253,
+          0.8252,
+          0.6086
+        ],
+        "chunk_id": "c_cb1fed904422",
+        "block_ids": [
+          "b84",
+          "b85"
+        ]
+      },
+      "E3": {
+        "page": 2,
+        "section_path": "Introduction",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1748,
+          0.1225,
+          0.8252,
+          0.1919
+        ],
+        "chunk_id": "c_68c945e11ff4",
+        "block_ids": [
+          "b15",
+          "b16",
+          "b17"
+        ]
+      },
+      "E4": {
+        "page": 1,
+        "section_path": "_front",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1993,
+          0.0896,
+          0.799,
+          0.1427
+        ],
+        "chunk_id": "c_56887c919e7b",
+        "block_ids": [
+          "b12"
+        ]
+      },
+      "E5": {
+        "page": 8,
+        "section_path": "Machine Translation",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1748,
+          0.5253,
+          0.8252,
+          0.6086
+        ],
+        "chunk_id": "c_a87cf54f7bf2",
+        "block_ids": [
+          "b85",
+          "b86"
+        ]
+      },
+      "E6": {
+        "page": 7,
+        "section_path": "Training Data and Batching",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1732,
+          0.4684,
+          0.8268,
+          0.5669
+        ],
+        "chunk_id": "c_4515a82548b2",
+        "block_ids": [
+          "b71"
+        ]
+      },
+      "E7": {
+        "page": 8,
+        "section_path": "Machine Translation",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.1748,
+          0.5253,
+          0.8252,
+          0.6086
+        ],
+        "chunk_id": "c_f352d5059006",
+        "block_ids": [
+          "b86",
+          "b87"
+        ]
+      },
+      "E8": {
+        "page": 8,
+        "section_path": "Results",
+        "paper_id": "p_5e84333e8e1d",
+        "paper_label": "",
+        "bbox": [
+          0.2092,
+          0.1174,
+          0.7892,
+          0.3081
+        ],
+        "chunk_id": "c_24dc79da9699",
+        "block_ids": [
+          "t2"
+        ]
+      }
+    },
+    "guardrails": [
+      "fast_path_plan"
+    ],
+    "elapsed_s": 25.3,
+    "conversation_id": "gold_ea898f9b",
+    "thread_id": "gold_ea898f9b:1",
+    "model": "doubao-seed-2.1-lite",
+    "usage": {
+      "prompt_tokens": 2411,
+      "completion_tokens": 207,
+      "latency_ms": 4531
+    }
+  },
+  "replay_race": {
+    "rounds": 10,
+    "ok": 10,
+    "detail": [
+      {
+        "round": 1,
+        "status": 200,
+        "events": 159
+      },
+      {
+        "round": 2,
+        "status": 200,
+        "events": 106
+      },
+      {
+        "round": 3,
+        "status": 200,
+        "events": 168
+      },
+      {
+        "round": 4,
+        "status": 200,
+        "events": 146
+      },
+      {
+        "round": 5,
+        "status": 200,
+        "events": 94
+      },
+      {
+        "round": 6,
+        "status": 200,
+        "events": 109
+      },
+      {
+        "round": 7,
+        "status": 200,
+        "events": 169
+      },
+      {
+        "round": 8,
+        "status": 200,
+        "events": 163
+      },
+      {
+        "round": 9,
+        "status": 200,
+        "events": 142
+      },
+      {
+        "round": 10,
+        "status": 200,
+        "events": 188
+      }
+    ]
+  },
+  "translate": [
+    {
+      "page": 0,
+      "ok": true,
+      "elapsed_s": 0.0,
+      "cached_blocks": 98,
+      "within_60s": true
+    },
+    {
+      "page": 1,
+      "ok": true,
+      "elapsed_s": 0.0,
+      "cached_blocks": 98,
+      "within_60s": true
+    }
+  ],
+  "compare": {
+    "ok": true,
+    "questions": 3,
+    "rows": null,
+    "cells": 12,
+    "found": 11,
+    "coverage": 0.92,
+    "eid_coverage": 1.0,
+    "claims": 26,
+    "unsupported_ratio": 0.04,
+    "quote_unverified_rate": 0.0,
+    "gold_cell_acc": 1.0,
+    "missing_honest": 1.0,
+    "cell_quote_provenance": 0.45,
+    "fabrication": false,
+    "questions_detail": [
+      {
+        "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+        "ok": true,
+        "rows": 2,
+        "cells": 4,
+        "found": 4,
+        "elapsed_s": 56.1,
+        "p_labels": true,
+        "one_sided": false,
+        "gold_eval": {
+          "gold_cells": [
+            {
+              "label": "P1",
+              "expect": "found",
+              "pass": true,
+              "row_matched": true,
+              "cell_found": true
+            },
+            {
+              "label": "P2",
+              "expect": "found",
+              "pass": true,
+              "row_matched": true,
+              "cell_found": true
+            }
+          ],
+          "gold_pass": 2,
+          "gold_total": 2,
+          "missing_total": 0,
+          "missing_pass": 0,
+          "fabrication": false
+        },
+        "answer_full": "### 预训练目标设计维度\n- [P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 未采用传统左到右/右到左的单向语言模型作为预训练目标，而是设置两个无监督预训练任务：掩码语言模型（MLM）、下一句预测（NSP）[E4][E5]；消融实验验证显示，模型的性能提升主要来自这两个预训练任务及其带来的双向性[E1]。\n- [P2（Attention Is All You Need）] 的证据未涉及〈预训练目标设置〉的相关内容，现有可查证据仅记录该论文提出了摒弃循环与卷积、完全基于注意力机制的Transformer序列转导架构，在WMT2014英德机器翻译任务上取得了优于已有方案的效果[E7]，未提供预训练目标相关的设计说明。\n\n### 上下文表示方式维度\n- [P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 通过MLM目标让模型在预训练阶段融合输入位置的左侧与右侧上下文，得到深度双向的Transformer表示，区别于两类已有方案：一类是OpenAI GPT采用的单向语言模型预训练得到的单向表示，另一类是ELMo采用的浅层拼接独立训练的左向、右向语言模型的表示方式[E4][E6]；在与GPT的训练设置对比中，P1明确指出GPT的预训练未采用双向MLM目标，仅使用单向语言模型训练[E2][E3]。\n- [P2（Attention Is All You Need）] 的证据未涉及〈预训练阶段上下文表示方式设计〉的相关内容，现有可查证据仅分析了自注意力机制在并行计算效率、缩短长距离依赖学习路径上的架构优势[E8]，未提供预训练阶段上下文表示相关的设计说明。",
+        "answer_excerpt": "### 预训练目标设计维度\n- [P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 未采用传统左到右/右到左的单向语言模型作为预训练目标，而是设置两个无监督预训练任务：掩码语言模型（MLM）、下一句预测（NSP）[E4][E5]；消融实验验证显示，模型的性能提升主要来自这两个预训练任务及其带来的双向性[E1]。\n- [P2（Attention Is All You Need）] 的证据未涉及〈预训练目标设置〉的相关内容，现有可查证据仅记录该论文提出了摒弃循环与卷积、完全基于注意力机制的Transformer序列转导架构，在WMT2014英德机器翻译任务上取得了优于已有方案的效果[E7]，未提供预训练目标相关的设计说明。\n\n### 上下文表示方式维度\n- [P1（BERT",
+        "table_excerpt": [
+          {
+            "dimension": "key methodological differences between the two papers",
+            "cells": [
+              {
+                "paper_id": "p_5e84333e8e1d",
+                "found": true,
+                "chunk_id": "c_ad4050868023",
+                "page": 6,
+                "section_path": "Why Self-Attention",
+                "quote": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\nde",
+                "block_ids": [
+                  "b62",
+                  "b63"
+                ],
+                "bbox": [
+                  0.1732,
+                  0.6553,
+                  0.8252,
+                  0.726
+                ],
+                "score": 0.032018,
+                "eid": "E8"
+              },
+              {
+                "paper_id": "p_eb4a1c1f12c6",
+                "found": true,
+                "chunk_id": "c_86103cbbe51e",
+                "page": 14,
+                "section_path": "B\nDetailed Experimental Setup",
+                "quote": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words)",
+                "block_ids": [
+                  "b188",
+                  "b189"
+                ],
+                "bbox": [
+                  0.1193,
+                  0.4126,
+                  0.4874,
+                  0.6029
+                ],
+                "score": 0.016129,
+                "eid": "E3"
+              }
+            ]
+          },
+          {
+            "dimension": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+            "cells": [
+              {
+                "paper_id": "p_5e84333e8e1d",
+                "found": true,
+                "chunk_id": "c_7ee0ae8ee5dd",
+                "page": 1,
+                "section_path": "_front",
+                "quote": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural ne",
+                "block_ids": [
+                  "b10",
+                  "b12"
+                ],
+                "bbox": [
+                  0.1993,
+                  0.0896,
+                  0.799,
+                  0.1427
+                ],
+                "score": 0.016393,
+                "eid": "E7"
+              },
+              {
+                "paper_id": "p_eb4a1c1f12c6",
+                "found": true,
+                "chunk_id": "c_c828b4c93c9f",
+                "page": 1,
+                "section_path": "_front",
+                "quote": "ine-grained\noutput at the token level (Tjong Kim Sang and\nDe Meulder, 2003; Rajpurkar et al., 2016).\nThere are two existing strategies for apply-\ning pre-trained language representations to down-\nstre",
+                "block_ids": [
+                  "b7",
+                  "b8"
+                ],
+                "bbox": [
+                  0.1815,
+                  0.1522,
+                  0.8252,
+                  0.2033
+                ],
+                "score": 0.03125,
+                "eid": "E6"
+              }
+            ]
+          }
+        ],
+        "guardrails": [
+          "absence_claims:2",
+          "number_not_in_evidence:1",
+          "planner_llm_fallback"
+        ]
+      },
+      {
+        "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+        "ok": true,
+        "rows": 2,
+        "cells": 4,
+        "found": 3,
+        "elapsed_s": 34.9,
+        "p_labels": true,
+        "one_sided": true,
+        "gold_eval": {
+          "gold_cells": [
+            {
+              "label": "P1",
+              "expect": "found",
+              "pass": true,
+              "row_matched": true,
+              "cell_found": true
+            },
+            {
+              "label": "P2",
+              "expect": "missing",
+              "pass": true,
+              "cell_found": false,
+              "honest_phrase": true,
+              "fabrication": false
+            }
+          ],
+          "gold_pass": 2,
+          "gold_total": 2,
+          "missing_total": 1,
+          "missing_pass": 1,
+          "fabrication": false
+        },
+        "answer_full": "针对WMT 2014英德翻译任务的BLEU分数对比：\n1.  [P1（《Attention Is All You Need》）] 报告其提出的Transformer (big)模型在该任务上取得28.4的BLEU分数，该分数较此前包括集成模型在内的所有已报告最优结果高出2个以上BLEU，创下该任务的新SOTA；其Transformer (base)模型在该任务上取得27.3的BLEU分数，同样超过此前所有已发表的模型与集成模型[E1][E4][E5]。\n2.  [P2（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 的证据未涉及〈WMT 2014 英德翻译任务上的BLEU分数〉。",
+        "answer_excerpt": "针对WMT 2014英德翻译任务的BLEU分数对比：\n1.  [P1（《Attention Is All You Need》）] 报告其提出的Transformer (big)模型在该任务上取得28.4的BLEU分数，该分数较此前包括集成模型在内的所有已报告最优结果高出2个以上BLEU，创下该任务的新SOTA；其Transformer (base)模型在该任务上取得27.3的BLEU分数，同样超过此前所有已发表的模型与集成模型[E1][E4][E5]。\n2.  [P2（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 的证据未涉及〈WMT 2014 英德翻译任务上的BLEU分数〉。",
+        "table_excerpt": [
+          {
+            "dimension": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+            "cells": [
+              {
+                "paper_id": "p_5e84333e8e1d",
+                "found": true,
+                "chunk_id": "c_cb1fed904422",
+                "page": 8,
+                "section_path": "Machine Translation",
+                "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU",
+                "block_ids": [
+                  "b84",
+                  "b85"
+                ],
+                "bbox": [
+                  0.1748,
+                  0.5253,
+                  0.8252,
+                  0.6086
+                ],
+                "score": 0.032787,
+                "eid": "E5"
+              },
+              {
+                "paper_id": "p_eb4a1c1f12c6",
+                "found": false,
+                "reason": "weak_match"
+              }
+            ]
+          },
+          {
+            "dimension": "key methodological differences between the two papers",
+            "cells": [
+              {
+                "paper_id": "p_5e84333e8e1d",
+                "found": true,
+                "chunk_id": "c_7ee0ae8ee5dd",
+                "page": 1,
+                "section_path": "_front",
+                "quote": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural ne",
+                "block_ids": [
+                  "b10",
+                  "b12"
+                ],
+                "bbox": [
+                  0.1993,
+                  0.0896,
+                  0.799,
+                  0.1427
+                ],
+                "score": 0.016393,
+                "eid": "E4"
+              },
+              {
+                "paper_id": "p_eb4a1c1f12c6",
+                "found": true,
+                "chunk_id": "c_fa2f375b599c",
+                "page": 1,
+                "section_path": "_front",
+                "quote": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova\nGoogle AI Language\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\nWe introduce a new language representa-\ntion model called BERT, whic",
+                "block_ids": [
+                  "b2",
+                  "b4"
+                ],
+                "bbox": [
+                  0.1815,
+                  0.1522,
+                  0.8252,
+                  0.2033
+                ],
+                "score": 0.016393,
+                "eid": "E8"
+              }
+            ]
+          }
+        ],
+        "guardrails": [
+          "absence_claims:1",
+          "compare_one_sided:1/2"
+        ]
+      },
+      {
+        "question": "对比这两篇论文的模型层数与参数量",
+        "ok": true,
+        "rows": 2,
+        "cells": 4,
+        "found": 4,
+        "elapsed_s": 56.6,
+        "p_labels": true,
+        "one_sided": false,
+        "gold_eval": {
+          "gold_cells": [
+            {
+              "label": "P1",
+              "expect": "found",
+              "pass": true,
+              "row_matched": true,
+              "cell_found": true
+            },
+            {
+              "label": "P2",
+              "expect": "found",
+              "pass": true,
+              "row_matched": true,
+              "cell_found": true
+            }
+          ],
+          "gold_pass": 2,
+          "gold_total": 2,
+          "missing_total": 0,
+          "missing_pass": 0,
+          "fabrication": false
+        },
+        "answer_full": "### 模型层数配置\n- [P2（《Attention Is All You Need》）] 基础Transformer编码器由N=6个相同层堆叠构成[E3]；其探索的最大Transformer配置层数为6层[E2]；其base英德翻译模型的层数设置为6层[E4]。\n- [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 两类核心模型的层数配置为：BERT_BASE为12层Transformer块，BERT_LARGE为24层Transformer块[E1]；其消融实验覆盖3层、6层、12层、24层的不同层数设置[E5]。\n\n### 参数量配置\n- [P2（《Attention Is All You Need》）] 其base英德翻译模型的参数量为65×10^6（即65M）[E4]；据P1文献记载，P2探索的最大Transformer编码器参数量为100M[E2]。\n- [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 两类核心模型的总参数量为：BERT_BASE为110M，BERT_LARGE为340M[E1][E2]。",
+        "answer_excerpt": "### 模型层数配置\n- [P2（《Attention Is All You Need》）] 基础Transformer编码器由N=6个相同层堆叠构成[E3]；其探索的最大Transformer配置层数为6层[E2]；其base英德翻译模型的层数设置为6层[E4]。\n- [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 两类核心模型的层数配置为：BERT_BASE为12层Transformer块，BERT_LARGE为24层Transformer块[E1]；其消融实验覆盖3层、6层、12层、24层的不同层数设置[E5]。\n\n### 参数量配置\n- [P2（《Attention Is All You Need》）] 其base英德翻译模型的参数量为65×10^6（即",
+        "table_excerpt": [
+          {
+            "dimension": "对比这两篇论文的模型层数与参数量",
+            "cells": [
+              {
+                "paper_id": "p_5e84333e8e1d",
+                "found": true,
+                "chunk_id": "c_68832f98eeeb",
+                "page": 6,
+                "section_path": "Why Self-Attention",
+                "quote": "[表格 t1 · 1 · Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations\nfor different layer types.nis the sequence length,dis the representation dimension,kis the ",
+                "block_ids": [
+                  "t1"
+                ],
+                "bbox": [
+                  0.1895,
+                  0.1389,
+                  0.8088,
+                  0.2374
+                ],
+                "score": 0.038462,
+                "eid": "E6"
+              },
+              {
+                "paper_id": "p_eb4a1c1f12c6",
+                "found": true,
+                "chunk_id": "c_1309434dfd5e",
+                "page": 9,
+                "section_path": "6\nConclusion",
+                "quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+                "block_ids": [
+                  "t6"
+                ],
+                "bbox": [
+                  0.1395,
+                  0.7146,
+                  0.4689,
+                  0.8335
+                ],
+                "score": 0.039062,
+                "eid": "E5"
+              }
+            ],
+            "conflict": true
+          },
+          {
+            "dimension": "key methodological differences between the two papers",
+            "cells": [
+              {
+                "paper_id": "p_5e84333e8e1d",
+                "found": true,
+                "chunk_id": "c_7ee0ae8ee5dd",
+                "page": 1,
+                "section_path": "_front",
+                "quote": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural ne",
+                "block_ids": [
+                  "b10",
+                  "b12"
+                ],
+                "bbox": [
+                  0.1993,
+                  0.0896,
+                  0.799,
+                  0.1427
+                ],
+                "score": 0.016393,
+                "eid": "E7"
+              },
+              {
+                "paper_id": "p_eb4a1c1f12c6",
+                "found": true,
+                "chunk_id": "c_dacd77c4f2fb",
+                "page": 14,
+                "section_path": "A.5\nIllustrations of Fine-tuning on Different\nTasks",
+                "quote": "[章节概览] A.5\nIllustrations of Fine-tuning on Different\nTasks（pp.13-13）：Here we studies the differences in recent popular\nrepresentation learning models including ELMo,\nOpenAI GPT and BERT. The compariso",
+                "block_ids": [
+                  "b187"
+                ],
+                "bbox": [
+                  0.1176,
+                  0.283,
+                  0.4874,
+                  0.4102
+                ],
+                "score": 0.016393,
+                "eid": "E8"
+              }
+            ]
+          }
+        ],
+        "guardrails": [
+          "compare_conflict:1"
+        ]
+      }
+    ]
+  },
+  "rubric": {
+    "questions": [
+      {
+        "question": "这篇论文的作者和所属机构？",
+        "category": "作者/机构",
+        "mode": "single",
+        "pass": true,
+        "answer_excerpt": "### 已明确的作者及所属机构信息\n1. Ashish Vaswani：所属机构为Google Brain[E1]\n2. Noam Shazeer：所属机构为Google Brain[E1]\n3. Niki Parmar：所属机构为Google Research[E1]\n4. Jakob Uszkoreit：所属机构为Google Research[E1]\n5. Llion Jones：所属机构为"
+      },
+      {
+        "question": "β1、β2 设置为多少？",
+        "category": "超参数",
+        "mode": "single",
+        "pass": true,
+        "answer_excerpt": "训练过程中使用的Adam优化器对应的参数设置为：β₁ = 0.9，β₂ = 0.98[E1]。"
+      },
+      {
+        "question": "训练用了什么 GPU、多少块、多久？",
+        "category": "训练事实",
+        "mode": "single",
+        "pass": true,
+        "answer_excerpt": "训练相关的GPU配置与时长信息如下：\n1.  GPU型号：训练所使用的GPU为NVIDIA P100[E2]。\n2.  GPU数量：所有模型的训练均在搭载8块上述P100 GPU的单台机器上完成[E2]。\n3.  不同规模模型的训练时长：\n    - 基础模型（Transformer base）：采用论文全文描述的标准超参数训练时，单训练步耗时约0.4秒，累计训练100000步，总训练时长为12小"
+      },
+      {
+        "question": "在 WMT 2014 EN-DE 上 BLEU 是多少？",
+        "category": "表格数值",
+        "mode": "single",
+        "pass": true,
+        "answer_excerpt": "文档中记录了WMT 2014 EN-DE（英德）翻译任务上不同模型的BLEU得分，具体如下：\n1. 此前已发表的对比模型/集成模型的BLEU得分：ByteNet为23.75[E2]；GNMT + RL为24.6[E2]；ConvS2S为25.16[E2]；MoE为26.03[E2]；GNMT + RL集成模型为26.30[E2]；ConvS2S集成模型为26.36[E2]。\n2. Transfor"
+      },
+      {
+        "question": "多头注意力为什么比单头好？",
+        "category": "论证链",
+        "mode": "single",
+        "pass": true,
+        "answer_excerpt": "根据提供的文献片段，多头注意力相比单头注意力的优势主要体现在以下方面：\n1. 信息捕捉能力更强：多头注意力允许模型在不同位置共同关注来自不同表示子空间的信息，而单头注意力的平均操作会抑制这种跨子空间、多维度的信息捕捉能力[E1][E4]。\n2. 计算成本可控：通过将每个注意力头的维度设置为$d_k = d_v = d_{model}/h$（本研究中设置$h=8$个并行注意力头，对应每个头的维度$d"
+      },
+      {
+        "question": "[11] 的完整引用信息？",
+        "category": "引用解析",
+        "mode": "single",
+        "pass": false,
+        "answer_excerpt": "文献编号[11]的完整引用信息为：\nKaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition,"
+      },
+      {
+        "question": "对比这两篇论文：Attention 与 BERT 各自的预训练目标（训练任务）与上下文表示方向有何核心差异？",
+        "category": "对比（BERT）",
+        "mode": "compare",
+        "pass": false,
+        "answer_excerpt": "### 上下文表示方向核心差异\n- [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）]：其采用的Transformer架构使用双向自注意力机制，预训练阶段在所有层联合对输入文本的左右两侧上下文建模，得到深度双向文本表示；处理文本对类下游任务时，无需先独立编码两个文本再执行双"
+      },
+      {
+        "question": "GPT-3 的 few-shot / in-context learning 指什么？",
+        "category": "语料（GPT-3）",
+        "mode": "gpt3",
+        "pass": false,
+        "answer_excerpt": "GPT-3的few-shot learning也被称为in-context learning，是论文中对GPT-3开展NLP任务评估的三类并列设置之一，与one-shot learning（仅允许1个演示样例）、zero-shot learning（无演示样例，仅向模型提供自然语言指令）形成明确区分[E8]。\n其核心内涵与相关操作规则如下：\n1. 该设置属于无需对模型执行梯度更新或微调的评估范式，"
+      }
+    ],
+    "pass_count": 5,
+    "total": 8,
+    "pass_rate": 0.62
+  },
+  "temporal": {
+    "questions": [
+      {
+        "q": "2019 年及以后发表的论文里哪些用了自注意力",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "2019 年及以后",
+          "mode": "since",
+          "y_from": 2019,
+          "y_to": null,
+          "n": null,
+          "label": "2019→"
+        },
+        "expect": {
+          "mode": "since",
+          "y_from": 2019,
+          "y_to": null
+        },
+        "ratio": 0.75,
+        "in": 6,
+        "out": 2,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.5
+      },
+      {
+        "q": "截至 2018 年库内有哪些预训练工作",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "截至 2018 年",
+          "mode": "until",
+          "y_from": null,
+          "y_to": 2018,
+          "n": null,
+          "label": "→2018"
+        },
+        "expect": {
+          "mode": "until",
+          "y_from": null,
+          "y_to": 2018
+        },
+        "ratio": 1.0,
+        "in": 8,
+        "out": 0,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.25
+      },
+      {
+        "q": "2019 到 2020 年间发表的模型有哪些关键改进",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "2019 到 2020 年",
+          "mode": "range",
+          "y_from": 2019,
+          "y_to": 2020,
+          "n": null,
+          "label": "2019–2020"
+        },
+        "expect": {
+          "mode": "range",
+          "y_from": 2019,
+          "y_to": 2020
+        },
+        "ratio": 0.875,
+        "in": 7,
+        "out": 1,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.75
+      },
+      {
+        "q": "2020 年之后发表的高效 Transformer 有哪些",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "2020 年之后",
+          "mode": "since",
+          "y_from": 2021,
+          "y_to": null,
+          "n": null,
+          "label": "2021→"
+        },
+        "expect": {
+          "mode": "since",
+          "y_from": 2021,
+          "y_to": null
+        },
+        "ratio": 0.875,
+        "in": 7,
+        "out": 1,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.75
+      },
+      {
+        "q": "2018 年之前提出了哪些注意力相关方法",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "2018 年之前",
+          "mode": "until",
+          "y_from": null,
+          "y_to": 2017,
+          "n": null,
+          "label": "→2017"
+        },
+        "expect": {
+          "mode": "until",
+          "y_from": null,
+          "y_to": 2017
+        },
+        "ratio": 0.75,
+        "in": 6,
+        "out": 2,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.375
+      },
+      {
+        "q": "Which papers published since 2019 use sparse or long-context attention?",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "since 2019",
+          "mode": "since",
+          "y_from": 2019,
+          "y_to": null,
+          "n": null,
+          "label": "2019→"
+        },
+        "expect": {
+          "mode": "since",
+          "y_from": 2019,
+          "y_to": null
+        },
+        "ratio": 1.0,
+        "in": 8,
+        "out": 0,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 1.0
+      },
+      {
+        "q": "Summarize the pre-training methods published between 2018 and 2019.",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "between 2018 and 2019",
+          "mode": "range",
+          "y_from": 2018,
+          "y_to": 2019,
+          "n": null,
+          "label": "2018–2019"
+        },
+        "expect": {
+          "mode": "range",
+          "y_from": 2018,
+          "y_to": 2019
+        },
+        "ratio": 1.0,
+        "in": 8,
+        "out": 0,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.875
+      },
+      {
+        "q": "2019 年以后提出的注意力变体里哪些降低了计算复杂度",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "2019 年以后",
+          "mode": "since",
+          "y_from": 2020,
+          "y_to": null,
+          "n": null,
+          "label": "2020→"
+        },
+        "expect": {
+          "mode": "since",
+          "y_from": 2020,
+          "y_to": null
+        },
+        "ratio": 0.875,
+        "in": 7,
+        "out": 1,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 0.375
+      },
+      {
+        "q": "近三年提出的视频 Transformer 做了什么改进",
+        "kind": "positive",
+        "window_parse": true,
+        "parsed": {
+          "expr": "近三年",
+          "mode": "recent",
+          "y_from": 2024,
+          "y_to": null,
+          "n": 3,
+          "label": "近3年 2024→"
+        },
+        "expect": {
+          "mode": "recent",
+          "n": 3
+        },
+        "ratio": 1.0,
+        "in": 8,
+        "out": 0,
+        "final_time_window": true,
+        "time_check": {
+          "outside": [],
+          "undated": []
+        },
+        "outside": [],
+        "ratio_baseline": 1.0
+      },
+      {
+        "q": "BERT 是 2018 年提出的吗",
+        "kind": "negative",
+        "pass": true,
+        "parsed": null
+      },
+      {
+        "q": "2018 年的 BERT 与 2019 年的 RoBERTa 有什么本质区别",
+        "kind": "negative",
+        "pass": true,
+        "parsed": null
+      }
+    ],
+    "positive": 9,
+    "negative": 2,
+    "window_parse_acc": 1.0,
+    "negative_no_window": 1.0,
+    "in_window_evidence_ratio": 0.9,
+    "in_window_evidence_ratio_baseline": 0.65,
+    "per_question_ratios": [
+      0.75,
+      1.0,
+      0.875,
+      0.875,
+      0.75,
+      1.0,
+      1.0,
+      0.875,
+      1.0
+    ]
+  },
+  "gates": {
+    "recall_at5>=0.8": true,
+    "strict_recall_at5>=0.7": true,
+    "refusal>=0.9": true,
+    "zh_top8>=0.8": true,
+    "supported>=0.8": true,
+    "hallucination<=0.1": true,
+    "replay_10_10": true,
+    "anchor_precision>=0.85": true,
+    "anchor_claims>=15": true,
+    "gen_quote_unverified<=0.15": true,
+    "rubric8>=0.75": false,
+    "rubric8_total==8": true,
+    "compare_ok": true,
+    "compare_gold_cell_acc>=0.8": true,
+    "compare_missing_honest==1.0": true,
+    "compare_cell_quote>=0.8": false,
+    "compare_unsupported<=0.15": true,
+    "temporal_window_parse_acc==1.0": true,
+    "temporal_negative_no_window==1.0": true,
+    "temporal_in_window_evidence_ratio>=0.8": true
+  }
+}

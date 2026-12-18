@@ -16,7 +16,8 @@ from datetime import UTC, datetime
 
 from ..config import settings
 from ..rag.cjk import cjk_bigram
-from ..rag.indexing import _pack, _query_vector, _unpack
+from ..rag.indexing import pack_vec as _pack_vec
+from ..rag.indexing import query_vector, unpack_vec
 from . import memory_qa, store, timeparse
 
 INF = float("inf")
@@ -104,13 +105,25 @@ def _entity_filter_names(query: str) -> list[str]:
 def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
                       candidate_limit: int = 300, max_hops: int = 2,
                       now_ts: float | None = None,
-                      touch: bool = True) -> dict:
+                      touch: bool = True, kinds: frozenset[str] | set[str] | None = None,
+                      own_only: bool = False, require_relevance: bool = False,
+                      rank_by: str = "final") -> dict:
     """三信号检索主入口。返回 {"items": [事件+scores], "meta": {...}}；
-    每个返回项做 touch_access（recency 信号依据，清单 §三#6）。"""
+    每个返回项做 touch_access（recency 信号依据，清单 §三#6）。
+
+    kinds / own_only / require_relevance：**打分前**的候选过滤。top-k 截断发生在排序之后，
+    不过滤就截断，近期的高重要度无关记忆会把「相关但较早」的记忆挤出前 k 名
+    （注入块此前先取全量前 5 再按 kind / 相关度筛，筛空了就整块不注入）。
+    rank_by="relevance"：种子按原始相关度优先选取（三信号分为次序），注入块用；
+    缺省 "final" 仍是 Generative Agents 三信号口径。"""
     from ..db import now as db_now
 
     now = now_ts if now_ts is not None else db_now()
-    cands = [e for e in store.list_events(limit=candidate_limit) if e["user_id"] == user_id]
+    cands = store.list_events(user_id=user_id, limit=candidate_limit)
+    if kinds:
+        cands = [e for e in cands if e["kind"] in kinds]
+    if own_only:
+        cands = [e for e in cands if store.is_own(e)]
     meta: dict = {"embed": "off", "time_range": None, "entity_filter": [],
                   "n_candidates": len(cands)}
 
@@ -136,7 +149,7 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
     # ---- 三信号 ----
     qvec: list[float] | None = None
     try:
-        qvec = _query_vector(query or "")
+        qvec = query_vector(query or "")
     except Exception:  # noqa: BLE001 —— 查询侧向量失败转词面通道
         qvec = None
     dense = False
@@ -149,7 +162,7 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
         blob = e.get("vec")
         if qvec and blob:
             try:
-                c = _cos(qvec, _unpack(blob).tolist())
+                c = _cos(qvec, unpack_vec(blob).tolist())
                 if c is not None:
                     rel = max(0.0, c)
                     dense = True
@@ -159,6 +172,18 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
             rel = _kw_score(query or "", f"{e['content']} {e.get('subject') or ''}")
         rel_raw.append(rel)
     meta["embed"] = "dense" if dense else "off"
+
+    if require_relevance:
+        # 无任何词面 / 向量命中的候选不参与排名（min-max 归一化后它们的相关度恒为 0，
+        # 却仍靠时近 + 重要度占据前 k 名）
+        keep = [i for i, r in enumerate(rel_raw) if r > 1e-9]
+        cands = [cands[i] for i in keep]
+        rec_raw = [rec_raw[i] for i in keep]
+        imp_raw = [imp_raw[i] for i in keep]
+        rel_raw = [rel_raw[i] for i in keep]
+        meta["n_candidates"] = len(cands)
+        if not cands:
+            return {"items": [], "meta": meta}
 
     s_rec = _min_max(rec_raw)
     s_imp = _min_max(imp_raw)
@@ -186,7 +211,15 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
                           "final": round(final, 4), "hops": 0, "via": [],
                           "stale_penalized": stale}
         scored.append(item)
-    scored.sort(key=lambda x: x["scores"]["final"], reverse=True)
+
+    def seed_key(x: dict) -> tuple:
+        if rank_by == "relevance":
+            # 「哪些记忆与这个问题有关」由相关度说了算，三信号分只做并列时的次序——
+            # 等权三信号里时近 + 重要度两项就占 2/3，刚写入的无关记忆稳压「相关但较早」的记忆
+            return (x["scores"]["relevance_raw"], x["scores"]["final"])
+        return (x["scores"]["final"],)
+
+    scored.sort(key=seed_key, reverse=True)
     seeds = scored[:top_k]
 
     # ---- 多跳 BFS（深度≤2，邻居 ×0.5^hop）----
@@ -209,6 +242,8 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
                 nb = _event_by_id(nid, user_id)
                 if not nb:
                     continue
+                if (kinds and nb["kind"] not in kinds) or (own_only and not store.is_own(nb)):
+                    continue                           # 邻居同样遵守候选过滤
                 item = {k: v for k, v in nb.items() if k != "vec"}
                 factor = settings.ret_hop_penalty ** (hop + 1)
                 item["scores"] = {"base": node["scores"]["base"], "recency": 0.0,
@@ -220,8 +255,14 @@ def retrieve_memories(query: str, *, user_id: str = "local", top_k: int = 5,
                 idx[nid] = item
                 expanded.append(item)
                 frontier.append((item, hop + 1))
-        seeds.extend(expanded)
-        seeds.sort(key=lambda x: x["scores"]["final"], reverse=True)
+        if expanded:
+            if rank_by == "relevance":
+                # 种子保持「相关度优先」的次序；多跳扩展项本来就只是顺带召回，排在种子之后
+                expanded.sort(key=lambda x: (x["scores"]["final"],), reverse=True)
+                seeds = seeds + expanded
+            else:
+                seeds.extend(expanded)
+                seeds.sort(key=lambda x: (x["scores"]["final"],), reverse=True)
 
     if touch:
         for s in seeds:
@@ -239,7 +280,7 @@ def _event_by_id(event_id: str, user_id: str) -> dict | None:
 
 def pack_vec(vec: list[float]) -> bytes:
     """对外薄封装：记忆向量入库统一 float32 LE（与 chunks.vec 同约定）。"""
-    return _pack(vec)
+    return _pack_vec(vec)
 
 
 def hours_since_label(ts: float, now: float | None = None) -> str:
@@ -267,22 +308,32 @@ def build_memory_block(query: str, *, doc_mode: str = "paper", user_id: str = "l
     r10 扫参最优默认：top_k=5 / max_events=8（注入时间线 3 条不够盘点与历史覆盖，
     42 组网格实测 avg 0.92 vs 3 条 0.845）。返回 ("", {}) 当无相关记忆或任何内部
     失败——**注入绝不阻断问答主链路**。M# 编号空间与 Evidence Pack 的 E# 完全独立
-    （清单 §2.9），锚点携带 conversation_id/turn/thread_id 供前端点击回放。"""
+    （清单 §2.9），锚点携带 conversation_id/turn/thread_id 供前端点击回放。
+
+    只注入**本人陈述**（store.is_own）：引导语写的是「该用户本人的历史研究记忆」，
+    文献摘录混进去，模型就会把论文结论说成「你之前的研究发现」。"""
     try:
-        res = retrieve_memories(query or "", user_id=user_id, top_k=top_k,
-                                now_ts=now_ts, touch=True)
         allowed = None if doc_mode == "general" else PAPER_MODE_KINDS
+        # 过滤在 top-k 截断**之前**：只让「本人陈述 + 可注入的 kind + 有相关度」的候选参与
+        # 排名，无关的近期记忆不再挤占前 k 名
+        res = retrieve_memories(query or "", user_id=user_id, top_k=top_k,
+                                now_ts=now_ts, touch=True, kinds=allowed,
+                                own_only=True, require_relevance=True,
+                                rank_by="relevance")
+        own = res["items"]
         # 命中门槛看**原始**相关度（归一化会把弱相关压成 0）：无词面/向量命中的记忆不注入
-        seeds = [i for i in res["items"] if i["scores"]["hops"] == 0
+        seeds = [i for i in own if i["scores"]["hops"] == 0
                  and i["scores"]["relevance_raw"] > 0
                  and (allowed is None or i["kind"] in allowed)]
-        gate = memory_qa.gate_from_ranked(res["items"])
+        gate = memory_qa.gate_from_ranked(own, query or "")
         if not seeds:
             return "", {}, gate
         from . import graph as _graph  # 惰性导入避免 retrieve↔graph 循环
 
         path = _graph.timeline_path([s["id"] for s in seeds], max_events=max_events)
-        events = [e for e in path["events"] if allowed is None or e["kind"] in allowed]
+        # 时间线路径沿边扩展会带回邻居（文献摘录 / 已失效记忆）——只留本人陈述
+        events = [e for e in path["events"] if store.is_own(e)
+                  and (allowed is None or e["kind"] in allowed)]
         if not events:
             return "", {}, gate
         lines: list[str] = []
@@ -308,5 +359,5 @@ def build_memory_block(query: str, *, doc_mode: str = "paper", user_id: str = "l
 
         logging.getLogger("meridian.memory").warning(
             "build_memory_block 失败（已跳过注入）: %s", type(e).__name__)
-        return "", {}, {"trigger": False, "top_relevance_raw": 0.0,
+        return "", {}, {"trigger": False, "asks_own_history": False, "top_relevance_raw": 0.0,
                         "threshold": memory_qa._MEMORY_QA_TOP_REL}

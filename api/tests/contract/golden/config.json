@@ -1,0 +1,346 @@
+{
+ "field_order": [
+  "llm_provider",
+  "deepseek_api_key",
+  "minimax_api_key",
+  "llm_base_url",
+  "llm_api_key",
+  "llm_model",
+  "llm_reasoning_model",
+  "llm_temperature",
+  "llm_thinking_disabled",
+  "llm_qa_thinking",
+  "embedding_api_key",
+  "embedding_base_url",
+  "embedding_model",
+  "embedding_backend",
+  "rerank_api_key",
+  "rerank_base_url",
+  "rerank_model",
+  "rerank_doc_context",
+  "rerank_doc_chars",
+  "summary_rrf_weight",
+  "dashscope_api_key",
+  "mineru_enabled",
+  "mineru_cmd",
+  "mineru_timeout_s",
+  "vlm_base_url",
+  "vlm_api_key",
+  "vlm_model",
+  "vlm_enabled",
+  "long_doc_index_pages",
+  "mineru_chunk_pages",
+  "dedup_threshold",
+  "dedup_rerank_max",
+  "dedup_llm_judge",
+  "dedup_llm_judge_max",
+  "dedup_gray_zone",
+  "batch_upload_max",
+  "daily_llm_limit",
+  "api_port",
+  "semantic_judge",
+  "aspect_judge",
+  "prompt_variant",
+  "eval_judge_thinking",
+  "eval_judge_model",
+  "citation_match_mode",
+  "chunk_context_mode",
+  "figure_vector_mode",
+  "figure_index_enabled",
+  "formula_read_enabled",
+  "github_token",
+  "tracking_interval_s",
+  "memory_worker_interval_s",
+  "fade_mu",
+  "fade_beta_lml",
+  "fade_beta_sml",
+  "fade_theta_promote",
+  "fade_theta_demote",
+  "ret_w_recency",
+  "ret_w_importance",
+  "ret_w_relevance",
+  "ret_stale_penalty",
+  "ret_hop_penalty",
+  "tracking_max_items",
+  "rate_limit_per_min",
+  "qa_log_retention_days",
+  "prune_orphan_feedback",
+  "checkpoint_prune",
+  "trace_retention_days",
+  "trust_proxy"
+ ],
+ "fields": {
+  "api_port": {
+   "default": 8000,
+   "type": "<class 'int'>"
+  },
+  "aspect_judge": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "batch_upload_max": {
+   "default": 20,
+   "type": "<class 'int'>"
+  },
+  "checkpoint_prune": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "chunk_context_mode": {
+   "default": "llm",
+   "type": "<class 'str'>"
+  },
+  "citation_match_mode": {
+   "default": "fuzzy",
+   "type": "<class 'str'>"
+  },
+  "daily_llm_limit": {
+   "default": 2000,
+   "type": "<class 'int'>"
+  },
+  "dashscope_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "dedup_gray_zone": {
+   "default": 0.1,
+   "type": "<class 'float'>"
+  },
+  "dedup_llm_judge": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "dedup_llm_judge_max": {
+   "default": 6,
+   "type": "<class 'int'>"
+  },
+  "dedup_rerank_max": {
+   "default": 10,
+   "type": "<class 'int'>"
+  },
+  "dedup_threshold": {
+   "default": 0.85,
+   "type": "<class 'float'>"
+  },
+  "deepseek_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "embedding_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "embedding_backend": {
+   "default": "auto",
+   "type": "<class 'str'>"
+  },
+  "embedding_base_url": {
+   "default": "https://api.siliconflow.cn/v1",
+   "type": "<class 'str'>"
+  },
+  "embedding_model": {
+   "default": "BAAI/bge-m3",
+   "type": "<class 'str'>"
+  },
+  "eval_judge_model": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "eval_judge_thinking": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "fade_beta_lml": {
+   "default": 0.8,
+   "type": "<class 'float'>"
+  },
+  "fade_beta_sml": {
+   "default": 1.2,
+   "type": "<class 'float'>"
+  },
+  "fade_mu": {
+   "default": 0.5,
+   "type": "<class 'float'>"
+  },
+  "fade_theta_demote": {
+   "default": 0.3,
+   "type": "<class 'float'>"
+  },
+  "fade_theta_promote": {
+   "default": 0.7,
+   "type": "<class 'float'>"
+  },
+  "figure_index_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "figure_vector_mode": {
+   "default": "desc",
+   "type": "<class 'str'>"
+  },
+  "formula_read_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "github_token": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "llm_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "llm_base_url": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "llm_model": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "llm_provider": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "llm_qa_thinking": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "llm_reasoning_model": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "llm_temperature": {
+   "default": 0.1,
+   "type": "<class 'float'>"
+  },
+  "llm_thinking_disabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "long_doc_index_pages": {
+   "default": 120,
+   "type": "<class 'int'>"
+  },
+  "memory_worker_interval_s": {
+   "default": 600,
+   "type": "<class 'int'>"
+  },
+  "mineru_chunk_pages": {
+   "default": 100,
+   "type": "<class 'int'>"
+  },
+  "mineru_cmd": {
+   "default": "D:\\mineru-venv\\Scripts\\mineru.exe",
+   "type": "<class 'str'>"
+  },
+  "mineru_enabled": {
+   "default": "auto",
+   "type": "<class 'str'>"
+  },
+  "mineru_timeout_s": {
+   "default": 1800,
+   "type": "<class 'int'>"
+  },
+  "minimax_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "prompt_variant": {
+   "default": "default",
+   "type": "<class 'str'>"
+  },
+  "prune_orphan_feedback": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "qa_log_retention_days": {
+   "default": 0,
+   "type": "<class 'int'>"
+  },
+  "rate_limit_per_min": {
+   "default": 30,
+   "type": "<class 'int'>"
+  },
+  "rerank_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "rerank_base_url": {
+   "default": "https://api.siliconflow.cn/v1",
+   "type": "<class 'str'>"
+  },
+  "rerank_doc_chars": {
+   "default": 1200,
+   "type": "<class 'int'>"
+  },
+  "rerank_doc_context": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "rerank_model": {
+   "default": "BAAI/bge-reranker-v2-m3",
+   "type": "<class 'str'>"
+  },
+  "ret_hop_penalty": {
+   "default": 0.5,
+   "type": "<class 'float'>"
+  },
+  "ret_stale_penalty": {
+   "default": 0.1,
+   "type": "<class 'float'>"
+  },
+  "ret_w_importance": {
+   "default": 1.0,
+   "type": "<class 'float'>"
+  },
+  "ret_w_recency": {
+   "default": 0.3,
+   "type": "<class 'float'>"
+  },
+  "ret_w_relevance": {
+   "default": 1.2,
+   "type": "<class 'float'>"
+  },
+  "semantic_judge": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "summary_rrf_weight": {
+   "default": 1.0,
+   "type": "<class 'float'>"
+  },
+  "trace_retention_days": {
+   "default": 0,
+   "type": "<class 'int'>"
+  },
+  "tracking_interval_s": {
+   "default": 21600,
+   "type": "<class 'int'>"
+  },
+  "tracking_max_items": {
+   "default": 30,
+   "type": "<class 'int'>"
+  },
+  "trust_proxy": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "vlm_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "vlm_base_url": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "vlm_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "vlm_model": {
+   "default": "",
+   "type": "<class 'str'>"
+  }
+ }
+}

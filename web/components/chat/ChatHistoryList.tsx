@@ -1,13 +1,15 @@
 "use client";
 
 /**
- * ChatGLM 式「最近对话」列表（嵌入全局侧栏上下文区块）：
- * 搜索 + 时间分组（今天/昨天/7 天内/更早）+ hover 重命名/删除。
- * 外壳（新对话按钮/折叠钮/品牌行）由 AppShell 负责，本组件只渲染列表。
+ * 「最近对话」列表（嵌入全局侧栏上下文区块；chatglm.cn 同款规格）：
+ * 时间分组（今天/昨天/7 天内/更早）+ hover 出「更多」菜单（重命名 / 删除）。
+ * 外壳（字标/导航/折叠）由 AppShell 负责，本组件只渲染列表。
  * 数据源 GET /api/conversations（AppShell 拉取），跨组件协调走 window CustomEvent：
  *   meridian:conv-refresh（AppShell↔chat 互相同步列表）/ conv-deleted（删除回传）。
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { More, Pencil, Trash } from "@/components/icons";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 export interface ConversationItem {
   id: string;
@@ -40,6 +42,8 @@ export default function ChatHistoryList({ items, activeId,
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [menuId, setMenuId] = useState<string | null>(null);   // 「更多」菜单打开的会话
+  const [delId, setDelId] = useState<string | null>(null);     // 待确认删除的会话
 
   const groups = useMemo(() => {
     const kw = q.trim().toLowerCase();
@@ -62,9 +66,29 @@ export default function ChatHistoryList({ items, activeId,
     if (t) onRename(id, t);
   };
 
+  // 「更多」菜单：Esc 关闭（此前只有遮罩，键盘用户出不去）
+  useEffect(() => {
+    if (!menuId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuId]);
+
+  /** conv-item 键盘开启：Enter/Space 与点击同口径；来自内层 input/按钮的按键不劫持。 */
+  const openOnKey = (e: React.KeyboardEvent, id: string) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    if (id !== activeId) onOpen(id);
+  };
+
+  const delTarget = delId ? items.find((c) => c.id === delId) : undefined;
+
   return (
     <div className="side-conv">
-      <input className="conv-search" placeholder="搜索会话…" value={q}
+      <input className="conv-search" placeholder="搜索会话…" value={q} aria-label="搜索会话"
         onChange={(e) => setQ(e.target.value)} />
       <div className="conv-list">
         {groups.length === 0 && (
@@ -77,12 +101,17 @@ export default function ChatHistoryList({ items, activeId,
               <div key={c.id}
                 className={`conv-item${c.id === activeId ? " active" : ""}`}
                 data-testid="conv-item"
-                onClick={() => c.id !== activeId && onOpen(c.id)}>
+                role={editing === c.id ? undefined : "button"}
+                tabIndex={editing === c.id ? undefined : 0}
+                aria-current={c.id === activeId || undefined}
+                onClick={() => c.id !== activeId && onOpen(c.id)}
+                onKeyDown={(e) => openOnKey(e, c.id)}>
                 {editing === c.id ? (
-                  <input className="conv-rename" autoFocus value={draft}
+                  <input className="conv-rename" autoFocus value={draft} aria-label="会话标题"
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") commitRename(c.id);
+                      // IME 组合中的 Enter 是选字确认，不得提交重命名
+                      if (e.key === "Enter" && !e.nativeEvent.isComposing) commitRename(c.id);
                       if (e.key === "Escape") setEditing(null);
                     }}
                     onBlur={() => commitRename(c.id)}
@@ -91,23 +120,43 @@ export default function ChatHistoryList({ items, activeId,
                   <span className="conv-item-title" title={c.title}>{c.title}</span>
                 )}
                 {editing !== c.id && (
-                  <span className="conv-item-ops">
+                  <>
                     <span className="conv-turns">{c.turns}轮</span>
-                    <button className="conv-op" title="重命名" onClick={(e) => {
-                      e.stopPropagation();
-                      setEditing(c.id); setDraft(c.title);
-                    }}>✎</button>
-                    <button className="conv-op" title="删除" onClick={(e) => {
-                      e.stopPropagation();
-                      if (window.confirm("删除该会话及其全部问答记录？")) onDelete(c.id);
-                    }}>🗑</button>
-                  </span>
+                    <span className="conv-item-ops">
+                      <button className="conv-op" title="更多" aria-label="更多操作"
+                        aria-expanded={menuId === c.id}
+                        onClick={(e) => { e.stopPropagation(); setMenuId(menuId === c.id ? null : c.id); }}>
+                        <More size={16} />
+                      </button>
+                    </span>
+                  </>
+                )}
+                {menuId === c.id && (
+                  <>
+                    <div className="menu-mask" onClick={() => setMenuId(null)} aria-hidden />
+                    <div className="menu end conv-menu" role="menu">
+                      <button className="menu-item" role="menuitem"
+                        onClick={(e) => { e.stopPropagation(); setMenuId(null); setEditing(c.id); setDraft(c.title); }}>
+                        <Pencil size={16} />重命名
+                      </button>
+                      <button className="menu-item danger" role="menuitem"
+                        onClick={(e) => { e.stopPropagation(); setMenuId(null); setDelId(c.id); }}>
+                        <Trash size={16} />删除
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
             ))}
           </div>
         ))}
       </div>
+      {/* 受控确认框：菜单卸载后仍需存活，故挂在列表根而非菜单内 */}
+      <ConfirmDialog open={!!delId} onOpenChange={(o) => { if (!o) setDelId(null); }}
+        title="删除会话"
+        desc={delTarget ? `将删除「${delTarget.title}」及其全部问答记录，不可恢复。` : undefined}
+        confirmLabel="删除" danger
+        onConfirm={() => { if (delId) onDelete(delId); setDelId(null); }} />
     </div>
   );
 }

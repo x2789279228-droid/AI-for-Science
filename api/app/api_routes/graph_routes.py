@@ -1,31 +1,28 @@
 """图谱与洞察端点（4.6）：构图+指标+社区+角色 / 社区综述 SSE / Future Work SSE。"""
 from __future__ import annotations
 
-import json
 import queue as queue_mod
-import threading
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import cache
+from .. import sse as sse_mod
 from ..agents.insights import (
     _idea_sig,
-    classify_citations,
     community_summary,
-    enrich,
     future_checks,
     future_works,
     reference_quality,
     survey,
 )
-from ..agents.tools import _citation_graph
-from ..api_routes.routes import _etag_json
+from ..agents.insights import citations as _cite_mod
+from ..http import etag_json as _etag_json
+from ..services.graph import build_graph as _build_graph
+from ..services.graph import graph_cache as _graph_cache
+from ..services.graph import parse_paper_ids as _parse_paper_ids
 
 router = APIRouter(prefix="/api")
-
-_graph_cache = cache.TTLCache(maxsize=8, ttl=300.0)   # 图谱重计算（建图+Louvain+LLM分类）5min TTL
 
 
 @router.get("/papers/{paper_id}/ref-quality")
@@ -38,19 +35,12 @@ def get_ref_quality(paper_id: str):
     row = db.query("SELECT doc_type FROM papers WHERE id=?", (paper_id,))[0]
     if (row["doc_type"] or "paper") == "general":
         raise HTTPException(400, "普通文档不支持引用含金量分析——该能力仅对学术文献开放")
-    return reference_quality(paper_id)
-
-
-def _parse_paper_ids(paper_ids: str | None) -> list[str]:
-    if paper_ids:
-        return [p.strip() for p in paper_ids.split(",") if p.strip()]
-    rows = [r["id"] for r in _db_all_papers()]
-    return rows
-
-
-def _db_all_papers():
-    from .. import db
-    return db.query("SELECT id FROM papers WHERE status='active' ORDER BY created_at")
+    # 请求路径标记：未判的引用意图交后台线程补判（此前冷数据下同步等 6 批 LLM ≈ 31 秒）
+    _token = _cite_mod.REQUEST_PATH.set(True)
+    try:
+        return reference_quality(paper_id)
+    finally:
+        _cite_mod.REQUEST_PATH.reset(_token)
 
 
 @router.get("/graph")
@@ -68,38 +58,102 @@ def get_graph(request: Request, paper_ids: str | None = None, weighted: bool = T
     return _etag_json({**g, "cached": hit, "cache_age": round(age, 2)}, request)
 
 
-def _build_graph(ids: list[str], weighted: bool) -> dict:
-    graph = _citation_graph(ids)
-    g = enrich(graph)
-    if weighted:
-        w = classify_citations(ids, graph=graph)   # 复用已建图（此前内部重复建一遍）
-        weight_map = {f"{e['source']}|{e['target']}": e for e in w["edges"]}
-        g["edges"] = [weight_map.get(f"{e['source']}|{e['target']}",
-                                     {"source": e["source"], "target": e["target"],
-                                      "weight": 0.0, "examples": []}) for e in g["edges"]]
-        g["class_stat"] = w["class_stat"]
-        g["mention_count"] = w["mention_count"]
-    # insights：基石/边缘角色汇总；含金量统计双写——insights 内给新前端读，
-    # 顶层 class_stat/mention_count 保留兼容旧前端与既有缓存载荷。
-    g["insights"] = {
-        "cornerstone": [n for n in g["nodes"] if n.get("role") == "cornerstone"],
-        "peripheral": [n for n in g["nodes"] if n.get("role") == "peripheral"],
+def _build_sky(ids: list[str], min_cited: int, limit: int) -> dict:
+    """参考文献星野（星图背景层，子午星图 P1）：把所选论文的 references 聚合成
+    「被库内文献共同引用的外部条目」。
+
+    只读聚合，不写库、不改既有端点：
+    - 聚合键（深挖工程 1a.3 升级）：有 arXiv 基 id 的先按基 id 合并，否则按
+      title_norm **去空格** 键合并（旧口径为 title_norm 精确相等）；
+    - k         报文键仍是 title_norm（旧结构超集，前端/用例不改）；
+    - n         被多少篇所选论文引用（≥min_cited 才成星）；
+    - cited_by  引用它的所选论文 id 列表；
+    - 无 title_norm 且无 arXiv id 的条目计入 stats.unresolved，如实返回、不编造节点。
+    """
+    import re as _re
+
+    from .. import db
+    from ..rag.citation_match import arxiv_base
+
+    ph = ",".join("?" * len(ids))
+    rows = db.query(
+        f'SELECT title_norm AS k, title, year, arxiv_id, doi, paper_id '
+        f'FROM "references" WHERE paper_id IN ({ph})',
+        tuple(ids),
+    )
+    total_refs = 0
+    unresolved = 0
+    groups: dict[str, dict] = {}
+    for r in rows:
+        total_refs += 1
+        base = arxiv_base(r["arxiv_id"] or "")
+        tn = (r["k"] or "").strip()
+        key = ("b:" + base) if base else ("t:" + _re.sub(r"\s+", "", tn))
+        if key in ("b:", "t:"):
+            unresolved += 1
+            continue
+        g = groups.setdefault(key, {"norms": [], "titles": [], "years": [],
+                                    "arxiv": "", "doi": "", "cited_by": set(), "n": 0})
+        g["n"] += 1
+        g["cited_by"].add(r["paper_id"] or "")
+        g["norms"].append(tn)
+        g["titles"].append(r["title"] or "")
+        y = int(r["year"] or 0)
+        if y:
+            g["years"].append(y)
+        g["arxiv"] = max(g["arxiv"], r["arxiv_id"] or "")
+        g["doi"] = max(g["doi"], r["doi"] or "")
+    stars: list[dict] = []
+    for g in groups.values():
+        if g["n"] < min_cited:
+            continue
+        k = max(g["norms"]) if g["norms"] else ""
+        stars.append({
+            "k": k,
+            "title": max(g["titles"]) or k,
+            "year": max(g["years"]) if g["years"] else None,
+            "arxiv_id": g["arxiv"],
+            "doi": g["doi"],
+            "n": g["n"],
+            "cited_by": sorted(p for p in g["cited_by"] if p),
+        })
+    stars.sort(key=lambda s: (-s["n"], s["k"]))
+    stars = stars[: max(0, limit)]
+    return {
+        "refs": stars,
+        "stats": {
+            "papers": len(ids),
+            "total_refs": total_refs,
+            "multi_cited": len(stars),
+            "unresolved": unresolved,
+            "min_cited": min_cited,
+        },
     }
-    if weighted:
-        g["insights"]["class_stat"] = g["class_stat"]
-        g["insights"]["mention_count"] = g["mention_count"]
-    return g
+
+
+@router.get("/graph/sky")
+def get_graph_sky(request: Request, paper_ids: str | None = None,
+                  min_cited: int = 2, limit: int = 800):
+    """参考文献星野（只读聚合）：给前端星图提供背景星层。
+
+    缓存：与 /api/graph 同一份 TTL 缓存（键含 min_cited/limit + data_revision）。"""
+    ids = _parse_paper_ids(paper_ids)
+    if not ids:
+        raise HTTPException(400, "文献库为空")
+    key = cache.rev_key("graph_sky", tuple(sorted(ids)), min_cited, limit)
+    g, age, hit = _graph_cache.get_or_build(key, lambda: _build_sky(ids, min_cited, limit))
+    return _etag_json({**g, "cached": hit, "cache_age": round(age, 2)}, request)
 
 
 class SummaryBody(BaseModel):
-    paper_ids: list[str]
+    paper_ids: list[str] = Field(max_length=64)   # 与问答同上限：每篇都会触发检索与 LLM 调用
     community_id: int
 
 
 @router.post("/graph/summary")
 def graph_summary(body: SummaryBody):
     """社区综述 SSE：status → delta（流式）→ final（含 claims/anchors，逐论断校验过）。"""
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:
@@ -117,22 +171,9 @@ def graph_summary(body: SummaryBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=300)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"summary timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=300, on_timeout="error",
+                                timeout_message="summary timeout")
 
 
 class SurveyBody(BaseModel):
@@ -170,7 +211,7 @@ def graph_survey(body: SurveyBody):
             return _SR(cached(), media_type="text/event-stream",
                        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         import json as _json
@@ -199,22 +240,9 @@ def graph_survey(body: SurveyBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=900)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"survey timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=900, on_timeout="error",
+                                timeout_message="survey timeout")
 
 
 @router.post("/future-checks")
@@ -223,7 +251,7 @@ def future_checks_route(body: IdeasBody):
     verdict ∈ solved|partial|open|open_unverified（无外部证据=未验证，不冒充已排除）。"""
     if not body.paper_ids:
         raise HTTPException(400, "paper_ids 为空")
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         import json as _json
@@ -251,22 +279,9 @@ def future_checks_route(body: IdeasBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=900)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"future-checks timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=900, on_timeout="error",
+                                timeout_message="future-checks timeout")
 
 
 def _stream_by_sentence(text: str):
@@ -278,7 +293,7 @@ def _stream_by_sentence(text: str):
 
 
 class IdeasBody(BaseModel):
-    paper_ids: list[str]
+    paper_ids: list[str] = Field(max_length=64)   # 与问答同上限：每篇都会触发检索与 LLM 调用
 
 
 @router.post("/ideas")
@@ -286,7 +301,7 @@ def ideas(body: IdeasBody):
     """Future Work 去重过滤 SSE：status → final {solved, open, total}。"""
     if not body.paper_ids:
         raise HTTPException(400, "paper_ids 为空")
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:
@@ -301,19 +316,6 @@ def ideas(body: IdeasBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=600)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"ideas timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=600, on_timeout="error",
+                                timeout_message="ideas timeout")

@@ -10,19 +10,39 @@
  * ③ 学术翻译：中文摘要/全文 → 英文学术语体（复用模块三双向管线）
  * ④ 拓扑图脚本：DiagramSpec → Mermaid/Graphviz DOT/TikZ 源码 + matplotlib PNG
  *    （LLM 不可用时按规则降级，仍出四格式脚本并如实标注 guardrail）
+ * v4 清言式设计系统：页头 page-head + tabs 标签页 + 卡片/行/代码块基元，
+ * 样式见 styles/pages/copilot.css。
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { EChartsType } from "echarts";
-import {
-  ChartOut, DatasetMeta, DiagramOut, WritingOut, buildChart, copyText, datasetApi,
-  generateDiagram, listPapers, streamWriting, zh2enTranslate,
-} from "@/lib/api";
-import type { Paper } from "@/lib/api";
+import { ChartOut, copyText } from "@/lib/api";
+import { Copy, Upload } from "@/components/icons";
+import { useCopilot } from "@/features/copilot/useCopilot";
+import { canvasTheme, mermaidConfig } from "@/lib/canvas-palette";
 import { useShell } from "@/components/ShellContext";
-import { canvasTheme, themeMermaid } from "@/lib/theme-registry";
+import { useIsland } from "@/lib/island";
 
 type Tab = "write" | "viz" | "translate" | "diagram";
+
+const TABS: [Tab, string][] = [
+  ["write", "① 论文框架"], ["viz", "② CSV 可视化"],
+  ["translate", "③ 中→英学术翻译"], ["diagram", "④ 拓扑图脚本"],
+];
+
+/** 图表类型分段控件（.seg；文案与悬浮说明保持原样）。 */
+const CHART_TYPES: { t: "table" | "line" | "bar" | "radar" | "radar3d" | "scatter3d";
+  label: string; title?: string }[] = [
+  { t: "table", label: "表格" },
+  { t: "line", label: "折线" },
+  { t: "bar", label: "柱状" },
+  { t: "radar", label: "雷达（多维）",
+    title: "多维指标雷达：指标 = 选定 y 列，每个 x 类别一个多边形（ECharts radar 平面多维轴）" },
+  { t: "radar3d", label: "雷达（3D 透视）",
+    title: "3D 透视：底层同一份 2D radar 数据，CSS 三层错位/透视近似（ECharts 无原生 radar3D）" },
+  { t: "scatter3d", label: "3D 散点",
+    title: "真 3D 散点（echarts-gl grid3D，可拖拽旋转）" },
+];
 
 /** 后端静态产物（sandbox PNG 等）返回的是相对路径；<img> 必须拼 API base，
  *  否则会指向 Next 自身源（如 3005）而 404。 */
@@ -55,14 +75,16 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
       instRef.current?.dispose();
       const chart = echarts.init(ref.current);
       instRef.current = chart;
-      const pal = canvasTheme(theme);   // 画布色随皮肤切换
+      const pal = canvasTheme(theme);   // 月面色板：亮 / 暗两套，主题变化时重建
+      // 提示框随面：默认是白底深字，暗面上会突兀
+      const tip = { backgroundColor: pal.fill2, borderColor: pal.edgeMid, textStyle: { color: pal.ink } };
       // v1.6 深色适配四件套：图例/轴文字、轴线、分隔线随肤取色（wuxia 深底下默认深灰文字不可读）
       const axis = {
         axisLabel: { color: pal.text },
         axisLine: { lineStyle: { color: pal.axisLine } },
         splitLine: { lineStyle: { color: pal.splitLine } },
       };
-      const common = { tooltip: {}, legend: { top: 4, textStyle: { color: pal.text } }, color: pal.community };
+      const common = { tooltip: tip, legend: { top: 4, textStyle: { color: pal.text } }, color: pal.community };
       if (spec.type === "line" || spec.type === "bar") {
         chart.setOption({
           ...common,
@@ -90,7 +112,7 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
         const s3 = spec as unknown as { axes: string[]; visual_dim: string | null;
                                         points: (number | string)[][] };
         chart.setOption({
-          tooltip: {},
+          tooltip: tip,
           visualMap: s3.visual_dim
             ? { show: true, dimension: 3, inRange: { color: pal.visualMap } }
             : undefined,
@@ -108,43 +130,34 @@ function EChart({ spec }: { spec: ChartOut["spec"] }) {
     })();
     return () => { alive = false; instRef.current?.dispose(); instRef.current = null; };
   }, [spec, theme]);
-  return <div ref={ref} style={{ width: "100%", height: 360 }} />;
+  return <div ref={ref} className="cp-chart-box" />;
 }
 
 /** 「雷达（3D 透视）」呈现层：ECharts 5 无原生 radar3D（真 3D 用 scatter3d）。
  *  底层仍是 2D 多维雷达，这里用 CSS 三层错位 + 透视/阴影近似 3D 观感——
- *  底层两块「轴面」错位后移、顶层雷达轻微 rotateX，兼具可读性与立体感。 */
+ *  底层两块「轴面」错位后移、顶层雷达轻微 rotateX，兼具可读性与立体感。
+ *  错位量/缩放/旋转为每层计算值，经 CSS 变量传入（样式本体在 copilot.css）。 */
 function Radar3DLayers({ spec }: { spec: ChartOut["spec"] }) {
   const plates = [
-    {
-      top: 26, scale: 0.9, opacity: 0.16, rot: 26,
-      bg: "linear-gradient(135deg, var(--surface-2), transparent 72%)",
-    },
-    {
-      top: 13, scale: 0.95, opacity: 0.26, rot: 17,
-      bg: "linear-gradient(135deg, var(--surface-2), transparent 70%)",
-    },
+    { mod: "a", top: 26, scale: 0.9, opacity: 0.16, rot: 26 },
+    { mod: "b", top: 13, scale: 0.95, opacity: 0.26, rot: 17 },
   ];
   return (
-    <div style={{ position: "relative", padding: "6px 0 18px", perspective: 1200 }}>
+    <div className="cp-radar">
       {plates.map((p) => (
-        <div key={p.top} aria-hidden style={{
-          position: "absolute", left: "9%", right: "9%", top: p.top, height: 360 - p.top,
-          borderRadius: 14, border: "1px solid var(--line)", background: p.bg,
-          opacity: p.opacity, transformOrigin: "50% 100%",
-          transform: `rotateX(${p.rot}deg) scale(${p.scale})`,
-          boxShadow: "var(--shadow-md)", pointerEvents: "none",
-        }} />
+        <div key={p.mod} aria-hidden className={`cp-radar-plate cp-radar-plate-${p.mod}`}
+          style={{
+            ["--p-top" as string]: `${p.top}px`,
+            ["--p-scale" as string]: p.scale,
+            ["--p-rot" as string]: `${p.rot}deg`,
+            ["--p-op" as string]: p.opacity,
+          }} />
       ))}
-      <div style={{
-        position: "relative", borderRadius: 14, overflow: "visible",
-        transform: "rotateX(9deg) rotateZ(-2deg)", transformOrigin: "50% 100%",
-        boxShadow: "var(--shadow-lg)",
-      }}>
+      <div className="cp-radar-top">
         <EChart spec={spec} />
       </div>
-      <div style={{ position: "absolute", right: 4, top: 0, maxWidth: "60%" }}>
-        <span className="chip warn" style={{ fontSize: 10 }}
+      <div className="cp-radar-note">
+        <span className="chip warn"
           title={(spec as ChartSpecExt).render_note
             ?? "ECharts 无原生 radar3D：底层为 2D 多维雷达，CSS 三层错位/透视近似"}>
           3D 透视（ECharts 无原生 radar3D）
@@ -154,8 +167,7 @@ function Radar3DLayers({ spec }: { spec: ChartOut["spec"] }) {
   );
 }
 
-/** mermaid 源码预览（render 通过才显示，语法校验可视化）。
- *  主题随皮肤映射（v1.4 深色适配条款①）：wuxia 玄墨底用 dark，浅色皮肤用 neutral。 */
+/** mermaid 源码预览（render 通过才显示，语法校验可视化）。base 主题 + 月面色板，随主题重渲染。 */
 function MermaidPreview({ code }: { code: string }) {
   const [svg, setSvg] = useState("");
   const [err, setErr] = useState("");
@@ -165,7 +177,7 @@ function MermaidPreview({ code }: { code: string }) {
     (async () => {
       try {
         const mermaid = (await import("mermaid")).default;
-        mermaid.initialize({ startOnLoad: false, theme: themeMermaid[theme] });
+        mermaid.initialize(mermaidConfig(theme));
         const { svg } = await mermaid.render(`mmd-${Date.now()}`, code);
         if (alive) { setSvg(svg); setErr(""); }
       } catch (e) {
@@ -174,209 +186,134 @@ function MermaidPreview({ code }: { code: string }) {
     })();
     return () => { alive = false; };
   }, [code, theme]);
-  if (err) return <p className="kv" style={{ color: "var(--warn)" }}>mermaid 校验失败：{err.slice(0, 120)}</p>;
-  return svg ? <div dangerouslySetInnerHTML={{ __html: svg }} /> : <p className="kv">渲染中…</p>;
+  if (err) return <p className="kv cp-note-warn">mermaid 校验失败：{err.slice(0, 120)}</p>;
+  return svg ? <div className="cp-mermaid" dangerouslySetInnerHTML={{ __html: svg }} /> : <p className="kv">渲染中…</p>;
 }
 
 export default function CopilotPage() {
   const [tab, setTab] = useState<Tab>("write");
-  const [papers, setPapers] = useState<Paper[]>([]);
-
-  useEffect(() => { listPapers().then(setPapers).catch(() => {}); }, []);
-
-  // ---- ① 写作框架 ----
-  const [idea, setIdea] = useState("");
-  const [picked, setPicked] = useState<string[]>([]);
-  const [writing, setWriting] = useState<WritingOut | null>(null);
-  const [writeNote, setWriteNote] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const runWriting = () => {
-    if (!idea.trim() || !picked.length || busy) return;
-    setBusy(true);
-    setWriting(null);
-    setWriteNote("构建 References 白名单…");
-    streamWriting(idea.trim(), picked, {
-      status: (d) => setWriteNote(d.note),
-      final: (d) => { setWriting(d); setWriteNote(`完成：白名单 ${d.references.whitelist_size} 条 · 正文引用 ${d.references.used.length} 条`); setBusy(false); },
-      error: (d) => { setWriteNote(`出错：${d.message}`); setBusy(false); },
-    }).catch((e) => { setWriteNote(`请求失败：${e}`); setBusy(false); });
-  };
-
-  const exportWriting = (fmt: "md" | "html") => {
-    if (!writing) return;
-    const content = fmt === "md" ? writing.content_md
-      : `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;max-width:820px;margin:auto;line-height:1.8"><pre style="white-space:pre-wrap">${writing.content_md.replace(/</g, "&lt;")}</pre></body>`;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([content], { type: `text/${fmt};charset=utf-8` }));
-    a.download = `draft.${fmt}`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
-  // ---- ② 数据可视化 ----
-  const [datasets, setDatasets] = useState<DatasetMeta[]>([]);
-  const [dsId, setDsId] = useState("");
-  const [chart, setChart] = useState<ChartOut | null>(null);
-  const [chartType, setChartType] = useState<
-    "table" | "line" | "bar" | "radar" | "radar3d" | "scatter3d">("bar");
-  const [xCol, setXCol] = useState("");
-  const [yCols, setYCols] = useState<string[]>([]);
-  const [vizNote, setVizNote] = useState("");
-  const chartSpec = chart?.spec as ChartSpecExt | undefined;
+  const cp = useCopilot(tab);
+  const dg = cp.diagram;   // const 别名：闭包（map 回调）内保持非空收窄
+  const chartSpec = cp.chart?.spec as ChartSpecExt | undefined;
   const isRadar3d = chartSpec?.variant === "radar3d";
+  const island = useIsland();
+  // 动作级 busy（features 层无 pending 态）：双击会并发两次请求、慢的覆盖快的
+  const [chartBusy, setChartBusy] = useState(false);
+  const [trBusy, setTrBusy] = useState(false);
+  const [dgBusy, setDgBusy] = useState(false);
 
-  const loadDatasets = () => datasetApi.list().then(setDatasets).catch(() => {});
-  useEffect(() => { if (tab === "viz" && !datasets.length) void loadDatasets(); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    const ds = datasets.find((d) => d.id === dsId);
-    if (ds) {
-      setXCol(ds.columns[0]?.name ?? "");
-      setYCols(ds.columns.filter((c) => c.dtype === "number").map((c) => c.name));
-    }
-  }, [dsId, datasets]);
-
-  const uploadCsv = async (f: File | null) => {
-    if (!f) return;
-    setVizNote("上传并校验中…");
-    try {
-      const out = await datasetApi.upload(f);
-      setVizNote(`已上传 ${out.name}（${out.row_count} 行${out.note ? " · " + out.note : ""}）`);
-      await loadDatasets();
-      setDsId(out.id);
-    } catch (e) { setVizNote(`上传失败：${e}`); }
-  };
-
+  /** 本地 busy 包一层：进行中禁用按钮 + 换「生成中…」文案，结束后 finally 复位。 */
   const runChart = async () => {
-    if (!dsId) return;
-    setVizNote("生成中…");
-    try {
-      const out = await buildChart({ dataset_id: dsId, chart_type: chartType,
-        x: xCol || undefined, y: yCols });
-      setChart(out);
-      setVizNote("");
-    } catch (e) { setVizNote(`出错：${e}`); }
+    if (chartBusy) return;
+    setChartBusy(true);
+    try { await cp.runChart(); } finally { setChartBusy(false); }
   };
-
-  // ---- ③ 学术翻译 ----
-  const [zhText, setZhText] = useState("");
-  const [enOut, setEnOut] = useState("");
-  const [trNote, setTrNote] = useState("");
-
   const runTranslate = async () => {
-    if (!zhText.trim()) return;
-    setTrNote("翻译中（中→英 · 学术语体 · 公式/引用保留）…");
-    setEnOut("");
-    try {
-      const out = await zh2enTranslate(zhText.trim());
-      setEnOut(out.translation);
-      setTrNote(out.ok ? "完成" : `未能交付：${out.reason ?? "翻译不可用"}`);
-    } catch (e) { setTrNote(`出错：${e}`); }
+    if (trBusy) return;
+    setTrBusy(true);
+    try { await cp.runTranslate(); } finally { setTrBusy(false); }
   };
-
-  // ---- ④ 拓扑图 ----
-  const [archDesc, setArchDesc] = useState("");
-  const [diagram, setDiagram] = useState<DiagramOut | null>(null);
-  const [dgNote, setDgNote] = useState("");
-  const dgGuardrail = (diagram as (DiagramOut & { guardrail?: string }) | null)?.guardrail;
-
   const runDiagram = async () => {
-    if (!archDesc.trim()) return;
-    setDgNote("解析架构描述…");
-    try {
-      const out = await generateDiagram(archDesc.trim());
-      setDiagram(out);
-      const guard = (out as DiagramOut & { guardrail?: string }).guardrail;
-      setDgNote(`完成：${out.spec.nodes.length} 节点 · ${out.spec.edges.length} 边`
-        + (guard ? `（LLM 不可用，已规则降级：${guard}）` : ""));
-    } catch (e) { setDgNote(`出错：${e}`); }
+    if (dgBusy) return;
+    setDgBusy(true);
+    try { await cp.runDiagram(); } finally { setDgBusy(false); }
   };
 
-  const copySrc = (s: string) => { void copyText(s); };   // HTTP 部署下自动降级 execCommand
+  const copySrc = (s: string) => {
+    void copyText(s).then((ok) => {
+      island.emit(ok
+        ? { key: "cp-copy", kind: "success", title: "源码已复制到剪贴板" }
+        : { key: "cp-copy", kind: "error", title: "复制失败", detail: "剪贴板不可用" });
+    });
+  };
+
+
 
   return (
     <div className="page">
       <div className="page-inner">
-        <h1>Copilot <span className="chip accent">无幻觉写作 · 数据可视化 · 学术翻译</span></h1>
+        <div className="page-head">
+          <div className="page-head-main">
+            <h1>Copilot</h1>
+            <span className="page-sub">无幻觉写作 · 数据可视化 · 学术翻译</span>
+          </div>
+        </div>
 
-        <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-3)" }}>
-          {([["write", "① 论文框架"], ["viz", "② CSV 可视化"],
-             ["translate", "③ 中→英学术翻译"], ["diagram", "④ 拓扑图脚本"]] as [Tab, string][]).map(([t, label]) => (
-            <button key={t} className={`chip ${tab === t ? "accent" : ""}`}
-              style={{ cursor: "pointer" }} onClick={() => setTab(t)}>{label}</button>
+        <div className="tabs">
+          {TABS.map(([t, label]) => (
+            <button key={t} type="button" className={`tab${tab === t ? " on" : ""}`}
+              aria-pressed={tab === t} onClick={() => setTab(t)}>{label}</button>
           ))}
         </div>
 
         {tab === "write" && (
           <>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>无幻觉论文框架</h2>
-              <p className="kv">
+              <h2>无幻觉论文框架</h2>
+              <p className="cp-lead">
                 固定章节 Abstract → Introduction → Related Work → Method → Experiments → Conclusion → References；
                 References 只来自选中论文的真实参考文献与库内条目（DOI/arXiv/标题归一去重），
                 正文 [R#] 白名单外引用自动剔除；References 由代码从正文实际引用组装（双向一致，0 编造）。
               </p>
-              <input value={idea} onChange={(e) => setIdea(e.target.value)}
-                placeholder="研究 idea，如：检索增强生成的证据可信度评测"
-                style={{ width: "100%", border: "1px solid var(--line-strong)", borderRadius: "var(--radius-sm)",
-                  padding: "10px 12px", fontFamily: "var(--font)", outline: "none" }} />
-              <div style={{ marginTop: 10, maxHeight: 130, overflowY: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {papers.map((p) => (
-                  <label key={p.id} className="chip" style={{ cursor: "pointer", display: "flex", gap: 4, fontSize: 11 }}>
-                    <input type="checkbox" checked={picked.includes(p.id)}
-                      onChange={() => setPicked((prev) => prev.includes(p.id)
+              <input className="input cp-in-block" value={cp.idea} onChange={(e) => cp.setIdea(e.target.value)}
+                aria-label="研究主题"
+                placeholder="研究主题，如：检索增强生成的证据可信度评测" />
+              <div className="cp-picks">
+                {cp.papers.map((p) => (
+                  <label key={p.id} className="check-chip">
+                    <input type="checkbox" checked={cp.picked.includes(p.id)}
+                      onChange={() => cp.setPicked((prev) => prev.includes(p.id)
                         ? prev.filter((x) => x !== p.id) : [...prev, p.id])} />
-                    {(p.title || p.id).slice(0, 30)}
+                    <span title={p.title || p.id}>{p.title || p.id}</span>
                   </label>
                 ))}
               </div>
-              <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <button className="btn primary" onClick={runWriting} disabled={busy || !picked.length}>
-                  {busy ? "生成中…" : "生成论文框架"}
+              <div className="cp-acts">
+                <button className="btn" onClick={cp.runWriting} disabled={cp.busy || !cp.picked.length}>
+                  {cp.busy ? "生成中…" : "生成论文框架"}
                 </button>
-                <span className="kv">已选 {picked.length} 篇证据论文</span>
-                {writing && (
+                <span className="kv">已选 {cp.picked.length} 篇证据论文</span>
+                {cp.writing && (
                   <>
-                    <button className="chip" style={{ cursor: "pointer" }} onClick={() => exportWriting("md")}>导出 MD</button>
-                    <button className="chip" style={{ cursor: "pointer" }} onClick={() => exportWriting("html")}>导出 HTML</button>
+                    <button className="mini-btn" onClick={() => cp.exportWriting("md")}>导出 MD</button>
+                    <button className="mini-btn" onClick={() => cp.exportWriting("html")}>导出 HTML</button>
                   </>
                 )}
               </div>
-              {writeNote && <p className="kv" style={{ marginTop: 8 }}>{writeNote}</p>}
-              {writing?.guardrails?.find((g) => g.startsWith("refs_underused:")) && (
-                <p className="kv" style={{ color: "var(--warn)" }}>
+              {cp.writeNote && <p className="row-meta cp-status">{cp.writeNote}</p>}
+              {cp.writing?.guardrails?.find((g) => g.startsWith("refs_underused:")) && (
+                <p className="kv cp-note-warn">
                   引用不足，已如实标注：正文实际引用{" "}
-                  {writing.guardrails.find((g) => g.startsWith("refs_underused:"))?.split(":")[1]} 条
+                  {cp.writing.guardrails.find((g) => g.startsWith("refs_underused:"))?.split(":")[1]} 条
                   （&lt; 3，补引重试后仍不足），未强行编造引用——已在 guardrails 记录 refs_underused。
                 </p>
               )}
-              {writing?.guardrails?.length ? (
-                <p className="kv" style={{ color: "var(--warn)" }}>
-                  guardrails（自动剔除的白名单外引用/超证据标记）：{writing.guardrails.slice(0, 6).join(" · ")}
+              {cp.writing?.guardrails?.length ? (
+                <p className="kv cp-note-warn">
+                  guardrails（自动剔除的白名单外引用/超证据标记）：{cp.writing.guardrails.slice(0, 6).join(" · ")}
                 </p>
               ) : null}
             </div>
 
-            {writing?.sections.map((s) => (
+            {cp.writing?.sections.map((s) => (
               <div className="card" key={s.title}>
-                <h2 style={{ marginTop: 0, fontSize: 15 }}>{s.title}
-                  {s.deterministic && <span className="chip ok" style={{ fontSize: 10, marginLeft: 8 }}>代码组装 · 0 编造</span>}
+                <h2>{s.title}
+                  {s.deterministic && <span className="chip ok cp-chip-gap">代码组装 · 0 编造</span>}
                   {s.evidence_count != null && s.evidence_count < 3 && (
-                    <span className="chip warn" style={{ fontSize: 10, marginLeft: 8 }}>证据不足</span>
+                    <span className="chip warn cp-chip-gap">证据不足</span>
                   )}
                 </h2>
-                <p style={{ fontSize: 13, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{s.content}</p>
+                <p className="cp-section-body">{s.content}</p>
               </div>
             ))}
-            {writing && (
+            {cp.writing && (
               <div className="card">
-                <h2 style={{ fontSize: 14 }}>白名单审计：正文引用 {writing.references.used.length} /
-                  白名单 {writing.references.whitelist_size} 条（未引用 {writing.references.unused_count} 条备选）
+                <h2>白名单审计：正文引用 {cp.writing.references.used.length} /
+                  白名单 {cp.writing.references.whitelist_size} 条（未引用 {cp.writing.references.unused_count} 条备选）
                 </h2>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {writing.references.used.map((r) => (
-                    <span key={r.ref_id} className="chip ok" style={{ fontSize: 10 }}
+                <div className="cp-chips">
+                  {cp.writing.references.used.map((r) => (
+                    <span key={r.ref_id} className="chip ok"
                       title={`${r.authors} ${r.year ? `(${r.year})` : "(年份缺失)"} ${r.venue}${r.arxiv_id ? " · arXiv:" + r.arxiv_id : ""}`}>
                       [R{r.ref_id}] {r.title.slice(0, 40)}
                     </span>
@@ -390,101 +327,102 @@ export default function CopilotPage() {
         {tab === "viz" && (
           <>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>CSV 数据可视化</h2>
-              <p className="kv" style={{ marginTop: 0 }}>
+              <h2>CSV 数据可视化</h2>
+              <p className="cp-lead">
                 雷达图＝多维指标雷达（指标 = 选定 y 列，每个 x 类别一个多边形，半径上限取该指标全量最大值 ×1.1）；
                 3D 数据请用「3D 散点」；「雷达（3D 透视）」为 2D radar + CSS 三层透视近似
                 （ECharts 无原生 radar3D）。柱状图类别 &gt;60 时按数值 Top60 +「其他（聚合）」降采样，图注统计仍用全量数据。
               </p>
-              <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
-                <input type="file" accept=".csv" onChange={(e) => uploadCsv(e.target.files?.[0] ?? null)}
-                  style={{ fontSize: 12 }} />
-                {datasets.length > 0 && (
-                  <select value={dsId} onChange={(e) => setDsId(e.target.value)}
-                    style={{ border: "1px solid var(--line-strong)", borderRadius: 6, padding: "6px 8px" }}>
-                    {datasets.map((d) => (
+              <div className="cp-viz-row">
+                <label className="btn ghost cp-file-btn">
+                  <Upload size={16} /> 上传 CSV
+                  <input type="file" accept=".csv" className="cp-file"
+                    onChange={(e) => cp.uploadCsv(e.target.files?.[0] ?? null)} />
+                </label>
+                {cp.datasets.length > 0 && (
+                  <select className="input" value={cp.dsId} onChange={(e) => cp.setDsId(e.target.value)}>
+                    {cp.datasets.map((d) => (
                       <option key={d.id} value={d.id}>{d.name}（{d.row_count} 行）</option>
                     ))}
                   </select>
                 )}
-                {(["table", "line", "bar", "radar", "radar3d", "scatter3d"] as const).map((t) => (
-                  <button key={t} className={`chip ${chartType === t ? "accent" : ""}`}
-                    style={{ cursor: "pointer" }} onClick={() => setChartType(t)}
-                    title={t === "radar" ? "多维指标雷达：指标 = 选定 y 列，每个 x 类别一个多边形（ECharts radar 平面多维轴）"
-                      : t === "radar3d" ? "3D 透视：底层同一份 2D radar 数据，CSS 三层错位/透视近似（ECharts 无原生 radar3D）"
-                      : t === "scatter3d" ? "真 3D 散点（echarts-gl grid3D，可拖拽旋转）" : undefined}>
-                    {t === "radar" ? "雷达（多维）" : t === "radar3d" ? "雷达（3D 透视）"
-                      : t === "scatter3d" ? "3D 散点"
-                      : t === "table" ? "表格" : t === "line" ? "折线" : "柱状"}
-                  </button>
-                ))}
-                <button className="btn primary" onClick={runChart} disabled={!dsId}>生成图表 + 图注</button>
+                <div className="seg">
+                  {CHART_TYPES.map((c) => (
+                    <button key={c.t} type="button" className={cp.chartType === c.t ? "on" : ""}
+                      aria-pressed={cp.chartType === c.t} onClick={() => cp.setChartType(c.t)}
+                      title={c.title}>
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+                <button className="btn" onClick={() => void runChart()} disabled={!cp.dsId || chartBusy}>
+                  {chartBusy ? "生成中…" : "生成图表 + 图注"}
+                </button>
               </div>
-              {dsId && (() => {
-                const ds = datasets.find((d) => d.id === dsId);
+              {cp.dsId && (() => {
+                const ds = cp.datasets.find((d) => d.id === cp.dsId);
                 return ds ? (
-                  <div style={{ marginTop: 8 }}>
-                    <span className="kv" style={{ fontSize: 11 }}>X 轴：</span>
-                    <select value={xCol} onChange={(e) => setXCol(e.target.value)}
-                      style={{ border: "1px solid var(--line-strong)", borderRadius: 6, padding: "4px 6px", fontSize: 12 }}>
+                  <div className="cp-cols">
+                    <span className="row-meta">X 轴：</span>
+                    <select className="input input-sm" value={cp.xCol} onChange={(e) => cp.setXCol(e.target.value)}>
                       {ds.columns.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                     </select>
-                    <span className="kv" style={{ fontSize: 11, marginLeft: 12 }}>Y 数值列：</span>
+                    <span className="row-meta">Y 数值列：</span>
                     {ds.columns.filter((c) => c.dtype === "number").map((c) => (
-                      <label key={c.name} className="chip" style={{ fontSize: 11, cursor: "pointer", marginLeft: 4 }}>
-                        <input type="checkbox" checked={yCols.includes(c.name)}
-                          onChange={() => setYCols((prev) => prev.includes(c.name)
+                      <label key={c.name} className="check-chip">
+                        <input type="checkbox" checked={cp.yCols.includes(c.name)}
+                          onChange={() => cp.setYCols((prev) => prev.includes(c.name)
                             ? prev.filter((x) => x !== c.name) : [...prev, c.name])} />
-                        {c.name}
+                        <span>{c.name}</span>
                       </label>
                     ))}
                   </div>
                 ) : null;
               })()}
-              {vizNote && <p className="kv" style={{ marginTop: 8 }}>{vizNote}</p>}
+              {cp.vizNote && <p className="row-meta cp-status">{cp.vizNote}</p>}
             </div>
 
-            {chart && (
+            {cp.chart && (
               <div className="card">
-                <h2 style={{ marginTop: 0, fontSize: 15 }}>{chart.spec.title}
-                  <span className="chip" style={{ fontSize: 10, marginLeft: 8 }}>
-                    {chart.spec.type}{isRadar3d ? " · 3D 透视" : ""}
+                <h2>{cp.chart.spec.title}
+                  <span className="chip cp-chip-gap">
+                    {cp.chart.spec.type}{isRadar3d ? " · 3D 透视" : ""}
                   </span>
                   {chartSpec?.downsampled && (
-                    <span className="chip warn" style={{ fontSize: 10, marginLeft: 8 }}
+                    <span className="chip warn cp-chip-gap"
                       title={`类别数 ${chartSpec.downsampled.total_rows} → 展示 ${chartSpec.downsampled.shown_rows}；图注统计仍用全量数据`}>
                       大数据降采样：{chartSpec.downsampled.method}（{chartSpec.downsampled.total_rows} → {chartSpec.downsampled.shown_rows}）
                     </span>
                   )}
                   {isRadar3d && (
-                    <span className="chip warn" style={{ fontSize: 10, marginLeft: 8 }}>
+                    <span className="chip warn cp-chip-gap">
                       ECharts 无原生 radar3D（CSS 透近似）
                     </span>
                   )}
                 </h2>
-                {chart.spec.type === "table" ? (
-                  <div style={{ overflowX: "auto" }}>
-                    <table style={{ borderCollapse: "collapse", fontSize: 12, width: "100%" }}>
-                      <thead><tr>{(chart.spec.columns ?? []).map((c) => (
-                        <th key={c} style={{ border: "1px solid var(--line)", padding: "4px 8px", textAlign: "left" }}>{c}</th>
+                {cp.chart.spec.type === "table" ? (
+                  <div className="cp-table-wrap">
+                    <table className="table">
+                      <thead><tr>{(cp.chart.spec.columns ?? []).map((c) => (
+                        <th key={c}>{c}</th>
                       ))}</tr></thead>
-                      <tbody>{(chart.spec.rows ?? []).slice(0, 30).map((r, i) => (
+                      <tbody>{(cp.chart.spec.rows ?? []).slice(0, 30).map((r, i) => (
                         <tr key={i}>{r.map((cell, j) => (
-                          <td key={j} style={{ border: "1px solid var(--line)", padding: "4px 8px" }}>{cell}</td>
+                          <td key={j}>{cell}</td>
                         ))}</tr>
                       ))}</tbody>
                     </table>
-                    {chart.spec.row_count && chart.spec.row_count > 30 && (
-                      <p className="kv">…共 {chart.spec.row_count} 行（预览前 30 行）</p>
+                    {cp.chart.spec.row_count && cp.chart.spec.row_count > 30 && (
+                      <p className="kv">…共 {cp.chart.spec.row_count} 行（预览前 30 行）</p>
                     )}
                   </div>
                 ) : isRadar3d ? (
-                  <Radar3DLayers spec={chart.spec} />
-                ) : <EChart spec={chart.spec} />}
-                {chart.caption && (
-                  <p style={{ fontSize: 13, marginTop: 10, fontStyle: "italic" }}>
-                    <b>Figure Caption：</b>{chart.caption}
-                    <span className="chip" style={{ fontSize: 10, marginLeft: 8 }}
+                  <Radar3DLayers spec={cp.chart.spec} />
+                ) : <EChart spec={cp.chart.spec} />}
+                {cp.chart.caption && (
+                  <p className="cp-caption">
+                    <b>Figure Caption：</b>{cp.chart.caption}
+                    <span className="chip cp-chip-gap"
                       title="图注数字全部来自数据集确定性统计（极值/趋势/对比），可逐个回溯">数字可回溯数据集</span>
                   </p>
                 )}
@@ -495,27 +433,28 @@ export default function CopilotPage() {
 
         {tab === "translate" && (
           <div className="card">
-            <h2 style={{ marginTop: 0 }}>中 → 英学术翻译</h2>
-            <p className="kv">中文摘要/段落 → 符合学术规范的英文：术语一致、不增删论断、公式与 [n] 引用原样保留（占位符校验不过自动回退）。</p>
-            <textarea value={zhText} onChange={(e) => setZhText(e.target.value)}
-              placeholder="粘贴中文摘要或段落……"
-              style={{ width: "100%", minHeight: 150, border: "1px solid var(--line-strong)",
-                borderRadius: "var(--radius-sm)", padding: 10, fontFamily: "var(--font)", outline: "none" }} />
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <button className="btn primary" onClick={runTranslate}>翻译为学术英文</button>
-              {enOut && (
-                <button className="chip" style={{ cursor: "pointer" }} onClick={() => {
+            <h2>中 → 英学术翻译</h2>
+            <p className="cp-lead">中文摘要/段落 → 符合学术规范的英文：术语一致、不增删论断、公式与 [n] 引用原样保留（占位符校验不过自动回退）。</p>
+            <textarea className="input cp-trans-in" value={cp.zhText} onChange={(e) => cp.setZhText(e.target.value)}
+              aria-label="中文原文"
+              placeholder="粘贴中文摘要或段落……" />
+            <div className="cp-acts">
+              <button className="btn" onClick={() => void runTranslate()} disabled={trBusy}>
+                {trBusy ? "生成中…" : "翻译为学术英文"}
+              </button>
+              {cp.enOut && (
+                <button className="mini-btn" onClick={() => {
                   const a = document.createElement("a");
-                  a.href = URL.createObjectURL(new Blob([enOut], { type: "text/markdown" }));
+                  a.href = URL.createObjectURL(new Blob([cp.enOut], { type: "text/markdown" }));
                   a.download = "translation-en.md";
                   a.click();
                 }}>导出 MD</button>
               )}
             </div>
-            {trNote && <p className="kv" style={{ marginTop: 8 }}>{trNote}</p>}
-            {enOut && (
-              <div style={{ marginTop: 10, background: "var(--surface-2)", borderRadius: 8, padding: 12 }}>
-                <p style={{ fontSize: 13, lineHeight: 1.9, whiteSpace: "pre-wrap" }}>{enOut}</p>
+            {cp.trNote && <p className="row-meta cp-status">{cp.trNote}</p>}
+            {cp.enOut && (
+              <div className="cp-trans-out">
+                <p className="cp-trans-text">{cp.enOut}</p>
               </div>
             )}
           </div>
@@ -524,64 +463,69 @@ export default function CopilotPage() {
         {tab === "diagram" && (
           <>
             <div className="card">
-              <h2 style={{ marginTop: 0 }}>架构拓扑图脚本</h2>
-              <p className="kv">
+              <h2>架构拓扑图脚本</h2>
+              <p className="cp-lead">
                 描述系统/方法 → 结构化 DiagramSpec → 确定性生成 Mermaid / Graphviz DOT / TikZ 源码 +
                 matplotlib 渲染 PNG（不执行任意代码；幽灵边自动剔除）。LLM 不可用时自动规则降级
                 （按 →/{"->"}/=&gt; 拆链 + 句读/逗号拆步，≤12 节点），仍出四格式脚本并以
                 guardrail=diagram_rule_fallback 如实标注。
               </p>
-              <textarea value={archDesc} onChange={(e) => setArchDesc(e.target.value)}
-                placeholder="如：一个 RAG 系统：Query 改写器 → Retriever（从向量库取 top-k）→ Reranker → Generator 生成带引用的回答"
-                style={{ width: "100%", minHeight: 100, border: "1px solid var(--line-strong)",
-                  borderRadius: "var(--radius-sm)", padding: 10, fontFamily: "var(--font)", outline: "none" }} />
-              <button className="btn primary" style={{ marginTop: 10 }} onClick={runDiagram}>生成四种脚本</button>
-              {dgNote && <p className="kv" style={{ marginTop: 8 }}>{dgNote}</p>}
-              {dgGuardrail === "diagram_rule_fallback" && (
-                <p className="kv" style={{ color: "var(--warn)" }}>
+              <textarea className="input cp-dg-in" value={cp.archDesc} onChange={(e) => cp.setArchDesc(e.target.value)}
+                aria-label="架构描述"
+                placeholder="如：一个 RAG 系统：Query 改写器 → Retriever（从向量库取 top-k）→ Reranker → Generator 生成带引用的回答" />
+              <div className="cp-acts">
+                <button className="btn" onClick={() => void runDiagram()} disabled={dgBusy}>
+                  {dgBusy ? "生成中…" : "生成四种脚本"}
+                </button>
+              </div>
+              {cp.dgNote && <p className="row-meta cp-status">{cp.dgNote}</p>}
+              {cp.dgGuardrail === "diagram_rule_fallback" && (
+                <p className="kv cp-note-warn">
                   LLM 不可用 → 已按规则降级解析（guardrail=diagram_rule_fallback）：
                   节点/边由箭头链与句读拆分确定性生成，非 LLM 结构化结果。
                 </p>
               )}
             </div>
 
-            {diagram && (
+            {dg && (
               <>
                 <div className="card">
-                  <h2 style={{ marginTop: 0, fontSize: 15 }}>Mermaid 预览
-                    <span className={`chip ${diagram.validation?.mermaid?.ok ? "ok" : "warn"}`} style={{ fontSize: 10, marginLeft: 8 }}>
-                      {diagram.validation?.mermaid?.ok ? "语法通过" : "校验失败"}
+                  <h2>Mermaid 预览
+                    <span className={`chip ${dg.validation?.mermaid?.ok ? "ok" : "warn"} cp-chip-gap`}>
+                      {dg.validation?.mermaid?.ok ? "语法通过" : "校验失败"}
                     </span>
                   </h2>
-                  <MermaidPreview code={diagram.sources.mermaid} />
+                  <MermaidPreview code={dg.sources.mermaid} />
                 </div>
                 {(["dot", "tikz"] as const).map((k) => (
                   <div className="card" key={k}>
-                    <h2 style={{ marginTop: 0, fontSize: 15 }}>
+                    <h2>
                       {k === "dot" ? "Graphviz DOT" : "TikZ (LaTeX)"}
-                      <span className={`chip ${diagram.validation?.[k]?.ok ? "ok" : "warn"}`} style={{ fontSize: 10, marginLeft: 8 }}>
-                        {diagram.validation?.[k]?.ok ? "结构校验通过" : "校验失败"}
+                      <span className={`chip ${dg.validation?.[k]?.ok ? "ok" : "warn"} cp-chip-gap`}>
+                        {dg.validation?.[k]?.ok ? "结构校验通过" : "校验失败"}
                       </span>
-                      <button className="chip" style={{ cursor: "pointer", fontSize: 10, marginLeft: 8 }}
-                        onClick={() => copySrc(diagram.sources[k])}>复制源码</button>
+                      <button type="button" className="mini-btn cp-chip-gap"
+                        onClick={() => copySrc(dg.sources[k])}>
+                        <Copy size={12} /> 复制源码
+                      </button>
                     </h2>
-                    <pre style={{ fontSize: 11, overflowX: "auto", background: "var(--surface-2)",
-                      padding: 10, borderRadius: 8 }}>{diagram.sources[k]}</pre>
+                    <div className="code-block">
+                      <pre>{dg.sources[k]}</pre>
+                    </div>
                   </div>
                 ))}
                 <div className="card">
-                  <h2 style={{ marginTop: 0, fontSize: 15 }}>Matplotlib 渲染
-                    <span className={`chip ${diagram.matplotlib?.ok ? "ok" : "warn"}`} style={{ fontSize: 10, marginLeft: 8 }}>
-                      {diagram.matplotlib?.ok ? "sandbox 渲染成功" : "渲染失败（可复制 Mermaid/DOT 源码使用）"}
+                  <h2>Matplotlib 渲染
+                    <span className={`chip ${dg.matplotlib?.ok ? "ok" : "warn"} cp-chip-gap`}>
+                      {dg.matplotlib?.ok ? "sandbox 渲染成功" : "渲染失败（可复制 Mermaid/DOT 源码使用）"}
                     </span>
                   </h2>
-                  {diagram.matplotlib?.ok && diagram.matplotlib.image_url && (
-                    <img src={mediaUrl(diagram.matplotlib.image_url)} alt="拓扑图"
-                      style={{ maxWidth: "100%", borderRadius: "var(--radius-sm)" }} />
+                  {dg.matplotlib?.ok && dg.matplotlib.image_url && (
+                    <img className="cp-fig" src={mediaUrl(dg.matplotlib.image_url)} alt="拓扑图" />
                   )}
-                  {diagram.matplotlib?.ok && diagram.matplotlib.image_url && (
-                    <p className="kv" style={{ fontSize: 12 }}>
-                      PNG 经 API base 拼接：{mediaUrl(diagram.matplotlib.image_url)}
+                  {dg.matplotlib?.ok && dg.matplotlib.image_url && (
+                    <p className="row-meta cp-status">
+                      PNG 经 API base 拼接：{mediaUrl(dg.matplotlib.image_url)}
                     </p>
                   )}
                 </div>
@@ -590,11 +534,11 @@ export default function CopilotPage() {
           </>
         )}
 
-        <p className="kv" style={{ marginTop: 16 }}>
+        <p className="cp-footnote">
           Copilot 全部产出遵循 Evidence-First：写作引用白名单与证据包、图注数字可回溯、
           翻译占位符校验。LLM 不可用时各功能如实降级（不冒充）。前往
-          <Link href="/chat" style={{ marginLeft: 4 }}>Chat</Link> 体验 Agent 编排，或
-          <Link href="/discover" style={{ marginLeft: 4 }}>检索发现</Link> 补充文献。
+          <Link href="/chat">Chat</Link> 体验 Agent 编排，或
+          <Link href="/discover">检索发现</Link> 补充文献。
         </p>
       </div>
     </div>

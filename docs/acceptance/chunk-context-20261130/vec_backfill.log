@@ -1,0 +1,425 @@
+=== round 1 ===
+[32m2026-12-01 12:06:55.181[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:06:57.908[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:00.546[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:12.075[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:14.838[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:18.408[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:21.417[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:24.130[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:28.668[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:34.494[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:37.772[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:42.603[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:07:44.077[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:07:55.174[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:08:00.444[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:08:04.365[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:08:11.961[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:08:12.771[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:08:16.078[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:08:23.940[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:08:26.874[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:08:34.178[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:08:35.229[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:08:37.648[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:08:45.193[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:08:47.497[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:08:54.901[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:09:05.707[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:09:08.879[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:09:15.426[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:09:16.029[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:09:19.917[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:09:27.979[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:09:31.448[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:09:38.374[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:09:40.880[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:09:44.066[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:09:55.418[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:09:56.292[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:10:03.597[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:10:06.291[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:10:13.221[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:10:14.144[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:10:16.955[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:10:26.893[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:10:31.647[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:10:39.074[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:10:39.658[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:10:43.373[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:10:53.256[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:10:54.113[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:10:57.671[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:11:09.818[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:11:10.342[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:11:12.766[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:11:21.804[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:11:24.680[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:11:33.292[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:11:36.506[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:11:39.422[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:11:46.623[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:11:48.303[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:11:51.078[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:12:02.129[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m131[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[vec] 待回填 chunk=644
+  [vec] batch@400: embed 失败（16 条跳过，稍后可重跑）
+[32m2026-12-01 12:12:05.131[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:12:09.091[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:12:12.752[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:12:13.838[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:12:16.333[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:12:25.024[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:12:27.788[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:12:37.017[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:12:38.800[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:12:41.733[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:12:50.227[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:12:58.061[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:12:58.918[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:13:02.066[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:13:10.560[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:13:13.355[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:13:20.276[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:13:22.057[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:13:24.837[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:13:35.360[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:13:37.955[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:13:42.188[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:13:51.668[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:13:54.721[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:14:01.268[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:14:04.126[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:14:12.067[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:14:17.994[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:14:22.418[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:14:31.154[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:14:36.806[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:14:40.254[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:14:47.797[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:14:49.409[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:14:52.350[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:15:00.510[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:15:02.908[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:15:10.812[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:15:11.671[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:15:15.488[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:15:23.930[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:15:26.255[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:15:33.709[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:15:34.127[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:15:36.413[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:15:44.619[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:15:47.506[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:15:55.667[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:15:56.550[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:15:57.677[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:16:00.425[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:16:08.206[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:16:10.817[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:16:17.708[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:16:18.254[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:16:21.163[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:16:28.987[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:16:33.234[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:16:41.524[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:16:44.085[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:16:46.704[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:16:53.440[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:16:53.831[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:16:56.505[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:17:04.116[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:17:06.711[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:17:13.452[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:17:14.086[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:17:16.614[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:17:26.052[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:17:29.247[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:17:36.728[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:17:36.995[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:17:41.383[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:17:48.798[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:17:51.524[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:17:58.655[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:18:00.100[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:18:02.865[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:18:10.417[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:18:13.901[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:18:21.325[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:18:26.385[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m131[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-01 12:18:30.345[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:18:30.771[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:18:33.276[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:18:42.491[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:18:44.940[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:18:52.065[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:18:52.477[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:18:55.145[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:19:02.980[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:19:05.426[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:19:12.292[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:19:12.570[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:19:14.848[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:19:22.997[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:19:28.167[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:19:29.508[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:19:32.161[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:19:41.508[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:19:45.174[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:19:53.290[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:19:53.748[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:19:56.295[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:03.987[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:20:10.161[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:20:10.637[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:13.696[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:26.667[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:20:27.101[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:29.722[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:39.345[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:20:45.235[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:20:45.551[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:48.308[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:20:56.198[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:21:00.080[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:21:07.510[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:21:08.681[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:21:12.160[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:21:23.230[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:21:25.009[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:21:27.529[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:21:34.989[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:21:37.805[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:21:47.740[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:21:50.167[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:21:53.949[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:22:02.044[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:22:03.102[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:22:06.490[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:22:17.316[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:22:18.124[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:22:21.128[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:22:30.369[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:22:33.945[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:22:41.288[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:22:46.222[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:22:49.690[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:22:56.957[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:22:57.804[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:23:05.348[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:23:07.762[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:23:14.847[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:23:16.337[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:23:19.012[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:23:27.058[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:23:30.092[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:23:37.115[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:23:39.046[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:23:42.273[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:23:50.638[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:23:53.110[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:24:00.663[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:24:01.765[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:24:04.560[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:24:13.236[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:24:16.078[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:24:23.797[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:24:25.410[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:24:28.285[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:24:36.862[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:24:40.386[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:24:49.252[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:24:51.071[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:24:54.006[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:25:02.000[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:25:02.922[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:25:05.302[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:25:14.198[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:25:18.086[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:25:25.030[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:25:25.344[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:25:28.592[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:25:36.635[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:25:39.244[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:25:46.090[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:25:46.589[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:25:53.006[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:25:55.543[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:26:03.981[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:26:08.555[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:26:13.699[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:26:15.668[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:26:18.207[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:26:26.039[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:26:31.680[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:26:34.791[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:26:37.279[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:26:45.719[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:26:49.605[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:26:57.773[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:27:00.566[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:27:03.191[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:27:10.479[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:27:10.982[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:27:13.472[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:27:21.769[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:27:25.676[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:27:32.550[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:27:33.059[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:27:35.889[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:27:43.313[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:27:46.070[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:27:54.331[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:27:55.233[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:27:57.641[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:28:06.940[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:28:10.408[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:28:18.328[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:28:19.326[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:28:25.730[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:28:28.745[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:28:35.794[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:28:37.509[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:28:39.993[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:28:51.078[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:28:51.713[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:28:55.521[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:29:04.095[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:29:07.029[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:29:14.678[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:29:15.119[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:29:18.133[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:29:27.248[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:29:29.605[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:29:37.700[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:29:38.592[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:29:41.501[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:29:50.584[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:29:54.526[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:30:02.020[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:30:05.791[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:30:09.905[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:30:17.463[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:30:21.018[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:30:23.959[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:30:30.797[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[vec_ctx] 待回填 chunk=747
+  [vec_ctx] batch@704: embed 失败（16 条跳过，稍后可重跑）
+[32m2026-12-01 12:30:45.801[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:30:52.785[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=11 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:30:54.550[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:30:56.444[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:00.870[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:09.471[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:31:11.211[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:13.959[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:21.520[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:31:22.396[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:31:25.920[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:31:34.309[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:36.962[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:44.660[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:31:47.538[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:50.600[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:31:58.613[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:31:59.119[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:32:02.269[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:32:11.493[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:32:15.335[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:32:23.798[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:32:28.852[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:32:31.795[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:32:42.315[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:32:46.907[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:32:48.316[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:32:51.814[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:33:00.614[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:33:05.177[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:33:12.431[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:33:13.052[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:33:15.637[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:33:24.037[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:33:26.476[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:33:33.865[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:33:35.225[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:33:49.776[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:33:55.471[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:33:55.963[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:33:59.319[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:34:08.163[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:34:12.622[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:34:20.208[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:34:24.825[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:34:34.481[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:34:37.790[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:34:41.201[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:34:48.343[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:34:50.741[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:34:53.341[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:35:00.536[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:35:03.965[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:35:10.818[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:35:11.317[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:35:14.568[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:35:24.503[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:35:25.588[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:35:29.243[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:35:38.566[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:35:42.622[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:35:52.151[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:35:58.580[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:35:59.087[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:36:01.704[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:36:10.133[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:36:13.290[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:36:20.511[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:36:21.114[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:36:23.813[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:36:32.338[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:36:36.920[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:36:43.943[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:36:45.745[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:36:50.254[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:36:58.899[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:37:01.933[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:37:09.250[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:37:10.145[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:37:12.513[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:37:22.553[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:37:25.275[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:37:27.650[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:37:38.312[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:37:39.866[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:37:43.386[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:37:56.454[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:38:00.094[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:38:03.217[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:38:10.336[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:38:11.084[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:38:19.267[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:38:22.186[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:38:32.510[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:38:34.625[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:38:37.424[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:38:44.585[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:38:45.205[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:38:48.132[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:38:56.284[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:39:02.849[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[vec_ctx_llm] 待回填 chunk=450
+回填完成 done=1809 failed=32 剩余缺向量=16/3615 覆盖率=0.996
+round 1 remaining=32
+=== round 2 ===
+[32m2026-12-01 12:39:05.112[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:39:05.712[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:39:09.833[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-01 12:39:18.018[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:39:20.715[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:39:28.222[0m | [1mINFO    [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m95[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-01 12:39:31.093[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-01 12:39:35.237[0m | [33m[1mWARNING [0m | [36mapp.rag.indexing[0m:[36m_embed_texts[0m:[36m121[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[vec] 待回填 chunk=16
+[vec_ctx] 待回填 chunk=16
+回填完成 done=32 failed=0 剩余缺向量=0/3615 覆盖率=1.0
+round 2 remaining=0

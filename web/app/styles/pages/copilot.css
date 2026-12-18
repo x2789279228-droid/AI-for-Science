@@ -1,0 +1,130 @@
+/* ============================================================
+ * Copilot 页（copilot）— v4 清言式设计系统 · 阶段二
+ * 页面级样式，前缀 .cp-；卡片 / 行 / 输入 / 分段 / 代码块等基元复用
+ * ui.css 与 markdown.css，这里只写布局与微调。
+ * 分区：说明与状态 / 写作框架 / 数据可视化 / 图表呈现 / 学术翻译 /
+ *       拓扑图脚本 / 页脚说明。
+ * ============================================================ */
+
+/* ============ 说明与状态 ============ */
+/* 卡片首句说明：14/24 ink-2 */
+.cp-lead {
+  font-size: var(--text-md); line-height: var(--lh-relaxed);
+  color: var(--ink-2); margin: 0 0 var(--space-3);
+}
+/* 状态行（生成中 / 已上传 / 完成 / 出错等） */
+.cp-status { margin: var(--space-2) 0 0; }
+/* 警示说明（guardrails / 校验失败） */
+.cp-note-warn { color: var(--warn); }
+/* 卡片标题内的伴随芯片 / 小按钮间距 */
+.cp-chip-gap { margin-left: var(--space-2); }
+
+/* ============ 表单与操作行（写作 / 翻译 / 拓扑共用） ============ */
+.cp-in-block { width: 100%; }
+/* 论文多选：check-chip 流式排布（限高滚动） */
+.cp-picks {
+  display: flex; flex-wrap: wrap; gap: var(--space-2);
+  max-height: 130px; overflow-y: auto;
+  margin: var(--space-25) 0;
+}
+/* 论文标题芯片限宽，超出走省略号（完整标题在 title 里）。上限不得超出容器：
+   写死 320px 会盖掉基元的 max-width: 100%——手机上卡片内容宽只有约 280px，胶囊溢出到
+   卡片外被硬裁，省略号落在看不见的位置 */
+.cp-picks .check-chip { max-width: min(320px, 100%); }
+/* 主操作行：一个墨黑主按钮 + 伴随 kv / mini-btn */
+.cp-acts {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2); margin-top: var(--space-25);
+}
+
+/* ============ 写作框架 ============ */
+/* 章节正文：等宽行高的长段落 */
+.cp-section-body {
+  font-size: var(--text-sm); line-height: var(--lh-relaxed);
+  white-space: pre-wrap; margin: 0;
+}
+/* 白名单审计芯片流式排布 */
+.cp-chips {
+  display: flex; flex-wrap: wrap; gap: var(--space-15);
+}
+
+/* ============ 数据可视化 ============ */
+/* 上传 / 数据集 / 图表类型 / 生成 一行 */
+.cp-viz-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* 原生文件框视觉隐藏，由 .cp-file-btn（label）代为呈现；e2e 直接对 input setInputFiles */
+.cp-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cp-file-btn { position: relative; cursor: pointer; overflow: hidden; }
+/* 主操作「生成」靠右，与左侧的输入类控件拉开 */
+.cp-viz-row > .btn:not(.ghost) { margin-left: auto; }
+/* X 轴 / Y 数值列选择一行 */
+.cp-cols {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2); margin-top: var(--space-2);
+}
+
+/* ============ 图表呈现 ============ */
+/* ECharts 容器（canvas 挂载点） */
+.cp-chart-box { width: 100%; height: 360px; }
+/* 图注 */
+.cp-caption {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  color: var(--ink-2); font-style: italic;
+  margin: var(--space-25) 0 0;
+}
+/* 表格预览横向滚动 */
+.cp-table-wrap { overflow-x: auto; }
+
+/* ---- 雷达（3D 透视）：CSS 三层错位近似 3D（错位量为每层计算值，经变量传入） ---- */
+.cp-radar {
+  position: relative; perspective: 1200px;
+  padding: var(--space-1) 0 var(--space-25);
+}
+.cp-radar-plate {
+  position: absolute; left: 9%; right: 9%; top: var(--p-top);
+  height: calc(360px - var(--p-top));
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  opacity: var(--p-op); pointer-events: none;
+  transform-origin: 50% 100%;
+  transform: rotateX(var(--p-rot)) scale(var(--p-scale));
+  box-shadow: var(--shadow-md);
+}
+.cp-radar-plate-a { background: linear-gradient(135deg, var(--surface-2), transparent 72%); }
+.cp-radar-plate-b { background: linear-gradient(135deg, var(--surface-2), transparent 70%); }
+.cp-radar-top {
+  position: relative; border-radius: var(--radius-md); overflow: visible;
+  transform: rotateX(9deg) rotateZ(-2deg); transform-origin: 50% 100%;
+  box-shadow: var(--shadow-lg);
+}
+.cp-radar-note { position: absolute; right: var(--space-1); top: 0; max-width: 60%; }
+/* mermaid svg 预览容器 */
+.cp-mermaid { overflow-x: auto; }
+
+/* ============ 学术翻译 ============ */
+.cp-trans-in { width: 100%; min-height: 150px; }
+/* 译文结果面 */
+.cp-trans-out {
+  background: var(--surface-2); border-radius: var(--radius-sm);
+  padding: var(--space-3); margin-top: var(--space-25);
+}
+.cp-trans-text {
+  font-size: var(--text-sm); line-height: var(--lh-relaxed);
+  white-space: pre-wrap; margin: 0;
+}
+
+/* ============ 拓扑图脚本 ============ */
+.cp-dg-in { width: 100%; min-height: 100px; }
+/* sandbox 渲染 PNG */
+.cp-fig { max-width: 100%; border-radius: var(--radius-sm); }
+
+/* ============ 页脚说明块（Evidence-First） ============ */
+.cp-footnote {
+  margin: var(--space-4) 0 0; padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-3);
+}
+.cp-footnote a { margin-left: var(--space-1); color: var(--link); }
+.cp-footnote a:hover { color: var(--link-hover); }

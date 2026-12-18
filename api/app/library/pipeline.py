@@ -1,0 +1,371 @@
+"""入库解析管线（R3 自 jobs.py 逐字迁出）：解析 → 元数据 → 签名 → 切块索引 → 去重。
+
+可 patch 缝合点：`parse_document` / `post_parse_dedup` / `submit_figure_desc` 经
+jobs facade 运行时解析（test_p0_regressions 等在 jobs 名上打桩，语义不变）；
+其余叶子（write_docir/chunk_docir/index_chunks/fingerprint）模块级直连。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import threading
+import time
+
+import psutil
+
+from .. import cache, db
+from ..config import DOCIR_DIR, settings
+from ..log import logger
+from ..parsing._types import ParseCancelled
+from ..parsing.router import write_docir
+from ..rag import fingerprint, indexing
+from ..rag.chunking import chunk_docir
+from ..rag.metadata import extract_and_store_metadata
+from ..textutil import split_arxiv as _split_arxiv
+from .cleanup import purge_derived_rows, remove_paper_files
+from .versions import _hit_cancel, _version_from_name
+
+
+def _paper_gone(paper_id: str) -> bool:
+    return not db.query("SELECT 1 FROM papers WHERE id=?", (paper_id,))
+
+
+def _abandon_if_deleted(job_id: str, paper_id: str, docir: dict | None = None) -> bool:
+    """解析进行中论文被删：放弃后续阶段，并回收已写回的派生物。
+
+    delete_paper 的级联跑在解析线程写回之前，之后写入的 chunks / 引用 / DocIR /
+    裁图就成了无主孤儿——由解析线程自己在阶段边界再清一遍（表 + 本次产出的文件）。
+    任务行已随删除清掉，这里不再写任务状态（update 对不存在的行是空操作）。
+    """
+    if not _paper_gone(paper_id):
+        return False
+    try:
+        purge_derived_rows(paper_id)
+        remove_paper_files(paper_id, docir)
+    except Exception as e:  # noqa: BLE001 —— 收尾失败只记日志；孤儿行无害，不影响其他论文
+        logger.warning(f"论文删除后的解析收尾失败 {paper_id}: {type(e).__name__}: {e}",
+                       module="jobs")
+    logger.info(f"job {job_id} abandoned：论文 {paper_id} 在解析期间被删除", module="job")
+    return True
+
+
+def _purge_stale_derived(paper_id: str, docir: dict) -> None:
+    """DocIR 被重写（重解析）后，按块 id 缓存的派生物只留下仍对得上原文的那些。
+
+    - translations：块已消失、或原文（src_hash）已变的旧译文清除——否则阅读器会把上一版
+      的译文挂在已改动的原文下面；原文未变的保留（重解析不必重译）。
+    - formula_reads / figure_descs：块 / 图已消失，或公式已变的清除（内容变了由各自的
+      content key 触发重算，读侧在重算前不会拿到旧行）。
+    - version_diffs：以本篇为一端的差异缓存全部失效（diff 基于旧 DocIR）。
+    """
+    from .. import translate as _translate
+    from ..rag.media_desc import formula_block_key
+
+    texts: dict[str, str] = {}
+    latex: dict[str, str] = {}
+    for b in docir.get("blocks") or []:
+        texts[b["id"]] = b.get("text") or ""
+        if (b.get("latex") or "").strip():
+            latex[b["id"]] = b["latex"].strip()
+    for t in docir.get("tables") or []:
+        texts[t["id"]] = t.get("markdown") or ""
+    for f in docir.get("figures") or []:
+        texts[f["id"]] = (f.get("caption") or "").strip()
+    fig_ids = {f["id"] for f in docir.get("figures") or []}
+
+    stale_trans, stale_reads, stale_figs = [], [], []
+    for r in db.query("SELECT block_id, src_hash FROM translations WHERE paper_id=?", (paper_id,)):
+        txt = texts.get(r["block_id"])
+        if txt is None or _translate.src_hash(txt) != r["src_hash"]:
+            stale_trans.append(r["block_id"])
+    for r in db.query("SELECT block_id, block_key, prompt_version FROM formula_reads "
+                      "WHERE paper_id=?", (paper_id,)):
+        lx = latex.get(r["block_id"])
+        if lx is None or formula_block_key(lx, r["prompt_version"]) != r["block_key"]:
+            stale_reads.append(r["block_id"])
+    for r in db.query("SELECT figure_id FROM figure_descs WHERE paper_id=?", (paper_id,)):
+        if r["figure_id"] not in fig_ids:
+            stale_figs.append(r["figure_id"])
+
+    with db.tx() as c:
+        c.execute("DELETE FROM version_diffs WHERE base_id=? OR target_id=?", (paper_id, paper_id))
+        for bid in stale_trans:
+            c.execute("DELETE FROM translations WHERE paper_id=? AND block_id=?", (paper_id, bid))
+        for bid in stale_reads:
+            c.execute("DELETE FROM formula_reads WHERE paper_id=? AND block_id=?", (paper_id, bid))
+        for fid in stale_figs:
+            c.execute("DELETE FROM figure_descs WHERE paper_id=? AND figure_id=?", (paper_id, fid))
+    if stale_trans or stale_reads or stale_figs:
+        logger.info(f"重解析清理派生缓存 {paper_id}：译文 {len(stale_trans)} · 公式读法 "
+                    f"{len(stale_reads)} · 图描述 {len(stale_figs)}", module="jobs")
+
+
+def _run_figure_desc(job_id: str, paper_id: str) -> None:
+    # 开工前先看取消：排队期间已请求取消的任务直接落 cancelled（下方 running 会覆盖 cancel_requested）
+    if _hit_cancel(job_id, "排队"):
+        return
+    try:
+        from ..rag.chunking import chunk_docir
+        from ..rag.indexing import index_chunks
+        from ..rag.media_desc import ensure_figure_descs, ensure_formula_reads
+        db.update_job(job_id, status="running", progress=0.1, message="图描述/公式读法生成中")
+        path = DOCIR_DIR / f"{paper_id}.json"
+        docir = json.loads(path.read_text(encoding="utf-8"))
+        a, s, n = ensure_figure_descs(paper_id, docir)
+        ra, rs, rd = ensure_formula_reads(paper_id, docir)
+        view = _index_view(docir, settings.long_doc_index_pages)             if (docir.get("meta") or {}).get("long_doc") else docir
+        descs = {x["figure_id"]: x["descr"] for x in db.query(
+            "SELECT figure_id, descr FROM figure_descs WHERE paper_id=?", (paper_id,))}
+        reads = {x["block_id"]: x["reading"] for x in db.query(
+            "SELECT block_id, reading FROM formula_reads WHERE paper_id=?", (paper_id,))}
+        chunks = chunk_docir(view, figure_descs=descs, formula_reads=reads)
+        index_chunks(paper_id, chunks)
+        cache.bump_revision()
+        db.update_job(job_id, status="done", progress=1.0,
+                      message=f"图描述 +{a}/跳 {s}/无裁图 {n} · 读法 +{ra}/跳 {rs}/弃 {rd}"
+                              f" · 重建 {len(chunks)} chunks")
+    except Exception as e:  # noqa: BLE001 —— 3.2：失败不影响论文入库，如实标注
+        db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
+
+
+def _run_parse(job_id: str, paper_id: str) -> None:
+    # 开工前先看取消：排队期间已请求取消的任务直接落 cancelled（下一行 running 会覆盖 cancel_requested）
+    if _hit_cancel(job_id, "排队"):
+        return
+    db.update_job(job_id, status="running", progress=0.02, message="开始解析")
+    papers = db.query("SELECT * FROM papers WHERE id=?", (paper_id,))
+    if not papers:
+        db.update_job(job_id, status="error", message="paper not found")
+        return
+    paper = papers[0]
+    # 双模式：general（普通文档）跳过学术专属的签名/版本推导/语义去重三段
+    is_general = (paper["doc_type"] or "paper") == "general"
+    proc = psutil.Process()
+    mem_curve: list[list[float]] = []
+    stop_sampler = threading.Event()
+    docir: dict = {}
+
+    def _stop(stage: str) -> bool:
+        """阶段边界：已取消、或论文在解析期间被删 → 不再往下写，直接收尾。"""
+        return _hit_cancel(job_id, stage) or _abandon_if_deleted(job_id, paper_id, docir)
+
+    def _sample_mem() -> None:
+        t0 = time.time()
+        while True:
+            try:   # 先采一次（快解析也要有曲线起点），之后每 2s 一次
+                mem_curve.append([round(time.time() - t0, 1),
+                                  round(proc.memory_info().rss / 1048576, 1)])
+            except Exception:  # noqa: BLE001, S110 —— 采样失败跳过
+                pass
+            if stop_sampler.wait(2.0):
+                break
+
+    def progress(frac: float, msg: str) -> None:
+        db.update_job(job_id, progress=round(min(frac, 0.99), 3), message=msg)
+
+    sampler = threading.Thread(target=_sample_mem, daemon=True)
+    sampler.start()
+    try:
+        from .. import jobs as _jobs  # 缝合点：经 facade 供测试 patch（R3）
+        docir = _jobs.parse_document(paper["file_path"], progress=progress, paper_id=paper_id,
+                               cancel_check=lambda: db.job_cancel_requested(job_id))
+        if _stop("解析"):
+            return
+        peak_mb = max((m[1] for m in mem_curve), default=0.0)
+        docir["meta"]["parse_memory"] = {"peak_mb": peak_mb, "samples": len(mem_curve)}
+        write_docir(paper_id, docir)
+        if _abandon_if_deleted(job_id, paper_id, docir):
+            return   # 写盘与上一行检查之间被删：DocIR 文件一并回收
+        # 重解析：上一版按块 id 缓存的译文 / 公式读法 / 图描述 / 版本差异只留下仍对得上的
+        try:
+            _purge_stale_derived(paper_id, docir)
+        except Exception as e:  # noqa: BLE001 —— 清理失败不阻断解析（旧行最坏是被新行覆盖）
+            logger.warning(f"重解析派生缓存清理失败 {paper_id}: {type(e).__name__}: {e}",
+                           module="jobs")
+
+        # 结构化元数据（分层：arXiv API → LLM → 启发式）：写回 docir.meta + papers 行。
+        # 失败不阻断解析（闭环不中断），meta_source 如实标注来源。
+        db.update_job(job_id, progress=0.86, message="抽取元数据（作者/摘要）")
+        try:
+            extract_and_store_metadata(paper_id, docir)
+        except Exception as e:  # noqa: BLE001 —— 元数据失败不阻断
+            logger.warning(f"extract_and_store_metadata 失败: {type(e).__name__}: {e}",
+                           module="meta")
+        write_docir(paper_id, docir)
+        if _stop("元数据抽取"):
+            return
+
+        # 论文级签名：title+abstract 向量（语义去重）+ 正文 MinHash（内容重合）+ family_id
+        # 普通文档跳过：无版本族概念，语义去重会把主题相近的教材/报告误报为重复
+        if not is_general:
+            db.update_job(job_id, progress=0.90, message="计算论文指纹")
+            _store_paper_signature(paper_id, docir)
+
+        db.update_job(job_id, progress=0.92, message="切块与索引")
+        index_docir = docir
+        long_note = ""
+        if docir["meta"].get("long_doc"):
+            # 降级矩阵：长文档只对前 N 页做全文 chunk/索引，全书标题树已在 DocIR
+            cap = settings.long_doc_index_pages
+            index_docir = _index_view(docir, cap)
+            long_note = f"（长文档：前 {cap} 页全文索引）"
+        chunks = chunk_docir(index_docir)
+        n = indexing.index_chunks(paper_id, chunks)
+        vec_rows = db.query("SELECT COUNT(*) c FROM chunks WHERE paper_id=? AND vec IS NOT NULL",
+                            (paper_id,))
+        if indexing._backend_mode() != "off":
+            vec_note = (f"，向量 {vec_rows[0]['c']}/{n}"
+                        if vec_rows[0]["c"] else f"，向量 0/{n}（{indexing._EMBED_LAST_ERROR or '未知原因'}）")
+        else:
+            vec_note = ""
+        if _stop("切块索引"):
+            return
+
+        # references 落库（Phase 0：补写 authors/year/venue/title_norm 四列）
+        with db.tx() as c:
+            c.execute('DELETE FROM "references" WHERE paper_id=?', (paper_id,))
+            for r in docir.get("references", []):
+                c.execute('INSERT INTO "references"'
+                          '(id,paper_id,idx,raw,title,arxiv_id,doi,authors,year,venue,title_norm)'
+                          " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                          (db.new_id("r_"), paper_id, r["index"], r["raw"],
+                           r.get("title", ""), r.get("arxiv_id", ""), r.get("doi", ""),
+                           r.get("authors", ""), r.get("year", 0),
+                           r.get("venue", ""), r.get("title_norm", "")))
+
+        with db.tx() as c:
+            if is_general:
+                # 普通文档：无 arXiv/版本治理——只写标题/页数/DocIR 路径，
+                # 显式清空 arxiv_id（首页正则误抓的编号不落入学术字段）
+                c.execute("UPDATE papers SET title=?, arxiv_id='', version='',"
+                          " page_count=?, docir_path=? WHERE id=?",
+                          (docir["meta"].get("title", ""),
+                           docir["meta"].get("page_count", 0),
+                           str(DOCIR_DIR / f"{paper_id}.json"), paper_id))
+            else:
+                # arxiv_id 存基础 id（剥离 vN）；版本号单独入 version 列（去重文案/版本演进用）
+                base_arxiv, ver_int = _split_arxiv(docir["meta"].get("arxiv_id", ""))
+                ver = f"v{ver_int}" if ver_int else \
+                    _version_from_name(paper["meta_json"] and json.loads(paper["meta_json"] or "{}")
+                                       .get("orig_filename", ""))
+                c.execute("UPDATE papers SET title=?, arxiv_id=?, version=?, page_count=?, docir_path=?"
+                          " WHERE id=?",
+                          (docir["meta"].get("title", ""), base_arxiv, ver,
+                           docir["meta"].get("page_count", 0),
+                           str(DOCIR_DIR / f"{paper_id}.json"), paper_id))
+
+        # 内容级去重先于置 done（官方用例 3.1：done 的瞬间 dedup_alert 必须已在；
+        # P0-2 根因之二——旧顺序先 done 后去重，前端拿到 done 时预警尚不存在）
+        # 普通文档不做语义去重（见上方签名段注释）
+        if not is_general:
+            try:
+                _jobs.post_parse_dedup(paper_id)
+            except Exception as e:  # noqa: BLE001 —— 去重失败不影响 parse 成功，job message 如实标注
+                logger.warning(f"post_parse_dedup 失败（不阻塞 parse）: {type(e).__name__}: {e}",
+                               module="dedup")
+
+        empty_note = ""
+        if docir["meta"].get("parse_empty"):
+            empty_note = " · ⚠ 解析产出为空（扫描页识别全部失败，内容缺失已如实标注）"
+        cache.bump_revision()   # 解析落库（title/page_count/索引）→ 列表/图谱缓存失效
+        db.update_job(job_id, status="done", progress=1.0,
+                      message=f"完成：{len(chunks)} chunks{vec_note} / refs {len(docir.get('references', []))}"
+                              f" · {docir['meta'].get('parse_engine', '')}{long_note}{empty_note}")
+        if _abandon_if_deleted(job_id, paper_id, docir):
+            return   # 收尾阶段被删：不再派生图描述作业
+        # 深挖工程 3.2：入库完成后异步生成图描述/公式读法（不阻塞上传；失败不影响入库）
+        _has_media = bool(docir.get("figures")) or any(
+            (b.get("latex") or "").strip().lower() not in ("", "none")
+            for b in docir.get("blocks") or [])
+        if _has_media and settings.figure_index_enabled:
+            try:
+                _jobs.submit_figure_desc(paper_id)
+            except Exception as e:  # noqa: BLE001 —— 提交失败不翻转 parse 结果
+                logger.warning(f"figure_desc 作业提交失败（不阻塞 parse）: {e}", module="jobs")
+    except ParseCancelled:
+        db.update_job(job_id, status="cancelled", message="解析已取消")
+    except Exception as e:  # noqa: BLE001
+        db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
+    finally:
+        stop_sampler.set()
+
+
+# ---------- 论文级签名（语义去重输入） ----------
+
+def _store_paper_signature(paper_id: str, docir: dict) -> None:
+    """title+abstract 论文级向量 + 正文 MinHash + family_id 落库。
+
+    去重必须用「摘要+标题」而非整篇 embedding——整篇向量被正文稀释，
+    同族不同版本反而相似度下降（方案 §1.7 明确踩坑）。
+    正文指纹前先 boilerplate 滤除（页眉页脚/水印/References 是跨文档共噪声，
+    会系统性抬高 MinHash——夹具跨 tag 误配 0.86~1.0 的实证根因之一）。
+    向量带 (model, text_hash) 缓存：reparse 不重复调 embedding API。
+    """
+    meta = docir.get("meta", {})
+    title = meta.get("title", "")
+    abstract = meta.get("abstract", "")
+    full_text = fingerprint.strip_boilerplate(
+        [(b.get("text") or "") for b in docir.get("blocks", [])])
+    if not abstract:  # 无摘要退化：首页文本头 1000 字（含作者行，仍优于整篇）
+        head = " ".join((b.get("text") or "") for b in docir.get("blocks", [])
+                        if b.get("page", 0) == 0)
+        abstract = head[:1000]
+    vec_blob = None
+    if (title or abstract).strip() and indexing._backend_mode() != "off":
+        vec_text = f"{title}\n{abstract}"
+        cache_key = f"sig_vec_cache:{settings.embedding_model}:" \
+                    f"{hashlib.sha1(vec_text.encode('utf-8')).hexdigest()[:16]}"
+        old_meta = db.query("SELECT meta_json FROM papers WHERE id=?", (paper_id,))
+        cached = {}
+        if old_meta:
+            try:
+                cached = json.loads(old_meta[0]["meta_json"] or "{}")
+            except ValueError:
+                cached = {}
+        blob_hex = cached.get(cache_key)
+        if blob_hex:
+            try:
+                vec_blob = bytes.fromhex(blob_hex)
+            except ValueError:
+                vec_blob = None
+        if vec_blob is None:
+            vecs = indexing._embed_texts([vec_text])
+            if vecs:
+                vec_blob = indexing._pack(vecs[0])
+                # 缓存只保留最近 4 个键（防 meta_json 无界增长）。读-改-写放在同一个写事务
+                # 里：embedding 调用期间元数据抽取 / S2 缓存等其他写入方可能已改过 meta_json，
+                # 按事务外读到的旧值整体写回会把它们的键覆盖掉。
+                with db.tx() as c:
+                    row = c.execute("SELECT meta_json FROM papers WHERE id=?", (paper_id,)).fetchone()
+                    try:
+                        fresh = json.loads((row["meta_json"] if row else "") or "{}")
+                    except ValueError:
+                        fresh = {}
+                    if not isinstance(fresh, dict):
+                        fresh = {}
+                    for k in [k for k in fresh if k.startswith("sig_vec_cache:")][:-3]:
+                        fresh.pop(k, None)
+                    fresh[cache_key] = vec_blob.hex()
+                    c.execute("UPDATE papers SET meta_json=? WHERE id=?",
+                              (json.dumps(fresh, ensure_ascii=False), paper_id))
+    sig = fingerprint.minhash_sig(full_text)
+    base_arxiv, _ = _split_arxiv(meta.get("arxiv_id", ""))
+    fam = fingerprint.family_id(base_arxiv, title)
+    with db.tx() as c:
+        c.execute("UPDATE papers SET paper_vec=?, content_sig=?, family_id=? WHERE id=?",
+                  (vec_blob, sig, fam, paper_id))
+
+
+def _index_view(docir: dict, cap: int) -> dict:
+    """长文档索引视图：blocks/tables/**toc** 全部截断到前 cap 页（P0-3）。
+
+    旧实现只过滤 blocks/tables——chunking 的章节概览块（summary）直接用 docir["toc"] 页码，
+    后段章节会产生 page≥cap 的 summary chunk，官方用例 3.2b 的 max(chunk.page)<120 断言失败。
+    """
+    # 深挖工程 3.1：figures 一并截断——否则长文档（UDL 541 页）后段的图
+    # 在索引视图里整批丢失（图块永远进不了索引）
+    return {**docir,
+            "blocks": [b for b in docir["blocks"] if b["page"] < cap],
+            "tables": [t for t in docir["tables"] if t["page"] < cap],
+            "figures": [f for f in docir.get("figures", []) if f.get("page", 0) < cap],
+            "toc": [t for t in docir.get("toc", []) if t.get("page", 0) < cap]}

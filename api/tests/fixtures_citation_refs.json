@@ -1,0 +1,3031 @@
+{
+ "note": "1a.3 连边夹具（生成器 _scratch/make_citation_fixture.py，冻结勿手改）；expected_legacy_edges 为旧内联规则独立拷贝的输出",
+ "papers": [
+  {
+   "id": "p_00771102f400",
+   "title": "Longformer: The Long-Document Transformer",
+   "arxiv_id": "2004.05150"
+  },
+  {
+   "id": "p_07f89969ed4f",
+   "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "arxiv_id": "1910.13461"
+  },
+  {
+   "id": "p_1027fe244980",
+   "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "arxiv_id": "2003.10555"
+  },
+  {
+   "id": "p_1264458b503d",
+   "title": "Understanding Deep Learning",
+   "arxiv_id": ""
+  },
+  {
+   "id": "p_2c98718315d1",
+   "title": "Scaling Laws for Neural Language Models",
+   "arxiv_id": "2001.08361"
+  },
+  {
+   "id": "p_4b97031c9294",
+   "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "arxiv_id": "2106.09685"
+  },
+  {
+   "id": "p_57eb7647effa",
+   "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "arxiv_id": "2010.11929"
+  },
+  {
+   "id": "p_5b5eeecf4c8a",
+   "title": "Big Bird: Transformers for Longer Sequences",
+   "arxiv_id": "2007.14062"
+  },
+  {
+   "id": "p_5e84333e8e1d",
+   "title": "Attention Is All You Need",
+   "arxiv_id": "1706.03762"
+  },
+  {
+   "id": "p_62cbcc27247e",
+   "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "arxiv_id": "1907.11692"
+  },
+  {
+   "id": "p_726220983df7",
+   "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "arxiv_id": "1910.10683"
+  },
+  {
+   "id": "p_9387136178c3",
+   "title": "Language Models are Few-Shot Learners",
+   "arxiv_id": "2005.14165"
+  },
+  {
+   "id": "p_94db928f9476",
+   "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "arxiv_id": "2205.14135"
+  },
+  {
+   "id": "p_cc0c091c450b",
+   "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "arxiv_id": "1909.11942"
+  },
+  {
+   "id": "p_cc1c5d1b12b0",
+   "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "arxiv_id": "1906.08237"
+  },
+  {
+   "id": "p_ddce4827d16b",
+   "title": "On Layer Normalization in the Transformer Architecture",
+   "arxiv_id": "2002.04745"
+  },
+  {
+   "id": "p_e8177ae1ece9",
+   "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "arxiv_id": "2006.03654"
+  },
+  {
+   "id": "p_eb4a1c1f12c6",
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "arxiv_id": "1810.04805"
+  },
+  {
+   "id": "p_f33df402c407",
+   "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "arxiv_id": "2001.04451"
+  },
+  {
+   "id": "p_fc5094c7c36b",
+   "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "arxiv_id": "1909.08053"
+  }
+ ],
+ "refs_hit": [
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 13,
+   "title": "BERT: Pre-training of deep bidirectional transformers for language under- standing",
+   "arxiv_id": "",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. 2019. BERT: Pre-training of deep bidirectional transformers for language under- standing. In NAACL-HLT."
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 26,
+   "title": "Reformer: The efficient transformer",
+   "arxiv_id": "",
+   "raw": "Nikita Kitaev, Lukasz Kaiser, and Anselm Levskaya. 2020. Reformer: The efficient transformer. In ICLR."
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 30,
+   "title": "RoBERTa: A robustly optimized bert pretraining ap- proach",
+   "arxiv_id": "",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Man- dar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. 2019. RoBERTa: A robustly optimized bert pretraining ap- proach. arXiv preprint, abs/1907.11692."
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 40,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text trans- former. J",
+   "arxiv_id": "",
+   "raw": "Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, W. Li, and Peter J. Liu. 2020. Exploring the limits of transfer learning with a unified text-to-text trans- former. J. Mach. Learn. Res., 21:140:1–140:67."
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 53,
+   "title": "On layer normalization in the transformer architecture",
+   "arxiv_id": "",
+   "raw": "Ruibin Xiong, Yunchang Yang, Di He, Kai Zheng, Shu xin Zheng, Chen Xing, Huishuai Zhang, Yanyan Lan, Li-Wei Wang, and Tie-Yan Liu. 2020. On layer normalization in the transformer architecture. arXiv preprint, abs/2002.04745."
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 56,
+   "title": "Ontan˜on, ´ Philip Pham, Anirudh Ravula, Qifan Wang, L",
+   "arxiv_id": "",
+   "raw": "Manzil Zaheer, Guru Guruganesh, Kumar Avinava Dubey, Joshua Ainslie, C. Alberti, S. Ontan˜on, ´ Philip Pham, Anirudh Ravula, Qifan Wang, L. Yang, and A. Ahmed. 2020. Big bird: Transformers for longer sequences. ArXiv, abs/2007.14062."
+  },
+  {
+   "paper_id": "p_07f89969ed4f",
+   "idx": 14,
+   "title": "Albert: A lite bert for self-supervised learn- ing of language representations",
+   "arxiv_id": "",
+   "raw": "{\"index\": 14, \"raw\": \"Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Sori- cut. Albert: A lite bert for self-supervised learn- ing of language representations. arXiv preprint arXiv:1909.11942, 2019.\", \"title\": \"Albert: A lite bert for self-supervised learn- ing of language representations\", \"title_norm\": \"albert a lite bert for selfsupervised learn ing of language representations\", \"authors\": \"Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Sori- cut\", \"venue\": \"arXiv preprint\", \"arxiv_id\": \"1909.11942\", \"doi\": \"\", \"year\": 1909, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_07f89969ed4f",
+   "idx": 17,
+   "title": "Roberta: A robustly optimized bert pretraining approach",
+   "arxiv_id": "",
+   "raw": "{\"index\": 17, \"raw\": \"Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Man- dar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining approach. arXiv preprint arXiv:1907.11692, 2019.\", \"title\": \"Roberta: A robustly optimized bert pretraining approach\", \"title_norm\": \"roberta a robustly optimized bert pretraining approach\", \"authors\": \"Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Man- dar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov\", \"venue\": \"arXiv preprint\", \"arxiv_id\": \"1907.11692\", \"doi\": \"\", \"year\": 1907, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_07f89969ed4f",
+   "idx": 34,
+   "title": "Xlnet: Generalized autoregressive pretrain- ing for language understanding",
+   "arxiv_id": "",
+   "raw": "{\"index\": 34, \"raw\": \"Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V Le. Xlnet: Generalized autoregressive pretrain- ing for language understanding. arXiv preprint arXiv:1906.08237, 2019.\", \"title\": \"Xlnet: Generalized autoregressive pretrain- ing for language understanding\", \"title_norm\": \"xlnet generalized autoregressive pretrain ing for language understanding\", \"authors\": \"Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V Le\", \"venue\": \"arXiv preprint\", \"arxiv_id\": \"1906.08237\", \"doi\": \"\", \"year\": 1906, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1027fe244980",
+   "idx": 27,
+   "title": "XLNet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "",
+   "raw": "Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V Le. XLNet: Generalized autoregressive pretraining for language understanding. In NeurIPS, 2019."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 113,
+   "title": "arXiv:2004.05150. 237",
+   "arxiv_id": "",
+   "raw": "{\"index\": 113, \"raw\": \"Longformer: The long-document transformer. arXiv:2004.05150. 237\", \"title\": \"arXiv:2004.05150. 237\", \"title_norm\": \"arxiv200405150 237\", \"authors\": \"Longformer: The long-document transformer\", \"venue\": \"\", \"arxiv_id\": \"2004.05150\", \"doi\": \"\", \"year\": 2004, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 353,
+   "title": "BERT: pre-training of deep bidirec- tional transformers for language understand- ing",
+   "arxiv_id": "",
+   "raw": "{\"index\": 353, \"raw\": \"(2019). BERT: pre-training of deep bidirec- tional transformers for language understand- ing. ACL Human Language Technologies, 4171–4186. 159, 234\", \"title\": \"BERT: pre-training of deep bidirec- tional transformers for language understand- ing\", \"title_norm\": \"bert pretraining of deep bidirec tional transformers for language understand ing\", \"authors\": \"(2019)\", \"venue\": \"159, 234\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 378,
+   "title": "An image is worth 16x16 words: Transformers for image recognition at scale",
+   "arxiv_id": "",
+   "raw": "{\"index\": 378, \"raw\": \"Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weis- senborn, D., Zhai, X., Unterthiner, T., De- hghani, M., Minderer, M., Heigold, G., Gelly, S., et al. (2021). An image is worth 16x16 words: Transformers for image recognition at scale. International Conference on Learning Representations. 234, 238\", \"title\": \"An image is worth 16x16 words: Transformers for image recognition at scale\", \"title_norm\": \"an image is worth 16x16 words transformers for image recognition at scale\", \"authors\": \"Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weis- senborn, D., Zhai, X., Unterthiner, T., De- hghani, M., Minderer, M., Heigold, G., Gelly, S., et al\", \"venue\": \"234, 238\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 962,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer",
+   "arxiv_id": "",
+   "raw": "{\"index\": 962, \"raw\": \"Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., Liu, P. J., et al. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. Journal of Machine Learning Re- search, 21(140), 1–67. 236\", \"title\": \"Exploring the limits of transfer learning with a unified text-to-text transformer\", \"title_norm\": \"exploring the limits of transfer learning with a unified texttotext transformer\", \"authors\": \"Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., Liu, P\", \"venue\": \"Journal of Machine Learning Re- search, 21(140), 1–67. 236\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2020, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 970,
+   "title": "J., Guez, A., Sifre, L., Van Den Driessche, G., Schrittwieser, J., Antonoglou, I., Panneershelvam, V., Lanc- tot, M., et al",
+   "arxiv_id": "",
+   "raw": "{\"index\": 970, \"raw\": \"Conference on Computer Vision and Pattern Recognition Workshop, 806–813. 159 Sharkey, A., & Sharkey, N. (2012). Granny and the robots: Ethical issues in robot care for the elderly. Ethics and Information Technology, 14(1), 27–40. 425 Shaw, P., Uszkoreit, J., & Vaswani, A. (2018). Self-attention with relative position represen- tations. ACL Human Language Technologies, 464–468. 236 Shen, S., Yao, Z., Gholami, A., Mahoney, M., & Keutzer, K. (2020a). PowerNorm: Rethink- ing batch normalization in t\", \"title\": \"J., Guez, A., Sifre, L., Van Den Driessche, G., Schrittwieser, J., Antonoglou, I., Panneershelvam, V., Lanc- tot, M., et al\", \"title_norm\": \"j guez a sifre l van den driessche g schrittwieser j antonoglou i panneershelvam v lanc tot m et al\", \"authors\": \"Conference on Computer Vision and Pattern Recognition Workshop, 806–813\", \"venue\": \"397, 399\", \"arxiv_id\": \"1909.08053\", \"doi\": \"\", \"year\": 2012, \"anomaly\": true}"
+  },
+  {
+   "paper_id": "p_2c98718315d1",
+   "idx": 7,
+   "title": "Bert: Pre-training of deep bidirectional transformers for language understanding, 2018, arXiv:1810.04805",
+   "arxiv_id": "1810.04805",
+   "raw": "[DCLT18]Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training of deep bidirectional transformers for language understanding, 2018, arXiv:1810.04805. 2 [ \\mathrm { D G V ^ { + } } 1 8 ]"
+  },
+  {
+   "paper_id": "p_2c98718315d1",
+   "idx": 28,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer, 2019, arXiv:1910.10683",
+   "arxiv_id": "1910.10683",
+   "raw": "Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, Wei Li, and Peter J. Liu. Exploring the limits of transfer learning with a unified text-to-text transformer, 2019, arXiv:1910.10683. 2 [ \\mathrm { R W C ^ { + } } 1 9 ]"
+  },
+  {
+   "paper_id": "p_2c98718315d1",
+   "idx": 40,
+   "title": "19 \\mathrm { [ Y D Y ^ { + } 1 9 ] }Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V. Le",
+   "arxiv_id": "1906.08237",
+   "raw": "[WYL19]Wei Wen, Feng Yan, and Hai Li. Autogrow: Automatic layer growing in deep convolutional networks, 2019, 1906.02909. 19 \\mathrm { [ Y D Y ^ { + } 1 9 ] }Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V. Le. Xlnet: Generalized autoregressive pretraining for language understanding, 2019, arXiv:1906.08237. 2"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 7,
+   "title": "Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhari- wal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Kru",
+   "arxiv_id": "2005.14165",
+   "raw": "Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhari- wal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario Amodei. Language Models"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 12,
+   "title": "Bert: Pre-training of deep bidirectional transformers for language understanding, 2019a.",
+   "arxiv_id": "",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training of deep bidirectional transformers for language understanding, 2019a."
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 13,
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "arxiv_id": "1810.04805",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. arXiv:1810.04805 [cs], May 2019b. URL http://arxiv.org/abs/1810.04805. arXiv: 1810.04805."
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 21,
+   "title": "Deberta: Decoding-enhanced bert with disentangled attention, 2021.",
+   "arxiv_id": "",
+   "raw": "Pengcheng He, Xiaodong Liu, Jianfeng Gao, and Weizhu Chen. Deberta: Decoding-enhanced bert with disentangled attention, 2021."
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 35,
+   "title": "Roberta: A robustly optimized bert pretraining approach, 2019.",
+   "arxiv_id": "",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining approach, 2019."
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 50,
+   "title": "Megatron-lm: Training multi-billion parameter language models using model par- allelism, 2020.",
+   "arxiv_id": "",
+   "raw": "Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. Megatron-lm: Training multi-billion parameter language models using model par- allelism, 2020."
+  },
+  {
+   "paper_id": "p_57eb7647effa",
+   "idx": 6,
+   "title": "Language models are few-shot learners",
+   "arxiv_id": "",
+   "raw": "Tom B Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. Language models are few-shot learners. arXiv, 2020."
+  },
+  {
+   "paper_id": "p_57eb7647effa",
+   "idx": 14,
+   "title": "BERT: Pre-training of deep bidirectional transformers for language understanding",
+   "arxiv_id": "",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of deep bidirectional transformers for language understanding. In NAACL, 2019."
+  },
+  {
+   "paper_id": "p_57eb7647effa",
+   "idx": 47,
+   "title": "Attention is all you need",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. Attention is all you need. In NIPS, 2017."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 8,
+   "title": "Longformer: The long-document transformer",
+   "arxiv_id": "2004.05150",
+   "raw": "I. Beltagy, M. E. Peters, and A. Cohan. Longformer: The long-document transformer. arXiv preprint arXiv:2004.05150, 2020."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 22,
+   "title": "Bert: Pre-training of deep bidirectional transformers for language understanding",
+   "arxiv_id": "1810.04805",
+   "raw": "J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova. Bert: Pre-training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805, 2018."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 49,
+   "title": "Reformer: The efficient transformer",
+   "arxiv_id": "",
+   "raw": "N. Kitaev, L. Kaiser, and A. Levskaya. Reformer: The efficient transformer. In International Conference on Learning Representations, 2019."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 56,
+   "title": "Bart: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension",
+   "arxiv_id": "1910.13461",
+   "raw": "M. Lewis, Y. Liu, N. Goyal, M. Ghazvininejad, A. Mohamed, O. Levy, V. Stoyanov, and L. Zettlemoyer. Bart: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension. arXiv preprint arXiv:1910.13461, 2019."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 63,
+   "title": "Roberta: A robustly optimized bert pretraining approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Y. Liu, M. Ott, N. Goyal, J. Du, M. Joshi, D. Chen, O. Levy, M. Lewis, L. Zettlemoyer, and V. Stoyanov. Roberta: A robustly optimized bert pretraining approach. arXiv preprint arXiv:1907.11692, 2019."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 75,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer",
+   "arxiv_id": "1910.10683",
+   "raw": "C. Raffel, N. Shazeer, A. Roberts, K. Lee, S. Narang, M. Matena, Y. Zhou, W. Li, and P. J. Liu. Exploring the limits of transfer learning with a unified text-to-text transformer. arXiv preprint arXiv:1910.10683, 2019."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 91,
+   "title": "Attention is all you need",
+   "arxiv_id": "",
+   "raw": "A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, and I. Polosukhin. Attention is all you need. In Advances in neural information processing systems, pages 5998–6008, 2017."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 101,
+   "title": "Xlnet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "",
+   "raw": "Z. Yang, Z. Dai, Y. Yang, J. Carbonell, R. R. Salakhutdinov, and Q. V. Le. Xlnet: Generalized autoregressive pretraining for language understanding. In Advances in neural information processing systems, pages 5754–5764, 2019."
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "idx": 9,
+   "title": "BERT: Pre-training of deep bidirectional transformers for language under- standing",
+   "arxiv_id": "",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. 2019. BERT: Pre-training of deep bidirectional transformers for language under- standing. In North American Association for Com- putational Linguistics (NAACL)."
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "idx": 43,
+   "title": "Attention is all you need",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you need. In Advances in neural information pro- cessing systems."
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "idx": 48,
+   "title": "Xlnet: Generalized autoregressive pretrain- ing for language understanding",
+   "arxiv_id": "1906.08237",
+   "raw": "Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Car- bonell, Ruslan Salakhutdinov, and Quoc V Le. 2019. Xlnet: Generalized autoregressive pretrain- ing for language understanding. arXiv preprint arXiv:1906.08237."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 13,
+   "title": "Exploring the Limits of Transfer Learning",
+   "arxiv_id": "",
+   "raw": "Exploring the Limits of Transfer Learning"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 19,
+   "title": "Electra: Pre-training text encoders as discriminators rather than generators",
+   "arxiv_id": "2003.10555",
+   "raw": "Kevin Clark, Minh-Thang Luong, Quoc V Le, and Christopher D Manning. Electra: Pre-training text encoders as discriminators rather than generators. arXiv preprint arXiv:2003.10555, 2020."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 26,
+   "title": "BERT: Pre- training of deep bidirectional transformers for language understanding",
+   "arxiv_id": "1810.04805",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre- training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805, 2018."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 44,
+   "title": "Exploring the Limits of Transfer Learning",
+   "arxiv_id": "",
+   "raw": "Exploring the Limits of Transfer Learning"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 67,
+   "title": "ALBERT: A lite BERT for self-supervised learning of language representa- tions",
+   "arxiv_id": "1909.11942",
+   "raw": "Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Soricut. ALBERT: A lite BERT for self-supervised learning of language representa- tions. arXiv preprint arXiv:1909.11942, 2019."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 76,
+   "title": "RoBERTa: A robustly optimized BERT pretraining approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. RoBERTa: A robustly optimized BERT pretraining approach. arXiv preprint arXiv:1907.11692, 2019c."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 129,
+   "title": "Exploring the Limits of Transfer Learning",
+   "arxiv_id": "",
+   "raw": "Exploring the Limits of Transfer Learning"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 134,
+   "title": "XLNet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "1906.08237",
+   "raw": "Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V. Le. XLNet: Generalized autoregressive pretraining for language understanding. arXiv preprint arXiv:1906.08237, 2019."
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 49,
+   "title": "ALBERT: A lite BERT for self-supervised learning of language representations",
+   "arxiv_id": "1909.11942",
+   "raw": "[LCG+19] Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Sori- cut. ALBERT: A lite BERT for self-supervised learning of language representations. arXiv preprint arXiv:1909.11942, 2019. [ \\mathrm { L C H } ^ { + } 2 0 ]"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 56,
+   "title": "[ \\mathrm { L L G ^ { + } } 1 9 ]Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed, Omer Levy, Ves Stoyanov, and Luke Zettlemoyer",
+   "arxiv_id": "2005.00955",
+   "raw": "[Lin20] Tal Linzen. How can we accelerate progress towards human-like linguistic generalization? arXiv preprint arXiv:2005.00955, 2020. [ \\mathrm { L L G ^ { + } } 1 9 ]Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed, Omer Levy, Ves Stoyanov, and Luke Zettlemoyer. Bart: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension. arXiv preprint arXiv:1910.13461, 2019."
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 57,
+   "title": "[ \\mathrm { L P P ^ { + } } 2 0 ]Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Kuttler, Mike Lewis, Wen-tau Yih, Tim Rockt ¨ aschel, Sebastian",
+   "arxiv_id": "1703.00441",
+   "raw": "[LM17] Ke Li and Jitendra Malik. Learning to optimize neural nets. arXiv preprint arXiv:1703.00441, 2017. [ \\mathrm { L O G ^ { + } } 1 9 ]Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. RoBERTa: A robustly optimized BERT pretraining approach. arXiv preprint arXiv:1907.11692, 2019. [ \\mathrm { L P P ^ { + } } 2 0 ]Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, H"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 93,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer, 2019",
+   "arxiv_id": "",
+   "raw": "Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, Wei Li, and Peter J. Liu. Exploring the limits of transfer learning with a unified text-to-text transformer, 2019. [ \\mathrm { R W C ^ { + } } 1 9 ]"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 102,
+   "title": "Megatron-lm: Training multi-billion parameter language models using model parallelism, 2019.",
+   "arxiv_id": "",
+   "raw": "[SPP+19] Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. Megatron-lm: Training multi-billion parameter language models using model parallelism, 2019."
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 114,
+   "title": "XLNet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "1906.08237",
+   "raw": "Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V. Le. XLNet: Generalized autoregressive pretraining for language understanding. arXiv preprint arXiv:1906.08237, 2019. [ Z \\mathrm { H B ^ { + } } 1 9 ]"
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 3,
+   "title": "Longformer: The long-document transformer",
+   "arxiv_id": "2004.05150",
+   "raw": "Iz Beltagy, Matthew E Peters, and Arman Cohan. Longformer: The long-document transformer. arXiv preprint arXiv:2004.05150, 2020."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 5,
+   "title": "Language models are few-shot learners",
+   "arxiv_id": "",
+   "raw": "Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. Language models are few-shot learners. Advances in neural information processing systems, 33:1877–1901, 2020."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 22,
+   "title": "BERT: Pre-training of deep bidirectional transformers for language understanding",
+   "arxiv_id": "",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of deep bidirectional transformers for language understanding. 2019."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 24,
+   "title": "An image is worth 16x16 words: Transformers for image recognition at scale",
+   "arxiv_id": "",
+   "raw": "Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, et al. An image is worth 16x16 words: Transformers for image recognition at scale. In International Conference on Learning Representations, 2020."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 51,
+   "title": "Reformer: The efficient transformer",
+   "arxiv_id": "",
+   "raw": "Nikita Kitaev, Łukasz Kaiser, and Anselm Levskaya. Reformer: The efficient transformer. In The International Conference on Machine Learning (ICML), 2020."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 52,
+   "title": "Albert: A lite BEDRT for self-supervised learning of language representations",
+   "arxiv_id": "",
+   "raw": "Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Soricut. Albert: A lite BEDRT for self-supervised learning of language representations. In The International Conference on Learning Representations (ICLR), 2020."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 56,
+   "title": "Roberta: A robustly optimized bert pretraining approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining approach. arXiv preprint arXiv:1907.11692, 2019."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 77,
+   "title": "Megatron-LM: Training multi-billion parameter language models using model parallelism",
+   "arxiv_id": "1909.08053",
+   "raw": "Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. Megatron-LM: Training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053, 2019."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 82,
+   "title": "Attention is all you need",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. Attention is all you need. Advances in neural information processing systems, 30, 2017."
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 92,
+   "title": "Big bird: Transformers for longer sequences",
+   "arxiv_id": "",
+   "raw": "Manzil Zaheer, Guru Guruganesh, Kumar Avinava Dubey, Joshua Ainslie, Chris Alberti, Santiago Ontanon, Philip Pham, Anirudh Ravula, Qifan Wang, Li Yang, et al. Big bird: Transformers for longer sequences. Advances in Neural Information Processing Systems, 33, 2020."
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 36,
+   "title": "RoBERTa: A robustly optimized BERT pre- training approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. RoBERTa: A robustly optimized BERT pre- training approach. arXiv preprint arXiv:1907.11692, 2019."
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 44,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer",
+   "arxiv_id": "1910.10683",
+   "raw": "Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, Wei Li, and Peter J Liu. Exploring the limits of transfer learning with a unified text-to-text transformer. arXiv preprint arXiv:1910.10683, 2019."
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 49,
+   "title": "Megatron-LM: Training multi-billion parameter language models using model par- allelism, 2019.",
+   "arxiv_id": "",
+   "raw": "Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. Megatron-LM: Training multi-billion parameter language models using model par- allelism, 2019."
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 60,
+   "title": "XLNet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "1906.08237",
+   "raw": "Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quoc V Le. XLNet: Generalized autoregressive pretraining for language understanding. arXiv preprint arXiv:1906.08237, 2019."
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "idx": 10,
+   "title": "Bert: Pre-training of deep bidirectional transformers for language understanding",
+   "arxiv_id": "1810.04805",
+   "raw": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805, 2018."
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "idx": 19,
+   "title": "Albert: A lite bert for self-supervised learning of language representations",
+   "arxiv_id": "1909.11942",
+   "raw": "Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Soricut. Albert: A lite bert for self-supervised learning of language representations. arXiv preprint arXiv:1909.11942, 2019."
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "idx": 21,
+   "title": "Roberta: A robustly optimized bert pretraining approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining approach. arXiv preprint arXiv:1907.11692, 2019."
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "idx": 33,
+   "title": "Attention is all you need",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. Attention is all you need. In Advances in neural information processing systems, pages 5998–6008, 2017."
+  },
+  {
+   "paper_id": "p_ddce4827d16b",
+   "idx": 9,
+   "title": "Bert: Pre-training of deep bidirectional transformers for lan- guage understanding",
+   "arxiv_id": "1810.04805",
+   "raw": "Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. Bert: Pre-training of deep bidirectional transformers for lan- guage understanding. arXiv preprint arXiv:1810.04805, 2018."
+  },
+  {
+   "paper_id": "p_ddce4827d16b",
+   "idx": 26,
+   "title": "Roberta: A robustly optimized bert pretraining approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M., Zettlemoyer, L., and Stoyanov, V. Roberta: A robustly optimized bert pretraining approach. arXiv preprint arXiv:1907.11692, 2019b."
+  },
+  {
+   "paper_id": "p_ddce4827d16b",
+   "idx": 45,
+   "title": "Xlnet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "1906.08237",
+   "raw": "Yang, Z., Dai, Z., Yang, Y., Carbonell, J., Salakhutdinov, R., and Le, Q. V. Xlnet: Generalized autoregressive pretraining for language understanding. arXiv preprint arXiv:1906.08237, 2019b."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 3,
+   "title": "Longformer: The long-document transformer",
+   "arxiv_id": "2004.05150",
+   "raw": "Iz Beltagy, Matthew E Peters, and Arman Cohan. Longformer: The long-document transformer. arXiv preprint arXiv:2004.05150, 2020."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 5,
+   "title": "Language models are few-shot learners",
+   "arxiv_id": "2005.14165",
+   "raw": "Tom B Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. Language models are few-shot learners. arXiv preprint arXiv:2005.14165, 2020."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 10,
+   "title": "ELECTRA: Pre-training text encoders as discriminators rather than generators",
+   "arxiv_id": "",
+   "raw": "Kevin Clark, Minh-Thang Luong, Quoc V. Le, and Christopher D. Manning. ELECTRA: Pre-training text encoders as discriminators rather than generators. In ICLR, 2020."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 28,
+   "title": "Reformer: The efficient transformer",
+   "arxiv_id": "",
+   "raw": "Nikita Kitaev, Lukasz Kaiser, and Anselm Levskaya. Reformer: The efficient transformer. In International Conference on Learning Representations, 2019."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 30,
+   "title": "Albert: A lite bert for self-supervised learning of language representations",
+   "arxiv_id": "",
+   "raw": "Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Soricut. Albert: A lite bert for self-supervised learning of language representations. In International Conference on Learning Representations, 2019."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 36,
+   "title": "Roberta: A robustly optimized bert pretraining approach",
+   "arxiv_id": "1907.11692",
+   "raw": "Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining approach. arXiv preprint arXiv:1907.11692, 2019c."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 44,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer",
+   "arxiv_id": "",
+   "raw": "Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, Wei Li, and Peter J. Liu. Exploring the limits of transfer learning with a unified text-to-text transformer. Journal of Machine Learning Research, 21(140):1–67, 2020. URL http://jmlr.org/papers/v21/20-074.html."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 51,
+   "title": "Megatron-lm: Training multi-billion parameter language models using gpu model parallelism",
+   "arxiv_id": "1909.08053",
+   "raw": "Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. Megatron-lm: Training multi-billion parameter language models using gpu model parallelism. arXiv preprint arXiv:1909.08053, 2019."
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 62,
+   "title": "Xlnet: Generalized autoregressive pretraining for language understanding",
+   "arxiv_id": "",
+   "raw": "Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Russ R Salakhutdinov, and Quoc V Le. Xlnet: Generalized autoregressive pretraining for language understanding. In Advances in neural information processing systems, pp. 5754–5764, 2019."
+  },
+  {
+   "paper_id": "p_eb4a1c1f12c6",
+   "idx": 46,
+   "title": "Attention is all you need",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you need. In Advances in Neural Information Pro- cessing Systems, pages 6000–6010."
+  },
+  {
+   "paper_id": "p_f33df402c407",
+   "idx": 13,
+   "title": "Gomez, Lukasz Kaiser, and Illia Polosukhin",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. CoRR, 2017. URL http: //arxiv.org/abs/1706.03762."
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 6,
+   "title": "Bert: Pre-training of deep bidirectional transformers for lan- guage understanding, 2018.",
+   "arxiv_id": "",
+   "raw": "Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. Bert: Pre-training of deep bidirectional transformers for lan- guage understanding, 2018."
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 19,
+   "title": "Albert: A lite bert for self-supervised learning of language representations",
+   "arxiv_id": "1909.11942",
+   "raw": "Lan, Z., Chen, M., Goodman, S., Gimpel, K., and Soricut, P. S. R. Albert: A lite bert for self-supervised learning of language representations. arXiv:1909.11942, 2019."
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 22,
+   "title": "Roberta: A robustly optimized BERT pretraining approach",
+   "arxiv_id": "",
+   "raw": "Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M., Zettlemoyer, L., and Stoyanov, V. Roberta: A robustly optimized BERT pretraining approach. CoRR, abs/1907.11692, 2019b. URL http://arxiv.org/ abs/1907.11692."
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 38,
+   "title": "Exploring the limits of transfer learning with a unified text-to-text transformer",
+   "arxiv_id": "1910.10683",
+   "raw": "Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., and Liu, P. J. Exploring the limits of transfer learning with a unified text-to-text transformer. arXiv:1910.10683, 2019."
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 46,
+   "title": "N., Kaiser, L., and Polosukhin, I",
+   "arxiv_id": "",
+   "raw": "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., and Polosukhin, I. Attention is all you need. CoRR, abs/1706.03762, 2017."
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 48,
+   "title": "Xlnet: Generalized autore- gressive pretraining for language understanding",
+   "arxiv_id": "",
+   "raw": "Yang, Z., Dai, Z., Yang, Y., Carbonell, J. G., Salakhut- dinov, R., and Le, Q. V. Xlnet: Generalized autore- gressive pretraining for language understanding. CoRR, abs/1906.08237, 2019. URL http://arxiv.org/ abs/1906.08237."
+  }
+ ],
+ "refs_miss_sample": [
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 289,
+   "title": "A recur- rent latent variable model for sequential data",
+   "arxiv_id": "",
+   "raw": "{\"index\": 289, \"raw\": \"Chung, J., Kastner, K., Dinh, L., Goel, K., Courville, A. C., & Bengio, Y. (2015). A recur- rent latent variable model for sequential data. Neural Information Processing Systems, 28, 2980–2988. 345, 346\", \"title\": \"A recur- rent latent variable model for sequential data\", \"title_norm\": \"a recur rent latent variable model for sequential data\", \"authors\": \"Chung, J., Kastner, K., Dinh, L., Goel, K., Courville, A\", \"venue\": \"345, 346\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2015, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_07f89969ed4f",
+   "idx": 25,
+   "title": "arXiv preprint arXiv:1704.04368, 2017.",
+   "arxiv_id": "",
+   "raw": "{\"index\": 25, \"raw\": \"Abigail See, Peter J Liu, and Christopher D Manning.Get to the point: Summarization with pointer-generator networks. arXiv preprint arXiv:1704.04368, 2017.\", \"title\": \"arXiv preprint arXiv:1704.04368, 2017.\", \"title_norm\": \"arxiv preprint arxiv170404368 2017\", \"authors\": \"Abigail See, Peter J Liu, and Christopher D Manning.Get to the point: Summarization with pointer-generator networks\", \"venue\": \"\", \"arxiv_id\": \"1704.04368\", \"doi\": \"\", \"year\": 2017, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 961,
+   "title": "W., Borgeaud, S., Cai, T., Millican, K., Hoffmann, J., Song, F., Aslanides, J., Henderson, S., Ring, R., Young, S., et al",
+   "arxiv_id": "",
+   "raw": "{\"index\": 961, \"raw\": \"Rae, J. W., Borgeaud, S., Cai, T., Millican, K., Hoffmann, J., Song, F., Aslanides, J., Henderson, S., Ring, R., Young, S., et al. (2021). Scaling language models: Meth- ods, analysis & insights from training Gopher. arXiv:2112.11446. 234\", \"title\": \"W., Borgeaud, S., Cai, T., Millican, K., Hoffmann, J., Song, F., Aslanides, J., Henderson, S., Ring, R., Young, S., et al\", \"title_norm\": \"w borgeaud s cai t millican k hoffmann j song f aslanides j henderson s ring r young s et al\", \"authors\": \"Rae, J\", \"venue\": \"\", \"arxiv_id\": \"2112.11446\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 838,
+   "title": "Kumar, A., Fu, J., Soh, M., Tucker, G., & Levine",
+   "arxiv_id": "",
+   "raw": "{\"index\": 838, \"raw\": \"Kumar, A., Fu, J., Soh, M., Tucker, G., & Levine\", \"title\": \"Kumar, A., Fu, J., Soh, M., Tucker, G., & Levine\", \"title_norm\": \"kumar a fu j soh m tucker g levine\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 749,
+   "title": "Neural Information Processing Systems, 14, 1531–1538. 398",
+   "arxiv_id": "",
+   "raw": "{\"index\": 749, \"raw\": \"Neural Information Processing Systems, 14, 1531–1538. 398\", \"title\": \"Neural Information Processing Systems, 14, 1531–1538. 398\", \"title_norm\": \"neural information processing systems 14 15311538 398\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 406,
+   "title": "A generic intelligent bearing fault diagnosis system using compact adaptive 1D CNN classifier",
+   "arxiv_id": "",
+   "raw": "{\"index\": 406, \"raw\": \"Eren, L., Ince, T., & Kiranyaz, S. (2019). A generic intelligent bearing fault diagnosis system using compact adaptive 1D CNN classifier. Journal of Signal Processing Systems, 91(2), 179–189. 182\", \"title\": \"A generic intelligent bearing fault diagnosis system using compact adaptive 1D CNN classifier\", \"title_norm\": \"a generic intelligent bearing fault diagnosis system using compact adaptive 1d cnn classifier\", \"authors\": \"Eren, L., Ince, T., & Kiranyaz, S\", \"venue\": \"Journal of Signal Processing Systems, 91(2), 179–189. 182\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 252,
+   "title": "Variational lossy autoen- coder",
+   "arxiv_id": "",
+   "raw": "{\"index\": 252, \"raw\": \"Dhariwal, P., Schulman, J., Sutskever, I., & Abbeel, P. (2017). Variational lossy autoen- coder. International Conference on Learning Representations. 346\", \"title\": \"Variational lossy autoen- coder\", \"title_norm\": \"variational lossy autoen coder\", \"authors\": \"Dhariwal, P., Schulman, J., Sutskever, I., & Abbeel, P\", \"venue\": \"International Conference on Learning Representations. 346\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2017, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 37,
+   "title": "Better language models and their impli- cations, 2019",
+   "arxiv_id": "",
+   "raw": "Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., and Sutskever, I. Better language models and their impli- cations, 2019. URL https://openai.com/blog/ better-language-models/."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 189,
+   "title": "Gender shades: Intersectional accuracy disparities in commercial gender classification",
+   "arxiv_id": "",
+   "raw": "{\"index\": 189, \"raw\": \"Buolamwini, J., & Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. Proceedings of Machine Learning Research, 81. 424\", \"title\": \"Gender shades: Intersectional accuracy disparities in commercial gender classification\", \"title_norm\": \"gender shades intersectional accuracy disparities in commercial gender classification\", \"authors\": \"Buolamwini, J., & Gebru, T\", \"venue\": \"Proceedings of Machine Learning Research, 81. 424\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 53,
+   "title": "Multilingual denoising pre-training for neural machine translation",
+   "arxiv_id": "2001.08210",
+   "raw": "Yinhan Liu, Jiatao Gu, Naman Goyal, Xian Li, Sergey Edunov, Marjan Ghazvininejad, Mike Lewis, and Luke Zettlemoyer. Multilingual denoising pre-training for neural machine translation. arXiv preprint arXiv:2001.08210, 2020. [ \\mathrm { L G H ^ { + } } 1 5 ]"
+  },
+  {
+   "paper_id": "p_1027fe244980",
+   "idx": 20,
+   "title": "Gomez, Lukasz Kaiser, and Illia Polosukhin",
+   "arxiv_id": "",
+   "raw": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. In NeurIPS, 2017."
+  },
+  {
+   "paper_id": "p_1027fe244980",
+   "idx": 12,
+   "title": "A theoretical analysis of contrastive unsupervised representation learning",
+   "arxiv_id": "",
+   "raw": "Nikunj Saunshi, Orestis Plevrakis, Sanjeev Arora, Mikhail Khodak, and Hrishikesh Khandeparkar. A theoretical analysis of contrastive unsupervised representation learning. In ICML, 2019."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 216,
+   "title": "Bibliography 469 architectures for arbitrarily deep residual neu- ral networks",
+   "arxiv_id": "",
+   "raw": "{\"index\": 216, \"raw\": \"This work is subject to a Creative Commons CC-BY-NC-ND license. (C) MIT Press. Bibliography 469 architectures for arbitrarily deep residual neu- ral networks. AAAI Conference on Artificial Intelligence, 2811–2818. 324\", \"title\": \"Bibliography 469 architectures for arbitrarily deep residual neu- ral networks\", \"title_norm\": \"bibliography 469 architectures for arbitrarily deep residual neu ral networks\", \"authors\": \"This work is subject to a Creative Commons CC-BY-NC-ND license\", \"venue\": \"AAAI Conference on Artificial Intelligence, 2811–2818. 324\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 730,
+   "title": "Jastrzębski, S., Kenton, Z., Arpit, D., Ballas",
+   "arxiv_id": "",
+   "raw": "{\"index\": 730, \"raw\": \"Jastrzębski, S., Kenton, Z., Arpit, D., Ballas\", \"title\": \"Jastrzębski, S., Kenton, Z., Arpit, D., Ballas\", \"title_norm\": \"jastrzębski s kenton z arpit d ballas\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 787,
+   "title": "Variational diffusion models",
+   "arxiv_id": "",
+   "raw": "{\"index\": 787, \"raw\": \"(2021). Variational diffusion models. Neural Information Processing Systems, 34, 21696– 21707. 370\", \"title\": \"Variational diffusion models\", \"title_norm\": \"variational diffusion models\", \"authors\": \"(2021)\", \"venue\": \"Neural Information Processing Systems, 34, 21696– 21707. 370\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 6,
+   "title": "Semeval-2017 task 1: Semantic textual similarity-multilingual and cross-lingual focused evaluation",
+   "arxiv_id": "1708.00055",
+   "raw": "Daniel Cer, Mona Diab, Eneko Agirre, Inigo Lopez-Gazpio, and Lucia Specia. Semeval-2017 task 1: Semantic textual similarity-multilingual and cross-lingual focused evaluation. arXiv preprint arXiv:1708.00055, 2017."
+  },
+  {
+   "paper_id": "p_07f89969ed4f",
+   "idx": 31,
+   "title": "Neural network acceptability judgments",
+   "arxiv_id": "",
+   "raw": "{\"index\": 31, \"raw\": \"Alex Warstadt, Amanpreet Singh, and Samuel R. Bowman. Neural network acceptability judgments. arXiv preprint 1805.12471, 2018.\", \"title\": \"Neural network acceptability judgments\", \"title_norm\": \"neural network acceptability judgments\", \"authors\": \"Alex Warstadt, Amanpreet Singh, and Samuel R\", \"venue\": \"arXiv preprint 1805.12471\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 105,
+   "title": "To evaluate our models efficiently we take a middle ground approach termed overlapping evalu- ation where we advance the sliding window by some over- lapoeach time and only compute the cross entropy l",
+   "arxiv_id": "",
+   "raw": "We must also make one further transformer-specific mod- ification to the perplexity calculation. Unlike RNN-based language models, transformers operate on a fixed window in- put size. Therefore they cannot fully calculateP ( t | 0 : t - 1 ) and can only calculateP ( t | t - w : t - 1 )wherewis the size of our context: 1024 tokens. However, calculating this value for every token in our dataset is prohibitively expen- sive since we must compute approximatelyTevaluations of awsized context. To eval"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 649,
+   "title": "Holtzman, A., Buys, J., Du, L., Forbes, M., &",
+   "arxiv_id": "",
+   "raw": "{\"index\": 649, \"raw\": \"Holtzman, A., Buys, J., Du, L., Forbes, M., &\", \"title\": \"Holtzman, A., Buys, J., Du, L., Forbes, M., &\", \"title_norm\": \"holtzman a buys j du l forbes m\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 36,
+   "title": "Improving language understanding by generative pre- training, 2018",
+   "arxiv_id": "",
+   "raw": "Radford, A., Narasimhan, K., Salimans, T., and Sutskever, I. Improving language understanding by generative pre- training, 2018. URL https://blog.openai.com/ language-unsupervised/."
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 42,
+   "title": "Kreps, Miles McCain, and Miles Brundage",
+   "arxiv_id": "",
+   "raw": "[KMB20] Sarah E. Kreps, Miles McCain, and Miles Brundage. All the news that’s fit to fabricate: Ai-generated text as a tool of media misinformation, 2020."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 737,
+   "title": "Jin, C., Netrapalli, P., & Jordan, M. (2020). What is local optimality in nonconvex-nonconcave minimax optimization? Int",
+   "arxiv_id": "",
+   "raw": "{\"index\": 737, \"raw\": \"Jin, C., Netrapalli, P., & Jordan, M. (2020). What is local optimality in nonconvex-nonconcave minimax optimization? International Confer- ence on Machine Learning, 4880–4889. 300\", \"title\": \"Jin, C., Netrapalli, P., & Jordan, M. (2020). What is local optimality in nonconvex-nonconcave minimax optimization? Int\", \"title_norm\": \"jin c netrapalli p jordan m 2020 what is local optimality in nonconvexnonconcave minimax optimization int\", \"authors\": \"Jin, C., Netrapalli, P., & Jordan, M\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2020, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 58,
+   "title": "Mlperf training benchmark",
+   "arxiv_id": "",
+   "raw": "Peter Mattson, Christine Cheng, Gregory Diamos, Cody Coleman, Paulius Micikevicius, David Patterson, Hanlin Tang, Gu-Yeon Wei, Peter Bailis, Victor Bittorf, et al. Mlperf training benchmark. Proceedings of Machine Learning and Systems, 2:336–349, 2020."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 976,
+   "title": "233, 346 Van den Oord, A., Li, Y., Babuschkin, I., Si- monyan, K., Vinyals, O., Kavukcuoglu, K., Driessche, G., Lockhart, E., Cobo, L., Stim- berg, F., et al",
+   "arxiv_id": "",
+   "raw": "{\"index\": 976, \"raw\": \"Van den Oord, A., Kalchbrenner, N., & Kavukcuoglu, K. (2016c). Pixel recurrent neu- ral networks. International Conference on Ma- chine Learning, 1747–1756. 233, 346 Van den Oord, A., Li, Y., Babuschkin, I., Si- monyan, K., Vinyals, O., Kavukcuoglu, K., Driessche, G., Lockhart, E., Cobo, L., Stim- berg, F., et al. (2018). Parallel WaveNet: Fast high-fidelity speech synthesis. International Conference on Machine Learning, 3918–3926. 324 Van Den Oord, A., Vinyals, O., et al. (2017). Neu- ral discr\", \"title\": \"233, 346 Van den Oord, A., Li, Y., Babuschkin, I., Si- monyan, K., Vinyals, O., Kavukcuoglu, K., Driessche, G., Lockhart, E., Cobo, L., Stim- berg, F., et al\", \"title_norm\": \"233 346 van den oord a li y babuschkin i si monyan k vinyals o kavukcuoglu k driessche g lockhart e cobo l stim berg f et al\", \"authors\": \"Van den Oord, A., Kalchbrenner, N., & Kavukcuoglu, K\", \"venue\": \"202, 418\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2016, \"anomaly\": true}"
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "idx": 29,
+   "title": "In Proceedings of the 58th An- nual Meeting of the Association for Computational Linguistics, pages 7871–7880, Online",
+   "arxiv_id": "",
+   "raw": "Mike Lewis, Yinhan Liu, Naman Goyal, Mar- jan Ghazvininejad, Abdelrahman Mohamed, Omer Levy, Veselin Stoyanov, and Luke Zettlemoyer. 2020. BART: Denoising sequence-to-sequence pre- training for natural language generation, translation, and comprehension. In Proceedings of the 58th An- nual Meeting of the Association for Computational Linguistics, pages 7871–7880, Online. Association for Computational Linguistics."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 488,
+   "title": "K., Carneiro, G., & Reid, I.",
+   "arxiv_id": "",
+   "raw": "{\"index\": 488, \"raw\": \"Garg, R., Bg, V. K., Carneiro, G., & Reid, I.\", \"title\": \"K., Carneiro, G., & Reid, I.\", \"title_norm\": \"k carneiro g reid i\", \"authors\": \"Garg, R., Bg, V\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 58,
+   "title": "Liu, Mohammad Saleh, Etienne Pot, Ben Goodrich, Ryan Sepassi, Lukasz Kaiser, and Noam Shazeer",
+   "arxiv_id": "1801.10198",
+   "raw": "Peter J. Liu, Mohammad Saleh, Etienne Pot, Ben Goodrich, Ryan Sepassi, Lukasz Kaiser, and Noam Shazeer. Generating Wikipedia by summarizing long sequences. arXiv preprint arXiv:1801.10198, 2018. [ \\mathrm { L W } \\mathrm { S } ^ { + } 2 0 ]"
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 41,
+   "title": "In Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics, Vancouver, Canada, July 2017",
+   "arxiv_id": "",
+   "raw": "M. Joshi, E. Choi, D. S. Weld, and L. Zettlemoyer. Triviaqa: A large scale distantly supervised challenge dataset for reading comprehension. In Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics, Vancouver, Canada, July 2017. Association for Computational Linguistics."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 975,
+   "title": "430 Van den Oord, A., Dieleman, S., Zen, H., Si- monyan, K., Vinyals, O., Graves, A., Kalch- brenner, N., Senior, A., & Kavukcuoglu, K",
+   "arxiv_id": "",
+   "raw": "{\"index\": 975, \"raw\": \"Telgarsky, M. (2016). Benefits of depth in neu- ral networks. PMLR Conference on Learning Theory, 1517–1539. 53, 418 Teru, K., Denis, E., & Hamilton, W. (2020). Induc- tive relation prediction by subgraph reasoning. International Conference on Machine Learn- ing, 9448–9457. 265 Tetlock, P. E., & Gardner, D. (2016). Superfore- casting: The Art and Science of Prediction. Toronto: Signal, McClelland & Stewart. 436 Tewari, A., Elgharib, M., Bharaj, G., Bernard, F., Seidel, H.-P., Pérez, P., Zollhofe\", \"title\": \"430 Van den Oord, A., Dieleman, S., Zen, H., Si- monyan, K., Vinyals, O., Graves, A., Kalch- brenner, N., Senior, A., & Kavukcuoglu, K\", \"title_norm\": \"430 van den oord a dieleman s zen h si monyan k vinyals o graves a kalch brenner n senior a kavukcuoglu k\", \"authors\": \"Telgarsky, M\", \"venue\": \"Neural Information Processing Sys- tems, 29, 4790–4798. 275\", \"arxiv_id\": \"2201.08239\", \"doi\": \"\", \"year\": 2016, \"anomaly\": true}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 471,
+   "title": "B., & Osborne, M. A",
+   "arxiv_id": "",
+   "raw": "{\"index\": 471, \"raw\": \"Frey, C. B., & Osborne, M. A. (2017). The fu- ture of employment: How susceptible are jobs to computerisation? Technological forecasting and social change, 114, 254–280. 431\", \"title\": \"B., & Osborne, M. A\", \"title_norm\": \"b osborne m a\", \"authors\": \"Frey, C\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2017, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 716,
+   "title": "Averaging weights leads to wider optima and better generaliza- tion",
+   "arxiv_id": "",
+   "raw": "{\"index\": 716, \"raw\": \"D., & Wilson, A. G. (2018). Averaging weights leads to wider optima and better generaliza- tion. Uncertainly in Artificial Intelligence, 876–885. 158, 412\", \"title\": \"Averaging weights leads to wider optima and better generaliza- tion\", \"title_norm\": \"averaging weights leads to wider optima and better generaliza tion\", \"authors\": \"D., & Wilson, A. G\", \"venue\": \"158, 412\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 26,
+   "title": "Hierarchical graph network for multi-hop question answering",
+   "arxiv_id": "1911.03631",
+   "raw": "Y. Fang, S. Sun, Z. Gan, R. Pillai, S. Wang, and J. Liu. Hierarchical graph network for multi-hop question answering. arXiv preprint arXiv:1911.03631, 2019."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 251,
+   "title": "P., Salimans, T., Duan, Y.",
+   "arxiv_id": "",
+   "raw": "{\"index\": 251, \"raw\": \"Chen, X., Kingma, D. P., Salimans, T., Duan, Y.\", \"title\": \"P., Salimans, T., Duan, Y.\", \"title_norm\": \"p salimans t duan y\", \"authors\": \"Chen, X., Kingma, D\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 212,
+   "title": "Chang, B., Chen, M., Haber, E., & Chi, E. H.",
+   "arxiv_id": "",
+   "raw": "{\"index\": 212, \"raw\": \"Chang, B., Chen, M., Haber, E., & Chi, E. H.\", \"title\": \"Chang, B., Chen, M., Haber, E., & Chi, E. H.\", \"title_norm\": \"chang b chen m haber e chi e h\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 12,
+   "title": "Bowman, Luke Vilnis, Oriol Vinyals, Andrew M",
+   "arxiv_id": "1511.06349",
+   "raw": "Samuel R. Bowman, Luke Vilnis, Oriol Vinyals, Andrew M. Dai, Rafal Jozefowicz, and Samy Bengio. Generating sentences from a continuous space. arXiv preprint arXiv:1511.06349, 2015."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 229,
+   "title": "Decision transformer: Reinforcement learning via sequence modeling",
+   "arxiv_id": "",
+   "raw": "{\"index\": 229, \"raw\": \"A., Laskin, M., Abbeel, P., Srinivas, A., & Mordatch, I. (2021c). Decision transformer: Reinforcement learning via sequence modeling. Neural Information Processing Systems, 34, 15084–15097. 399\", \"title\": \"Decision transformer: Reinforcement learning via sequence modeling\", \"title_norm\": \"decision transformer reinforcement learning via sequence modeling\", \"authors\": \"A., Laskin, M., Abbeel, P., Srinivas, A., & Mordatch, I\", \"venue\": \"Neural Information Processing Systems, 34, 15084–15097. 399\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "idx": 14,
+   "title": "In Proceedings of the 2009 Conference on Empirical Methods in Natural Language Processing, pages 832–841",
+   "arxiv_id": "",
+   "raw": "Zhongqiang Huang and Mary Harper. Self-training PCFG grammars with latent annotations across languages. In Proceedings of the 2009 Conference on Empirical Methods in Natural Language Processing, pages 832–841. ACL, August 2009."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 58,
+   "title": "Segmenting dna sequence into words based on statistical language model",
+   "arxiv_id": "",
+   "raw": "W. Liang. Segmenting dna sequence into words based on statistical language model. Nature Precedings, pages 1–1, 2012."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 918,
+   "title": "Generative classifiers as a basis for trustworthy image classifica- tion",
+   "arxiv_id": "",
+   "raw": "{\"index\": 918, \"raw\": \"Mackowiak, R., Ardizzone, L., Kothe, U., & Rother, C. (2021). Generative classifiers as a basis for trustworthy image classifica- tion. IEEE/CVF Computer Vision & Pattern Recognition, 2971–2981. 323\", \"title\": \"Generative classifiers as a basis for trustworthy image classifica- tion\", \"title_norm\": \"generative classifiers as a basis for trustworthy image classifica tion\", \"authors\": \"Mackowiak, R., Ardizzone, L., Kothe, U., & Rother, C\", \"venue\": \"IEEE/CVF Computer Vision & Pattern Recognition, 2971–2981. 323\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 9,
+   "title": "Noise flow: Noise modeling with condi- tional normalizing flows",
+   "arxiv_id": "",
+   "raw": "{\"index\": 9, \"raw\": \"(2019). Noise flow: Noise modeling with condi- tional normalizing flows. IEEE/CVF Interna- tional Conference on Computer Vision, 3165– 3173. 323\", \"title\": \"Noise flow: Noise modeling with condi- tional normalizing flows\", \"title_norm\": \"noise flow noise modeling with condi tional normalizing flows\", \"authors\": \"(2019)\", \"venue\": \"IEEE/CVF Interna- tional Conference on Computer Vision, 3165– 3173. 323\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 9,
+   "title": "The PASCAL recognising textual entailment challenge",
+   "arxiv_id": "",
+   "raw": "Ido Dagan, Oren Glickman, and Bernardo Magnini. The PASCAL recognising textual entailment challenge. In Machine Learning Challenges Workshop, pp. 177–190. Springer, 2005."
+  },
+  {
+   "paper_id": "p_f33df402c407",
+   "idx": 21,
+   "title": "Combining (3) and (6) gives:",
+   "arxiv_id": "",
+   "raw": "Combining (3) and (6) gives:"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 344,
+   "title": "P., Faisal, A",
+   "arxiv_id": "",
+   "raw": "{\"index\": 344, \"raw\": \"Deisenroth, M. P., Faisal, A. A., & Ong, C. S.\", \"title\": \"P., Faisal, A\", \"title_norm\": \"p faisal a\", \"authors\": \"Deisenroth, M\", \"venue\": \"A., & Ong, C. S\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 6,
+   "title": "Neural machine translation by jointly learning to align and translate",
+   "arxiv_id": "",
+   "raw": "Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translation by jointly learning to align and translate. In Third International Conference on Learning Representations, 2015."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 155,
+   "title": "E., & Nocedal, J",
+   "arxiv_id": "",
+   "raw": "{\"index\": 155, \"raw\": \"Bottou, L., Curtis, F. E., & Nocedal, J. (2018).\", \"title\": \"E., & Nocedal, J\", \"title_norm\": \"e nocedal j\", \"authors\": \"Bottou, L., Curtis, F\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 68,
+   "title": "The biological function of a flower is to ef- fect reproduction, usually by providing a mechanism for the union of sperm with eggs.",
+   "arxiv_id": "",
+   "raw": "Context: A flower, sometimes known as a bloom or blossom, is the reproductive structure found in flowering plants (plants of the division Magnoliophyta, also called angiosperms). The biological function of a flower is to ef- fect reproduction, usually by providing a mechanism for the union of sperm with eggs."
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 6,
+   "title": "Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E. Hinton. Layer normalization, 2016.",
+   "arxiv_id": "",
+   "raw": "Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E. Hinton. Layer normalization, 2016."
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "idx": 25,
+   "title": "Building a large annotated corpus of english: The penn treebank",
+   "arxiv_id": "",
+   "raw": "Mitchell P Marcus, Mary Ann Marcinkiewicz, and Beatrice Santorini. Building a large annotated corpus of english: The penn treebank. Computational linguistics, 19(2):313–330, 1993."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 622,
+   "title": "Against ‘democratizing AI’",
+   "arxiv_id": "",
+   "raw": "{\"index\": 622, \"raw\": \"Himmelreich, J. (2022). Against ‘democratizing AI’. AI & Society. 436\", \"title\": \"Against ‘democratizing AI’\", \"title_norm\": \"against democratizing ai\", \"authors\": \"Himmelreich, J\", \"venue\": \"AI & Society. 436\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2022, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 117,
+   "title": "Race After Technology: Abo- litionist Tools for the New Jim Code",
+   "arxiv_id": "",
+   "raw": "{\"index\": 117, \"raw\": \"Benjamin, R. (2019). Race After Technology: Abo- litionist Tools for the New Jim Code. Polity. 434\", \"title\": \"Race After Technology: Abo- litionist Tools for the New Jim Code\", \"title_norm\": \"race after technology abo litionist tools for the new jim code\", \"authors\": \"Benjamin, R\", \"venue\": \"Polity. 434\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 19,
+   "title": "Agüera y Arcas, B., Todorov, A., & Mitchell",
+   "arxiv_id": "",
+   "raw": "{\"index\": 19, \"raw\": \"Agüera y Arcas, B., Todorov, A., & Mitchell\", \"title\": \"Agüera y Arcas, B., Todorov, A., & Mitchell\", \"title_norm\": \"agüera y arcas b todorov a mitchell\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 768,
+   "title": "Kawaguchi, K., Huang, J., & Kaelbling, L. P.",
+   "arxiv_id": "",
+   "raw": "{\"index\": 768, \"raw\": \"Kawaguchi, K., Huang, J., & Kaelbling, L. P.\", \"title\": \"Kawaguchi, K., Huang, J., & Kaelbling, L. P.\", \"title_norm\": \"kawaguchi k huang j kaelbling l p\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_2c98718315d1",
+   "idx": 33,
+   "title": "Adafactor: Adaptive learning rates with sublinear memory cost",
+   "arxiv_id": "",
+   "raw": "[SS18]Noam Shazeer and Mitchell Stern. Adafactor: Adaptive learning rates with sublinear memory cost. CoRR, abs/1804.04235, 2018, 1804.04235. URL http://arxiv.org/abs/1804.04235. 7"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 159,
+   "title": "Neurocomputing, 384, 21–45. 429",
+   "arxiv_id": "",
+   "raw": "{\"index\": 159, \"raw\": \"A review of privacy-preserving techniques for deep learning. Neurocomputing, 384, 21–45. 429\", \"title\": \"Neurocomputing, 384, 21–45. 429\", \"title_norm\": \"neurocomputing 384 2145 429\", \"authors\": \"A review of privacy-preserving techniques for deep learning\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 788,
+   "title": "International Con- ference on Learning Representations",
+   "arxiv_id": "",
+   "raw": "{\"index\": 788, \"raw\": \"Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. International Con- ference on Learning Representations. 93, 237\", \"title\": \"International Con- ference on Learning Representations\", \"title_norm\": \"international con ference on learning representations\", \"authors\": \"Kingma, D\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2015, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 246,
+   "title": "Training deep nets with sublinear memory cost",
+   "arxiv_id": "",
+   "raw": "{\"index\": 246, \"raw\": \"(2016a). Training deep nets with sublinear memory cost. arXiv:1604.06174. 114\", \"title\": \"Training deep nets with sublinear memory cost\", \"title_norm\": \"training deep nets with sublinear memory cost\", \"authors\": \"(2016a)\", \"venue\": \"\", \"arxiv_id\": \"1604.06174\", \"doi\": \"\", \"year\": 2016, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "idx": 76,
+   "title": "Movement pruning: Adaptive sparsity by fine-tuning",
+   "arxiv_id": "2005.07683",
+   "raw": "Victor Sanh, Thomas Wolf, and Alexander M Rush. Movement pruning: Adaptive sparsity by fine-tuning. arXiv preprint arXiv:2005.07683, 2020."
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "idx": 38,
+   "title": "Google’s neural machine translation system: Bridging the gap between human and machine translation",
+   "arxiv_id": "1609.08144",
+   "raw": "Yonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V Le, Mohammad Norouzi, Wolfgang Macherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. Google’s neural machine translation system: Bridging the gap between human and machine translation. arXiv preprint arXiv:1609.08144, 2016."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 501,
+   "title": "Gidaris, S., Singh, P., & Komodakis, N. (2018).",
+   "arxiv_id": "",
+   "raw": "{\"index\": 501, \"raw\": \"Gidaris, S., Singh, P., & Komodakis, N. (2018).\", \"title\": \"Gidaris, S., Singh, P., & Komodakis, N. (2018).\", \"title_norm\": \"gidaris s singh p komodakis n 2018\", \"authors\": \"Gidaris, S., Singh, P., & Komodakis, N\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "idx": 21,
+   "title": "A surprisingly robust trick for winograd schema challenge",
+   "arxiv_id": "1905.06290",
+   "raw": "Vid Kocijan, Ana-Maria Cretu, Oana-Maria Camburu, Yordan Yordanov, and Thomas Lukasiewicz. 2019. A surprisingly robust trick for winograd schema challenge. arXiv preprint arXiv:1905.06290."
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "idx": 109,
+   "title": "Predicting effects of noncoding variants with deep learning– based sequence model",
+   "arxiv_id": "",
+   "raw": "J. Zhou and O. G. Troyanskaya. Predicting effects of noncoding variants with deep learning– based sequence model. Nature methods, 12(10):931–934, 2015."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 693,
+   "title": "Empirical Methods in Natural Language Processing. 236",
+   "arxiv_id": "",
+   "raw": "{\"index\": 693, \"raw\": \"Improve transformer models with better rela- tive position embeddings. Empirical Methods in Natural Language Processing. 236\", \"title\": \"Empirical Methods in Natural Language Processing. 236\", \"title_norm\": \"empirical methods in natural language processing 236\", \"authors\": \"Improve transformer models with better rela- tive position embeddings\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 928,
+   "title": "A mul- timodal anomaly detector for robot-assisted feeding using an LSTM-based variational au- toencoder",
+   "arxiv_id": "",
+   "raw": "{\"index\": 928, \"raw\": \"Park, D., Hoshi, Y., & Kemp, C. C. (2018). A mul- timodal anomaly detector for robot-assisted feeding using an LSTM-based variational au- toencoder. IEEE Robotics and Automation Letters, 3(3), 1544–1551. 345\", \"title\": \"A mul- timodal anomaly detector for robot-assisted feeding using an LSTM-based variational au- toencoder\", \"title_norm\": \"a mul timodal anomaly detector for robotassisted feeding using an lstmbased variational au toencoder\", \"authors\": \"Park, D., Hoshi, Y., & Kemp, C. C\", \"venue\": \"IEEE Robotics and Automation Letters, 3(3), 1544–1551. 345\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 125,
+   "title": "Fairness in criminal justice risk assessments: the state of the art",
+   "arxiv_id": "",
+   "raw": "{\"index\": 125, \"raw\": \"Roth, A. (2021). Fairness in criminal justice risk assessments: the state of the art. Socio- logical Methods & Research, 50(1), 3–44. 423\", \"title\": \"Fairness in criminal justice risk assessments: the state of the art\", \"title_norm\": \"fairness in criminal justice risk assessments the state of the art\", \"authors\": \"Roth, A\", \"venue\": \"Socio- logical Methods & Research, 50(1), 3–44. 423\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 535,
+   "title": "Goyal, A., Bochkovskiy, A., Deng, J., & Koltun, V.",
+   "arxiv_id": "",
+   "raw": "{\"index\": 535, \"raw\": \"Goyal, A., Bochkovskiy, A., Deng, J., & Koltun, V.\", \"title\": \"Goyal, A., Bochkovskiy, A., Deng, J., & Koltun, V.\", \"title_norm\": \"goyal a bochkovskiy a deng j koltun v\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_f33df402c407",
+   "idx": 11,
+   "title": "Adaptive atten- tion span in transformers",
+   "arxiv_id": "",
+   "raw": "Sainbayar Sukhbaatar, Edouard Grave, Piotr Bojanowski, and Armand Joulin. Adaptive atten- tion span in transformers. CoRR, abs/1905.07799, 2019a. URL http://arxiv.org/abs/ 1905.07799."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 837,
+   "title": "Importance of search and evaluation strategies in neural dialogue modeling",
+   "arxiv_id": "",
+   "raw": "{\"index\": 837, \"raw\": \"(2018). Importance of search and evaluation strategies in neural dialogue modeling. ACL International Conference on Natural Language Generation, 76–87. 235\", \"title\": \"Importance of search and evaluation strategies in neural dialogue modeling\", \"title_norm\": \"importance of search and evaluation strategies in neural dialogue modeling\", \"authors\": \"(2018)\", \"venue\": \"ACL International Conference on Natural Language Generation, 76–87. 235\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2018, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 504,
+   "title": "Neural message pass- ing for quantum chemistry",
+   "arxiv_id": "",
+   "raw": "{\"index\": 504, \"raw\": \"O., & Dahl, G. E. (2017). Neural message pass- ing for quantum chemistry. International Con- ference on Machine Learning, 1263–1272. 263\", \"title\": \"Neural message pass- ing for quantum chemistry\", \"title_norm\": \"neural message pass ing for quantum chemistry\", \"authors\": \"O., & Dahl, G. E\", \"venue\": \"International Con- ference on Machine Learning, 1263–1272. 263\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2017, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 21,
+   "title": "Halliday and Ruqaiya Hasan",
+   "arxiv_id": "",
+   "raw": "M.A.K. Halliday and Ruqaiya Hasan. Cohesion in English. Routledge, 1976."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 10,
+   "title": "Findings of the 2015 workshop on statistical machine translation",
+   "arxiv_id": "",
+   "raw": "Ondřej Bojar, Rajen Chatterjee, Christian Federmann, Barry Haddow, Matthias Huck, Chris Hokamp, Philipp Koehn, Varvara Logacheva, Christof Monz, Matteo Negri, et al. Findings of the 2015 workshop on statistical machine translation. In Proceedings of the Tenth Workshop on Statistical Machine Translation, 2015."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 940,
+   "title": "Formal al- gorithms for transformers",
+   "arxiv_id": "",
+   "raw": "{\"index\": 940, \"raw\": \"Phuong, M., & Hutter, M. (2022). Formal al- gorithms for transformers. Technical Report, DeepMind. 233\", \"title\": \"Formal al- gorithms for transformers\", \"title_norm\": \"formal al gorithms for transformers\", \"authors\": \"Phuong, M., & Hutter, M\", \"venue\": \"Technical Report, DeepMind. 233\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2022, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 88,
+   "title": "With over50 \\%of all talks selected based on their content by an expert committee, it is clear that the conference’s high standards of research and quality keep a very high bar.",
+   "arxiv_id": "",
+   "raw": "The conference is a peer-reviewed venue that draws its pres- tige and influence from the excellence of the presentations and the quality of the invited speakers. With over50 \\%of all talks selected based on their content by an expert committee, it is clear that the conference’s high standards of research and quality keep a very high bar."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 734,
+   "title": "Dynamic filter networks",
+   "arxiv_id": "",
+   "raw": "{\"index\": 734, \"raw\": \"L. V. (2016). Dynamic filter networks. Neural Information Processing Systems, 29. 183\", \"title\": \"Dynamic filter networks\", \"title_norm\": \"dynamic filter networks\", \"authors\": \"L. V\", \"venue\": \"Neural Information Processing Systems, 29. 183\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2016, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_57eb7647effa",
+   "idx": 31,
+   "title": "Object-centric learning with slot atten- tion",
+   "arxiv_id": "",
+   "raw": "Francesco Locatello, Dirk Weissenborn, Thomas Unterthiner, Aravindh Mahendran, Georg Heigold, Jakob Uszkoreit, Alexey Dosovitskiy, and Thomas Kipf. Object-centric learning with slot atten- tion. arXiv, 2020."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 61,
+   "title": "Generalization and equilibrium in generative adversarial nets (GANs)",
+   "arxiv_id": "",
+   "raw": "{\"index\": 61, \"raw\": \"Y. (2017). Generalization and equilibrium in generative adversarial nets (GANs). Interna- tional Conference on Machine Learning, 224– 232. 301\", \"title\": \"Generalization and equilibrium in generative adversarial nets (GANs)\", \"title_norm\": \"generalization and equilibrium in generative adversarial nets gans\", \"authors\": \"Y\", \"venue\": \"Interna- tional Conference on Machine Learning, 224– 232. 301\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2017, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 773,
+   "title": "Kendall, A., & Gal, Y. (2017). What uncertainties do we need in Bayesian deep learning for com- puter vision? Neural Inf",
+   "arxiv_id": "",
+   "raw": "{\"index\": 773, \"raw\": \"Kendall, A., & Gal, Y. (2017). What uncertainties do we need in Bayesian deep learning for com- puter vision? Neural Information Processing Systems, 30, 5574–5584. 158\", \"title\": \"Kendall, A., & Gal, Y. (2017). What uncertainties do we need in Bayesian deep learning for com- puter vision? Neural Inf\", \"title_norm\": \"kendall a gal y 2017 what uncertainties do we need in bayesian deep learning for com puter vision neural inf\", \"authors\": \"Kendall, A., & Gal, Y\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2017, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1027fe244980",
+   "idx": 21,
+   "title": "Extracting and composing robust features with denoising autoencoders",
+   "arxiv_id": "",
+   "raw": "Pascal Vincent, Hugo Larochelle, Yoshua Bengio, and Pierre-Antoine Manzagol. Extracting and composing robust features with denoising autoencoders. In ICML, 2008."
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 104,
+   "title": "H.3 CORRELATION BETWEENWAND\\Delta W",
+   "arxiv_id": "",
+   "raw": "H.3 CORRELATION BETWEENWAND\\Delta W"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 105,
+   "title": "Get to the point: Summarization with pointer-generator networks",
+   "arxiv_id": "1704.04368",
+   "raw": "Abigail See, Peter J. Liu, and Christopher D. Manning. Get to the point: Summarization with pointer-generator networks. arXiv preprint arXiv:1704.04368, 2017."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 931,
+   "title": "Review on generative adversarial net- works: Focusing on computer vision and its applications",
+   "arxiv_id": "",
+   "raw": "{\"index\": 931, \"raw\": \"Park, S.-W., Ko, J.-S., Huh, J.-H., & Kim, J.-C. (2021). Review on generative adversarial net- works: Focusing on computer vision and its applications. Electronics, 10(10), 1216. 300\", \"title\": \"Review on generative adversarial net- works: Focusing on computer vision and its applications\", \"title_norm\": \"review on generative adversarial net works focusing on computer vision and its applications\", \"authors\": \"Park, S.-W., Ko, J.-S., Huh, J.-H., & Kim, J.-C\", \"venue\": \"Electronics, 10(10), 1216. 300\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2021, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 103,
+   "title": "ACM Computing Surveys, 55(7), 1– 39. 160",
+   "arxiv_id": "",
+   "raw": "{\"index\": 103, \"raw\": \"A survey on data augmentation for text classi- fication. ACM Computing Surveys, 55(7), 1– 39. 160\", \"title\": \"ACM Computing Surveys, 55(7), 1– 39. 160\", \"title_norm\": \"acm computing surveys 557 1 39 160\", \"authors\": \"A survey on data augmentation for text classi- fication\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 699,
+   "title": "Exponentially growing learn- ing rate? Implications of scale invariance induced by batch normalization",
+   "arxiv_id": "",
+   "raw": "{\"index\": 699, \"raw\": \"Huszár, F. (2019). Exponentially growing learn- ing rate? Implications of scale invariance induced by batch normalization. https:// www.inference.vc/exponentially-growing- learning - rate - implications - of - scale - invariance-induced-by-BatchNorm/. 204\", \"title\": \"Exponentially growing learn- ing rate? Implications of scale invariance induced by batch normalization\", \"title_norm\": \"exponentially growing learn ing rate implications of scale invariance induced by batch normalization\", \"authors\": \"Huszár, F\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "idx": 100,
+   "title": "We present additional results from our investigation into the low-rank update matrices.",
+   "arxiv_id": "",
+   "raw": "We present additional results from our investigation into the low-rank update matrices."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 705,
+   "title": "Adversarial ex- amples are not bugs, they are features",
+   "arxiv_id": "",
+   "raw": "{\"index\": 705, \"raw\": \"Tran, B., & Madry, A. (2019). Adversarial ex- amples are not bugs, they are features. Neural Information Processing Systems, 32, 125–136. 415\", \"title\": \"Adversarial ex- amples are not bugs, they are features\", \"title_norm\": \"adversarial ex amples are not bugs they are features\", \"authors\": \"Tran, B., & Madry, A\", \"venue\": \"Neural Information Processing Systems, 32, 125–136. 415\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_ddce4827d16b",
+   "idx": 80,
+   "title": "So we have and",
+   "arxiv_id": "",
+   "raw": "So according to union bound, with probability at least 0.99 − δ(\u000f) − \u000f1+\u000f−αwe have\\vert \\frac { \\partial \\mathcal { L } ( x _ { L + 1 , i } ^ { p o s t } ) } { \\partial W _ { p q } ^ { 2 , L } } \\vert ^ { 2 } = \\mathcal { O } ( \\left\\lceil \\| \\mathbf { J } _ { L N } ( x _ { L , i } ^ { p o s t , 5 } ) \\| _ { 2 } ^ { 2 } | [ \\mathrm { R e L U } ( x _ { L , i } ^ { p o s t , 3 } W ^ { 1 , L } ) ] _ { p } | ^ { 2 } \\right\\rceil )≤ \\begin{array} { r } { \\mathcal { O } ( \\frac { \\mathsf { \\bar { \\rho"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 82,
+   "title": "Abstractive text summarization using sequence-to-sequence RNNs and beyond",
+   "arxiv_id": "1602.06023",
+   "raw": "Ramesh Nallapati, Bowen Zhou, Cicero Nogueira dos santos, Caglar Gulcehre, and Bing Xiang. Abstractive text summarization using sequence-to-sequence RNNs and beyond. arXiv preprint arXiv:1602.06023, 2016."
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "idx": 7,
+   "title": "Generating long sequences with sparse transformers",
+   "arxiv_id": "1904.10509",
+   "raw": "Rewon Child, Scott Gray, Alec Radford, and Ilya Sutskever. Generating long sequences with sparse transformers. arXiv preprint arXiv:1904.10509, 2019."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 420,
+   "title": "New York: St",
+   "arxiv_id": "",
+   "raw": "{\"index\": 420, \"raw\": \"High-Tech Tools Profile, Police, and Punish the Poor. New York: St. Martin’s Press. 434\", \"title\": \"New York: St\", \"title_norm\": \"new york st\", \"authors\": \"High-Tech Tools Profile, Police, and Punish the Poor\", \"venue\": \"Martin’s Press. 434\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 919,
+   "title": "GraphNVP: An invertible flow model for generating molecular graphs",
+   "arxiv_id": "",
+   "raw": "{\"index\": 919, \"raw\": \"Madhawa, K., Ishiguro, K., Nakago, K., & Abe, M. (2019). GraphNVP: An invertible flow model for generating molecular graphs. arXiv:1905.11600. 323\", \"title\": \"GraphNVP: An invertible flow model for generating molecular graphs\", \"title_norm\": \"graphnvp an invertible flow model for generating molecular graphs\", \"authors\": \"Madhawa, K., Ishiguro, K., Nakago, K., & Abe, M\", \"venue\": \"\", \"arxiv_id\": \"1905.11600\", \"doi\": \"\", \"year\": 2019, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 845,
+   "title": "Conservative Q-learning for offline re- inforcement learning",
+   "arxiv_id": "",
+   "raw": "{\"index\": 845, \"raw\": \"(2020b). Conservative Q-learning for offline re- inforcement learning. Neural Information Pro- cessing Systems, 33, 1179–1191. 399\", \"title\": \"Conservative Q-learning for offline re- inforcement learning\", \"title_norm\": \"conservative qlearning for offline re inforcement learning\", \"authors\": \"(2020b)\", \"venue\": \"Neural Information Pro- cessing Systems, 33, 1179–1191. 399\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2020, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 106,
+   "title": "LAMBADA Cloze Accuracy",
+   "arxiv_id": "",
+   "raw": "E.2. LAMBADA Cloze Accuracy"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "idx": 9,
+   "title": "Pipedream: Fast and efficient pipeline parallel dnn train- ing",
+   "arxiv_id": "1806.03377",
+   "raw": "Harlap, A., Narayanan, D., Phanishayee, A., Se- shadri, V., Devanur, N., Ganger, G., and Gibbons, P. Pipedream: Fast and efficient pipeline parallel dnn train- ing. arXiv:1806.03377, 2018."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 911,
+   "title": "Why BatchNorm causes explod- ing gradients",
+   "arxiv_id": "",
+   "raw": "{\"index\": 911, \"raw\": \"Luther, K. (2020). Why BatchNorm causes explod- ing gradients. https://kyleluther.github. io / 2020 / 02 / 18 / BatchNorm - exploding - gradients.html. 203\", \"title\": \"Why BatchNorm causes explod- ing gradients\", \"title_norm\": \"why batchnorm causes explod ing gradients\", \"authors\": \"Luther, K\", \"venue\": \"io / / 02 / 18 / BatchNorm - exploding - gradients.html. 203\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2020, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "idx": 81,
+   "title": "Sa-net on albert (ensemble), April 2020.",
+   "arxiv_id": "",
+   "raw": "[QIA20] QIANXIN. Sa-net on albert (ensemble), April 2020."
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "idx": 97,
+   "title": "Unsupervised pretraining for sequence to sequence learning",
+   "arxiv_id": "1611.02683",
+   "raw": "Prajit Ramachandran, Peter J. Liu, and Quoc V. Le. Unsupervised pretraining for sequence to sequence learning. arXiv preprint arXiv:1611.02683, 2016."
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "idx": 26,
+   "title": "In Proceedings of the Human Language Technology Conference of the NAACL, Main Conference, pages 152–159",
+   "arxiv_id": "",
+   "raw": "David McClosky, Eugene Charniak, and Mark Johnson. Effective self-training for parsing. In Proceedings of the Human Language Technology Conference of the NAACL, Main Conference, pages 152–159. ACL, June 2006."
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 733,
+   "title": "Jia, X., De Brabandere, B., Tuytelaars, T., & Gool",
+   "arxiv_id": "",
+   "raw": "{\"index\": 733, \"raw\": \"Jia, X., De Brabandere, B., Tuytelaars, T., & Gool\", \"title\": \"Jia, X., De Brabandere, B., Tuytelaars, T., & Gool\", \"title_norm\": \"jia x de brabandere b tuytelaars t gool\", \"authors\": \"\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 0, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_1264458b503d",
+   "idx": 401,
+   "title": "The power of depth for feedforward neural networks",
+   "arxiv_id": "",
+   "raw": "{\"index\": 401, \"raw\": \"Eldan, R., & Shamir, O. (2016). The power of depth for feedforward neural networks. PMLR Conference on Learning Theory, 907–940. 53, 418\", \"title\": \"The power of depth for feedforward neural networks\", \"title_norm\": \"the power of depth for feedforward neural networks\", \"authors\": \"Eldan, R., & Shamir, O\", \"venue\": \"\", \"arxiv_id\": \"\", \"doi\": \"\", \"year\": 2016, \"anomaly\": false}"
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "idx": 25,
+   "title": "Small-bench nlp: Benchmark for small single gpu trained models in natural language processing",
+   "arxiv_id": "",
+   "raw": "Kamal Raj Kanakarajan, Bhuvana Kundumani, and Malaikannan Sankarasubbu. Small-bench nlp: Benchmark for small single gpu trained models in natural language processing. ArXiv, abs/2109.10847, 2021."
+  },
+  {
+   "paper_id": "p_ddce4827d16b",
+   "idx": 57,
+   "title": "Denote\\rho _ { X } ( x )as the probability den- X _ { 1 }\\begin{array} { r l } { \\mathbb { E } ( \\| \\mathbf { R e L U } ( X ) \\| _ { 2 } ^ { 2 } ) } & { { } = } \\end{array} \\begin{array} { r l r } { \\",
+   "arxiv_id": "",
+   "raw": "Proof. Denote\\begin{array} { c c l } { { X } } & { { = } } & { { ( X _ { 1 } , X _ { 2 } , . . . , X _ { d } ) } } \\end{array}in whichX _ { i } are i.i.d. Gaussian random variables with distribu- tionN ( 0 , \\sigma ^ { 2 } ). Denote\\rho _ { X } ( x )as the probability den- X _ { 1 }\\begin{array} { r l } { \\mathbb { E } ( \\| \\mathbf { R e L U } ( X ) \\| _ { 2 } ^ { 2 } ) } & { { } = } \\end{array} \\begin{array} { r l r } { \\sum _ { i = 1 } ^ { d } \\mathbb { E } [ { \\tt R e L U } ( X _ { i } ) ^ { "
+  }
+ ],
+ "expected_legacy_edges": [
+  [
+   "p_00771102f400",
+   "p_1264458b503d"
+  ],
+  [
+   "p_00771102f400",
+   "p_5b5eeecf4c8a"
+  ],
+  [
+   "p_00771102f400",
+   "p_94db928f9476"
+  ],
+  [
+   "p_00771102f400",
+   "p_ddce4827d16b"
+  ],
+  [
+   "p_00771102f400",
+   "p_e8177ae1ece9"
+  ],
+  [
+   "p_00771102f400",
+   "p_f33df402c407"
+  ],
+  [
+   "p_07f89969ed4f",
+   "p_5b5eeecf4c8a"
+  ],
+  [
+   "p_07f89969ed4f",
+   "p_62cbcc27247e"
+  ],
+  [
+   "p_1027fe244980",
+   "p_726220983df7"
+  ],
+  [
+   "p_2c98718315d1",
+   "p_726220983df7"
+  ],
+  [
+   "p_2c98718315d1",
+   "p_cc1c5d1b12b0"
+  ],
+  [
+   "p_2c98718315d1",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_4b97031c9294",
+   "p_9387136178c3"
+  ],
+  [
+   "p_4b97031c9294",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_57eb7647effa",
+   "p_5e84333e8e1d"
+  ],
+  [
+   "p_57eb7647effa",
+   "p_9387136178c3"
+  ],
+  [
+   "p_5b5eeecf4c8a",
+   "p_5e84333e8e1d"
+  ],
+  [
+   "p_5b5eeecf4c8a",
+   "p_62cbcc27247e"
+  ],
+  [
+   "p_5b5eeecf4c8a",
+   "p_726220983df7"
+  ],
+  [
+   "p_5b5eeecf4c8a",
+   "p_94db928f9476"
+  ],
+  [
+   "p_5b5eeecf4c8a",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_5b5eeecf4c8a",
+   "p_f33df402c407"
+  ],
+  [
+   "p_5e84333e8e1d",
+   "p_62cbcc27247e"
+  ],
+  [
+   "p_5e84333e8e1d",
+   "p_94db928f9476"
+  ],
+  [
+   "p_5e84333e8e1d",
+   "p_cc1c5d1b12b0"
+  ],
+  [
+   "p_5e84333e8e1d",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_726220983df7"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_94db928f9476"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_cc0c091c450b"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_cc1c5d1b12b0"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_ddce4827d16b"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_e8177ae1ece9"
+  ],
+  [
+   "p_62cbcc27247e",
+   "p_fc5094c7c36b"
+  ],
+  [
+   "p_726220983df7",
+   "p_cc0c091c450b"
+  ],
+  [
+   "p_726220983df7",
+   "p_cc1c5d1b12b0"
+  ],
+  [
+   "p_726220983df7",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_726220983df7",
+   "p_fc5094c7c36b"
+  ],
+  [
+   "p_9387136178c3",
+   "p_94db928f9476"
+  ],
+  [
+   "p_9387136178c3",
+   "p_cc0c091c450b"
+  ],
+  [
+   "p_9387136178c3",
+   "p_cc1c5d1b12b0"
+  ],
+  [
+   "p_9387136178c3",
+   "p_e8177ae1ece9"
+  ],
+  [
+   "p_94db928f9476",
+   "p_f33df402c407"
+  ],
+  [
+   "p_94db928f9476",
+   "p_fc5094c7c36b"
+  ],
+  [
+   "p_cc0c091c450b",
+   "p_cc1c5d1b12b0"
+  ],
+  [
+   "p_cc0c091c450b",
+   "p_fc5094c7c36b"
+  ],
+  [
+   "p_cc1c5d1b12b0",
+   "p_ddce4827d16b"
+  ],
+  [
+   "p_cc1c5d1b12b0",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_ddce4827d16b",
+   "p_eb4a1c1f12c6"
+  ],
+  [
+   "p_e8177ae1ece9",
+   "p_f33df402c407"
+  ],
+  [
+   "p_e8177ae1ece9",
+   "p_fc5094c7c36b"
+  ]
+ ],
+ "expected_strict_edges": {
+  "p_00771102f400|p_1264458b503d": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "Longformer: The Long-Document Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "arXiv:2004.05150. 237"
+  },
+  "p_00771102f400|p_5b5eeecf4c8a": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "Big Bird: Transformers for Longer Sequences",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Ontan˜on, ´ Philip Pham, Anirudh Ravula, Qifan Wang, L"
+  },
+  "p_00771102f400|p_62cbcc27247e": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "RoBERTa: A robustly optimized bert pretraining ap- proach"
+  },
+  "p_00771102f400|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Longformer: The Long-Document Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Longformer: The long-document transformer"
+  },
+  "p_00771102f400|p_ddce4827d16b": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "On Layer Normalization in the Transformer Architecture",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "On layer normalization in the transformer architecture"
+  },
+  "p_00771102f400|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Longformer: The Long-Document Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Longformer: The long-document transformer"
+  },
+  "p_00771102f400|p_eb4a1c1f12c6": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language under- standing"
+  },
+  "p_00771102f400|p_f33df402c407": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_07f89969ed4f|p_5b5eeecf4c8a": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bart: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension"
+  },
+  "p_07f89969ed4f|p_62cbcc27247e": {
+   "source_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_07f89969ed4f|p_9387136178c3": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "[ \\mathrm { L L G ^ { + } } 1 9 ]Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed, Omer Le"
+  },
+  "p_07f89969ed4f|p_cc0c091c450b": {
+   "source_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Albert: A lite bert for self-supervised learn- ing of language representations"
+  },
+  "p_07f89969ed4f|p_cc1c5d1b12b0": {
+   "source_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretrain- ing for language understanding"
+  },
+  "p_1027fe244980|p_726220983df7": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Electra: Pre-training text encoders as discriminators rather than generators"
+  },
+  "p_1027fe244980|p_cc1c5d1b12b0": {
+   "source_title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_1027fe244980|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "ELECTRA: Pre-training text encoders as discriminators rather than generators"
+  },
+  "p_1264458b503d|p_57eb7647effa": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "An image is worth 16x16 words: Transformers for image recognition at scale"
+  },
+  "p_1264458b503d|p_726220983df7": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_1264458b503d|p_eb4a1c1f12c6": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: pre-training of deep bidirec- tional transformers for language understand- ing"
+  },
+  "p_1264458b503d|p_fc5094c7c36b": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "J., Guez, A., Sifre, L., Van Den Driessche, G., Schrittwieser, J., Antonoglou, I., Panneershelvam, V., Lanc- tot, M., et"
+  },
+  "p_2c98718315d1|p_726220983df7": {
+   "source_title": "Scaling Laws for Neural Language Models",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer, 2019, arXiv:1910.10683"
+  },
+  "p_2c98718315d1|p_cc1c5d1b12b0": {
+   "source_title": "Scaling Laws for Neural Language Models",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "19 \\mathrm { [ Y D Y ^ { + } 1 9 ] }Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quo"
+  },
+  "p_2c98718315d1|p_eb4a1c1f12c6": {
+   "source_title": "Scaling Laws for Neural Language Models",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding, 2018, arXiv:1810.04805"
+  },
+  "p_4b97031c9294|p_9387136178c3": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhari- wal, Arvind Neelakantan, Pranav Shyam, "
+  },
+  "p_4b97031c9294|p_eb4a1c1f12c6": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+  },
+  "p_57eb7647effa|p_5e84333e8e1d": {
+   "source_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_57eb7647effa|p_9387136178c3": {
+   "source_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Language models are few-shot learners"
+  },
+  "p_57eb7647effa|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "An image is worth 16x16 words: Transformers for image recognition at scale"
+  },
+  "p_57eb7647effa|p_eb4a1c1f12c6": {
+   "source_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_5b5eeecf4c8a|p_5e84333e8e1d": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5b5eeecf4c8a|p_62cbcc27247e": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_5b5eeecf4c8a|p_726220983df7": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_5b5eeecf4c8a|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Big Bird: Transformers for Longer Sequences",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Big bird: Transformers for longer sequences"
+  },
+  "p_5b5eeecf4c8a|p_cc1c5d1b12b0": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_5b5eeecf4c8a|p_eb4a1c1f12c6": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_5b5eeecf4c8a|p_f33df402c407": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_5e84333e8e1d|p_62cbcc27247e": {
+   "source_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_cc1c5d1b12b0": {
+   "source_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_eb4a1c1f12c6": {
+   "source_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_f33df402c407": {
+   "source_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Gomez, Lukasz Kaiser, and Illia Polosukhin"
+  },
+  "p_5e84333e8e1d|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "N., Kaiser, L., and Polosukhin, I"
+  },
+  "p_62cbcc27247e|p_726220983df7": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "RoBERTa: A robustly optimized BERT pretraining approach"
+  },
+  "p_62cbcc27247e|p_9387136178c3": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "[ \\mathrm { L P P ^ { + } } 2 0 ]Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman"
+  },
+  "p_62cbcc27247e|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_62cbcc27247e|p_cc0c091c450b": {
+   "source_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "RoBERTa: A robustly optimized BERT pre- training approach"
+  },
+  "p_62cbcc27247e|p_cc1c5d1b12b0": {
+   "source_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretrain- ing for language understanding"
+  },
+  "p_62cbcc27247e|p_ddce4827d16b": {
+   "source_title": "On Layer Normalization in the Transformer Architecture",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_62cbcc27247e|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_62cbcc27247e|p_eb4a1c1f12c6": {
+   "source_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language under- standing"
+  },
+  "p_62cbcc27247e|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized BERT pretraining approach"
+  },
+  "p_726220983df7|p_cc0c091c450b": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "ALBERT: A lite BERT for self-supervised learning of language representa- tions"
+  },
+  "p_726220983df7|p_cc1c5d1b12b0": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_726220983df7|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_726220983df7|p_eb4a1c1f12c6": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre- training of deep bidirectional transformers for language understanding"
+  },
+  "p_726220983df7|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_9387136178c3|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Language models are few-shot learners"
+  },
+  "p_9387136178c3|p_cc0c091c450b": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "ALBERT: A lite BERT for self-supervised learning of language representations"
+  },
+  "p_9387136178c3|p_cc1c5d1b12b0": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_9387136178c3|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Language models are few-shot learners"
+  },
+  "p_94db928f9476|p_eb4a1c1f12c6": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_94db928f9476|p_f33df402c407": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_94db928f9476|p_fc5094c7c36b": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-LM: Training multi-billion parameter language models using model parallelism"
+  },
+  "p_cc0c091c450b|p_cc1c5d1b12b0": {
+   "source_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_cc0c091c450b|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Albert: A lite bert for self-supervised learning of language representations"
+  },
+  "p_cc0c091c450b|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Albert: A lite bert for self-supervised learning of language representations"
+  },
+  "p_cc1c5d1b12b0|p_ddce4827d16b": {
+   "source_title": "On Layer Normalization in the Transformer Architecture",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_cc1c5d1b12b0|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_cc1c5d1b12b0|p_eb4a1c1f12c6": {
+   "source_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_cc1c5d1b12b0|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autore- gressive pretraining for language understanding"
+  },
+  "p_ddce4827d16b|p_eb4a1c1f12c6": {
+   "source_title": "On Layer Normalization in the Transformer Architecture",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for lan- guage understanding"
+  },
+  "p_e8177ae1ece9|p_f33df402c407": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_e8177ae1ece9|p_fc5094c7c36b": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-lm: Training multi-billion parameter language models using gpu model parallelism"
+  }
+ },
+ "expected_fuzzy_edges": {
+  "p_00771102f400|p_1264458b503d": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "Longformer: The Long-Document Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "arXiv:2004.05150. 237"
+  },
+  "p_00771102f400|p_5b5eeecf4c8a": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "Big Bird: Transformers for Longer Sequences",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Ontan˜on, ´ Philip Pham, Anirudh Ravula, Qifan Wang, L"
+  },
+  "p_00771102f400|p_62cbcc27247e": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "RoBERTa: A robustly optimized bert pretraining ap- proach"
+  },
+  "p_00771102f400|p_726220983df7": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text trans- former. J"
+  },
+  "p_00771102f400|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Longformer: The Long-Document Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Longformer: The long-document transformer"
+  },
+  "p_00771102f400|p_ddce4827d16b": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "On Layer Normalization in the Transformer Architecture",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "On layer normalization in the transformer architecture"
+  },
+  "p_00771102f400|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Longformer: The Long-Document Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Longformer: The long-document transformer"
+  },
+  "p_00771102f400|p_eb4a1c1f12c6": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language under- standing"
+  },
+  "p_00771102f400|p_f33df402c407": {
+   "source_title": "Longformer: The Long-Document Transformer",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_07f89969ed4f|p_5b5eeecf4c8a": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bart: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension"
+  },
+  "p_07f89969ed4f|p_62cbcc27247e": {
+   "source_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_07f89969ed4f|p_9387136178c3": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "[ \\mathrm { L L G ^ { + } } 1 9 ]Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed, Omer Le"
+  },
+  "p_07f89969ed4f|p_cc0c091c450b": {
+   "source_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Albert: A lite bert for self-supervised learn- ing of language representations"
+  },
+  "p_07f89969ed4f|p_cc1c5d1b12b0": {
+   "source_title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretrain- ing for language understanding"
+  },
+  "p_1027fe244980|p_726220983df7": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Electra: Pre-training text encoders as discriminators rather than generators"
+  },
+  "p_1027fe244980|p_cc1c5d1b12b0": {
+   "source_title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_1027fe244980|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "ELECTRA: Pre-training text encoders as discriminators rather than generators"
+  },
+  "p_1264458b503d|p_57eb7647effa": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "An image is worth 16x16 words: Transformers for image recognition at scale"
+  },
+  "p_1264458b503d|p_726220983df7": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_1264458b503d|p_eb4a1c1f12c6": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: pre-training of deep bidirec- tional transformers for language understand- ing"
+  },
+  "p_1264458b503d|p_fc5094c7c36b": {
+   "source_title": "Understanding Deep Learning",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "J., Guez, A., Sifre, L., Van Den Driessche, G., Schrittwieser, J., Antonoglou, I., Panneershelvam, V., Lanc- tot, M., et"
+  },
+  "p_2c98718315d1|p_726220983df7": {
+   "source_title": "Scaling Laws for Neural Language Models",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer, 2019, arXiv:1910.10683"
+  },
+  "p_2c98718315d1|p_cc1c5d1b12b0": {
+   "source_title": "Scaling Laws for Neural Language Models",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "19 \\mathrm { [ Y D Y ^ { + } 1 9 ] }Zhilin Yang, Zihang Dai, Yiming Yang, Jaime Carbonell, Ruslan Salakhutdinov, and Quo"
+  },
+  "p_2c98718315d1|p_eb4a1c1f12c6": {
+   "source_title": "Scaling Laws for Neural Language Models",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding, 2018, arXiv:1810.04805"
+  },
+  "p_4b97031c9294|p_62cbcc27247e": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach, 2019."
+  },
+  "p_4b97031c9294|p_9387136178c3": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhari- wal, Arvind Neelakantan, Pranav Shyam, "
+  },
+  "p_4b97031c9294|p_e8177ae1ece9": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Deberta: Decoding-enhanced bert with disentangled attention, 2021."
+  },
+  "p_4b97031c9294|p_eb4a1c1f12c6": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding, 2019a."
+  },
+  "p_4b97031c9294|p_fc5094c7c36b": {
+   "source_title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-lm: Training multi-billion parameter language models using model par- allelism, 2020."
+  },
+  "p_57eb7647effa|p_5e84333e8e1d": {
+   "source_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_57eb7647effa|p_9387136178c3": {
+   "source_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Language models are few-shot learners"
+  },
+  "p_57eb7647effa|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "An image is worth 16x16 words: Transformers for image recognition at scale"
+  },
+  "p_57eb7647effa|p_eb4a1c1f12c6": {
+   "source_title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_5b5eeecf4c8a|p_5e84333e8e1d": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5b5eeecf4c8a|p_62cbcc27247e": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_5b5eeecf4c8a|p_726220983df7": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_5b5eeecf4c8a|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Big Bird: Transformers for Longer Sequences",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Big bird: Transformers for longer sequences"
+  },
+  "p_5b5eeecf4c8a|p_cc1c5d1b12b0": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_5b5eeecf4c8a|p_eb4a1c1f12c6": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_5b5eeecf4c8a|p_f33df402c407": {
+   "source_title": "Big Bird: Transformers for Longer Sequences",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_5e84333e8e1d|p_62cbcc27247e": {
+   "source_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_cc1c5d1b12b0": {
+   "source_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_eb4a1c1f12c6": {
+   "source_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Attention is all you need"
+  },
+  "p_5e84333e8e1d|p_f33df402c407": {
+   "source_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Gomez, Lukasz Kaiser, and Illia Polosukhin"
+  },
+  "p_5e84333e8e1d|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "Attention Is All You Need",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "N., Kaiser, L., and Polosukhin, I"
+  },
+  "p_62cbcc27247e|p_726220983df7": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "RoBERTa: A robustly optimized BERT pretraining approach"
+  },
+  "p_62cbcc27247e|p_9387136178c3": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "[ \\mathrm { L P P ^ { + } } 2 0 ]Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman"
+  },
+  "p_62cbcc27247e|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_62cbcc27247e|p_cc0c091c450b": {
+   "source_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "RoBERTa: A robustly optimized BERT pre- training approach"
+  },
+  "p_62cbcc27247e|p_cc1c5d1b12b0": {
+   "source_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretrain- ing for language understanding"
+  },
+  "p_62cbcc27247e|p_ddce4827d16b": {
+   "source_title": "On Layer Normalization in the Transformer Architecture",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_62cbcc27247e|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized bert pretraining approach"
+  },
+  "p_62cbcc27247e|p_eb4a1c1f12c6": {
+   "source_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language under- standing"
+  },
+  "p_62cbcc27247e|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Roberta: A robustly optimized BERT pretraining approach"
+  },
+  "p_726220983df7|p_9387136178c3": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer, 2019"
+  },
+  "p_726220983df7|p_cc0c091c450b": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "ALBERT: A lite BERT for self-supervised learning of language representa- tions"
+  },
+  "p_726220983df7|p_cc1c5d1b12b0": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_726220983df7|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_726220983df7|p_eb4a1c1f12c6": {
+   "source_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre- training of deep bidirectional transformers for language understanding"
+  },
+  "p_726220983df7|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Exploring the limits of transfer learning with a unified text-to-text transformer"
+  },
+  "p_9387136178c3|p_94db928f9476": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Language models are few-shot learners"
+  },
+  "p_9387136178c3|p_cc0c091c450b": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "ALBERT: A lite BERT for self-supervised learning of language representations"
+  },
+  "p_9387136178c3|p_cc1c5d1b12b0": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_9387136178c3|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Language Models are Few-Shot Learners",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Language models are few-shot learners"
+  },
+  "p_9387136178c3|p_fc5094c7c36b": {
+   "source_title": "Language Models are Few-Shot Learners",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-lm: Training multi-billion parameter language models using model parallelism, 2019."
+  },
+  "p_94db928f9476|p_cc0c091c450b": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "fuzzy",
+    "score": 0.992
+   },
+   "ref_title": "Albert: A lite BEDRT for self-supervised learning of language representations"
+  },
+  "p_94db928f9476|p_eb4a1c1f12c6": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "BERT: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_94db928f9476|p_f33df402c407": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_94db928f9476|p_fc5094c7c36b": {
+   "source_title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-LM: Training multi-billion parameter language models using model parallelism"
+  },
+  "p_cc0c091c450b|p_cc1c5d1b12b0": {
+   "source_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "XLNet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_cc0c091c450b|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Albert: A lite bert for self-supervised learning of language representations"
+  },
+  "p_cc0c091c450b|p_fc5094c7c36b": {
+   "source_title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-LM: Training multi-billion parameter language models using model par- allelism, 2019."
+  },
+  "p_cc1c5d1b12b0|p_ddce4827d16b": {
+   "source_title": "On Layer Normalization in the Transformer Architecture",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_cc1c5d1b12b0|p_e8177ae1ece9": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autoregressive pretraining for language understanding"
+  },
+  "p_cc1c5d1b12b0|p_eb4a1c1f12c6": {
+   "source_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for language understanding"
+  },
+  "p_cc1c5d1b12b0|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Xlnet: Generalized autore- gressive pretraining for language understanding"
+  },
+  "p_ddce4827d16b|p_eb4a1c1f12c6": {
+   "source_title": "On Layer Normalization in the Transformer Architecture",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for lan- guage understanding"
+  },
+  "p_e8177ae1ece9|p_f33df402c407": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "REFORMER: THE EFFICIENT TRANSFORMER",
+   "match": {
+    "kind": "title_norm",
+    "score": 1.0
+   },
+   "ref_title": "Reformer: The efficient transformer"
+  },
+  "p_e8177ae1ece9|p_fc5094c7c36b": {
+   "source_title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+   "target_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "match": {
+    "kind": "arxiv",
+    "score": 1.0
+   },
+   "ref_title": "Megatron-lm: Training multi-billion parameter language models using gpu model parallelism"
+  },
+  "p_eb4a1c1f12c6|p_fc5094c7c36b": {
+   "source_title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+   "target_title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+   "match": {
+    "kind": "fuzzy",
+    "score": 1.0
+   },
+   "ref_title": "Bert: Pre-training of deep bidirectional transformers for lan- guage understanding, 2018."
+  }
+ }
+}

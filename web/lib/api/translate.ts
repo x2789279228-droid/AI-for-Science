@@ -1,0 +1,102 @@
+/** 翻译域 API（R10 自 api.ts 逐字迁出，4.7）：块级流式翻译（内联 SSE 循环逐字保留）/
+ *  译文缓存 / 划词翻译 / 术语表。DocIR.references 条目类型一并此文件。 */
+import { cachedJSON } from "@/lib/data-cache";
+
+import { API } from "./client";
+
+export interface TranslationEntry { text: string; format_ok: boolean }
+export interface TermHit { term: string; translation: string }
+export interface SelectionResult {
+  translation: string; term_hit?: TermHit | null; ok: boolean; reason?: string;
+}
+export interface TermEntry { id: number; term: string; translation: string; source: string }
+/** DocIR.references 条目（[n] 双向跳转数据源）。 */
+export interface RefEntry { index: number; raw?: string; title?: string; arxiv_id?: string; doi?: string }
+
+export interface TranslateHandlers {
+  tDelta?: (d: { block_id: string; text: string; format_ok: boolean; done: number; total: number }) => void;
+  final?: (d: { done: number; total: number; cached: number; failed: number; format_bad: number; stopped?: boolean }) => void;
+  error?: (d: { message: string }) => void;
+  done?: () => void;
+}
+
+/** POST SSE 流式翻译（block 级增量 t_delta → final 统计 → done）。signal 中断整篇翻译。 */
+export async function streamTranslate(
+  paperId: string,
+  body: { lang?: string; page?: number; section?: string; block_ids?: string[];
+          include_extras?: boolean },
+  on: TranslateHandlers,
+  signal?: AbortSignal
+): Promise<void> {
+  const resp = await fetch(`${API}/api/papers/${encodeURIComponent(paperId)}/translate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  let event = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let idx: number;
+    while ((idx = buf.indexOf("\n\n")) >= 0) {
+      const frame = buf.slice(0, idx);
+      buf = buf.slice(idx + 2);
+      for (const line of frame.split("\n")) {
+        if (line.startsWith("event: ")) event = line.slice(7);
+        else if (line.startsWith("data: ") && event) {
+          const data = JSON.parse(line.slice(6));
+          if (event === "t_delta") on.tDelta?.(data);
+          else if (event === "final") on.final?.(data);
+          else if (event === "error") on.error?.(data);
+          else if (event === "done") on.done?.();
+        }
+      }
+      event = "";
+    }
+  }
+}
+
+/** 拉取已缓存译文（可中断续译：重进页面秒出已完成块）。TTL 60s：译文落库后稳定。 */
+export async function fetchTranslation(
+  paperId: string, lang = "zh"
+): Promise<Record<string, TranslationEntry>> {
+  try {
+    const d = await cachedJSON<{ blocks?: Record<string, TranslationEntry> }>(
+      `${API}/api/papers/${encodeURIComponent(paperId)}/translation?lang=${lang}`, 60000);
+    return d.blocks ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** 划词翻译：上下文感知短译 + 术语命中。targetLang 与阅读器翻译方向一致（zh=英→中 / en=中→英）。 */
+export async function translateSelection(
+  text: string, context = "", targetLang: "zh" | "en" = "zh"
+): Promise<SelectionResult> {
+  const r = await fetch(`${API}/api/translate/selection`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, context, target_lang: targetLang }),
+  });
+  if (!r.ok) return { translation: "", ok: false };
+  return r.json();
+}
+
+export async function fetchTerminology(): Promise<TermEntry[]> {
+  const r = await fetch(`${API}/api/terminology`, { cache: "no-store" });
+  if (!r.ok) return [];
+  return (await r.json()).terms ?? [];
+}
+
+export async function addTerm(term: string, translation: string): Promise<TermEntry[]> {
+  const r = await fetch(`${API}/api/terminology`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ term, translation }),
+  });
+  return r.ok ? (await r.json()).terms ?? [] : [];
+}

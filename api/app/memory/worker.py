@@ -6,7 +6,8 @@
 2) 假设 FSM 复核：proposed → active（出现同主题新证据，verdict_source=evidence）；
    同主题更新假设出现 → 旧 proposed/active 标 superseded（refuted/supported 判定留给
    briefing 显式触发——判定源可控可审计，worker 不代行 judge）；
-3) 简报缓存预热：cached_brief 用户级 + 最近 3 个活跃会话级（judge 回填线程化不阻塞）。
+3) 简报缓存预热：cached_brief 用户级 + 最近 3 个活跃会话级（judge 回填线程化不阻塞）；
+4) 数据保鲜（默认关，env 显式开启）：qa_logs 超龄行 / 推荐孤儿反馈清理（_maintenance）。
 """
 from __future__ import annotations
 
@@ -58,8 +59,9 @@ def _loop(interval: int) -> None:
 def _review_hypotheses(*, user_id: str = "local") -> dict:
     """FSM 复核（清单 §2.2 触发器）：proposed→active 与同主题 superseded。"""
     promoted = superseded = 0
-    hyps = [h for h in store.list_events(kind="hypothesis", limit=100)
-            if h["user_id"] == user_id and h["status"] in ("proposed", "active")]
+    # 只复核**本人**假设：文献摘录不充当假设（store.OWN_ONLY_KINDS / 来源纪律）
+    hyps = [h for h in store.list_own_events(kind="hypothesis", user_id=user_id, limit=100)
+            if h["status"] in ("proposed", "active")]
     hyps.sort(key=lambda h: h["ts"])          # 旧→新
     for i, h in enumerate(hyps):
         evidence = briefing.collect_new_evidence(h, user_id=user_id)
@@ -83,6 +85,52 @@ def _review_hypotheses(*, user_id: str = "local") -> dict:
     return {"promoted_to_active": promoted, "superseded": superseded}
 
 
+_maintenance_hooks: list = []   # 启动时由 main 注入（worker 不认识 agents 层：R1 分层守卫）
+
+
+def register_maintenance(fn) -> None:
+    """登记一个维护钩子：每轮巩固后调用一次，返回的 dict 并入本轮 summary['maintenance']。
+    钩子抛出的异常只记录，不中断循环。"""
+    if fn not in _maintenance_hooks:
+        _maintenance_hooks.append(fn)
+
+
+def _maintenance() -> dict:
+    """数据保鲜（审查批 #18；开关走 Settings，`.env` 即可配置）：
+    - **默认关闭**（零写入）：QA_LOG_RETENTION_DAYS=<正整数> 删除超龄 qa_logs 审计行
+      （0=永久保留）；TRACE_RETENTION_DAYS=<正整数> 删除超龄的 Trace 回放账本
+      （trace_events，实测主库第二大表；0=永久保留）；
+      PRUNE_ORPHAN_FEEDBACK=1 清理 rec_id 已不存在的推荐反馈孤儿行；
+    - 已登记的维护钩子（如 checkpoint 修剪）每轮执行。
+    失败只记不抛（周期任务口径：一轮失败不中断循环）。"""
+    from ..db import prune_orphan_feedback, prune_qa_logs, prune_traces
+    out: dict = {}
+    try:
+        days = int(settings.qa_log_retention_days or 0)
+        if days > 0:
+            out["qa_logs_pruned"] = prune_qa_logs(days)
+    except Exception as e:  # noqa: BLE001
+        out["qa_logs_prune_error"] = f"{type(e).__name__}: {e}"
+    try:
+        days = int(settings.trace_retention_days or 0)
+        if days > 0:
+            out["traces_pruned"] = prune_traces(days)
+    except Exception as e:  # noqa: BLE001
+        out["traces_prune_error"] = f"{type(e).__name__}: {e}"
+    try:
+        if settings.prune_orphan_feedback:
+            out["orphan_feedback_pruned"] = prune_orphan_feedback()
+    except Exception as e:  # noqa: BLE001
+        out["orphan_feedback_error"] = f"{type(e).__name__}: {e}"
+    for fn in _maintenance_hooks:
+        name = getattr(fn, "__name__", "maintenance_hook")
+        try:
+            out.update(fn() or {})
+        except Exception as e:  # noqa: BLE001
+            out[f"{name}_error"] = f"{type(e).__name__}: {e}"
+    return out
+
+
 def run_once(*, user_id: str = "local") -> dict:
     """单轮巩固（可独立调用，测试与手动触发用）。"""
     strengths = drift.recalculate_strengths(user_id=user_id)
@@ -95,4 +143,5 @@ def run_once(*, user_id: str = "local") -> dict:
     for r in rows:
         briefing.cached_brief(conversation_id=r["c"], user_id=user_id)
         warmed += 1
-    return {"strengths": strengths, "review": review, "briefs_warmed": warmed}
+    return {"strengths": strengths, "review": review, "briefs_warmed": warmed,
+            "maintenance": _maintenance()}

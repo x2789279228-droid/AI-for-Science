@@ -51,10 +51,11 @@ def _similarity(a: dict, b: dict) -> tuple[float, str]:
     """(相似度, 引擎标注)。有向量走余弦；否则词面 Jaccard。"""
     va, vb = a.get("vec"), b.get("vec")
     if va and vb:
-        from .retrieve import _cos, _unpack
+        from ..rag.indexing import unpack_vec
+        from .retrieve import _cos
 
         try:
-            c = _cos(_unpack(va).tolist(), _unpack(vb).tolist())
+            c = _cos(unpack_vec(va).tolist(), unpack_vec(vb).tolist())
             if c is not None:
                 return max(0.0, c), "dense"
         except Exception as e:  # noqa: BLE001 —— 向量故障转词面

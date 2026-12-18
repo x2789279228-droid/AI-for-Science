@@ -53,6 +53,13 @@ def _setup():
                   ("ti2", sub, "2401.00002", "Concrete Bridge Fracture Analysis",
                    "2026-10-01", "[]", "new", now))
     yield
+    # 会话库由各测试文件共享（上面的 setdefault 在 conftest 已设目录时不生效）：本模块插入的
+    # 论文 / 追踪数据用完即清。此前留在库里，后跑的用例把它们当成库内论文——
+    # test_copilot 的参考文献白名单因此多出同名条目，只有文件顺序凑巧时才不暴露
+    with db.tx() as c:
+        c.execute("DELETE FROM papers WHERE id IN ('p_lib1', 'p_lib2')")
+        c.execute("DELETE FROM tracked_items WHERE sub_id = 'ts_test'")
+        c.execute("DELETE FROM tracking_subscriptions WHERE id = 'ts_test'")
 
 
 def test_profile_keywords_from_library():

@@ -20,6 +20,39 @@ _CONSOLE_FORMAT = (
 )
 
 
+def _install_safe_message_formatting() -> None:
+    """loguru 把「带 kwargs 的消息」当 str.format 模板解析，且格式化异常会从 logger.xxx()
+    调用处抛回业务代码。消息里只要出现花括号（字典 / JSON / 异常文本的字面形式）就中招：
+
+    - 全仓 30+ 处 `logger.xxx(f"…", module=…)`：f-string 里拼进任何 dict，就会在打日志
+      这一步炸断业务；
+    - 标准库 logging 经 InterceptHandler 转来的消息同样如此——巩固 worker 每轮末尾的汇总
+      日志因此持续报「一轮失败: KeyError」（实际一轮已跑完，只是日志没打出来）。
+
+    做法：包一层 Logger._log——先空跑一次格式化，失败则把花括号转义后按字面输出。
+    占位符写法（logger.info("{x}", x=1)）不受影响；惰性消息（callable）不走这条路。
+    """
+    from loguru import _logger as _lg
+
+    original = _lg.Logger._log
+    if getattr(original, "_meridian_brace_safe", False):
+        return
+
+    def _safe_log(self, level, from_decorator, options, message, args, kwargs):
+        if (args or kwargs) and isinstance(message, str):
+            try:
+                message.format(*args, **kwargs)
+            except (IndexError, KeyError, ValueError):
+                message = message.replace("{", "{{").replace("}", "}}")
+        return original(self, level, from_decorator, options, message, args, kwargs)
+
+    _safe_log._meridian_brace_safe = True  # type: ignore[attr-defined]
+    _lg.Logger._log = _safe_log
+
+
+_install_safe_message_formatting()
+
+
 class InterceptHandler(logging.Handler):
     """把 std logging 记录重定向到 loguru（保留调用栈定位）。"""
 

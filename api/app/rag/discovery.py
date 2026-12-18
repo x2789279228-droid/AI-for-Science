@@ -19,7 +19,8 @@ from typing import Any
 
 import httpx
 
-from ..agents.tools import _tool_cache_read, _tool_cache_write
+from ..tool_cache import tool_cache_read as _tool_cache_read
+from ..tool_cache import tool_cache_write as _tool_cache_write
 
 _UA = {"User-Agent": "meridian-scholar-agent/1.0"}
 _S2_FIELDS = "title,authors,year,venue,citationCount,externalIds,abstract,openAccessPdf"

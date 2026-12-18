@@ -1,0 +1,10 @@
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+  query_vec_cold   p50=628.2ms p95=923.8ms fail=0
+  query_vec_warm   p50=0.0ms p95=0.0ms
+  dense_cold       p50=608.6ms p95=774.5ms fail=0
+  dense_warm       p50=0.6ms p95=0.8ms fail=0
+  hybrid_warm      p50=8.4ms p95=13.6ms fail=0
+  rerank_20        p50=433.6ms p95=542.4ms fail=0
+
+库侧画像：{'chunks': 3146, 'vec_null': 0, 'papers_with_chunks': 20, 'vec_dims': {'2048': 3146}}
+提示：若在服务运行期间做过进程外回填/重建，矩阵缓存（TTL 120s）与年份/图谱缓存（TTL 300s）最多 300 秒后才反映新数据；需要立即生效请重启 API（uvicorn 未开 --reload）。

@@ -28,14 +28,18 @@ def _insert_paper(pid: str, title: str, *, arxiv: str = "", doi: str = "",
                   year: int = 0, family: str = "", abstract: str = "",
                   sig: bytes | None = None, authors: list | None = None,
                   version: str = "") -> None:
-    """直插 papers 行（绕过解析管线，聚焦去重层单元行为）。"""
+    """直插 papers 行（绕过解析管线，聚焦去重层单元行为）。
+
+    列与值必须逐一对齐：此前 VALUES 里少一个占位符、'active' 落到了 abstract 列
+    （status 成了空串、摘要成了 'active'、作者 JSON 进了指纹列），用例一直跑在错位数据上。
+    """
     with db.tx() as c:
         c.execute(
             "INSERT INTO papers(id,title,file_path,file_hash,arxiv_id,doi,pub_year,"
             "family_id,status,abstract,authors_json,content_sig,version,created_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,'active',?,?,?,?)",
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (pid, title, f"x/{pid}.pdf", uuid.uuid4().hex, arxiv, doi, year,
-             family, abstract, json.dumps(authors or [], ensure_ascii=False),
+             family, "active", abstract, json.dumps(authors or [], ensure_ascii=False),
              sig, version, db.now()))
 
 

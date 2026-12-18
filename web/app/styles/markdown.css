@@ -1,0 +1,165 @@
+/* ============================================================
+ * markdown.css — 回答正文排版（.md-body，MarkdownWithCitations 专属）
+ * 规格（Kimi 网页版样式表，方向 C）：正文 16/26，段距 16；H1 22/36、H2 20/32、
+ * H3 18/28、H4 16/26，均 600，上距 24；列表缩进 26、项距 8；引用左侧 4px 竖线；
+ * 表格圆角 12、1px 边、表头 3% 填充 12/18；代码块次级面底 + 40 高头部、代码 14/22；
+ * 行内代码 15/24；引用芯片 24×24。
+ * ============================================================ */
+
+.md-body {
+  font-size: var(--text-body); line-height: var(--lh-body);
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.md-body > * { margin-bottom: var(--space-4); }
+.md-body > :first-child { margin-top: 0; }
+.md-body > :last-child { margin-bottom: 0; }
+.md-body strong { font-weight: var(--weight-semibold); }
+
+/* ---- 标题 ---- */
+.md-body h1 {
+  margin-top: var(--space-6);
+  font-size: var(--text-h1); line-height: var(--lh-h1);
+  font-weight: var(--weight-semibold);
+}
+.md-body h2 {
+  margin-top: var(--space-6);
+  font-size: var(--text-h2); line-height: var(--lh-h2);
+  font-weight: var(--weight-semibold);
+}
+.md-body h3 {
+  margin-top: var(--space-6);
+  font-size: var(--text-h3); line-height: var(--lh-h3);
+  font-weight: var(--weight-semibold);
+}
+.md-body h4, .md-body h5, .md-body h6 {
+  margin-top: var(--space-4);
+  font-size: var(--text-h4); line-height: var(--lh-h4);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- 链接 / 分隔线 ---- */
+.md-body a { color: var(--link); text-decoration: none; }
+.md-body a:hover { text-decoration: underline; }
+.md-body hr { border: 0; border-top: 1px solid var(--line); }
+
+/* ---- 列表（原生标记） ---- */
+.md-body ul { list-style: disc; padding-left: 26px; }
+.md-body ol { list-style: decimal; padding-left: 26px; }
+.md-body li { padding-left: var(--space-15); margin-bottom: var(--space-2); }
+.md-body li:last-child { margin-bottom: 0; }
+.md-body li > p, .md-body li > ul, .md-body li > ol { margin-bottom: 0; }
+.md-body li > ul, .md-body li > ol { margin-top: var(--space-2); }
+.md-body ul.contains-task-list { padding-left: var(--space-05); }
+.md-body li.task-list-item { list-style: none; padding-left: 0; }
+.md-body li.task-list-item > input[type="checkbox"] {
+  margin: 0 var(--space-15) 0 0; accent-color: var(--ink); vertical-align: -1px;
+}
+
+/* ---- 引用：左侧 4px 竖线 ---- */
+.md-body blockquote {
+  position: relative;
+  padding: 0 var(--space-4) 0 var(--space-8);
+  color: var(--ink-2);
+}
+.md-body blockquote::before {
+  content: ""; position: absolute; top: 2px; bottom: 2px; left: 0;
+  width: 4px; border-radius: 2px; background: var(--fill-3);
+}
+.md-body blockquote p { color: inherit; }
+
+/* ---- 代码（行内 / 块：头部放语言标签与复制钮） ---- */
+.md-body code {
+  padding: 0 var(--space-15);
+  border-radius: var(--radius-6);
+  background: var(--surface-2);
+  font-family: var(--font-mono); font-size: var(--text-b1); line-height: var(--lh-lg);
+}
+.md-body pre {
+  margin: 0; padding: 0 var(--space-4) var(--space-4);
+  overflow-x: auto;
+  font-size: var(--text-md); line-height: var(--lh-code);
+}
+.md-body pre code {
+  display: block; padding: 0;
+  border-radius: 0; background: transparent;
+  font-size: inherit; line-height: inherit;
+}
+.code-block {
+  margin: 0 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.code-block-head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 40px; padding: 0 var(--space-2) 0 var(--space-4);
+}
+.code-lang {
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+
+/* ---- 表格：圆角 12、1px 边、表头 3% 填充 ---- */
+.md-body table {
+  display: block; width: max-content; max-width: 100%;
+  overflow-x: auto;
+  border-spacing: 0; border-collapse: separate;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md); line-height: var(--lh-md);
+}
+.md-body thead th {
+  background: var(--hover-1);
+  color: var(--ink-2);
+  font-size: var(--text-xs); line-height: var(--lh-xs); font-weight: var(--weight-medium);
+}
+.md-body th, .md-body td {
+  min-width: 120px; padding: var(--space-25) var(--space-3);
+  text-align: left; vertical-align: top;
+  white-space: normal; overflow-wrap: break-word;
+}
+.md-body tbody td { border-top: 1px solid var(--line); color: var(--ink); }
+.md-body th:first-child { border-top-left-radius: var(--radius-sm); }
+.md-body th:last-child { border-top-right-radius: var(--radius-sm); }
+.md-body tr:last-child td:first-child { border-bottom-left-radius: var(--radius-sm); }
+.md-body tr:last-child td:last-child { border-bottom-right-radius: var(--radius-sm); }
+
+/* ---- 图片 / 公式 ---- */
+.md-body img { max-width: 100%; border-radius: var(--radius-sm); }
+.md-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--space-1) 0; margin: 0 0 var(--space-4); }
+
+/* ---- 引用芯片 [E#] / [M#]：24×24 小胶囊，字色 LinkBlue ---- */
+.md-body .anchor-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--ctl-xs); min-height: var(--ctl-xs);
+  padding: 0 var(--space-15); margin: 0 0 0 2px;
+  border-radius: var(--radius-6);
+  background: var(--hover-2); color: var(--link);
+  font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--lh-xs);
+  font-weight: var(--weight-medium);
+  vertical-align: 2px; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.md-body.ready .anchor-chip:hover { background: var(--hover-4); }
+/* 键盘焦点（chip 是带 tabIndex 的 role=button）：与悬停同底色；圆角沿用芯片自己的，
+   否则被全局 :focus-visible 的小圆角改掉 */
+.md-body.ready .anchor-chip[role="button"]:focus-visible { background: var(--hover-4); }
+.md-body .anchor-chip:focus-visible { border-radius: var(--radius-6); }
+.md-body:not(.ready) .anchor-chip { opacity: 0.55; cursor: default; }
+/* 定稿里查无此号的芯片：与等待态同灰度，但那是终态——不可点，悬停说明原因 */
+.md-body .anchor-chip[data-clickable="0"] { opacity: 0.55; cursor: default; }
+.md-body.ready .anchor-chip[data-clickable="0"]:hover { background: var(--hover-2); }
+.md-body .anchor-chip.m-cite { background: var(--hover-4); color: var(--ink); }
+.md-body .anchor-chip[data-fresh]::after {
+  content: ""; width: 5px; height: 5px; margin-left: var(--space-05);
+  border-radius: var(--radius-full); background: var(--warn-dot);
+}
+
+/* ---- 流式打字光标 ---- */
+.type-cursor {
+  display: inline-block; width: 2px; height: 1.05em; margin-left: var(--space-05);
+  background: var(--ink); border-radius: 1px; vertical-align: -0.15em;
+  animation: cursor-blink 0.9s steps(1) infinite;
+}
+@keyframes cursor-blink { 50% { opacity: 0; } }

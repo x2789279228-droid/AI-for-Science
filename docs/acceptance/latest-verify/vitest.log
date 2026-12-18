@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 D:/传智杯/scholar-agent/web
+
+ ✓ features/graph/__tests__/use-graph-insights.test.ts (9 tests) 85ms
+ ✓ features/reader/__tests__/use-block-jump.test.ts (7 tests) 78ms
+ ✓ features/discover/__tests__/use-discover.test.ts (18 tests) 209ms
+ ✓ features/reader/__tests__/use-pane-sync.test.ts (8 tests) 88ms
+ ✓ features/library/__tests__/use-library.test.ts (15 tests) 119ms
+ ✓ features/copilot/__tests__/use-copilot.test.ts (12 tests) 104ms
+ ✓ features/reader/__tests__/use-reader-shortcuts.test.ts (7 tests) 65ms
+ ✓ features/graph/__tests__/use-time-machine.test.ts (6 tests) 63ms
+ ✓ features/chat/__tests__/use-chat-stream.test.tsx (5 tests) 87ms
+ ✓ features/reader/__tests__/use-selection-annotate.test.ts (7 tests) 281ms
+ ✓ features/reader/__tests__/use-ref-nav.test.ts (10 tests) 168ms
+ ✓ features/graph/__tests__/use-graph-canvas.test.ts (7 tests) 87ms
+ ✓ features/graph/__tests__/use-graph-data.test.ts (9 tests) 88ms
+ ✓ features/reader/__tests__/use-reader-translate.test.ts (15 tests) 597ms
+ ✓ features/reader/__tests__/use-docir.test.ts (8 tests) 999ms
+ ✓ lib/__tests__/sse.test.ts (7 tests) 20ms
+ ✓ features/reader/__tests__/use-reading-pos.test.ts (6 tests) 61ms
+ ✓ features/reader/__tests__/use-confirm-dialog.test.ts (4 tests) 43ms
+ ✓ features/reader/__tests__/use-full-text-search.test.ts (8 tests) 72ms
+ ✓ lib/__tests__/canvas-palette.test.ts (4 tests) 18ms
+ ✓ lib/__tests__/storage.test.ts (3 tests) 11ms
+ ✓ lib/__tests__/tm-stats.test.ts (4 tests) 9ms
+ ✓ features/graph/__tests__/node-label.test.ts (4 tests) 7ms
+ ✓ features/reader/__tests__/pure.test.ts (4 tests) 9ms
+ ✓ components/chat/__tests__/chat-shared.test.ts (3 tests) 7ms
+ ✓ lib/__tests__/api-surface.test.ts (4 tests) 9ms
+ ✓ features/chat/__tests__/stream-acc.test.ts (4 tests) 7ms
+ ✓ features/chat/__tests__/chat-history.test.ts (4 tests) 8ms
+
+ Test Files  28 passed (28)
+      Tests  202 passed (202)
+   Start at  11:10:21
+   Duration  6.26s (environment 79%, setup 14%, tests 5%, transform 1%, worker 1%, import 1%)
+
+Environment  jsdom was created 28 times · 57.69s total, 79% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

@@ -33,8 +33,9 @@ pnpm install
 pnpm build && pnpm start     # http://localhost:3000
 ```
 
-页面：`/` 文献库（上传+进度条+去重预警） · `/chat` 溯源问答（SSE+ClaimTrace 论断卡片） ·
-`/reader/{id}` DocIR 阅读器（标题树+结构块） · `/audit` 透明度中心（Prompt 审计日志）
+页面（v3 对话优先）：`/` 对话首页（Kimi 式 hero + 溯源问答，`/chat` 308 落回此处） ·
+`/library` 文献库（上传+进度条+去重预警） · `/reader/{id}` DocIR 阅读器（标题树+结构块） ·
+`/graph` 引用图谱（时间机+综述+研究缝隙） · `/discover` 检索发现 · 更多模块见侧栏「更多」组
 
 ### 配置
 
@@ -49,6 +50,23 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 查询时零重算；无 key 时 `EMBEDDING_BACKEND=local` 走 fastembed 本地 BGE-M3，
 或纯 BM25 单路降级，检索管线不变。
 
+检索层小改（2026-11-29，方案见 `docs/检索层小改-方案.md`）：dense 向量矩阵按论文
+TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B 工具 `scripts/eval_rerank_ab.py`
+把重排变成可度量环节（55 题金标池 × 模型/前缀/截断矩阵 + RRF k/dense 权重/概览块降权扫描，
+候选深度 `--depth` 默认 10 对齐生产每步深度）。A/B 实测（收尾轮由代码重跑生成
+`docs/acceptance/retr-20261130-r3/rerank_ab.json`，同深度同候选配对统计；与 r2 记录数字一致）：
+
+<!-- EVIDENCE:BEGIN rerank_ab -->
+- `rerank_doc_context=None`：MRR +0.003、配对 5/4/46 p=1.0 → 采纳=False（最优候选 rerank::rerank::ctx=on::chars=1200 MRR +0.003 低于 0.03 有效性门槛，配对 差异不显著（p ≥ 0.05），保持默认）
+- `rerank_doc_chars=600`：证据 MRR 0.719、无配对统计 → 采纳=False（）
+- `summary_rrf_weight=0.25`：MRR +0.012、配对 2/0/53 p=0.5 → 采纳=False（最优档 sw=0.25 MRR +0.012 低于 0.03 有效性门槛，配对 差异不显著（p ≥ 0.05），保持默认）
+- 重排型号探测：rerank-pro=unavailable；现重排 vs 不重排对照配对 5/6/44 p=1.0、RR 差均值 -0.002（95% CI [-0.071, 0.0662]）——差异未证实，维持现配置
+（采纳门槛：同模型/同融合基线下 MRR@5 绝对提升 ≥ 0.03、Recall@5 与严格@5 不降、且对基线配置的配对符号检验显著（p < 0.05）才打开；前缀与截断分开比较、取最优 MRR 档（评审 F2.3/F2.4）；否则保持默认（方案 §三.3「A/B 证明有效才打开」））
+<!-- EVIDENCE:END rerank_ab -->
+
+「不重排对照（RRF 融合序）在金标池上优于现重排模型」是**待更大题池复核的信号**，
+不是已证实的差距。可调开关与判定口径见 `.env.example` 注释。
+
 ## 当前模块状态（模块三~六已按赛题要求补齐；下列 ✅ = 端到端可用且带自动化测试）
 
 | 模块 | 状态 | 说明 |
@@ -60,8 +78,15 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 | 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱 + **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
 | 六 写作与可视化 Copilot | ✅ | `/copilot` 四 Tab：**① 无幻觉论文框架**（固定章节 Abstract→…→References；References 白名单=选中论文 references+库内条目按篇配额（每篇≤20/总≤60，每篇保底 5），正文 [R#] 白名单外自动剔除；used<3 时一次补引重试，仍不足如实 `refs_underused`；导出只列被引条目，未引用单列不编号；guardrails 审计）**② CSV 可视化**（≤5MB/10 万行护栏+编码嗅探+公式注入清洗+按行预算截断防烂 JSON；table/line/bar/radar（多维，轴语义修正）/radar3d（3D 透视层叠，如实标注 ECharts 无原生 radar3D）/scatter3d 真 3D 散点；bar 类别>60 时 Top60+其他聚合且图注仍用全量统计；Figure Caption 数字全部可回溯数据集，LLM 润色数字越界自动回退模板）**③ 中→英学术翻译**（复用模块三管线）**④ 拓扑图脚本**（LLM 只产 DiagramSpec→确定性渲染 Mermaid/Graphviz DOT/TikZ + matplotlib sandbox PNG；LLM 不可用时规则图降级 `guardrail=diagram_rule_fallback`；幽灵边剔除+语法校验） |
 | 翻译底座 | ✅ | 占位符保护（公式/代码/[n]）+术语表优先+缓存续译+2 并发限流；SSE；导出审计 translation_exports |
-| 横切生产化（Round4） | ✅ | 重端点 POST 令牌桶限流（30/min/匿名用户，429+Retry-After）· X-Request-Id · `GET /api/metrics`（请求/LLM 聚合/进程资源）· 上传 %PDF- 魔数护栏 · 匿名多用户画像隔离（**非多租户鉴权，如实口径**）· bench 性能基准（建图 0.2s/100k CSV 0.8s/10 并发 p95 5.7s 0 错） |
+| 横切生产化（Round4） | ✅ | 重端点 POST 令牌桶限流（30/min/匿名用户，429+Retry-After）· X-Request-Id · `GET /api/metrics`（请求/LLM 聚合/进程资源）· 上传 %PDF- 魔数护栏 · 匿名多用户画像隔离（**非多租户鉴权，如实口径**）· bench 性能基准（数字见下方区块，由 `scripts/bench.py` → `write_evidence.py` 自动渲染） |
 | Prompt 审计 | ✅ | `app/prompts/*.yaml` 版本化（translate 1.1.0 / insights 1.1.0 / copilot 1.0.0 新增）；qa_logs.prompt_version；`/audit` 版本分布 |
+
+<!-- EVIDENCE:BEGIN bench -->
+- 建图（24 篇全库）：**9.6s**（nodes=24，edges=82）
+- 100k CSV：parse **0.52s** / serialize 0.37s（json_valid=True）
+- 10 并发问答（LLM off）：p50 **8367.0ms** / p95 **9020.0ms** / errors=0
+- PDF overlay：跳过（该论文无缓存译文（先翻 2-3 页再跑；如实跳过））
+<!-- EVIDENCE:END bench -->
 
 ### 诚实边界（如实标注，不冒充）
 
@@ -87,7 +112,41 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 | **后台任务** | 解析走线程队列 + 进度条，541 页超长文档不阻塞 |
 | **透明度中心** | `/api/audit/prompts`：每次 LLM 调用的 token/耗时/guardrail 事件全落库 |
 
-## 前端改造方案 v1.0（2026-11-11 落地）
+## 前端 v5「月面设计系统」（2026-12-05 落地，分支 redesign/v5-moon，未提交）
+
+> 落地记录：`docs/前端重构方案-v5.md`；设计令牌 v4.0：`docs/design-tokens.md`；
+> 设计稿：`../原型/方向C-月面/Meridian-方向C-月面.html`；
+> 交付截图：`docs/acceptance/redesign-v5/`（亮 / 暗两面 × 1440×900，另有 390 手机与切换中间帧）。
+
+- **月之亮面 / 月之暗面**：`<html data-theme>` 切换两套主题令牌，月相钮以按钮为圆心做圆形揭示；
+  首屏前按存储偏好或系统设置定主题，无闪烁；`make contrast` 与 e2e 都按两套主题校验
+- **取值基准换成 Kimi 网页版**：黑 / 白 + 透明度的单色系统；侧栏 240、内容列 800、输入框 768 / 圆角 24，
+  按钮 32 / 圆角 10；界面字体走系统字体栈；印章 + 衬线斜体字标随月相反转
+- **零回归**：后端零改动，e2e 契约（testid / 类名 / 文案）逐条保持，e2e 29 → 35
+
+## 前端 v3「对话优先 · 极简壳」（2026-12-02 落地，分支 refactor/kimi-shell）
+
+> 方案与逐阶段对照：`docs/前端重构方案-v3.md`；设计令牌 v2.0：`docs/design-tokens.md`；
+> 交付截图：`docs/acceptance/v3-shell/`（hero / 对话+追溯 / 文献库 / 折叠态，1440×900）。
+
+- **路由**：`/` = 对话优先首页（`/chat` 308 保留 query 落回）；`/library` 承接文献库；
+  `/ideas` → `/graph#ideas`（同一 POST /api/ideas 两套 UI 收敛为一）；
+- **Kimi 侧栏**：新建对话（Ctrl/⌘+K）+ 主导航 5 项 + 「更多」折叠组（6 学术模块）+
+  底部专业|普通模式与 LLM 状态点；对话页挂最近对话、其余页挂文献树；
+- **空态 hero**：居中 Space Grotesk 词标 + 一句话副题 + composer 上移居中
+  （发问后贴底回归）+ 建议问法胶囊；composer = surface-2 填充 + radius-24 +
+  聚焦柔环 + 17px 输入；
+- **装饰层下线**：四皮肤（riso/majorelle/wuxia）/三套插画/品牌动画/动态岛/3D 星图/
+  印章/⌘K 星门全部移除；依赖删 framer-motion · three · 3d-force-graph · tailwind
+  （原 0 使用）；字体 -604KB（仅留 Space Grotesk + JetBrains Mono）；
+- **令牌 v2.0**：锌灰阶单一浅色主题；tokens.css 379→133 行、globals 删约 800 行
+  皮肤装饰块；对比度门禁改单主题（核心对 5 + 弱化对 3 + 时间机文字白名单）；
+- **零回归**：流式问答机器（SSE/断点恢复/ClaimTrace）1:1 平移；e2e 25→29
+  （⑪㉓ 重写、④⑧⑩⑯ main 限定、新增 ㉖-㉙），pytest 后端零改动。
+- 历史方案存档：v1.0（2026-11-11）与子午星图 v2（2026-11-28）见 git 历史
+  （redesign/starmap、feat/time-ecosystem 分支）与其时点文档。
+
+## 前端改造方案 v1.0（2026-11-11 落地，已被 v3 收编）
 
 > 方案全文：`docs/前端改造方案.md`；视觉验收截图：`docs/acceptance/round1/screenshots/`（7 张，1440×900）。
 
@@ -97,9 +156,66 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 - **C4 图谱舞台化**：画布 ≥560px（实测 664）；标签词典零截断；社区 Hull 凸包（双降级路径）；基石「基」章 badges；图例；统计 popover；详情抽屉 340px+去问答
 - **C8 健康中心(/health,导航第 10 项,2026-11-15 重写)**:结果健康评分卡——**7 个固定权重运行时子分**(可靠性 20%/回答可信 20%/回答覆盖 5%/检索质量 15%/解析质量 15%/性能 15%/数据卫生 10%),全部由最近 7 天**本机运行轨迹**计算(排除 kappa_/gold_/bench_/e2e_ 等评测/测试前缀;样本 <30 条不出总分);失败 trace/任务进可靠性分母、拒答/无答案单列回答覆盖,缺失维度按 0 计**不重归一化**;性能用窗口 p50/p95 SLO 而非均值;最新离线金标 gates 未全过时总分**封顶 90**（eval-20261115-r1 全过后当前不触发封顶）;返回 n/Wilson 95%CI/公式/原始计数;judge 双 κ 校准（judge-only 0.856 / pipeline 0.928,n=28,bootstrap 95%CI,构造负类口径如实声明）与金标轮次趋势同页披露。工程快照(pytest/e2e,来自 `web/lib/evidence.ts`,由 `scripts/write_evidence.py` 自动生成)单独展示、**不计入健康分**;另含 ClaimTrace 四态/去重三态/外部校准明细;后端唯一增量 `GET /api/health-report` 只读聚合
 - **C5/C6 一致性**：阅读器五视图分段控件+⋯菜单；EmptyState 空态规范；Ideas 栏头色块；Discover 示例词点击即搜；/judge 评审导览（8 步路线+工程证据）；Placeholder/排期徽章全下线
-- **门禁（2026-11-15 实跑，详见 `docs/acceptance/latest-verify/`）**：ruff 0 error · tsc 绿 · build 绿 · pytest **342 passed** · Playwright e2e **19 条**（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
-- **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
+- **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
+
+<!-- EVIDENCE:BEGIN gates_recent -->
+ruff 0 error · tsc 绿 · build 绿 · pytest **1074 passed** · vitest **202/202** · Playwright e2e **43 条**（pytest 2026-12-13 10:16 · vitest 2026-12-13 11:10 · e2e 2026-12-13 10:56，详见 `docs/acceptance/latest-verify/`）
+<!-- EVIDENCE:END gates_recent -->
+- **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明；**历史口径 2026-11-15，与现行 n=100 校准不可比**——现行口径见「测试」段：人工标注单值化 κ 退化、判卷器未激活，详见 eval-spec.md §3）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
+
+## 子午星图 v2（前端重构 2026-11-28 落地，分支 redesign/starmap；v3 已收编其数据能力）
+
+> 设计样张：`../原型/`（可交互原型 + 无限画布）；设计令牌：`docs/design-tokens.md`。
+
+- **P1 星图**：/graph 3D 星图（three + 3d-force-graph 惰性加载，确定性 3D 布局——
+  社区方位环 + 黄金角螺旋 + 背景星钉引用质心，`fx/fy/fz` 钉死免收敛）；
+  WebGL 不可用自动回落平面 G6；e2e 锚点全保留
+- **P1 后端**：`GET /api/graph/sky`——references 按 title_norm 聚合成"被 ≥2 篇
+  库内文献共同引用的外部条目"（背景星野，如实数据，无 title_norm 计 unresolved）
+- **P2 首页**：观星台首屏（夜空星野 canvas + 品牌 + 三数字 + 三门闸）；
+  图谱速览换 StarMapMini 零依赖 canvas（不再加载 G6）
+- **P3 问天**：溯源面板「执行 / 证据包 / 论断」三分页（证据包点击直达原文浮层，
+  与正文 [E#] 同链路）；执行管线星轨化；chart_spec → ECharts 真渲染
+  （ChartCard，动态加载 + CANVAS 主题 + CSS 条兜底）
+- **P4 叙事**：观星台首屏（ObservatoryHero）；/judge 星路图；/memory 星轨纪年
+  （StarTrail 泳道时间线）；/health 浑天仪（OrbitDial 七行星入轨）
+- **P5 注释层**：annotations 表 + `/api/annotations` CRUD（X-User-Id 分桶）；
+  读书台划词浮窗「划线」按钮 → DocIR 块锚点入库；文本视图块级鎏金高亮 +
+  删除 badge；PDF 视图淡金矩形
+- **P0-lite**：⌘K 星门（CommandPalette：跳页面/打开文献）；舞台令牌组
+  `--stage-*`（v1.7，classic/玄墨双组，画布组件随皮肤换装）
+- 门禁：tsc 0 · lint 过 · NEXT_DIST_DIR=.next-prod build 绿 · e2e 22/22 ·
+  pytest 全量过（+graph/sky 3 +annotations 3）；⚠ dev 运行期间生产构建必须
+  走 `NEXT_DIST_DIR=.next-prod`（共写 .next 会导致 dev 全站 500）
+
+## 时序生态（2026-11-29 落地，分支 feat/time-ecosystem）
+
+> 把记忆层已有的时序能力延伸到文献检索 / 引用图谱 / 证据链 / 3D 星图；方案与逐项对照见
+> `docs/时序生态-改造清单.md`。零新增依赖；无窗问题链路逐字节一致；默认视图与改造前一致。
+
+- **参考文献年份修复（第 1 步）**：`_ref_year` arXiv 编号定年优先（`1907.11692`→2019，
+  旧正则误记 1907 年）；`scripts/backfill_ref_years.py` 回填（dry-run 默认；live 库与
+  data-real 演示库 1901–1912 误解析 151+ 条已清零）
+- **时间窗问答（第 2 步）**：`rag/timewindow.py` 解析发表时间窗（`2019 年及以后`/
+  `截至 2018 年`/`2019 到 2020 年间`/`近三年`/since/until/between…；裸年份与「最新/近期」
+  不触发）→ 三层防线：检索分支降权 → 重排后稳定划分 + 窗内回捞 → 回答模型证据标签带
+  年份 + `time_window_note` 提示词槽位（qa.yaml v2.4.0）；引用后验 `time_check` 与
+  `time_window_mismatch` guardrail 如实提示窗外引用
+- **图谱时序化（第 3 步）**：`/api/graph` 节点带 `year_source`（arxiv/pub_year/created/
+  unknown，入库年按未知口径）、边带 `year`（引用方年份）
+- **星图时间机（第 4 步）**：/graph 双滑块年份窗 + 播放（420ms/年，累计/区间）+ 重置 +
+  统计行；`nodeVisibility/linkVisibility` 切换（不重建图、镜头不跳）；背景星无年份随
+  最早引用它的论文出现；抽屉「谱系」块（更早的=它引用的 / 更晚的=引用它的）
+- **证据时效（第 5 步）**：回答下方时效条（时间窗摘要 + 证据年份带，≥2 个年份才画带）；
+  引用 chip 超窗/有新版 6px 圆点提示；跨会话简报 `evidence_freshness` 时效行
+  （只陈述事实，不参与假设判定）
+- **时序金标（第 2 步）**：`scripts/goldset_temporal.json`（9 正例 + 2 反例）+
+  `eval_gold.py --goldset` 三门禁（门禁名单由 `scripts/write_evidence.py` 渲染）：
+
+<!-- EVIDENCE:BEGIN temporal_gates -->
+`temporal_window_pipeline_acc==1.0`、`temporal_negative_no_window==1.0`、`temporal_in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1` 改动前基线对照）
+<!-- EVIDENCE:END temporal_gates -->
 
 ## 证据与可复现（自动生成）
 
@@ -111,17 +227,21 @@ cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 ## 测试
 
 ```bash
-cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（342 用例，HTTP 全 mock；含 qa/recent 轻接口 3 例）
-cd web && pnpm e2e                  # Playwright UI 验收 19 条：双语滚动同步 / [n]→References /
-                                    #   CSV 出图+图注 / 多源搜索 / G6 / PDF↔译文 bbox 双向（⑦反向）/ 
-                                    #   discover 含金量可逆过滤 / 滚动同步中线块锚定量化 / 拓扑四格式渲染
-                                    #   + 首页工作台 / Chat 空态演示卡 / 图谱舞台 / 评审导览 / 健康中心
-                                    #   + 2026-11-15 新增：标题树跨页定位 / [n,m] 分组引用 / 大纲失败重试 / TextLayer scale / 图谱含金量 chip
-# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --out ../docs/acceptance/<round>/
-#   17 项门禁（anchor≥0.85 全 verified support 口径 / rubric 真 8 问 /
-#   compare 3 题手工金标矩阵 / quote_unverified≤0.15）——最新见 docs/acceptance/eval-20261115-r1/
-#   （17/17 gates 全过：hall 0.02 / anchor 0.93 / compare 3/3 gold_cell_acc 1.0 / replay 10/10；
-#    历史不过项如实归档不删——eval-20261114-r3 16/17 留档）
+# EVIDENCE:BEGIN test_numbers
+cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（1078 用例，HTTP 全 mock）
+cd web && pnpm test:unit            # 前端单测（vitest，202 条）
+cd web && pnpm e2e                  # Playwright UI 验收 43 条
+# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
+#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round full-20261213：18/20 gates（profile full）
+#   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-12-13）
+#   κ 校准：判卷 vs 标注 0.0 / 管线 vs 标注 0.0（n=100，人工；判卷器激活判据见 eval-spec.md §3）
+EVIDENCE:END test_numbers
+cd web && pnpm test:unit            # vitest（lib/features/components 的 __tests__，jsdom 环境）：
+                                    #   纯函数（流式累积/时间机统计/SSE 解析/API 面/存储降级）+ 组件与 hook
+# e2e 用例明细：双语滚动同步 / [n]→References / CSV 出图+图注 / 多源搜索 / G6 /
+#   PDF↔译文 bbox 双向（⑦反向）/ discover 含金量可逆过滤 / 滚动同步中线块锚定量化 /
+#   拓扑四格式渲染 / 首页工作台 / Chat 空态演示卡 / 图谱舞台 / 评审导览 / 健康中心 /
+#   标题树跨页定位 / [n,m] 分组引用 / 大纲失败重试 / TextLayer scale / 图谱含金量 chip
 # 一键验收：python scripts/accept_round.py --round round4-<date>（quick 门禁 + 全套真实证据链）
 # 数据快照：scripts/fetch_corpus.py --snapshot（19 篇 arXiv + UDL = 20 篇同领域语料固化 data-real；
 #   官方去重演示口径：快照只含 v7，上传 v1 即触发语义去重预警；2026-11-15 重固化：chunks 向量 100% 覆盖）

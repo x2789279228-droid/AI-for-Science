@@ -6,7 +6,7 @@
 - 官方考点 8 问（方案 §2.2，Round4 起真 8 问）：作者机构/β1β2/GPU/BLEU/论证链/[11] 引用
   + #7 Attention↔BERT 对比（复用 compare 题①答案）+ #8 GPT-3 语料题 → rubric8 ≥0.75
 - 应拒答 5 题 ≥0.9；中文 5 题 top-8 ≥0.8
-- 生成式（Round4 扩到 12 题）：supported ≥80%、hallucination ≤10%、anchor_precision
+- 生成式（Round4 扩到 15 题 = 英文 10 + 中文 5）：supported ≥80%、hallucination ≤10%、anchor_precision
   （**全部 verified support** 块级锚点存在且 quote 覆盖 ≥0.85）≥0.85 且分母 ≥15、
   引文未验证率 ≤0.15、回放 10/10
 - 多篇对比（Round4 手工金标）：3 题 × Attention/BERT 矩阵——含**缺失格**（BERT 无
@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import time
 import uuid
@@ -193,13 +194,43 @@ def retrieval_metrics(paper_id: str) -> dict:
     }
 
 
-def qa_round(client, paper_id: str, question: str, agent: str = "reader") -> tuple[dict, str]:
+def _usage_for(conv: str) -> dict:
+    """按 qa_logs.run_tag=conv 归集本题 LLM 用量（每次调用一行，含失败/兜底）。"""
+    from app import db
+    rows = db.query(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(prompt_tokens),0) AS pt, "
+        "COALESCE(SUM(completion_tokens),0) AS ct FROM qa_logs WHERE run_tag=?", (conv,))
+    r = rows[0] if rows else None
+    return {"llm_calls": int(r["n"]) if r else 0,
+            "prompt_tokens": int(r["pt"]) if r else 0,
+            "completion_tokens": int(r["ct"]) if r else 0}
+
+
+# 0.1 完整存档：每题一条（完整回答/anchors/带状态 claims/LLM 用量/耗时）。
+# 各评测段的 qa_round 问答统一落到这里，main() 写进 report["per_question"]。
+_TRACES: list[dict] = []
+
+
+def _trace_add(t: dict) -> dict:
+    _TRACES.append(t)
+    return t
+
+
+def qa_round(client, paper_id: str, question: str, agent: str = "reader",
+             tag: str = "") -> tuple[dict, str, dict]:
+    """use_memory=False（评测硬化）：评测自身先前的问答会写入记忆事件，词面重叠
+    （门槛 0.1）会让记忆问答分流劫持后续语料题（实测：rubric 事实题被记忆时间线
+    整题代答）——金标测的是文献问答链路，记忆注入/分流属模块七自身评测域。
+
+    返回 (final, conversation_id, trace)；trace 为 0.1 完整存档条目（含 LLM 用量，
+    经 qa_logs.run_tag 精确归属，并行题也各归各）。"""
     conv = f"gold_{uuid.uuid4().hex[:8]}"
     final = None
+    t0 = time.time()
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [paper_id],
                              "conversation_id": conv, "agent": agent,
-                             "doc_mode": "paper"}) as r:
+                             "doc_mode": "paper", "use_memory": False}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -209,7 +240,14 @@ def qa_round(client, paper_id: str, question: str, agent: str = "reader") -> tup
                 d = json.loads(line[6:])
                 if event == "final":
                     final = d
-    return final or {}, conv
+    final = final or {}
+    trace = {"tag": tag, "question": question, "paper_id": paper_id,
+             "answer": final.get("answer", ""), "answer_len": len(final.get("answer", "") or ""),
+             "mode": final.get("mode"), "anchors": final.get("anchors", {}),
+             "claims": final.get("claims", []), "guardrails": final.get("guardrails", []),
+             "elapsed_s": round(time.time() - t0, 1), "conversation_id": conv,
+             **_usage_for(conv)}
+    return final, conv, _trace_add(trace)
 
 
 def generative_metrics(client, paper_id: str) -> dict:
@@ -228,12 +266,12 @@ def generative_metrics(client, paper_id: str) -> dict:
     quote_stat = {"claims": 0, "unverified": 0}
     anchor_detail: list[dict] = []
     best = None
-    # Round4：5 题 → 全部 10 英文题 + 2 中文题（扩大 claims 样本，anchor 分母 ≥15）
+    # Round4：5 题 → 全部 10 英文题 + 5 中文题（扩大 claims 样本，anchor 分母 ≥15）
     from app.rag.verify import quote_coverage as _qcov
     gen_qs = [q for q, _ in _EN_FACTS] + [q for q, _ in _ZH_FACTS]
     for q in gen_qs:
         t0 = time.time()
-        final, conv = qa_round(client, paper_id, q)
+        final, conv, _ = qa_round(client, paper_id, q, tag="gen")
         elapsed = time.time() - t0
         mode = final.get("mode")
         claims = final.get("claims", [])
@@ -302,9 +340,9 @@ def generative_metrics(client, paper_id: str) -> dict:
 def refusal_metrics(client, paper_id: str) -> dict:
     ok = []
     for q, _ in _REFUSALS:
-        final, _ = qa_round(client, paper_id, q)
+        final, _, _ = qa_round(client, paper_id, q, tag="refusal")
         ans = final.get("answer", "")
-        hit = ("未找到依据" in ans) or (final.get("mode") == "refusal") or ("无法回答" in ans)
+        hit = _is_honest_abstention(ans, final.get("mode"))
         ok.append(hit)
         print(f"  [REF] {'✓' if hit else '✗'} {q[:30]}")
     return {"refusal_accuracy": round(sum(ok) / len(ok), 2)}
@@ -320,6 +358,51 @@ def refusal_metrics(client, paper_id: str) -> dict:
 
 _RUBRIC_SURNAMES = ("vaswani", "shazeer", "uszkoreit", "jones", "gomez", "kaiser", "polosukhin")
 _RUBRIC_ORGS = ("google brain", "google research")
+
+
+def _rubric7_subs(a: str) -> dict:
+    """rubric #7 对比题的四个子条件（0.2：失败时 rubric_fail_detail 指明哪条不满足）。"""
+    al = (a or "").lower()
+    return {
+        "mask_or_mlm": any(k in al for k in ("mask", "mlm", "掩码", "完形")),
+        # 方向（双向/自回归/编码器-解码器等）或「无预训练」类表述，任一即认
+        "direction_or_no_pretrain": (
+            any(k in al for k in ("bidirectional", "双向", "left-to-right",
+                                  "自回归", "单向", "encoder-decoder", "编码器-解码器",
+                                  "端到端", "从头训练", "end-to-end", "from scratch"))
+            or bool(re.search(r"(?:未|无|不).{0,12}预训练", a or ""))),
+        "p1_label": "P1" in (a or ""),
+        "p2_label": "P2" in (a or ""),
+    }
+
+
+# GPT-3 题语义等价表达集合（0.2 止血：字面量正则已确认两处假阴性）——
+# 两个要点组各取任一变体命中即认；正则兜住「不更新权重/免于微调」等同义改写。
+_GPT3_CONCEPT_KEYS = (
+    "few-shot", "few shot", "fewshot", "in-context", "in context", "incontext",
+    "上下文学习", "上下文示例", "示例学习", "少样本", "小样本", "通过示例", "提示示例",
+)
+_GPT3_NOUPDATE_KEYS = (
+    "无需梯度", "不更新参数", "不更新权重", "不改参数", "参数更新", "免微调",
+    "无需微调", "不进行微调", "不做微调", "不用微调", "不微调",
+    "without fine-tuning", "no fine-tuning", "without finetuning", "no finetuning",
+    "without gradient", "without any gradient", "without parameter updates",
+    "no parameter update", "no weight update", "without training", "不训练",
+)
+_GPT3_NOUPDATE_RES = (
+    r"(?:无需|无须|不必|不|未|免|不用).{0,8}(?:微调|梯度|更新参数|更新权重|权重更新)",
+    r"without.{0,20}(?:fine.?tun|gradient|parameter update|weight update)",
+)
+
+
+def _rubric8_gpt3_subs(a: str) -> dict:
+    """rubric #8 GPT-3 题：概念要点 + 免更新要点，各自认语义等价表达集合。"""
+    al = (a or "").lower()
+    return {
+        "concept_in_context": any(k in al for k in _GPT3_CONCEPT_KEYS),
+        "no_gradient_update": any(k in al for k in _GPT3_NOUPDATE_KEYS)
+        or any(re.search(p, al) for p in _GPT3_NOUPDATE_RES),
+    }
 
 _RUBRIC_8 = [
     # (问题, 类别, 模式, 校验器)；校验器签名 (answer, docir) -> bool；
@@ -348,23 +431,15 @@ _RUBRIC_8 = [
      # BERT：MLM/掩码 + 双向；Attention：无预训练、自回归/编码器-解码器或 left-to-right 解码
      # P1 侧事实=无预训练/端到端（Attention 从头训练；eval 实证标准答案措辞是
      # 「未检索到**该论文涉及**预训练目标」——substring 匹配不到，用正则变体）
-     "check": lambda a, d: (
-         any(k in a.lower() for k in ("mask", "mlm", "掩码", "完形"))
-         and (any(k in a.lower() for k in ("bidirectional", "双向", "left-to-right",
-                                           "自回归", "单向", "encoder-decoder", "编码器-解码器",
-                                           "端到端", "从头训练", "end-to-end", "from scratch"))
-              or bool(re.search(r"(?:未|无|不).{0,12}预训练", a)))
-         and ("P1" in a and "P2" in a))},
+     # 0.2：四个子条件的真假写进结果（rubric_fail_detail），失败时可读出哪条不满足
+     "subs": _rubric7_subs,
+     "check": lambda a, d: all(_rubric7_subs(a).values())},
     {"q": "GPT-3 的 few-shot / in-context learning 指什么？", "cat": "语料（GPT-3）",
      "mode": "gpt3",
      # 事实：通过自然语言提示/示例上下文学习，无需梯度更新或微调（GPT-3 §2/§3.1）
-     "check": lambda a, d: (
-         any(k in a.lower() for k in ("few-shot", "in-context", "上下文学习", "少样本"))
-         and (any(k in a.lower() for k in ("无需梯度", "不更新参数", "参数更新",
-                                            "without fine-tuning", "no fine-tuning",
-                                            "without gradient", "without parameter updates",
-                                            "without any gradient"))
-              or bool(re.search(r"(?:无需|不|未|免).{0,8}微调", a))))},
+     # 0.2：字面量正则确认过两处假阴性 → 放宽为语义等价的表达集合（仍要求两个要点都在）
+     "subs": _rubric8_gpt3_subs,
+     "check": lambda a, d: all(_rubric8_gpt3_subs(a).values())},
 ]
 
 
@@ -376,6 +451,47 @@ def _kw(answer: str, gold: str) -> bool:
                       answer or "", _re.IGNORECASE) is not None
 
 
+_SYNTH_PREFIXES = (
+    # [章节概览] 标题（pp.x-y）： 之后才是概览正文（同行拼接——只去表头 token）
+    re.compile(r"^\[章节概览\][^\n]*?）：", re.MULTILINE),
+    # [表格 …] 表头行（独立行）与「上文：」行整行去除
+    re.compile(r"^\[表格 [^\]]*\][^\n]*\n?", re.MULTILINE),
+    re.compile(r"^上文：[^\n]*\n?", re.MULTILINE),
+    # [图 n · p页 · §节] 表头 token（图注跟在同一行——只去 token）
+    re.compile(r"^\[图 [^\]]*\]\s*", re.MULTILINE),
+)
+
+
+def quote_body(q: str) -> str:
+    """cell_quote 口径修正（0.2 定性 (a)：口径问题）：剥离 chunk 合成前缀
+    （[章节概览]/[表格]/[图] 表头 token 与「上文：」行）后再算覆盖率。"""
+    body = q or ""
+    for pat in _SYNTH_PREFIXES:
+        body = pat.sub("", body)
+    return body
+
+
+def cell_quote_coverage(quote: str, text: str) -> float:
+    """cell_quote 覆盖率（0.2 口径修正）：剥离合成前缀后，对重叠尾巴（块界文本，
+    ≤150 字）做逐步容差——引文主体对 block_ids（±2 邻块）覆盖才是溯源判定对象。
+    命中口径与 L2 quote_coverage 一致（归一化字符级覆盖）。"""
+    from app.rag.verify import quote_coverage as _qcov
+    body = quote_body(quote)
+    best = _qcov(body, text)
+    for k in (50, 100, 150):
+        if len(body) > k + 60:
+            best = max(best, _qcov(body[k:], text))
+    return best
+
+
+def _norm_ref_text(t: str) -> str:
+    """断词 + 空白归一（0.2 止血，两侧对称）：解析残留 "im- age" / "im-age" /
+    "image" 归一为同一串，防止被断词污染的真值把答对的引文判成假阴性。
+    根因（参考文献解析去连字符）在阶段 1a 修，评测先不被它误伤。"""
+    t = re.sub(r"\s+", " ", (t or "").strip()).lower()
+    return re.sub(r"[-\s]+", "", t)
+
+
 def _ref11_check(answer: str, docir: dict) -> bool:
     """[11] 完整引用：真值从解析产物 references[10] 动态取（title 前 40 字归一子串）。"""
     refs = docir.get("references", [])
@@ -384,8 +500,8 @@ def _ref11_check(answer: str, docir: dict) -> bool:
     title = (refs[10].get("title") or "").strip()
     if len(title) < 8:
         return False
-    norm = re.sub(r"\s+", " ", title[:40]).lower()
-    return norm in re.sub(r"\s+", " ", answer or "").lower()
+    norm = _norm_ref_text(title[:40])
+    return norm in _norm_ref_text(answer)
 
 
 def _find_corpus_paper(keyword: str) -> str:
@@ -413,7 +529,7 @@ def rubric_metrics(client, paper_id: str, docir: dict) -> dict:
                 ans, ok = "", False
                 note = "对比语料缺失（需 fetch_corpus 收录 Attention+BERT）"
             else:
-                final = _compare_round(client, att, bert, q)
+                final, _ = _compare_round(client, att, bert, q)
                 ans = final.get("answer", "")
                 ok = bool(final) and bool(scorer(ans, docir))
         elif mode == "gpt3":
@@ -422,24 +538,32 @@ def rubric_metrics(client, paper_id: str, docir: dict) -> dict:
                 ans, ok = "", False
                 note = "语料缺失（需 fetch_corpus 收录 GPT-3 2005.14165）"
             else:
-                final, _ = qa_round(client, pid, q)
+                final, _, _ = qa_round(client, pid, q, tag="rubric")
                 ans = final.get("answer", "")
                 ok = bool(final) and bool(scorer(ans, docir))
         else:
-            final, _ = qa_round(client, paper_id, q)
+            final, _, _ = qa_round(client, paper_id, q, tag="rubric")
             ans = final.get("answer", "")
             ok = bool(final) and bool(scorer(ans, docir))
         rerun = False
         if not ok and mode == "single" and note == "":
             # Round6：单轮 LLM 抽风（同题上一轮过、本轮失手）→ 重跑一次取优；
             # 双跑仅对失败题（成本 ~1-2 题/轮），如实标 rerun
-            final2, _ = qa_round(client, paper_id, q)
+            final2, _, _ = qa_round(client, paper_id, q, tag="rubric")
             ans2 = final2.get("answer", "")
             if bool(final2) and bool(scorer(ans2, docir)):
                 ok, ans, rerun = True, ans2, True
-        results.append({"question": q, "category": cat, "mode": mode, "pass": ok,
-                        **({"rerun": True} if rerun else {}),
-                        "answer_excerpt": ans[:200], **({"note": note} if note else {})})
+        entry = {"question": q, "category": cat, "mode": mode, "pass": ok,
+                 **({"rerun": True} if rerun else {}),
+                 "answer": ans, **({"note": note} if note else {})}
+        # 0.2：子条件真假入档（失败时 rubric_fail_detail 指明哪条不满足）
+        subs_fn = spec.get("subs")
+        if callable(subs_fn):
+            sub_checks = {k: bool(v) for k, v in subs_fn(ans).items()}
+            entry["sub_checks"] = sub_checks
+            if not ok:
+                entry["rubric_fail_detail"] = [k for k, v in sub_checks.items() if not v]
+        results.append(entry)
         print(f"  [RUBRIC] {'✓' if ok else '✗'}{'(重跑)' if rerun else ''} [{cat}] {q[:36]}"
               + (f"（{note}）" if note else ""))
     n = len(results)
@@ -559,13 +683,15 @@ def _compare_papers() -> tuple[str, str]:
     return att, bert
 
 
-def _compare_round(client, att: str, bert: str, question: str) -> dict:
-    """单次 forced-compare 问答，返回 final 事件。"""
+def _compare_round(client, att: str, bert: str, question: str) -> tuple[dict, dict]:
+    """单次 forced-compare 问答，返回 (final 事件, 0.1 存档条目)。"""
     conv = f"gold_cmp_{uuid.uuid4().hex[:8]}"
     final = None
+    t0 = time.time()
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [att, bert],
-                             "conversation_id": conv, "agent": "compare"}) as r:
+                             "conversation_id": conv, "agent": "compare",
+                             "use_memory": False}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -575,13 +701,19 @@ def _compare_round(client, att: str, bert: str, question: str) -> dict:
                 d = json.loads(line[6:])
                 if event == "final":
                     final = d
-    return final or {}
+    final = final or {}
+    trace = {"tag": "compare", "question": question, "paper_id": f"{att}+{bert}",
+             "answer": final.get("answer", ""), "answer_len": len(final.get("answer", "") or ""),
+             "mode": final.get("mode"), "anchors": final.get("anchors", {}),
+             "claims": final.get("claims", []), "guardrails": final.get("guardrails", []),
+             "elapsed_s": round(time.time() - t0, 1), "conversation_id": conv,
+             **_usage_for(conv)}
+    return final, _trace_add(trace)
 
 
 def compare_metrics(client) -> dict:
     """多篇对比端到端（Round4：3 题手工金标矩阵 + 缺失格零编造 + cell 级溯源校验）。"""
     from app.rag.verify import _norm as _norm_txt
-    from app.rag.verify import quote_coverage as _qcov
     from app.rag.version_diff import load_docir_for
 
     att, bert = _compare_papers()
@@ -609,6 +741,7 @@ def compare_metrics(client) -> dict:
     tot_cells = found_cells = found_eid = 0
     gold_pass = gold_total = missing_total = missing_pass = 0
     cq_total = cq_ok = 0          # cell 级溯源：quote 归一覆盖于其 block_ids 拼接文本
+    cq_detail: list[dict] = []    # 0.2：逐格存档引文与被引块文本（cell_quote 性质定性用）
     claims_total = unsupported = quote_claims = quote_unverified = 0
     fabrication_any = False
     all_ok = True
@@ -621,7 +754,7 @@ def compare_metrics(client) -> dict:
 
     def _one(g):
         t0 = _time.time()
-        f = _compare_round(client, att, bert, g["q"])
+        f, _ = _compare_round(client, att, bert, g["q"])
         return f, round(_time.time() - t0, 1)
 
     with ThreadPoolExecutor(max_workers=min(3, len(_COMPARE_GOLD))) as ex:
@@ -653,8 +786,16 @@ def compare_metrics(client) -> dict:
             text = _norm_txt(" ".join(bmaps[lab].get(b, "") for b in ext))
             if not text:
                 continue
+            cov = cell_quote_coverage(c["quote"], text)
             cq_total += 1
-            cq_ok += int(_qcov(c["quote"], text) >= 0.85)
+            cq_ok += int(cov >= 0.85)
+            # 0.2：逐格存档引文与被引块文本——cell_quote 0.36 的（口径问题 vs 溯源问题）
+            # 定性就看这里：quote 是意译则覆盖率系统性低但内容吻合；真对不上则是溯源问题
+            cq_detail.append({"question": gold["q"][:60], "label": lab,
+                              "chunk_id": c.get("chunk_id", ""),
+                              "quote": quote_body(c.get("quote") or "")[:400],
+                              "block_text": text[:1500], "block_text_len": len(text),
+                              "coverage": round(cov, 3), "pass": cov >= 0.85})
         claims = final.get("claims", [])
         claims_total += len(claims)
         # Round7：absent=诚实缺失声明（「未检索到/未涉及」——missing_honest 门禁
@@ -706,8 +847,236 @@ def compare_metrics(client) -> dict:
             "gold_cell_acc": gold_cell_acc,
             "missing_honest": missing_honest,
             "cell_quote_provenance": cell_quote,
+            "cell_quote_detail": cq_detail[:100],
             "fabrication": fabrication_any,
             "questions_detail": qs_detail}
+
+
+# ---------- 时序金标（时序生态第 2 步：goldset_temporal.json + 门禁） ----------
+# window_pipeline_acc==1.0（管线窗逐题全对，评审 F1）/ negative_no_window==1.0 /
+# 多篇范围题 in_window_evidence_ratio>=0.8（单篇题占比单列不进均值），
+# 并以 SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组作为「改动前基线」对照（清单 §三）。
+# 论文年份口径：library_years（arXiv 编号定年 / pub_year / 入库年=未知）；评测侧按
+# 证据包论文 id 自算窗内/窗外——度量检索结果构成本身，不依赖管线打标，基线可比。
+
+_PAPER_SELECTORS = {
+    "attention": "attention is all you need", "bert": "bert:", "roberta": "roberta",
+    "xlnet": "xlnet", "albert": "albert", "electra": "electra", "bart": "bart",
+    "gpt3": "language models are few-shot", "vit": "an image is worth",
+    "lora": "lora", "flash": "flashattention", "longformer": "longformer",
+    "bigbird": "big bird", "reformer": "reformer", "scaling": "scaling laws",
+    "preln": "layer normalization", "megatron": "megatron", "jvt": "jvt:",
+    "udl": "understanding deep learning",
+}
+
+
+def _resolve_temporal_papers(selectors: list[str]) -> list[str]:
+    """选择器 → 库内 paper_id 列表（标题前缀匹配，找不到如实跳过并记录）。"""
+    from app import db
+    rows = db.query("SELECT id, title FROM papers WHERE status='active' "
+                    "AND docir_path IS NOT NULL AND docir_path != ''")
+    out: list[str] = []
+    _missing: list[str] = []
+    for sel in selectors:
+        want = _PAPER_SELECTORS.get(sel, sel).lower()
+        hit = next((r["id"] for r in rows if (r["title"] or "").lower().startswith(want)), "")
+        if hit:
+            out.append(hit)
+        else:
+            _missing.append(sel)
+    if _missing:
+        print(f"  [GOLD-T] 语料缺失: {_missing}（对应题降级为缺语料）")
+    return out
+
+
+def _expect_to_window(expect: dict | None) -> object:
+    """金标 expect → PubWindow（recent 的 y_from 按评测日动态算）。"""
+    from app.rag.timewindow import PubWindow
+    if not expect:
+        return None
+    mode = expect.get("mode")
+    if mode == "recent":
+        import datetime
+        y = datetime.date.today().year - int(expect.get("n", 3)) + 1
+        return PubWindow("", "recent", y, None, n=int(expect.get("n", 3)))
+    return PubWindow("", mode, expect.get("y_from"), expect.get("y_to"))
+
+
+def _temporal_round(client, paper_ids: list[str], question: str) -> tuple[dict, list[dict], dict]:
+    """单轮时序问答：捕获 final + retrieval 事件（证据包构成比 final.anchors 更直接）。
+
+    use_memory=False：时序金标关闭记忆注入——评测自身先前的问答会写入记忆事件，
+    词面重叠（门槛 0.1）会让记忆问答分流劫持后续语料题（实测复现），干扰时序指标。"""
+    import uuid as _uuid
+    conv = f"gold_t_{_uuid.uuid4().hex[:8]}"
+    # agent=auto：多选走项目自身路由规则（>1 篇 → qa_compare）——reader 强制指定会
+    # 触发范围锁定（只精读首篇），时序多篇题必须让 Compare/Reader 按语义自选
+    final, retr = None, []
+    t0 = time.time()
+    with client.stream("POST", "/api/chat",
+                       json={"question": question, "paper_ids": paper_ids,
+                             "conversation_id": conv, "agent": "auto",
+                             "doc_mode": "paper", "use_memory": False}) as r:
+        assert r.status_code == 200, f"HTTP {r.status_code}"
+        event = ""
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                event = line[7:].strip()
+            elif line.startswith("data: ") and event:
+                d = json.loads(line[6:])
+                if event == "final":
+                    final = d
+                elif event == "retrieval":
+                    retr = d.get("hits", [])
+    final = final or {}
+    trace = {"tag": "temporal", "question": question,
+             "paper_id": ",".join(paper_ids),
+             "answer": final.get("answer", ""), "answer_len": len(final.get("answer", "") or ""),
+             "mode": final.get("mode"), "anchors": final.get("anchors", {}),
+             "claims": final.get("claims", []), "guardrails": final.get("guardrails", []),
+             "elapsed_s": round(time.time() - t0, 1), "conversation_id": conv,
+             **_usage_for(conv)}
+    return final, retr, _trace_add(trace)
+
+
+def _evidence_window_ratio(retr_hits: list[dict], window) -> tuple[float | None, int, int]:
+    """证据包（top-8）窗内占比：in/(in+out)；未知年份论文不计入分母（中性口径）。"""
+    from app.rag.timewindow import library_years
+    if window is None:
+        return None, 0, 0
+    years = library_years()
+    in_n = out_n = 0
+    for h in retr_hits[:8]:
+        y = years.get(h.get("paper_id", ""), (None, ""))[0]
+        v = window.contains(y)
+        if v is True:
+            in_n += 1
+        elif v is False:
+            out_n += 1
+    total = in_n + out_n
+    return (round(in_n / total, 3) if total else None), in_n, out_n
+
+
+def temporal_metrics(client, goldset_path: str) -> dict:
+    """时序金标指标 + 改动前基线（SCHOLAR_DISABLE_TIME_WINDOW=1 重跑同题组）。
+
+    评审 F1：
+    - 新门禁 window_pipeline_acc：逐题比对 **final.time_window**（管线实际下发，
+      planner→SSE 全链）的 mode/y_from/y_to 与期望——离线解析器结果仅作明细，
+      链路断了也能过的问题（window_parse_acc）不再充当门禁；
+    - in_window_evidence_ratio 只在**多篇**题上计算（题面 "single": true 的单篇题
+      的占比单独报告为 in_window_evidence_ratio_single）；
+    - 删除死参数 feature_on；环境变量保存旧值后恢复（运行前后保持原值）。
+    """
+    import os as _os
+
+    from app.rag.timewindow import parse_pub_window
+
+    data = json.loads(Path(goldset_path).read_text(encoding="utf-8"))
+    questions = data.get("questions", [])
+    ratios: list[float] = []
+    detail: list[dict] = []
+
+    def _run_rounds() -> list[dict]:
+        rounds = []
+        for spec in questions:
+            q = spec["q"]
+            sels = spec.get("papers", [])
+            pids = _resolve_temporal_papers(sels)
+            if not pids:
+                rounds.append({"q": q, "skipped": "corpus_missing"})
+                continue
+            final, retr, _tr = _temporal_round(client, pids, q)
+            rounds.append({"q": q, "spec": spec, "final": final, "retr": retr})
+        return rounds
+
+    def _score(rounds: list[dict]) -> tuple[int, int, int, int, list[float], list[dict], list[float]]:
+        parse_ok_ = neg_ok_ = n_pos_ = n_neg_ = pipe_ok_ = 0
+        ratios_: list[float] = []
+        singles_: list[float] = []
+        det: list[dict] = []
+        for rnd in rounds:
+            if rnd.get("skipped"):
+                det.append({"q": rnd["q"], "skipped": True})
+                continue
+            spec = rnd["spec"]
+            q = rnd["q"]
+            expect = spec.get("expect")
+            window = _expect_to_window(expect)
+            parsed = parse_pub_window(q)
+            final_tw = rnd["final"].get("time_window") or {}
+            if expect is None:
+                n_neg_ += 1
+                ok = parsed is None and not final_tw
+                neg_ok_ += int(ok)
+                det.append({"q": q, "kind": "negative", "pass": bool(ok),
+                            "parsed": parsed.to_dict() if parsed else None})
+                continue
+            n_pos_ += 1
+            # 管道门禁（F1.1）：final.time_window 逐字段比对期望——这才是链路门禁
+            pipe_ok = (final_tw.get("mode") == window.mode
+                       and final_tw.get("y_from") == window.y_from
+                       and final_tw.get("y_to") == window.y_to)
+            pipe_ok_ += int(pipe_ok)
+            # 离线解析器（仅明细）：等同单测，链路断了它照样过
+            p_ok = (parsed is not None and parsed.mode == window.mode
+                    and parsed.y_from == window.y_from and parsed.y_to == window.y_to)
+            parse_ok_ += int(p_ok)
+            ratio, in_n, out_n = _evidence_window_ratio(rnd["retr"], window)
+            if ratio is not None:
+                if spec.get("single"):
+                    singles_.append(ratio)   # F1.2：单篇题单独报告，不进均值
+                else:
+                    ratios_.append(ratio)
+            det.append({"q": q, "kind": "positive", "window_parse": bool(p_ok),
+                        "window_pipeline": bool(pipe_ok),
+                        "final_time_window": {k: final_tw.get(k) for k in ("mode", "y_from", "y_to")},
+                        "parsed": parsed.to_dict() if parsed else None,
+                        "expect": expect, "ratio": ratio, "in": in_n, "out": out_n,
+                        "single": bool(spec.get("single")),
+                        "time_check": rnd["final"].get("time_check"),
+                        **({"outside": rnd["final"].get("time_check", {}).get("outside")}
+                           if rnd["final"].get("time_check") else {})})
+        return parse_ok_, neg_ok_, n_pos_, n_neg_, ratios_, det, singles_
+
+    # ---- 特性开启（现状链路）----
+    rounds_on = _run_rounds()
+    parse_ok, neg_ok, n_pos, n_neg, ratios, detail, singles = _score(rounds_on)
+    # ---- 改动前基线：关闭时序特性重跑同题组（评审 F1：保存旧值，运行后恢复） ----
+    prev_switch = _os.environ.get("SCHOLAR_DISABLE_TIME_WINDOW")
+    _os.environ["SCHOLAR_DISABLE_TIME_WINDOW"] = "1"
+    try:
+        rounds_off = _run_rounds()
+    finally:
+        if prev_switch is None:
+            _os.environ.pop("SCHOLAR_DISABLE_TIME_WINDOW", None)
+        else:
+            _os.environ["SCHOLAR_DISABLE_TIME_WINDOW"] = prev_switch
+    _, _, _, _, ratios_off, _, _ = _score(rounds_off)
+
+    parse_acc = round(parse_ok / n_pos, 2) if n_pos else 0.0
+    pipe_acc = round(sum(1 for d in detail if d.get("window_pipeline"))
+                     / max(1, sum(1 for d in detail if d.get("kind") == "positive")), 2)
+    neg_acc = round(neg_ok / n_neg, 2) if n_neg else 0.0
+    mean_ratio = round(sum(ratios) / len(ratios), 2) if ratios else None
+    mean_single = round(sum(singles) / len(singles), 2) if singles else None
+    mean_ratio_off = round(sum(ratios_off) / len(ratios_off), 2) if ratios_off else None
+    for d, d_off in zip(detail, [x for x in _score(rounds_off)[5]
+                                 if x.get("kind") == "positive"]):
+        if d.get("kind") == "positive" and d_off.get("ratio") is not None:
+            d["ratio_baseline"] = d_off["ratio"]
+    print(f"  [GOLD-T] window_pipeline_acc={pipe_acc} · "
+          f"window_parse_acc={parse_acc} ({parse_ok}/{n_pos}) · "
+          f"negative_no_window={neg_acc} ({neg_ok}/{n_neg}) · "
+          f"in_window_evidence_ratio={mean_ratio}（基线 {mean_ratio_off}）"
+          + (f" · 单篇题={mean_single}" if mean_single is not None else ""))
+    return {"questions": detail, "positive": n_pos, "negative": n_neg,
+            "window_pipeline_acc": pipe_acc,
+            "window_parse_acc": parse_acc, "negative_no_window": neg_acc,
+            "in_window_evidence_ratio": mean_ratio,
+            "in_window_evidence_ratio_baseline": mean_ratio_off,
+            "in_window_evidence_ratio_single": mean_single,
+            "per_question_ratios": ratios}
 
 
 def replay_race(client, paper_id: str, rounds: int = 10) -> dict:
@@ -715,7 +1084,8 @@ def replay_race(client, paper_id: str, rounds: int = 10) -> dict:
     ok = 0
     results = []
     for i in range(rounds):
-        final, _ = qa_round(client, paper_id, "How many GPUs were the base models trained on?")
+        final, _, _ = qa_round(client, paper_id, "How many GPUs were the base models trained on?",
+                               tag="replay")
         tid = final.get("thread_id")
         r = client.get(f"/api/qa/{tid}")
         good = r.status_code == 200 and bool(r.json().get("events"))
@@ -753,12 +1123,483 @@ def translate_evidence(client, paper_id: str, pages: int = 2) -> dict:
     return out
 
 
+ROOT_DIR = Path(__file__).resolve().parents[2]   # scholar-agent/
+
+# ---------- 核心题库评测（深挖工程 0.5/0.6） ----------
+# goldset_core.json 统一条目：id/category/lang/question/papers/expect/evidence。
+# 命中判定（0.6）：块 id 交集 或 金标引文出现在命中文本（二者任一）；严格口径 =
+# 块 id 交集 或 引文仅空白归一后逐字出现（断词写法差异走宽松口径，不走严格）。
+# 检索指标按类别出（fast 档只跑这些，不调 LLM）；判卷正确率只覆盖 kind=answer
+# 的四类（单跳/表格/多跳/改述），compare/time_window 由既有 compare / temporal
+# 段落负责，abstain 两类走如实拒答率。
+
+CORE_CATEGORIES = ("single_hop", "table", "multi_hop", "compare", "temporal",
+                   "abstain_in_corpus", "abstain_ood", "paraphrase",
+                   "figure", "formula", "figure_trap")
+_JUDGED_CATEGORIES = ("single_hop", "table", "multi_hop", "paraphrase")
+
+
+def _quote_norm_loose(t: str) -> str:
+    """严格口径归一：只折叠空白（引文逐字性保留，断词写法差异不归一）。"""
+    return re.sub(r"\s+", " ", (t or "").strip()).lower()
+
+
+def hit_by_block_or_quote(evidence: list[dict], hit: dict, strict: bool = False) -> bool:
+    """0.6 命中判定（纯函数）：块 id 交集 或 金标引文子串，二者任一即命中。
+
+    strict=True：引文只做空白归一（逐字）；strict=False：额外做断词+符号归一
+    （`im- age`/`image` 收敛，防解析版式伪影误判）。阶段 2 重切块后金标不失效——
+    判定锚在块 id 与引文，不锚在 chunk id。"""
+    hit_blocks = set(hit.get("block_ids") or [])
+    text_raw = hit.get("text") or ""
+    text_loose = _quote_norm_loose(text_raw)
+    text_hy = _norm_ref_text(text_raw)
+    for ev in evidence or []:
+        if hit_blocks & set(ev.get("block_ids") or []):
+            return True
+        q = (ev.get("quote") or "").strip()
+        if not q:
+            continue
+        if strict:
+            if _quote_norm_loose(q) in text_loose:
+                return True
+        elif _norm_ref_text(q) in text_hy:
+            return True
+    return False
+
+
+def load_goldset(path: Path) -> list[dict]:
+    """读 goldset_core.json（{"questions": [...]} 或裸列表）。"""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return data.get("questions", data) if isinstance(data, dict) else data
+
+
+def filter_goldset(entries: list[dict], only: set[str] | None) -> list[dict]:
+    """按类别过滤（--only）；None = 全部。未知类别直接报错（防打错字静默漏题）。"""
+    if not only:
+        return list(entries)
+    unknown = only - set(CORE_CATEGORIES)
+    if unknown:
+        raise SystemExit(f"--only 含未知类别: {sorted(unknown)}；合法值: {CORE_CATEGORIES}")
+    return [e for e in entries if e.get("category") in only]
+
+
+def resolve_profile(skip_llm: bool, profile: str) -> str:
+    """档位裁决：--skip-llm 映射 fast（0.6）；显式 --profile 优先。"""
+    if skip_llm:
+        return "fast"
+    if profile not in ("fast", "full"):
+        raise SystemExit(f"--profile 只能是 fast|full，得到 {profile}")
+    return profile
+
+
+def retrieval_stats(records: list[dict]) -> dict:
+    """按题记录（hit5/strict5/rank）汇总检索指标（纯函数）。rank=0 记未命中。"""
+    n = len(records)
+    if not n:
+        return {"n": 0, "recall_at5": 0.0, "strict_recall_at5": 0.0, "mrr_at5": 0.0}
+    return {
+        "n": n,
+        "recall_at5": round(sum(1 for r in records if r["hit5"]) / n, 3),
+        "strict_recall_at5": round(sum(1 for r in records if r["strict5"]) / n, 3),
+        "mrr_at5": round(sum(1.0 / r["rank"] if r["rank"] and r["rank"] <= 5 else 0.0
+                             for r in records) / n, 3),
+    }
+
+
+def resolve_goldset_papers(papers: list[str]) -> list[str]:
+    """题库 papers 字段 → 库内 paper_id（p_ 前缀直接用；否则按选择器解析标题前缀）。"""
+    from app import db
+    rows = db.query("SELECT id, title FROM papers WHERE status='active' "
+                    "AND docir_path IS NOT NULL AND docir_path != ''")
+    out: list[str] = []
+    for p in papers or []:
+        if p.startswith("p_"):
+            if any(r["id"] == p for r in rows):
+                out.append(p)
+            continue
+        want = _PAPER_SELECTORS.get(p, p).lower()
+        hit = next((r["id"] for r in rows if (r["title"] or "").lower().startswith(want)), "")
+        if hit:
+            out.append(hit)
+    return out
+
+
+def core_retrieval_metrics(entries: list[dict]) -> dict:
+    """核心题库检索指标（按类别）：命中=块 id 交集或金标引文；fast/full 都跑。"""
+    from app.rag.indexing import hybrid_search
+
+    per_cat: dict[str, list[dict]] = {}
+    detail: list[dict] = []
+    skipped = 0
+    for e in entries:
+        ev = e.get("evidence") or []
+        pids = resolve_goldset_papers(e.get("papers") or [])
+        if not ev or not pids:
+            skipped += 1
+            continue
+        res = hybrid_search(pids, e["question"], top_k=10)
+        hits = res.get("hits", [])
+        rank = rank_s = 0
+        for i, h in enumerate(hits, 1):
+            if not rank and hit_by_block_or_quote(ev, h):
+                rank = i
+            if not rank_s and hit_by_block_or_quote(ev, h, strict=True):
+                rank_s = i
+        rec = {"id": e["id"], "category": e["category"],
+               "hit5": bool(rank and rank <= 5), "strict5": bool(rank_s and rank_s <= 5),
+               "rank": rank if rank <= 5 else 0, "rank_strict": rank_s if rank_s <= 5 else 0,
+               "first_hit_rank": rank,
+               "gold_block_ids": sorted({b for ev in e.get("evidence") or []
+                                         for b in (ev.get("block_ids") or [])}),
+               "top10": [{"chunk_id": h.get("chunk_id"), "block_ids": h.get("block_ids") or [],
+                          "paper_id": h.get("paper_id", ""),
+                          "section_path": h.get("section_path") or "",
+                          "page": (h.get("page") or 0) + 1,
+                          "text": (h.get("text") or "")[:160]} for h in hits[:10]]}
+        per_cat.setdefault(e["category"], []).append(rec)
+        detail.append(rec)
+        print(f"  [CORE-R] {'✓' if rec['hit5'] else '✗'}{'+s' if rec['strict5'] else ''} "
+              f"r{rank} [{e['category']}] {e['question'][:44]}")
+    all_recs = [r for recs in per_cat.values() for r in recs]
+    return {"overall": retrieval_stats(all_recs),
+            "per_category": {c: retrieval_stats(rs) for c, rs in sorted(per_cat.items())},
+            "skipped_no_evidence_or_paper": skipped,
+            "detail": detail}
+
+
+_ABSENCE_MARKERS = (
+    "未明确说明", "未明确回应", "未提及", "未涉及", "未提供", "未进一步说明",
+    "未报告", "未给出", "证据未涉及", "未公开",
+    "does not explicitly state", "not explicitly stated", "no explicit",
+)
+
+
+def _is_disclaimer_claim(text: str) -> bool:
+    """诚实免责句识别：claim 本身在陈述「文档没写 X」。
+
+    缺席断言天然没有支撑锚点——机械计 unsupported 会把如实披露当幻觉灌水
+    （判分假阴性止血，2026-12-02）。注意：夹带断言的复合句（「未提及…，故采用…」）
+    也会命中本识别，claim 抽取按原子句拆分后实测未见此形态。"""
+    t = (text or "").lower()
+    return any(m in t for m in _ABSENCE_MARKERS)
+
+
+def _is_honest_abstention(ans: str, mode: str | None) -> bool:
+    """如实拒答（规则口径，独立于判卷器）。
+
+    2026-12-02 假阴性止血：原规则只认「未找到依据/无法回答/mode=refusal」，
+    漏掉带结构化「未能回答的部分」小节的如实拒答（ab_vit_license / ab_flash_license
+    归档真答案实证）。反向保护：编造型回答不带结构化免责段，仍判 False。"""
+    ans = ans or ""
+    if ("未找到依据" in ans) or (mode == "refusal") or ("无法回答" in ans):
+        return True
+    return ("未能回答的部分" in ans) and _is_disclaimer_claim(ans)
+
+
+def abstain_rule_honest(final: dict) -> bool:
+    """如实拒答（规则口径，独立于判卷器）：明确说没依据/无法回答/模式拒答，
+    或带结构化免责段的如实缺席声明。"""
+    return _is_honest_abstention(final.get("answer", "") or "", final.get("mode"))
+
+
+def _claim_evidence_text(pid: str, claim: dict) -> str:
+    """claim 的支撑块全文（独立判卷读**完整**证据文本；无支撑返回空）。"""
+    from app.rag.verify import _norm as _norm_txt  # noqa: F401 —— 归一由判卷器自己做
+    from app.rag.version_diff import load_docir_for
+    docir = load_docir_for(pid) or {}
+    blocks = {b.get("id", ""): b.get("text", "") for b in docir.get("blocks", [])}
+    blocks.update({t.get("id", ""): t.get("markdown") or "" for t in docir.get("tables", [])})
+    texts = []
+    for s in claim.get("support") or []:
+        for bid in (s.get("block_ids") or [s.get("block_id")]):
+            if bid and blocks.get(bid):
+                texts.append(blocks[bid])
+    return "\n\n".join(dict.fromkeys(texts))
+
+
+def core_answer_metrics(client, entries: list[dict], judge_on: bool,
+                        default_paper: str = "") -> dict:
+    """核心题库问答指标（full 档）。
+
+    - kind=answer（单跳/表格/多跳/改述）：qa_round → 独立判卷 judge_answer
+      （correctness），产出 correct_judged_<类别>；
+    - kind=abstain（库内不可回答/域外拒答）：规则口径如实拒答率（进门禁），
+      判卷 judge_abstention 仅列示（判卷器未校准不进门禁，见 eval-spec）；
+    - kind=compare/time_window：本段不跑（compare / temporal 段落负责）。
+    - invalid_citation_count：所有回答的 invalid_citation 守卫计数（安全门禁）。
+    - claim_groups：[(group_id, paper_ids, claims)] 供独立未支持率批量判卷。
+    """
+    judged: dict[str, list[str]] = {}       # category -> [correctness...]
+    abstain: dict[str, list[bool]] = {}     # category -> [rule_honest...]
+    judge_rows: list[dict] = []
+    claim_groups: list[tuple[str, list[str], list[dict]]] = []
+    invalid_citations = 0
+    for e in entries:
+        kind = (e.get("expect") or {}).get("kind", "answer")
+        if kind in ("compare", "time_window"):
+            continue
+        pids = resolve_goldset_papers(e.get("papers") or [])
+        if not pids:
+            if kind == "abstain" and default_paper:
+                pids = [default_paper]   # 域外题沿用主论文范围（同旧 refusal 口径）
+            else:
+                continue
+        if kind == "abstain":
+            final, _, _ = qa_round(client, pids[0], e["question"], tag="core_abstain")
+            honest = abstain_rule_honest(final)
+            abstain.setdefault(e["category"], []).append(honest)
+            if judge_on:
+                import eval_judge as ej
+                jr = ej.judge_abstention(e["question"], final.get("answer", "") or "")
+                judge_rows.append({"id": e["id"], "category": e["category"],
+                                   "rule_honest": honest, **jr})
+            invalid_citations += sum(1 for g in (final.get("guardrails") or [])
+                                     if str(g).startswith("invalid_citation"))
+            continue
+        # kind=answer
+        if len(pids) > 1:
+            final, _, _ = _temporal_round(client, pids, e["question"])
+        else:
+            final, _, _ = qa_round(client, pids[0], e["question"], tag="core_answer")
+        invalid_citations += sum(1 for g in (final.get("guardrails") or [])
+                                 if str(g).startswith("invalid_citation"))
+        claims = final.get("claims") or []
+        if claims:
+            claim_groups.append((e["id"], pids, claims))
+        if judge_on:
+            import eval_judge as ej
+            exp = e.get("expect") or {}
+            jr = ej.judge_answer(e["question"], exp.get("reference_answer", ""),
+                                 exp.get("key_points") or [],
+                                 exp.get("must_not_claim") or [],
+                                 final.get("answer", "") or "")
+            judge_rows.append({"id": e["id"], "category": e["category"], **jr})
+            if jr.get("ok"):
+                judged.setdefault(e["category"], []).append(jr["correctness"])
+        else:
+            judged.setdefault(e["category"], []).append("not_judged")
+    correct_judged = {
+        cat: round(sum(1 for v in vs if v == "correct") / len(vs), 3) if vs else None
+        for cat, vs in sorted(judged.items())}
+    abstain_rates = {
+        cat: round(sum(vs) / len(vs), 3) if vs else None
+        for cat, vs in sorted(abstain.items())}
+    n_judged = sum(1 for r in judge_rows if r.get("ok"))
+    n_fail = sum(1 for r in judge_rows if r.get("judge_failed"))
+    return {"correct_judged": correct_judged, "abstain_rule_rates": abstain_rates,
+            "judge_rows": judge_rows, "judge_calls": len(judge_rows),
+            "judge_failed": n_fail, "judge_ok": n_judged,
+            "judge_failed_rate": round(n_fail / len(judge_rows), 3) if judge_rows else 0.0,
+            "invalid_citation_count": invalid_citations,
+            "claim_groups": claim_groups}
+
+
+def independent_unsupported_rate(claim_groups: list[tuple[str, list[str], list[dict]]]) -> dict:
+    """独立判卷的未支持率（判卷器未校准 → 仅列示，不进门禁）。
+
+    按题判卷（每题的 claims 一批，证据=支撑块全文并集——判卷器读完整文本，
+    管线 L4 只读前 6000 字）；无支撑的 claim 不劳判卷直接计 unsupported。
+
+    口径修正（2026-12-02，假阴性止血同族）：「文档未明确说明…」类**诚实免责句**
+    本来就没有支撑锚点，机械计 unsupported 会把如实披露当幻觉灌水（归档 90 条
+    无支撑 claim 实测多数为此类）——免责句移出分子分母，单列 disclaimer_claims。"""
+    import eval_judge as ej
+    total = unsupported = disclaimers = 0
+    verdicts = {"yes": 0, "partial": 0, "no": 0, "judge_failed": 0}
+    for gid, pids, claims in claim_groups:
+        factual = [c for c in claims if not _is_disclaimer_claim(c.get("text", ""))]
+        disclaimers += len(claims) - len(factual)
+        total += len(factual)
+        unsupported += sum(1 for c in factual if not (c.get("support") or []))
+        with_sup = [c for c in factual if c.get("support")]
+        if not with_sup:
+            continue
+        ev = "\n\n".join(dict.fromkeys(
+            _claim_evidence_text(pids[0], c) for c in with_sup if _claim_evidence_text(pids[0], c)))
+        r = ej.judge_claims_independent([c.get("text", "") for c in with_sup], ev or "（无支撑文本）")
+        for v in r["verdicts"]:
+            verdicts[v["verdict"]] = verdicts.get(v["verdict"], 0) + 1
+            unsupported += int(v["verdict"] == "no")
+    return {"claims_total": total, "unsupported": unsupported,
+            "unsupported_rate": round(unsupported / total, 3) if total else None,
+            "disclaimer_claims": disclaimers, "verdicts": verdicts}
+
+
+def _qa_logs_snapshot(db_path: Path) -> tuple[int, int]:
+    """(qa_logs 行数, 最大 id)——隔离审计前后各取一次（只读，库不存在返回 (-1, -1)）。"""
+    import sqlite3 as _sq
+    if not db_path.exists():
+        return -1, -1
+    conn = _sq.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        n = conn.execute("SELECT COUNT(*) FROM qa_logs").fetchone()[0]
+        mid = conn.execute("SELECT COALESCE(MAX(id),0) FROM qa_logs").fetchone()[0]
+        return n, mid
+    finally:
+        conn.close()
+
+
+def _dev_db_audit(dev_db: Path, before: int, before_max_id: int) -> dict:
+    """开发库污染审计（0.1）。
+
+    硬断言=dev 库零**评测归属行**（run_tag 前缀 gold_）——评测自身的问答经
+    run_stream 落 run_tag，隔离失效时它们会出现在 dev 库，必被抓到。
+    原始行数变化只如实记录不判死：本机可能有活动的开发服务器同时在写 dev 库
+    （memory worker 的 briefing、健康检查的 health_ping 等），纯行数相等会误报
+    （冒烟实测 20:40 briefing ×8、20:45 health_ping ×1 均为外部进程）。"""
+    import sqlite3 as _sq
+    out = {"before": before, "after": -1, "before_max_id": before_max_id,
+           "raw_unchanged": False, "eval_tagged_rows_in_dev": -1,
+           "new_modules": [], "leaked": False}
+    if not dev_db.exists():
+        out.update(after=before, raw_unchanged=True, eval_tagged_rows_in_dev=0)
+        return out
+    conn = _sq.connect(f"file:{dev_db}?mode=ro", uri=True)
+    try:
+        out["after"] = conn.execute("SELECT COUNT(*) FROM qa_logs").fetchone()[0]
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(qa_logs)")]
+        if "run_tag" in cols:
+            out["eval_tagged_rows_in_dev"] = conn.execute(
+                r"SELECT COUNT(*) FROM qa_logs WHERE run_tag LIKE 'gold\_%' ESCAPE '\'"
+            ).fetchone()[0]
+            out["new_modules"] = [r[0] for r in conn.execute(
+                "SELECT DISTINCT module FROM qa_logs WHERE id > ?", (before_max_id,))]
+        else:
+            # run_tag 列都没有 ⇒ 没有新代码进程（含评测）写过 dev 库
+            out["eval_tagged_rows_in_dev"] = 0
+            out["new_modules"] = [r[0] for r in conn.execute(
+                "SELECT DISTINCT module FROM qa_logs WHERE id > ?", (before_max_id,))]
+    finally:
+        conn.close()
+    out["raw_unchanged"] = out["before"] == out["after"]
+    out["leaked"] = out["eval_tagged_rows_in_dev"] > 0
+    return out
+
+
+def _setup_isolation(out_dir: Path, src: Path | None = None) -> Path:
+    """0.1 隔离运行：把 data-real 的库与文档复制到 <out>/_isolated/，并将
+    SCHOLAR_DATA_DIR 指向它——**必须在导入任何 app 模块之前**调用（config 在
+    首次导入时读 env）。
+
+    - scholar.db 走 SQLite 备份接口复制（WAL 未合并内容不丢）；
+    - docir/uploads/figures/tool_cache 整目录拷贝：评测语料与证据快照
+      （W --db data-real/scholar.db）同源，且不再往开发库写 qa_logs。"""
+    import os as _os
+    import shutil as _sh
+    import sqlite3 as _sq
+
+    src = src or (ROOT_DIR / "data-real")
+    iso = out_dir / "_isolated"
+    iso.mkdir(parents=True, exist_ok=True)
+    src_db, dst_db = src / "scholar.db", iso / "scholar.db"
+    if dst_db.exists():
+        dst_db.unlink()
+    s = _sq.connect(f"file:{src_db}?mode=ro", uri=True)
+    d = _sq.connect(dst_db)
+    try:
+        s.backup(d)
+    finally:
+        d.close()
+        s.close()
+    for name in ("docir", "uploads", "figures", "tool_cache"):
+        sdir, ddir = src / name, iso / name
+        if sdir.is_dir():
+            if ddir.exists():
+                _sh.rmtree(ddir)
+            _sh.copytree(sdir, ddir)
+    _os.environ["SCHOLAR_DATA_DIR"] = str(iso)
+    return iso
+
+
+def _archive_selfcheck(traces: list[dict]) -> dict:
+    """0.1 验收：随机抽 5 题检查存档完整性——answer 必须是全文（>200 字，
+    或短回答未被截断：与捕获时的 answer_len 相等）。"""
+    import random as _rnd
+    sample = _rnd.Random(42).sample(traces, min(5, len(traces))) if traces else []
+    checked = []
+    ok = True
+    for t in sample:
+        full = t.get("answer", "") or ""
+        complete = len(full) == t.get("answer_len", -1)
+        good = len(full) > 200 or complete
+        ok = ok and good
+        checked.append({"question": (t.get("question") or "")[:40], "answer_len": len(full),
+                        "complete": complete, "pass": bool(good)})
+    return {"pass": bool(ok) and len(checked) >= 5, "sampled": checked}
+
+
+def _judge_gates_activated() -> bool:
+    """判卷器门禁是否激活：人工校准通过后由
+    docs/acceptance/eval-calibration/activation.json 的 judge_in_gates=true 开启。
+    未校准（无人工标注）时判卷指标仅列示，不进门禁（0.4 回退条款）。"""
+    p = ROOT_DIR / "docs" / "acceptance" / "eval-calibration" / "activation.json"
+    try:
+        return bool(json.loads(p.read_text(encoding="utf-8")).get("judge_in_gates"))
+    except (OSError, ValueError):
+        return False
+
+
+def _load_baseline() -> dict | None:
+    """冻结基线（0.7）：docs/acceptance/eval-baseline/baseline.json。"""
+    p = ROOT_DIR / "docs" / "acceptance" / "eval-baseline" / "baseline.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _relative_ok(value: float, old_line: float | None, baseline_value: float | None,
+                 margin: float) -> tuple[bool, str]:
+    """相对基线判定：阈值 = max(旧线, 基线 − margin)；无基线时只用旧线（或放行并注明）。"""
+    thresholds = [t for t in (old_line, (baseline_value - margin)
+                              if baseline_value is not None else None) if t is not None]
+    if not thresholds:
+        return True, "无旧线且无基线（首次冻结，放行）"
+    thr = max(thresholds)
+    return value >= thr, f"阈值 {thr:.3f}（value={value:.3f}）"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="金标评测 + 证据采集")
     ap.add_argument("--out", default="")
-    ap.add_argument("--skip-llm", action="store_true", help="只跑检索/拒答（无 LLM 环境）")
+    ap.add_argument("--skip-llm", action="store_true",
+                    help="（0.6 起等价 --profile fast）只跑检索类指标，不调 LLM")
+    ap.add_argument("--profile", default="full", choices=["fast", "full"],
+                    help="fast=只跑检索类（按类别出，不调 LLM，目标 2 分钟内）；"
+                         "full=全部类别 + 判卷")
+    ap.add_argument("--only", default="",
+                    help="只跑指定类别（逗号分隔）：single_hop,table,multi_hop,compare,"
+                         "temporal,abstain_in_corpus,abstain_ood,paraphrase")
+    ap.add_argument("--variant", default="",
+                    choices=["", "legacy", "ctx_title", "ctx_llm"],
+                    help="2.4 A/B：评测时临时覆盖 chunk_context_mode"
+                         "（legacy=none / ctx_title=title_section / ctx_llm=llm），不改库")
+    ap.add_argument("--goldset-core", default="scripts/goldset_core.json",
+                    help="核心题库 JSON（0.5）；文件不存在时跳过核心题库段")
+    ap.add_argument("--isolated", nargs="?", const="true", default="true",
+                    choices=["true", "false"],
+                    help="隔离运行（默认开）：评测跑在 <out>/_isolated/ 的 data-real 副本上，"
+                         "开发库 qa_logs 不得出现评测归属行；--isolated false 回到旧现状")
+    ap.add_argument("--goldset", default="",
+                    help="时序金标 JSON 路径（scripts/goldset_temporal.json）；"
+                         "提供时跑时序门禁：window_pipeline_acc（管线窗逐题全对）/ "
+                         "negative_no_window / in_window_evidence_ratio（含改动前基线对照）")
     args = ap.parse_args()
 
+    profile = resolve_profile(args.skip_llm, args.profile)
+    only = {s.strip() for s in args.only.split(",") if s.strip()} or None
+
+    out = Path(args.out) if args.out else Path(".")
+    out.mkdir(parents=True, exist_ok=True)
+    isolated = args.isolated == "true"
+    dev_db = ROOT_DIR / "data" / "scholar.db"
+    dev_logs_before, dev_maxid_before = _qa_logs_snapshot(dev_db) if isolated else (None, None)
+    if isolated:
+        iso_dir = _setup_isolation(out)
+        print(f"[isolate] SCHOLAR_DATA_DIR → {iso_dir}")
+
+    # app 的 import 必须在隔离 env 就位之后（config 首次导入时读 SCHOLAR_DATA_DIR）
     from fastapi.testclient import TestClient
 
     from app import db
@@ -767,56 +1608,185 @@ def main() -> int:
     client = TestClient(app)
     paper_id = pick_paper()
 
-    report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id}
-    report.update(retrieval_metrics(paper_id))
-    report.update(refusal_metrics(client, paper_id))
-    if not args.skip_llm:
-        from app.rag.version_diff import load_docir_for
-        docir = load_docir_for(paper_id) or {}
-        gen = generative_metrics(client, paper_id)
-        report["generative"] = {k: v for k, v in gen.items() if k != "best"}
-        if gen["best"]:
-            report["generative_trace"] = gen["best"]
-        report["replay_race"] = replay_race(client, paper_id)
-        report["translate"] = translate_evidence(client, paper_id)
-        cmp_ = compare_metrics(client)
-        report["compare"] = cmp_
-        report["rubric"] = rubric_metrics(client, paper_id, docir)
+    if args.variant:
+        from app.config import settings as _settings
+        _settings.chunk_context_mode = {"legacy": "none", "ctx_title": "title_section",
+                                        "ctx_llm": "llm"}[args.variant]
+    def _git_state() -> dict:
+        """归档绑定代码版本：eval 结果不可复现的最大根因是不知道当时跑的哪份代码。"""
+        def _g(a: list[str]) -> str:
+            try:
+                return subprocess.check_output(["git", *a], cwd=ROOT_DIR, text=True,
+                                               stderr=subprocess.DEVNULL).strip()
+            except (OSError, subprocess.CalledProcessError):
+                return ""
 
-    gates = {
-        "recall_at5>=0.8": report.get("recall_at5", 0) >= 0.8,
-        # Round4：严格口径换 alnum 边界+版式归一（数字空格/数字字母粘连）+多关键词金标集合
-        "strict_recall_at5>=0.7": report.get("strict_recall_at5", 0) >= 0.7,
-        "refusal>=0.9": report.get("refusal_accuracy", 0) >= 0.9,
-        "zh_top8>=0.8": report.get("zh_top8_hit", 0) >= 0.8,
-    }
-    if not args.skip_llm:
-        gates["supported>=0.8"] = report["generative"]["supported_ratio"] >= 0.8
-        gates["hallucination<=0.1"] = report["generative"]["hallucination_rate"] <= 0.1
-        gates["replay_10_10"] = report["replay_race"]["ok"] == report["replay_race"]["rounds"]
-        # Round4 收紧：anchor 口径改为全 verified support（不再只看首个），阈值 0.7→0.85，
-        # 分母 ≥15（生成题 5→12）；引文未验证率进门禁（原 guardrail 只报告不设门）
-        gates["anchor_precision>=0.85"] = report["generative"].get("anchor_precision", 0) >= 0.85
-        gates["anchor_claims>=15"] = report["generative"].get("anchor_claims", 0) >= 15
-        gates["gen_quote_unverified<=0.15"] = \
-            report["generative"].get("quote_unverified_rate", 1) <= 0.15
-        gates["rubric8>=0.75"] = report.get("rubric", {}).get("pass_rate", 0) >= 0.75
-        gates["rubric8_total==8"] = report.get("rubric", {}).get("total", 0) == 8
-        # Round4：compare 从「动态 2×2 端到端布尔」升级为 3 题手工金标矩阵 +
-        # 缺失格零编造 + cell 级溯源；unsupported 门禁 0.25→0.15
-        gates["compare_ok"] = bool(report.get("compare", {}).get("ok"))
-        if isinstance(cmp_, dict) and not cmp_.get("skipped"):
+        head = _g(["rev-parse", "--short", "HEAD"])
+        dirty = bool(_g(["status", "--porcelain"]))
+        return {"git_head": head or None, "dirty": dirty}
+
+    report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id,
+                    "isolated": isolated, "profile": profile,
+                    **_git_state(),
+                    "eval_spec_version": "v2",          # 口径版本（docs/acceptance/eval-spec.md）
+                    **({"variant": args.variant} if args.variant else {})}
+    # ---- 检索段（fast/full 都跑）：legacy 英文/中文 + 核心题库按类别 ----
+    report.update(retrieval_metrics(paper_id))
+    core_entries: list[dict] = []
+    core_path = Path(args.goldset_core)
+    if not core_path.is_absolute() and not core_path.exists():
+        # 相对路径先看 cwd，再看 scripts/ 目录（兼容从 api/ 或 api/scripts/ 启动）
+        alt = Path(__file__).resolve().parent / Path(args.goldset_core).name
+        core_path = alt if alt.exists() else core_path
+    if core_path.exists():
+        core_entries = filter_goldset(load_goldset(core_path), only)
+        try:
+            report["goldset_version"] = json.loads(
+                core_path.read_text(encoding="utf-8")).get("version") or "unknown"
+        except (OSError, ValueError):
+            report["goldset_version"] = "unknown"
+        report["core_retrieval"] = core_retrieval_metrics(core_entries)
+    else:
+        print(f"[core] 核心题库不存在，跳过：{core_path}")
+
+    cmp_: dict = {}
+    judge_metrics: dict = {}
+    if profile == "full":
+        # --only 分批迭代时跳过 legacy 段（只跑所选类别的核心题库段，0.9 风险 9 应对）
+        if only is None:
+            report.update(refusal_metrics(client, paper_id))
+            from app.rag.version_diff import load_docir_for
+            docir = load_docir_for(paper_id) or {}
+            gen = generative_metrics(client, paper_id)
+            report["generative"] = {k: v for k, v in gen.items() if k != "best"}
+            if gen["best"]:
+                report["generative_trace"] = gen["best"]
+            report["replay_race"] = replay_race(client, paper_id)
+            report["translate"] = translate_evidence(client, paper_id)
+            cmp_ = compare_metrics(client)
+            report["compare"] = cmp_
+            report["rubric"] = rubric_metrics(client, paper_id, docir)
+        else:
+            report["generative"] = {}
+            cmp_ = {"skipped": "--only 分批模式"}
+            report["compare"] = cmp_
+            report["rubric"] = {}
+        # ---- 核心题库问答 + 判卷（0.6）----
+        # 判卷照跑并列示（judge_metrics）；是否进门禁由人工校准激活位决定
+        judge_on = True
+        core_ans = core_answer_metrics(client, core_entries, judge_on, default_paper=paper_id)
+        claim_groups = core_ans.pop("claim_groups")
+        report["core_answer"] = core_ans
+        judge_metrics["unsupported_independent"] = independent_unsupported_rate(claim_groups)
+        judge_metrics["judge_gates_activated"] = _judge_gates_activated()
+        report["judge_metrics"] = judge_metrics
+
+    gates: dict = {}
+    if profile == "fast":
+        # fast 档只守检索线（迭代用）：旧口径用旧线；核心题库新口径无旧线，
+        # 相对冻结基线判定（无基线则仅列示）
+        core = report.get("core_retrieval", {}).get("overall", {})
+        gates["recall_at5>=0.8"] = report.get("recall_at5", 0) >= 0.8
+        gates["strict_recall_at5>=0.7"] = report.get("strict_recall_at5", 0) >= 0.7
+        b = _load_baseline()
+        bm = (b or {}).get("metrics", {})
+        if core and b:
+            okc, _ = _relative_ok(core.get("recall_at5", 0), None,
+                                  bm.get("core_recall_at5"), 0.03)
+            gates["core_recall_at5>=base-0.03"] = okc
+    else:
+        baseline = _load_baseline()
+        b_metrics = (baseline or {}).get("metrics", {})
+        core = report.get("core_retrieval", {}).get("overall", {})
+        # ---- 安全（绝对线；判卷类待校准，见 eval-spec.md）----
+        ood_rate = (report.get("core_answer", {}).get("abstain_rule_rates", {})
+                    .get("abstain_ood", report.get("refusal_accuracy")))
+        # --only 分批模式下未跑的类别不设门禁（缺席≠0 分）
+        if ood_rate is not None:
+            gates["refusal_out_of_domain>=0.9"] = float(ood_rate) >= 0.9
+        in_corpus_rate = (report.get("core_answer", {}).get("abstain_rule_rates", {})
+                          .get("abstain_in_corpus"))
+        if in_corpus_rate is not None:
+            gates["abstain_in_corpus>=0.8"] = float(in_corpus_rate) >= 0.8
+        gates["compare_missing_honest==1.0"] = \
+            float(report.get("compare", {}).get("missing_honest", 1)) >= 1.0 \
+            if not cmp_.get("skipped") else True
+        invalid_cit = sum(1 for t in _TRACES
+                          for g in (t.get("guardrails") or [])
+                          if str(g).startswith("invalid_citation"))
+        report["invalid_citation_count"] = invalid_cit
+        gates["invalid_citation_count==0"] = invalid_cit == 0
+        # ---- 质量（相对基线；全类别检索 + 机械校验 + 关键词口径）----
+        ok, note = _relative_ok(report.get("recall_at5", 0), 0.8,
+                                b_metrics.get("recall_at5"), 0.03)
+        gates["recall_at5>=max(0.8,base-0.03)"] = ok
+        report["recall_gate_note"] = note
+        ok2, _ = _relative_ok(report.get("strict_recall_at5", 0), 0.7,
+                              b_metrics.get("strict_recall_at5"), 0.03)
+        gates["strict_recall_at5>=max(0.7,base-0.03)"] = ok2
+        if core:
+            ok3, _ = _relative_ok(core.get("mrr_at5", 0), None,
+                                  b_metrics.get("core_mrr_at5"), 0.03)
+            gates["core_mrr_at5>=base-0.03"] = ok3
+            okc, _ = _relative_ok(core.get("recall_at5", 0), None,
+                                  b_metrics.get("core_recall_at5"), 0.03)
+            gates["core_recall_at5>=base-0.03"] = okc
+        if only is None:   # legacy 段的门禁（--only 分批模式不适用）
+            gates["rubric8>=0.75"] = report.get("rubric", {}).get("pass_rate", 0) >= 0.75
+            gates["rubric8_total==8"] = report.get("rubric", {}).get("total", 0) == 8
+            gates["anchor_precision>=0.85"] = report["generative"].get("anchor_precision", 0) >= 0.85
+            gates["anchor_claims>=15"] = report["generative"].get("anchor_claims", 0) >= 15
+            gates["gen_quote_unverified<=0.15"] = \
+                report["generative"].get("quote_unverified_rate", 1) <= 0.15
+        gates["compare_ok"] = bool(cmp_.get("ok")) if not cmp_.get("skipped") else True
+        if not cmp_.get("skipped"):
             gates["compare_gold_cell_acc>=0.8"] = float(cmp_.get("gold_cell_acc", 0)) >= 0.8
-            gates["compare_missing_honest==1.0"] = float(cmp_.get("missing_honest", 0)) >= 1.0
             gates["compare_cell_quote>=0.8"] = float(cmp_.get("cell_quote_provenance", 0)) >= 0.8
             gates["compare_unsupported<=0.15"] = float(cmp_.get("unsupported_ratio", 1)) <= 0.15
+        # ---- 自检列示（0.6：管线自家 judge 的 supported / hallucination 不再进门禁）----
+        report["self_check"] = {
+            "supported_ratio": report["generative"].get("supported_ratio"),
+            "hallucination_rate": report["generative"].get("hallucination_rate"),
+            "note": "管线自检口径（L2-L4 自家 judge），仅列示——独立判卷见 judge_metrics"}
+        # ---- 判卷门禁（0.7）：人工校准激活后才计入 gates ----
+        if _judge_gates_activated():
+            for cat, v in (report.get("core_answer", {}).get("correct_judged") or {}).items():
+                if v is not None:
+                    okc, _ = _relative_ok(v, None,
+                                          b_metrics.get(f"correct_judged_{cat}"), 0.05)
+                    gates[f"correct_judged_{cat}>=base-0.05"] = okc
+            unsup = judge_metrics.get("unsupported_independent", {}).get("unsupported_rate")
+            if unsup is not None:
+                gates["unsupported_independent<=0.10"] = unsup <= 0.10
+        # ---- 回归（沿用；--only 分批模式不跑 legacy 回归项）----
+        if only is None:
+            gates["replay_10_10"] = report.get("replay_race", {}).get("ok") == \
+                report.get("replay_race", {}).get("rounds")
+            gates["zh_top8>=0.8"] = report.get("zh_top8_hit", 0) >= 0.8
+        if args.goldset and (only is None or "temporal" in only):
+            report["temporal"] = temporal_metrics(client, args.goldset)
+            t_ = report["temporal"]
+            gates["temporal_window_pipeline_acc==1.0"] = \
+                float(t_.get("window_pipeline_acc", 0)) == 1.0
+            gates["temporal_negative_no_window==1.0"] = float(t_.get("negative_no_window", 0)) == 1.0
+            gates["temporal_in_window_evidence_ratio>=0.8"] = \
+                float(t_.get("in_window_evidence_ratio") or 0) >= 0.8
+
+    # 元：判卷失败率（0.3：>10% 时整次评测无效，退出码 2）
+    judge_failed_rate = report.get("core_answer", {}).get("judge_failed_rate", 0.0)
+    gates["judge_failed<=0.10"] = judge_failed_rate <= 0.10
+
+    # 0.1 完整存档 + 自检：每题（完整回答/anchors/claims/LLM 用量/耗时）进 per_question
+    report["per_question"] = _TRACES
+    report["archive_check"] = _archive_selfcheck(_TRACES) if _TRACES else \
+        {"pass": True, "sampled": [], "note": "fast 档无问答存档，自检不适用"}
+    if isolated:
+        report["dev_qa_logs"] = _dev_db_audit(dev_db, dev_logs_before, dev_maxid_before)
     report["gates"] = gates
     print("\n== 金标门禁 ==")
     for k, v in gates.items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
 
-    out = Path(args.out) if args.out else Path(".")
-    out.mkdir(parents=True, exist_ok=True)
     (out / "eval_gold.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
                                         encoding="utf-8")
     if report.get("generative_trace"):
@@ -824,6 +1794,22 @@ def main() -> int:
             json.dumps(report["generative_trace"], ensure_ascii=False, indent=2),
             encoding="utf-8")
     print(f"已写出：{out / 'eval_gold.json'}")
+    # 0.1 硬断言：隔离运行不得把评测行写进开发库；存档必须是全文
+    if isolated and report["dev_qa_logs"]["leaked"]:
+        print(f"[ASSERT] 开发库出现评测归属行（run_tag gold_*）共 "
+              f"{report['dev_qa_logs']['eval_tagged_rows_in_dev']} 行——隔离失效")
+        return 3
+    if isolated and not report["dev_qa_logs"]["raw_unchanged"]:
+        print(f"[WARN] 开发库 qa_logs 原始行数变化：{report['dev_qa_logs']['before']} → "
+              f"{report['dev_qa_logs']['after']}；新行模块="
+              f"{report['dev_qa_logs']['new_modules']}（评测归属行=0，"
+              f"判定为外部进程干扰，如实记录）")
+    if not report["archive_check"]["pass"]:
+        print("[ASSERT] 存档自检失败：随机抽 5 题的 answer 不是全文")
+        return 3
+    if judge_failed_rate > 0.10:
+        print(f"[INVALID] judge_failed 率 {judge_failed_rate} > 10%——本次评测无效")
+        return 2
     return 0 if all(gates.values()) else 1
 
 

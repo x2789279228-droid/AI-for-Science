@@ -168,10 +168,11 @@ def test_minhash_unrelated_text_low_similarity():
     assert est < 0.2, f"无关文本不得被 MinHash 误判为相似：{est:.3f}"
 
 
-# 真实 UDL v1/v7 DocIR（仓库 data/docir 只读样例；CI 无数据时跳过）
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-_UDL_V7 = _REPO_ROOT / "data" / "docir" / "p_5e84333e8e1d.json"
-_UDL_V1 = _REPO_ROOT / "data" / "docir" / "p_a19a95dbf468.json"
+# 真实 Attention v1/v7 DocIR 冻结夹具（同族对：官方去重演示语料；随仓库分发，CI 必跑）。
+# 旧实现指向 data/docir 的运行期 ID（p_a19a95dbf468 被清理后永久 skip）——改冻结夹具后不再漂移。
+_FIXTURES = Path(__file__).resolve().parent / "fixtures_dedup"
+_V7 = _FIXTURES / "attention_v7.docir.json"
+_V1 = _FIXTURES / "attention_v1.docir.json"
 
 
 def _docir_full_text(path: Path) -> str:
@@ -179,13 +180,13 @@ def _docir_full_text(path: Path) -> str:
     return fp.strip_boilerplate([(b.get("text") or "") for b in data.get("blocks", [])])
 
 
-@pytest.mark.skipif(not (_UDL_V7.exists() and _UDL_V1.exists()),
-                    reason="真实 UDL v1/v7 DocIR 不在本机（CI 无数据）")
-def test_minhash_real_udl_v1_v7_not_regressed():
+@pytest.mark.skipif(not (_V7.exists() and _V1.exists()),
+                    reason="去重同族夹具缺失（tests/fixtures_dedup/）")
+def test_minhash_real_pair_v1_v7_not_regressed():
     """真实同族对（真实 5-gram Jaccard≈0.64）：修复后估计须 >0.4（修复前≈0.09）。"""
-    t7, t1 = _docir_full_text(_UDL_V7), _docir_full_text(_UDL_V1)
+    t7, t1 = _docir_full_text(_V7), _docir_full_text(_V1)
     est = fp.minhash_jaccard(fp.minhash_sig(t7), fp.minhash_sig(t1))
-    assert est > 0.4, f"UDL v1/v7 同族正文指纹估计过低（抽样错位回归）：{est:.3f}"
+    assert est > 0.4, f"Attention v1/v7 同族正文指纹估计过低（抽样错位回归）：{est:.3f}"
 
 
 # ---------- 三态决策（软归档语义） ----------

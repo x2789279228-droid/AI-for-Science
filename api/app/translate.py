@@ -48,6 +48,7 @@ def protect(text: str, terms: list[dict] | None = None) -> tuple[str, dict[int, 
     mapping: dict[int, str] = {}
     out = text
     counter = 0
+    term_no: dict[str, int] = {}   # 同一术语多次出现共用一个占位符（回填同一译法）
 
     def _sub(m: re.Match) -> str:
         nonlocal counter
@@ -60,14 +61,16 @@ def protect(text: str, terms: list[dict] | None = None) -> tuple[str, dict[int, 
         trans = t.get("translation", "")
         if not term or not trans:
             continue
-        pat = re.compile(re.escape(term), re.IGNORECASE)
+        pat = _term_pattern(term)
         while True:
             m = pat.search(out)
             if not m or "⟦" in m.group(0):
                 break
-            counter += 1
-            mapping[counter] = trans
-            out = out[:m.start()] + f"⟦{counter}⟧" + out[m.end():]
+            if term not in term_no:
+                counter += 1
+                term_no[term] = counter
+                mapping[counter] = trans
+            out = out[:m.start()] + f"⟦{term_no[term]}⟧" + out[m.end():]
     for pattern in _TOKEN_RES:
         out = pattern.sub(_sub, out)
     return out, mapping
@@ -92,11 +95,29 @@ def src_hash(text: str) -> str:
 
 # ---------- 术语表 ----------
 
+_ASCII_ALNUM = re.compile(r"[A-Za-z0-9]")
+
+
+def _term_pattern(term: str) -> re.Pattern:
+    r"""术语的匹配模式。
+
+    纯 ASCII 术语（首/尾是字母或数字）要求该侧不是 ASCII 字母数字——否则术语 AI 会命中
+    maintain / said / detail 里的 ai 子串，把整句拆成占位符；BERT 会命中 BERTology。
+    标点 / 连字符 / 空白 / 汉字都算边界：(AI)、BERT-large、使用AI技术 仍然命中。
+    Python 的 \b 在 Unicode 模式下把汉字算作 \w（「使用AI」会判无边界），故用环视。
+    """
+    pat = re.escape(term)
+    if term and _ASCII_ALNUM.fullmatch(term[0]):
+        pat = r"(?<![A-Za-z0-9])" + pat
+    if term and _ASCII_ALNUM.fullmatch(term[-1]):
+        pat += r"(?![A-Za-z0-9])"
+    return re.compile(pat, re.IGNORECASE)
+
+
 def hit_terms(text: str) -> list[dict]:
-    """返回 text 命中的术语表条目。"""
+    """返回 text 命中的术语表条目（长术语优先）。"""
     terms = db.query("SELECT term, translation FROM terminology ORDER BY LENGTH(term) DESC")
-    low = text.lower()
-    return [dict(t) for t in terms if t["term"].lower() in low]
+    return [dict(t) for t in terms if t["term"] and _term_pattern(t["term"]).search(text)]
 
 
 # ---------- LLM 翻译单块 ----------
@@ -309,8 +330,15 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
 
     if todo:
         with ThreadPoolExecutor(max_workers=_TRANSLATE_WORKERS) as pool:
-            futures = []
+            futures: list = []
+            # 提交窗口 = 并发的 2 倍。此前整批在一瞬间全部入队，循环里的 should_stop()
+            # 实际永远来不及生效：用户点了停止（或断开），剩下几百个块的 LLM 调用照跑不误
+            window = _TRANSLATE_WORKERS * 2
             for i, bid in enumerate(todo):
+                while len(futures) >= window:
+                    futures.pop(0).result()          # 等最早的那个收尾，窗口前移
+                    if should_stop is not None and should_stop():
+                        break
                 if should_stop is not None and should_stop():
                     break
                 # 提交节奏限流：最多同时 2 个在飞（ThreadPool 已限），批内顺序提交

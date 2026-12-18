@@ -1,0 +1,223 @@
+/* ============================================================
+ * 引用图谱 / 时间机 — 月面设计系统（方向 C）
+ * 结构：页头 → 工具条 → 图谱信息条 → 选择面板 → 画布卡
+ *      （顶部浅色时间机工具条 + 画布 + 图例）→ 结果区 → 节点详情抽屉
+ * 规则：颜色/字号/行高/圆角/阴影一律令牌；几何尺寸可字面量；不新增 keyframes。
+ * ============================================================ */
+
+/* ---------- 工具条（页头下动作区；激活态 = 填充 + 强边线） ---------- */
+.gp-toolbar .mini-btn.on,
+.time-machine .mini-btn.on {
+  border-color: var(--line-strong);
+  background: var(--hover-2);
+  color: var(--ink);
+}
+.gp-toolbar .mini-btn.on:hover:not(:disabled),
+.time-machine .mini-btn.on:hover:not(:disabled) {
+  background: var(--hover-2);
+  color: var(--ink);
+}
+.gp-comm-select { min-width: 148px; }
+/* 生成类动作组：整体换行（放不下时整组到第二行右对齐，不打散） */
+.gp-toolbar-actions {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* ---------- 图谱信息条（原 popover 改为常驻信息行，中性芯片） ---------- */
+.graph-info-pop {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- 论文选择面板 ---------- */
+.gp-picker {
+  border: 1px solid var(--line-soft); border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: var(--space-3); margin-bottom: var(--space-4);
+}
+.gp-picker-head {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-2); margin-bottom: var(--space-2);
+}
+.gp-picker-list {
+  display: flex; flex-wrap: wrap; gap: var(--space-1);
+  max-height: 140px; overflow-y: auto;
+}
+
+/* ---------- 画布卡（白底 1px 边 圆角 16；高度 ≥560 含顶部时间机工具条） ---------- */
+.graph-canvas-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  padding: 0;
+  height: max(560px, calc(100vh - var(--topbar-h) - 180px));
+  height: max(560px, calc(100dvh - var(--topbar-h) - 180px));
+}
+.graph-canvas-card.gp-immersive {
+  height: calc(100vh - var(--topbar-h) - var(--space-8));
+  height: calc(100dvh - var(--topbar-h) - var(--space-8));
+}
+/* 抽屉开启时画布浮于遮罩之上（点节点直接切换详情）；与抽屉同层，抽屉因 DOM
+ * 靠后仍盖在画布上——层级跟随 --z-drawer 令牌，不再用裸数字 */
+.graph-canvas-card.gp-lift { z-index: calc(var(--z-drawer) + 1); }
+.gp-canvas-wrap { position: relative; flex: 1; min-height: 0; }
+.gp-canvas { width: 100%; height: 100%; }
+
+/* ---------- 时间机：画布卡顶部浅色工具条（v4：不再是深色浮条） ---------- */
+.time-machine {
+  flex: none;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+.gp-tm-sliders {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.gp-tm-row { display: flex; align-items: center; gap: var(--space-1); }
+.tm-year {
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  min-width: 34px; text-align: right;
+}
+.gp-tm-row:last-child .tm-year { text-align: left; }
+/* 范围滑块自绘：轨道 4px --line-strong，滑块 14px 圆 --accent，聚焦 --ring */
+.gp-tm-row input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 150px; height: 14px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+.gp-tm-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: var(--radius-full); background: var(--line-strong);
+}
+.gp-tm-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-top: -5px;
+  border: 0; border-radius: var(--radius-full); background: var(--ink);
+}
+.gp-tm-row input[type="range"]::-moz-range-track {
+  height: 4px; border-radius: var(--radius-full); background: var(--line-strong);
+}
+.gp-tm-row input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border: 0;
+  border-radius: var(--radius-full); background: var(--ink);
+}
+.gp-tm-row input[type="range"]:focus {
+  outline: none; border-radius: var(--radius-full); box-shadow: var(--ring);
+}
+.tm-stats {
+  flex: none; white-space: nowrap;
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+/* ---------- 图例 / 画布角注（画布左下、右下角，中性小字，不挡交互） ---------- */
+.graph-legend {
+  position: absolute; left: var(--space-3); bottom: var(--space-25);
+  display: flex; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-25);
+  pointer-events: none;
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-3);
+}
+.gp-leg { display: inline-flex; align-items: center; gap: var(--space-1); }
+.gp-leg-line {
+  display: inline-block; width: 12px; height: 2px;
+  border-radius: var(--radius-full); background: var(--line-strong);
+}
+.gp-canvas-note {
+  position: absolute; right: var(--space-3); bottom: var(--space-25);
+  pointer-events: none;
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-4);
+}
+
+/* ---------- 节点详情抽屉 ---------- */
+.gp-drawer { width: min(340px, 92vw); }
+.gp-drawer-head {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--line-soft);
+  flex: none;
+}
+.gp-drawer-title {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-md); line-height: var(--lh-md);
+  font-weight: var(--weight-semibold);
+}
+.gp-drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4); }
+.gp-drawer-chips {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-15); margin-bottom: var(--space-2);
+}
+.gp-drawer-metrics { line-height: var(--lh-relaxed); }
+.gp-role-reason {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-2); border-radius: var(--radius-sm);
+}
+.gp-drawer-body h2 {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
+  margin: var(--space-3) 0 var(--space-2);
+}
+.gp-lineage { margin-top: var(--space-3); }
+.gp-lineage-row {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-1); margin-top: var(--space-1);
+}
+.gp-quote {
+  border-bottom: 1px dashed var(--line-soft);
+  padding: var(--space-1) 0;
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+
+/* ---------- 结果区：综述卡片 / 核查 / 缝隙 ---------- */
+.gp-card-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--space-2); margin-bottom: var(--space-3);
+}
+.gp-card-head h2 { margin-bottom: 0; min-width: 0; }
+.gp-card-head h2 .chip { margin-left: var(--space-2); vertical-align: middle; }
+.gp-card-actions { display: flex; align-items: center; gap: var(--space-1); flex: none; }
+.gp-evidence {
+  font-size: var(--text-sm); line-height: var(--lh-relaxed);
+  color: var(--ink-2);
+}
+.gp-h3 {
+  font-size: var(--text-md); line-height: var(--lh-md);
+  font-weight: var(--weight-semibold);
+  margin: var(--space-2) 0 var(--space-1);
+}
+.gp-section { margin-bottom: var(--space-3); }
+.gp-section:last-child { margin-bottom: 0; }
+.gp-guardrails { color: var(--warn); }
+.gp-claims { margin-top: var(--space-2); }
+.gp-claim {
+  border-bottom: 1px dashed var(--line-soft);
+  padding: var(--space-1) 0;
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+.gp-claim .chip { margin-right: var(--space-2); vertical-align: middle; }
+.gp-checks { margin-top: var(--space-2); }
+.gp-check .row-title > .badge { margin-right: var(--space-2); }
+.gp-check-ext {
+  margin-top: var(--space-15);
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  color: var(--ink-3);
+}
+.gp-meta-gap { margin-top: var(--space-1); }
+.gp-ideas { margin-top: var(--space-2); }
+.gp-idea .row-meta { margin-top: var(--space-1); }
+
+/* ---------- 窄屏：滑块收窄，工具条自动换行 ---------- */
+@media (max-width: 1100px) {
+  .gp-tm-row input[type="range"] { width: 110px; }
+}

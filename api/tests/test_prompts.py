@@ -52,7 +52,7 @@ def test_yaml_catalog_complete():
         assert isinstance(catalog[m]["changelog"], list) and catalog[m]["changelog"]
         assert "default" in catalog[m]["slots"]
     # 2.2.0：双模式改造（qa/compare 新增 *_general 槽位）
-    assert catalog["qa"]["version"] == "2.3.1"
+    assert catalog["qa"]["version"] == "2.5.0"   # 深挖工程 v2.5.0：figure_readout_note 槽位
     assert catalog["compare"]["version"] == "2.2.0"
 
 
@@ -60,7 +60,7 @@ def test_loader_resolves_and_falls_back():
     p = prompts.get_prompt("qa", "system_qa")
     assert p is not None
     assert "科研文献问答助手" in p.text
-    assert p.version == "2.3.1"
+    assert p.version == "2.5.0"
     # 槽位缺失 → 内置兜底
     text, ver = prompts.resolve("qa", "nope_slot", "BUILTIN")
     assert text == "BUILTIN" and ver == "builtin"

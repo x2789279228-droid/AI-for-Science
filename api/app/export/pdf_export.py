@@ -19,7 +19,7 @@ from pathlib import Path
 import fitz  # PyMuPDF
 
 from .. import db, translate
-from ..config import DATA_DIR, DOCIR_DIR
+from ..config import DATA_DIR
 from ..log import logger
 
 EXPORT_DIR = DATA_DIR / "exports"
@@ -46,19 +46,10 @@ def _pdf_path(paper_id: str) -> Path | None:
 
 
 def _docir(paper_id: str) -> dict | None:
-    for cand in (DOCIR_DIR / f"{paper_id}.json",):
-        if cand.exists():
-            import json
-            return json.loads(cand.read_text(encoding="utf-8"))
-    row = db.query("SELECT docir_path FROM papers WHERE id=?", (paper_id,))
-    if row and row[0]["docir_path"]:
-        p = Path(row[0]["docir_path"])
-        if p.exists():
-            import json
-            return json.loads(p.read_text(encoding="utf-8"))
-    return None
-
-
+    """R2：实现收敛至 app/docir.py。基线语义：DOCIR_DIR 优先、DB docir_path 兜底
+    （顺序与 routes 相反）；JSON 损坏不捕获（异常向上抛）。"""
+    from ..docir import load_docir
+    return load_docir(paper_id, source="dir_then_db", on_corrupt="raise")
 def _iou(a: list[float], b: list[float]) -> float:
     ax0, ay0, ax1, ay1 = a
     bx0, by0, bx1, by1 = b
@@ -207,10 +198,12 @@ def export_pdf(paper_id: str, *, target_lang: str = "zh", mode: str = "academic"
                                             8.5, x0=62, x1=page.rect.width - 56)
                 y += 8.0
     else:  # bilingual：原页后插译文页（按 DocIR 阅读序排版）
-        # 倒序插入（最后一页先处理）——后续插入不改变更早原页的索引；译文超一页时
-        # 在紧邻位置续页（旧实现定高 insert_textbox 负值=整段未写 + 页底 break 丢块）
-        max_pno = max(pages_map) if pages_map else -1
-        for pno in range(max_pno, -1, -1):
+        # 只为「有已翻译块」的页插译文页（pages_map 键），倒序插入（最大页号先处理）
+        # ——后续插入不改变更小索引原页的位置；译文超一页时在紧邻位置续页
+        # （旧实现定高 insert_textbox 负值=整段未写 + 页底 break 丢块）。
+        # 修复：旧循环 range(max_pno, -1, -1) 会为每一页都插近空的译文页
+        # （整本书只译了几页 → 数百页近空页），且与下方覆盖率注释口径相悖。
+        for pno in sorted(pages_map, reverse=True):
             src_page = doc[pno]
             ins = pno + 1
             new = doc.new_page(pno=ins, width=src_page.rect.width,
@@ -218,7 +211,7 @@ def export_pdf(paper_id: str, *, target_lang: str = "zh", mode: str = "academic"
             new.insert_text(fitz.Point(56, 52), f"— 译文页（第 {pno + 1} 页 · 机器翻译草稿）—",
                             fontsize=9, **_font_args())
             page, idx, y = new, ins, 80.0
-            for b in sorted(pages_map.get(pno, []), key=lambda x: (x["bbox"][1], x["bbox"][0])):
+            for b in sorted(pages_map[pno], key=lambda x: (x["bbox"][1], x["bbox"][0])):
                 page, idx, y = _flow_insert(doc, page, idx, y, b["text"],
                                             9.5, x0=56, x1=page.rect.width - 56)
                 y += 6.0

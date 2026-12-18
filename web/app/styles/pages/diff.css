@@ -1,0 +1,61 @@
+/* ============================================================
+ * DiffLens（/diff/[id]）— v4 清言式设计系统
+ * 区块：页头（返回 + 标题）/ 统计与摘要 / 章节差异（双栏对照）/ 数值变化
+ * 差异标记只用令牌：浅底 --hl-insert/--hl-replace/--hl-delete，
+ * 文字 --diff-add-ink / --danger / --warn；无彩色左边线、无阴影。
+ * 自定义类前缀 .df-；基元（page-head / card / chip / grid-2 / mini-btn /
+ * icon-btn / progress）直接复用。
+ * ============================================================ */
+
+/* ============ 页头（返回钮 + 标题 + 新旧版本副题） ============ */
+.df-head-main { display: flex; align-items: flex-start; gap: var(--space-2); }
+
+/* ============ 统计与摘要 ============ */
+.diff-stats { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.diff-summary { display: flex; flex-direction: column; gap: var(--space-2); }
+.diff-bullet { display: flex; gap: var(--space-2); align-items: baseline;
+  font-size: var(--text-sm); line-height: var(--lh-sm); }
+.bullet-type { flex: none; }
+
+/* ============ 章节差异卡（平面：1px 边框，状态由 op 标签着色） ============ */
+.diff-section {
+  border: 1px solid var(--line-soft); border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3);
+}
+.diff-section.diff-same { opacity: 0.7; }
+.diff-section-head { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
+.diff-section-head b { font-weight: var(--weight-semibold); }
+.diff-op { display: inline-flex; align-items: center; gap: var(--space-1);
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-3); }
+.df-op-ico { flex: none; }
+.diff-added .diff-op { color: var(--diff-add-ink); }
+.diff-removed .diff-op { color: var(--warn); }
+.df-pages { margin-left: auto; }
+.diff-para { margin-top: var(--space-3); }
+.diff-op-tag {
+  display: inline-block; font-size: var(--text-xs); line-height: var(--lh-xs);
+  padding: 1px var(--space-2); border-radius: var(--radius-full);
+  background: var(--surface-2); color: var(--ink-2); margin-bottom: var(--space-1);
+}
+.op-added .diff-op-tag { background: var(--hl-insert); color: var(--diff-add-ink); }
+.op-removed .diff-op-tag { background: var(--hl-delete); color: var(--danger); }
+.op-replaced .diff-op-tag { background: var(--hl-replace); color: var(--warn); }
+
+/* ============ 双栏对照（grid grid-2 基元 + 段落高亮） ============ */
+.diff-col {
+  font-size: var(--text-md); line-height: var(--lh-relaxed); white-space: pre-wrap;
+  border: 1px solid var(--line-soft); border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3); background: var(--surface);
+}
+.diff-col.base { background: var(--surface-2); }
+.hl-insert { background: var(--hl-insert); border-radius: var(--radius-xs); }
+.hl-replace { background: var(--hl-replace); border-radius: var(--radius-xs); }
+.hl-delete { background: var(--hl-delete); border-radius: var(--radius-xs);
+  text-decoration: line-through; }
+
+/* ============ 数值变化 / 未变化章节折叠 ============ */
+.diff-numbers { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-top: var(--space-2); }
+.num-chip { font-size: var(--text-xs); }
+.num-chip.added { background: var(--hl-insert); color: var(--diff-add-ink); }
+.num-chip.removed { background: var(--hl-delete); color: var(--danger); }
+.df-more { margin-top: var(--space-3); }

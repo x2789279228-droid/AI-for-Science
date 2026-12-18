@@ -69,17 +69,70 @@ def test_llm_output_without_citation_falls_back(monkeypatch):
     assert out["mode"] == "extractive", "缺 [M#] 引用的 LLM 输出必须回落确定性兜底"
 
 
-def test_gate_threshold(monkeypatch):
+def test_gate_threshold():
+    own_q = "我之前的假设现在怎么样了？"
     items = [{"scores": {"hops": 0, "relevance_raw": 0.3}},
              {"scores": {"hops": 0, "relevance_raw": 0.05}}]
-    assert memory_qa.gate_from_ranked(items)["trigger"] is True
+    assert memory_qa.gate_from_ranked(items, own_q)["trigger"] is True
     weak = [{"scores": {"hops": 0, "relevance_raw": 0.05}}]
-    assert memory_qa.gate_from_ranked(weak)["trigger"] is False
+    assert memory_qa.gate_from_ranked(weak, own_q)["trigger"] is False
+
+
+def test_gate_needs_the_question_to_be_about_own_history():
+    """分流门是双条件：文献问题与记忆字面重叠再高也不走记忆问答。
+    回归（线上 trace：19 轮误入记忆问答，几乎全是文献问题）。"""
+    hot = [{"scores": {"hops": 0, "relevance_raw": 0.9}}]
+    for q in ["训练用了多少块 GPU？", "How many GPUs were the base models trained on?",
+              "这篇论文的核心方法是什么？", "2019 年及以后发表的论文里哪些用了自注意力",
+              "β1、β2 设置为多少？", "长文档处理的最新进展和研究现状是什么？"]:
+        g = memory_qa.gate_from_ranked(hot, q)
+        assert g["trigger"] is False, q
+        assert g["asks_own_history"] is False
+        assert g["top_relevance_raw"] == 0.9, "相关度照常上报（只是不再单独放行）"
+    lit = [dict(hot[0], meta={"origin": "literature"})]
+    assert memory_qa.gate_from_ranked(lit, "我之前的结论是什么？")["top_relevance_raw"] == 0.0, \
+        "文献摘录不参与相关度：它们本就来自论文，和文献问题天然重叠"
+
+
+def test_asks_own_history_cues():
+    yes = ["我之前的假设现在怎么样了？", "我们上次决定用哪种检索？", "上次提到的方法是什么",
+           "有哪些假设还没验证？我提过的", "之前讨论过的决定", "曾提出稀疏注意力的猜想",
+           "帮我盘点一下假设", "记得我说过用 BLEU 吗", "what was my previous hypothesis?",
+           "recall what we decided earlier"]
+    no = ["注意力机制是怎么计算的？", "最近有哪些稀疏注意力论文？", "长文档处理的最新进展？",
+          "2019 年以来的高效注意力变体", "稀疏注意力适合长文档吗", "i.e. 是什么缩写"]
+    for q in yes:
+        assert memory_qa.asks_own_history(q), q
+    for q in no:
+        assert not memory_qa.asks_own_history(q), q
 
 
 def test_gate_via_build_memory_block():
     store.add_event("hypothesis", "我假设稀疏注意力可以降低显存占用", user_id="u_gate",
                     conversation_id="gt", turn=1, ts=NOW - 86400, source="rule")
-    _, _, gate = retrieve.build_memory_block("稀疏注意力 显存", doc_mode="paper",
-                                             user_id="u_gate", now_ts=NOW)
+    _, _, gate = retrieve.build_memory_block("我之前关于稀疏注意力、显存的假设怎么样了？",
+                                             doc_mode="paper", user_id="u_gate", now_ts=NOW)
     assert gate["trigger"] is True
+    _, _, gate2 = retrieve.build_memory_block("稀疏注意力 显存", doc_mode="paper",
+                                              user_id="u_gate", now_ts=NOW)
+    assert gate2["trigger"] is False, "词面重叠但不是在问自己的历史 → 不分流"
+
+
+def test_llm_out_of_range_citations_are_stripped(monkeypatch):
+    """回归（线上 trace：锚点 1–5 条，回答引用到 [M14]/[M48]/[M55]）：越界编号不得留在
+    回答里渲染成点开无回放的死芯片。"""
+    monkeypatch.setattr(memory_qa.llm, "available", lambda: True)
+    monkeypatch.setattr(memory_qa.llm, "chat", lambda *a, **k: LLMResult(
+        {"text": "你的假设已被推翻，实测仅 12% [M1]；另有 [M7] 与 [M12] 是不存在的编号。"}))
+    out = memory_qa.answer_from_memory("问题", _anchors(), use_llm=True)
+    assert out["mode"] == "llm" and out["m_citations"] == 1
+    assert "[M7]" not in out["answer"] and "[M12]" not in out["answer"] and "[M1]" in out["answer"]
+    assert out["invalid"] == ["invalid_memory_citation:M12", "invalid_memory_citation:M7"]
+
+
+def test_llm_output_with_only_invalid_citations_falls_back(monkeypatch):
+    monkeypatch.setattr(memory_qa.llm, "available", lambda: True)
+    monkeypatch.setattr(memory_qa.llm, "chat",
+                        lambda *a, **k: LLMResult({"text": "泛泛而谈 [M9]"}))
+    out = memory_qa.answer_from_memory("问题", _anchors(), use_llm=True)
+    assert out["mode"] == "extractive", "剔掉越界编号后无任何有效引用 → 回落确定性兜底"

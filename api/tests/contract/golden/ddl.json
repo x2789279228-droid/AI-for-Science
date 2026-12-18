@@ -1,0 +1,376 @@
+{
+ "objects": [
+  {
+   "name": "idx_annotations_user_paper",
+   "sql": "CREATE INDEX idx_annotations_user_paper ON annotations(user_id, paper_id)",
+   "tbl_name": "annotations",
+   "type": "index"
+  },
+  {
+   "name": "idx_chunks_paper",
+   "sql": "CREATE INDEX idx_chunks_paper ON chunks(paper_id, seq)",
+   "tbl_name": "chunks",
+   "type": "index"
+  },
+  {
+   "name": "idx_dedup_existing",
+   "sql": "CREATE INDEX idx_dedup_existing ON dedup_alerts(existing_paper_id, status)",
+   "tbl_name": "dedup_alerts",
+   "type": "index"
+  },
+  {
+   "name": "idx_dedup_new",
+   "sql": "CREATE INDEX idx_dedup_new ON dedup_alerts(new_paper_id, status)",
+   "tbl_name": "dedup_alerts",
+   "type": "index"
+  },
+  {
+   "name": "idx_future_checks_sig",
+   "sql": "CREATE UNIQUE INDEX idx_future_checks_sig ON future_checks(idea_sig)",
+   "tbl_name": "future_checks",
+   "type": "index"
+  },
+  {
+   "name": "idx_jobs_created",
+   "sql": "CREATE INDEX idx_jobs_created ON jobs(created_at)",
+   "tbl_name": "jobs",
+   "type": "index"
+  },
+  {
+   "name": "idx_jobs_kind_paper",
+   "sql": "CREATE INDEX idx_jobs_kind_paper ON jobs(kind, paper_id, created_at)",
+   "tbl_name": "jobs",
+   "type": "index"
+  },
+  {
+   "name": "idx_mem_edges_dst",
+   "sql": "CREATE INDEX idx_mem_edges_dst ON memory_edges(dst, status)",
+   "tbl_name": "memory_edges",
+   "type": "index"
+  },
+  {
+   "name": "idx_mem_ev_conv",
+   "sql": "CREATE INDEX idx_mem_ev_conv ON memory_events(conversation_id, turn)",
+   "tbl_name": "memory_events",
+   "type": "index"
+  },
+  {
+   "name": "idx_mem_ev_kind",
+   "sql": "CREATE INDEX idx_mem_ev_kind ON memory_events(kind, status, ts)",
+   "tbl_name": "memory_events",
+   "type": "index"
+  },
+  {
+   "name": "idx_mem_ev_user_ts",
+   "sql": "CREATE INDEX idx_mem_ev_user_ts ON memory_events(user_id, ts)",
+   "tbl_name": "memory_events",
+   "type": "index"
+  },
+  {
+   "name": "idx_papers_file_type_hash",
+   "sql": "CREATE UNIQUE INDEX idx_papers_file_type_hash ON papers(file_hash, doc_type)",
+   "tbl_name": "papers",
+   "type": "index"
+  },
+  {
+   "name": "idx_qa_logs_ts",
+   "sql": "CREATE INDEX idx_qa_logs_ts ON qa_logs(ts)",
+   "tbl_name": "qa_logs",
+   "type": "index"
+  },
+  {
+   "name": "idx_recommendations_user",
+   "sql": "CREATE INDEX idx_recommendations_user ON recommendations(user_id)",
+   "tbl_name": "recommendations",
+   "type": "index"
+  },
+  {
+   "name": "idx_refs_paper",
+   "sql": "CREATE INDEX idx_refs_paper ON \"references\"(paper_id, idx)",
+   "tbl_name": "references",
+   "type": "index"
+  },
+  {
+   "name": "idx_refs_title_norm",
+   "sql": "CREATE INDEX idx_refs_title_norm ON \"references\"(title_norm)",
+   "tbl_name": "references",
+   "type": "index"
+  },
+  {
+   "name": "annotations",
+   "sql": "CREATE TABLE annotations (\n  id TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL DEFAULT '',\n  paper_id TEXT NOT NULL,\n  block_id TEXT DEFAULT '',\n  page INTEGER DEFAULT 1,\n  quote TEXT DEFAULT '',\n  note TEXT DEFAULT '',\n  bbox_json TEXT DEFAULT '[]',\n  created_at REAL NOT NULL\n)",
+   "tbl_name": "annotations",
+   "type": "table"
+  },
+  {
+   "name": "chunk_contexts",
+   "sql": "CREATE TABLE chunk_contexts (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  paper_id      TEXT NOT NULL,\n  block_key     TEXT NOT NULL,\n  prompt_version TEXT NOT NULL DEFAULT '',\n  model         TEXT DEFAULT '',\n  context       TEXT DEFAULT '',\n  guard_dropped INTEGER DEFAULT 0,\n  created_at    REAL NOT NULL,\n  UNIQUE(paper_id, block_key)\n)",
+   "tbl_name": "chunk_contexts",
+   "type": "table"
+  },
+  {
+   "name": "chunks",
+   "sql": "CREATE TABLE chunks (\n  id           TEXT PRIMARY KEY,\n  paper_id     TEXT NOT NULL,\n  seq          INTEGER NOT NULL,\n  text         TEXT NOT NULL,\n  text_cjk     TEXT DEFAULT '',         -- CJK bigram 预切（FTS 中文命中，见 rag/cjk.py）\n  page         INTEGER,\n  bbox_json    TEXT DEFAULT '[]',\n  section_path TEXT DEFAULT '',\n  block_ids    TEXT DEFAULT '[]',\n  kind         TEXT DEFAULT 'detail',   -- detail | summary | table\n  vec          BLOB,                    -- 索引时计算的 dense 向量（float32 LE）\n  -- 深挖工程 2.1：索引/展示文本分离（text 只管展示与引文核对；text_index 管检索）\n  text_index   TEXT DEFAULT '',\n  section_hier TEXT DEFAULT '',         -- 层级章节路径（2.2，\" › \" 连接）\n  pages_json   TEXT DEFAULT '[]',\n  vec_ctx      BLOB,                    -- title_section 档索引文本的向量\n  text_index_llm TEXT DEFAULT '',       -- llm 档（title 前缀 + LLM 上下文句）\n  vec_ctx_llm  BLOB,                    -- llm 档索引文本的向量\n  figure_id    TEXT DEFAULT '',         -- 深挖工程 3.1：图块的 DocIR figure id（f*）\n  has_formula  INTEGER DEFAULT 0        -- 3.4：含公式块（检索加成触发）\n)",
+   "tbl_name": "chunks",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts",
+   "sql": "CREATE VIRTUAL TABLE chunks_fts USING fts5(\n  chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61'\n)",
+   "tbl_name": "chunks_fts",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_config",
+   "sql": "CREATE TABLE 'chunks_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID",
+   "tbl_name": "chunks_fts_config",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_content",
+   "sql": "CREATE TABLE 'chunks_fts_content'(id INTEGER PRIMARY KEY, c0, c1, c2)",
+   "tbl_name": "chunks_fts_content",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx",
+   "sql": "CREATE VIRTUAL TABLE chunks_fts_ctx USING fts5(\n  chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61'\n)",
+   "tbl_name": "chunks_fts_ctx",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_config",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_config'(k PRIMARY KEY, v) WITHOUT ROWID",
+   "tbl_name": "chunks_fts_ctx_config",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_content",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_content'(id INTEGER PRIMARY KEY, c0, c1, c2)",
+   "tbl_name": "chunks_fts_ctx_content",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_data",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_data'(id INTEGER PRIMARY KEY, block BLOB)",
+   "tbl_name": "chunks_fts_ctx_data",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_docsize",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_docsize'(id INTEGER PRIMARY KEY, sz BLOB)",
+   "tbl_name": "chunks_fts_ctx_docsize",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_idx",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID",
+   "tbl_name": "chunks_fts_ctx_idx",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_llm",
+   "sql": "CREATE VIRTUAL TABLE chunks_fts_ctx_llm USING fts5(\n  chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61'\n)",
+   "tbl_name": "chunks_fts_ctx_llm",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_llm_config",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_llm_config'(k PRIMARY KEY, v) WITHOUT ROWID",
+   "tbl_name": "chunks_fts_ctx_llm_config",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_llm_content",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_llm_content'(id INTEGER PRIMARY KEY, c0, c1, c2)",
+   "tbl_name": "chunks_fts_ctx_llm_content",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_llm_data",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_llm_data'(id INTEGER PRIMARY KEY, block BLOB)",
+   "tbl_name": "chunks_fts_ctx_llm_data",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_llm_docsize",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_llm_docsize'(id INTEGER PRIMARY KEY, sz BLOB)",
+   "tbl_name": "chunks_fts_ctx_llm_docsize",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_ctx_llm_idx",
+   "sql": "CREATE TABLE 'chunks_fts_ctx_llm_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID",
+   "tbl_name": "chunks_fts_ctx_llm_idx",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_data",
+   "sql": "CREATE TABLE 'chunks_fts_data'(id INTEGER PRIMARY KEY, block BLOB)",
+   "tbl_name": "chunks_fts_data",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_docsize",
+   "sql": "CREATE TABLE 'chunks_fts_docsize'(id INTEGER PRIMARY KEY, sz BLOB)",
+   "tbl_name": "chunks_fts_docsize",
+   "type": "table"
+  },
+  {
+   "name": "chunks_fts_idx",
+   "sql": "CREATE TABLE 'chunks_fts_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID",
+   "tbl_name": "chunks_fts_idx",
+   "type": "table"
+  },
+  {
+   "name": "citation_intents",
+   "sql": "CREATE TABLE citation_intents (\n  id             INTEGER PRIMARY KEY AUTOINCREMENT,\n  paper_id       TEXT NOT NULL,\n  idx            INTEGER NOT NULL,\n  prompt_version TEXT NOT NULL DEFAULT '',\n  intent         TEXT NOT NULL DEFAULT 'perfunctory',\n  created_at     REAL NOT NULL,\n  UNIQUE(paper_id, idx, prompt_version)\n)",
+   "tbl_name": "citation_intents",
+   "type": "table"
+  },
+  {
+   "name": "csv_datasets",
+   "sql": "CREATE TABLE csv_datasets (             -- 模块六 P0-3：CSV 数据集\n  id          TEXT PRIMARY KEY,\n  name        TEXT NOT NULL,\n  columns     TEXT NOT NULL,          -- JSON [{name, dtype}]\n  row_count   INTEGER NOT NULL,\n  data        TEXT NOT NULL,          -- JSON rows（≤5MB 上限由路由守卫）\n  sha256      TEXT DEFAULT '',\n  created_at  REAL NOT NULL\n)",
+   "tbl_name": "csv_datasets",
+   "type": "table"
+  },
+  {
+   "name": "dedup_alerts",
+   "sql": "CREATE TABLE dedup_alerts (\n  id               TEXT PRIMARY KEY,\n  new_paper_id     TEXT NOT NULL,\n  existing_paper_id TEXT NOT NULL,\n  score            REAL DEFAULT 0,\n  breakdown_json   TEXT DEFAULT '{}',   -- 特征分量 {title,vector,author,minhash,containment,ngram,rerank,llm,year} + 旗标\n  reason           TEXT DEFAULT '',\n  status           TEXT NOT NULL DEFAULT 'pending',  -- pending|covered|kept|coexisted（LLM 判异族否决 → pending 直接删除，决策审计走 qa_logs）\n  created_at       REAL NOT NULL,\n  decided_at       REAL\n)",
+   "tbl_name": "dedup_alerts",
+   "type": "table"
+  },
+  {
+   "name": "entities",
+   "sql": "CREATE TABLE entities (\n  id             TEXT PRIMARY KEY,\n  user_id        TEXT DEFAULT 'local',\n  canonical_name TEXT NOT NULL,\n  aliases_json   TEXT DEFAULT '[]',       -- 小写别名集（含 canonical 的小写形式）\n  type           TEXT DEFAULT '',\n  created_at     REAL NOT NULL,\n  UNIQUE(user_id, canonical_name)\n)",
+   "tbl_name": "entities",
+   "type": "table"
+  },
+  {
+   "name": "figure_descs",
+   "sql": "CREATE TABLE figure_descs (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  figure_key    TEXT NOT NULL,\n  paper_id      TEXT NOT NULL,\n  figure_id     TEXT NOT NULL,\n  model         TEXT DEFAULT '',\n  prompt_version TEXT NOT NULL DEFAULT '',\n  descr         TEXT DEFAULT '',\n  has_readout   INTEGER DEFAULT 0,\n  created_at    REAL NOT NULL,\n  UNIQUE(paper_id, figure_id)\n)",
+   "tbl_name": "figure_descs",
+   "type": "table"
+  },
+  {
+   "name": "formula_reads",
+   "sql": "CREATE TABLE formula_reads (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  block_key     TEXT NOT NULL,\n  paper_id      TEXT NOT NULL,\n  block_id      TEXT NOT NULL,\n  model         TEXT DEFAULT '',\n  prompt_version TEXT NOT NULL DEFAULT '',\n  reading       TEXT DEFAULT '',\n  created_at    REAL NOT NULL,\n  UNIQUE(paper_id, block_id)\n)",
+   "tbl_name": "formula_reads",
+   "type": "table"
+  },
+  {
+   "name": "future_checks",
+   "sql": "CREATE TABLE future_checks (           -- 模块五 P0-3：外部进展核查证据\n  id             TEXT PRIMARY KEY,\n  idea_sig       TEXT NOT NULL,        -- idea 归一签名（去重键）\n  idea_text      TEXT NOT NULL,\n  source_paper   TEXT DEFAULT '',\n  verdict        TEXT NOT NULL,        -- solved | partial | open | open_unverified\n  confidence     REAL DEFAULT 0.0,\n  evidence       TEXT DEFAULT '[]',    -- [{title, year, citation_count, quote}]\n  external_count INTEGER DEFAULT 0,\n  checked_at     REAL NOT NULL\n)",
+   "tbl_name": "future_checks",
+   "type": "table"
+  },
+  {
+   "name": "jobs",
+   "sql": "CREATE TABLE jobs (\n  id         TEXT PRIMARY KEY,\n  paper_id   TEXT DEFAULT '',\n  kind       TEXT NOT NULL,\n  status     TEXT NOT NULL DEFAULT 'queued',  -- queued|running|error\n  progress   REAL DEFAULT 0,\n  message    TEXT DEFAULT '',\n  payload    TEXT DEFAULT '{}',\n  created_at REAL NOT NULL,\n  updated_at REAL NOT NULL\n)",
+   "tbl_name": "jobs",
+   "type": "table"
+  },
+  {
+   "name": "memory_edges",
+   "sql": "CREATE TABLE memory_edges (\n  id             TEXT PRIMARY KEY,\n  src            TEXT NOT NULL,           -- memory_events.id\n  dst            TEXT NOT NULL,\n  relation       TEXT NOT NULL,           -- refutes | supersedes | supports | elaborates | same_topic | cause\n  kind           TEXT DEFAULT 'rule',     -- rule（P0）| llm（P1 升级）\n  confirm_count  INTEGER DEFAULT 1,       -- 同三元组再次确认次数（证据强度信号）\n  evidence_json  TEXT DEFAULT '{}',       -- {evidence: [...], superseded_by_relation: ...}\n  verdict_source TEXT DEFAULT '',\n  ts             REAL NOT NULL,\n  t_valid_from   REAL,\n  t_valid_to     REAL,\n  status         TEXT DEFAULT 'active',   -- active | superseded\n  UNIQUE(src, dst, relation)\n)",
+   "tbl_name": "memory_edges",
+   "type": "table"
+  },
+  {
+   "name": "memory_events",
+   "sql": "CREATE TABLE memory_events (\n  id             TEXT PRIMARY KEY,\n  user_id        TEXT DEFAULT 'local',\n  conversation_id TEXT DEFAULT '',\n  turn           INTEGER DEFAULT 0,\n  thread_id      TEXT DEFAULT '',\n  ts             REAL NOT NULL,           -- 事件发生时间（UTC epoch；API 层输出 ISO 8601）\n  kind           TEXT NOT NULL,           -- hypothesis | experiment_result | finding | decision | preference | topic\n  content        TEXT NOT NULL,\n  subject        TEXT DEFAULT '',\n  entities_json  TEXT DEFAULT '[]',\n  t_valid_from   REAL,                    -- 事实有效窗（NULL=开区间）\n  t_valid_to     REAL,\n  status         TEXT NOT NULL DEFAULT 'active',  -- hypothesis 走 FSM（store.HYPOTHESIS_TRANSITIONS）；其余 active|superseded\n  confidence     REAL DEFAULT 0.0,\n  verdict_source TEXT DEFAULT '',         -- judge | evidence | manual | ''（未判定）\n  importance     INTEGER DEFAULT 5,       -- LLM 1-10 分\n  access_count   INTEGER DEFAULT 0,\n  last_access    REAL DEFAULT 0,\n  strength       REAL DEFAULT 0.5,        -- FadeMem v(t)，初值=importance/10（清单 §2.3）\n  layer          TEXT DEFAULT 'LML',      -- LML（β=0.8 慢衰减）| SML（β=1.2 快衰减），P1 worker 迁移\n  vec            BLOB,                    -- float32 LE（复用 indexing 管线，R3 起写入）\n  source         TEXT NOT NULL DEFAULT 'rule',  -- llm | rule | manual | agent\n  meta_json      TEXT DEFAULT '{}'        -- FSM 转移历史 transitions[] / E# 映射 / corrected_from\n)",
+   "tbl_name": "memory_events",
+   "type": "table"
+  },
+  {
+   "name": "papers",
+   "sql": "CREATE TABLE papers (\n  id          TEXT PRIMARY KEY,\n  title       TEXT NOT NULL DEFAULT '',\n  arxiv_id    TEXT DEFAULT '',\n  file_path   TEXT NOT NULL,\n  file_hash   TEXT NOT NULL,\n  page_count  INTEGER DEFAULT 0,\n  docir_path  TEXT DEFAULT '',\n  version     TEXT DEFAULT '',\n  supersedes  TEXT DEFAULT '',\n  created_at  REAL NOT NULL,\n  meta_json   TEXT DEFAULT '{}',\n  doc_type    TEXT DEFAULT 'paper'     -- paper（学术文献）| general（普通文档）\n, family_id TEXT DEFAULT '', status TEXT DEFAULT 'active', superseded_by TEXT DEFAULT '', abstract TEXT DEFAULT '', authors_json TEXT DEFAULT '[]', content_sig BLOB, paper_vec BLOB, meta_source TEXT DEFAULT '', doi TEXT DEFAULT '', pub_year INTEGER DEFAULT 0, venue TEXT DEFAULT '')",
+   "tbl_name": "papers",
+   "type": "table"
+  },
+  {
+   "name": "qa_logs",
+   "sql": "CREATE TABLE qa_logs (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  ts          REAL NOT NULL,\n  module      TEXT NOT NULL,\n  model       TEXT DEFAULT '',\n  question    TEXT DEFAULT '',\n  prompt      TEXT DEFAULT '',\n  answer      TEXT DEFAULT '',\n  prompt_tokens INTEGER DEFAULT 0,\n  completion_tokens INTEGER DEFAULT 0,\n  latency_ms  INTEGER DEFAULT 0,\n  guardrail   TEXT DEFAULT '',               -- 记录 guardrail 事件\n  prompt_version TEXT DEFAULT '',            -- 本次调用所用 prompt 版本（审计）\n  run_tag     TEXT DEFAULT ''                -- 调用归属标记（评测按题归集 LLM 用量；生产默认空）\n, doc_mode TEXT DEFAULT '')",
+   "tbl_name": "qa_logs",
+   "type": "table"
+  },
+  {
+   "name": "recommend_feedback",
+   "sql": "CREATE TABLE recommend_feedback (      -- 模块四 P0-4：赞/踩（重加权依据）\n  id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  rec_id     TEXT NOT NULL,\n  user_id    TEXT NOT NULL,\n  vote       INTEGER NOT NULL,         -- 1 赞 | -1 踩\n  created_at REAL NOT NULL\n)",
+   "tbl_name": "recommend_feedback",
+   "type": "table"
+  },
+  {
+   "name": "recommendations",
+   "sql": "CREATE TABLE recommendations (         -- 模块四 P0-4：推荐流水（含理由与分量）\n  id         TEXT PRIMARY KEY,\n  user_id    TEXT NOT NULL,\n  title      TEXT NOT NULL,\n  arxiv_id   TEXT DEFAULT '',\n  pdf_url    TEXT DEFAULT '',\n  scores     TEXT NOT NULL,            -- JSON：各分量分值（可解释）\n  reason     TEXT NOT NULL,\n  created_at REAL NOT NULL\n)",
+   "tbl_name": "recommendations",
+   "type": "table"
+  },
+  {
+   "name": "references",
+   "sql": "CREATE TABLE \"references\" (\n  id        TEXT PRIMARY KEY,\n  paper_id  TEXT NOT NULL,\n  idx       INTEGER,\n  raw       TEXT,\n  title     TEXT DEFAULT '',\n  arxiv_id  TEXT DEFAULT '',\n  doi       TEXT DEFAULT '',\n  year_source    TEXT DEFAULT '',   -- ''=未标 | parse=解析定年 | external=外部回填（1a.4）\n  ext_source     TEXT DEFAULT '',\n  ext_id         TEXT DEFAULT '',\n  ext_title      TEXT DEFAULT '',\n  citation_count INTEGER DEFAULT 0,\n  resolved_at    REAL DEFAULT 0\n, authors TEXT DEFAULT '', year INTEGER DEFAULT 0, venue TEXT DEFAULT '', title_norm TEXT DEFAULT '')",
+   "tbl_name": "references",
+   "type": "table"
+  },
+  {
+   "name": "survey_reports",
+   "sql": "CREATE TABLE survey_reports (           -- 模块五 P0-2：整批综述缓存\n  id           TEXT PRIMARY KEY,\n  paper_ids_sig TEXT NOT NULL,         -- 排序后 paper_ids 拼接（缓存键）\n  stats        TEXT DEFAULT '{}',      -- 图谱统计（节点/边/社区/年份跨度）\n  content_md   TEXT DEFAULT '',\n  sections     TEXT DEFAULT '[]',      -- [{title, content, claims, anchors}]\n  created_at   REAL NOT NULL\n)",
+   "tbl_name": "survey_reports",
+   "type": "table"
+  },
+  {
+   "name": "terminology",
+   "sql": "CREATE TABLE terminology (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  term        TEXT NOT NULL,\n  translation TEXT NOT NULL,\n  source      TEXT DEFAULT 'manual',   -- manual | selection\n  created_at  REAL NOT NULL,\n  UNIQUE(term)\n)",
+   "tbl_name": "terminology",
+   "type": "table"
+  },
+  {
+   "name": "tracked_items",
+   "sql": "CREATE TABLE tracked_items (           -- 模块四 P0-3：追踪条目（去重入库）\n  id        TEXT PRIMARY KEY,\n  sub_id    TEXT NOT NULL,\n  arxiv_id  TEXT NOT NULL,\n  title     TEXT DEFAULT '',\n  published TEXT DEFAULT '',\n  authors   TEXT DEFAULT '[]',\n  status    TEXT DEFAULT 'new',         -- new | known(库内已有) | dismissed\n  added_at  REAL NOT NULL, abstract TEXT DEFAULT '', citation_count INTEGER, venue TEXT DEFAULT '',\n  UNIQUE(sub_id, arxiv_id)\n)",
+   "tbl_name": "tracked_items",
+   "type": "table"
+  },
+  {
+   "name": "tracking_subscriptions",
+   "sql": "CREATE TABLE tracking_subscriptions (  -- 模块四 P0-3：arXiv 订阅\n  id         TEXT PRIMARY KEY,\n  name       TEXT NOT NULL,\n  query_type TEXT NOT NULL,             -- keyword | author | category\n  value      TEXT NOT NULL,\n  enabled    INTEGER NOT NULL DEFAULT 1,\n  created_at REAL NOT NULL,\n  last_run   REAL NOT NULL DEFAULT 0    -- 水位线：重启续跑/断网补拉的 from 锚点\n)",
+   "tbl_name": "tracking_subscriptions",
+   "type": "table"
+  },
+  {
+   "name": "translation_exports",
+   "sql": "CREATE TABLE translation_exports (   -- 模块三 P0-2：导出审计\n  id             TEXT PRIMARY KEY,\n  paper_id       TEXT NOT NULL,\n  fmt            TEXT NOT NULL,             -- pdf | md | html\n  target_lang    TEXT NOT NULL DEFAULT 'zh',\n  mode           TEXT NOT NULL DEFAULT 'academic',\n  layout         TEXT NOT NULL DEFAULT 'overlay',  -- overlay | bilingual | mono\n  path           TEXT NOT NULL,\n  pages          INTEGER DEFAULT 0,\n  replaced       INTEGER DEFAULT 0,\n  overflow_count INTEGER DEFAULT 0,\n  created_at     REAL NOT NULL\n)",
+   "tbl_name": "translation_exports",
+   "type": "table"
+  },
+  {
+   "name": "translations",
+   "sql": "CREATE TABLE translations (\n  id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  paper_id   TEXT NOT NULL,\n  block_id   TEXT NOT NULL,\n  lang       TEXT NOT NULL DEFAULT 'zh',\n  text       TEXT NOT NULL,\n  src_hash   TEXT NOT NULL,\n  format_ok  INTEGER NOT NULL DEFAULT 1,   -- 占位符校验通过=1；被翻译/丢失=0（前端灰提示）\n  created_at REAL NOT NULL,\n  UNIQUE(paper_id, block_id, lang)\n)",
+   "tbl_name": "translations",
+   "type": "table"
+  },
+  {
+   "name": "user_profiles",
+   "sql": "CREATE TABLE user_profiles (           -- 模块四 P0-4：多用户画像（冷启动内容推荐）\n  user_id   TEXT PRIMARY KEY,\n  keywords  TEXT DEFAULT '{}',         -- 关键词 → 计数（反馈 ±加权）\n  updated_at REAL NOT NULL DEFAULT 0\n)",
+   "tbl_name": "user_profiles",
+   "type": "table"
+  },
+  {
+   "name": "version_diffs",
+   "sql": "CREATE TABLE version_diffs (\n  id           TEXT PRIMARY KEY,\n  base_id      TEXT NOT NULL,             -- 旧版本 paper_id\n  target_id    TEXT NOT NULL,             -- 新版本 paper_id\n  stats_json   TEXT DEFAULT '{}',         -- {sections_changed, paras_changed, numbers_changed}\n  payload_json TEXT DEFAULT '{}',         -- 完整对齐 diff 载荷（前端 DiffLens 渲染）\n  created_at   REAL NOT NULL,\n  UNIQUE(base_id, target_id)\n)",
+   "tbl_name": "version_diffs",
+   "type": "table"
+  },
+  {
+   "name": "viz_artifacts",
+   "sql": "CREATE TABLE viz_artifacts (            -- 模块六 P0-3：图表与图注产物\n  id          TEXT PRIMARY KEY,\n  dataset_id  TEXT NOT NULL,\n  spec        TEXT NOT NULL,          -- ECharts 兼容 spec（table/line/bar/radar）\n  caption     TEXT DEFAULT '',\n  created_at  REAL NOT NULL\n)",
+   "tbl_name": "viz_artifacts",
+   "type": "table"
+  },
+  {
+   "name": "writing_drafts",
+   "sql": "CREATE TABLE writing_drafts (           -- 模块六 P0-2：论文框架草稿\n  id              TEXT PRIMARY KEY,\n  idea            TEXT NOT NULL,\n  paper_ids       TEXT DEFAULT '[]',\n  outline         TEXT DEFAULT '[]',\n  sections        TEXT DEFAULT '[]',\n  references_json TEXT DEFAULT '[]',    -- references 为 SQL 关键字，故用 _json 后缀\n  guardrails      TEXT DEFAULT '[]',\n  created_at      REAL NOT NULL\n)",
+   "tbl_name": "writing_drafts",
+   "type": "table"
+  }
+ ]
+}

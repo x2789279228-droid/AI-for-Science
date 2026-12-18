@@ -42,6 +42,46 @@ def test_strict_hit_variant_sets():
     assert "constant" in golds and "six" in golds  # round4 变体确实落位
 
 
+# ---------- 0.2 止血：断词归一 + GPT-3 语义等价 ----------
+
+def test_ref11_check_tolerates_hyphen_artefact():
+    """0.2：真值被断词污染（im- age / ap- proach）时不得误判假阴性。
+
+    根因（参考文献解析去连字符）在阶段 1a 修；评测先对两侧做断词+空白归一。"""
+    docir = {"references": [{}] * 10 + [
+        {"title": "Deep residual learning for im- age recognition"}]}
+    assert eg._ref11_check("本文沿用 Deep residual learning for im- age recognition 的做法", docir)
+    assert eg._ref11_check("本文沿用 Deep residual learning for image recognition 的做法", docir)
+    assert eg._ref11_check("Deep residual learning for im-age recognition (CVPR)", docir)
+    assert not eg._ref11_check("完全无关的引用信息", docir)
+    # 归一函数本身：三种断词写法收敛为同一串
+    assert eg._norm_ref_text("im- age") == eg._norm_ref_text("im-age") == "image"
+
+
+def test_rubric_gpt3_accepts_paraphrase():
+    """0.2：GPT-3 题从字面量正则放宽为语义等价表达集合（两个要点都须在）。"""
+    check = eg._RUBRIC_8[7]["check"]
+    # 改述 1：few-shot 写作 few shot；「无须任何梯度更新」改写
+    assert check("few shot 指通过提示里的示例直接做推理，无须任何梯度更新", {})
+    # 改述 2：in context learning / 免于微调
+    assert check("这是一种 in context learning 机制，模型免于微调", {})
+    # 改述 3：少样本 + 不更新权重
+    assert check("少样本能力来自上下文示例，整个过程不更新权重", {})
+    # 仍要求两个要点：只说概念不提免更新 → 不过
+    assert not check("few-shot 就是在提示里给几个示例", {})
+    # 子条件可读（rubric_fail_detail 数据源）
+    subs = eg._rubric8_gpt3_subs("few-shot 无需梯度更新")
+    assert subs == {"concept_in_context": True, "no_gradient_update": True}
+
+
+def test_rubric7_subs_recorded():
+    """0.2：对比题四子条件真假可读（失败时 rubric_fail_detail 指明哪条不满足）。"""
+    subs = eg._rubric7_subs("P1 使用掩码语言模型 MLM；P2 无预训练、双向表示")
+    assert all(subs.values())
+    subs2 = eg._rubric7_subs("两篇都用了掩码语言模型")
+    assert subs2["mask_or_mlm"] and not subs2["p1_label"] and not subs2["p2_label"]
+
+
 # ---------- rubric 真 8 问 ----------
 
 def test_rubric_is_true_eight():
@@ -186,3 +226,26 @@ def test_refine_support_blocks_span_join(monkeypatch):
     assert s["block_id"] == "b1" and s["block_ids"] == ["b1", "b2"]
     assert s["block_span"] is True
     assert s["block_bbox"] == [0.1, 0.1, 0.9, 0.3]   # 两块并集
+
+
+# ---------- 0.2 定案：cell_quote 口径修正（合成前缀 + 重叠尾巴） ----------
+
+def test_quote_body_strips_synthetic_prefixes():
+    from eval_gold import cell_quote_coverage, quote_body
+    q = "[章节概览] 3 模型（pp.2-4）：Here we study the model.\n上文：前文尾巴\nThe real quote about attention."
+    body = quote_body(q)
+    assert "章节概览" not in body and "上文：" not in body
+    assert body.startswith("Here we study")
+    text = "herewestudythemodeltherealquoteaboutattention"
+    assert cell_quote_coverage(q, text) >= 0.85
+
+
+def test_cell_quote_coverage_tolerates_overlap_tail():
+    """重叠尾巴（≤150 字，块界外文本）不影响引文主体的溯源判定。"""
+    from eval_gold import cell_quote_coverage
+    tail = "u Łukasz Kaiser∗ Google Brain lukaszkaiser@google.com "   # 块界外尾巴
+    body = "the dominant sequence transduction models are based on complex networks"
+    text = "thedominantsequencetransductionmodelsarebasedoncomplexnetworks"
+    assert cell_quote_coverage(tail + body, text) >= 0.85
+    # 真不匹配仍低覆盖
+    assert cell_quote_coverage("完全无关的引文内容完全无关的引文内容", text) < 0.5

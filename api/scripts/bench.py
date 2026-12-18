@@ -144,7 +144,7 @@ def bench_pdf_overlay() -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="../../docs/acceptance/_bench")
+    ap.add_argument("--out", default="../docs/acceptance/_bench")
     args = ap.parse_args()
     from app import db
     db.init_db()

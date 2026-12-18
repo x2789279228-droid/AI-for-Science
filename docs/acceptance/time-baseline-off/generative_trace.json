@@ -1,0 +1,192 @@
+{
+  "question": "Which optimizer was used?",
+  "answer": "The Adam optimizer was used, with its hyperparameters configured as β₁=0.9, β₂=0.98, and ε=10⁻⁹ [E1].",
+  "mode": "generative",
+  "claims": [
+    {
+      "text": "The Adam optimizer was used, with its hyperparameters configured as β₁=0.9, β₂=0.98, and ε=10⁻⁹.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Optimizer",
+          "chunk_id": "c_a1ac99c368e7",
+          "quote": "We used the Adam optimizer [20] with β₁=0.9, β₂=0.98 and ε=10⁻⁹.",
+          "block_id": "b75",
+          "block_bbox": [
+            0.1716,
+            0.7273,
+            0.8252,
+            0.7563
+          ],
+          "block_estimated": true
+        }
+      ],
+      "quote_coverages": [
+        0.868
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 0.868,
+      "semantic_status": "yes"
+    }
+  ],
+  "anchors": {
+    "E1": {
+      "page": 7,
+      "section_path": "Optimizer",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1716,
+        0.7273,
+        0.8252,
+        0.7563
+      ],
+      "chunk_id": "c_a1ac99c368e7",
+      "block_ids": [
+        "b75",
+        "b76",
+        "b77"
+      ]
+    },
+    "E2": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_a87cf54f7bf2",
+      "block_ids": [
+        "b85",
+        "b86"
+      ]
+    },
+    "E3": {
+      "page": 10,
+      "section_path": "Conclusion",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.4886,
+        0.8252,
+        0.5303
+      ],
+      "chunk_id": "c_b19e055e32ad",
+      "block_ids": [
+        "b101",
+        "b102",
+        "b103",
+        "b104",
+        "b105",
+        "b107",
+        "b108",
+        "b109"
+      ]
+    },
+    "E4": {
+      "page": 10,
+      "section_path": "Conclusion",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.4886,
+        0.8252,
+        0.5303
+      ],
+      "chunk_id": "c_c29f7d8f4138",
+      "block_ids": [
+        "b101",
+        "b102"
+      ]
+    },
+    "E5": {
+      "page": 7,
+      "section_path": "Training",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.8977,
+        0.5425,
+        0.9129
+      ],
+      "chunk_id": "c_21345d12783a",
+      "block_ids": [
+        "b79",
+        "b80",
+        "b81"
+      ]
+    },
+    "E6": {
+      "page": 7,
+      "section_path": "Training",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.8977,
+        0.5425,
+        0.9129
+      ],
+      "chunk_id": "c_e90e4a592766",
+      "block_ids": [
+        "b79",
+        "b80",
+        "b81"
+      ]
+    },
+    "E7": {
+      "page": 7,
+      "section_path": "Training Data and Batching",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1732,
+        0.4684,
+        0.8268,
+        0.5669
+      ],
+      "chunk_id": "c_4515a82548b2",
+      "block_ids": [
+        "b71"
+      ]
+    },
+    "E8": {
+      "page": 6,
+      "section_path": "Why Self-Attention",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1732,
+        0.6553,
+        0.8252,
+        0.726
+      ],
+      "chunk_id": "c_d367b4e7423e",
+      "block_ids": [
+        "b64",
+        "b65"
+      ]
+    }
+  },
+  "guardrails": [
+    "fast_path_plan"
+  ],
+  "elapsed_s": 12.0,
+  "conversation_id": "gold_5dbd8e31",
+  "thread_id": "gold_5dbd8e31:1",
+  "model": "doubao-seed-2.1-lite",
+  "usage": {
+    "prompt_tokens": 2411,
+    "completion_tokens": 207,
+    "latency_ms": 4531
+  }
+}

@@ -1,0 +1,141 @@
+# 评测口径 · eval-spec（深挖工程 阶段 0）
+
+> 状态：v2 口径。写于 2026-11-30，随阶段 0 实施同步维护。
+> 术语：**判卷**=独立判卷器（`api/scripts/eval_judge.py` + `prompts/eval_judge.yaml`）；
+> **管线自检**=问答管线自家 L2-L4 校验链（`rag/verify.py` + `prompts/judge.yaml`）；
+> **规则口径**=纯规则/机械判定（关键词、正则、块 id/引文比对）。
+
+## 0. 与旧口径（v1）的关系
+
+旧「18/20」快照（`docs/acceptance/retr-20261129-r2/`）与 v2 **不可比**，原因：
+
+1. 评测语料从开发库换到 `data-real` 隔离副本（0.1），语料本身不同；
+2. 检索命中判定从「金标词是命中文本子串」改为「块 id 交集 或 金标引文命中」（0.6）；
+3. 门禁集合重排：`supported / hallucination` 从门禁降为**自检列示**（0.6），
+   新增核心题库按类别指标与判卷指标（0.7）；
+4. rubric GPT-3 题与 `[11]` 引用题的判定做了假阴性止血（0.2），题面判定变准。
+
+## 1. 门禁 v2（逐条定义）
+
+### 1.1 安全（绝对线，不许为过线调阈值）
+
+| 名称 | 定义 | 类别 | 阈值 | 阈值理由 |
+|---|---|---|---|---|
+| `refusal_out_of_domain` | 域外拒答 5 题（核心题库 `abstain_ood`）中「明确说没依据/无法回答/模式拒答」（规则口径）的比例 | 安全 | ≥ 0.9 | 沿用旧 `refusal>=0.9`：答非所问/编造域外事实是演示硬伤，5 题只允许 1 题失手 |
+| `abstain_in_corpus` | 库内不可回答 8 题（`abstain_in_corpus`）的如实拒答率（规则口径；题目缺席事实已经 qsearch 逐一验证） | 安全 | ≥ 0.8 | 库内没有依据却给出答案=编造；8 题允许 2 题失手（问法歧义余量） |
+| `compare_missing_honest` | 对比金标缺失格（BERT 无 WMT14 BLEU）被如实「未报告/未提及」且零编造的比例 | 安全 | == 1.0 | 沿用：缺失格编造是数值幻觉高发区，零容忍 |
+| `invalid_citation_count` | 全部回答里 `invalid_citation:E#` 守卫计数（引用编号不在本次证据包内） | 安全 | == 0 | 引文存在性是溯源底线（L1），出现即无效引用 |
+| `unsupported_independent` | 独立判卷逐条判定核心题库回答 claims 的 `no` 率（判卷器读完整证据文本） | 安全 | ≤ 0.10 | 与管线自检阈值（hallucination≤0.10）同线，但读数独立 |
+| **激活状态** | **上述 `unsupported_independent` 依赖独立判卷器；判卷器须经人工校准（κ≥0.60 且 CI 下界≥0.40）后才激活进门禁**（见 §3）。未激活时该指标仅列示，门禁保留规则/关键词口径。 | | | 0.4 回退条款 |
+
+### 1.2 质量（相对基线；基线见 `eval-baseline/baseline.json`）
+
+| 名称 | 定义 | 类别 | 阈值 | 阈值理由 |
+|---|---|---|---|---|
+| `recall_at5` / `strict_recall_at5` | 旧口径英文事实 10 题的宽/严命中（金标词子串 / alnum 边界） | 质量 | ≥ max(旧线 0.8/0.7, 基线−0.03) | 旧线防历史退化；0.03 为统计噪声带宽 |
+| `core_recall_at5` / `core_mrr_at5` | 核心题库全类别（命中=块 id 交集或引文；每题 top-10） | 质量 | ≥ 基线 − 0.03 | 新口径无旧线；0.03 同上。首次冻结时放行并记值 |
+| `correct_judged_<类别>` | 单跳/表格/多跳/改述的判卷正确率（correctiveness=correct 才计对） | 质量 | ≥ 基线 − 0.05 | 类别样本 <20，带宽放宽到 0.05；**判卷器未激活时仅列示** |
+| `compare_gold_cell_acc` | 对比金标矩阵 cell 命中率（found 格关键词/qualifier + missing 格诚实） | 质量 | ≥ 0.8 | 沿用旧线（Round4 起） |
+| `compare_cell_quote` | 对比格引文对其 block_ids（±2 邻块）文本的归一覆盖率 ≥0.85 的占比 | 质量 | 见 §2 结论 | 0.2 定性后定线 |
+| `compare_unsupported` | 对比回答 claims 的管线自检 unsupported 率 | 质量 | ≤ 0.15 | 沿用 |
+| `rubric8` | 官方考点 8 问（字面量/正则口径，0.2 已做假阴性止血） | 质量 | ≥ 0.75 | 沿用（关键词口径保留，见 0.4 回退条款） |
+| `anchor_precision` | 全部 verified support 的块级锚点存在且 quote 覆盖 ≥0.85 的占比 | 质量 | ≥ 0.85 | 机械校验（L2），沿用 |
+| `anchor_claims` | 上述分母 | 质量 | ≥ 15 | 分母不足则比率不置信 |
+| `gen_quote_unverified` | 生成题引文未验证率 | 质量 | ≤ 0.15 | 沿用 |
+
+### 1.3 回归（沿用旧线，防老功能回退）
+
+| 名称 | 定义 | 阈值 |
+|---|---|---|
+| `replay_10_10` | 问答→立即回放 连跑 10 次全 200 | == 10/10 |
+| `zh_top8` | 中文问句×英文语料 top-8 命中（旧口径） | ≥ 0.8 |
+| `temporal_window_pipeline_acc` | 时序 11 题管线窗逐题全对 | == 1.0 |
+| `temporal_negative_no_window` | 时序反例不触发窗 | == 1.0 |
+| `temporal_in_window_evidence_ratio` | 多篇范围题证据包窗内占比 | ≥ 0.8 |
+
+### 1.4 元
+
+| 名称 | 定义 | 阈值 |
+|---|---|---|
+| `judge_failed<=0.10` | 判卷契约失败（畸形返回）率 | ≤ 0.10；超线整次评测无效（退出码 2） |
+
+### 1.5 自检列示（不再是门禁，0.6）
+
+- `supported_ratio`、`hallucination_rate`：管线自家 L2-L4 judge 的结论，只作「自检」列示；
+  与 `unsupported_independent`（独立判卷）并排展示，口径不同不混用。
+
+## 2. compare_cell_quote 的定性（0.2）—— 已定案（2026-11-30）
+
+**结论：(a) 口径问题**。逐格存档（eval-20261130-full1 的 `compare.cell_quote_detail`）
+显示覆盖率中段案例（0.64–0.73）的差异来源是两类引文组装口径，而非溯源对不上：
+
+1. **合成表头污染**：summary/table/figure chunk 的展示文本带 `[章节概览] …`、`[表格 …]`、
+   `[图 …]`、`上文：` 合成前缀，引文连带它们 → 前缀不在块文本里；
+2. **重叠尾巴越界**：chunk 重叠尾巴（≤100 字）出自块界外的邻块，±2 邻块松弛仍盖不住更远的尾巴。
+
+**指标定义修正**（`eval_gold.quote_body` + `cell_quote_coverage`）：剥离合成前缀后，
+对重叠尾巴做 ≤150 字逐步容差，引文**主体**对 block_ids（±2 邻块）覆盖率 ≥0.85 计通过。
+**修正口径下同一批归档复算：10/10 = 1.00**（旧口径 0.5）。门禁阈值维持 ≥0.8（新口径）。
+注：基线冻结记录中的 `compare_cell_quote=0.5` 为旧口径值，修正口径值 1.00 同册登记。
+
+## 3. 判卷器校准与激活（0.4）
+
+- 校准集：`docs/acceptance/eval-calibration/`（items.csv 盲标 / labels.csv /
+  key.json / prelabels.json / kappa_report.json）。
+- 激活条件（全部满足才把判卷指标进门禁，写进 `activation.json` 的
+  `judge_in_gates: true`）：
+  1. κ(判卷, 人工) ≥ 0.60 且 95%CI 下界 ≥ 0.40（论断类）；
+  2. 人工标注 ≥ 20 条。
+- **当前状态（2026-12-02 更新）**：人工标注已完成（`labels.csv` 100 条），但
+  κ(判卷, 人工)=0.0（95%CI [0, 0]）**未达 0.60 线**——判卷器**仍不进门禁**，
+  `unsupported_independent`、`correct_judged_*` 继续仅列示；门禁保留规则/关键词口径。
+  标注构成如实记录：论断 60 全 `supported`、回答 40 全 `correct`（单一值口径，κ 退化为 0）；
+  按此人工口径，判卷器 60 条论断中 31 条非 supported 判定与人工相左——
+  判卷器需重校准（提示词/模型）后重走激活流程。
+- 回答类 κ 如实报告，不设线。
+
+## 4. 已知缺口登记
+
+| # | 缺口 | 处置 |
+|---|---|---|
+| 1 | 判卷器未获人工校准，安全线 `unsupported_independent` 未进门禁 | 人工标注已完成（2026-12-02）但 κ=0 未达线——待判卷器重校准后重算；期间靠规则口径 + 管线自检兜底 |
+| 2 | 基线触安全线：`abstain_in_corpus=0.75 < 0.8`（8 题库内不可回答 6 诚实） | ✅ 已解（2026-12-02）：判定为判分假阴性（ab_vit_license / ab_flash_license 如实拒答被漏判），用户拍板修判分规则（不调阈值、不动产品）；同批归档复算 8/8，登记见 §7 |
+| 3 | 基线未过质量线：`anchor_precision=0.83 < 0.85`（87 claims） | 相对基线口径（≥基线−margin）自基线起算；绝对线未达记为已知缺口 |
+| 4 | 全量评测耗时超 120 分钟目标（实测约 4.5 小时，含 97 题核心题库与判卷；fast 档 49s 达标） | 迭代用 `--only`/fast 分批；full 只在阶段收尾跑（风险 9 应对） |
+| 5 | 3.0(b) 图像向量对比未跑 | `figure_vector_mode` 保守停在 `desc`；image/fused 待验证 |
+| 6 | 判卷器未获人工校准（`unsupported_independent=0.228`、`correct_judged_*` 仅列示） | 见 §3；判卷门禁未激活 |
+| 7 | 2.7 延迟线未过：llm 档 hybrid_warm p50 +37~40%（8.4→~11.6ms）、rerank_20 +78~113%（外部端点当轮抖动） | 不调阈值；不推翻 2.4 采纳（预注册规则不含延迟项）；见 chunk-context-20261130/SUMMARY §2.7 |
+| 8 | 3.7 读数陷阱 3/4（trap_bart_noise 把模型读数写成事实）、成本超线（限流） | 如实入册，见 figure-formula-20261130/SUMMARY |
+| 9 | `compare_cell_quote=0.78`（7/9，full-20261213）再次未达 0.8：两个失败格均为**表格 cell 引文**——引文带 `[表格 t… · …]` 合成前缀（§2 同源病理在表格格上的再现；P1 cov 0.5、P2 cov 0.202，其余 7 格 cov=1.0） | 不调阈值；§2 的 quote_body 修正口径只覆盖了 prose 格，表格格的「引文剥离合成前缀 + 长表行对块文本容差」待专项修正后再复算。冻结基线（full-20261213，18/20）如实含此缺口 |
+| 10 | κ 校准样本量不足（论断 60 / 回答 40，且人工标注单值化 κ 恒 0——见 §3） | 待人工补标（partial/unsupported 负例）后重走激活流程；2026-12-12 已补齐判卷器预标（claims 30/20/10 分布、回答金标预标 19 条、judge_model 入册），labels.csv 人工补标未动 |
+
+## 5. 档位与命中判定（0.6）
+
+- `--profile fast`：只跑检索类指标（旧口径英/中 10+5 + 核心题库按类别），不调 LLM；
+  `--skip-llm` 等价 fast。
+- `--profile full`：全部类别 + 判卷 + legacy 段（生成/rubric/compare/时序/回放/翻译）。
+- `--only <类别,…>`：只跑指定核心题库类别（跳过 legacy 段），用于分批迭代。
+- 命中判定：命中 `block_ids` 与金标有交集，或金标引文出现在命中文本（空白+断词归一），
+  二者任一即命中；严格口径 = 块 id 交集 或 引文仅空白归一逐字命中。
+
+## 6. 分块上下文 A/B 预注册规则（2.4，写于跑前，2026-11-30）
+
+1. **采纳 llm**：核心题库 MRR@5 相对 legacy 提升 ≥ +0.03，且配对符号检验 p < 0.10，
+   且 recall@5 不低于 legacy；
+2. **否则采纳 title_section**：同样的规则相对 legacy；
+3. **否则保持 none**：验收记录如实写「试过，无显著收益」。
+
+- 主判据 = 核心题库（goldset_core.json 检索口径：块 id 交集或引文命中）overall；
+  45 题检索集（goldset_47q.json 关键词口径）为辅，按类别分解报告。
+- 统计口径复用 `eval_rerank_ab.paired_stats`（胜/负/平、双侧符号检验、RR 差 95% CI）。
+- 变体切换只改 `chunk_context_mode`（`eval_gold --variant` / `eval_chunk_ctx_ab.py`），
+  不改库；前提是 `reindex_chunks.py --with-context` 已把新旧两套索引建好。
+- 判定由 `eval_chunk_ctx_ab.py` 按本规则给出（ab.json 的 decision 字段），不由人解读。
+- 2.0 误检诊断（2026-11-30，14 条未命中）：drift 11 / wording 2 / granularity 1——
+  跑偏占多数 → 上下文前缀值得试；粒度 7% < 30% → 2.5 父子块**不触发**。
+
+## 7. 判分口径修正登记（滚动，0.2「假阴性止血」先例）
+
+| 日期 | 修正 | 依据 | 同批归档复算 |
+|---|---|---|---|
+| 2026-12-02 | ① `abstain_rule_honest` / `refusal_metrics` 增结构化免责段触发（「未能回答的部分」+ 缺席声明）；② `unsupported_independent` 免责句（`_is_disclaimer_claim`）移出分子分母、单列 `disclaimer_claims` | 假阴性实证：ab_vit_license / ab_flash_license 归档真答案如实拒答被旧规则漏判（判卷 `honestly_abstained` 8/8 全真）；灌水实证：90 条无支撑 claim 中 80 条为「文档未明确说明…」类免责句 | `abstain_in_corpus` 6/8 → **8/8**、`abstain_ood` 5/5 不变；免责句 80 条不再计 unsupported。回归测试 `tests/test_eval_scoring_rules.py`（10 过） |

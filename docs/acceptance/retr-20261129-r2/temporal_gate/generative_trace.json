@@ -1,0 +1,192 @@
+{
+  "question": "What BLEU score did the big model achieve on EN-DE?",
+  "answer": "The big Transformer model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E3][E4].",
+  "mode": "generative",
+  "claims": [
+    {
+      "text": "The big Transformer model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 1,
+          "section_path": "_front",
+          "chunk_id": "c_7ee0ae8ee5dd",
+          "quote": "Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task, improving over the existing best results, including\nensembles, by over 2 BLEU."
+        },
+        {
+          "eid": "E3",
+          "page": 8,
+          "section_path": "Machine Translation",
+          "chunk_id": "c_cb1fed904422",
+          "quote": "Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task; the big transformer model (Transformer (big) in Table 2) ... establishing a new state-of-the-art BLEU score of 28.4; Transformer (big) EN-DE BLEU = 28.4"
+        },
+        {
+          "eid": "E4",
+          "page": 8,
+          "section_path": "Results",
+          "chunk_id": "c_24dc79da9699",
+          "quote": "| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |"
+        }
+      ],
+      "quote_coverages": [
+        1.0,
+        0.823,
+        1.0
+      ],
+      "quote_status": "unverified",
+      "quote_coverage": 0.823,
+      "semantic_status": "yes",
+      "claim_kind": "inference"
+    }
+  ],
+  "anchors": {
+    "E1": {
+      "page": 1,
+      "section_path": "_front",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1993,
+        0.0896,
+        0.799,
+        0.1427
+      ],
+      "chunk_id": "c_7ee0ae8ee5dd",
+      "block_ids": [
+        "b10",
+        "b12"
+      ]
+    },
+    "E2": {
+      "page": 1,
+      "section_path": "_front",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1993,
+        0.0896,
+        0.799,
+        0.1427
+      ],
+      "chunk_id": "c_56887c919e7b",
+      "block_ids": [
+        "b12"
+      ]
+    },
+    "E3": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_cb1fed904422",
+      "block_ids": [
+        "b84",
+        "b85"
+      ]
+    },
+    "E4": {
+      "page": 8,
+      "section_path": "Results",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.2092,
+        0.1174,
+        0.7892,
+        0.3081
+      ],
+      "chunk_id": "c_24dc79da9699",
+      "block_ids": [
+        "t2"
+      ]
+    },
+    "E5": {
+      "page": 8,
+      "section_path": "Results",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1765,
+        0.8548,
+        0.8235,
+        0.8826
+      ],
+      "chunk_id": "c_57eb4ff6ebe2",
+      "block_ids": [
+        "b91",
+        "b92"
+      ]
+    },
+    "E6": {
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1716,
+        0.1616,
+        0.8333,
+        0.4861
+      ],
+      "chunk_id": "c_cf800541b4ad",
+      "block_ids": [
+        "t3"
+      ]
+    },
+    "E7": {
+      "page": 8,
+      "section_path": "Machine Translation",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.5253,
+        0.8252,
+        0.6086
+      ],
+      "chunk_id": "c_a87cf54f7bf2",
+      "block_ids": [
+        "b85",
+        "b86"
+      ]
+    },
+    "E8": {
+      "page": 7,
+      "section_path": "Training",
+      "paper_id": "p_5e84333e8e1d",
+      "paper_label": "",
+      "bbox": [
+        0.1748,
+        0.8977,
+        0.5425,
+        0.9129
+      ],
+      "chunk_id": "c_21345d12783a",
+      "block_ids": [
+        "b79",
+        "b80",
+        "b81"
+      ]
+    }
+  },
+  "guardrails": [
+    "fast_path_plan",
+    "quote_unverified:1"
+  ],
+  "elapsed_s": 17.7,
+  "conversation_id": "gold_b901c3ba",
+  "thread_id": "gold_b901c3ba:1",
+  "model": "doubao-seed-2.1-lite",
+  "usage": {
+    "prompt_tokens": 2411,
+    "completion_tokens": 207,
+    "latency_ms": 4531
+  }
+}

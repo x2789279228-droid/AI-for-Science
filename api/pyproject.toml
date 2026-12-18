@@ -39,6 +39,9 @@ dev = [
 
 [tool.ruff]
 line-length = 100
+# 运行期生成物：pytest 会话目录（basetemp 已钉进 _ses_*）里会有测试运行时写出的
+# 临时 .py（如 MinerU 假 CLI 脚本）——不是源码，不参与静态检查
+extend-exclude = ["_ses_*", "pytest-of-*", "_cases_*"]
 target-version = "py311"
 
 [tool.pytest.ini_options]

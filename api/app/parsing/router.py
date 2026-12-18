@@ -13,6 +13,7 @@ meta 仅新增字段（parse_engine/parse_quality/scanned/long_doc/quality）。
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +91,11 @@ def route(probe: dict) -> dict:
     # MinerU 仍服务于 scanned/gray 长文档（OCR/复杂版式才需要它）。
     if long and mode == "native":
         engine = "pymupdf"
+    # 长文档通道只有 MinerU/PyMuPDF 两个分支（无逐页 VLM）：scanned 长文档不得
+    # 报 qwen-vl（长通道 VLM 一次不调、0 产出），如实报 PyMuPDF 兜底引擎——
+    # 0 产出由 meta.parse_empty 诚实标注（longdoc.parse_long_pdf）
+    if long and engine == "qwen-vl":
+        engine = "pymupdf"
     return {"mode": mode, "engine": engine, "long": long}
 
 
@@ -141,8 +147,10 @@ def parse_document(pdf_path: str | Path, progress: ProgressCb | None = None,
     outline: list | None = None
     try:
         _doc = fitz.open(pdf_path)
-        outline = _doc.get_toc() or None
-        _doc.close()
+        try:
+            outline = _doc.get_toc() or None
+        finally:
+            _doc.close()
     except Exception:  # noqa: BLE001 —— 书签读取失败不影响解析主链路
         outline = None
     q = quality.compute(docir, probe, outline=outline)
@@ -178,9 +186,16 @@ def _parse_scanned(pdf_path: Path, probe: dict, progress: ProgressCb,
         return docir
     if vlm_engine.available():
         docir = vlm_engine.parse_scanned(pdf_path, progress=progress, cancel_check=cancel_check)
-        docir["meta"]["parse_engine"] = "qwen-vl"
-        docir["meta"]["scanned_pages"] = docir["meta"].get("scanned_pages") or \
-            list(range(probe["page_count"]))
+        meta = docir["meta"]
+        # 引擎如实标注：有文本层的页由 vlm_engine.parse_scanned 走 PyMuPDF 并入——
+        # VLM 零调用/零产出不冒充 qwen-vl；两类页都有产出则 mixed
+        if meta.get("vlm_pages") and meta.get("text_layer_pages"):
+            meta["parse_engine"] = "mixed"
+        elif meta.get("vlm_pages"):
+            meta["parse_engine"] = "qwen-vl"
+        else:
+            meta["parse_engine"] = "pymupdf"
+        meta.setdefault("scanned_pages", list(range(probe["page_count"])))
         return docir
     # 无 MinerU 无 VLM key：PyMuPDF 空层 + 诚实标注（保证不空、不冒充）
     docir = pipeline.parse_pdf(pdf_path, progress=progress)
@@ -191,10 +206,23 @@ def _parse_scanned(pdf_path: Path, probe: dict, progress: ProgressCb,
 
 
 def write_docir(paper_id: str, docir: dict) -> Path:
-    """DocIR 落盘（长文档逐批重写也走这里）。"""
+    """DocIR 落盘（长文档逐批重写也走这里）：临时文件 + os.replace 原子替换。
+
+    裸 write_text 在崩溃/被杀时留半截 JSON，下游读到截断文件会当「未解析」；
+    同目录临时文件写完原子替换，失败清理临时文件。
+    """
     from ..config import DOCIR_DIR
 
     DOCIR_DIR.mkdir(parents=True, exist_ok=True)
     path = DOCIR_DIR / f"{paper_id}.json"
-    path.write_text(json.dumps(docir, ensure_ascii=False), encoding="utf-8")
+    tmp = path.with_name(f".{paper_id}.json.tmp")
+    try:
+        tmp.write_text(json.dumps(docir, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     return path

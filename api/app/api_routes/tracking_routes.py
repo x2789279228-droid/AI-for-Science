@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import db
 from ..agents import tracker
@@ -13,9 +13,12 @@ _TYPES = ("keyword", "author", "category")
 
 
 class SubBody(BaseModel):
-    name: str
+    name: str = Field(max_length=80)
     query_type: str = "keyword"   # keyword | author | category(arXiv 分类如 cs.CL)
-    value: str
+    value: str = Field(max_length=200)
+
+
+_MAX_SUBS = 50   # 订阅总数上限：每条都是后台 worker 每轮要拉的一路 arXiv 请求
 
 
 @router.get("/subscriptions")
@@ -32,6 +35,8 @@ def add_sub(body: SubBody):
         raise HTTPException(400, f"query_type 只支持 {' | '.join(_TYPES)}")
     if not body.value.strip() or not body.name.strip():
         raise HTTPException(400, "name/value 不能为空")
+    if db.query("SELECT COUNT(*) c FROM tracking_subscriptions")[0]["c"] >= _MAX_SUBS:
+        raise HTTPException(413, f"订阅总数上限 {_MAX_SUBS}，请先删除不再关注的订阅")
     import time
     sub_id = db.new_id("ts_")
     with db.tx() as c:

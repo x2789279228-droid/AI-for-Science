@@ -1,5 +1,5 @@
 /**
- * 模块验收 E2E（Playwright，9 条关键用例）：
+ * 模块验收 E2E（Playwright，31 条；主题切换 6 条见 theme.spec.ts ㊱-㊶，合计 37）：
  * ① 阅读器双语对照滚动同步（拖左栏 → 右栏跟随）
  * ② [n] 引用标记 → References 面板跳转高亮（双向跳转正向链路）
  * ③ Copilot：CSV 上传 → 柱状图 canvas 渲染 + 图注展示
@@ -9,21 +9,11 @@
  * ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮（Round4）
  * ⑧ Discover 从库内导入参考文献：含金量徽章 + 可逆「隐藏凑数」过滤（Round4）
  * ⑨ 双语滚动同步量化：中线块锚定一致（Round4）
- * ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮（W6）
- * ⑰ [n, m] 分组引用：逐号 chip + 双向跳转（W6）
- * ⑱ 大纲加载失败错误态 + 重试恢复（W6）
- * ⑲ PDF TextLayer 提供 --scale-factor（取词框对齐，W6）
- * ⑳ 图谱含金量 chip 渲染（W3）
+ * ⑩-⑲ v3 对话优先/阅读器回归（标题树跨页/分组引用/大纲错误态/TextLayer）
+ * ⑳-㉛ 记忆页/简报/回放/时间机/时效条/线程/键盘可达/历史加载
  */
 import { expect, test } from "@playwright/test";
-
-const API = "http://localhost:8100";
-
-async function firstPaperId(): Promise<string> {
-  const r = await fetch(`${API}/api/papers`);
-  const j = await r.json();
-  return j.papers?.[0]?.id ?? "";
-}
+import { API, attentionPaperId } from "./preflight";
 
 async function fetchDocir(paperId: string): Promise<any> {
   const r = await fetch(`${API}/api/papers/${paperId}/docir`);
@@ -33,14 +23,6 @@ async function fetchDocir(paperId: string): Promise<any> {
 async function fetchOutline(paperId: string): Promise<any> {
   const r = await fetch(`${API}/api/papers/${paperId}/docir?outline=1`);
   return r.ok ? r.json() : {};
-}
-
-async function attentionPaperId(): Promise<string> {
-  const r = await fetch(`${API}/api/papers`);
-  const j = await r.json();
-  const hit = j.papers?.find((p: { title?: string }) =>
-    (p.title ?? "").includes("Attention"));
-  return hit?.id ?? j.papers?.[0]?.id ?? "";
 }
 
 test("① 双语对照：左栏滚动 → 右栏跟随", async ({ page }) => {
@@ -100,7 +82,10 @@ test("② [n] 引用标记 → References 跳转高亮", async ({ page }) => {
   await page.goto(`/reader/${pid}`);
   await page.getByRole("button", { name: "DocIR" }).click();   // C5 分段控件同 PR 同步
   const chip = page.locator("span.chip[data-bid], p span").filter({ hasText: /^\[\d+\]$/ }).first();
-  const hasCite = await chip.count();
+  // 等首个 [n] 芯片挂载后再判断有无：此前用不等渲染的 count()，首屏未渲染完就判成
+  // 「无引用」而静默跳过——芯片真坏了时这条也会跳过而不是失败
+  const hasCite = await chip.waitFor({ state: "attached", timeout: 8_000 })
+    .then(() => true).catch(() => false);
   test.skip(!hasCite, "该论文正文无 [n] 标记（换用含数字引用的论文）");
   const n = (await chip.textContent())?.replace(/[^\d]/g, "") ?? "";
   await chip.click();
@@ -129,7 +114,7 @@ test("③ Copilot：CSV → 柱状图 canvas + 图注", async ({ page }) => {
 test("④ Discover：多源搜索完成（结果或错误如实）", async ({ page }) => {
   test.setTimeout(240_000);   // 外网三源往返余量
   await page.goto("/discover");
-  await page.locator("input").first().fill("transformer attention");
+  await page.locator("main input").first().fill("transformer attention");
   // dev 模式水合可能滞后（点击事件丢失）→ 重试点击直到状态行出现（水合完成的可观测信号）
   const btn = page.getByRole("button", { name: "多源检索" });
   await expect(async () => {
@@ -182,7 +167,9 @@ test("⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定", async ({
   await expect(page.locator("canvas").first()).toBeVisible();
   // 点击首个带 bbox 的译文块 → PDF 出现红框锚定（PdfAnchored 高亮 div，含 e5484d 边框色）
   const block = page.locator('[data-bid]').first();
-  const hasBlock = await block.count();
+  // 同 ②：等首个译文块挂载再判断——不等渲染的 count() 会在块列尚未水合时判成「该页无译文块」
+  const hasBlock = await block.waitFor({ state: "attached", timeout: 8_000 })
+    .then(() => true).catch(() => false);
   test.skip(!hasBlock, "该页无译文块");
   await expect(async () => {   // dev 水合可能滞后：重试点击直到锚定出现
     await block.click({ force: true });
@@ -273,7 +260,8 @@ test("⑧ Discover：从库内导入参考文献 + 含金量可逆过滤", async
   test.skip(!pid, "库内无论文");
   await page.goto("/discover");
   // 四区是 tab：先切到 ② 参考文献下钻（dev 水合滞后→重试点击，与 ④ 同款防御）
-  const select = page.getByRole("combobox");
+  // v3：选择器限定 main——侧栏可能挂载搜索框，不得被页面级 first() 误选
+  const select = page.locator("main select").first();
   await expect(async () => {
     await page.getByRole("button", { name: "② 参考文献下钻" }).click();
     await expect(page.getByText("参考文献列表下钻")).toBeVisible({ timeout: 4_000 });
@@ -363,7 +351,7 @@ test("⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码
   test.setTimeout(180_000);
   await page.goto("/copilot");
   await page.getByRole("button", { name: /拓扑图脚本/ }).click();
-  await page.locator("textarea").first().fill(
+  await page.locator("main textarea").first().fill(
     "RAG 系统：Query 改写器 → Retriever 从向量库取 top-k → Reranker 精排 → Generator 生成带引用回答");
   await page.getByRole("button", { name: "生成四种脚本" }).click();
   // Mermaid 客户端真渲染出 svg（MermaidPreview 组件）
@@ -379,23 +367,25 @@ test("⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码
 
 /** ================= 前端改造方案 v1.0 新增用例(⑪-⑭,CI 安全:不依赖 LLM/外网) ================= */
 
-test("⑪ 首页工作台渲染：数据带+最近问答卡+图谱速览 canvas", async ({ page }) => {
+test("⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/");
-  await expect(page.getByTestId("wb-stats")).toBeVisible({ timeout: 30_000 });
-  // 数据带含论文计数(「篇文献」)
-  await expect(page.getByTestId("wb-stats")).toContainText("篇文献");
-  // 最近问答卡:有数据行或空态引导,二者必居其一
-  const qa = page.getByTestId("wb-qa");
-  await expect(qa).toBeVisible();
-  await expect(async () => {
-    const hasRows = await page.locator(".wb-qa-row").count();
-    const hasEmpty = await qa.locator(".wb-empty").count();
-    expect(hasRows + hasEmpty).toBeGreaterThan(0);
-  }).toPass({ timeout: 20_000 });
-  // 图谱速览 canvas(G6 只读缩略)
-  await expect(page.locator('[data-testid="wb-graph"] canvas').first())
-    .toBeVisible({ timeout: 30_000 });
+  // hero：空态卡 + 词标 + 居中 composer（空态时 dock 渲染在 hero 内）+ 建议问法
+  await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".chat-hero-brand")).toContainText("Meridian");
+  await expect(page.locator(".dock textarea")).toBeVisible();
+  await expect(page.getByTestId("demo-q-0")).toBeVisible();
+  // 侧栏：新对话主按钮 + 主导航含文献库 + 模式切换
+  await expect(page.getByTestId("new-chat")).toBeVisible();
+  await expect(page.locator(".sidebar .side-item").filter({ hasText: "文献库" }).first()).toBeVisible();
+  await expect(page.getByTestId("mode-switch").first()).toBeVisible();
+  // 「更多」组默认收起 → 展开含学术模块 → 收起复原
+  const more = page.locator(".side-more");
+  if (await more.count()) {
+    await more.click();
+    await expect(page.locator(".side-more-group .side-item").filter({ hasText: "健康中心" })).toBeVisible();
+    await more.click();
+  }
 });
 
 test("⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出）", async ({ page }) => {
@@ -488,7 +478,7 @@ test("⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪�
   await expect(item).toBeVisible({ timeout: 30_000 });
   await item.click();
   // 页码选择器切到目标页（唯一 <select>）
-  await expect.poll(async () => page.locator("select").first().inputValue(),
+  await expect.poll(async () => page.locator("main select").first().inputValue(),
     { timeout: 20_000 }).toBe(String(entry.page + 1));
   // 目标块闪高亮：flash 状态 2.5s 自清，poll 抢在窗口内
   await expect.poll(async () => page.locator(".block-item.flash").count(),
@@ -562,14 +552,16 @@ import { spawnSync } from "child_process";
 import { resolve as resolvePath } from "path";
 
 /** 后端工程目录（webServer 的 api 进程 cwd）——种子脚本直写同一 SQLite（WAL 并发安全），
- *  确定性：记忆内容不依赖 LLM 抽取输出。 */
-const MEM_API_DIR = resolvePath(__dirname, "../../api");
+ *  确定性：记忆内容不依赖 LLM 抽取输出。
+ *  脚本只读写已存在的 memory_events / memory_edges 两张表，**不调 db.init_db()**：它连的是
+ *  共用库，而迁移是应用启动的职责——工作树里若有尚未上线的新迁移，在这里初始化就等于
+ *  借跑 e2e 之名把线上库迁到新结构，而正在运行的 API 还是旧代码。 */
+const MEM_API_DIR = resolvePath(import.meta.dirname, "../../api");
 
 function seedMemoryEvents(): { conv: string } {
   const script = `
 import json, time, uuid
 from app import db
-db.init_db()
 from app.memory import store, graph
 conv = "e2e_mem_" + uuid.uuid4().hex[:6]
 now = time.time()
@@ -598,6 +590,31 @@ print(json.dumps({"conv": conv}))
   if (!parsed.conv) throw new Error(`seed 失败：${out.stderr?.slice(0, 300)}`);
   return parsed;
 }
+
+/** 种子事件落在共用库（e2e 复用已在运行的 API，页面只能看到库里的数据），用完必须清。
+ *  此前只在下一次播种时清上一次的——整套跑完后最后一对永远留在库里，混进真实用户的
+ *  研究时间线，开场简报也一直挂着这条「将被推翻」的假假设。只删带种子标记的事件。 */
+function clearMemoryEvents(): void {
+  const script = `
+from app import db
+with db.tx() as c:
+    for mark in ("端到端种子假设 H", "端到端心跳"):
+        like = "%" + mark + "%"
+        ids = [r["id"] for r in c.execute(
+            "SELECT id FROM memory_events WHERE content LIKE ?", (like,))]
+        for i in ids:
+            c.execute("DELETE FROM memory_edges WHERE src=? OR dst=?", (i, i))
+        c.execute("DELETE FROM memory_events WHERE content LIKE ?", (like,))
+`;
+  const out = spawnSync(resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe"),
+    ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000 });
+  if (out.status !== 0) throw new Error(`清理记忆种子失败：${out.stderr?.slice(0, 300)}`);
+}
+
+// 播了种子的三个用例（⑳㉑㉒）结束即清，用例失败也清；e2e 单 worker 串行，不会清到别人正用的种子
+test.afterEach(async ({}, testInfo) => {
+  if (/^[⑳㉑㉒] /.test(testInfo.title)) clearMemoryEvents();
+});
 
 test("⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染", async ({ page }) => {
   seedMemoryEvents();
@@ -633,4 +650,303 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await expect(page.getByTestId("memory-loc-content")).toBeVisible();
   await expect(page.getByTestId("memory-loc-content")).toContainText("推翻");
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
+});
+
+test("㉓ 时间机（v3 纯 2D）：拉窄年份窗 → 统计更新 → 平面实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/graph");
+  const tm = page.getByTestId("time-machine");
+  await expect(tm).toBeVisible({ timeout: 60_000 });
+  const stats = page.getByTestId("tm-stats");
+  // 把 tm-max 拉到最小年份（窗收窄到单年）→ 统计离开默认口径，画布仍在（不重建不白屏）
+  const maxSlider = page.getByTestId("tm-max");
+  const min = Number(await maxSlider.getAttribute("min"));
+  const max = Number(await maxSlider.getAttribute("max"));
+  await maxSlider.fill(String(min));
+  await expect(stats).not.toContainText("全部年份");
+  await expect(page.locator("canvas").first()).toBeVisible();
+
+  // 平面模式（B3）：按接口数据**独立**推算可见论文数（入库年/未知年份恒显），断言 G6 实际
+  // 渲染的节点数等于它（v3：3D 星图下线，G6 为唯一画布，断言不变）
+  const g = await (await fetch(`${API}/api/graph`)).json();
+  const linked = (g.nodes as any[]).filter((n) =>
+    (g.edges as any[]).some((e) => e.source === n.paper_id || e.target === n.paper_id));
+  const expectPapers = (lo: number | null, hi: number | null) => linked.filter((n) =>
+    n.year_source === "created" || n.year == null
+    || ((lo == null || n.year >= lo) && (hi == null || n.year <= hi))).length;
+  const g2d = page.getByTestId("graph-2d");
+  await expect(g2d).toHaveAttribute("data-visible-nodes", String(expectPapers(min, min)), { timeout: 30_000 });
+  const statsBefore = await stats.textContent();
+  const second = min + 1 > max ? min : min + 1;
+  await maxSlider.fill(String(second));
+  await expect(stats).not.toHaveText(statsBefore ?? "");
+  await expect(g2d).toHaveAttribute("data-visible-nodes", String(expectPapers(min, second)), { timeout: 30_000 });
+  await page.getByTestId("tm-reset").click();
+  await expect(stats).toContainText("全部年份");
+  await expect(g2d).toHaveAttribute("data-visible-nodes", String(linked.length), { timeout: 30_000 });
+
+  // B7 播放闭环（复检低9）：MutationObserver 记录 tm-max-label 全序列——
+  // 断言起点=最小年份、逐年 +1、无重复（每个年份只触发一次 onRange）、终值=最大年份
+  await page.evaluate(() => {
+    const w = window as unknown as { __tmSeq?: string[] };
+    w.__tmSeq = [];
+    const el = document.querySelector("[data-testid=tm-max-label]");
+    if (!el) return;
+    new MutationObserver(() => {
+      const t = el.textContent ?? "";
+      const seq = (window as unknown as { __tmSeq?: string[] }).__tmSeq ?? [];
+      if (seq[seq.length - 1] !== t) seq.push(t);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  const play = page.getByTestId("tm-play");
+  await play.click();
+  // 播放需要 (max−min+1) 个 tick：种子帧落在最小年，之后每年一帧到顶；留足 2D 防抖重建余量
+  await expect(play).toHaveAttribute("aria-pressed", "false",   // 播完自动停止
+    { timeout: (max - min + 2) * 420 + 8_000 });
+  await expect(play).not.toContainText("⏸");                    // 按钮回到 ▶
+  const seq = await page.evaluate(() => (window as unknown as { __tmSeq?: string[] }).__tmSeq);
+  expect(seq?.[0], "播放起点必须钉在最小年份").toBe(String(min));
+  expect(seq?.[seq.length - 1], "终值=最大年份后自动停").toBe(String(max));
+  const nums = (seq ?? []).map(Number);
+  for (let i = 1; i < nums.length; i++) {
+    expect(nums[i], `序列必须逐年 +1（${nums[i - 1]}→${nums[i]}）`).toBe(nums[i - 1] + 1);
+  }
+  expect(new Set(nums).size, "每个年份只触发一次 onRange（无重复）").toBe(nums.length);
+});
+
+function sseChatMock(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {
+  return async (route) => {
+    const answer = "方法来自先前工作 [E1]，后续改进见 [E2]。";
+    const frames = [
+      `event: delta\ndata: ${JSON.stringify({ text: answer })}\n\n`,
+      `event: final\ndata: ${JSON.stringify({
+        answer, claims: [], mode: "generative", guardrails: [],
+        anchors, thread_id: "t-mock-fresh", conversation_id: "c-mock-fresh",
+      })}\n\n`,
+      "event: done\ndata: {}\n\n",
+    ].join("");
+    await route.fulfill({ status: 200,
+      headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      body: frames });
+  };
+}
+
+const FRESH_ANCHORS = {
+  E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c1", block_ids: [], year: 2018, in_window: false,
+        version: "v1", superseded_by: "p_new", cited_by_newer: 0 },
+  E2: { page: 2, section_path: "s", paper_id: "p2", paper_label: "P2", bbox: [],
+        chunk_id: "c2", block_ids: [], year: 2021, in_window: true, cited_by_newer: 3 },
+};
+const PLAIN_ANCHORS = {
+  E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c1", block_ids: [] },
+};
+const SINGLE_YEAR_ANCHORS = {
+  E1: { page: 1, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c1", block_ids: [], year: 2017, in_window: null, cited_by_newer: 0 },
+  E2: { page: 2, section_path: "s", paper_id: "p1", paper_label: "P1", bbox: [],
+        chunk_id: "c2", block_ids: [], year: 2017, in_window: null, cited_by_newer: 2 },
+};
+
+/** B7：路由拦截只匹配 POST /api/chat 本体——其余方法/路径（history 等 GET）放行，
+ *  避免会话加载等请求被 SSE mock 误拦。 */
+function routeChatPost(anchors: Record<string, unknown>): (route: import("@playwright/test").Route) => Promise<void> {
+  const handler = sseChatMock(anchors);
+  return async (route) => {
+    const req = route.request();
+    if (req.method() !== "POST" || new URL(req.url()).pathname.replace(/\/+$/, "") !== "/api/chat") {
+      return route.fallback();
+    }
+    return handler(route);
+  };
+}
+
+test("㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要", async ({ page }) => {
+  // 场景 A：final.anchors 带两个不同年份（E1 超窗+有新版 / E2 被更晚引用）
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/chat");
+  const first = page.getByTestId("demo-q-0");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.click();
+  const band = page.getByTestId("evidence-time-band");
+  await expect(band).toBeVisible({ timeout: 20_000 });
+  await expect(band).toContainText("2018");
+  await expect(band).toContainText("2021");
+  // 引用 chip 的时效圆点：E1（超窗/有新版）+ E2（被更晚引用）→ 2 个
+  await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(2);
+
+  // 场景 B：锚点不带年份（旧会话形态）→ 时效条与圆点都不出现
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", routeChatPost(PLAIN_ANCHORS));
+  await page.reload();
+  const first2 = page.getByTestId("demo-q-0");
+  await expect(first2).toBeVisible({ timeout: 20_000 });
+  await first2.click();
+  // 反向断言先等回答渲染完成（正文与引用 chip 都已出）再判断，避免 final 尚未到达时的假通过
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".answer-card").first()).toContainText("后续改进见", { timeout: 20_000 });
+  await expect(page.locator(".md-body .anchor-chip").first()).toBeVisible();
+  await expect(page.getByTestId("evidence-time-band")).toHaveCount(0);
+  await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(0);
+
+  // 场景 C（评审 D1）：锚点全为同一年份、无时间窗 → 摘要行仍显示（单篇问答不静默）；
+  // E2 被更晚引用（cited_by_newer=2）→ 同篇论文按 id 去重后计 1 篇
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", routeChatPost(SINGLE_YEAR_ANCHORS));
+  await page.reload();
+  const first3 = page.getByTestId("demo-q-0");
+  await expect(first3).toBeVisible({ timeout: 20_000 });
+  await first3.click();
+  const band3 = page.getByTestId("evidence-time-band");
+  await expect(band3).toBeVisible({ timeout: 20_000 });
+  await expect(band3).toContainText("证据均来自 2017 年的论文（2 条）");
+  await expect(band3).toContainText("其中 1 篇被库内更晚的论文引用");
+  await expect(page.locator(".md-body .anchor-chip[data-fresh]")).toHaveCount(1);
+});
+
+test("㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四种形态如实陈述", async ({ page }) => {
+  // 拦截挂载取数通道（POST /api/memory/brief），用四种载荷形态驱动同一渲染函数——
+  // 复检高3 的回归（n_papers 只数有年份论文后，全未知假设显示「0 篇」）自此有自动化证据
+  const hyp = (id: string, content: string) => ({ id, content, subject: "", status: "active",
+    ts_iso: "2026-11-01T00:00:00+08:00", conversation_id: "c", turn: 1, thread_id: `c:${id}` });
+  const brief = { generated_at: "2026-11-30T00:00:00+08:00", engine: "rule", past_hypotheses: [],
+    drift_hint: "", items: [
+      { hypothesis: hyp("h1", "有年份假设"), verdict: "neutral", verdict_source: "rule", reasoning: "", confidence: 0.3, evidence: [],
+        evidence_freshness: { n_papers: 2, n_papers_undated: 0, years: [2019, 2021],
+          newer_cited: [{ title: "Longformer: The Long-Document Transformer", cited_by_newer: 2 }], superseded: [] } },
+      { hypothesis: hyp("h2", "混合假设"), verdict: "neutral", verdict_source: "rule", reasoning: "", confidence: 0.3, evidence: [],
+        evidence_freshness: { n_papers: 1, n_papers_undated: 2, years: [2020, 2020],
+          newer_cited: [], superseded: [{ title: "Old Paper" }] } },
+      { hypothesis: hyp("h3", "全未知假设"), verdict: "unverified", verdict_source: "", reasoning: "", confidence: 0, evidence: [],
+        evidence_freshness: { n_papers: 0, n_papers_undated: 3, years: null, newer_cited: [], superseded: [] } },
+      // 旧载荷：无 n_papers_undated 键（300s 内的内存简报缓存 / 新旧前后端错位）
+      { hypothesis: hyp("h4", "旧载荷假设"), verdict: "unverified", verdict_source: "", reasoning: "", confidence: 0, evidence: [],
+        evidence_freshness: { n_papers: 2, years: null, newer_cited: [], superseded: [] } },
+    ] };
+  await page.route("**/api/memory/brief", (route) => route.fulfill({ status: 200,
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(brief) }));
+  await page.goto("/chat");
+  const card = page.getByTestId("memory-brief-card");
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const rows = card.getByTestId("memory-brief-freshness");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toContainText("发表于 2019–2021 年（2 篇）");
+  await expect(rows.nth(0)).toContainText("库内有更晚论文引用了它们：Longformer");
+  await expect(rows.nth(1)).toContainText("2020–2020 年（1 篇，另有 2 篇年份未知）");
+  await expect(rows.nth(1)).toContainText("有新版本：Old Paper");
+  await expect(rows.nth(2)).toHaveText(/依据 3 篇年份未知的论文/);
+  await expect(rows.nth(3)).toHaveText(/依据 2 篇年份未知的论文/);   // 旧载荷不得显示「0 篇」
+  await expect(card).not.toContainText("0 篇");
+});
+
+/** ================= v3 对话优先首页（阶段1 新增 ㉖-㉙） ================= */
+
+test("㉖ 首页发问成线程（v3）：demo 卡点击 → hero 收起 → 回答渲染 + composer 贴底回归", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/");
+  const first = page.getByTestId("demo-q-0");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.click();
+  // hero 收起，线程出现：用户气泡 + 机器回答卡（mock SSE 正文）
+  await expect(page.getByTestId("chat-empty")).toHaveCount(0);
+  await expect(page.locator(".msg.user").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".answer-card .md-body").first())
+    .toContainText("方法来自先前工作", { timeout: 20_000 });
+  // 底部 composer 回归 dock-wrap（与空态 hero 内是同一 dockEl 的条件渲染两分支）
+  await expect(page.locator(".dock-wrap .dock textarea")).toBeVisible();
+});
+
+test("㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话", async ({ page }) => {
+  await page.goto("/chat?paper=abc123");
+  await page.waitForURL(
+    (u) => u.pathname === "/" && u.searchParams.get("paper") === "abc123",
+    { timeout: 30_000 });
+  await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 20_000 });
+});
+
+test("㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换", async ({ page }) => {
+  await page.goto("/library");
+  // 等客户端水合完成再按键：goto 在 SSR HTML 上即返回，下一条断言对着服务端标记也能过，
+  // 紧接着的按键可能早于 React 挂上 keydown 监听——全量跑时系统负载一高就偶发失败
+  await page.waitForLoadState("networkidle");
+  const app = page.locator(".app");
+  await expect(app).not.toHaveClass(/nav-collapsed/);
+  await page.keyboard.press("[");
+  await expect(app).toHaveClass(/nav-collapsed/);
+  await page.keyboard.press("[");
+  await expect(app).not.toHaveClass(/nav-collapsed/);
+});
+
+test("㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/");
+  const first = page.getByTestId("demo-q-0");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.click();
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  // 侧栏「新建对话」主按钮 → 线程清空回 hero（conv-new 事件 → ChatScreen.newConversation）
+  await page.getByTestId("new-chat").click();
+  await expect(page.getByTestId("chat-empty")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".dock textarea")).toBeVisible();
+});
+
+/** ================= 审查第二轮（㉚-㉛）：键盘可达 + 加载期不吞提问 ================= */
+
+test("㉚ 引用角标键盘可达：Enter / 空格打开原文浮层；查无此号的角标不进 Tab 序", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(FRESH_ANCHORS));
+  await page.goto("/chat");
+  await page.getByTestId("demo-q-0").click();
+  const chips = page.locator('.md-body .anchor-chip[role="button"]');
+  await expect(chips).toHaveCount(2, { timeout: 20_000 });   // E1 / E2 都有锚点 → 都是按钮
+  await expect(chips.first()).toHaveAccessibleName(/引用 E1/);
+
+  await chips.first().focus();
+  await expect(chips.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator('.ev-modal[role="dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await chips.nth(1).focus();
+  await page.keyboard.press(" ");                 // 空格等同点击（且不滚动页面）
+  await expect(dialog).toBeVisible();
+
+  // 定稿里查无此号的角标：如实标成不可用，不进 Tab 序
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", routeChatPost(PLAIN_ANCHORS));   // 只有 E1，正文里的 [E2] 无锚点
+  await page.reload();
+  await page.getByTestId("demo-q-0").click();
+  await expect(page.locator('.md-body .anchor-chip[aria-disabled="true"]')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator('.md-body .anchor-chip[role="button"]')).toHaveCount(1);
+  const disabled = page.locator('.md-body .anchor-chip[aria-disabled="true"]');
+  expect(await disabled.getAttribute("tabindex")).toBeNull();             // 未设 tabIndex 即不进 Tab 序
+});
+
+test("㉛ 会话历史加载期不吞提问：加载中不铺 hero，加载结束后点建议问法照常发出", async ({ page }) => {
+  await page.route("**/api/chat**", routeChatPost(PLAIN_ANCHORS));
+  await page.goto("/chat");
+  await page.getByTestId("demo-q-0").click();
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  // 首次提问后会话 id 已落 localStorage：刷新后页面要先把这个会话的历史加载回来。
+  // 把历史接口卡住，拉长「加载中」窗口——旧实现在这个窗口里按空态铺出 hero，建议卡可点却发不出去
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/conversations/*/turns*", async (route) => {
+    await gate;
+    await route.fulfill({ status: 404, headers: { "Content-Type": "application/json" }, body: "{}" });
+  });
+  try {
+    await page.reload();
+    await expect(page.getByRole("status").filter({ hasText: "正在载入会话" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("demo-q-0")).toHaveCount(0);           // 加载期不出现可点却发不出的建议卡
+    await expect(page.getByTestId("chat-empty")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  // 历史加载完（会话在后端不存在 → 回到空态）：此刻的点击必须照常变成回答
+  await page.getByTestId("demo-q-0").click();
+  await expect(page.locator(".answer-card .md-body").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".answer-card").first()).toContainText("后续改进见", { timeout: 20_000 });
 });

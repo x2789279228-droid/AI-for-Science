@@ -15,10 +15,6 @@ from .. import db
 from ..config import settings
 from ..log import logger
 
-_VLM_AVAILABLE: bool | None = None
-_VLM_CHECKED_AT: float = 0.0
-_CHECK_TTL = 300  # seconds
-
 _DASHSCOPE_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 _DASHSCOPE_MODEL = "qwen-vl-max"
 
@@ -38,18 +34,13 @@ def _endpoint() -> tuple[str, str, str] | None:
 
 
 def available(force: bool = False) -> bool:
-    """VLM 是否可用（有 key 即认为可用；真实连通性在调用时失败静默降级）。"""
-    global _VLM_AVAILABLE, _VLM_CHECKED_AT
+    """VLM 是否可用（有 key 即认为可用；真实连通性在调用时失败静默降级）。
+
+    评审简化：旧实现残留 TTL/元组缓存机制（_VLM_AVAILABLE 恒被置 True，TTL 判断
+    是死逻辑），现收敛为纯配置存在性检查（force 形参保留以兼容既有调用方签名）。"""
     if not settings.vlm_enabled:
         return False
-    ep = _endpoint()
-    if not ep:
-        return False
-    now = time.time()
-    if _VLM_AVAILABLE is None or force or (now - _VLM_CHECKED_AT) > _CHECK_TTL:
-        _VLM_AVAILABLE = True  # 仅探测配置存在性；网络故障在调用层兜底
-        _VLM_CHECKED_AT = now
-    return _VLM_AVAILABLE
+    return _endpoint() is not None
 
 
 def image_data_url(png_bytes: bytes) -> str:
@@ -68,8 +59,14 @@ def _audit(module: str, model: str, question: str, answer: str, latency_ms: int)
 
 def vlm_chat(prompt: str, images_png: list[bytes], *,
              temperature: float = 0.1, max_tokens: int = 3000,
-             module: str = "vlm", audit_prompt: str = "") -> str | None:
-    """视觉问答：页面图 → 结构化 Markdown/JSON。失败返回 None（调用方降级）。"""
+             module: str = "vlm", audit_prompt: str = "",
+             system: str | None = None, thinking: str | None = None) -> str | None:
+    """视觉问答：页面图 → 结构化 Markdown/JSON。失败返回 None（调用方降级）。
+
+    深挖工程 3.2：可选 system 覆盖默认版面识别提示词（图描述等场景）；
+    thinking="disabled"/"enabled" 显式控制思考模式（图描述默认关思考提速，
+    实测 3.1s/张 vs 开思考 12–21s/张且质量未降）。默认值保持现状，
+    扫描件解析链路逐字节不受影响。"""
     ep = _endpoint()
     if not ep:
         return None
@@ -80,12 +77,14 @@ def vlm_chat(prompt: str, images_png: list[bytes], *,
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "你是专业的学术文档版面识别引擎，只输出要求的内容，禁止编造。"},
+            {"role": "system", "content": system or "你是专业的学术文档版面识别引擎，只输出要求的内容，禁止编造。"},
             {"role": "user", "content": content},
         ],
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
+    if thinking in ("disabled", "enabled"):
+        payload["thinking"] = {"type": thinking}
     t0 = time.time()
     text = ""
     err = ""

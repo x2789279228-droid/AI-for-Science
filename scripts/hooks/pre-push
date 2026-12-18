@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 原生推送前钩子（T1-2）：快门禁（ruff + vitest + tsc），全量 pytest 留给 CI。
+# 安装：make hooks。耗时约 30s；不想等可 git push --no-verify（不建议常态化）。
+set -u
+ROOT="$(git rev-parse --show-toplevel)"
+FAIL=0
+
+RUFF="$ROOT/api/.venv/Scripts/ruff.exe"
+[ -x "$RUFF" ] || RUFF="$(command -v ruff || true)"
+if [ -n "${RUFF:-}" ]; then
+  # 不传 --config（工程根=api/ 自动发现 pyproject）：从仓库根传 config 会漂移
+  # first-party 判定，import 排序整批误报（同 pre-commit 首轮实测教训）
+  (cd "$ROOT/api" && "$RUFF" check app/ tests/) || FAIL=1
+fi
+
+VITEST="$ROOT/web/node_modules/.bin/vitest"
+[ -f "$ROOT/web/node_modules/vitest/vitest.mjs" ] && VITEST="$ROOT/web/node_modules/vitest/vitest.mjs"
+if [ -e "${VITEST:-}" ] || command -v vitest >/dev/null 2>&1; then
+  (cd "$ROOT/web" && ./node_modules/.bin/vitest run >/dev/null 2>&1) || { echo "[pre-push] vitest 未通过"; FAIL=1; }
+fi
+
+TSC="$ROOT/web/node_modules/.bin/tsc"
+if [ -f "$TSC" ]; then
+  (cd "$ROOT/web" && ./node_modules/.bin/tsc --noEmit) || { echo "[pre-push] tsc 未通过"; FAIL=1; }
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "[pre-push] 快门禁未通过——先修复，或 git push --no-verify 明知绕过（不建议）"
+  exit 1
+fi
+exit 0

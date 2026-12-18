@@ -5,21 +5,28 @@
 """
 from __future__ import annotations
 
-import json
 import queue as queue_mod
-import threading
+import re
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .. import sse as sse_mod
 from ..agents.tools import call_tool
 from ..config import DATA_DIR
 from ..llm import client as llm
 from ..llm.prompts import prompt_version
+from ..netguard import ensure_public_http_url
 from ..rag import indexing
 
 router = APIRouter(prefix="/api")
+
+_MAX_REFS_CHARS = 256 * 1024   # 参考文献列表文本上限（与术语表导入同量级）
+
+# arXiv 编号：新式 1706.03762[v7]、旧式分类/编号 cs.CL/0001001（可带版本）；
+# 不放行空白、路径回退与 ? # : 等可改写 URL 结构的字符
+_ARXIV_ID_OK = re.compile(r"(?:\d{4}\.\d{4,5}(?:v\d+)?|[a-z\-]+(?:\.[A-Za-z\-]+)?/\d{7}(?:v\d+)?)")
 
 
 class DiscoverBody(BaseModel):
@@ -49,7 +56,7 @@ def discover(body: DiscoverBody):
     if not body.query.strip():
         raise HTTPException(400, "query 为空")
 
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:
@@ -110,22 +117,9 @@ def discover(body: DiscoverBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=600)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"discover timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache",
-                                      "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=600, on_timeout="error",
+                                timeout_message="discover timeout")
 
 
 @router.post("/discover/search")
@@ -140,7 +134,11 @@ def discover_search(body: MultiSearchBody):
 
     if not any((body.query, body.title, body.doi, body.arxiv_id, body.references_text)):
         raise HTTPException(400, "query/title/doi/arxiv_id/references_text 至少一个")
-    q: queue_mod.Queue = queue_mod.Queue()
+    if len(body.references_text) > _MAX_REFS_CHARS:
+        # 一篇长书的完整书目（UDL 991 条）约 15 万字符，256K 足够；再长只可能是误粘贴，
+        # 整段进解析器 / S2 batch 提示词既慢又必然失败
+        raise HTTPException(413, f"references_text 过长（最多 {_MAX_REFS_CHARS // 1024}K 字符）")
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:
@@ -182,30 +180,31 @@ def discover_search(body: MultiSearchBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
-
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=180)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"search timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
-
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=180, on_timeout="error",
+                                timeout_message="search timeout")
 
 
 @router.post("/discover/download")
 def discover_download(body: DownloadBody):
-    """用户勾选后：下载 → 入库 → 等解析（<180s），返回 paper_id 供跳转 chat/reader。"""
+    """用户勾选后：下载 → 入库 → 等解析（<180s），返回 paper_id 供跳转 chat/reader。
+
+    pdf_url 由服务端代为下载：先过 SSRF 护栏（只放行解析到公网地址的 http(s) 链接），
+    否则本接口成了任意网页可驱动的内网探测器。arxiv_id 会拼进 arxiv.org 的路径与
+    展示用文件名，限定为合法编号形态。
+    """
     if not body.arxiv_id and not body.pdf_url:
         raise HTTPException(400, "arxiv_id 与 pdf_url 至少一个")
+    arxiv_id, pdf_url = body.arxiv_id.strip(), body.pdf_url.strip()
+    if arxiv_id and not _ARXIV_ID_OK.fullmatch(arxiv_id):
+        raise HTTPException(400, "arxiv_id 格式不合法")
+    if pdf_url and not arxiv_id:
+        try:
+            ensure_public_http_url(pdf_url)
+        except ValueError as e:
+            raise HTTPException(400, f"pdf_url 不可用：{e}") from e
     d = call_tool("explore", "paper_download", None, step_id="discover-download",
-                  arxiv_id=body.arxiv_id, pdf_url=body.pdf_url)
+                  arxiv_id=arxiv_id, pdf_url=pdf_url)
     if not d.get("ok"):
         raise HTTPException(502, f"下载失败：{d.get('error')}")
     data = d["data"]

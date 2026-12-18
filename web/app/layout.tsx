@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AppShell from "@/components/AppShell";
+import { THEME_INIT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,14 +10,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    // data-theme 由 lib/theme.ts 的内联脚本在首屏前按存储偏好 / 系统设置改写；suppressHydrationWarning 容忍这一处差异
+    <html lang="zh-CN" data-theme="light" suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body>
-        {/* 防主题闪烁:首帧同步读取皮肤存档(classic 不写 data-theme,ShellContext 挂载后接管)。
-            ⚠ 皮肤字面量同步点：本脚本水合前执行、无法 import TS，皮肤集合以
-            web/lib/theme-registry.ts 为准（design-tokens.md 使用规则 7）——
-            新增/删除皮肤时必须手工同步下述三值。 */}
-        <script dangerouslySetInnerHTML={{ __html:
-          "try{var t=localStorage.getItem('meridian:theme');if(t==='riso'||t==='majorelle'||t==='wuxia')document.documentElement.dataset.theme=t}catch(e){}" }} />
         <AppShell>{children}</AppShell>
       </body>
     </html>

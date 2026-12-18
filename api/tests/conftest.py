@@ -13,6 +13,11 @@ from pathlib import Path
 _SESSION_DIR = Path(__file__).parent / f"_ses_{uuid.uuid4().hex[:8]}"
 os.environ["SCHOLAR_DATA_DIR"] = str(_SESSION_DIR)
 
+# pytest 的 basetemp（tmp_path 夹具 / pytest-of-<user>/ 溢出目录）也钉进会话目录。
+# 旧口径继承 shell 环境：Git Bash 常见 TMPDIR=/tmp，原生 Windows Python 解析不了会
+# 退回「当前目录」（= api/），仓库里因此堆积过 api/pytest-of-Admin/ 与临时库残骸。
+os.environ["PYTEST_DEBUG_TEMPROOT"] = str(_SESSION_DIR)
+
 # 凭据密闭（本机全局 env 泄漏史：MINIMAX_API_KEY 全局存在，必须**直接赋值**清空，
 # setdefault 对已存在的全局 key 无效——test_4_audit_log 曾因此 llm_configured=True）
 for _k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_PROVIDER", "DEEPSEEK_API_KEY",
@@ -22,15 +27,25 @@ os.environ.setdefault("MINERU_ENABLED", "off")
 os.environ.setdefault("EMBEDDING_BACKEND", "off")
 # Round4：限流在密闭测试中关闭（限流专项测试自行注入桶参数）
 os.environ["RATE_LIMIT_PER_MIN"] = "0"
+# 每日 LLM 额度同样关闭：全套用例在同一进程里打桩调用 chat() 上千次，按默认 2000 计
+# 跑到后半程就会被自己的额度拒绝（额度专项测试自行 monkeypatch settings.daily_llm_limit）
+os.environ["DAILY_LLM_LIMIT"] = "0"
 
-# 上一批会话目录清理（保留最近 3 个，防积盘）
+# 上一批会话目录清理（防积盘）。始终保留最近 8 个（并行 pytest 各占一个会话目录，
+# 按「最近 3 个」清理会删掉仍在运行进程的目录，表现为随机的文件缺失失败）；
+# 其余超过 15 分钟即删——全量套件约 6 分钟，15 分钟足够覆盖「刚结束的前一批」，
+# 又不会像旧口径（2 小时）那样让一次调试循环堆出几十个目录。
 def _prune_old_sessions() -> None:
     import shutil
+    import time
 
     try:
-        sessions = sorted(Path(__file__).parent.glob("_ses_*"), key=lambda p: p.stat().st_mtime)
-        for old in sessions[:-3]:
-            shutil.rmtree(old, ignore_errors=True)
+        now = time.time()
+        sessions = sorted(Path(__file__).parent.glob("_ses_*"),
+                          key=lambda p: p.stat().st_mtime, reverse=True)
+        for old in sessions[8:]:
+            if now - old.stat().st_mtime > 15 * 60:
+                shutil.rmtree(old, ignore_errors=True)
     except OSError:
         pass
 
@@ -46,6 +61,35 @@ from app.config import DATA_DIR as _DATA_DIR
 
 assert str(_DATA_DIR).startswith(str(_SESSION_DIR)), "数据目录隔离失效"
 _db.init_db()
+
+
+# 顺序随机化（T3-5，pytest-randomly 的免依赖等价物）：PYTEST_ORDER_SEED 未设 =
+# 不洗牌（保持既有全绿基线）；设为任意整数（或 "random"）= 以该种子洗牌收集顺序，
+# 暴露顺序依赖。失败复现：PYTEST_ORDER_SEED=<打印值> 重跑即得同一顺序。
+def _shuffle_items(config, items):
+    import random
+
+    raw = os.environ.get("PYTEST_ORDER_SEED", "")
+    if not raw:
+        return
+    seed = random.SystemRandom().randint(0, 10**9) if raw == "random" else int(raw)
+    random.Random(seed).shuffle(items)
+    print(f"[order] PYTEST_ORDER_SEED={seed}（复现：设同值重跑）")
+
+
+def pytest_collection_modifyitems(config, items):
+    _shuffle_items(config, items)
+
+
+@pytest.fixture(autouse=True)
+def _pin_chunk_context_none():
+    """深挖工程 2.6：生产默认档为 llm（A/B 采纳）；单测基线钉 none——
+    手播 chunks/vec 的检索单测走旧实现等价路径，ctx 档用例自行 monkeypatch 覆盖。"""
+    from app.config import settings as _settings
+    _prev = _settings.chunk_context_mode
+    _settings.chunk_context_mode = "none"
+    yield
+    _settings.chunk_context_mode = _prev
 
 
 @pytest.fixture(autouse=True)

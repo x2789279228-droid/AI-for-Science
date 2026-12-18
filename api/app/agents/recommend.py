@@ -21,6 +21,7 @@ from datetime import date
 
 from .. import db
 from ..log import logger
+from ..textutil import loads_lenient as _loads
 
 _STOP = {"the", "a", "an", "of", "for", "and", "or", "in", "on", "to", "with", "by",
          "from", "at", "is", "are", "as", "that", "this", "we", "our", "its", "via",
@@ -43,19 +44,34 @@ def _tokens(text: str) -> set[str]:
     return out
 
 
-def profile_keywords(user_id: str, limit: int = 60) -> dict[str, float]:
-    """用户画像关键词：库内 active 论文标题词频 ∪ 已有画像（反馈累计）。"""
+def _library_baseline() -> dict[str, float]:
+    """库内 active 论文标题词频（每次现算，不落库）。"""
     counts: dict[str, float] = {}
     for r in db.query("SELECT title FROM papers WHERE status='active' AND title!=''"):
         for t in _tokens(r["title"]):
             counts[t] = counts.get(t, 0) + 1
+    return counts
+
+
+def _stored_deltas(user_id: str) -> dict[str, float]:
+    """画像里只属于反馈增量的部分（user_profiles.keywords）；无画像 / 损坏 → {}。"""
     row = db.query("SELECT keywords FROM user_profiles WHERE user_id=?", (user_id,))
     if row and row[0]["keywords"]:
         try:
-            for k, v in json.loads(row[0]["keywords"]).items():
-                counts[k] = counts.get(k, 0) + float(v)
-        except (ValueError, TypeError):
+            return {k: float(v) for k, v in json.loads(row[0]["keywords"]).items()}
+        except (ValueError, TypeError, AttributeError):
             pass
+    return {}
+
+
+def profile_keywords(user_id: str, limit: int = 60) -> dict[str, float]:
+    """用户画像关键词：库内标题词频（基线）+ 反馈增量（user_profiles），合成计数下限 0。
+
+    基线不写回画像：此前反馈把「基线 ∪ 增量」整体存回，库内词每被赞一次就被再放大
+    一轮（zorba 这种只在库内出现的词也被计入），且 👎 会把基线词清零。"""
+    counts = _library_baseline()
+    for k, v in _stored_deltas(user_id).items():
+        counts[k] = max(0.0, counts.get(k, 0) + v)
     top = dict(sorted(counts.items(), key=lambda x: -x[1])[:limit])
     return top
 
@@ -172,6 +188,9 @@ def generate(user_id: str, limit: int = 10, *, with_github: bool = True) -> dict
     now = time.time()
     keep = rows[: max(1, min(limit, 20))]
     with db.tx() as cx:
+        # 重生成换掉全部推荐行：这些行的反馈记录一并清掉（rec_id 已无主，留着只是孤儿）
+        cx.execute("DELETE FROM recommend_feedback WHERE rec_id IN "
+                   "(SELECT id FROM recommendations WHERE user_id=?)", (user_id,))
         cx.execute("DELETE FROM recommendations WHERE user_id=?", (user_id,))
         for r in keep:
             cx.execute("INSERT INTO recommendations(id,user_id,title,arxiv_id,pdf_url,scores,"
@@ -191,7 +210,7 @@ def list_for(user_id: str) -> list[dict]:
         votes = db.query("SELECT COALESCE(SUM(vote),0) v FROM recommend_feedback WHERE rec_id=?",
                          (r["id"],))[0]["v"]
         out.append({"id": r["id"], "title": r["title"], "arxiv_id": r["arxiv_id"],
-                    "scores": json.loads(r["scores"] or "{}"), "reason": r["reason"],
+                    "scores": _loads(r["scores"], {}), "reason": r["reason"],
                     "my_vote": votes})
     return out
 
@@ -204,14 +223,21 @@ def record_feedback(rec_id: str, user_id: str, vote: int) -> dict:
     with db.tx() as c:
         c.execute("INSERT INTO recommend_feedback(rec_id,user_id,vote,created_at)"
                   " VALUES(?,?,?,?)", (rec_id, user_id, vote, time.time()))
-    # 画像重加权：候选标题 token 计数调整
+    # 画像重加权：候选标题 token 的**增量**写入画像（👍+2 / 👎−1）。下限 0 作用在
+    # 「库内基线 + 增量」的合成计数上——不在库内出现的词增量不得为负，库内词最多减到 0。
     delta = 2.0 if vote > 0 else -1.0
-    kw = profile_keywords(user_id)
+    base = _library_baseline()
+    prof = _stored_deltas(user_id)
     for t in _tokens(row[0]["title"]):
-        kw[t] = max(0.0, kw.get(t, 0) + delta)
+        floor = -base.get(t, 0.0)          # 合成计数 = max(0, 基线 + 增量) 的最小增量
+        val = max(floor, prof.get(t, 0.0) + delta)
+        if val > floor:
+            prof[t] = val
+        else:
+            prof.pop(t, None)
     with db.tx() as c:
         c.execute("INSERT INTO user_profiles(user_id,keywords,updated_at) VALUES(?,?,?)"
                   " ON CONFLICT(user_id) DO UPDATE SET keywords=excluded.keywords,"
                   " updated_at=excluded.updated_at",
-                  (user_id, json.dumps(kw, ensure_ascii=False), time.time()))
+                  (user_id, json.dumps(prof, ensure_ascii=False), time.time()))
     return {"ok": True, "rec_id": rec_id, "vote": vote}

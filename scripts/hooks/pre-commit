@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# 原生提交前钩子（T1-2）：不依赖 pre-commit 框架/gitleaks 二进制，Git Bash 即可跑。
+# 安装：make hooks（把本目录复制进 .git/hooks/）。
+# 有 pre-commit 框架时用 .pre-commit-config.yaml（更全），二者不冲突（本钩子先装先跑）。
+set -u
+ROOT="$(git rev-parse --show-toplevel)"
+FAIL=0
+
+# ---- 1) ruff：只查本次暂存的 api/*.py（有 api/.venv 用之，否则退回 uv run）----
+RUFF=""
+if [ -x "$ROOT/api/.venv/Scripts/ruff.exe" ]; then RUFF="$ROOT/api/.venv/Scripts/ruff.exe"
+elif command -v ruff >/dev/null 2>&1; then RUFF="ruff"; fi
+STAGED_PY=$(git diff --cached --name-only --diff-filter=ACMR -- 'api/*.py' | sed 's|^api/||')
+if [ -n "$STAGED_PY" ] && [ -n "$RUFF" ]; then
+  # 必须在 api/ 内以相对路径跑：从仓库根传 api\... 路径时 ruff 的工程根判定漂移，
+  # first-party（app）识别失败 → import 排序整批误报（首轮实测 9 条 I001 全假阳）。
+  # shellcheck disable=SC2086
+  if ! (cd "$ROOT/api" && "$RUFF" check $STAGED_PY >/dev/null 2>&1); then
+    echo "[pre-commit] ruff 未通过："
+    # shellcheck disable=SC2086
+    (cd "$ROOT/api" && "$RUFF" check $STAGED_PY)
+    FAIL=1
+  fi
+fi
+
+# ---- 2) 密钥样式扫描（gitleaks 本机缺席时的兜底；CI 有真 gitleaks 全历史扫描）----
+PATTERN='(sk-(?=[A-Za-z0-9_-]{30,}$)(?=[A-Za-z0-9_-]*[0-9])[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9)'
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+  [ -f "$ROOT/$f" ] || continue
+  case "$f" in scripts/hooks/*) continue;; esac   # 本钩子自带模式正则，跳过自匹配
+  if grep -qIE "$PATTERN" "$ROOT/$f" 2>/dev/null; then
+    echo "[pre-commit] 疑似密钥样式（gitleaks 兜底扫描）：$f"
+    FAIL=1
+  fi
+done
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "[pre-commit] 未通过——修正后重试，或 git commit --no-verify 明知绕过（不建议）"
+  exit 1
+fi
+exit 0

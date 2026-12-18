@@ -47,6 +47,9 @@ api/docir/
 api/parsing/
 api/fastembed_cache/
 api/scholar.db
+api/uploads/
+api/.coverage
+api/tests/contract/_golden_/
 
 # Playwright 产物（.last-run.json 已另行归档 docs/acceptance）
 web/test-results/
@@ -57,3 +60,27 @@ api/tests/_[a-z]*_[0-9a-f]*/
 api/fgv_*/
 api/pytest-of-*/
 api/tmp_*/
+
+# 运行期服务日志（持续增长，不入仓库；验收日志另行归档）
+docs/acceptance/uvicorn.log
+
+# 深挖工程（0.1）：评测隔离副本与冒烟产物（可再生，不入库）
+_smoke_eval*/
+_smoke_judge*/
+_fast_check*/
+_smoke_eval_run*.log
+_smoke_judge.log
+_fast_check*.log
+docs/acceptance/**/_isolated/
+
+# 深挖工程外审遗留：计时评测临时副本与产物
+_fast_timed/
+_fast_timed.log
+api/tmp*
+
+# T2/T3 新增：备份产物绝不入库；CI 集成夹具豁免（注意：本文件不支持行内注释）
+backup-*/
+!api/tests/fixtures_ci/**/*.pdf
+!web/e2e/fixtures/**/*.pdf
+web/coverage/
+runs-*.log

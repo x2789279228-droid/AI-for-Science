@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     rerank_api_key: str = ""
     rerank_base_url: str = "https://api.siliconflow.cn/v1"
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    # 重排输入侧开关（docs/检索层小改-方案.md §三.3；默认=旧版行为，A/B 证实有效才打开）
+    rerank_doc_context: bool = False   # 重排输入每块前加「论文标题 › 章节路径」
+    rerank_doc_chars: int = 1200       # 重排输入截断字符数
+    summary_rrf_weight: float = 1.0    # kind=summary 章节概览块融合后乘权（1.0=不加权）
 
     # 多模态兜底
     dashscope_api_key: str = ""
@@ -85,6 +89,22 @@ class Settings(BaseSettings):
     aspect_judge: bool = True
     # Prompt A/B 开关（app/prompts/*.yaml 的 variants 档位）：default | strict，运行时可切
     prompt_variant: str = "default"
+    # 深挖工程 0.3：独立判卷器（eval_judge）——默认关思考；可换模型降低同源偏好
+    eval_judge_thinking: bool = False
+    eval_judge_model: str = ""   # 空 = 同问答模型
+    # 深挖工程 1a.3：参考文献连边消歧档位（legacy=旧规则 / strict=基id+归一标题 /
+    # fuzzy=strict+唯一最优相似度）；默认 fuzzy，legacy 可回退复现旧边集
+    citation_match_mode: str = "fuzzy"
+    # 深挖工程 2.1：分块上下文档位（none=旧索引 / title_section=「论文标题 › 层级章节」
+    # 前缀 / llm=再加 LLM 上下文句）。默认 llm——2.4 A/B 预注册判定采纳
+    # （MRR@5 +0.140、符号检验 p=0.0023、召回不降；docs/acceptance/chunk-context-20261130/ab.json）
+    chunk_context_mode: str = "llm"
+    # 深挖工程 3.3：图块向量来源（none=无图向量 / desc=描述文本向量 / image=图像向量 /
+    # fused=图+图注融合）；默认 desc（纯文本路径，零新依赖），按 3.0(b) 结论切换
+    figure_vector_mode: str = "desc"
+    # 深挖工程 3.1/3.4：图块与公式读法开关（默认开；关闭=回到无图块/无读法行为）
+    figure_index_enabled: bool = True
+    formula_read_enabled: bool = True
     # GitHub 仓库搜索（4.4 复现性分）；无 token 时 GitHub API 限流 10 次/分，如实降级
     github_token: str = ""
     # arXiv 动态追踪（模块四 P0-3）：后台刷新间隔秒（默认 6h；演示可调小）；0 = 关闭定时
@@ -109,6 +129,20 @@ class Settings(BaseSettings):
     # Round4 横切：匿名用户限流（重端点 POST 每分钟次数；0 = 关闭）。单机单进程
     # 令牌桶口径——比赛演示档，非分布式限流（如实注明，不冒充多租户治理）
     rate_limit_per_min: int = 30
+    # 数据保鲜（挂在巩固 worker 的维护 tick 上；worker 关闭则都不跑）：
+    # qa_logs 审计行保留天数，0 = 永久保留；推荐反馈孤儿行清理默认关；
+    # 已结束会话的冗余 checkpoint 修剪默认开（checkpoints.db 只增不删，本机已 400MB+）
+    qa_log_retention_days: int = 0
+    prune_orphan_feedback: bool = False
+    checkpoint_prune: bool = True
+    # Trace 回放账本（trace_events）保留天数，0 = 永久保留。每轮问答的事件流（证据包 /
+    # 工具结果）整份落库，实测均 25KB/轮、是主库里仅次于 dense 向量的第二大表，且只增不删。
+    # 显式设为正整数后，超龄且已结束的轮次账本随维护 tick 清理（会话问答正文不受影响，
+    # 只是这些旧轮次的「执行 / 证据」回放不再可用）。
+    trace_retention_days: int = 0
+    # 反向代理之后取真实客户端 IP 做限流分桶（仅当对端是环回地址时采信 X-Real-IP /
+    # X-Forwarded-For；Nginx / Caddy 与 API 同机的部署才需要，见 deploy/nginx.conf）。
+    trust_proxy: bool = False
 
     # --- 派生属性 ---
 

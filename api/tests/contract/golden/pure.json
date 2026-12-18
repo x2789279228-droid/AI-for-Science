@@ -1,0 +1,45 @@
+{
+ "cjk_bigram": [
+  " 注意 意力 力机 机制 ",
+  "Attention IS great"
+ ],
+ "detect_lang": [
+  "zh",
+  "en"
+ ],
+ "family_id": [
+  "Attention Is All You Need",
+  "Understanding Deep Learning"
+ ],
+ "intent_tables": {
+  "compare": "qa_compare",
+  "graph": "graph_query",
+  "reader": "qa_single",
+  "viz": "viz",
+  "writer": "writing"
+ },
+ "placeholder_roundtrip": [
+  "公式 ⟦1⟧ 与代码 ⟦2⟧ 以及引用 ⟦3⟧ 保持不动",
+  true,
+  true
+ ],
+ "pub_windows": [
+  "PubWindow(expr='2019 年及以后', mode='since', y_from=2019, y_to=None, n=None)",
+  "PubWindow(expr='截至 2018 年', mode='until', y_from=None, y_to=2018, n=None)",
+  "PubWindow(expr='2019 到 2020 年', mode='range', y_from=2019, y_to=2020, n=None)",
+  "PubWindow(expr='since 2019', mode='since', y_from=2019, y_to=None, n=None)"
+ ],
+ "thread_id": "conv123:3",
+ "trace_card": {
+  "node": "router",
+  "payload": {
+   "k": 1
+  },
+  "summary": "意图识别",
+  "title": "分发"
+ },
+ "translate_keys": [
+  "zh|academic",
+  "ab8508f26511d617"
+ ]
+}

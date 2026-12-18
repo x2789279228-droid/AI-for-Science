@@ -155,10 +155,11 @@ def _fake_classify_citations(paper_ids: list[str], graph: dict | None = None) ->
 def graph_route_deps(monkeypatch):
     """把路由层三个重依赖打成假实现（不触库/不跑 DocIR 扫描），保留真实 _build_graph。"""
     from app.api_routes import graph_routes
+    from app.services import graph as services_graph
 
-    monkeypatch.setattr(graph_routes, "_citation_graph", _fake_citation_graph)
-    monkeypatch.setattr(graph_routes, "enrich", _fake_enrich)
-    monkeypatch.setattr(graph_routes, "classify_citations", _fake_classify_citations)
+    monkeypatch.setattr(services_graph, "_citation_graph", _fake_citation_graph)
+    monkeypatch.setattr(services_graph, "enrich", _fake_enrich)
+    monkeypatch.setattr(services_graph, "classify_citations", _fake_classify_citations)
     graph_routes._graph_cache.clear()
     return graph_routes
 

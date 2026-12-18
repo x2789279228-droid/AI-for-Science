@@ -1,0 +1,21 @@
+# next build（2026-12-13，代码 b10b9ae5；在隔离检出构建——主检出的 .next 被开发服务器占用，二者并发互踩，见 docs/内部重构-方案与分轮清单.md F14）
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+ ✓ Generating static pages (15/15)
+┌ ○ /                                    152 kB          258 kB
+├ ○ /_not-found                          153 B          88.9 kB
+├ ○ /audit                               2.77 kB        99.2 kB
+├ ƒ /chat                                153 B          88.9 kB
+├ ○ /copilot                             11 kB           114 kB
+├ ƒ /diff/[id]                           3.96 kB         107 kB
+├ ○ /discover                            8.74 kB         112 kB
+├ ○ /graph                               14.2 kB         117 kB
+├ ○ /health                              7.01 kB         110 kB
+├ ○ /ideas                               153 B          88.9 kB
+├ ○ /judge                               4.92 kB         101 kB
+├ ○ /library                             7.85 kB         125 kB
+├ ○ /memory                              7.98 kB         104 kB
+├ ○ /reader                              3.45 kB         107 kB
+└ ƒ /reader/[id]                         97.8 kB         218 kB
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

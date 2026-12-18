@@ -11,23 +11,25 @@ from __future__ import annotations
 
 import json
 import queue as queue_mod
-import threading
 import time
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from .. import db, translate
+from .. import sse as sse_mod
 from ..agents import copilot as copilot_agent
 from ..agents import csv_viz, diagram
+from ..config import DATA_DIR, ROOT
+from ..textutil import scrub_paths
 
 router = APIRouter(prefix="/api/copilot")
 
 
 class WritingBody(BaseModel):
     idea: str
-    paper_ids: list[str]
+    paper_ids: list[str] = Field(max_length=64)   # 与问答同上限：每篇都会触发检索与 LLM 调用
     sections: list[str] | None = None
 
 
@@ -38,7 +40,7 @@ def writing(body: WritingBody):
         raise HTTPException(400, "idea 为空")
     if not body.paper_ids:
         raise HTTPException(400, "paper_ids 为空（框架必须基于库内证据）")
-    q: queue_mod.Queue = queue_mod.Queue()
+    q: queue_mod.Queue = sse_mod.new_queue()
 
     def worker() -> None:
         try:
@@ -63,29 +65,30 @@ def writing(body: WritingBody):
         finally:
             q.put(("done", {}))
 
-    threading.Thread(target=worker, daemon=True).start()
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=600, on_timeout="error",
+                                timeout_message="writing timeout")
 
-    def sse():
-        while True:
-            try:
-                kind, data = q.get(timeout=600)
-            except queue_mod.Empty:
-                yield 'event: error\ndata: {"message":"writing timeout"}\n\n'
-                return
-            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-            if kind == "done":
-                return
 
-    return StreamingResponse(sse(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+_MAX_DATASET = 5 * 1024 * 1024   # 与 csv_viz.parse_csv 的行数/大小护栏同一上限
+_MAX_ZH2EN_CHARS = 20000        # 中→英翻译单次文本上限（整篇走 paper_id，不走 text）
 
 
 @router.post("/datasets")
 async def upload_dataset(file: UploadFile = File(...)):  # noqa: B008 —— FastAPI 惯用法
-    """CSV 上传：大小/行数护栏 + 编码/分隔符嗅探 + 列类型推断 + 公式注入清洗。"""
-    raw = await file.read()
+    """CSV 上传：大小/行数护栏 + 编码/分隔符嗅探 + 列类型推断 + 公式注入清洗。
+
+    5MB 上限在读取**之前**判：multipart 先落磁盘临时文件，`file.read()` 再整体载入内存——
+    此前上限在 parse_csv 里、读完才判，一个数 GB 的「csv」请求就先把进程内存吃光。
+    解析（≤10 万行）+ 写库放到线程池：async 路由里同步跑会卡住事件循环，并发的问答
+    SSE 流跟着停摆（papers 上传同理走 run_in_threadpool）。"""
+    if file.size is not None and file.size > _MAX_DATASET:
+        raise HTTPException(413, "文件超过 5MB")
+    raw = await file.read(_MAX_DATASET + 1)   # 分块编码（size 未知）时最多多读 1 字节用于判超限
+    if len(raw) > _MAX_DATASET:
+        raise HTTPException(413, "文件超过 5MB")
     try:
-        out = csv_viz.store_dataset(raw, file.filename or "dataset.csv")
+        out = await run_in_threadpool(csv_viz.store_dataset, raw, file.filename or "dataset.csv")
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     if out["truncated"]:
@@ -161,7 +164,8 @@ def diagram_route(body: DiagramBody):
     except ValueError as e:
         raise HTTPException(400, f"spec 无效：{e}") from e
     except Exception as e:
-        raise HTTPException(502, f"{type(e).__name__}: {e}") from e
+        raise HTTPException(502, scrub_paths(f"{type(e).__name__}: {e}",
+                                           {str(DATA_DIR): "<data>", str(ROOT): "<root>"})) from e
 
 
 class Zh2EnBody(BaseModel):
@@ -174,8 +178,12 @@ class Zh2EnBody(BaseModel):
 def zh2en(body: Zh2EnBody):
     """中→英学术翻译（模块六学术翻译 Tab，复用模块三双向管线）。"""
     if body.paper_id:
-        ids = translate.select_block_ids(translate.load_blocks(body.paper_id),
-                                         include_extras=False)
+        try:
+            blocks = translate.load_blocks(body.paper_id)
+        except FileNotFoundError as e:
+            # 论文不存在/未解析：与 /api/papers/{id}/translate 同口径 404（原为裸 500）
+            raise HTTPException(404, "论文未解析或不存在") from e
+        ids = translate.select_block_ids(blocks, include_extras=False)
         if body.scope == "abstract":
             ids = ids[:6]
         if not ids:
@@ -190,6 +198,8 @@ def zh2en(body: Zh2EnBody):
         return {"stats": stats, "blocks": out_blocks}
     if not body.text.strip():
         raise HTTPException(400, "text 与 paper_id 至少一个")
+    if len(body.text) > _MAX_ZH2EN_CHARS:
+        raise HTTPException(413, f"text 过长（最多 {_MAX_ZH2EN_CHARS} 字符）")
     if translate.detect_lang(body.text) != "zh":
         raise HTTPException(400, "检测到输入不是中文（本端点专做中→英学术翻译）")
     out = translate.translate_selection(body.text.strip(), target_lang="en", mode="academic")

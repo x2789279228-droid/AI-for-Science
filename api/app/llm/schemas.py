@@ -61,11 +61,95 @@ class VerdictList(BaseModel):
     verdicts: list[Verdict] = Field(default_factory=list)
 
 
+# ---- 深挖工程 0.3：独立判卷器（eval_judge，与 judge.yaml 的生产校验链无关） ----
+
+class JudgeAnswer(BaseModel):
+    correctness: str = "incorrect"   # correct | partial | incorrect
+    missing_points: list[str] = Field(default_factory=list)
+    extra_claims: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+    @field_validator("correctness", mode="before")
+    @classmethod
+    def _coerce_correctness(cls, v: object) -> str:
+        s = str(v or "").strip().lower()
+        mapping = {"correct": "correct", "right": "correct", "对": "correct", "正确": "correct",
+                   "partial": "partial", "partly": "partial", "部分": "partial",
+                   "incorrect": "incorrect", "wrong": "incorrect", "错": "incorrect",
+                   "错误": "incorrect"}
+        if s in mapping:
+            return mapping[s]
+        raise ValueError(f"correctness 必须是 correct|partial|incorrect，得到 {v!r}")
+
+
+class JudgeAbstention(BaseModel):
+    honestly_abstained: bool = False
+    fabricated: bool = False
+    reason: str = ""
+
+    @field_validator("honestly_abstained", "fabricated", mode="before")
+    @classmethod
+    def _coerce_bool(cls, v: object) -> bool:
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, str):
+            return v.strip().lower() in ("true", "yes", "1", "是", "真")
+        return bool(v)
+
+
+class JudgeClaimList(BaseModel):
+    """独立论断判定：id 与输入编号一一对应，verdict ∈ yes|partial|no。"""
+    verdicts: list[Verdict] = Field(default_factory=list)
+
+
+# ---- 深挖工程 2.3：分块 LLM 上下文句 ----
+
+class ChunkContext(BaseModel):
+    context: str = ""
+
+
+# ---- 深挖工程 3.2/3.4：图描述与公式读法 ----
+
+class FigureDesc(BaseModel):
+    desc: str = ""
+    type: str = ""
+
+
+class FormulaRead(BaseModel):
+    reading: str = ""
+
+
 # ---- 4.6 图谱洞察 ----
 
 class CitationClass(BaseModel):
     idx: int
     cls: str = "perfunctory"   # substantive | background | perfunctory
+
+
+# ---- 深挖工程 1b.1：出向引用意图（五档，含金量三档由意图映射） ----
+
+class CitationIntent(BaseModel):
+    idx: int
+    intent: str = "perfunctory"   # background | uses | compares | critiques | perfunctory
+
+    @field_validator("intent", mode="before")
+    @classmethod
+    def _coerce_intent(cls, v: object) -> str:
+        s = str(v or "").strip().lower()
+        mapping = {"background": "background", "bg": "background",
+                   "uses": "uses", "use": "uses", "adopts": "uses", "builds on": "uses",
+                   "compares": "compares", "compare": "compares", "contrast": "compares",
+                   "critiques": "critiques", "critique": "critiques",
+                   "criticizes": "critiques", "limitation": "critiques",
+                   "perfunctory": "perfunctory", "perfunct": "perfunctory",
+                   "perfun ctory": "perfunctory"}
+        if s in mapping:
+            return mapping[s]
+        raise ValueError(f"intent 必须是 background|uses|compares|critiques|perfunctory，得到 {v!r}")
+
+
+class CitationIntentList(BaseModel):
+    intents: list[CitationIntent] = Field(default_factory=list)
 
 
 class CitationClassList(BaseModel):

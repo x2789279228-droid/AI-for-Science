@@ -16,6 +16,9 @@
  *   跨视图联动（块级定位/前后章跳转）会放大该开销，故缓存文档级句柄，翻页只 getPage。
  * - TextLayer（pdfjs 4.x TextLayer 类）：透明文本覆盖层，使 PDF 视图原生可选取词
  *   （划词翻译的数据基础）；viewport 用 CSS 像素（canvas 是 2x 超采样显示为 width）。
+ *
+ * v4 展示层：颜色/边框/圆角迁入 reader.css 的 .rd-canvas/.rd-anchor/.rd-hl/.rd-hotspot；
+ * 内联 style 只保留动态坐标/尺寸与契约要求的 bboxPulse 动画、--scale-factor 变量。
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -30,6 +33,8 @@ interface Props {
   /** Round4 反向联动：可点击的块热点（bbox 归一化），点击回调块 id（PDF→译文方向） */
   blocks?: { id: string; bbox: number[] }[];
   onBlockClick?: (bid: string) => void;
+  /** 子午星图 P5：注释层划线矩形（块级 bbox，多层淡金，只读展示） */
+  highlights?: { id: string; bbox: number[]; quote?: string }[];
 }
 
 // ---- 模块级 doc 缓存（跨组件实例共享；EvidenceModal/阅读器同篇复用） ----
@@ -64,7 +69,7 @@ async function getDoc(paperId: string): Promise<PDFDocumentProxy> {
 }
 
 export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseUp,
-                                      blocks, onBlockClick }: Props) {
+                                      blocks, onBlockClick, highlights }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   const tokenRef = useRef(0);
@@ -139,51 +144,56 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
   const hasBbox = Array.isArray(bbox) && bbox.length === 4;
 
   return (
-    <div style={{ position: "relative", maxWidth: width, margin: "0 auto" }} onMouseUp={onMouseUp}>
-      <canvas ref={canvasRef}
-        style={{ width, height: "auto", display: "block", borderRadius: "var(--radius-sm)",
-          border: "1px solid var(--line)", background: "var(--surface-2)" }} />
+    <div className="rd-pdf-wrap" style={{ maxWidth: width }} onMouseUp={onMouseUp}>
+      <canvas ref={canvasRef} className="rd-canvas" style={{ width }}
+        role="img" aria-label={`论文 PDF 第 ${page} 页`} />
       {/* 取词文本层：--scale-factor 必须由容器提供（pdf.js 4.x TextLayer 约定的 CSS 变量） */}
       <div ref={textLayerRef} className="textLayer" aria-hidden="true"
         style={{ ["--scale-factor" as string]: String(scaleFactor) } as CSSProperties} />
       {!ready && !error && (
-        <p className="kv" style={{ position: "absolute", inset: 0,
-          display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <p className="kv rd-pdf-note">
           渲染 PDF 第 {page} 页…
         </p>
       )}
       {error && (
-        <p className="kv" style={{ position: "absolute", inset: 0,
-          display: "flex", alignItems: "center", justifyContent: "center",
-          textAlign: "center", padding: "0 12px" }}>PDF 渲染失败：{error}</p>
+        <p className="kv rd-pdf-note">PDF 渲染失败：{error}</p>
       )}
       {ready && hasBbox && (
-        <div style={{
-          position: "absolute",
+        <div className="rd-anchor" style={{
           left: `${bbox![0] * 100}%`,
           top: `${bbox![1] * 100}%`,
           width: `${(bbox![2] - bbox![0]) * 100}%`,
           height: `${(bbox![3] - bbox![1]) * 100}%`,
-          border: "2px solid #e5484d",
-          background: "rgba(229, 72, 77, 0.18)",
-          borderRadius: 3,
-          boxShadow: "0 0 0 2px rgba(229,72,77,0.15)",
           animation: "bboxPulse 1.6s ease-in-out 3",
         }} />
       )}
+      {/* 子午星图 P5：注释划线矩形（多层淡金，块级 bbox） */}
+      {(highlights ?? []).filter((hl) => hl.bbox?.length === 4).map((hl) => (
+        <div key={hl.id} className="rd-hl" title={hl.quote ? `划线：${hl.quote.slice(0, 60)}` : "划线"}
+          style={{
+            left: `${hl.bbox[0] * 100}%`,
+            top: `${hl.bbox[1] * 100}%`,
+            width: `${(hl.bbox[2] - hl.bbox[0]) * 100}%`,
+            height: `${(hl.bbox[3] - hl.bbox[1]) * 100}%`,
+          }} />
+      ))}
       {/* Round4 反向联动：块级透明热点（虚线极淡指示可点）→ onBlockClick(bid) */}
       {ready && (blocks ?? []).filter((b) => b.bbox?.length === 4).map((b) => (
-        <div key={b.id} data-pdf-bid={b.id} onClick={() => onBlockClick?.(b.id)}
+        <div key={b.id} className="rd-hotspot" data-pdf-bid={b.id}
+          role="button" tabIndex={0}
+          onClick={() => onBlockClick?.(b.id)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            onBlockClick?.(b.id);
+          }}
+          aria-label={`定位译文块 ${b.id}`}
           title="点击定位右侧译文块"
           style={{
-            position: "absolute",
             left: `${b.bbox[0] * 100}%`,
             top: `${b.bbox[1] * 100}%`,
             width: `${(b.bbox[2] - b.bbox[0]) * 100}%`,
             height: `${(b.bbox[3] - b.bbox[1]) * 100}%`,
-            cursor: "pointer",
-            outline: "1px dashed rgba(37, 99, 235, 0.28)",
-            borderRadius: 2,
           }} />
       ))}
     </div>

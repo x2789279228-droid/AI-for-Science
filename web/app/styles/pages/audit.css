@@ -1,0 +1,17 @@
+/* ============================================================
+ * 透明度中心（/audit）— v4 清言式设计系统
+ * 区块：状态芯片行 / Prompt 版本目录 / 调用日志表格
+ * 自定义类前缀 .au-；基元（card / chip / badge / table / row-item）直接复用。
+ * ============================================================ */
+
+/* ============ 状态芯片行 ============ */
+.au-status { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ============ Prompt 版本目录（row-item 列表） ============ */
+.au-catalog { display: flex; flex-direction: column; }
+.au-versions { display: flex; align-items: center; gap: var(--space-2);
+  flex-wrap: wrap; margin-top: var(--space-3); }
+.au-versions b { font-weight: var(--weight-medium); color: var(--ink-2); }
+
+/* ============ 调用日志表格 ============ */
+.au-table-wrap { overflow-x: auto; }
