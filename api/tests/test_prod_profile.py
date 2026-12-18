@@ -158,6 +158,8 @@ def test_embed_texts_api_429_retries_then_succeeds(monkeypatch):
 
 
 def test_embed_texts_api_exhausted_returns_none(monkeypatch):
+    """S1-1 语义更新：整体不可用（后端 off / 无 key / 本地故障）才返回 None；
+    API 单批三次重试仍败 → 逐批降级为 None 洞位（与 texts 逐位对齐），不再整篇报废。"""
     from app.rag.indexing import embeddings as emb
 
     def always_fail(url, headers=None, json=None, timeout=None):
@@ -167,7 +169,36 @@ def test_embed_texts_api_exhausted_returns_none(monkeypatch):
     monkeypatch.setattr(settings, "embedding_api_key", "k")
     monkeypatch.setattr(emb.httpx, "post", always_fail)
     monkeypatch.setattr(emb.time, "sleep", lambda *_: None)
-    assert emb._embed_texts(["x"]) is None
+    out = emb._embed_texts(["x"])
+    assert out is not None and len(out) == 1 and out[0] is None
+    assert "ConnectionError" in emb.last_embed_error()
+    monkeypatch.setattr(settings, "embedding_backend", "off")
+    assert emb._embed_texts(["x"]) is None   # off = 整体不可用，维持 None
+
+
+def test_embed_texts_partial_batch_failure_leaves_holes(monkeypatch):
+    """S1-1：第 1 批恒败、第 2 批成功 → 仅第 1 批位为 None，成功批照常返回（10 条 = 8+2）。"""
+    from app.rag.indexing import embeddings as emb
+    state = {"calls": 0}
+
+    def flaky_first_batch(url, headers=None, json=None, timeout=None):
+        state["calls"] += 1
+        if json["input"][0] == "t0":   # 只让第 1 批失败
+            raise ConnectionError("first batch down")
+        batch = json["input"]
+        return types.SimpleNamespace(status_code=200, raise_for_status=lambda: None,
+                                     json=lambda: _fake_embed_response(batch))
+
+    monkeypatch.setattr(settings, "embedding_backend", "api")
+    monkeypatch.setattr(settings, "embedding_api_key", "k")
+    monkeypatch.setattr(emb.httpx, "post", flaky_first_batch)
+    monkeypatch.setattr(emb.time, "sleep", lambda *_: None)
+    texts = [f"t{i}" for i in range(10)]
+    out = emb._embed_texts(texts)
+    assert out is not None and len(out) == 10
+    assert all(v is None for v in out[:8]), "失败批的 8 位必须为 None 洞"
+    assert out[8] == [2.0, 1.0] and out[9] == [2.0, 1.0], "成功批（t8/t9）必须照常返回"
+    assert state["calls"] == 3 + 1, "第 1 批重试 3 次 + 第 2 批 1 次"
 
 
 def test_embed_texts_off_backend_none(monkeypatch):

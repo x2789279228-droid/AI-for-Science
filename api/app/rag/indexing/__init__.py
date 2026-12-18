@@ -15,7 +15,14 @@ from ...log import logger  # noqa: F401
 from ...rag.cjk import cjk_bigram  # noqa: F401 —— indexing.cjk_bigram（旧单模块全局）
 from . import dense, embeddings, hybrid, indexer, media, rerank  # noqa: F401 —— 子模块 patch 面
 from .dense import _paper_dense_block, _query_vector, dense_search
-from .embeddings import _backend_mode, _embed_texts, _local_model, _pack, _unpack
+from .embeddings import (
+                     _backend_mode,
+                     _embed_texts,
+                     _local_model,
+                     _pack,
+                     _unpack,
+                     last_embed_error,
+)
 from .hybrid import (
                      _FIGURE_HINT,
                      _FORMULA_HINT,
@@ -75,6 +82,7 @@ __all__ = [
                      "fts_search",
                      "hybrid_search",
                      "index_chunks",
+                     "last_embed_error",
                      "pack_vec",
                      "query_vector",
                      "rerank_available",

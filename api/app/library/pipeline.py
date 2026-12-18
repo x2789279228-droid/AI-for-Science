@@ -215,7 +215,7 @@ def _run_parse(job_id: str, paper_id: str) -> None:
                             (paper_id,))
         if indexing._backend_mode() != "off":
             vec_note = (f"，向量 {vec_rows[0]['c']}/{n}"
-                        if vec_rows[0]["c"] else f"，向量 0/{n}（{indexing._EMBED_LAST_ERROR or '未知原因'}）")
+                        if vec_rows[0]["c"] else f"，向量 0/{n}（{indexing.last_embed_error() or '未知原因'}）")
         else:
             vec_note = ""
         if _stop("切块索引"):
@@ -330,7 +330,7 @@ def _store_paper_signature(paper_id: str, docir: dict) -> None:
                 vec_blob = None
         if vec_blob is None:
             vecs = indexing._embed_texts([vec_text])
-            if vecs:
+            if vecs and vecs[0]:   # 逐批降级后失败位为 None（S1-1）
                 vec_blob = indexing._pack(vecs[0])
                 # 缓存只保留最近 4 个键（防 meta_json 无界增长）。读-改-写放在同一个写事务
                 # 里：embedding 调用期间元数据抽取 / S2 缓存等其他写入方可能已改过 meta_json，

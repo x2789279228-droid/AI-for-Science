@@ -42,13 +42,14 @@ def _query_vector(q: str) -> list[float] | None:
         ev.wait(timeout=15.0)   # 等持有者完成（超时兜底防悬挂）
     try:
         vecs = _pkg._embed_texts([q])
+        qv = vecs[0] if vecs else None   # 逐批降级：失败位为 None（S1-1），不缓存空结果
         with _query_vec_lock:
-            if vecs:
-                _query_vec_cache[key] = vecs[0]
+            if qv:
+                _query_vec_cache[key] = qv
                 _query_vec_cache.move_to_end(key)
                 if len(_query_vec_cache) > _QUERY_VEC_MAX:
                     _query_vec_cache.popitem(last=False)
-            return vecs[0] if vecs else None
+            return qv
     finally:
         with _query_vec_lock:
             ev_done = _query_vec_inflight.pop(key, None)

@@ -48,9 +48,10 @@ def main() -> int:
         check("embedding", True, "backend=off（BM25 单路降级）")
     else:
         out = emb._embed_texts(["engine smoke probe"])
-        check("embedding 调用", out is not None and len(out[0]) > 0,
-              f"mode={mode} dim={len(out[0]) if out else '?'}"
-              if out else f"mode={mode} 失败：{getattr(emb, '_EMBED_LAST_ERROR', '?')}")
+        vec0 = out[0] if out else None   # 逐批降级：失败位为 None（S1-1）
+        check("embedding 调用", vec0 is not None and len(vec0) > 0,
+              f"mode={mode} dim={len(vec0)}" if vec0
+              else f"mode={mode} 失败：{emb.last_embed_error() or '?'}")
 
     # rerank：配置存在性 + 真实小调用
     from app.rag.indexing import rerank

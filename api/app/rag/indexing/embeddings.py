@@ -73,9 +73,20 @@ def _backend_mode() -> str:
     return "api" if settings.embedding_api_key else ("local" if settings.dense_enabled else "off")
 
 
-def _embed_texts(texts: list[str]) -> list[list[float]] | None:
-    """按后端编码文本；失败返回 None（该批无向量，Dense 自动降级）。
+def last_embed_error() -> str:
+    """最近一次嵌入失败原因（进程内诊断）。以访问器取代跨模块读全局——
+    `indexing._EMBED_LAST_ERROR` 此前未被导出，pipeline 直取触发 AttributeError
+    把已完成的索引阶段炸成 job error（分级索引 S0 登记：嵌入限流失效模式）。"""
+    return _EMBED_LAST_ERROR or ""
 
+
+def _embed_texts(texts: list[str]) -> list[list[float]] | None:
+    """按后端编码文本；结果与 texts 逐位对齐，失败批的位为 None（逐批降级）。
+
+    返回 None 仅表示「整体不可用」（后端 off / 无 key / 本地模型故障）；API 单批
+    三次重试仍败只丢该批——此前任一批失败即整篇返回 None，大文档批量入库时
+    一批限流就报废整篇向量（分级索引 S0 实测：3.2b 单次入库 1158 次 429，
+    报废概率随索引规模线性放大）。失败原因经 last_embed_error() 查询。
     API 后端：批 8（方舟 Embeddings 单批上限 10）+ 指数退避重试
     （订阅套餐按请求计积分，连发会触发限流，必须留间隔）。
     """
@@ -90,7 +101,7 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
             _EMBED_LAST_ERROR = f"local:{type(e).__name__}: {e}"
             return None
     if mode == "api" and settings.embedding_api_key:
-        out: list[list[float]] = []
+        out: list[list[float] | None] = []
         for i in range(0, len(texts), 8):
             batch = texts[i:i + 8]
             ok = False
@@ -120,7 +131,9 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
                     logger.warning(f"embed 异常退避 batch {i // 8} attempt {attempt}: {_EMBED_LAST_ERROR}", module="embed")
                     time.sleep(1.0 * (attempt + 1))
             if not ok:
-                return None  # 任一批重试仍败 → 整批降级，由调用方如实报告
+                out.extend(None for _ in batch)   # 逐批降级：洞位对齐，缺的走 backfill_embeddings 补
+                logger.warning(f"embed batch {i // 8} 三次重试仍败 → 该批 {len(batch)} 条无向量",
+                               module="embed")
             time.sleep(0.3)  # 批间隔，避开连发限流
         return out
     return None

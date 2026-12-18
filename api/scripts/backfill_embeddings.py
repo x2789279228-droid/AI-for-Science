@@ -40,10 +40,13 @@ def _fill_column(dry: bool, col: str, src_col: str) -> tuple[int, int]:
             fail += len(batch)
             print(f"  [{col}] batch@{b0}: embed 失败（{len(batch)} 条跳过，稍后可重跑）", flush=True)
             continue
+        # 逐批降级（S1-1）：失败位为 None → 跳过该行，其余照常回填（幂等重跑可补）
+        ok_rows = [(r, v) for r, v in zip(batch, vecs) if v]
         with db.tx() as c:
-            for r, v in zip(batch, vecs):
+            for r, v in ok_rows:
                 c.execute(f"UPDATE chunks SET {col}=? WHERE id=?", (_pack(v), r["id"]))
-        done += len(batch)
+        done += len(ok_rows)
+        fail += len(batch) - len(ok_rows)
     return done, fail
 
 

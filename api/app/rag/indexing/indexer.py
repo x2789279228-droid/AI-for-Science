@@ -54,7 +54,9 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
         替换/融合文本向量；文本向量缺失而图向量可得时同样落库。"""
         if col_vecs is None:
             return _pkg._figure_vec(chunks[seq], None)
-        return _pkg._figure_vec(chunks[seq], col_vecs[seq])
+        # 逐批降级（S1-1）：失败批的位为 None → 按无文本向量处理（图向量仍可补位）
+        v = col_vecs[seq] if seq < len(col_vecs) else None
+        return _pkg._figure_vec(chunks[seq], v)
     with db.tx() as c:
         c.execute("DELETE FROM chunks WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts WHERE paper_id=?", (paper_id,))
