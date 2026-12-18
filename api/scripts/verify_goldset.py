@@ -94,7 +94,7 @@ def resolve_selector(sel: str, titles: dict[str, str]) -> str:
     return ""
 
 
-def verify(entries: list[dict], docir_dir: Path) -> list[str]:
+def verify(entries: list[dict], docir_dir: Path, subset: bool = False) -> list[str]:
     """返回错误清单（空 = 全过）。纯函数，可被单测与变异测试复用。"""
     errors: list[str] = []
     seen_ids: set[str] = set()
@@ -165,21 +165,22 @@ def verify(entries: list[dict], docir_dir: Path) -> list[str]:
             for k in keys or []:
                 if norm_verify(k) not in hay:
                     errors.append(f"{eid}: key_point 未被引文/参考答案覆盖: {k!r}")
-    # 3. 类别齐全 + 最低题量
-    for cat, n in CATEGORY_MIN.items():
-        if counts.get(cat, 0) < n:
-            errors.append(f"类别 {cat}: {counts.get(cat, 0)} < 最低 {n}")
-    # 4. 覆盖 ≥5 篇论文
-    real_papers = {p for p in papers if p and str(p).startswith("p_")}
-    if len(real_papers) < MIN_PAPERS:
-        errors.append(f"覆盖论文 {len(real_papers)} 篇 < {MIN_PAPERS}")
-    # 4b. 快照全覆盖（豁免名单除外）——零题论文的检索/生成退化完全不可见（twin_09 同源教训）
-    if titles:
-        zero = [pid for pid in titles
-                if pid not in real_papers and pid not in PAPER_EXEMPT]
-        if zero:
-            errors.append(f"快照论文零题覆盖 {len(zero)} 篇：{sorted(zero)}"
-                          f"（补题或加 PAPER_EXEMPT 豁免）")
+    # 3. 类别齐全 + 最低题量（--subset 专项子集跳过：只做引文/结构校验）
+    if not subset:
+        for cat, n in CATEGORY_MIN.items():
+            if counts.get(cat, 0) < n:
+                errors.append(f"类别 {cat}: {counts.get(cat, 0)} < 最低 {n}")
+        # 4. 覆盖 ≥5 篇论文
+        real_papers = {p for p in papers if p and str(p).startswith("p_")}
+        if len(real_papers) < MIN_PAPERS:
+            errors.append(f"覆盖论文 {len(real_papers)} 篇 < {MIN_PAPERS}")
+        # 4b. 快照全覆盖（豁免名单除外）——零题论文的检索/生成退化完全不可见（twin_09 同源教训）
+        if titles:
+            zero = [pid for pid in titles
+                    if pid not in real_papers and pid not in PAPER_EXEMPT]
+            if zero:
+                errors.append(f"快照论文零题覆盖 {len(zero)} 篇：{sorted(zero)}"
+                              f"（补题或加 PAPER_EXEMPT 豁免）")
     return errors
 
 
@@ -195,6 +196,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="核心题库自检")
     ap.add_argument("--goldset", default="scripts/goldset_core.json")
     ap.add_argument("--docir-dir", default=str(ROOT / "data-real" / "docir"))
+    ap.add_argument("--subset", action="store_true",
+                    help="专项子集口径：只做引文逐字/结构校验，跳过类别题量与论文覆盖政策"
+                         "（如 goldset_longdoc.json 单篇后段主题集）")
     args = ap.parse_args()
     gold_path = Path(args.goldset)
     if not gold_path.is_absolute() and not gold_path.exists():
@@ -203,7 +207,7 @@ def main() -> int:
         gold_path = alt if alt.exists() else gold_path
     data = json.loads(gold_path.read_text(encoding="utf-8"))
     entries = data.get("questions", data) if isinstance(data, dict) else data
-    errors = verify(entries, Path(args.docir_dir))
+    errors = verify(entries, Path(args.docir_dir), subset=args.subset)
     from collections import Counter
     c = Counter(e.get("category") for e in entries)
     rs = review_stats(entries)

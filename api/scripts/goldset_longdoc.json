@@ -1,0 +1,205 @@
+{
+  "description": "分级索引后段金标（S4，独立文件）：UDL《Understanding Deep Learning》p>=151 的后段章节细粒度事实题。修复前（索引仅前 120 页）预期召回≈0，修复后（全书分级索引）验收 Recall@5>=0.8。答案与证据块全部取自真实解析产物（data/docir/p_1264458b503d.json），引文经 verify_goldset --goldset 逐字校验。",
+  "questions": [
+    {
+      "id": "ld_ch9_objective",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "UDL 第 9 章中，拟合模型 f[x, ϕ] 时希望求得什么？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "求使损失函数 L[ϕ] 最小化的参数估计 ϕ̂（argmin）。",
+        "key_points": ["损失函数", "最小化"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b2540"],
+         "quote": "Consider fitting a model f[x, ϕ] with parameters ϕ using a training set"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch10_invariance",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "UDL 第 10 章开头想把图像的什么性质变得更数学化、精确？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "图像的某些性质（如树纹理）在变换下的稳定性，由此引出不变性与等变性的精确刻画。",
+        "key_points": ["tree texture", "stable under"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b2904"],
+         "quote": "We argued above that some properties of images (e.g., tree texture) are stable under"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch11_sequential",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "在残差网络一章之前，书中已有网络的共同处理方式是什么？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "顺序处理：每层接收上一层的输出并把结果传给下一层。",
+        "key_points": ["sequentially", "each layer receives"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b3154"],
+         "quote": "Every network we have seen so far processes the data sequentially; each layer receives"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch12_motivation",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "UDL 第 12 章（Transformers）从哪类数据处理任务引出？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "文本数据处理（12.1 Processing text data）。",
+        "key_points": ["Processing text data"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b3434"],
+         "quote": "Processing text data"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch12_ambiguity",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "第 12 章用来引出 Transformer 的例句讲了什么故事？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "餐厅拒绝为「我」做火腿三明治（代词 it 指代歧义：店只做素食），最后只给了两片面包。",
+        "key_points": ["ham sandwich", "vegetarian"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b3436"],
+         "quote": "The restaurant refused to serve me a ham sandwich because it only cooks vegetarian"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch18_overview",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "UDL 中扩散模型由哪两部分组成、各自做什么？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "编码器把数据样本 x 经一系列中间潜变量 z1…zT 映射，解码器逆转该过程。",
+        "key_points": ["encoder", "decoder", "潜变量"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b6001"],
+         "quote": "A diffusion model consists of an encoder and a decoder."}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch18_prespec",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "扩散模型的编码器是如何预先设定的？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "逐渐把输入与白噪声样本混合（图 18.1）；步数足够多时条件分布趋近白噪声。",
+        "key_points": ["gradually blends", "white noise"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b6002"],
+         "quote": "The encoder is prespecified; it gradually blends the input with samples of white noise"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch19_policy",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "UDL 第 19 章中，最常见情况下强化学习学习的是什么？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "策略（policy）：把对环境的观测映射到动作，最大化与所获奖励相关的数值量。",
+        "key_points": ["policy", "奖励"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b6803"],
+         "quote": "Reinforcement learning maps observations of an environment to actions, aiming to"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch21_alignment",
+      "category": "single_hop",
+      "lang": "zh",
+      "question": "第 21 章把「AI 系统的目标与人类价值对齐」称为什么问题？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "价值对齐问题（value alignment problem）。",
+        "key_points": ["value alignment problem"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b7751"],
+         "quote": "When we design AI systems, we wish to ensure that their"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    },
+    {
+      "id": "ld_ch9_fig91",
+      "category": "figure",
+      "lang": "zh",
+      "question": "UDL 图 9.1 展示了什么内容？",
+      "papers": ["p_1264458b503d"],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": "显式正则化：Gabor 模型（见 6.1.2 节）的损失函数，青色圆圈为局部极小值，灰色圆圈为全局极小值。",
+        "key_points": ["Gabor model", "loss function", "局部极小值"],
+        "must_not_claim": []
+      },
+      "evidence": [
+        {"paper": "p_1264458b503d", "block_ids": ["b2556"], "figure_id": "f76",
+         "quote": "Figure 9.1 Explicit regularization. a) Loss function for Gabor model"}
+      ],
+      "authored_by": "agent(tiered-index S4)",
+      "reviewed_by": "",
+      "reviewed_at": ""
+    }
+  ]
+}
