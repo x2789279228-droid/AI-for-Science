@@ -84,3 +84,9 @@ backup-*/
 !web/e2e/fixtures/**/*.pdf
 web/coverage/
 runs-*.log
+
+# S5 收尾新增：会话/自检残留目录（运行时产物，不入库）
+api/s12_*/
+api/s2*_check_*/
+api/smoke_*/
+api/torchinductor_*/

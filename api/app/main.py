@@ -219,7 +219,9 @@ async def lifespan(_app: FastAPI):
     threads_store.init()
     jobs.start()
     # 环境自检（T1）：临时目录不可用时 SQLite 溢出/VACUUM/评测脚本都会随机炸——
-    # 启动即如实告警（细节见 app/envcheck.py；不改 env，处置留给启动脚本/运维）
+    # 启动即如实告警（细节见 app/envcheck.py；不改 env，处置留给启动脚本/运维）。
+    # 注：S5 曾试验「TEMP 损坏自动改写系统临时目录」，实测本机 Python 对系统
+    # 临时目录的写入会挂起/失败（Git Bash 却可写），自动改写反而危险，已回退。
     from .envcheck import tempdir_ok
     _td = tempdir_ok()
     if not _td["writable"]:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import time
 from pathlib import Path
 
@@ -98,12 +99,19 @@ def test_paper_figure_serves_image_within_data_dir(paper):
     r = client.get(f"/api/papers/{pid}/figure/fig_gap")
     assert r.status_code == 200
     assert r.content.startswith(b"\x89PNG")
-    # 路径逃逸 → 404
-    outside = Path(_DATA).parent / "escape.png"
-    outside.write_bytes(b"png")
-    doc["figures"][0]["image_path"] = str(outside)
-    doc_path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
-    assert client.get(f"/api/papers/{pid}/figure/fig_gap").status_code == 404
+    # 路径逃逸 → 404。探针写 gettempdir() 并在 finally 清理，绝不落仓库目录：
+    # 数据根 = DOCIR_DIR.parent（会话目录），而 gettempdir() 无论 TEMP 是否被
+    # Git Bash 的 /tmp 污染（退回 cwd=api），解析结果都不在数据根之下。
+    import tempfile
+
+    probe = Path(tempfile.gettempdir()) / f"meridian_escape_probe_{os.getpid()}.png"
+    probe.write_bytes(b"png")
+    try:
+        doc["figures"][0]["image_path"] = str(probe)
+        doc_path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        assert client.get(f"/api/papers/{pid}/figure/fig_gap").status_code == 404
+    finally:
+        probe.unlink(missing_ok=True)
     assert client.get(f"/api/papers/{pid}/figure/fig_missing").status_code == 404
 
 

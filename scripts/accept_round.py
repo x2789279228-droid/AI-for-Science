@@ -6,11 +6,15 @@
     python accept_round.py                # quick：ruff + pytest + 官方用例(引擎关) + 静态红线 + P0 回归测试
     python accept_round.py --full         # 追加：web tsc/lint/build + docker build + smoke(自动起 API)
     python accept_round.py --full --strict-git   # 追加：强制要求工作区干净且已推送
+    python accept_round.py --suite serial-all    # S5 新增：全门禁严格串行（内存护栏）
 
 常用参数：
     --repo PATH       仓库根目录（默认自动向上查找 scholar-agent/api/pyproject.toml）
     --min-tests N     pytest 通过数下限（默认取 web/lib/evidence.ts 最近用例总数，动态）
     --min-p0-tests N  P0 回归测试条数下限（默认 7）
+    --suite NAME      quick（默认）| serial-all：ruff→pytest+cov→tsc→lint→vitest→build→
+                      contrast→e2e(E2E_STRICT)→官方用例(真素材真引擎)→eval-fast 严格串行；
+                      每个重步骤前有内存护栏（可用内存<总量25%时等待），杜绝 S5 式并发打爆
     --skip-cases      跳过官方用例（节省 ~3~8 分钟）
     --skip-smoke      跳过 smoke
     --skip-docker     跳过 docker build
@@ -156,6 +160,61 @@ def strip_proxies(env: dict) -> dict:
 
 # ---------------------------------------------------------------- 各步骤
 
+def _mem_avail_mb() -> tuple[int, int] | None:
+    """（总内存, 可用内存）MB；非 Windows 或探测失败返回 None（护栏退化为跳过）。"""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+
+        class _MEM(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong),
+                        ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong),
+                        ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong),
+                        ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong),
+                        ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+        st = _MEM()
+        st.dwLength = ctypes.sizeof(_MEM)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
+            return None
+        return int(st.ullTotalPhys // (1024 * 1024)), int(st.ullAvailPhys // (1024 * 1024))
+    except Exception:
+        return None
+
+
+def guard_memory(ctx: Ctx, name: str, min_pct: int = 25, max_wait_s: int = 900) -> None:
+    """重步骤前内存护栏：可用内存 < 总量 min_pct% 时等待（最多 max_wait_s）。
+
+    背景：S5 复跑（2026-12-19 00:22）多个重任务并发导致 vitest worker spawn 失败、
+    e2e 的 next dev JS heap OOM——本护栏是根治手段。等待成功记 PASS、超时记 WARN
+    （内存不足是环境问题，不直接判代码 FAIL，由后续步骤的真实结果决定成败）。
+    """
+    m = _mem_avail_mb()
+    if m is None:
+        return
+    total, avail = m
+    floor = total * min_pct // 100
+    if avail >= floor:
+        return
+    t0 = time.time()
+    while time.time() - t0 < max_wait_s:
+        time.sleep(10)
+        m2 = _mem_avail_mb()
+        if m2 and m2[1] >= floor:
+            break
+    m3 = _mem_avail_mb() or (0, 0)
+    ok = m3[1] >= floor
+    ctx.add(Result(f"内存护栏·{name}",
+                   "PASS" if ok else "WARN",
+                   f"等待 {time.time() - t0:.0f}s 后可用 {m3[1]}MB / 总 {total}MB"
+                   f"（阈值 {floor}MB）" + ("" if ok else "，仍低于阈值，继续执行")))
+
+
 def step_git(ctx: Ctx, strict: bool) -> None:
     code, out = run(ctx, "git_status", ["git", "status", "--porcelain"])
     dirty = [ln for ln in out.splitlines() if ln.strip() and not ln.startswith("$")]
@@ -183,16 +242,25 @@ def step_ruff(ctx: Ctx) -> None:
                    "All checks passed" if code == 0 else "见 ruff.log"))
 
 
-def step_pytest(ctx: Ctx, min_tests: int) -> None:
-    code, out = run(ctx, "pytest", [ctx.py, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
-                    cwd=ctx.api, timeout=2400)
+def step_pytest(ctx: Ctx, min_tests: int, cov: bool = False) -> None:
+    cmd = [ctx.py, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    if cov:
+        cmd += ["--cov=app", "--cov-report=term-missing", "--cov-fail-under=85"]
+    code, out = run(ctx, "pytest", cmd, cwd=ctx.api, timeout=2400)
     m = re.search(r"(\d+) passed", out)
     f = re.search(r"(\d+) failed", out)
     passed = int(m.group(1)) if m else 0
     failed = int(f.group(1)) if f else (0 if code == 0 else 1)
-    ok = failed == 0 and passed >= min_tests
-    ctx.add(Result("pytest 全量", "PASS" if ok else "FAIL",
-                   f"{passed} passed / {failed} failed（下限 {min_tests}）"))
+    detail = f"{passed} passed / {failed} failed（下限 {min_tests}）"
+    cov_pct = None
+    if cov:
+        cm = re.search(r"TOTAL\s+\d+\s+\d+\s+(\d+)%", out)
+        cov_pct = int(cm.group(1)) if cm else None
+        detail += f" · 覆盖率 TOTAL {cov_pct}%（门禁 85%）" if cov_pct is not None \
+            else " · 覆盖率未解析（pytest-cov 缺失？）"
+    ok = failed == 0 and passed >= min_tests and (cov_pct is None or cov_pct >= 85)
+    ctx.add(Result("pytest 全量" + ("+覆盖率" if cov else ""),
+                   "PASS" if ok else "FAIL", detail))
 
 
 def step_p0_regressions(ctx: Ctx, min_p0: int) -> None:
@@ -210,25 +278,66 @@ def step_p0_regressions(ctx: Ctx, min_p0: int) -> None:
                    f"{count} 条（下限 {min_p0}）· {' '.join(files[:6])}"))
 
 
-def step_official_cases(ctx: Ctx, skip: bool) -> None:
+def step_official_cases(ctx: Ctx, skip: bool, sealed: bool = True) -> None:
     if skip:
         ctx.add(Result("官方 3 用例", "SKIP", "--skip-cases"))
         return
     tmp = ctx.outdir / "tmp_cases"
-    env = {
-        "SCHOLAR_DATA_DIR": str(tmp),
-        "MINERU_ENABLED": "off", "VLM_ENABLED": "0",
-        "LLM_PROVIDER": "", "LLM_API_KEY": "", "LLM_BASE_URL": "",
-        "DEEPSEEK_API_KEY": "", "MINIMAX_API_KEY": "", "DASHSCOPE_API_KEY": "",
-        "EMBEDDING_BACKEND": "off", "EMBEDDING_API_KEY": "", "SEMANTIC_JUDGE": "0",
-    }
+    env: dict | None
+    if sealed:
+        env = {
+            "SCHOLAR_DATA_DIR": str(tmp),
+            "MINERU_ENABLED": "off", "VLM_ENABLED": "0",
+            "LLM_PROVIDER": "", "LLM_API_KEY": "", "LLM_BASE_URL": "",
+            "DEEPSEEK_API_KEY": "", "MINIMAX_API_KEY": "", "DASHSCOPE_API_KEY": "",
+            "EMBEDDING_BACKEND": "off", "EMBEDDING_API_KEY": "", "SEMANTIC_JUDGE": "0",
+        }
+        label = "官方 3 用例（容器等价：引擎关）"
+    else:
+        # serial-all 口径：继承真实 .env（真素材 + 真引擎），SCHOLAR_DATA_DIR 仍隔离
+        env = {"SCHOLAR_DATA_DIR": str(tmp)}
+        label = "官方 3 用例（真素材 + 真引擎）"
     code, out = run(ctx, "official_cases",
                     [ctx.py, "scripts/run_official_cases.py"], cwd=ctx.api,
-                    env=env, timeout=3600)
+                    env=env, timeout=5400)
     m = re.search(r"汇总：\s*(\d+)/(\d+)\s*PASS", out)
     ok = bool(m and m.group(1) == m.group(2) == "3")
-    detail = m.group(0) if m else "未解析到汇总行，见日志"
-    ctx.add(Result("官方 3 用例（容器等价：引擎关）", "PASS" if ok else "FAIL", detail))
+    fallback = "引擎不可用环境）" in out or "诚实兜底" in out
+    detail = (m.group(0) if m else "未解析到汇总行，见日志")
+    if ok and fallback:
+        detail += " · ⚠ 3.2a 为兜底口径，真 OCR 未验证"
+    ctx.add(Result(label, "PASS" if ok else "FAIL", detail))
+
+
+def step_e2e_strict(ctx: Ctx) -> None:
+    """Playwright e2e（E2E_STRICT=1：语料体检不过即 FAIL）。"""
+    if not ctx.node or not (ctx.web / "node_modules").is_dir():
+        ctx.add(Result("Playwright e2e（E2E_STRICT）", "SKIP", "web 依赖未安装"))
+        return
+    pw = _node_bin(ctx, "node_modules/@playwright/test/cli.js")
+    if not pw:
+        ctx.add(Result("Playwright e2e（E2E_STRICT）", "SKIP", "未找到 @playwright/test"))
+        return
+    code, out = run(ctx, "e2e_strict", [*pw, "test", "--reporter=line"], cwd=ctx.web,
+                    env={"E2E_STRICT": "1"}, timeout=2400)
+    m = re.search(r"(\d+) passed", out)
+    s = re.search(r"(\d+) skipped", out)
+    detail = f"{m.group(1) if m else '?'} passed"
+    if s and int(s.group(1)):
+        detail += f" / {s.group(1)} skipped"
+    ctx.add(Result("Playwright e2e（E2E_STRICT=1）", "PASS" if code == 0 else "FAIL", detail))
+
+
+def step_eval_fast(ctx: Ctx) -> None:
+    """检索档金标评测（不调 LLM，约 1 分钟；退出码即门禁）。"""
+    outdir = ctx.outdir / "eval-fast"
+    code, out = run(ctx, "eval_fast",
+                    [ctx.py, "scripts/eval_gold.py", "--profile", "fast",
+                     "--out", str(outdir)], cwd=ctx.api, timeout=1800)
+    gates = re.findall(r"\[(PASS|FAIL)\]", out)
+    p, f = gates.count("PASS"), gates.count("FAIL")
+    detail = f"{p}/{p + f} gates PASS（eval-fast 档）" if gates else "未解析到门禁行，见日志"
+    ctx.add(Result("金标评测 fast（检索档）", "PASS" if code == 0 else "FAIL", detail))
 
 
 def step_static_redlines(ctx: Ctx) -> None:
@@ -468,6 +577,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Round 一键验收（quick / --full / --round）")
     ap.add_argument("--repo", default=None)
     ap.add_argument("--full", action="store_true", help="追加 web/docker/smoke")
+    ap.add_argument("--suite", default="quick", choices=["quick", "serial-all"],
+                    help="serial-all：全门禁严格串行 + 内存护栏（S5 事故根治模式）")
     ap.add_argument("--round", default="", metavar="NAME",
                     help="Round4 证据链：eval_gold/e2e/bench/live_probe/graph20+survey/"
                          "audit/copilot_live/pdf_export/OCR → docs/acceptance/<NAME>/（宿主机）")
@@ -489,6 +600,23 @@ def main() -> int:
     ctx = Ctx(repo=repo, api=api, web=web, py=find_python(api), node=find_node(),
               outdir=outdir, args=args)
     print(f"仓库：{repo}\nPython：{ctx.py}\nNode：{ctx.node}\n输出：{outdir}\n" + "-" * 72)
+
+    if args.suite == "serial-all":
+        # S5 收尾新增：全门禁严格串行。任何两个重步骤都不并发；重步骤前有内存护栏。
+        min_tests = args.min_tests if args.min_tests is not None else _default_min_tests(repo)
+        step_git(ctx, strict=False)
+        step_static_redlines(ctx)
+        guard_memory(ctx, "pytest")
+        step_ruff(ctx)
+        step_pytest(ctx, min_tests, cov=True)
+        step_p0_regressions(ctx, args.min_p0_tests)
+        step_web(ctx, skip=False)
+        guard_memory(ctx, "e2e")
+        step_e2e_strict(ctx)
+        guard_memory(ctx, "官方用例（真引擎）")
+        step_official_cases(ctx, skip=args.skip_cases, sealed=False)
+        step_eval_fast(ctx)
+        return write_summary(ctx)
 
     step_git(ctx, args.strict_git)
     step_static_redlines(ctx)
