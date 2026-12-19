@@ -161,8 +161,8 @@
       <div class="layer">
         <h3>解析与数据层<span class="en">DocIR · 可检索 · 可回指 · 数据基座</span></h3>
         <div class="chips">
-          <span class="chip mod"><b>🔧 解析路由（2026-12-17 实测修正）</b>——probe → <b>native/scanned/gray: MinerU 可用即全程 MinerU</b>（subprocess · middle.json 带 bbox · 不按模式分流）；扫描件 Qwen-VL 逐页 / 灰区 VLM 救援<b>仅 MinerU 不可用时可达</b>（auto=CLI 存在即用 · Docker off 口径）；long(&gt;200 页): PyMuPDF 50 页/批 · MinerU 100 页/段 + <b>仅前 120 页全文索引</b>（long_doc_index_pages，实测 max chunk page 116）；引擎失败 PyMuPDF 兜底（fallback_reason 如实留痕，实测触发一次）</span>
-          <span class="chip new"><b>🧪 解析场景矩阵实测（2026-12-16/17 · 隔离库两轮复验，12 项声明逐字节复现 11 项）</b>——数学密集：198 公式块·706 字符长公式完整·公式 QA 精准命中；扫描件：MinerU OCR 可用（150dpi 有字符级误差）；巨表：59 行单对象提取 + 90° 旋转表 27 行还原；竖排/印章：逐字完整（按古籍从右往左列序）· 印章 VLM 描述精确；长文档 UDL 541 页：索引 max page 116 &lt; 120 · toc 181 条中 132 条(73%)在检索盲区（QA 诚实弃答实证）——档案 _review_scratch/img_matrix_archive/</span>
+          <span class="chip mod"><b>🔧 解析路由（2026-12-17 实测修正）</b>——probe → <b>native/scanned/gray: MinerU 可用即全程 MinerU</b>（subprocess · middle.json 带 bbox · 不按模式分流）；扫描件 Qwen-VL 逐页 / 灰区 VLM 救援<b>仅 MinerU 不可用时可达</b>（auto=CLI 存在即用 · Docker off 口径）；long(&gt;200 页): PyMuPDF 50 页/批 · MinerU 100 页/段 + <b>分级索引</b>（long_doc_sync_pages=120 同步段 + 全书目录层 132 条 + index_tail 后台续建；long_doc_index_pages=600/≤0 不限，实测全书 2506 块 / 覆盖 100% max p540）；引擎失败 PyMuPDF 兜底（fallback_reason 如实留痕，实测触发一次）</span>
+          <span class="chip new"><b>🧪 解析场景矩阵实测（2026-12-16/17 · 隔离库两轮复验，12 项声明逐字节复现 11 项）</b>——数学密集：198 公式块·706 字符长公式完整·公式 QA 精准命中；扫描件：MinerU OCR 可用（150dpi 有字符级误差）；巨表：59 行单对象提取 + 90° 旋转表 27 行还原；竖排/印章：逐字完整（按古籍从右往左列序）· 印章 VLM 描述精确；长文档 UDL 541 页：〔已修复 2026-12-18〕分级索引全书覆盖 2506 块 / max p540 / 后段金标 10 题 Recall@5 0.9（修复前 132 条 toc 盲区 7 题零命中实证）——档案 _review_scratch/img_matrix_archive/</span>
           <span class="chip">🟢 PyMuPDF（fitz）双档阅读引擎 · find_tables→GFM 图表 · 公式 LaTeX→KaTeX</span>
           <span class="chip">🟢 References 三通道切分——行内 [n] / 字母键 [ABC+18] / author-year（authors/year/venue/title_norm 富字段落库 · BERT 56 / PreLN 101 / GPT-3 118 / UDL 991 条实测）</span>
           <span class="chip">🟢 DocIR——带 bbox 的结构块 JSON（标题/段落/表格/公式/参考文献）· 六模块共用一份数据底座</span>
@@ -222,7 +222,7 @@
       <h4>模块一 · 文献管理与解析<span>upload / docir</span></h4>
       <ul>
         <li>上传校验：SHA-256 秒传 · MinHash/LSH 语义去重 + DiffLens 版本轴（/diff/[id]）</li>
-        <li>🔧 解析路由（2026-12-17 实测修正）：MinerU 可用时 native/scanned/gray 全走 MinerU（不按模式分流）· long 分批（PyMuPDF 50 页/批 · MinerU 100 页/段）+ 前 120 页全文索引 · 失败 PyMuPDF 兜底</li>
+        <li>🔧 解析路由（2026-12-17 实测修正）：MinerU 可用时 native/scanned/gray 全走 MinerU（不按模式分流）· long 分批（PyMuPDF 50 页/批 · MinerU 100 页/段）+ 分级索引（同步段 120 + 全书目录层 + 后台续建）· 失败 PyMuPDF 兜底</li>
         <li>DocIR：结构块 JSON + GFM 公式 + References 三通道切分 🟢</li>
       </ul>
     </div>
@@ -283,7 +283,7 @@
     <div class="q">工程质量<i>｜</i>🔧 1078 pytest collected<i>｜</i>46 e2e（4 spec）<i>｜</i>CI 7 jobs（api / 官方用例 / web / docker / smoke / web-unit / gitleaks）<i>｜</i>16 版本化 Prompt（app/prompts/*.yaml）<i>｜</i>14 注册工具<i>｜</i>2 容器 compose（零新增外部服务）</div>
     <div class="sig">Meridian v2.1 · 与代码逐项对齐 · 2026-12</div>
   </footer>
-  <div class="honest"><b>诚实边界</b>：限流 / 用户隔离 = 单机单进程匿名多用户画像口径（X-User-Id 分桶，非多租户鉴权）；LLM 离线时全线确定性降级（抽取→句式规则 · 简报→图谱边判定 · 记忆问答→时间线罗列 · 建边→规则路），source / verdict_source 如实标注；rerank / 检索权重等变更一律过金标 A/B 门槛才生效；radar3d 为 ECharts 2D radar + 3D 透视层叠（无原生 radar3D，如实标注）；记忆线上事件的 dense 向量与自动建边目前主要覆盖种子 / 演示链路，线上新事件按词面通道运行（量级边界如实标注，不冒充全量）；<b>2026-12-17 解析实测新增边界</b>：长文档仅前 120 页进检索（后段章节 QA 诚实弃答，非崩溃）；大表单元格级取值问答弱（弃答+最近证据兜底）；embedding 限流重试耗尽 → 整篇无向量，且诊断分支引用未导出的 indexing._EMBED_LAST_ERROR 触发 AttributeError，把已完成的索引阶段炸成 job error（大文档批量入库的系统性失效模式，两轮复现，待修复）；公式读法数量随 LLM/护栏非确定波动（同篇两轮 143→193，均多数覆盖）。</div>
+  <div class="honest"><b>诚实边界</b>：限流 / 用户隔离 = 单机单进程匿名多用户画像口径（X-User-Id 分桶，非多租户鉴权）；LLM 离线时全线确定性降级（抽取→句式规则 · 简报→图谱边判定 · 记忆问答→时间线罗列 · 建边→规则路），source / verdict_source 如实标注；rerank / 检索权重等变更一律过金标 A/B 门槛才生效；radar3d 为 ECharts 2D radar + 3D 透视层叠（无原生 radar3D，如实标注）；记忆线上事件的 dense 向量与自动建边目前主要覆盖种子 / 演示链路，线上新事件按词面通道运行（量级边界如实标注，不冒充全量）；<b>2026-12-17 解析实测新增边界</b>：〔已修复 2026-12-18〕长文档分级索引全书覆盖（UDL 实测：2506 块、覆盖率 100%/max p540、继承偏差 194→0、拼块 0、概览错位 0；后段金标 10 题 Recall@5 0.9，修复前 7 题零命中——docs/acceptance/tiered-index-s0/）；大表单元格级取值问答弱（弃答+最近证据兜底）；embedding 限流重试耗尽 → 整篇无向量，且诊断分支引用未导出的 indexing._EMBED_LAST_ERROR 触发 AttributeError，把已完成的索引阶段炸成 job error（大文档批量入库的系统性失效模式，两轮复现，待修复）；公式读法数量随 LLM/护栏非确定波动（同篇两轮 143→193，均多数覆盖）。</div>
 
 </div>
 </body>

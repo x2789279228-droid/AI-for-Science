@@ -41,11 +41,16 @@ test("㊹ /copilot 四 Tab 可切换", async ({ page }) => {
 test("㊺ /library：上传 → 行出现 → 重命名 → 彻底删除", async ({ page }) => {
   test.setTimeout(480_000);   // 生产管线解析（chunk_context=llm + embedding）单页也要数分钟
   await page.goto("/library");
-  // 前置清理：上一轮运行的同内容论文会命中文件级去重——先硬删除残留
+  // 前置清理：上一轮运行的同内容论文会命中文件级去重——先硬删除残留。
+  // 残留有两种形态：正常标题（匹配下方正则）与「title 为空、前端回退显示 id」
+  // （上传成功后解析中途被中断的烂尾行——2026-12-19 实证：该形态按标题清理
+  // 漏删，下一轮 exact_file 去重命中不插新行，列表数永不涨 → 用例假失败）。
+  // title 等于 id 本身（^p_hex12$）即空标题残留，一并硬删。
   const all = (await (await page.request.get(`${API}/api/papers?include_archived=1`)).json())
     .papers as Array<{ id: string; title?: string; status?: string }>;
   for (const p of all) {
-    if (/e2e-mini-paper|E2E 改名后的标题/.test(p.title ?? "")) {
+    const title = (p.title ?? "").trim();
+    if (/e2e-mini-paper|E2E 改名后的标题/.test(title) || title === p.id) {
       await page.request.delete(`${API}/api/papers/${p.id}`);
     }
   }

@@ -569,15 +569,15 @@ now = time.time()
 # 旧假设进入终态、退出活跃简报——复用旧数据会导致后续用例无 items）
 with db.tx() as c:
     ids = [r["id"] for r in c.execute(
-        "SELECT id FROM memory_events WHERE content LIKE '%端到端种子假设 H%'")]
+        "SELECT id FROM memory_events WHERE content LIKE '%端到端种子模型 H%'")]
     for i in ids:
         c.execute("DELETE FROM memory_edges WHERE src=? OR dst=?", (i, i))
-    c.execute("DELETE FROM memory_events WHERE content LIKE '%端到端种子假设 H%'")
+    c.execute("DELETE FROM memory_events WHERE content LIKE '%端到端种子模型 H%'")
     c.execute("DELETE FROM memory_events WHERE content LIKE '%端到端心跳%'")
-h = store.add_event("hypothesis", "我假设端到端种子假设 H 将被推翻", user_id="local",
+h = store.add_event("hypothesis", "我假设端到端种子模型 H 在对抗样本攻击下保持精度", user_id="local",
                     conversation_id=conv, turn=1, thread_id=conv + ":1",
                     ts=now - 3 * 86400, source="rule")
-ev = store.add_event("experiment_result", "新实验推翻了端到端种子假设 H 的结论",
+ev = store.add_event("experiment_result", "对抗攻击实验显示端到端种子模型 H 的精度大幅下降，假设不成立",
                      user_id="local", conversation_id=conv, turn=2,
                      thread_id=conv + ":2", ts=now - 86400, source="rule")
 graph.link_event(ev["id"], user_id="local")
@@ -598,7 +598,7 @@ function clearMemoryEvents(): void {
   const script = `
 from app import db
 with db.tx() as c:
-    for mark in ("端到端种子假设 H", "端到端心跳"):
+    for mark in ("端到端种子模型 H", "端到端心跳"):
         like = "%" + mark + "%"
         ids = [r["id"] for r in c.execute(
             "SELECT id FROM memory_events WHERE content LIKE ?", (like,))]
@@ -622,7 +622,7 @@ test("⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染", 
   await expect(page.getByTestId("memory-page")).toBeVisible();
   await expect(page.getByTestId("memory-event-item").first()).toBeVisible({ timeout: 20_000 });
   const our = page.getByTestId("memory-hypothesis-item")
-    .filter({ hasText: "端到端种子假设 H" }).first();
+    .filter({ hasText: "端到端种子模型 H" }).first();
   await expect(our).toBeVisible({ timeout: 20_000 });
   await expect(our.getByTestId("memory-hyp-status"))
     .toHaveText(/提出|验证中|已支持|已推翻|已被取代/);
@@ -636,7 +636,7 @@ test("㉑ chat 开场研究简报卡：被推翻假设如实指出 + 判定徽�
   await page.goto("/chat");
   const card = page.getByTestId("memory-brief-card");
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await expect(card).toContainText("端到端种子假设 H");
+  await expect(card).toContainText("端到端种子模型 H");
   await expect(card.getByTestId("memory-brief-verdict").filter({ hasText: "已推翻" }).first())
     .toBeVisible();
 });

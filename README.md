@@ -71,7 +71,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 
 | 模块 | 状态 | 说明 |
 |---|---|---|
-| 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批+前 120 页索引)；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
+| 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批流式解析 + 分级索引：前 120 页同步建索引 + 全书目录层，后段 index_tail 后台续建至全书)；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
 | 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→Rerank；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
 | 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；双语 IntersectionObserver 防回环同步；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
 | 四 检索追踪推荐 | ✅ | **多源检索**（arXiv Atom + Semantic Scholar + OpenAlex，DOI→arXiv→title_norm 三索引去重）；**参考文献列表下钻**（BibTeX/RIS/纯文本→S2 batch 补全，未解析如实标注）；**引用含金量**（实质/背景/凑数；正文引用支持数字 `[n]`、分组 `[n, m]`、字母键 `[ABC+18]`、author-year 四种样式；默认自动剔除凑数、可逆；附 `coverage` 口径）→ References 面板可逆过滤；**arXiv 追踪**（Sickle OAI-PMH 主通道+Atom 回退、订阅表、后台 worker、last_run 水位线续跑、库内已知标记）；**个性化推荐**（本地库画像打分 local/recency/citation/github/keyword 五分量+可解释理由，👍👇 反馈重加权，X-User-Id 多用户隔离）；`/discover` 四区 UI |
@@ -159,7 +159,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
 
 <!-- EVIDENCE:BEGIN gates_recent -->
-ruff 0 error · tsc 绿 · build 绿 · pytest **1074 passed** · vitest **202/202** · Playwright e2e **43 条**（pytest 2026-12-13 10:16 · vitest 2026-12-13 11:10 · e2e 2026-12-13 10:56，详见 `docs/acceptance/latest-verify/`）
+ruff 0 error · tsc 绿 · build 绿 · pytest **1090 passed** · vitest **202/202** · Playwright e2e **43 条**（pytest 2026-12-18 23:10 · vitest 2026-12-13 11:10 · e2e 2026-12-19 17:02，详见 `docs/acceptance/latest-verify/`）（生成时工作区有未提交改动）
 <!-- EVIDENCE:END gates_recent -->
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明；**历史口径 2026-11-15，与现行 n=100 校准不可比**——现行口径见「测试」段：人工标注单值化 κ 退化、判卷器未激活，详见 eval-spec.md §3）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
@@ -228,11 +228,11 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **1074 passed** · vitest **202/2
 
 ```bash
 # EVIDENCE:BEGIN test_numbers
-cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（1078 用例，HTTP 全 mock）
+cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E（1094 用例，HTTP 全 mock）
 cd web && pnpm test:unit            # 前端单测（vitest，202 条）
 cd web && pnpm e2e                  # Playwright UI 验收 43 条
 # 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
-#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round full-20261213：18/20 gates（profile full）
+#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-full-after：18/20 gates（profile full）
 #   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-12-13）
 #   κ 校准：判卷 vs 标注 0.0 / 管线 vs 标注 0.0（n=100，人工；判卷器激活判据见 eval-spec.md §3）
 EVIDENCE:END test_numbers

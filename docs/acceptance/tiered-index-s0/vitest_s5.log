@@ -1,0 +1,356 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/传智杯/scholar-agent/web[39m
+
+ [32m✓[39m features/discover/__tests__/use-discover.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/features/reader/__tests__/use-reader-shortcuts.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/features/graph/__tests__/use-time-machine.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/features/reader/__tests__/use-confirm-dialog.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/sse.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/canvas-palette.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/storage.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/api-surface.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/features/reader/__tests__/pure.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/features/graph/__tests__/node-label.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[vitest-pool]: Failed to terminate forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/tm-stats.test.ts. Error: The child process was torn down or never initialized. This is a bug in Vitest.
+    at get fork (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5670:26)
+    at ForksPoolWorker.off (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5590:13)
+    at PoolRunner.stop (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5377:16)
+    at Pool.schedule (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6058:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[low_level_alloc.cc : 554] RAW: Check new_pages != nullptr failed: VirtualAlloc failed
+
+<--- Last few GCs --->
+
+[23496:000002BAA09B7000]     4478 ms: Scavenge 53.3 (70.6) -> 45.1 (75.6) MB, pooled: 0 MB, 467.27 / 0.01 ms  (average mu = 0.993, current mu = 0.993) allocation failure; 
+
+FATAL ERROR: Committing semi space failed. Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF757160CCF 
+ 2: 00007FF757DAF697 
+ 3: 00007FF757BB00C7 
+ 4: 00007FF757B48AEB 
+ 5: 00007FF757B70E5A 
+ 6: 00007FF757BB24A6 
+ 7: 00007FF757BB1AF6 
+ 8: 00007FF757BC2A42 
+ 9: 00007FF757BC256B 
+10: 00007FF75904E86D 
+11: 00007FF757BADB90 
+12: 00007FF757C318C9 
+13: 00007FF7577A6288 
+14: 000002BAD90375FA 
+ [32m✓[39m features/reader/__tests__/use-pane-sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-full-text-search.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reading-pos.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-block-jump.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 163[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/use-chat-stream.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m features/copilot/__tests__/use-copilot.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 146[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-graph-insights.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 119[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-graph-canvas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 142[2mms[22m[39m
+ [32m✓[39m features/library/__tests__/use-library.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-ref-nav.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-selection-annotate.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 309[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reader-translate.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 563[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-docir.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 977[2mms[22m[39m
+ [32m✓[39m components/chat/__tests__/chat-shared.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/chat-history.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 12 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Worker forks emitted error.[39m
+[90m [2m❯[22m EventEmitter.onTaskError node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6033:21[22m[39m
+[90m [2m❯[22m EventEmitter.emit node:events:[2m509:28[22m[39m
+[90m [2m❯[22m ChildProcess.emitUnexpectedExit node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5449:22[22m[39m
+[90m [2m❯[22m ChildProcess.emit node:events:[2m521:24[22m[39m
+[90m [2m❯[22m ChildProcess._handle.onexit node:internal/child_process:[2m295:12[22m[39m
+
+[31m[1mCaused by: Error[22m: Worker exited unexpectedly with exit code 134 during started state while running test file D:/传智杯/scholar-agent/web/features/graph/__tests__/use-graph-data.test.ts[39m
+[90m [2m❯[22m ChildProcess.emitUnexpectedExit node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5447:33[22m[39m
+[90m [2m❯[22m ChildProcess.emit node:events:[2m521:24[22m[39m
+[90m [2m❯[22m ChildProcess._handle.onexit node:internal/child_process:[2m295:12[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/features/reader/__tests__/use-reader-shortcuts.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/features/graph/__tests__/use-time-machine.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/features/reader/__tests__/use-confirm-dialog.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/sse.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/canvas-palette.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/storage.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/api-surface.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/features/reader/__tests__/pure.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/features/graph/__tests__/node-label.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files D:/传智杯/scholar-agent/web/lib/__tests__/tm-stats.test.ts.[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:94[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:5[22m[39m
+
+[31m[1mCaused by: Error[22m: spawn UNKNOWN[39m
+[90m [2m❯[22m ChildProcess.spawn node:internal/child_process:[2m441:11[22m[39m
+[90m [2m❯[22m spawn node:child_process:[2m796:9[22m[39m
+[90m [2m❯[22m fork node:child_process:[2m174:10[22m[39m
+[90m [2m❯[22m ForksPoolWorker.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5596:18[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:119[22m[39m
+[90m [2m❯[22m Traces.$ node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/traces.js:[2m143:27[22m[39m
+[90m [2m❯[22m PoolRunner.start node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5312:23[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6039:18[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6066:15[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -4094, code: 'UNKNOWN', syscall: 'spawn' }[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Worker forks emitted error.[39m
+[90m [2m❯[22m EventEmitter.onTaskError node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m6033:21[22m[39m
+[90m [2m❯[22m EventEmitter.emit node:events:[2m521:24[22m[39m
+[90m [2m❯[22m ChildProcess.emitUnexpectedExit node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5449:22[22m[39m
+[90m [2m❯[22m ChildProcess.emit node:events:[2m521:24[22m[39m
+[90m [2m❯[22m ChildProcess._handle.onexit node:internal/child_process:[2m295:12[22m[39m
+
+[31m[1mCaused by: Error[22m: Worker exited unexpectedly with exit code 3221226505 during starting state[39m
+[90m [2m❯[22m ChildProcess.emitUnexpectedExit node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:[2m5447:33[22m[39m
+[90m [2m❯[22m ChildProcess.emit node:events:[2m521:24[22m[39m
+[90m [2m❯[22m ChildProcess._handle.onexit node:internal/child_process:[2m295:12[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (17)[39m
+[2m      Tests [22m [1m[32m142 passed[39m[22m[90m (142)[39m
+[2m     Errors [22m [1m[31m12 errors[39m[22m
+[2m   Start at [22m 00:22:23
+[2m   Duration [22m 19.92s[2m (environment 71%, setup 23%, tests 5%, transform 1%, import 1%, worker 1%)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.
