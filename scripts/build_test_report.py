@@ -102,8 +102,15 @@ def anchor_stats(cases: list[dict]) -> dict:
 
 
 def _anchor_file_exists(anchor: str) -> bool:
-    """锚点目标是否存在（文件存在；pytest 名再核对用例函数存在）。
-    文件名截断于 `#`、`：`/`:` 或中文括注 `（` 之前（锚点允许带说明后缀）。"""
+    """锚点目标是否存在。单元格允许用 `；`/`;` 连接多个锚点，逐段校验；
+    每段文件名截断于 `#`、`：`/`:` 或中文括注 `（` 之前。"""
+    parts = [a.strip() for a in re.split(r"[；;]", anchor.strip()) if a.strip()]
+    if not parts:
+        return True
+    return all(_single_anchor_exists(a) for a in parts)
+
+
+def _single_anchor_exists(anchor: str) -> bool:
     m = re.match(r"^(pytest|vitest|e2e):([^#（:\s]+)", anchor.strip())
     if not m:
         return True  # eval:/script:/contract:/manual 不在本校验范围
