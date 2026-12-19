@@ -11,8 +11,9 @@ import { resolve } from "path";
 import { expect, test } from "@playwright/test";
 import { API, firstPaperId } from "./preflight";
 
-/** 合法单页 PDF（用于取消链路） */
-const MINI_PDF = readFileSync(resolve(import.meta.dirname, "fixtures/mini.pdf"));
+/** 合法单页 PDF（用于取消链路）：独立字节，避免与 pages ㊺ 的 mini.pdf 命中
+ *  exact_file 去重造成用例间耦合（20261219-200057 实证） */
+const CANCEL_PDF = readFileSync(resolve(import.meta.dirname, "fixtures/mini-cancel.pdf"));
 /** 伪装 .pdf 的 HTML（魔数护栏必须拒绝） */
 const FAKE_PDF = Buffer.from(
   "<html><body>not a pdf</body></html>".repeat(20), "utf-8");
@@ -38,9 +39,17 @@ test("㊼ 非法 PDF 上传：服务端拒绝（400 not_a_pdf），文献列表�
 });
 
 test("㊽ 进行中解析作业可取消：job 状态如实变为 cancelled", async ({ request }) => {
+  // 前置清理：上一轮失败残留的探针行（同标题）先硬删，杜绝去重耦合
+  const all = ((await (await request.get(`${API}/api/papers?include_archived=1`)).json())
+    .papers ?? []) as Array<{ id: string; title?: string }>;
+  for (const p of all) {
+    if (/e2e-cancel-probe/.test(p.title ?? "")) {
+      await request.delete(`${API}/api/papers/${p.id}`);
+    }
+  }
   const up = await request.post(`${API}/api/papers`, {
     multipart: {
-      file: { name: "e2e-cancel-probe.pdf", mimeType: "application/pdf", buffer: MINI_PDF },
+      file: { name: "e2e-cancel-probe.pdf", mimeType: "application/pdf", buffer: CANCEL_PDF },
     },
   });
   // 真引擎（MINERU=auto）解析耗时不可控：上传即取消，窗口内 job 必处 pending/running/cancelled 之一

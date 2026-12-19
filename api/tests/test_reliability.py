@@ -106,3 +106,13 @@ def test_jobs_facade_patch_points_resolvable():
 
     for name in ("parse_document", "post_parse_dedup", "_llm_judge_pair"):
         assert hasattr(jobs, name), f"jobs 门面缺缝合点 {name}（打桩面破坏）"
+
+
+def test_last_embed_error_never_nameerror_before_first_failure(monkeypatch):
+    """S5 实证回归（2026-12-19 e2e ㊺）：首次失败前调用访问器不得 NameError——
+    模块全局仅在失败分支赋值，library/pipeline.py:213 的归因路径首读即炸。
+    修复：模块级初始化 + globals().get 兜底。"""
+    monkeypatch.delattr(emb, "_EMBED_LAST_ERROR", raising=False)
+    assert emb.last_embed_error() == ""          # 未失败过 → 空串，不抛
+    monkeypatch.setattr(emb, "_EMBED_LAST_ERROR", "api:429 (batch 0)", raising=False)
+    assert emb.last_embed_error() == "api:429 (batch 0)"

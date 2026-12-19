@@ -648,7 +648,7 @@ test("㉑ chat 开场研究简报卡：被推翻假设如实指出 + 判定徽�
   seedMemoryEvents();
   await page.goto("/chat");
   const card = page.getByTestId("memory-brief-card");
-  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card).toBeVisible({ timeout: 45_000 });   // 简报卡含 LLM 生成，时延抖动给足窗口
   await expect(card).toContainText("端到端种子模型 H");
   await expect(card.getByTestId("memory-brief-verdict").filter({ hasText: "已推翻" }).first())
     .toBeVisible();
@@ -658,7 +658,7 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   seedMemoryEvents();
   await page.goto("/chat");
   const card = page.getByTestId("memory-brief-card");
-  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card).toBeVisible({ timeout: 45_000 });   // 简报卡含 LLM 生成，时延抖动给足窗口
   await card.getByTestId("memory-evidence-chip").filter({ hasText: "推翻" }).first().click();
   await expect(page.getByTestId("memory-loc-content")).toBeVisible();
   await expect(page.getByTestId("memory-loc-content")).toContainText("推翻");
@@ -841,7 +841,7 @@ test("㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(brief) }));
   await page.goto("/chat");
   const card = page.getByTestId("memory-brief-card");
-  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card).toBeVisible({ timeout: 45_000 });   // 简报卡含 LLM 生成，时延抖动给足窗口
   const rows = card.getByTestId("memory-brief-freshness");
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("发表于 2019–2021 年（2 篇）");

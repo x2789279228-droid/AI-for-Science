@@ -14,6 +14,13 @@ from .. import indexing as _pkg
 # 本地 fastembed 模型缓存（key = model_name）
 _MODEL_CACHE: dict = {}
 
+# 最近一次嵌入失败原因。**必须在模块级初始化**：`last_embed_error()` 在「首次失败
+# 之前」被调用（如 library/pipeline.py:213 的向量缺失归因路径）时，若全局尚未经
+# 失败分支赋值，`_EMBED_LAST_ERROR` 处于未定义状态 → NameError 把整个解析作业
+# 炸掉（2026-12-19 e2e ㊺ 实证：mini.pdf 首次 429 即触发）。S0/S1 修了「跨模块
+# 直取」的 AttributeError，漏了「首读未定义」的 NameError。
+_EMBED_LAST_ERROR: str = ""
+
 # ---------- 本地 fastembed ----------
 
 # fastembed 支持的本地多语模型（BGE-M3 不在本机 fastembed 版本列表内；
@@ -76,8 +83,9 @@ def _backend_mode() -> str:
 def last_embed_error() -> str:
     """最近一次嵌入失败原因（进程内诊断）。以访问器取代跨模块读全局——
     `indexing._EMBED_LAST_ERROR` 此前未被导出，pipeline 直取触发 AttributeError
-    把已完成的索引阶段炸成 job error（分级索引 S0 登记：嵌入限流失效模式）。"""
-    return _EMBED_LAST_ERROR or ""
+    把已完成的索引阶段炸成 job error（分级索引 S0 登记：嵌入限流失效模式）。
+    globals().get 兜底：即便 reload/极端时序下全局被删也不抛 NameError。"""
+    return globals().get("_EMBED_LAST_ERROR") or ""
 
 
 def _embed_texts(texts: list[str]) -> list[list[float]] | None:
