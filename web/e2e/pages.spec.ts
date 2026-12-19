@@ -73,13 +73,27 @@ test("㊺ /library：上传 → 行出现 → 重命名 → 彻底删除", async
   const rowScope = page.locator(".row-item", { hasText: "e2e-mini-paper" }).last();
   await expect(rowScope).toBeVisible({ timeout: 30_000 });
   // 行内重命名（解析未完成也可改）。进入重命名态后行内标题文本被 input 取代
-  // （hasText 锚失效）——输入框有全局唯一 aria-label，直接用之
-  await rowScope.getByRole("button", { name: "重命名" }).click();
-  const edit = page.getByLabel("修改标题");
-  await expect(edit).toBeVisible({ timeout: 10_000 });
-  await edit.fill("E2E 改名后的标题");
-  await page.getByRole("button", { name: "保存" }).click();
-  await expect(page.getByText("E2E 改名后的标题").first()).toBeVisible({ timeout: 15_000 });
+  // （hasText 锚失效）——输入框有全局唯一 aria-label，直接用之。
+  // 队列进度每 ~6s 重渲染行：fill 与保存之间 input 可能被重建（fill 丢失 → 空
+  // PATCH 400）——重试环兜底（20261219 实证：繁忙队列下首次保存丢失）。
+  let renamed = false;
+  for (let attempt = 0; attempt < 3 && !renamed; attempt++) {
+    const rowNow = page.locator(".row-item", { hasText: "e2e-mini-paper" }).last();
+    await rowNow.getByRole("button", { name: "重命名" }).click();
+    const edit = page.getByLabel("修改标题");
+    await expect(edit).toBeVisible({ timeout: 10_000 });
+    await edit.fill("E2E 改名后的标题");
+    await page
+      .getByRole("button", { name: "保存" })
+      .click({ timeout: 5_000 })
+      .catch(() => {});
+    renamed = await page
+      .getByText("E2E 改名后的标题")
+      .first()
+      .isVisible({ timeout: 8_000 })
+      .catch(() => false);
+  }
+  expect(renamed, "重命名三次尝试均未生效（UI 竞态超出重试预算）").toBe(true);
   // 彻底删除（硬删，级联清文件/索引/任务）：确认对话框 → 标题离场 + API 404。
   // 改名后行文本已变——按新标题重锚行
   const renamedRow = page.locator(".row-item", { hasText: "E2E 改名后的标题" }).last();

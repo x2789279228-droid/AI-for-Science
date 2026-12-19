@@ -1,0 +1,33 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WebServer] (node:10012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] [WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+
+[WebServer] $ next dev -p 3005
+
+[WebServer] (node:13436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:30248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 6 tests using 1 worker
+
+(node:17004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/6] e2e\supplement.spec.ts:20:1 › ㊼ 非法 PDF 上传：服务端拒绝（400 not_a_pdf），文献列表不增
+[2/6] e2e\supplement.spec.ts:40:1 › ㊽ 进行中解析作业可取消：job 状态如实变为 cancelled
+[3/6] e2e\supplement.spec.ts:60:1 › ㊾ /reader/{不存在id}：不白屏不崩溃（无未捕获 JS 错误）
+[WebServer] (node:16988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/6] e2e\supplement.spec.ts:70:1 › ㊿ /discover 无结果检索：空态渲染不白屏
+[5/6] e2e\supplement.spec.ts:83:1 › 51 手机视口 390×844：五关键页可渲染、主区可见
+[6/6] e2e\supplement.spec.ts:92:1 › 52 541 页长文档阅读器打开：大纲级首屏有界（dev 栈 <15s）
+[WebServer] (node:36540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+  6 passed (30.5s)
