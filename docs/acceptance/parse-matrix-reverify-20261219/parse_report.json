@@ -1,0 +1,182 @@
+{
+ "scenarios": {
+  "math": {
+   "paper_id": "p_65ac2d377efd",
+   "job_status": "done",
+   "parse_engine": null,
+   "text_coverage": null,
+   "page_count": null,
+   "block_kinds": {
+    "?": 471
+   },
+   "block_total": 471,
+   "latex_hits": 274,
+   "text_sample": "A proof of the irrationality of\\pimotivated by nested radicals with roots of 2 Sanjar M. Abrarov, Rehan Siddiqui, Rajinder Kumar Jagpal and Brendan M. Quine Sep",
+   "qa": {
+    "answer_len": 1249,
+    "answer_head": "### 可回答的部分\n1.  论文的核心证明思路：\n    文档仅提及该表述，未进一步说明：论文通过反证法证明π的无理性，具体推导逻辑为：当正切展开式右侧为有理数时，x的取值不可能为有理数；结合等式$\\tan \\left( \\frac{\\p",
+    "evidence_kinds": {
+     "summary": 3,
+     "detail": 5
+    }
+   }
+  },
+  "scanned": {
+   "paper_id": "p_29c81724cbf6",
+   "job_status": "done",
+   "parse_engine": null,
+   "text_coverage": null,
+   "page_count": null,
+   "block_kinds": {
+    "?": 43
+   },
+   "block_total": 43,
+   "latex_hits": 0,
+   "text_sample": "1 Introduction Recent years have featured a trend towards pre-trained anguage representations in NLP systems, applied in increasingly fexible and task-agnostic ",
+   "qa": {
+    "answer_len": 377,
+    "answer_head": "### 可回答的方法相关内容\n1.  论文的基础预训练方法与GPT-2的流程类似，核心是对模型规模、数据集规模与多样性、训练时长进行直接扩展，同时采用了上下文学习的思路[E4]。\n2.  论文对比了四种任务执行范式：传统微调、零样本、单样本",
+    "evidence_kinds": {
+     "detail": 4,
+     "figure": 1,
+     "summary": 3
+    }
+   }
+  },
+  "rotated": {
+   "paper_id": "p_8001e5ed97fa",
+   "job_status": "done",
+   "parse_engine": null,
+   "text_coverage": null,
+   "page_count": null,
+   "block_kinds": {},
+   "block_total": 0,
+   "latex_hits": 0,
+   "text_sample": "",
+   "qa": {
+    "answer_len": 739,
+    "answer_head": "### 可回答的部分\n#### 1. 表格包含的数据字段\n该表格为论文中所有任务、设置与模型的得分统计表，涉及的字段维度包括：\n- 任务名称：涵盖SAT Analogies、Reversed Words、Symbol Insertion、A",
+    "evidence_kinds": {
+     "table": 1
+    }
+   }
+  },
+  "vertical": {
+   "paper_id": "p_5e63806c2d4a",
+   "job_status": "done",
+   "parse_engine": null,
+   "text_coverage": null,
+   "page_count": null,
+   "block_kinds": {
+    "?": 1
+   },
+   "block_total": 1,
+   "latex_hits": 0,
+   "text_sample": "档专用 识别测试印章归 研平台竖排文字 人工智能辅助科",
+   "qa": {
+    "answer_len": 207,
+    "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n建议：补充论文正文、摘要或引言部分的文本内容后再进行提问。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p1 · §前言 · [图 f1 · p0 · §前言]",
+    "evidence_kinds": {
+     "figure": 1
+    }
+   }
+  }
+ },
+ "checks": {
+  "scanned_mineru_route": true,
+  "scanned_coverage>=0.6": true,
+  "math_latex_present": true,
+  "rotated_table_extracted": true,
+  "vertical_text_and_stamp": true,
+  "all_engine_mineru": true,
+  "all_qa_answered": true,
+  "all_jobs_done": true
+ },
+ "verified_values": {
+  "scanned": {
+   "engine": "mineru",
+   "route": "scanned",
+   "quality": {
+    "text_coverage": 1.0,
+    "toc_depth": 1,
+    "heading_rate": 1.0,
+    "heading_outline_hit": null,
+    "title_ok": true,
+    "formula_count": 0,
+    "table_count": 1,
+    "table_continuation": 0,
+    "reference_parse_rate": null,
+    "ref_count_consistency": null,
+    "ref_anomaly": 0,
+    "scanned_ratio": 1.0
+   },
+   "blocks": 43,
+   "tables": 1,
+   "figures": 6
+  },
+  "math": {
+   "engine": "mineru",
+   "route": "native",
+   "quality": {
+    "text_coverage": 1.0,
+    "toc_depth": 2,
+    "heading_rate": 0.556,
+    "heading_outline_hit": 0.556,
+    "title_ok": true,
+    "formula_count": 198,
+    "table_count": 0,
+    "table_continuation": 0,
+    "reference_parse_rate": 1.0,
+    "ref_count_consistency": 1.0,
+    "ref_anomaly": 0,
+    "scanned_ratio": 0.0
+   },
+   "blocks": 471,
+   "tables": 0,
+   "figures": 0
+  },
+  "rotated": {
+   "engine": "mineru",
+   "route": "scanned",
+   "quality": {
+    "text_coverage": 1.0,
+    "toc_depth": 0,
+    "heading_rate": null,
+    "heading_outline_hit": null,
+    "title_ok": false,
+    "formula_count": 0,
+    "table_count": 1,
+    "table_continuation": 0,
+    "reference_parse_rate": null,
+    "ref_count_consistency": null,
+    "ref_anomaly": 0,
+    "scanned_ratio": 1.0
+   },
+   "blocks": 0,
+   "tables": 1,
+   "figures": 0
+  },
+  "vertical": {
+   "engine": "mineru",
+   "route": "scanned",
+   "quality": {
+    "text_coverage": 1.0,
+    "toc_depth": 0,
+    "heading_rate": null,
+    "heading_outline_hit": null,
+    "title_ok": false,
+    "formula_count": 0,
+    "table_count": 0,
+    "table_continuation": 0,
+    "reference_parse_rate": null,
+    "ref_count_consistency": null,
+    "ref_anomaly": 0,
+    "scanned_ratio": 1.0
+   },
+   "blocks": 1,
+   "tables": 0,
+   "figures": 1
+  }
+ },
+ "note": "首轮两处 FAIL 为驱动脚本取数形状错误（API /docir 响应剥离 quality、表格在独立 tables 数组）——以磁盘 DocIR 原文复核修正；产品解析无回归。"
+}
