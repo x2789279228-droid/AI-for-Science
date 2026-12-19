@@ -1,0 +1,273 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+INFO:     Started server process [10468]
+INFO:     Waiting for application startup.
+[32m19:43:39[0m | [33m[1mWARNING[0m | [36menvcheck[0m | [33m[1mtempfile 退回当前目录（D:\传智杯\scholar-agent\api）——TMPDIR/TEMP 指向了Python 无法解析的路径（如 Git Bash 的 /tmp），临时文件会写进仓库[0m
+[32m19:43:39[0m | [1mINFO   [0m | [36mtracking[0m | [1marXiv 追踪 worker 已启动（间隔 21600s）[0m
+[32m19:43:39[0m | [1mINFO   [0m | [36mmemory[0m | [1m记忆巩固 worker 已启动（间隔 600s）[0m
+[32m19:43:39[0m | [1mINFO   [0m | [36muvicorn.error[0m | [1mApplication startup complete.[0m
+[32m19:43:39[0m | [1mINFO   [0m | [36muvicorn.error[0m | [1mUvicorn running on http://127.0.0.1:8102 (Press CTRL+C to quit)[0m
+[32m19:43:42[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:43:42[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:28429 - "GET /api/health HTTP/1.1" 200[0m
+[32m19:43:42[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:13488 - "GET /api/health HTTP/1.1" 200[0m
+[32m19:43:54[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:43718 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:43:55[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:43:57[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:43:57[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:43:57[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:43:57[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:43:57[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:43:59[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:43:59[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:43:59[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:00[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:00[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:01[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:01[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:01[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:02[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:04[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:06[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:06[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:06[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:08[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:13[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:50061 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:44:14[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:16[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:16[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:16[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:16[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:17[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:18[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:18[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:18[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:18[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:18[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:20[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:20[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:20[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:20[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:20[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:23[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:23[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:23[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:23[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:23[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:27[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:52029 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:44:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:31[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:33[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:33[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:33[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:33[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:37[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:37[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:39[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:40[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:43[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:27813 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:44:45[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:46[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:51[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:44:58[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:47746 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:45:00[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:04[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:04[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:04[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:04[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:05[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:05[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:05[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:07[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:08[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:08[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:10[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:10[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:10[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:11[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:11[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:12[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:15[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:10883 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:45:16[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:18[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:18[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:18[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:18[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:19[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:19[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:19[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:21[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:26[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:26[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:26[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:30[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:54432 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:45:32[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:33[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:33[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:33[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:33[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:38[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:38[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:38[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:38[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:38[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:39[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:39[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:42[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:44[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:46[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:50[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:21121 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:45:52[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:53[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:53[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:55[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:55[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:56[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:45:58[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:58[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:45:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:45:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:00[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:05[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:48552 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:46:06[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:08[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:08[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:08[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:08[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:08[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:10[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:10[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:11[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:11[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:13[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:13[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:13[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:13[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:14[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:15[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:17[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:17[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:17[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:20[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:21[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:23[0m | [1mINFO   [0m | [36muvicorn.access[0m | [1m127.0.0.1:13000 - "POST /api/chat HTTP/1.1" 200[0m
+[32m19:46:25[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:27[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:31[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:32[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:32[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:32[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:32[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:33[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m19:46:34[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:34[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m19:46:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m19:46:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
