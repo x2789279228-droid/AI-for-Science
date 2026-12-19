@@ -84,6 +84,11 @@ def run(ctx: Ctx, name: str, cmd: list[str], *, cwd: Path | None = None,
     full_env.setdefault("PYTHONUTF8", "1")
     full_env.setdefault("PYTHONIOENCODING", "utf-8")
     strip_proxies(full_env)  # 验收子进程一律不走宿主代理（避免 NO_PROXY [::1] 假阴性）
+    # PYTHONHOME/PYTHONPATH 必须剥离：driver 若是 LibreOffice 等自带 python 的程序
+    # （其 python.exe 会向自身进程注入这两个变量），子进程的 venv 会加载错误版本的
+    # stdlib（SRE module mismatch / _thread 缺属性）——serial-all 20261219-194736 实证。
+    for _k in ("PYTHONHOME", "PYTHONPATH"):
+        full_env.pop(_k, None)
     if env:
         full_env.update({k: str(v) for k, v in env.items()})
     t0 = time.time()

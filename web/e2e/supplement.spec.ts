@@ -50,9 +50,10 @@ test("㊽ 进行中解析作业可取消：job 状态如实变为 cancelled", as
   };
   if (!jobId) return; // 命中文件级去重缓存（cached）→ 无作业可取消，用例结束
   await request.post(`${API}/api/jobs/${jobId}/cancel`);
+  // 作业可能排在单工队列的解析作业之后（workers=1）：取消已受理，状态到位给足窗口
   await expect.poll(async () =>
     (await (await request.get(`${API}/api/jobs/${jobId}`)).json()).status,
-  { timeout: 30_000 }).toMatch(/cancelled|done/);
+  { timeout: 120_000 }).toMatch(/cancelled|done/);
   // 收尾：清理解析探针论文（不留演示库垃圾）
   if (paperId) await request.delete(`${API}/api/papers/${paperId}`);
 });

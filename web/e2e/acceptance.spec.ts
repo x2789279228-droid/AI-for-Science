@@ -558,6 +558,17 @@ import { resolve as resolvePath } from "path";
  *  借跑 e2e 之名把线上库迁到新结构，而正在运行的 API 还是旧代码。 */
 const MEM_API_DIR = resolvePath(import.meta.dirname, "../../api");
 
+/** LibreOffice 等自带 python 的宿主会向自身进程注入 PYTHONHOME/PYTHONPATH——
+ *  继承给 venv 子进程会加载错版本 stdlib（20261219-194736 实证：seed import json 崩）。
+ *  spawnSync 一律剥离这两个变量。 */
+function cleanPythonEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.PYTHONHOME;
+  delete env.PYTHONPATH;
+  return env;
+}
+
+
 function seedMemoryEvents(): { conv: string } {
   const script = `
 import json, time, uuid
@@ -584,7 +595,8 @@ graph.link_event(ev["id"], user_id="local")
 print(json.dumps({"conv": conv}))
 `;
   const out = spawnSync(resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe"),
-    ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000 });
+    ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000,
+      env: cleanPythonEnv() });
   const line = (out.stdout || "").trim().split("\n").pop() || "{}";
   const parsed = JSON.parse(line) as { conv: string };
   if (!parsed.conv) throw new Error(`seed 失败：${out.stderr?.slice(0, 300)}`);
@@ -607,7 +619,8 @@ with db.tx() as c:
         c.execute("DELETE FROM memory_events WHERE content LIKE ?", (like,))
 `;
   const out = spawnSync(resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe"),
-    ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000 });
+    ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000,
+      env: cleanPythonEnv() });
   if (out.status !== 0) throw new Error(`清理记忆种子失败：${out.stderr?.slice(0, 300)}`);
 }
 
