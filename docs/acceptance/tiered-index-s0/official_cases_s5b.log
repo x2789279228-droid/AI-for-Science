@@ -8567,3 +8567,24 @@ D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: Futu
 [32m2026-12-19 19:31:07.410[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
 [32m2026-12-19 19:31:14.596[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
 [32m2026-12-19 19:31:16.995[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-19 19:31:24.036[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-19 19:31:26.399[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-19 19:31:33.769[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-19 19:31:36.269[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-19 19:31:43.414[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-19 19:31:45.777[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-19 19:31:54.377[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=60 model=doubao-embedding-vision[0m
+[32m2026-12-19 19:31:55.760[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-19 19:31:58.891[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-19 19:32:05.995[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-19 19:32:08.464[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-19 19:32:15.581[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-19 19:32:17.930[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-19 19:32:24.976[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-19 19:32:27.305[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-19 19:32:34.306[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-19 19:32:36.631[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-19 19:32:43.916[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-19 19:32:46.266[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-19 19:32:53.465[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-19 19:32:55.834[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
