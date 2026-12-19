@@ -1,0 +1,55 @@
+
+== [data] papers=24 | chunks=5796 anchored=5525 | 页码不一致=1244 (标注早>3页 116 / 标注晚>3页 0) | 拼块=0 | 概览错位=1 | 悬空块引用=0 ❌
+  p_1264458b503d           页 541 long=1 chunks= 2506 覆盖100.0% max页=540/540 不齐=  12 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Understanding Deep Learning
+  p_9387136178c3           页  75 long=0 chunks=  422 覆盖 93.3% max页= 69/ 74 不齐= 167 早>3= 26 晚>3=  0 拼= 0 概览错= 1 | Language Models are Few-Shot Learner
+  p_726220983df7           页  67 long=0 chunks=  300 覆盖 86.6% max页= 57/ 66 不齐= 155 早>3= 25 晚>3=  0 拼= 0 概览错= 0 | Exploring the Limits of Transfer Lea
+  p_5b5eeecf4c8a           页  42 long=0 chunks=  271 覆盖 97.6% max页= 40/ 41 不齐= 127 早>3= 11 晚>3=  0 拼= 0 概览错= 0 | Big Bird: Transformers for Longer Se
+  p_94db928f9476           页  34 long=0 chunks=  202 覆盖100.0% max页= 33/ 33 不齐=  91 早>3= 13 晚>3=  0 拼= 0 概览错= 0 | FlashAttention: Fast and Memory-Effi
+  p_2c98718315d1           页  30 long=0 chunks=  168 覆盖 90.0% max页= 26/ 29 不齐=  99 早>3= 20 晚>3=  0 拼= 0 概览错= 0 | Scaling Laws for Neural Language Mod
+  p_de1c2f6c6d20           页  27 long=0 chunks=   80 覆盖100.0% max页= 26/ 26 不齐=   6 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | 综合实训二课程设计指导书
+  p_4b97031c9294           页  26 long=0 chunks=  150 覆盖100.0% max页= 25/ 25 不齐=  59 早>3=  5 晚>3=  0 拼= 0 概览错= 0 | LORA: LOW-RANK ADAPTATION OF LARGE L
+  p_781994900566           页  24 long=0 chunks=   29 覆盖100.0% max页= 23/ 23 不齐=   6 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | 伴碟
+  p_e8177ae1ece9           页  23 long=0 chunks=  126 覆盖100.0% max页= 22/ 22 不齐=  53 早>3=  4 晚>3=  0 拼= 0 概览错= 0 | DEBERTA: DECODING-ENHANCED BERT WITH
+  p_125e75386f44           页  23 long=0 chunks=  131 覆盖100.0% max页= 22/ 21 不齐=  62 早>3=  8 晚>3=  0 拼= 0 概览错= 0 | JVT: JUST VIDEO TRANSFORMER MAKES
+PI
+  p_57eb7647effa           页  22 long=0 chunks=  121 覆盖100.0% max页= 21/ 21 不齐=  44 早>3=  3 晚>3=  0 拼= 0 概览错= 0 | AN IMAGE IS WORTH 16X16 WORDS:
+TRANS
+  p_1027fe244980           页  18 long=0 chunks=  120 覆盖100.0% max页= 17/ 17 不齐=  48 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | ELECTRA: PRE-TRAINING TEXT ENCODERS
+
+  p_cc1c5d1b12b0           页  18 long=0 chunks=  114 覆盖100.0% max页= 17/ 15 不齐=  43 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | XLNet: Generalized Autoregressive Pr
+  p_ddce4827d16b           页  17 long=0 chunks=  167 覆盖100.0% max页= 16/ 15 不齐=  56 早>3=  1 晚>3=  0 拼= 0 概览错= 0 | On Layer Normalization in the Transf
+  p_cc0c091c450b           页  17 long=0 chunks=  117 覆盖100.0% max页= 16/ 16 不齐=  31 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | ALBERT: A LITE BERT FOR SELF-SUPERVI
+  p_00771102f400           页  17 long=0 chunks=  139 覆盖 94.1% max页= 15/ 16 不齐=  40 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Longformer: The Long-Document Transf
+  p_eb4a1c1f12c6           页  16 long=0 chunks=  128 覆盖100.0% max页= 15/ 15 不齐=  27 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | BERT: Pre-training of Deep Bidirecti
+  p_5e84333e8e1d           页  15 long=0 chunks=   70 覆盖100.0% max页= 14/ 11 不齐=  22 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Attention Is All You Need
+  p_fc5094c7c36b           页  15 long=0 chunks=  129 覆盖100.0% max页= 14/ 14 不齐=  43 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Megatron-LM: Training Multi-Billion 
+  p_62cbcc27247e           页  13 long=0 chunks=  101 覆盖100.0% max页= 12/ 12 不齐=  17 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | RoBERTa: A Robustly Optimized BERT P
+  p_f33df402c407           页  12 long=0 chunks=   76 覆盖100.0% max页= 11/ 11 不齐=  21 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | REFORMER: THE EFFICIENT TRANSFORMER
+  p_07f89969ed4f           页  10 long=0 chunks=   76 覆盖 90.0% max页=  8/  9 不齐=  13 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | BART: Denoising Sequence-to-Sequence
+  p_42ec1eb45bc4           页   5 long=0 chunks=   53 覆盖100.0% max页=  4/  4 不齐=   2 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | 茶叶/g 热水/g 温度 泡时间 焖时间 冰块/g
+
+== [data-real] papers=20 | chunks=5503 anchored=5268 | 页码不一致=1168 (标注早>3页 108 / 标注晚>3页 0) | 拼块=0 | 概览错位=1 | 悬空块引用=0 ❌
+  p_1264458b503d           页 541 long=1 chunks= 2506 覆盖100.0% max页=540/540 不齐=  12 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Understanding Deep Learning
+  p_9387136178c3           页  75 long=0 chunks=  422 覆盖 93.3% max页= 69/ 74 不齐= 167 早>3= 26 晚>3=  0 拼= 0 概览错= 1 | Language Models are Few-Shot Learner
+  p_726220983df7           页  67 long=0 chunks=  300 覆盖 86.6% max页= 57/ 66 不齐= 155 早>3= 25 晚>3=  0 拼= 0 概览错= 0 | Exploring the Limits of Transfer Lea
+  p_5b5eeecf4c8a           页  42 long=0 chunks=  271 覆盖 97.6% max页= 40/ 41 不齐= 127 早>3= 11 晚>3=  0 拼= 0 概览错= 0 | Big Bird: Transformers for Longer Se
+  p_94db928f9476           页  34 long=0 chunks=  202 覆盖100.0% max页= 33/ 33 不齐=  91 早>3= 13 晚>3=  0 拼= 0 概览错= 0 | FlashAttention: Fast and Memory-Effi
+  p_2c98718315d1           页  30 long=0 chunks=  168 覆盖 90.0% max页= 26/ 29 不齐=  99 早>3= 20 晚>3=  0 拼= 0 概览错= 0 | Scaling Laws for Neural Language Mod
+  p_4b97031c9294           页  26 long=0 chunks=  150 覆盖100.0% max页= 25/ 25 不齐=  59 早>3=  5 晚>3=  0 拼= 0 概览错= 0 | LORA: LOW-RANK ADAPTATION OF LARGE L
+  p_e8177ae1ece9           页  23 long=0 chunks=  126 覆盖100.0% max页= 22/ 22 不齐=  53 早>3=  4 晚>3=  0 拼= 0 概览错= 0 | DEBERTA: DECODING-ENHANCED BERT WITH
+  p_57eb7647effa           页  22 long=0 chunks=  121 覆盖100.0% max页= 21/ 21 不齐=  44 早>3=  3 晚>3=  0 拼= 0 概览错= 0 | AN IMAGE IS WORTH 16X16 WORDS:
+TRANS
+  p_1027fe244980           页  18 long=0 chunks=  120 覆盖100.0% max页= 17/ 17 不齐=  48 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | ELECTRA: PRE-TRAINING TEXT ENCODERS
+
+  p_cc1c5d1b12b0           页  18 long=0 chunks=  114 覆盖100.0% max页= 17/ 15 不齐=  43 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | XLNet: Generalized Autoregressive Pr
+  p_00771102f400           页  17 long=0 chunks=  139 覆盖 94.1% max页= 15/ 16 不齐=  40 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Longformer: The Long-Document Transf
+  p_cc0c091c450b           页  17 long=0 chunks=  117 覆盖100.0% max页= 16/ 16 不齐=  31 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | ALBERT: A LITE BERT FOR SELF-SUPERVI
+  p_ddce4827d16b           页  17 long=0 chunks=  167 覆盖100.0% max页= 16/ 15 不齐=  56 早>3=  1 晚>3=  0 拼= 0 概览错= 0 | On Layer Normalization in the Transf
+  p_eb4a1c1f12c6           页  16 long=0 chunks=  128 覆盖100.0% max页= 15/ 15 不齐=  27 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | BERT: Pre-training of Deep Bidirecti
+  p_5e84333e8e1d           页  15 long=0 chunks=   70 覆盖100.0% max页= 14/ 11 不齐=  22 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Attention Is All You Need
+  p_fc5094c7c36b           页  15 long=0 chunks=  129 覆盖100.0% max页= 14/ 14 不齐=  43 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | Megatron-LM: Training Multi-Billion 
+  p_62cbcc27247e           页  13 long=0 chunks=  101 覆盖100.0% max页= 12/ 12 不齐=  17 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | RoBERTa: A Robustly Optimized BERT P
+  p_f33df402c407           页  12 long=0 chunks=   76 覆盖100.0% max页= 11/ 11 不齐=  21 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | REFORMER: THE EFFICIENT TRANSFORMER
+  p_07f89969ed4f           页  10 long=0 chunks=   76 覆盖 90.0% max页=  8/  9 不齐=  13 早>3=  0 晚>3=  0 拼= 0 概览错= 0 | BART: Denoising Sequence-to-Sequence
+
+GATE: FAIL（far/拼块/概览错位合计 226，必须为 0）
