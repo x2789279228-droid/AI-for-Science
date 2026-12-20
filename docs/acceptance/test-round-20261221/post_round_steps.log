@@ -1,0 +1,10 @@
+isolated copy ready: D:\传智杯\scholar-agent\scripts\runs\post-round-20261221\_isolated
+== post-round steps · HEAD 2548d3d4 · 2026-12-21 02:57:36
+[STEP] longdoc exit=0
+[STEP] seed-clean exit=0
+[STEP] memory-clean exit=0
+[STEP] copilot-live exit=0
+[STEP] bench-retrieval exit=1
+[STEP] embed-throughput exit=0
+== done 2026-12-21 03:06:14
+driver exit=0

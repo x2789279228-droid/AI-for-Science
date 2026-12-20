@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "db": "data/scholar.db",
+    "opened_readonly": true,
+    "generated_at": "2026-12-21 01:16:39",
+    "qa_logs_total": 37785,
+    "qa_logs_last_ts": "2026-12-21 01:16:10",
+    "sample_rule": "module IN ('qa','chat') AND latency_ms > 0",
+    "percentile": "nearest-rank (同 /api/health qa_perf)",
+    "min_n_per_mode": 10,
+    "caveat": "latency_ms = 模块一次 LLM 调用总时长，非首字延迟（无 TTFT 埋点）"
+  },
+  "windows": {
+    "24h": {
+      "overall": {
+        "n": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "avg_ms": null,
+        "min_ms": null,
+        "max_ms": null,
+        "note": "样本 <10，不出分位数"
+      },
+      "by_mode": {},
+      "by_mode_model": []
+    },
+    "7d": {
+      "overall": {
+        "n": 4,
+        "p50_ms": null,
+        "p95_ms": null,
+        "avg_ms": 38318,
+        "min_ms": 7315,
+        "max_ms": 74177,
+        "note": "样本 <10，不出分位数"
+      },
+      "by_mode": {
+        "paper": {
+          "n": 4,
+          "p50_ms": null,
+          "p95_ms": null,
+          "avg_ms": 38318,
+          "min_ms": 7315.0,
+          "max_ms": 74177.0,
+          "note": "样本 <10，不出分位数"
+        }
+      },
+      "by_mode_model": [
+        {
+          "doc_mode": "paper",
+          "model": "(未记录)",
+          "n": 2,
+          "p50_ms": null,
+          "p95_ms": null,
+          "avg_ms": 48400,
+          "min_ms": 22622.0,
+          "max_ms": 74177.0,
+          "note": "样本 <10，不出分位数"
+        },
+        {
+          "doc_mode": "paper",
+          "model": "doubao-seed-2.1-lite",
+          "n": 2,
+          "p50_ms": null,
+          "p95_ms": null,
+          "avg_ms": 28236,
+          "min_ms": 7315.0,
+          "max_ms": 49158.0,
+          "note": "样本 <10，不出分位数"
+        }
+      ]
+    },
+    "30d": {
+      "overall": {
+        "n": 829,
+        "p50_ms": 29809,
+        "p95_ms": 90483,
+        "avg_ms": 36176,
+        "min_ms": 205,
+        "max_ms": 139517,
+        "note": null
+      },
+      "by_mode": {
+        "paper": {
+          "n": 829,
+          "p50_ms": 29809,
+          "p95_ms": 90483,
+          "avg_ms": 36176,
+          "min_ms": 205.0,
+          "max_ms": 139517.0,
+          "note": null
+        }
+      },
+      "by_mode_model": [
+        {
+          "doc_mode": "paper",
+          "model": "(未记录)",
+          "n": 485,
+          "p50_ms": 29571,
+          "p95_ms": 94344,
+          "avg_ms": 37599,
+          "min_ms": 205.0,
+          "max_ms": 139517.0,
+          "note": null
+        },
+        {
+          "doc_mode": "paper",
+          "model": "doubao-seed-2.1-lite",
+          "n": 344,
+          "p50_ms": 30103,
+          "p95_ms": 76231,
+          "avg_ms": 34169,
+          "min_ms": 722.0,
+          "max_ms": 110041.0,
+          "note": null
+        }
+      ]
+    }
+  }
+}

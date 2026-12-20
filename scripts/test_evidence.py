@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import Counter
@@ -20,7 +21,10 @@ PASS, FAIL, SKIP = "通过", "失败", "跳过"
 # Evidence(...) 接受的证据关键字（与 build_test_report.py 的 --<名> 参数一一对应）
 EVIDENCE_KEYS = ("pytest_log", "vitest_log", "e2e_log", "eval_json", "pytest_serial_log",
                  "eval_fast_json", "eval_fast_log", "official_log", "ab_json", "build_log",
-                 "serial_summary", "p57_json", "drill_log", "smoke_log")
+                 "serial_summary", "p57_json", "drill_log", "smoke_log",
+                 "eval_temporal_json", "eval_longdoc_json", "eval_memory_json", "copilot_log",
+                 "qa_latency_json", "bench_retrieval_json", "embed_throughput_json", "hooks_log",
+                 "manifest_json", "gitleaks_log", "gitleaks_json", "gitleaks_control_log")
 
 
 @dataclass
@@ -62,6 +66,15 @@ def _mtime_date(path: str | Path | None) -> str:
 def _grab(pattern: str, text: str, default: str = "") -> str:
     m = re.search(pattern, text)
     return m.group(1) if m else default
+
+
+def _local_date(stamp: str) -> str:
+    """ISO 时间戳（可能带 UTC 时区，如 eval_memory 的 generated_at）→ 本地日期；解析不了取前 10 位。"""
+    try:
+        dt = datetime.fromisoformat(stamp)
+        return (dt.astimezone() if dt.tzinfo else dt).strftime("%Y-%m-%d")
+    except ValueError:
+        return stamp[:10]
 
 
 def _fmt_secs(seconds: float | None) -> str:
@@ -192,6 +205,11 @@ class Evidence:
         self.pw_date = _mtime_date(paths.get("e2e_log"))
         self.ev = _load_json(paths.get("eval_json")) or {}
         self.ev_date = str(self.ev.get("time", ""))[:10]
+        # 专项档：时序金标（eval_gold --goldset goldset_temporal.json）、长文档题库（--goldset-core goldset_longdoc.json）
+        self.ev_temporal = _load_json(paths.get("eval_temporal_json")) or {}
+        self.ev_temporal_date = str(self.ev_temporal.get("time", ""))[:10]
+        self.ev_longdoc = _load_json(paths.get("eval_longdoc_json")) or {}
+        self.ev_longdoc_date = str(self.ev_longdoc.get("time", ""))[:10]
         self.fast = _load_json(paths.get("eval_fast_json")) or {}
         self.fast_date = str(self.fast.get("time", ""))[:10]
         fast_text = _read(paths.get("eval_fast_log"))
@@ -214,6 +232,26 @@ class Evidence:
         self.drill_date = _mtime_date(paths.get("drill_log"))
         self.smoke_text = _read(paths.get("smoke_log"))
         self.smoke_date = _mtime_date(paths.get("smoke_log"))
+        # 12-21 补做的专项：记忆消融 / copilot 真模型 / qa 时延 / 检索微基准 / 嵌入吞吐 /
+        # git 钩子 / 证据清单 / gitleaks 全历史扫描
+        self.mem = _load_json(paths.get("eval_memory_json")) or {}
+        self.mem_date = _local_date((self.mem.get("meta") or {}).get("generated_at", ""))
+        self.copilot_text = _read(paths.get("copilot_log"))
+        self.copilot_date = _mtime_date(paths.get("copilot_log"))
+        self.qa_lat = _load_json(paths.get("qa_latency_json")) or {}
+        self.qa_lat_date = str((self.qa_lat.get("meta") or {}).get("generated_at", ""))[:10]
+        self.bench_r = _load_json(paths.get("bench_retrieval_json")) or {}
+        self.bench_r_date = str(self.bench_r.get("time", ""))[:10]
+        self.embed_tp = _load_json(paths.get("embed_throughput_json")) or {}
+        self.embed_tp_date = str(self.embed_tp.get("generated_at", ""))[:10]
+        self.hooks_text = _read(paths.get("hooks_log"))
+        self.hooks_date = _mtime_date(paths.get("hooks_log"))
+        self.manifest = _load_json(paths.get("manifest_json")) or {}
+        self.manifest_date = str(self.manifest.get("generated_at", ""))[:10]
+        self.gitleaks_text = _read(paths.get("gitleaks_log"))
+        self.gitleaks_date = _mtime_date(paths.get("gitleaks_log"))
+        self.gitleaks_findings = _load_json(paths.get("gitleaks_json"))
+        self.gitleaks_control = _read(paths.get("gitleaks_control_log"))
 
     # ---- pytest / contract（contract 金标本身就在 pytest 全量里）
     def pytest(self, rel: str, func: str | None = None) -> Verdict | None:
@@ -278,15 +316,19 @@ class Evidence:
 
     # ---- 金标评测
     def eval(self, metric: str) -> Verdict | None:
-        gates = {k: v for k, v in (self.ev.get("gates") or {}).items() if k.split(">=")[0].split("==")[0] == metric}
+        temporal = metric.startswith("temporal_")
+        src, date = (self.ev_temporal, self.ev_temporal_date) if temporal else (self.ev, self.ev_date)
+        gates = {k: v for k, v in (src.get("gates") or {}).items() if k.split(">=")[0].split("==")[0] == metric}
         if not gates:
             return None
         bad = [k for k, v in gates.items() if not v]
-        value = _EVAL_VALUES.get(metric, lambda _d: "")(self.ev)
-        detail = f"eval-full-after {value or metric}"
+        value = _EVAL_VALUES.get(metric, lambda _d: "")(src)
+        if temporal:
+            value = f"{metric}={(src.get('temporal') or {}).get(metric.removeprefix('temporal_'))}"
+        detail = f"{'时序金标档' if temporal else 'eval-full-after'} {value or metric}"
         if bad:
             detail += f"；未过门禁 {'、'.join(bad)}"
-        return Verdict(FAIL if bad else PASS, detail, self.ev_date)
+        return Verdict(FAIL if bad else PASS, detail, date)
 
     # ---- 脚本类
     def official(self, cid: str = "") -> Verdict | None:
@@ -348,6 +390,85 @@ class Evidence:
                 return None
             p, f = len(re.findall(r"^\[PASS\]", self.smoke_text, re.MULTILINE)), len(re.findall(r"^\[FAIL\]", self.smoke_text, re.MULTILINE))
             return Verdict(PASS if p and not f else FAIL, f"smoke_web {p} PASS / {f} FAIL", self.smoke_date)
+        if name.startswith("eval_memory"):
+            p, b = self.mem.get("primary") or {}, self.mem.get("baselines") or {}
+            if not p or not b:
+                return None
+
+            def _leak(rows: list | None) -> float | None:
+                return round(sum(r.get("avoid_leak", 0) for r in rows) / len(rows), 2) if rows else None
+
+            full = _leak(p.get("staleness"))
+            naive = _leak((b.get("naive_topk") or {}).get("staleness"))
+            hist = _leak((b.get("full_history") or {}).get("staleness"))
+            ok = (p.get("hypothesis_recall") == 1.0 and full == 0
+                  and naive is not None and naive > 0)
+            return Verdict(PASS if ok else FAIL,
+                           f"记忆消融 假设召回 {p.get('hypothesis_recall')} · avoid 泄漏 "
+                           f"全功能={full} / naive_topk={naive} / full_history={hist}", self.mem_date)
+        if name.startswith("copilot_live"):
+            if not self.copilot_text:
+                return None
+            ok = "== copilot_live PASS ==" in self.copilot_text
+            head = _grab(r"章节 (\d+)（", self.copilot_text, "?")
+            checks = len(re.findall(r"^\s*\[PASS\] ", self.copilot_text, re.MULTILINE))
+            fails = len(re.findall(r"^\s*\[FAIL\] ", self.copilot_text, re.MULTILINE))
+            return Verdict(PASS if ok else FAIL,
+                           f"copilot_live 断言 {checks} PASS / {fails} FAIL · 章节数 {head}", self.copilot_date)
+        if name.startswith("qa_latency"):
+            w = self.qa_lat.get("windows") or {}
+            rows = [(wk, dm, r) for wk, win in w.items()
+                    for dm, r in (win.get("by_mode") or {}).items() if r.get("p50_ms") is not None]
+            if not rows:
+                return None
+            label, dm, r = rows[-1]  # 取最长窗口里出了分位数的那一组
+            return Verdict(PASS, f"qa 时延基线[{label}] doc_mode={dm} "
+                           f"p50={r['p50_ms']}ms · p95={r['p95_ms']}ms · n={r['n']}"
+                           "（qa/chat 模块 LLM 调用总时长，非首字）", self.qa_lat_date)
+        if name.startswith("bench_retrieval"):
+            t = self.bench_r.get("timings_ms") or {}
+            if not t:
+                return None
+            fails = sum(v.get("failures", 0) for v in t.values())
+            detail = " · ".join(f"{k} {v.get('p50')}" for k, v in t.items())
+            return Verdict(PASS if fails == 0 else FAIL,
+                           f"检索微基准 p50(ms)：{detail}（runs={self.bench_r.get('runs')}，失败 {fails}）",
+                           self.bench_r_date)
+        if name.startswith("measure_embed_throughput"):
+            if not self.embed_tp:
+                return None
+            ran, per = self.embed_tp.get("batches_run"), self.embed_tp.get("per_batch_effective_s")
+            if not ran or not per:
+                return None
+            bpm = 60 / per
+            ok = self.embed_tp.get("errors", 0) == 0
+            return Verdict(PASS if ok else FAIL,
+                           f"嵌入吞吐 {bpm:.1f} 批/分钟（实测 {ran} 批 · 批均 "
+                           f"{self.embed_tp.get('latency_mean_s')}s · 429×{self.embed_tp.get('rate_429')} · "
+                           f"err×{self.embed_tp.get('errors')}）", self.embed_tp_date)
+        if name.startswith("eval_evidence_manifest"):
+            files = self.manifest.get("files") or []
+            if not files:
+                return None
+            rels = [f["path"].replace("\\", "/") for f in files]
+            n_eval = sum(1 for r in rels if r.endswith("eval_gold.json"))
+            n_script = sum(1 for r in rels if "/scripts/" in r)
+            n_src = sum(1 for r in rels if "/app/" in r)
+            # 「哈希可复核」当场复核：清单里每个文件按当前工作区重算 SHA256
+            bad = []
+            for f in files:
+                p = Path(f["path"])
+                try:
+                    if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != f["sha256"]:
+                        bad.append(f["path"])
+                except OSError:
+                    bad.append(f["path"])
+            dirty = len([ln for ln in str(self.manifest.get("dirty") or "").splitlines() if ln.strip()])
+            detail = (f"证据清单 {len(files)} 文件 SHA256（eval_gold {n_eval} · 评测脚本 {n_script} · "
+                      f"源码 {n_src}）· 复核不一致 {len(bad)}")
+            if bad:
+                detail += f"：{bad[0]}{' 等' if len(bad) > 1 else ''}"
+            return Verdict(PASS if not bad else FAIL, detail + f" · dirty {dirty} 项", self.manifest_date)
         if name.startswith("parse-matrix-reverify"):
             checks = self.p57.get("checks") or {}
             if not checks:
@@ -392,6 +513,54 @@ class Evidence:
                 return None
             return Verdict(PASS if self.fast_seconds <= 90 else FAIL,
                            f"eval-fast 耗时 {_fmt_secs(self.fast_seconds)}（计划：约 1 分钟）", self.fast_date)
+        if kind == "eval_temporal_all":
+            gates = {k: v for k, v in (self.ev_temporal.get("gates") or {}).items() if k.startswith("temporal_")}
+            if not gates:
+                return None
+            t = self.ev_temporal.get("temporal") or {}
+            bad = [k for k, v in gates.items() if not v]
+            return Verdict(FAIL if bad else PASS,
+                           f"时序金标 窗管线={t.get('window_pipeline_acc')} · 反例不触发={t.get('negative_no_window')} · "
+                           f"窗内证据={t.get('in_window_evidence_ratio')}（基线 {t.get('in_window_evidence_ratio_baseline')}）"
+                           + (f"；未过 {'、'.join(bad)}" if bad else ""), self.ev_temporal_date)
+        if kind == "eval_longdoc":
+            cr = (self.ev_longdoc.get("core_retrieval") or {}).get("overall") or {}
+            if not cr:
+                return None
+            recall, strict, n = cr.get("recall_at5"), cr.get("strict_recall_at5"), cr.get("n")
+            gate = (self.ev_longdoc.get("gates") or {}).get("core_recall_at5>=base-0.03")
+            base = ((_load_json("docs/acceptance/eval-baseline/baseline.json") or {}).get("metrics") or {})
+            line = round(base.get("core_strict_recall_at5", 0) - 0.03, 3)
+            ok = bool(gate) and strict is not None and strict >= line
+            return Verdict(PASS if ok else FAIL,
+                           f"longdoc {n} 题 引文逐字 strict@5={strict}（线 ≥{line:.3f}）· recall@5={recall} · "
+                           f"门禁 core_recall_at5>=base-0.03={'PASS' if gate else 'FAIL'}", self.ev_longdoc_date)
+        if kind == "gitleaks":
+            m = re.search(r"(\d+) commits scanned", self.gitleaks_text)
+            if not m:
+                return None
+            n = len(self.gitleaks_findings) if isinstance(self.gitleaks_findings, list) else None
+            ver = _grab(r"gitleaks version: (\d+\.\d+\.\d+)", self.gitleaks_text, "?")
+            # 规则集是否真的在工作，以阳性对照为准（仓库原配置零规则时「零泄漏」是假通过，见 DEF-S5-10）
+            control_ok = "leaks found: 1" in self.gitleaks_control
+            ok = n == 0 and control_ok
+            return Verdict(PASS if ok else FAIL,
+                           f"gitleaks v{ver} 全历史 detect {m.group(1)} 提交 · 泄漏 "
+                           f"{n if n is not None else '?'} · 规则集阳性对照{'检出' if control_ok else '未检出'}",
+                           self.gitleaks_date)
+        if kind == "git_hooks":
+            if not self.hooks_text:
+                return None
+            want = (("pre-commit 正例", 0), ("pre-commit 负例·ruff", 1), ("pre-commit 负例·密钥样式", 1),
+                    ("pre-push 实跑", 0))
+            got = {mm.group(1): int(mm.group(2))
+                   for mm in re.finditer(r"^\[HOOK\] (.+?) exit=(\d+)", self.hooks_text, re.MULTILINE)}
+            if not got:
+                return None
+            bad = [f"{k}（期望 exit={v}）" for k, v in want if got.get(k) != v]
+            return Verdict(PASS if not bad else FAIL,
+                           f"git 钩子 {len(want) - len(bad)}/{len(want)} 项符合预期"
+                           + (f"；不符：{'、'.join(bad)}" if bad else ""), self.hooks_date)
         return None
 
     # ---- 单元格

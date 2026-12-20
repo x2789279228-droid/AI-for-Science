@@ -1,0 +1,121 @@
+[
+  {
+    "name": "git 工作区",
+    "status": "WARN",
+    "detail": "2 项未提交（--strict-git 时为 FAIL）",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "git 已推送",
+    "status": "WARN",
+    "detail": "0\t107",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "HEAD 有验收 tag",
+    "status": "SKIP",
+    "detail": "未打 tag（建议验收后 git tag v0.5.0）",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "Dockerfile 含 uv.lock",
+    "status": "PASS",
+    "detail": "ok",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": ".gitignore 覆盖测试临时目录",
+    "status": "PASS",
+    "detail": "_prs_*",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": ".env 未被跟踪",
+    "status": "PASS",
+    "detail": "ok",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "ruff 静态检查",
+    "status": "PASS",
+    "detail": "All checks passed",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "pytest 全量+覆盖率",
+    "status": "PASS",
+    "detail": "1122 passed / 0 failed（下限 1122） · 覆盖率 TOTAL 90%（门禁 85%）",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "P0 回归测试",
+    "status": "PASS",
+    "detail": "8 条（下限 7）· test_p0_regressions.py:8",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "web tsc --noEmit",
+    "status": "PASS",
+    "detail": "",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "web next lint",
+    "status": "PASS",
+    "detail": "",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "web vitest 单测",
+    "status": "PASS",
+    "detail": "",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "web next build",
+    "status": "PASS",
+    "detail": "",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "web 对比度门禁（双主题）",
+    "status": "PASS",
+    "detail": "",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "Playwright e2e（E2E_STRICT=1）",
+    "status": "FAIL",
+    "detail": "3 passed",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "官方 3 用例（真素材 + 真引擎）",
+    "status": "PASS",
+    "detail": "汇总：3/3 PASS",
+    "log": "",
+    "seconds": 0.0
+  },
+  {
+    "name": "金标评测 fast（检索档）",
+    "status": "PASS",
+    "detail": "4/4 gates PASS（eval-fast 档）",
+    "log": "",
+    "seconds": 0.0
+  }
+]

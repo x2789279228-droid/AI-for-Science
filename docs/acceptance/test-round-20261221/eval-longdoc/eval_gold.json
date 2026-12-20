@@ -1,0 +1,2692 @@
+{
+  "time": "2026-12-21 02:57:40",
+  "paper_id": "p_5e84333e8e1d",
+  "isolated": true,
+  "profile": "fast",
+  "git_head": "2548d3d4",
+  "dirty": true,
+  "eval_spec_version": "v2",
+  "recall_at5": 0.9,
+  "recall_at10": 0.9,
+  "ndcg_at10": 0.791,
+  "mrr_at10": 0.8,
+  "strict_recall_at5": 0.9,
+  "mrr_at5": 0.8,
+  "recall_at5_detail": {
+    "How many GPUs were the base models trained on?": 1,
+    "How long did the big model train for?": 1,
+    "What BLEU score did the big model achieve on EN-DE?": 1,
+    "What attention mechanism computes in constant memory?": 1,
+    "Which optimizer was used?": 1,
+    "What learning rate schedule was applied?": 1,
+    "What is the dropout applied to the sum of embeddings?": 1,
+    "How many encoder and decoder layers?": 1,
+    "What is the model dimension d_model?": 0,
+    "Which regularization prevented overfitting?": 1
+  },
+  "zh_top8_hit": 1.0,
+  "zh_dense_retry": 0,
+  "zh_nonempty": 5,
+  "retrieval_detail": {
+    "en": [
+      {
+        "question": "How many GPUs were the base models trained on?",
+        "gold_keywords": [
+          "P100"
+        ],
+        "hit": true,
+        "strict_hit": false,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_837a66c582c4",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_7fc8e4e0e78a",
+            "page": 8,
+            "score": 0.031746,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_071132d5dbb7",
+            "page": 7,
+            "score": 0.030769,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_f83c58777fa0",
+            "page": 8,
+            "score": 0.030118,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_283a511e65e6",
+            "page": 1,
+            "score": 0.029412,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          },
+          {
+            "chunk_id": "c_4e67f81e13de",
+            "page": 9,
+            "score": 0.028571,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+          },
+          {
+            "chunk_id": "c_91f5d53592b9",
+            "page": 2,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+          },
+          {
+            "chunk_id": "c_4fb0f9db52e3",
+            "page": 8,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_5050fb999594",
+            "page": 8,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          }
+        ]
+      },
+      {
+        "question": "How long did the big model train for?",
+        "gold_keywords": [
+          "3.5"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_7fc8e4e0e78a",
+            "page": 8,
+            "score": 0.032266,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.032002,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_837a66c582c4",
+            "page": 7,
+            "score": 0.031778,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_4e67f81e13de",
+            "page": 9,
+            "score": 0.031054,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+          },
+          {
+            "chunk_id": "c_5050fb999594",
+            "page": 8,
+            "score": 0.030536,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_f83c58777fa0",
+            "page": 8,
+            "score": 0.029911,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_ce522afc1f6a",
+            "page": 6,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencie"
+          },
+          {
+            "chunk_id": "c_071132d5dbb7",
+            "page": 7,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_301253d52e45",
+            "page": 13,
+            "score": 0.014925,
+            "kind": "figure",
+            "table_boosted": false,
+            "text": "[图 3 · p12 · §Conclusion] Figure 3: An example of the attention mechanism following long-distance dependencies in the\nencoder self-attention in layer 5 of 6. Ma"
+          },
+          {
+            "chunk_id": "c_49204aef859f",
+            "page": 10,
+            "score": 0.014706,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv "
+          }
+        ]
+      },
+      {
+        "question": "What BLEU score did the big model achieve on EN-DE?",
+        "gold_keywords": [
+          "28.4"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_f83c58777fa0",
+            "page": 8,
+            "score": 0.032522,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_7fc8e4e0e78a",
+            "page": 8,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_283a511e65e6",
+            "page": 1,
+            "score": 0.031258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          },
+          {
+            "chunk_id": "c_4e67f81e13de",
+            "page": 9,
+            "score": 0.03101,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.030159,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_fbb60938fbc9",
+            "page": 1,
+            "score": 0.030077,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          },
+          {
+            "chunk_id": "c_4fb0f9db52e3",
+            "page": 8,
+            "score": 0.029857,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_1afaafde4d8f",
+            "page": 8,
+            "score": 0.028778,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "To evaluate the importance of different components of the Transformer, we varied our base model\nin different ways, measuring the change in performance on Englis"
+          },
+          {
+            "chunk_id": "c_2bfb7dac0504",
+            "page": 7,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_bf683f2d4d98",
+            "page": 10,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used"
+          }
+        ]
+      },
+      {
+        "question": "What attention mechanism computes in constant memory?",
+        "gold_keywords": [
+          "length",
+          "constant"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_f4c77584e4a0",
+            "page": 6,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "length between any two input and output positions in networks composed of the\ndifferent layer types.\nAs noted in Table 1, a self-attention layer connects all po"
+          },
+          {
+            "chunk_id": "c_fcfaed0d639e",
+            "page": 2,
+            "score": 0.031514,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutio"
+          },
+          {
+            "chunk_id": "c_91f5d53592b9",
+            "page": 2,
+            "score": 0.031025,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+          },
+          {
+            "chunk_id": "c_dac1ca5a20ea",
+            "page": 4,
+            "score": 0.030579,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "o n } ( Q , K , V ) = \\mathrm { s o f t m a x } ( \\frac { Q K ^ { T } } { \\sqrt { d _ { k } } } ) V\nThe two most commonly used attention functions are additive "
+          },
+          {
+            "chunk_id": "c_c35030ddd8b2",
+            "page": 2,
+            "score": 0.016393,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "n-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2.\nSelf-attention, sometimes called intra-attention is an atte"
+          },
+          {
+            "chunk_id": "c_1afaafde4d8f",
+            "page": 8,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "To evaluate the importance of different components of the Transformer, we varied our base model\nin different ways, measuring the change in performance on Englis"
+          },
+          {
+            "chunk_id": "c_7ccf89f2a194",
+            "page": 6,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "f\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence\nlengthnis smaller than the representation dimensionalityd, "
+          },
+          {
+            "chunk_id": "c_fc6ef3b65d46",
+            "page": 6,
+            "score": 0.015385,
+            "kind": "table",
+            "table_boosted": false,
+            "text": "[表格 t1 · 1 · Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations\nfor different layer types.nis the sequence length,d"
+          },
+          {
+            "chunk_id": "c_980f1e7a23c8",
+            "page": 10,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeling. arXiv preprint a"
+          },
+          {
+            "chunk_id": "c_fbb60938fbc9",
+            "page": 1,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          }
+        ]
+      },
+      {
+        "question": "Which optimizer was used?",
+        "gold_keywords": [
+          "Adam"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_f40de0722870",
+            "page": 7,
+            "score": 0.032787,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.032258,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_071132d5dbb7",
+            "page": 7,
+            "score": 0.031025,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_837a66c582c4",
+            "page": 7,
+            "score": 0.031025,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_7ccf89f2a194",
+            "page": 6,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "f\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence\nlengthnis smaller than the representation dimensionalityd, "
+          },
+          {
+            "chunk_id": "c_2bfb7dac0504",
+            "page": 7,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_5050fb999594",
+            "page": 8,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_b1fbd094cabb",
+            "page": 7,
+            "score": 0.015385,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_66f07907023f",
+            "page": 10,
+            "score": 0.014925,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent"
+          },
+          {
+            "chunk_id": "c_f81a43290069",
+            "page": 9,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select th"
+          }
+        ]
+      },
+      {
+        "question": "What learning rate schedule was applied?",
+        "gold_keywords": [
+          "warmup"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 2,
+        "first_hit_rank_at10": 2,
+        "top10": [
+          {
+            "chunk_id": "c_837a66c582c4",
+            "page": 7,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_f40de0722870",
+            "page": 7,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_2bfb7dac0504",
+            "page": 7,
+            "score": 0.03125,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_e1c9d7895407",
+            "page": 5,
+            "score": 0.015873,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.015873,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_aca8b91148f9",
+            "page": 10,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Lapata. Long short-term memory-networks for machine\nreading. arXiv preprint arXiv:1601.06733, 2016.\n[5] Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fe"
+          },
+          {
+            "chunk_id": "c_b1fbd094cabb",
+            "page": 7,
+            "score": 0.015385,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_49204aef859f",
+            "page": 10,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv "
+          },
+          {
+            "chunk_id": "c_f81a43290069",
+            "page": 9,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select th"
+          },
+          {
+            "chunk_id": "c_ae4c365e89c9",
+            "page": 10,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "event neural networks from overfitting. Journal of Machine\nLearning Research, 15(1):1929–1958, 2014.\n[34] Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and "
+          }
+        ]
+      },
+      {
+        "question": "What is the dropout applied to the sum of embeddings?",
+        "gold_keywords": [
+          "residual"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_b1fbd094cabb",
+            "page": 7,
+            "score": 0.032522,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_2bfb7dac0504",
+            "page": 7,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_4fb0f9db52e3",
+            "page": 8,
+            "score": 0.031498,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_40193e98ba5f",
+            "page": 5,
+            "score": 0.031498,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimensiond _ { \\mathrm { "
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.030536,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_5c2b54d4b67d",
+            "page": 10,
+            "score": 0.029199,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ence on\nComputational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July\n2006.\n[30] Ofir Press and Lior Wolf. Using the output embedding t"
+          },
+          {
+            "chunk_id": "c_76d977671a36",
+            "page": 6,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information abou"
+          },
+          {
+            "chunk_id": "c_812c5a1ebaf5",
+            "page": 3,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_a1b192b58254",
+            "page": 3,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. "
+          },
+          {
+            "chunk_id": "c_fa4ce0b76122",
+            "page": 4,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": ", WV ∈ Rdmodel×dv\nandW ^ { O } \\in \\mathbb R ^ { h d _ { v } \\times d _ { \\mathrm { m o d e l } } }.\nIn this work we employh \\ : = \\ : 8parallel attention layer"
+          }
+        ]
+      },
+      {
+        "question": "How many encoder and decoder layers?",
+        "gold_keywords": [
+          "6",
+          "six"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 1,
+        "first_hit_rank_at10": 1,
+        "top10": [
+          {
+            "chunk_id": "c_812c5a1ebaf5",
+            "page": 3,
+            "score": 0.032522,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_c6a4ababaaad",
+            "page": 5,
+            "score": 0.032018,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nan"
+          },
+          {
+            "chunk_id": "c_4b0fab3d319b",
+            "page": 3,
+            "score": 0.031754,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Encoder: The encoder is composed of a stack ofN = 6identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the "
+          },
+          {
+            "chunk_id": "c_5fff15985019",
+            "page": 2,
+            "score": 0.031746,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representa"
+          },
+          {
+            "chunk_id": "c_e1c9d7895407",
+            "page": 5,
+            "score": 0.029877,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_63e18acb13cc",
+            "page": 2,
+            "score": 0.029631,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Model Architecture（pp.1-1）：Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an i"
+          },
+          {
+            "chunk_id": "c_66f07907023f",
+            "page": 10,
+            "score": 0.015385,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent"
+          },
+          {
+            "chunk_id": "c_bf683f2d4d98",
+            "page": 10,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used"
+          },
+          {
+            "chunk_id": "c_40193e98ba5f",
+            "page": 5,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimensiond _ { \\mathrm { "
+          },
+          {
+            "chunk_id": "c_8deb4de82a4f",
+            "page": 6,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In this section we compare various aspects of self-attention layers to the recurrent and convolu-\ntional layers commonly used for mapping one variable-length se"
+          }
+        ]
+      },
+      {
+        "question": "What is the model dimension d_model?",
+        "gold_keywords": [
+          "512"
+        ],
+        "hit": false,
+        "strict_hit": true,
+        "first_hit_rank": 0,
+        "first_hit_rank_at10": 0,
+        "top10": [
+          {
+            "chunk_id": "c_fc6ef3b65d46",
+            "page": 6,
+            "score": 0.039683,
+            "kind": "table",
+            "table_boosted": true,
+            "text": "[表格 t1 · 1 · Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations\nfor different layer types.nis the sequence length,d"
+          },
+          {
+            "chunk_id": "c_fa4ce0b76122",
+            "page": 4,
+            "score": 0.032787,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": ", WV ∈ Rdmodel×dv\nandW ^ { O } \\in \\mathbb R ^ { h d _ { v } \\times d _ { \\mathrm { m o d e l } } }.\nIn this work we employh \\ : = \\ : 8parallel attention layer"
+          },
+          {
+            "chunk_id": "c_40193e98ba5f",
+            "page": 5,
+            "score": 0.031498,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimensiond _ { \\mathrm { "
+          },
+          {
+            "chunk_id": "c_7ac5263ca847",
+            "page": 6,
+            "score": 0.031281,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": ", 2 i + 1 ) } = c o s ( p o s / 1 0 0 0 0 ^ { 2 i / d _ { \\mathrm { m o d e l } } } ) } \\end{array}\nwhere pos is the position andiis the dimension. That is, eac"
+          },
+          {
+            "chunk_id": "c_08736cc51826",
+            "page": 4,
+            "score": 0.031054,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Instead of performing a single attention function withd _ { \\mathrm { m o d e l } }-dimensional keys, values and queries,\nwe found it beneficial to linearly pro"
+          },
+          {
+            "chunk_id": "c_76d977671a36",
+            "page": 6,
+            "score": 0.03031,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information abou"
+          },
+          {
+            "chunk_id": "c_38365fb28d41",
+            "page": 4,
+            "score": 0.029437,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "resentation\nsubspaces at different positions. With a single attention head, averaging inhibits this.\n\\begin{array} { r } { \\begin{array} { r l } & { \\mathrm { M"
+          },
+          {
+            "chunk_id": "c_e1c9d7895407",
+            "page": 5,
+            "score": 0.015625,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_812c5a1ebaf5",
+            "page": 3,
+            "score": 0.015385,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_ae1015aa1ae9",
+            "page": 4,
+            "score": 0.014706,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "fficient in practice, since it can be implemented using highly optimized\nmatrix multiplication code.\nWhile for small values ofd _ { k }the two mechanisms perfor"
+          }
+        ]
+      },
+      {
+        "question": "Which regularization prevented overfitting?",
+        "gold_keywords": [
+          "dropout"
+        ],
+        "hit": true,
+        "strict_hit": true,
+        "first_hit_rank": 2,
+        "first_hit_rank_at10": 2,
+        "top10": [
+          {
+            "chunk_id": "c_ae4c365e89c9",
+            "page": 10,
+            "score": 0.032018,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "event neural networks from overfitting. Journal of Machine\nLearning Research, 15(1):1929–1958, 2014.\n[34] Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and "
+          },
+          {
+            "chunk_id": "c_2bfb7dac0504",
+            "page": 7,
+            "score": 0.032018,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_b1fbd094cabb",
+            "page": 7,
+            "score": 0.032002,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_5c2b54d4b67d",
+            "page": 10,
+            "score": 0.031514,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "ence on\nComputational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July\n2006.\n[30] Ofir Press and Lior Wolf. Using the output embedding t"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "score": 0.030579,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_19dee68cb492",
+            "page": 5,
+            "score": 0.029644,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "position in the decoder to attend to\nall positions in the decoder up to and including that position.\nWe need to prevent leftward\ninformation flow in the decoder"
+          },
+          {
+            "chunk_id": "c_da3172c70854",
+            "page": 2,
+            "score": 0.015385,
+            "kind": "summary",
+            "table_boosted": false,
+            "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], a"
+          },
+          {
+            "chunk_id": "c_4fb0f9db52e3",
+            "page": 8,
+            "score": 0.015152,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          },
+          {
+            "chunk_id": "c_071132d5dbb7",
+            "page": 7,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_f81a43290069",
+            "page": 9,
+            "score": 0.014925,
+            "kind": "detail",
+            "table_boosted": false,
+            "text": "16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select th"
+          }
+        ]
+      }
+    ],
+    "zh": [
+      {
+        "question": "注意力机制是怎么计算的？",
+        "gold_keyword": "attention",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_a1b192b58254",
+            "page": 3,
+            "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. "
+          },
+          {
+            "chunk_id": "c_4b18ece8da05",
+            "page": 4,
+            "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in p"
+          },
+          {
+            "chunk_id": "c_d6bd82a8a5d9",
+            "page": 4,
+            "text": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of\nqueries and keys of dimensiond _ { k }, and values of dimensio"
+          },
+          {
+            "chunk_id": "c_38365fb28d41",
+            "page": 4,
+            "text": "resentation\nsubspaces at different positions. With a single attention head, averaging inhibits this.\n\\begin{array} { r } { \\begin{array} { r l } & { \\mathrm { M"
+          },
+          {
+            "chunk_id": "c_08736cc51826",
+            "page": 4,
+            "text": "Instead of performing a single attention function withd _ { \\mathrm { m o d e l } }-dimensional keys, values and queries,\nwe found it beneficial to linearly pro"
+          },
+          {
+            "chunk_id": "c_301253d52e45",
+            "page": 13,
+            "text": "[图 3 · p12 · §Conclusion] Figure 3: An example of the attention mechanism following long-distance dependencies in the\nencoder self-attention in layer 5 of 6. Ma"
+          },
+          {
+            "chunk_id": "c_f799d59f12ee",
+            "page": 14,
+            "text": "[图 4 · p13 · §Conclusion] Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:\nFull attentions for head 5. Bott"
+          },
+          {
+            "chunk_id": "c_91f5d53592b9",
+            "page": 2,
+            "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+          }
+        ]
+      },
+      {
+        "question": "训练用了多少块 GPU？",
+        "gold_keyword": "GPU",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_837a66c582c4",
+            "page": 7,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_5050fb999594",
+            "page": 8,
+            "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation"
+          },
+          {
+            "chunk_id": "c_071132d5dbb7",
+            "page": 7,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_f40de0722870",
+            "page": 7,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_b1fbd094cabb",
+            "page": 7,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          },
+          {
+            "chunk_id": "c_da3172c70854",
+            "page": 2,
+            "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], a"
+          },
+          {
+            "chunk_id": "c_fcfaed0d639e",
+            "page": 2,
+            "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutio"
+          },
+          {
+            "chunk_id": "c_7fc8e4e0e78a",
+            "page": 8,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          }
+        ]
+      },
+      {
+        "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+        "gold_keyword": "BLEU",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_7fc8e4e0e78a",
+            "page": 8,
+            "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in"
+          },
+          {
+            "chunk_id": "c_283a511e65e6",
+            "page": 1,
+            "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour mod"
+          },
+          {
+            "chunk_id": "c_f83c58777fa0",
+            "page": 8,
+            "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2"
+          },
+          {
+            "chunk_id": "c_fbb60938fbc9",
+            "page": 1,
+            "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on comp"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_4e67f81e13de",
+            "page": 9,
+            "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+          },
+          {
+            "chunk_id": "c_071132d5dbb7",
+            "page": 7,
+            "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], "
+          },
+          {
+            "chunk_id": "c_4fb0f9db52e3",
+            "page": 8,
+            "text": "-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention"
+          }
+        ]
+      },
+      {
+        "question": "编码器和解码器各有几层？",
+        "gold_keyword": "encoder",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_4b0fab3d319b",
+            "page": 3,
+            "text": "Encoder: The encoder is composed of a stack ofN = 6identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the "
+          },
+          {
+            "chunk_id": "c_63e18acb13cc",
+            "page": 2,
+            "text": "[章节概览] Model Architecture（pp.1-1）：Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an i"
+          },
+          {
+            "chunk_id": "c_fa762326cf22",
+            "page": 3,
+            "text": "[图 1 · p2 · §Attention] Figure 1: The Transformer - model architecture.\n图说明（模型生成）：[架构图] Transformer模型架构示意图，展示编码器-解码器结构，含嵌入、位置编码、多头注意力、前馈网络、残差归一化及输出层的数据流。"
+          },
+          {
+            "chunk_id": "c_812c5a1ebaf5",
+            "page": 3,
+            "text": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6iden"
+          },
+          {
+            "chunk_id": "c_e1c9d7895407",
+            "page": 5,
+            "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each pos"
+          },
+          {
+            "chunk_id": "c_5fff15985019",
+            "page": 2,
+            "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representa"
+          },
+          {
+            "chunk_id": "c_c6a4ababaaad",
+            "page": 5,
+            "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nan"
+          },
+          {
+            "chunk_id": "c_301253d52e45",
+            "page": 13,
+            "text": "[图 3 · p12 · §Conclusion] Figure 3: An example of the attention mechanism following long-distance dependencies in the\nencoder self-attention in layer 5 of 6. Ma"
+          }
+        ]
+      },
+      {
+        "question": "使用了什么优化器？",
+        "gold_keyword": "Adam",
+        "hit": true,
+        "top8": [
+          {
+            "chunk_id": "c_f40de0722870",
+            "page": 7,
+            "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of tra"
+          },
+          {
+            "chunk_id": "c_fe9cbdf30ccb",
+            "page": 1,
+            "text": "Provided proper attribution is provided, Google hereby grants permission to\nreproduce the tables and figures in this paper solely for use in journalistic or\nsch"
+          },
+          {
+            "chunk_id": "c_748384a8fa4f",
+            "page": 8,
+            "text": "(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . 1, instead of 0.3.\nFor the base models, we used a single model obtained by aver"
+          },
+          {
+            "chunk_id": "c_c6a4ababaaad",
+            "page": 5,
+            "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nan"
+          },
+          {
+            "chunk_id": "c_2bfb7dac0504",
+            "page": 7,
+            "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-l"
+          },
+          {
+            "chunk_id": "c_7ccf89f2a194",
+            "page": 6,
+            "text": "f\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence\nlengthnis smaller than the representation dimensionalityd, "
+          },
+          {
+            "chunk_id": "c_837a66c582c4",
+            "page": 7,
+            "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step t"
+          },
+          {
+            "chunk_id": "c_b1fbd094cabb",
+            "page": 7,
+            "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before "
+          }
+        ]
+      }
+    ]
+  },
+  "goldset_version": "unknown",
+  "core_retrieval": {
+    "overall": {
+      "n": 10,
+      "recall_at5": 0.8,
+      "strict_recall_at5": 0.8,
+      "mrr_at5": 0.578
+    },
+    "per_category": {
+      "figure": {
+        "n": 1,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.25
+      },
+      "single_hop": {
+        "n": 9,
+        "recall_at5": 0.778,
+        "strict_recall_at5": 0.778,
+        "mrr_at5": 0.615
+      }
+    },
+    "skipped_no_evidence_or_paper": 0,
+    "detail": [
+      {
+        "id": "ld_ch9_objective",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 1,
+        "rank_strict": 1,
+        "first_hit_rank": 1,
+        "gold_block_ids": [
+          "b2540"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_e4d2e46c319a",
+            "block_ids": [
+              "b2539",
+              "b2540",
+              "b2541",
+              "b2542",
+              "b2543",
+              "b2544",
+              "b2545",
+              "b2546",
+              "b2547",
+              "b2548",
+              "b2549",
+              "b2550",
+              "b2551",
+              "b2552",
+              "b2553",
+              "b2554",
+              "b2555"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Regularization",
+            "page": 152,
+            "text": "9.1\nExplicit regularization\nConsider fitting a model f[x, ϕ] with parameters ϕ using a training set {xi, yi} of in-\nput/output pairs. We seek the parameters ˆϕ "
+          },
+          {
+            "chunk_id": "c_d5d87fbf142b",
+            "block_ids": [
+              "b2539",
+              "b2540",
+              "b2541",
+              "b2542",
+              "b2543",
+              "b2544",
+              "b2545",
+              "b2546"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Regularization",
+            "page": 152,
+            "text": "[章节概览] Regularization（pp.151-154）：9.1\nExplicit regularization\nConsider fitting a model f[x, ϕ] with parameters ϕ using a training set {xi, yi} of in-\nput/output"
+          },
+          {
+            "chunk_id": "c_dcee307371b4",
+            "block_ids": [
+              "b1409",
+              "b1410",
+              "b1411",
+              "b1412",
+              "b1413",
+              "b1414",
+              "b1415",
+              "b1416",
+              "b1417",
+              "b1418",
+              "b1419",
+              "b1420",
+              "b1421",
+              "b1422",
+              "b1423",
+              "b1424",
+              "b1425",
+              "b1426",
+              "b1427",
+              "b1428",
+              "b1429",
+              "b1430",
+              "b1431",
+              "b1432",
+              "b1433"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Fitting models",
+            "page": 93,
+            "text": "h the parameters at\npoint 4 (darkest line) is already a reasonable description of the training data.\nDraft: please send errata to udlbookmail@gmail.com.\n80\n6\nFi"
+          },
+          {
+            "chunk_id": "c_3e283a463f29",
+            "block_ids": [
+              "b1439",
+              "b1440",
+              "b1441",
+              "b1442",
+              "b1443",
+              "b1444",
+              "b1445",
+              "b1446",
+              "b1447",
+              "b1448",
+              "b1449",
+              "b1450"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Fitting models",
+            "page": 94,
+            "text": "near model with\ntwo parameters to gain insight into the properties of non-convex loss functions:\n\u0012\n\u0013\n−(ϕ0 + 0.06 · ϕ1x)2\nf[x, ϕ] = sin[ϕ0 + 0.06 · ϕ1x] · exp\n.\n"
+          },
+          {
+            "chunk_id": "c_33407658591c",
+            "block_ids": [
+              "b1363",
+              "b1364",
+              "b1365",
+              "b1366",
+              "b1367",
+              "b1368",
+              "b1369",
+              "b1370"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Fitting models",
+            "page": 91,
+            "text": "[章节概览] Fitting models（pp.90-96）：6.1\nGradient descent\nTo fit a model, we need a training set {xi, yi} of input/output pairs. We seek param-\neters ϕ for the model"
+          },
+          {
+            "chunk_id": "c_9a9a5d8fa705",
+            "block_ids": [
+              "b1433",
+              "b1434",
+              "b1435"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Fitting models",
+            "page": 94,
+            "text": "∂ϕ =\n\n=\n∂ℓi\n∂ϕ1\nI\nX\nI\nX\n∂ℓi\n∂ϕ,\n(6.6)\nℓi =\ni=1\ni=1\n\" 2(ϕ0 + ϕ1xi −yi)\n#\n.\n(6.7)\n2xi(ϕ0 + ϕ1xi −yi)\nFigure 6.1 shows the progression of this algorithm as we it"
+          },
+          {
+            "chunk_id": "c_775445fc0c69",
+            "block_ids": [
+              "b1363",
+              "b1364",
+              "b1365",
+              "b1366",
+              "b1367",
+              "b1368",
+              "b1369",
+              "b1370",
+              "b1371",
+              "b1372",
+              "b1373",
+              "b1374"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Fitting models",
+            "page": 91,
+            "text": "6.1\nGradient descent\nTo fit a model, we need a training set {xi, yi} of input/output pairs. We seek param-\neters ϕ for the model f[xi, ϕ] that map the inputs xi"
+          },
+          {
+            "chunk_id": "c_0fe2423d91b8",
+            "block_ids": [
+              "b1515",
+              "b1516"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Momentum",
+            "page": 102,
+            "text": "m.\n88\n6\nFitting models\nX\n∂ℓi[ϕt −αβ · mt]\nmt+1\n←\nβ · mt + (1 −β)\n∂ϕ\ni∈Bt\nϕt+1\n←\nϕt −α · mt+1,\n(6.12)\nwhere now the gradients are evaluated at ϕt −αβ · mt. One w"
+          },
+          {
+            "chunk_id": "c_858235a9fa58",
+            "block_ids": [
+              "b6417"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Training",
+            "page": 374,
+            "text": "[图 18.7 · p373 · §Training] Figure 18.7 Fitted Model.\na) Individual samples can be generated by sam-\npling from the standard normal distribution Pr(zT ) (bottom"
+          },
+          {
+            "chunk_id": "c_acf6b9b78614",
+            "block_ids": [
+              "b2574",
+              "b2575",
+              "b2576",
+              "b2577",
+              "b2578",
+              "b2579",
+              "b2580",
+              "b2581",
+              "b2582",
+              "b2583",
+              "b2584",
+              "b2585",
+              "b2586",
+              "b2587",
+              "b2588"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Regularization",
+            "page": 153,
+            "text": "are constructed from the maximum likelihood criterion:\n\" IY\nˆϕ = argmax\nϕ\ni=1\n#\n.\n(9.3)\nPr(yi|xi, ϕ)\nThe regularization term can be considered as a prior Pr(ϕ) "
+          }
+        ]
+      },
+      {
+        "id": "ld_ch10_invariance",
+        "category": "single_hop",
+        "hit5": false,
+        "strict5": false,
+        "rank": 0,
+        "rank_strict": 0,
+        "first_hit_rank": 6,
+        "gold_block_ids": [
+          "b2904"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_5671becb548f",
+            "block_ids": [
+              "b3026"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Downsampling and upsampling",
+            "page": 186,
+            "text": "[图 10.10 · p185 · §Downsampling and upsampling] Figure 10.10 2D convolution applied to an image. The image is treated as a 2D\ninput with three channels correspo"
+          },
+          {
+            "chunk_id": "c_0052e8102375",
+            "block_ids": [
+              "b4771"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Image translation",
+            "page": 308,
+            "text": "[图 15.16 · p307 · §Image translation] Figure 15.16 Pix2Pix model. a) The model translates an input image to a pre-\ndiction in a different style using a U-Net (s"
+          },
+          {
+            "chunk_id": "c_4e5f2eeea9e0",
+            "block_ids": [
+              "b2895",
+              "b2896",
+              "b2897",
+              "b2898",
+              "b2899"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 174,
+            "text": "regularization terms in a similar form to figure 9.1b. The LP regularization term is PD\nd=1 |ϕd|P .\nThis work is subject to a Creative Commons CC-BY-NC-ND licen"
+          },
+          {
+            "chunk_id": "c_665a238752d9",
+            "block_ids": [
+              "b3687"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers for images",
+            "page": 244,
+            "text": "[图 12.16 · p243 · §Transformers for images] Figure 12.16 ImageGPT. a) Images generated from the autoregressive ImageGPT\nmodel. The top-left pixel is drawn from "
+          },
+          {
+            "chunk_id": "c_ad41b3cc998f",
+            "block_ids": [
+              "b4726"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Progressive growing, minibatch discrimination, and truncation",
+            "page": 302,
+            "text": "[图 15.12 · p301 · §Progressive growing, minibatch discrimination, and truncation] Figure 15.12 Traversing latent space of progressive GAN trained on LSUN cars.\n"
+          },
+          {
+            "chunk_id": "c_a3579fdbbb86",
+            "block_ids": [
+              "b2903",
+              "b2904",
+              "b2905",
+              "b2906",
+              "b2907",
+              "b2908",
+              "b2909",
+              "b2910"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Convolutional networks",
+            "page": 175,
+            "text": "[章节概览] Convolutional networks（pp.174-176）：10.1\nInvariance and equivariance\nWe argued above that some properties of images (e.g., tree texture) are stable under\n"
+          },
+          {
+            "chunk_id": "c_dccd3e6561c4",
+            "block_ids": [
+              "b2903",
+              "b2904",
+              "b2905",
+              "b2906",
+              "b2907"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Convolutional networks",
+            "page": 175,
+            "text": "10.1\nInvariance and equivariance\nWe argued above that some properties of images (e.g., tree texture) are stable under\ntransformations. In this section, we make "
+          },
+          {
+            "chunk_id": "c_d674aeb009ca",
+            "block_ids": [
+              "b198",
+              "b199"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "How to read this book",
+            "page": 30,
+            "text": "on your level of background knowledge and interest, you may find these\nsections more or less useful.\nEach chapter has a number of associated problems. They are "
+          },
+          {
+            "chunk_id": "c_848a6db6991c",
+            "block_ids": [
+              "b2924",
+              "b2925",
+              "b2926",
+              "b2927"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Convolutional networks",
+            "page": 176,
+            "text": "an image x is equivariant or covariant to a transformation t[x] if:\n\u0002\nf\nt[x]\n\u0003\n\u0002\n\u0003\n= t\nf[x]\n.\n(10.2)\nIn other words, f[x] is equivariant to the transformation t"
+          },
+          {
+            "chunk_id": "c_89f46f85f89a",
+            "block_ids": [
+              "b26"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 6,
+            "text": "10.1\nInvariance and equivariance\n. . . . . . . . . . . . . . . . . . . . . . . . . 161"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch11_sequential",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 1,
+        "rank_strict": 1,
+        "first_hit_rank": 1,
+        "gold_block_ids": [
+          "b3154"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_741dc802d87d",
+            "block_ids": [
+              "b3153",
+              "b3154",
+              "b3155",
+              "b3156",
+              "b3157",
+              "b3158",
+              "b3159",
+              "b3160"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Residual networks",
+            "page": 200,
+            "text": "[章节概览] Residual networks（pp.199-201）：11.1\nSequential processing\nEvery network we have seen so far processes the data sequentially; each layer receives\nthe previ"
+          },
+          {
+            "chunk_id": "c_f08f15d0286d",
+            "block_ids": [
+              "b30"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "11 Residual networks\n186"
+          },
+          {
+            "chunk_id": "c_16e7ee2a4274",
+            "block_ids": [
+              "b3394",
+              "b3395",
+              "b3396",
+              "b3397"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 219,
+            "text": "aced at the end of each residual branch. This helps if this multiplier is\ninitialized to less than\np\n1/K, where K is the number of residual blocks. In practice,"
+          },
+          {
+            "chunk_id": "c_fb4a4c2bd564",
+            "block_ids": [
+              "b30"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "11.5\nCommon residual architectures\n. . . . . . . . . . . . . . . . . . . . . . . 195"
+          },
+          {
+            "chunk_id": "c_df8b42d71d2a",
+            "block_ids": [
+              "b3364",
+              "b3365"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 216,
+            "text": "Xt architecture, which places\na residual connection around multiple parallel convolutional branches.\nResidual networks as ensembles:\nVeit et al. (2016) characte"
+          },
+          {
+            "chunk_id": "c_ff7ccb6c5678",
+            "block_ids": [
+              "b3319",
+              "b3320",
+              "b3321",
+              "b3322"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Common residual architectures",
+            "page": 209,
+            "text": "ming models\nfor image classification are now based on transformers (see chapter 12).\n11.5.2\nDenseNet\nResidual blocks receive the output from the previous layer,"
+          },
+          {
+            "chunk_id": "c_71a62e2694ff",
+            "block_ids": [
+              "b3160",
+              "b3161",
+              "b3162",
+              "b3163",
+              "b3164",
+              "b3165",
+              "b3166",
+              "b3167",
+              "b3168",
+              "b3169",
+              "b3170",
+              "b3171",
+              "b3172",
+              "b3173",
+              "b3174",
+              "b3175",
+              "b3176"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Residual networks",
+            "page": 201,
+            "text": "ial processing. Standard neural networks pass the output of\neach layer directly into the next layer.\nlinear transformation. In a convolutional network, each lay"
+          },
+          {
+            "chunk_id": "c_8b50277237c2",
+            "block_ids": [
+              "b3375"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Index",
+            "page": 217,
+            "text": "π/(π −1) ≈"
+          },
+          {
+            "chunk_id": "c_6b12d9118588",
+            "block_ids": [
+              "b3153",
+              "b3154",
+              "b3155",
+              "b3156",
+              "b3157",
+              "b3158",
+              "b3159",
+              "b3160"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Residual networks",
+            "page": 200,
+            "text": "11.1\nSequential processing\nEvery network we have seen so far processes the data sequentially; each layer receives\nthe previous layer’s output and passes the res"
+          },
+          {
+            "chunk_id": "c_619eff9d4f53",
+            "block_ids": [
+              "b3330",
+              "b3331",
+              "b3332",
+              "b3333",
+              "b3334",
+              "b3335"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Common residual architectures",
+            "page": 211,
+            "text": "convolution can be applied when the\ndownsampling occurs to control the representation size further.\nThis network performs competitively with ResNet models on im"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch12_motivation",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 3,
+        "rank_strict": 3,
+        "first_hit_rank": 3,
+        "gold_block_ids": [
+          "b3434"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_5af1c928fc26",
+            "block_ids": [
+              "b3562",
+              "b3563",
+              "b3564"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformer layers",
+            "page": 229,
+            "text": "Self-attention is just one part of a larger transformer layer. This consists of a multi-\nhead self-attention unit (which allows the word representations to inte"
+          },
+          {
+            "chunk_id": "c_dc78c95bd9bf",
+            "block_ids": [
+              "b3684",
+              "b3685",
+              "b3686"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers for images",
+            "page": 243,
+            "text": "lities.\nAfter pre-training, the system is applied to the final classification task by replacing this\nDraft: please send errata to udlbookmail@gmail.com.\n230\n12\n"
+          },
+          {
+            "chunk_id": "c_5f5122798c1e",
+            "block_ids": [
+              "b31"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "12.1\nProcessing text data\n. . . . . . . . . . . . . . . . . . . . . . . . . . . . . 207"
+          },
+          {
+            "chunk_id": "c_bdb03f167e02",
+            "block_ids": [
+              "b3434",
+              "b3435",
+              "b3436",
+              "b3437"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers",
+            "page": 221,
+            "text": "12.1\nProcessing text data\nTo motivate the transformer, consider the following passage:\nThe restaurant refused to serve me a ham sandwich because it only cooks v"
+          },
+          {
+            "chunk_id": "c_6e90de1ec08f",
+            "block_ids": [
+              "b3437",
+              "b3438",
+              "b3439",
+              "b3440"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers",
+            "page": 221,
+            "text": "he review as positive or\nnegative or to answer questions such as “Does the restaurant serve steak?”.\nWe can make three immediate observations. First, the encode"
+          },
+          {
+            "chunk_id": "c_a1b2997863b1",
+            "block_ids": [
+              "b3607",
+              "b3608"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder model example: BERT",
+            "page": 236,
+            "text": "-entropy loss (section 5.4).\nDraft: please send errata to udlbookmail@gmail.com.\n222\n12\nTransformers\nWord classification:\nThe goal of named entity recognition i"
+          },
+          {
+            "chunk_id": "c_2a297d9af385",
+            "block_ids": [
+              "b3801",
+              "b3802",
+              "b3803",
+              "b3804",
+              "b3805",
+              "b3806",
+              "b3807"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 253,
+            "text": "inear\ntransformation. Show how this makes the computation of the attention weights more eﬀicient.\nkT\nConsider replacing exp\nmqn\nDraft: please send errata to udl"
+          },
+          {
+            "chunk_id": "c_18e9755c98e0",
+            "block_ids": [
+              "b3706",
+              "b3707",
+              "b3708",
+              "b3709"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 246,
+            "text": "r in each network\nlayer. Chapters 14–18 return to unsupervised learning and generative models.\nNotes\nNatural language processing:\nTransformers were developed fo"
+          },
+          {
+            "chunk_id": "c_7563ef9ea64c",
+            "block_ids": [
+              "b3564",
+              "b3565"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformer layers",
+            "page": 230,
+            "text": "ations to interact with each\nDraft: please send errata to udlbookmail@gmail.com.\n216\n12\nTransformers\nFigure 12.7 Transformer layer. The input consists of a D × "
+          },
+          {
+            "chunk_id": "c_b3dce85723a4",
+            "block_ids": [
+              "b3427",
+              "b3428",
+              "b3429",
+              "b3430",
+              "b3431",
+              "b3432"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 220,
+            "text": "channels from 128 to 512 (see fig-\nure 11.7b). How many parameters are needed to define this block?\nProblem 11.9 The U-Net is completely convolutional and can b"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch12_ambiguity",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 5,
+        "rank_strict": 5,
+        "first_hit_rank": 5,
+        "gold_block_ids": [
+          "b3436"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_5af1c928fc26",
+            "block_ids": [
+              "b3562",
+              "b3563",
+              "b3564"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformer layers",
+            "page": 229,
+            "text": "Self-attention is just one part of a larger transformer layer. This consists of a multi-\nhead self-attention unit (which allows the word representations to inte"
+          },
+          {
+            "chunk_id": "c_79ef09908e94",
+            "block_ids": [
+              "b31"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "12 Transformers\n207"
+          },
+          {
+            "chunk_id": "c_8832adfaec09",
+            "block_ids": [
+              "b3585",
+              "b3586",
+              "b3587",
+              "b3588"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers for natural language processing",
+            "page": 232,
+            "text": "so even before the main network, there are many parameters\nin Ωe to learn.\n12.5.3\nTransformer model\nFinally, the embedding matrix X representing the text is pas"
+          },
+          {
+            "chunk_id": "c_685d8293989a",
+            "block_ids": [
+              "b4274",
+              "b4275",
+              "b4276",
+              "b4277"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "What makes a good generative model?",
+            "page": 284,
+            "text": "Generative models based on latent variables should have the following properties:\n2Note that not all probabilistic generative models rely on latent variables. T"
+          },
+          {
+            "chunk_id": "c_1ac7f1942dda",
+            "block_ids": [
+              "b3434",
+              "b3435",
+              "b3436",
+              "b3437",
+              "b3438",
+              "b3439",
+              "b3440",
+              "b3441"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers",
+            "page": 221,
+            "text": "[章节概览] Transformers（pp.220-221）：12.1\nProcessing text data\nTo motivate the transformer, consider the following passage:\nThe restaurant refused to serve me a ham "
+          },
+          {
+            "chunk_id": "c_2d43c3a0a9c5",
+            "block_ids": [
+              "b3527",
+              "b3528",
+              "b3529"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Extensions to dot-product self-attention",
+            "page": 228,
+            "text": "keys but not\nto the values.\nDraft: please send errata to udlbookmail@gmail.com.\n214\n12\nTransformers\nRelative positional encodings:\nThe input to a self-attention"
+          },
+          {
+            "chunk_id": "c_97d1b9613143",
+            "block_ids": [
+              "b31"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "12.5\nTransformers for natural language processing . . . . . . . . . . . . . . . . 216"
+          },
+          {
+            "chunk_id": "c_60fad3ee2216",
+            "block_ids": [
+              "b3693",
+              "b3694"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers for images",
+            "page": 245,
+            "text": "subject to a Creative Commons CC-BY-NC-ND license. (C) MIT Press.\n12.10\nTransformers for images\n231\nFigure 12.17 Vision transformer. The Vision Transformer (ViT"
+          },
+          {
+            "chunk_id": "c_4b15b7295e18",
+            "block_ids": [
+              "b31"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "12.9\nTransformers for long sequences . . . . . . . . . . . . . . . . . . . . . . . 227"
+          },
+          {
+            "chunk_id": "c_dc78c95bd9bf",
+            "block_ids": [
+              "b3684",
+              "b3685",
+              "b3686"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Transformers for images",
+            "page": 243,
+            "text": "lities.\nAfter pre-training, the system is applied to the final classification task by replacing this\nDraft: please send errata to udlbookmail@gmail.com.\n230\n12\n"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch18_overview",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 1,
+        "rank_strict": 1,
+        "first_hit_rank": 1,
+        "gold_block_ids": [
+          "b6001"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_6cd99c87d979",
+            "block_ids": [
+              "b6000",
+              "b6001",
+              "b6002",
+              "b6003",
+              "b6004",
+              "b6005",
+              "b6006",
+              "b6007"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Diffusion models",
+            "page": 363,
+            "text": "[章节概览] Diffusion models（pp.362-363）：18.1\nOverview\nA diffusion model consists of an encoder and a decoder.\nThe encoder takes a data\nsample x and maps it through "
+          },
+          {
+            "chunk_id": "c_ad184d82630c",
+            "block_ids": [
+              "b6004",
+              "b6005",
+              "b6006"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Diffusion models",
+            "page": 364,
+            "text": "etworks are trained to map backward between each\nDraft: please send errata to udlbookmail@gmail.com.\n350\n18\nDiffusion models\nFigure 18.1 Diffusion models. The e"
+          },
+          {
+            "chunk_id": "c_a67bac0b0122",
+            "block_ids": [
+              "b40"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 8,
+            "text": "18 Diffusion models\n349"
+          },
+          {
+            "chunk_id": "c_60f5a1ba52b6",
+            "block_ids": [
+              "b6716",
+              "b6717"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 385,
+            "text": "the diffusion process. This\nmakes the trajectories smoother and so more amenable to coarse sampling.\nConditional generation:\nDhariwal & Nichol (2021) introduced"
+          },
+          {
+            "chunk_id": "c_67f3950fa1df",
+            "block_ids": [
+              "b9947",
+              "b9948"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Index",
+            "page": 529,
+            "text": "s, 363\nGLIDE, 371\nimage generation, 368\nImagen, 371\nimplementation, 363–368\nimproving quality, 370\ni\nmproving speed, 364, 370\nkernel, 351–353\nloss function, 359"
+          },
+          {
+            "chunk_id": "c_ce5f19438bb8",
+            "block_ids": [
+              "b6000",
+              "b6001",
+              "b6002",
+              "b6003",
+              "b6004"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Diffusion models",
+            "page": 363,
+            "text": "18.1\nOverview\nA diffusion model consists of an encoder and a decoder.\nThe encoder takes a data\nsample x and maps it through a series of intermediate latent vari"
+          },
+          {
+            "chunk_id": "c_7b70b29e8436",
+            "block_ids": [
+              "b6701",
+              "b6702"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 384,
+            "text": "Saharia et al. (2022b).\nDraft: please send errata to udlbookmail@gmail.com.\n370\n18\nDiffusion models\nof writing, the state-of-the-art results for conditional ima"
+          },
+          {
+            "chunk_id": "c_a573a314df5a",
+            "block_ids": [
+              "b6658",
+              "b6659"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Implementation",
+            "page": 379,
+            "text": "is work is subject to a Creative Commons CC-BY-NC-ND license. (C) MIT Press.\n18.6\nImplementation\n365\nFigure 18.9 U-Net as used in diffusion models for images. T"
+          },
+          {
+            "chunk_id": "c_4ce6aaebe7cb",
+            "block_ids": [
+              "b6704",
+              "b6705"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 384,
+            "text": "or discrete data. Kong et al.\n(2021) and Chen et al. (2021d) applied diffusion models to audio data.\nAlternatives to denoising:\nThe diffusion models in this cha"
+          },
+          {
+            "chunk_id": "c_972d72531a80",
+            "block_ids": [
+              "b6692"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 382,
+            "text": "Diffusion models map the data examples through a series of latent variables by repeat-\nedly blending the current representation with random noise. After suﬀicie"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch18_prespec",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 1,
+        "rank_strict": 1,
+        "first_hit_rank": 1,
+        "gold_block_ids": [
+          "b6002"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_6cd99c87d979",
+            "block_ids": [
+              "b6000",
+              "b6001",
+              "b6002",
+              "b6003",
+              "b6004",
+              "b6005",
+              "b6006",
+              "b6007"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Diffusion models",
+            "page": 363,
+            "text": "[章节概览] Diffusion models（pp.362-363）：18.1\nOverview\nA diffusion model consists of an encoder and a decoder.\nThe encoder takes a data\nsample x and maps it through "
+          },
+          {
+            "chunk_id": "c_ce5f19438bb8",
+            "block_ids": [
+              "b6000",
+              "b6001",
+              "b6002",
+              "b6003",
+              "b6004"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Diffusion models",
+            "page": 363,
+            "text": "18.1\nOverview\nA diffusion model consists of an encoder and a decoder.\nThe encoder takes a data\nsample x and maps it through a series of intermediate latent vari"
+          },
+          {
+            "chunk_id": "c_dddbb60c1645",
+            "block_ids": [
+              "b6041"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder (forward process)",
+            "page": 366,
+            "text": "[图 18.3 · p365 · §Encoder (forward process)] Figure 18.3 Diffusion kernel. a) The point x∗= 2.0 is propagated through the\nlatent variables using equation 18.1 ("
+          },
+          {
+            "chunk_id": "c_8189325621df",
+            "block_ids": [
+              "b6121",
+              "b6122",
+              "b6123",
+              "b6124",
+              "b6125"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder (forward process)",
+            "page": 368,
+            "text": "reverse process using a normal distribution.\n18.2.4\nConditional diffusion distribution q(zt−1|zt, x)\nThere is one final distribution related to the encoder to c"
+          },
+          {
+            "chunk_id": "c_dd32545711a9",
+            "block_ids": [
+              "b6042"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder (forward process)",
+            "page": 366,
+            "text": "[图 18.4 · p365 · §Encoder (forward process)] Figure 18.4 Marginal distributions. a) Given an initial density Pr(x) (top row),\nthe diffusion process gradually bl"
+          },
+          {
+            "chunk_id": "c_f2f65b672586",
+            "block_ids": [
+              "b6132"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder (forward process)",
+            "page": 369,
+            "text": "[图 18.6 · p368 · §Encoder (forward process)] Figure 18.6 Conditional distribution q(zt−1|zt, x). a) Diffusion kernel for x∗=\n−2.1 with three points z∗\n图说明（模型生成）"
+          },
+          {
+            "chunk_id": "c_61d7f8aebaec",
+            "block_ids": [
+              "b6183",
+              "b6184"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder (forward process)",
+            "page": 370,
+            "text": "(1 −αt−1)\nq(zt−1|zt, x) = Normzt−1\n1 −αt\n\u0015\n1 −βtzt +\n√αt−1βt\np\n1 −αt\nx, βt(1 −αt−1)\n.(18.15)\n1 −αt\nI\nNote that the constants of proportionality in equations 18."
+          },
+          {
+            "chunk_id": "c_b5c09e931cd3",
+            "block_ids": [
+              "b31"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 7,
+            "text": "12.8\nEncoder-decoder model example: machine translation . . . . . . . . . . . 226"
+          },
+          {
+            "chunk_id": "c_57af367af666",
+            "block_ids": [
+              "b6010",
+              "b6011",
+              "b6012",
+              "b6013",
+              "b6014",
+              "b6015",
+              "b6016",
+              "b6017",
+              "b6018",
+              "b6019",
+              "b6020",
+              "b6021",
+              "b6022"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Encoder (forward process)",
+            "page": 364,
+            "text": "The diffusion or forward process1 (figure 18.2) maps a data example x through a series\nof intermediate variables z1, z2, . . . , zT with the same size as x acco"
+          },
+          {
+            "chunk_id": "c_ad184d82630c",
+            "block_ids": [
+              "b6004",
+              "b6005",
+              "b6006"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Diffusion models",
+            "page": 364,
+            "text": "etworks are trained to map backward between each\nDraft: please send errata to udlbookmail@gmail.com.\n350\n18\nDiffusion models\nFigure 18.1 Diffusion models. The e"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch19_policy",
+        "category": "single_hop",
+        "hit5": false,
+        "strict5": false,
+        "rank": 0,
+        "rank_strict": 0,
+        "first_hit_rank": 7,
+        "gold_block_ids": [
+          "b6803"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_a6cdc0c92fee",
+            "block_ids": [
+              "b41"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 8,
+            "text": "19 Reinforcement learning\n374"
+          },
+          {
+            "chunk_id": "c_de3e96a32aab",
+            "block_ids": [
+              "b7009",
+              "b7010",
+              "b7011",
+              "b7012",
+              "b7013"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Tabular reinforcement learning",
+            "page": 399,
+            "text": "ction at each step is derived from a different behavior policy π′.\nNotebook 19.4\nTemporal difference\nmethods\nIn both cases, the policy is updated by taking the "
+          },
+          {
+            "chunk_id": "c_9032aca9b223",
+            "block_ids": [
+              "b6798",
+              "b6799"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 388,
+            "text": "s in this way?\nDraft: please send errata to udlbookmail@gmail.com.\nChapter 19\nReinforcement learning\nReinforcement learning (RL) is a sequential decision-making"
+          },
+          {
+            "chunk_id": "c_d8c42c76ad42",
+            "block_ids": [
+              "b7013",
+              "b7014"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Tabular reinforcement learning",
+            "page": 400,
+            "text": "e number of times.\nDraft: please send errata to udlbookmail@gmail.com.\n386\n19\nReinforcement learning\nFigure 19.12 Q-learning. a) The agent starts in state st an"
+          },
+          {
+            "chunk_id": "c_411e7e81a013",
+            "block_ids": [
+              "b155",
+              "b156",
+              "b157",
+              "b158"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Reinforcement learning",
+            "page": 25,
+            "text": "The final area of machine learning is reinforcement learning. This paradigm introduces\nthe idea of an agent which lives in a world and can perform certain actio"
+          },
+          {
+            "chunk_id": "c_7282f896051b",
+            "block_ids": [
+              "b6823",
+              "b6824",
+              "b6825",
+              "b6826",
+              "b6827"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Reinforcement learning",
+            "page": 391,
+            "text": "ghly and can be necessary for optimal performance in partially observable\nMarkov decision processes.\nFigure 19.6\nReinforcement\nlearning\nloop.\nThe agent takes an"
+          },
+          {
+            "chunk_id": "c_8e99ee8edcdf",
+            "block_ids": [
+              "b6802",
+              "b6803",
+              "b6804",
+              "b6805",
+              "b6806",
+              "b6807",
+              "b6808",
+              "b6809"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Reinforcement learning",
+            "page": 388,
+            "text": "[章节概览] Reinforcement learning（pp.387-391）：19.1\nMarkov decision processes, returns, and policies\nReinforcement learning maps observations of an environment to ac"
+          },
+          {
+            "chunk_id": "c_77326ef479a7",
+            "block_ids": [
+              "b41"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 8,
+            "text": "19.4\nFitted Q-learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 386"
+          },
+          {
+            "chunk_id": "c_da50fbd9cea6",
+            "block_ids": [
+              "b6969",
+              "b6970"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Tabular reinforcement learning",
+            "page": 398,
+            "text": "provement theorem.\nDraft: please send errata to udlbookmail@gmail.com.\n384\n19\nReinforcement learning\nFigure 19.11 Monte Carlo methods. a) The policy (arrows) is"
+          },
+          {
+            "chunk_id": "c_eeee95b2c6a0",
+            "block_ids": [
+              "b7261",
+              "b7262",
+              "b7263",
+              "b7264",
+              "b7265",
+              "b7266",
+              "b7267",
+              "b7268",
+              "b7269",
+              "b7270",
+              "b7271",
+              "b7272",
+              "b7273",
+              "b7274",
+              "b7275",
+              "b7276",
+              "b7277"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Policy gradient methods",
+            "page": 406,
+            "text": "9.30)\nri,k+1 +\nk=t\nDraft: please send errata to udlbookmail@gmail.com.\n392\n19\nReinforcement learning\nwhere rit is the reward at time t in the ith episode. It ca"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch21_alignment",
+        "category": "single_hop",
+        "hit5": true,
+        "strict5": true,
+        "rank": 1,
+        "rank_strict": 1,
+        "first_hit_rank": 1,
+        "gold_block_ids": [
+          "b7751"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_35edff00fcb9",
+            "block_ids": [
+              "b7750",
+              "b7751",
+              "b7752",
+              "b7753",
+              "b7754",
+              "b7755",
+              "b7756",
+              "b7757"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Deep learning and ethics",
+            "page": 435,
+            "text": "[章节概览] Deep learning and ethics（pp.434-440）：21.1\nValue alignment\nWhen we design AI systems, we wish to ensure that their “values” (objectives) are aligned\nwith "
+          },
+          {
+            "chunk_id": "c_25034a5ea421",
+            "block_ids": [
+              "b7750",
+              "b7751",
+              "b7752",
+              "b7753",
+              "b7754"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Deep learning and ethics",
+            "page": 435,
+            "text": "21.1\nValue alignment\nWhen we design AI systems, we wish to ensure that their “values” (objectives) are aligned\nwith those of humanity. This is sometimes called "
+          },
+          {
+            "chunk_id": "c_6190d8b30c27",
+            "block_ids": [
+              "b7899",
+              "b7900",
+              "b7901"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 450,
+            "text": "create.\nDraft: please send errata to udlbookmail@gmail.com.\n436\n21\nDeep learning and ethics\nProblems\nProblem 21.1 It was suggested that the most common specific"
+          },
+          {
+            "chunk_id": "c_fe30921e8313",
+            "block_ids": [
+              "b45"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Backpropagation algorithm",
+            "page": 9,
+            "text": "21.1\nValue alignment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 421"
+          },
+          {
+            "chunk_id": "c_2f236e0a6946",
+            "block_ids": [
+              "b7756",
+              "b7757"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Deep learning and ethics",
+            "page": 436,
+            "text": "e encoded values are\nrepresentative of everyone and not just culturally dominant subsets of society.\nAnother way to think about value alignment is as a structur"
+          },
+          {
+            "chunk_id": "c_c32df8de2010",
+            "block_ids": [
+              "b7760",
+              "b7761",
+              "b7762",
+              "b7763",
+              "b7764",
+              "b7765"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Deep learning and ethics",
+            "page": 436,
+            "text": "irrelevant to criminality,\nso it is illegitimate to use race as a feature for recidivism prediction.\nBias in AI models can be introduced in various ways (Fazelp"
+          },
+          {
+            "chunk_id": "c_2a69d6888c62",
+            "block_ids": [
+              "b7790",
+              "b7791",
+              "b7792",
+              "b7793",
+              "b7794",
+              "b7795"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Deep learning and ethics",
+            "page": 439,
+            "text": "esults to render an “ethical” decision. Hybrid\napproaches combine top-down and bottom-up approaches.\nSome researchers have questioned the very idea of artificia"
+          },
+          {
+            "chunk_id": "c_87a3f71773b9",
+            "block_ids": [
+              "b7861",
+              "b7862"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "The value-free ideal of science",
+            "page": 446,
+            "text": "This chapter has enumerated a number of ways that the objectives of AI systems can\nunintentionally, or through misuse, diverge from the values of humanity. We n"
+          },
+          {
+            "chunk_id": "c_81162fd88b51",
+            "block_ids": [
+              "b7754",
+              "b7755"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Deep learning and ethics",
+            "page": 436,
+            "text": "of an AI model, and third, it is hard to ensure that the model learns\nto carry out these objectives.\nIn a machine learning model, the loss function is a proxy f"
+          },
+          {
+            "chunk_id": "c_ec096a386012",
+            "block_ids": [
+              "b7749",
+              "b7895"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Summary",
+            "page": 449,
+            "text": "reas that\nhave received attention in philosophy, political science, and the broader social sciences.\nThis chapter considered the ethical implications of deep le"
+          }
+        ]
+      },
+      {
+        "id": "ld_ch9_fig91",
+        "category": "figure",
+        "hit5": true,
+        "strict5": true,
+        "rank": 4,
+        "rank_strict": 4,
+        "first_hit_rank": 4,
+        "gold_block_ids": [
+          "b2556"
+        ],
+        "top10": [
+          {
+            "chunk_id": "c_cb7910fd1e37",
+            "block_ids": [
+              "b138"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Unsupervised learning",
+            "page": 23,
+            "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of "
+          },
+          {
+            "chunk_id": "c_ebd232bafe62",
+            "block_ids": [
+              "b138"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Unsupervised learning",
+            "page": 23,
+            "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of "
+          },
+          {
+            "chunk_id": "c_4e102b740c67",
+            "block_ids": [
+              "b2749"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Heuristics to improve performance",
+            "page": 167,
+            "text": "[图 9.12 · p166 · §Heuristics to improve performance] Figure 9.12 Transfer, multi-task, and self-supervised learning. a) Transfer learn-\ning is used when we have"
+          },
+          {
+            "chunk_id": "c_84ee021f607b",
+            "block_ids": [
+              "b2556"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Regularization",
+            "page": 153,
+            "text": "[图 9.1 · p152 · §Regularization] Figure 9.1 Explicit regularization. a) Loss function for Gabor model (see sec-\ntion 6.1.2). Cyan circles represent local minima"
+          },
+          {
+            "chunk_id": "c_0a8ec24fabf5",
+            "block_ids": [
+              "b138"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Unsupervised learning",
+            "page": 23,
+            "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of "
+          },
+          {
+            "chunk_id": "c_3e58d6308892",
+            "block_ids": [
+              "b2556"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Regularization",
+            "page": 153,
+            "text": "[图 9.1 · p152 · §Regularization] Figure 9.1 Explicit regularization. a) Loss function for Gabor model (see sec-\ntion 6.1.2). Cyan circles represent local minima"
+          },
+          {
+            "chunk_id": "c_9e85726dcbf7",
+            "block_ids": [
+              "b2556"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Regularization",
+            "page": 153,
+            "text": "[图 9.1 · p152 · §Regularization] Figure 9.1 Explicit regularization. a) Loss function for Gabor model (see sec-\ntion 6.1.2). Cyan circles represent local minima"
+          },
+          {
+            "chunk_id": "c_8287717c9de4",
+            "block_ids": [
+              "b2749"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Heuristics to improve performance",
+            "page": 167,
+            "text": "[图 9.12 · p166 · §Heuristics to improve performance] Figure 9.12 Transfer, multi-task, and self-supervised learning. a) Transfer learn-\ning is used when we have"
+          },
+          {
+            "chunk_id": "c_fbdd3cea4f28",
+            "block_ids": [
+              "b138"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Unsupervised learning",
+            "page": 23,
+            "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of "
+          },
+          {
+            "chunk_id": "c_11731705162e",
+            "block_ids": [
+              "b4718"
+            ],
+            "paper_id": "p_1264458b503d",
+            "section_path": "Progressive growing, minibatch discrimination, and truncation",
+            "page": 301,
+            "text": "[图 15.9 · p300 · §Progressive growing, minibatch discrimination, and truncation] Figure 15.9 Progressive growing. a) The generator is initially trained to creat"
+          }
+        ]
+      }
+    ]
+  },
+  "per_question": [],
+  "archive_check": {
+    "pass": true,
+    "sampled": [],
+    "note": "fast 档无问答存档，自检不适用"
+  },
+  "dev_qa_logs": {
+    "before": 37797,
+    "after": 37797,
+    "before_max_id": 37797,
+    "raw_unchanged": true,
+    "eval_tagged_rows_in_dev": 0,
+    "new_modules": [],
+    "leaked": false
+  },
+  "gates": {
+    "recall_at5>=0.8": true,
+    "strict_recall_at5>=0.7": true,
+    "core_recall_at5>=base-0.03": true,
+    "judge_failed<=0.10": true
+  }
+}

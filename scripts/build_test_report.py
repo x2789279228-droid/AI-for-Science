@@ -69,6 +69,13 @@ TC_OVERRIDES = {
     "TC-SYS-P008": ("eval_fast_seconds",),  # eval-fast 耗时
     # docker 形态冒烟：同一脚本但需要 docker 形态的证据，dev 形态隔离实例的冒烟日志不算
     "TC-SYS-C011": ("none",),
+    # 专项档：时序金标三项合判 / 长文档题库引文逐字（--eval-temporal-json / --eval-longdoc-json）
+    "TC-CHT-E006": ("eval_temporal_all",),
+    "TC-CHT-E007": ("eval_longdoc",),
+    "TC-EVAL-E013": ("eval_longdoc",),
+    # 密钥扫描 / git 钩子：锚点是配置文件路径，证据是专项日志（--gitleaks-* / --hooks-log）
+    "TC-SYS-S012": ("gitleaks",),
+    "TC-SYS-D006": ("git_hooks",),
 }
 
 NUMBERS_TITLE = "## 门禁数字（脚本渲染自日志，勿手写）"
@@ -195,6 +202,34 @@ def cmd_stats() -> int:
                  for c in cases)
     print(f"用例总数：{st['total']}（分册文件 {len(_iter_case_files())} 个）")
     print("结果分布：" + "、".join(f"{k} {v}" for k, v in by.most_common()))
+    # 结果 × 优先级表（报告里的统计表由本段生成后粘贴，不手数）
+    def _cat(c: dict) -> str:
+        r = c["result"].strip()
+        return r.split("（")[0].split(" ")[0][:8] or "未执行"
+
+    prios = ["P0", "P1", "P2", "P3"]
+    order = ["通过", "失败", "未执行", "阻塞", "列示"] + sorted(
+        k for k in by if k.split("（")[0] not in ("通过", "失败", "未执行", "阻塞", "列示"))
+    print("\n用例执行统计（结果 × 优先级）：")
+    print("| 结果 | 合计 | " + " | ".join(prios) + " |")
+    print("|---|---|" + "---|" * len(prios))
+    for k in order:
+        row = [sum(1 for c in cases if _cat(c) == k and c["prio"].upper() == p) for p in prios]
+        if not any(row):
+            continue
+        print(f"| {k}{'（未激活）' if k == '列示' else ''} | {sum(row)} | " + " | ".join(map(str, row)) + " |")
+    auto = re.compile(r"^(pytest|vitest|e2e|contract|eval|script)[:：]")
+    failed = [c for c in cases if _cat(c) == "失败"]
+    unexec = [c for c in cases if _cat(c) == "未执行"]
+    print(f"\n失败 {len(failed)} 条：")
+    for c in failed:
+        print(f"  {c['tc']} {c['name']} —— {c['result'][:90]}")
+    print(f"\n未执行 {len(unexec)} 条 = 手工/无锚点 {sum(1 for c in unexec if _is_manual(c['anchor']))} 条 + "
+          f"有自动化锚点但无证据 {sum(1 for c in unexec if auto.match(c['anchor'].strip()))} 条；"
+          f"其中 P0/P1 {sum(1 for c in unexec if c['prio'].upper() in ('P0', 'P1'))} 条：")
+    for c in unexec:
+        if c["prio"].upper() in ("P0", "P1"):
+            print(f"  {c['tc']} [{c['prio']}] {c['name']}")
     print(f"手工/无锚点：{st['manual_or_blank']}；其中有执行记录：{st['manual_or_blank'] - st['no_anchor']}；"
           f"P0/P1 无锚点且无执行记录：{len(st['p01_no_anchor'])}")
     if st["dup_ids"]:
@@ -406,7 +441,13 @@ def _add_evidence_args(ap: argparse.ArgumentParser) -> None:
             ("official-log", "官方 3 用例日志"), ("ab-json", "记忆 A/B 的 ab_eval.json"),
             ("build-log", "next build 日志"), ("serial-summary", "accept_round 的 summary.json"),
             ("p57-json", "解析矩阵 parse_report.json"), ("drill-log", "备份恢复演练日志"),
-            ("smoke-log", "HTTP 冒烟日志")):
+            ("smoke-log", "HTTP 冒烟日志"), ("eval-temporal-json", "时序金标档 eval_gold.json"),
+            ("eval-longdoc-json", "长文档题库档 eval_gold.json"), ("eval-memory-json", "记忆消融 eval_memory.json"),
+            ("copilot-log", "copilot_live 运行日志"), ("qa-latency-json", "qa 时延基线 JSON"),
+            ("bench-retrieval-json", "检索微基准 JSON"), ("embed-throughput-json", "嵌入吞吐 JSON"),
+            ("hooks-log", "git 钩子验证日志"), ("manifest-json", "评测证据清单 evidence_manifest.json"),
+            ("gitleaks-log", "gitleaks 全历史扫描日志"), ("gitleaks-json", "gitleaks 报告（findings）"),
+            ("gitleaks-control-log", "gitleaks 阳性对照日志")):
         ap.add_argument("--" + key, default="", help=help_ + "（仓库相对路径）")
 
 

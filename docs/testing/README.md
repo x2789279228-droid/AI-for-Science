@@ -8,7 +8,7 @@
 | 文档 | 内容 | 状态 |
 |---|---|---|
 | [01-测试计划.md](01-测试计划.md) | 测试目的、被测对象、分层策略、**各阶段必要测试与进出场准则**、环境与数据、缺陷管理、排期、准出标准 | v1（2026-12-19） |
-| [02-测试用例/](02-测试用例/) | TC-01 ~ TC-14 共 14 个分册 239 条，每条用例带编号 / 前置 / 步骤 / 预期 / 自动化锚点 / 最近结果 | v1.1（2026-12-20：结果列由脚本按日志证据回填） |
+| [02-测试用例/](02-测试用例/) | TC-01 ~ TC-14 共 14 个分册 239 条，每条用例带编号 / 前置 / 步骤 / 预期 / 自动化锚点 / 最近结果 | v1.2（2026-12-21：单轮验收与专项补做后按证据回填） |
 | [03-测试报告/](03-测试报告/) | 按轮次的测试报告，数字段由 `scripts/build_test_report.py` 渲染并自带出处声明 | 按轮次追加 |
 
 ## 报告脚本与证据生成
@@ -18,8 +18,9 @@
 # 再查 P0/P1 锚点或手工执行记录、锚点文件是否存在。缺声明 / 缺日志一律 FAIL，不静默跳过。
 python scripts/build_test_report.py --report docs/testing/03-测试报告/<报告>.md --check
 # 用例「最近结果」回填：每条自动化锚点按日志证据判定（证据层 scripts/test_evidence.py）；--dry-run 只打印
+#   完整证据参数（指向单轮验收与专项补做的归档）见 docs/acceptance/test-round-20261221/backfill_args.sh
 python scripts/build_test_report.py --backfill [--dry-run] --pytest-log ... --e2e-log ... --official-log ... --eval-json ...
-# 用例统计 / 结果分布 / 缺口清单 / 孤儿测试文件（含 tests/contract）
+# 用例统计：结果分布、结果 × 优先级表（报告里的统计表由此生成）、失败与未执行清单、孤儿测试文件（含 tests/contract）
 python scripts/build_test_report.py --stats
 # 模块级覆盖率清单（低于 85% 的模块，供报告列明例外）
 python scripts/build_test_report.py --cov-modules --pytest-serial-log <带覆盖率表的 pytest 日志>
@@ -46,6 +47,8 @@ python scripts/accept_round.py --suite serial-all
 | `latest-verify/checklist.md` | 11-15 | 过时 | 旧 W1–W10 清单，仅 summary 被脚本重渲染 |
 | `tiered-index-s0/` | 12-18 ~ 19 | **现行** | 分级索引 S0–S5 全程留底（最新成文报告）；`serial-all-20261219-200057/` 为终轮串行门禁的汇总与各步日志 |
 | `round9-20261219-ab/`、`parse-matrix-reverify-20261219/` | 12-19 ~ 20 | **现行** | 记忆 A/B 复跑、解析矩阵小场景复验的原始证据（驱动脚本随证据入库） |
+| `test-round-20261220/` | 12-20 ~ 21 | **现行** | 单轮验收 `accept_round.py --suite serial-all` 两次尝试的完整日志；`attempt-010337/` 为一次全 PASS 的权威轮次（pytest `-rA`、e2e list reporter） |
+| `test-round-20261221/` | 12-21 | **现行** | 轮次后专项补做：gitleaks 全历史扫描、git 钩子、时序 / 长文档金标、记忆消融（干净种子）、copilot 真模型、三项性能基线；驱动脚本与回填参数随证据入库 |
 | `wrapup-20261202/收尾清单.md` | 12-02 | 现行 | 深挖工程收口清单 |
 | `eval-20261130-full1/` | 11-30 | 现行 | 阶段 0 全量评测（被 evidence.ts 引用） |
 | `_bench/`、`redesign-v5/` | 12 月 | 现行 | 性能基准数字 / v5 视觉验收截图 |

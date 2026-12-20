@@ -1,0 +1,38 @@
+{
+ "paper_id": "p_1264458b503d",
+ "from_page": 120,
+ "max_batches": 60,
+ "n_all_chunks": 2507,
+ "n_tail_chunks": 1889,
+ "tail_pages": [
+  120,
+  "…",
+  540
+ ],
+ "chars_per_pass": [
+  1294954,
+  1431165,
+  1507252
+ ],
+ "batches_planned": [
+  161870,
+  178896,
+  188407
+ ],
+ "model": "doubao-embedding-vision",
+ "backend_mode": "api",
+ "batches_run": 60,
+ "batches_planned_total": 711,
+ "ok": 60,
+ "rate_429": 92,
+ "errors": 0,
+ "retries": 92,
+ "elapsed_s": 449.2,
+ "latency_mean_s": 0.465,
+ "latency_p50_s": 0.441,
+ "latency_p95_s": 0.548,
+ "per_batch_effective_s": 7.486,
+ "extrapolated_total_batches": 711,
+ "extrapolated_total_s": 5322.5,
+ "generated_at": "2026-12-21 03:06:13"
+}

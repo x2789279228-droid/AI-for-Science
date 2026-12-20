@@ -1,0 +1,10 @@
+qa 时延基线 · data/scholar.db（只读；qa_logs 共 37785 行，最近一条 2026-12-21 01:16:10）
+注意：latency_ms 是 qa/chat 模块一次 LLM 调用的总时长，不是首字延迟（无 TTFT 埋点）
+[24h] 合计 n=0 · p50=— · p95=—
+[7d] 合计 n=4 · p50=— · p95=—
+    doc_mode=paper model=(未记录) · n=2 · p50=— · p95=—（样本 <10，不出分位数）
+    doc_mode=paper model=doubao-seed-2.1-lite · n=2 · p50=— · p95=—（样本 <10，不出分位数）
+[30d] 合计 n=829 · p50=29809ms · p95=90483ms
+    doc_mode=paper model=(未记录) · n=485 · p50=29571ms · p95=94344ms
+    doc_mode=paper model=doubao-seed-2.1-lite · n=344 · p50=30103ms · p95=76231ms
+JSON → docs\acceptance\test-round-20261221\qa-latency\qa_latency.json

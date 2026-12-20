@@ -1,0 +1,11 @@
+[GITLEAKS] gitleaks version: 8.30.1
+[GITLEAKS] HEAD 2548d3d4 · 全部引用上的提交数 211 · 2026-12-21 03:15:03
+[GITLEAKS] 阳性对照·内置默认规则 exit=1（期望 1 = 检出）
+[GITLEAKS] 阳性对照·修复前的仓库配置（2548d3d4） exit=0（期望 1；实际 0 = 零规则，扫描空转）
+[GITLEAKS] 阳性对照·修复后的仓库配置 exit=1（期望 1）
+[GITLEAKS] detect 全历史（修复后的配置） exit=0（期望 0 = 零泄漏）
+[GITLEAKS] detect: 3:15AM INF 208 commits scanned.
+[GITLEAKS] detect: 3:15AM INF no leaks found
+[GITLEAKS] patch 流：40411754 字节 · 211 个提交
+[GITLEAKS] stdin 全历史 patch 流 exit=0（期望 0）
+[GITLEAKS] 真实凭据值核对 exit=0（期望 0 = 0 命中）

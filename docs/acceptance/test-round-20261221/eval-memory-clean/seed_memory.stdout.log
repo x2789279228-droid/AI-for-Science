@@ -1,0 +1,6 @@
+$ py .venv/Scripts/python.exe scripts/seed_memory_demo.py --data-dir D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/seed_mem_clean --out D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/seed_gold_clean
+$ cwd=/d/传智杯/scholar-agent/api · HEAD 2548d3d4 · start 2026-12-21 02:57:58
+[seed] 事件 37 条 / 会话 30 / 边 2 条
+[seed] §七.1 简报自检：PASS — 假设 A 判定结果=refuted（期望 refuted）；位置=past_hypotheses；engine=rule
+[seed] 金标 → D:\传智杯\scholar-agent\scripts\runs\post-round-20261221\seed_gold_clean\seed_gold.json；抽检清单（9 条）→ D:\传智杯\scholar-agent\scripts\runs\post-round-20261221\seed_gold_clean\seed_review_sample.md
+exit=0 · end 2026-12-21 02:58:01 · 4s

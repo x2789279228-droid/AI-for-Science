@@ -1,0 +1,44 @@
+$ C:\Program Files\nodejs\node.EXE D:\传智杯\scholar-agent\web\node_modules\vitest\vitest.mjs run
+(cwd=D:\传智杯\scholar-agent\web)
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/传智杯/scholar-agent/web[39m
+
+ [32m✓[39m features/graph/__tests__/use-graph-insights.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-block-jump.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 93[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-graph-canvas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-pane-sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-graph-data.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-time-machine.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/use-chat-stream.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m features/copilot/__tests__/use-copilot.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-ref-nav.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-full-text-search.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m features/library/__tests__/use-library.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+ [32m✓[39m features/discover/__tests__/use-discover.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 205[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-selection-annotate.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 313[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reader-translate.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 584[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-docir.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 930[2mms[22m[39m
+ [32m✓[39m lib/__tests__/sse.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reading-pos.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-confirm-dialog.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reader-shortcuts.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m lib/__tests__/storage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m lib/__tests__/canvas-palette.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/node-label.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/pure.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/chat-history.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m lib/__tests__/api-surface.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/stream-acc.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m components/chat/__tests__/chat-shared.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m lib/__tests__/tm-stats.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+[2m      Tests [22m [1m[32m202 passed[39m[22m[90m (202)[39m
+[2m   Start at [22m 01:10:17
+[2m   Duration [22m 6.57s[2m (environment 77%, setup 16%, tests 4%, worker 1%, transform 1%, import 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 28 times[39m[2m · 60.20s total, 77% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

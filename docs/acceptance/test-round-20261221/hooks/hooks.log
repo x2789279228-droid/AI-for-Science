@@ -1,0 +1,28 @@
+git 2.54.0.windows.1 · HEAD 2548d3d4 · 2026-12-21 03:15:23
+[HOOK] pre-commit 已安装且与 scripts/hooks/pre-commit 逐字节一致
+[HOOK] pre-push 已安装且与 scripts/hooks/pre-push 逐字节一致
+warning: in the working copy of 'api/tests/_hook_probe_clean.py', LF will be replaced by CRLF the next time Git touches it
+[HOOK] pre-commit 正例 exit=0
+warning: in the working copy of 'api/tests/_hook_probe_clean.py', LF will be replaced by CRLF the next time Git touches it
+[HOOK] pre-commit 负例·ruff exit=1
+    | [pre-commit] ruff 未通过：
+    | F401 [*] `os` imported but unused
+    |  --> tests\_hook_probe_clean.py:1:8
+    |   |
+    | 1 | import os
+    |   |        ^^
+    | help: Remove unused import: `os`
+    |   |
+    |   - import os
+    |   |
+    | 
+    | Found 1 error.
+    | [*] 1 fixable with `--fix`.
+    | [pre-commit] 未通过——修正后重试，或 git commit --no-verify 明知绕过（不建议）
+warning: in the working copy of 'hook_probe_secret.txt', LF will be replaced by CRLF the next time Git touches it
+[HOOK] pre-commit 负例·密钥样式 exit=1
+    | [pre-commit] 疑似密钥样式（gitleaks 兜底扫描）：hook_probe_secret.txt
+    | [pre-commit] 未通过——修正后重试，或 git commit --no-verify 明知绕过（不建议）
+[HOOK] pre-push 实跑 exit=0（耗时 13s）
+    | All checks passed!
+[HOOK] 探针残留：无

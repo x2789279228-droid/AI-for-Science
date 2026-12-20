@@ -1,10 +1,20 @@
-# gitleaks 配置：默认规则全开 + 本仓库必要豁免（测试 fixture 的假 key 形参、文档示例）
+# gitleaks 配置：内置默认规则 + 本仓库必要豁免（文档示例、.env.example 占位）。
+# 注意（DEF-S5-10，2026-12-21）：只要仓库里有本文件，gitleaks 就只读本文件、不再自动继承内置规则——
+# 没有 [[rules]] 又没写 [extend] useDefault 就是零规则，扫描恒为「零泄漏」（8.24 / 8.30.1 实测）。
+# 键名是 extend（单数）；测试里的占位假 key 用行内 `gitleaks:allow` 标注，不整文件豁免。
 title = "meridian scholar-agent"
+
+[extend]
+useDefault = true
 
 [allowlist]
 description = "测试/文档中的占位密钥（非真实凭据）"
 paths = [
   '''docs/.*\.md$''',
   '''\.env\.example$''',
+]
+# 历史提交里的同一占位值没有行内标注（标注只对其所在提交之后的 diff 生效），按字面值精确豁免
+regexes = [
+  '''sk-leak-probe-3f9a''',
 ]
 commits = []

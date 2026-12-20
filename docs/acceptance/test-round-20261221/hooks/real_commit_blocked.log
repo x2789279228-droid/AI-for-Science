@@ -1,0 +1,5 @@
+$ git commit（经已安装的 .git/hooks/pre-commit，未用 --no-verify）· 2026-12-21 03:14:35
+[pre-commit] 疑似密钥样式（gitleaks 兜底扫描）：docs/acceptance/test-round-20261221/gitleaks/run_gitleaks_check.sh
+[pre-commit] 疑似密钥样式（gitleaks 兜底扫描）：docs/acceptance/test-round-20261221/hooks/run_hooks_check.sh
+[pre-commit] 未通过——修正后重试，或 git commit --no-verify 明知绕过（不建议）
+git commit exit=1

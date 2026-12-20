@@ -1,0 +1,4 @@
+$ git rev-list --left-right --count origin/main...HEAD
+(cwd=D:\传智杯\scholar-agent)
+
+0	107

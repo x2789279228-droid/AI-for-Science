@@ -86,7 +86,7 @@ def test_api_key_absent_from_response_surfaces(monkeypatch):
     """在 settings 注入假 key 后探全部会回显配置的只读面：任何响应都不得含 key。"""
     from app.config import settings
 
-    secret = "sk-leak-probe-3f9a"
+    secret = "sk-leak-probe-3f9a"  # gitleaks:allow 测试占位假 key（回显面探针），非真实凭据
     monkeypatch.setattr(settings, "llm_api_key", secret)
     monkeypatch.setattr(settings, "embedding_api_key", secret)
     try:

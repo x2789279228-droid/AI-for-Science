@@ -1,0 +1,42 @@
+$ C:\Program Files\nodejs\node.EXE D:\传智杯\scholar-agent\web\node_modules\next\dist\bin\next build
+(cwd=D:\传智杯\scholar-agent\web)
+
+  ▲ Next.js 14.2.15
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/15) ...
+   Generating static pages (3/15) 
+   Generating static pages (7/15) 
+   Generating static pages (11/15) 
+ ✓ Generating static pages (15/15)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    152 kB          258 kB
+├ ○ /_not-found                          153 B          88.9 kB
+├ ○ /audit                               2.77 kB        99.2 kB
+├ ƒ /chat                                153 B          88.9 kB
+├ ○ /copilot                             11 kB           114 kB
+├ ƒ /diff/[id]                           3.97 kB         107 kB
+├ ○ /discover                            8.74 kB         112 kB
+├ ○ /graph                               14.2 kB         117 kB
+├ ○ /health                              7.01 kB         110 kB
+├ ○ /ideas                               153 B          88.9 kB
+├ ○ /judge                               4.93 kB         100 kB
+├ ○ /library                             7.86 kB         125 kB
+├ ○ /memory                              7.98 kB         104 kB
+├ ○ /reader                              3.45 kB         107 kB
+└ ƒ /reader/[id]                         97.9 kB         218 kB
++ First Load JS shared by all            88.7 kB
+  ├ chunks/2863-bea4e1bb40cc643c.js      31.7 kB
+  ├ chunks/ada6b95f-86c83e247392e8c5.js  53.6 kB
+  └ other shared chunks (total)          3.37 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

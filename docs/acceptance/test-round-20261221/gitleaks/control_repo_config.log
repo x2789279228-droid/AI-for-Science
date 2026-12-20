@@ -1,0 +1,7 @@
+Finding:     REDACTED
+Secret:      REDACTED
+RuleID:      aws-access-token
+Entropy:     3.884184
+
+3:15AM INF scanned ~75 bytes (75 bytes) in 197ms
+3:15AM WRN leaks found: 1

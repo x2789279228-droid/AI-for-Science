@@ -1,0 +1,122 @@
+$ py TEMP=D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/tmp TMP=D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/tmp TMPDIR=D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/tmp .venv/Scripts/python.exe scripts/measure_embed_throughput.py --paper p_1264458b503d --from-page 120 --max-batches 60 --out D:/传智杯/scholar-agent/docs/acceptance/test-round-20261221/embed-throughput/embed_throughput.json
+$ cwd=/d/传智杯/scholar-agent/api · HEAD 2548d3d4 · start 2026-12-21 02:58:31
+paper=p_1264458b503d 全书 2507 块 · 后段(≥p120) 1889 块 · 三套文本字符 [1294954, 1431165, 1507252] · 计划批数 [161870, 178896, 188407]（实测上限 60）
+  batch 14: 429 → 退避 2.0s（attempt 0）
+  batch 14: 429 → 退避 6.0s（attempt 1）
+  batch 15: 429 → 退避 2.0s（attempt 0）
+  batch 15: 429 → 退避 6.0s（attempt 1）
+  batch 16: 429 → 退避 2.0s（attempt 0）
+  batch 16: 429 → 退避 6.0s（attempt 1）
+  batch 17: 429 → 退避 2.0s（attempt 0）
+  batch 17: 429 → 退避 6.0s（attempt 1）
+  batch 18: 429 → 退避 2.0s（attempt 0）
+  batch 18: 429 → 退避 6.0s（attempt 1）
+  batch 19: 429 → 退避 2.0s（attempt 0）
+  batch 19: 429 → 退避 6.0s（attempt 1）
+  batch 20: 429 → 退避 2.0s（attempt 0）
+  batch 20: 429 → 退避 6.0s（attempt 1）
+  batch 21: 429 → 退避 2.0s（attempt 0）
+  batch 21: 429 → 退避 6.0s（attempt 1）
+  batch 22: 429 → 退避 2.0s（attempt 0）
+  batch 22: 429 → 退避 6.0s（attempt 1）
+  batch 23: 429 → 退避 2.0s（attempt 0）
+  batch 23: 429 → 退避 6.0s（attempt 1）
+  batch 24: 429 → 退避 2.0s（attempt 0）
+  batch 24: 429 → 退避 6.0s（attempt 1）
+  … 25/60 批 · 115s · 批均 0.46s · 429×22 err×0
+  batch 25: 429 → 退避 2.0s（attempt 0）
+  batch 25: 429 → 退避 6.0s（attempt 1）
+  batch 26: 429 → 退避 2.0s（attempt 0）
+  batch 26: 429 → 退避 6.0s（attempt 1）
+  batch 27: 429 → 退避 2.0s（attempt 0）
+  batch 27: 429 → 退避 6.0s（attempt 1）
+  batch 28: 429 → 退避 2.0s（attempt 0）
+  batch 28: 429 → 退避 6.0s（attempt 1）
+  batch 29: 429 → 退避 2.0s（attempt 0）
+  batch 29: 429 → 退避 6.0s（attempt 1）
+  batch 30: 429 → 退避 2.0s（attempt 0）
+  batch 30: 429 → 退避 6.0s（attempt 1）
+  batch 31: 429 → 退避 2.0s（attempt 0）
+  batch 31: 429 → 退避 6.0s（attempt 1）
+  batch 32: 429 → 退避 2.0s（attempt 0）
+  batch 32: 429 → 退避 6.0s（attempt 1）
+  batch 33: 429 → 退避 2.0s（attempt 0）
+  batch 33: 429 → 退避 6.0s（attempt 1）
+  batch 34: 429 → 退避 2.0s（attempt 0）
+  batch 34: 429 → 退避 6.0s（attempt 1）
+  batch 35: 429 → 退避 2.0s（attempt 0）
+  batch 35: 429 → 退避 6.0s（attempt 1）
+  batch 36: 429 → 退避 2.0s（attempt 0）
+  batch 36: 429 → 退避 6.0s（attempt 1）
+  batch 37: 429 → 退避 2.0s（attempt 0）
+  batch 37: 429 → 退避 6.0s（attempt 1）
+  batch 38: 429 → 退避 2.0s（attempt 0）
+  batch 38: 429 → 退避 6.0s（attempt 1）
+  batch 39: 429 → 退避 2.0s（attempt 0）
+  batch 39: 429 → 退避 6.0s（attempt 1）
+  batch 40: 429 → 退避 2.0s（attempt 0）
+  batch 40: 429 → 退避 6.0s（attempt 1）
+  batch 41: 429 → 退避 2.0s（attempt 0）
+  batch 41: 429 → 退避 6.0s（attempt 1）
+  batch 42: 429 → 退避 2.0s（attempt 0）
+  batch 42: 429 → 退避 6.0s（attempt 1）
+  batch 43: 429 → 退避 2.0s（attempt 0）
+  batch 43: 429 → 退避 6.0s（attempt 1）
+  batch 44: 429 → 退避 2.0s（attempt 0）
+  batch 44: 429 → 退避 6.0s（attempt 1）
+  batch 45: 429 → 退避 2.0s（attempt 0）
+  batch 45: 429 → 退避 6.0s（attempt 1）
+  batch 46: 429 → 退避 2.0s（attempt 0）
+  batch 46: 429 → 退避 6.0s（attempt 1）
+  batch 47: 429 → 退避 2.0s（attempt 0）
+  batch 47: 429 → 退避 6.0s（attempt 1）
+  batch 48: 429 → 退避 2.0s（attempt 0）
+  batch 48: 429 → 退避 6.0s（attempt 1）
+  batch 49: 429 → 退避 2.0s（attempt 0）
+  batch 49: 429 → 退避 6.0s（attempt 1）
+  … 50/60 批 · 353s · 批均 0.46s · 429×72 err×0
+  batch 50: 429 → 退避 2.0s（attempt 0）
+  batch 50: 429 → 退避 6.0s（attempt 1）
+  batch 51: 429 → 退避 2.0s（attempt 0）
+  batch 51: 429 → 退避 6.0s（attempt 1）
+  batch 52: 429 → 退避 2.0s（attempt 0）
+  batch 52: 429 → 退避 6.0s（attempt 1）
+  batch 53: 429 → 退避 2.0s（attempt 0）
+  batch 53: 429 → 退避 6.0s（attempt 1）
+  batch 54: 429 → 退避 2.0s（attempt 0）
+  batch 54: 429 → 退避 6.0s（attempt 1）
+  batch 55: 429 → 退避 2.0s（attempt 0）
+  batch 55: 429 → 退避 6.0s（attempt 1）
+  batch 56: 429 → 退避 2.0s（attempt 0）
+  batch 56: 429 → 退避 6.0s（attempt 1）
+  batch 57: 429 → 退避 2.0s（attempt 0）
+  batch 57: 429 → 退避 6.0s（attempt 1）
+  batch 58: 429 → 退避 2.0s（attempt 0）
+  batch 58: 429 → 退避 6.0s（attempt 1）
+  batch 59: 429 → 退避 2.0s（attempt 0）
+  batch 59: 429 → 退避 6.0s（attempt 1）
+{
+ "paper_id": "p_1264458b503d",
+ "from_page": 120,
+ "max_batches": 60,
+ "n_all_chunks": 2507,
+ "n_tail_chunks": 1889,
+ "model": "doubao-embedding-vision",
+ "backend_mode": "api",
+ "batches_run": 60,
+ "batches_planned_total": 711,
+ "ok": 60,
+ "rate_429": 92,
+ "errors": 0,
+ "retries": 92,
+ "elapsed_s": 449.2,
+ "latency_mean_s": 0.465,
+ "latency_p50_s": 0.441,
+ "latency_p95_s": 0.548,
+ "per_batch_effective_s": 7.486,
+ "extrapolated_total_batches": 711,
+ "extrapolated_total_s": 5322.5,
+ "generated_at": "2026-12-21 03:06:13"
+}
+JSON → D:/传智杯/scholar-agent/docs/acceptance/test-round-20261221/embed-throughput/embed_throughput.json
+exit=0 · end 2026-12-21 03:06:14 · 463s

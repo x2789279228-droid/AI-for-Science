@@ -1,0 +1,20 @@
+$ py SCHOLAR_DATA_DIR=D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/_isolated .venv/Scripts/python.exe scripts/copilot_live.py --out D:/传智杯/scholar-agent/docs/acceptance/test-round-20261221/copilot-live
+$ cwd=/d/传智杯/scholar-agent/api · HEAD 2548d3d4 · start 2026-12-21 02:58:06
+[32m2026-12-21 02:58:08.188[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-21 02:58:11.854[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-21 02:58:15.838[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-21 02:58:19.341[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-21 02:58:22.607[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-21 02:58:26.135[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+idea：面向低资源场景的高效注意力机制：线性复杂度变体与检索增强的对比研究
+论文：['p_5e84333e8e1d', 'p_62cbcc27247e', 'p_9387136178c3']
+章节 6（实质 6）· References used 3/白名单 60 · body [R#] 3 · 21.2s
+  [PASS] body_refs_subset_references
+  [PASS] references_all_cited
+  [PASS] sections_complete
+  [PASS] substantive_sections
+  [PASS] guardrails_recorded
+
+== copilot_live PASS ==
+已写出：D:\传智杯\scholar-agent\docs\acceptance\test-round-20261221\copilot-live\copilot_live/（framework.md/json + MANUAL_REVIEW.md）
+exit=0 · end 2026-12-21 02:58:29 · 24s

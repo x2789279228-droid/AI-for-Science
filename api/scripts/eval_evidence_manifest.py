@@ -68,25 +68,44 @@ def main() -> int:
     targets += sorted((ROOT / "scripts").glob("seeds_ci.json"))
     targets += sorted((ROOT / "scripts").glob("round6_metrics.json"))
     targets += sorted((ROOT / "scripts").glob("feas_pymupdf_udl.json"))
-    targets += [ROOT / "app" / "agents" / "nodes.py",
-                ROOT / "app" / "agents" / "graph.py",
-                ROOT / "app" / "rag" / "verify.py",
-                ROOT / "app" / "rag" / "answering.py",
-                ROOT / "app" / "api_routes" / "routes.py",
-                ROOT / "app" / "api_routes" / "graph_routes.py"]
+    # 关键源码。R7 拆包后 nodes / answering 已是包：写成目录，展开为其下全部 .py；
+    # 目标不存在时不再静默跳过（此前 nodes.py / answering.py 两个路径失效无人察觉），记入 missing_targets。
+    key_src = [ROOT / "app" / "agents" / "nodes",
+               ROOT / "app" / "agents" / "graph.py",
+               ROOT / "app" / "rag" / "verify.py",
+               ROOT / "app" / "rag" / "answering",
+               ROOT / "app" / "api_routes" / "routes.py",
+               ROOT / "app" / "api_routes" / "graph_routes.py"]
+    targets += key_src
     entries = []
-    for p in targets:
+    missing: list[str] = []
+    seen: set[Path] = set()
+    while targets:
+        p = targets.pop(0)
+        if p in seen:
+            continue
+        seen.add(p)
+        if p.is_dir():
+            targets.extend(sorted(p.glob("*.py")))
+            continue
         if not p.is_file():
+            if p in key_src:
+                missing.append(str(p.relative_to(ROOT.parent)))
             continue
         rel = str(p.relative_to(ROOT.parent))
         entries.append({"path": rel, "bytes": p.stat().st_size,
                         "sha256": sha256_of(p)})
+    if missing:
+        print("[WARN] 关键源码目标不存在（清单未覆盖，需更新脚本里的路径）：")
+        for m in missing:
+            print(f"  missing: {m}")
     manifest = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "algorithm": "sha256",
         "git_head": _git_head(),
         "dirty": _git_dirty() or "",
         "note": "评测证据包：报告数字 ← 这些脚本 × 这份源码 × 这些数据。复核=逐条比对 sha256。",
+        "missing_targets": missing,
         "files": entries,
     }
     dest = Path(__file__).parent / "evidence_manifest.json"

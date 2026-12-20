@@ -73,6 +73,9 @@ def main() -> int:
     from app import cache, db
     from app.config import settings
     from app.rag import indexing
+    from app.rag.indexing import (
+        dense as _dense,  # R7 拆包后查询向量 LRU 在 dense 模块（indexing 只再导出函数）
+    )
 
     db.init_db()
     paper_id = args.paper or eval_gold.pick_paper()
@@ -80,17 +83,17 @@ def main() -> int:
 
     def _clear_caches() -> None:
         cache.clear_all()                     # TTL 缓存（矩阵缓存落地后也在此）
-        indexing._query_vec_cache.clear()     # 查询向量 LRU（非 TTLCache，手动清）
+        _dense._query_vec_cache.clear()     # 查询向量 LRU（非 TTLCache，手动清）
 
     def _warm_query_vec(q: str) -> None:
         """评审 G2：热相位每次迭代先清查询向量缓存、断言为空，再在计时外预热
         当次查询向量——计时段只测缓存命中路径，不混入冷启动嵌入往返。"""
-        indexing._query_vec_cache.clear()
-        assert not indexing._query_vec_cache, "查询向量缓存清空断言失败"
+        _dense._query_vec_cache.clear()
+        assert not _dense._query_vec_cache, "查询向量缓存清空断言失败"
         vec = indexing._query_vector(q)
         assert vec is not None, f"查询向量预热失败: {q[:30]}"
         key = f"{settings.embedding_model}::{q}"   # 缓存键带模型前缀（_query_vector 口径）
-        assert key in indexing._query_vec_cache, "预热后查询向量应已入缓存"
+        assert key in _dense._query_vec_cache, "预热后查询向量应已入缓存"
 
     timings: dict[str, dict] = {}
     report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id,
@@ -102,7 +105,7 @@ def main() -> int:
     # --- 查询向量往返（冷：每次清 LRU） ---
     ms, fails = [], 0
     for i in range(args.runs):
-        indexing._query_vec_cache.clear()
+        _dense._query_vec_cache.clear()
         t0 = time.perf_counter()
         vec = indexing._query_vector(queries[i % len(queries)])
         ms.append((time.perf_counter() - t0) * 1000)
