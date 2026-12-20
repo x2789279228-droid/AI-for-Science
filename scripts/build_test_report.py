@@ -67,6 +67,8 @@ TC_OVERRIDES = {
     "TC-SYS-P009": ("pytest_seconds",),    # pytest 全量 ≤10 分钟
     "TC-SYS-P007": ("build_shared_kb",),   # 首屏共享 JS 体积
     "TC-SYS-P008": ("eval_fast_seconds",),  # eval-fast 耗时
+    # docker 形态冒烟：同一脚本但需要 docker 形态的证据，dev 形态隔离实例的冒烟日志不算
+    "TC-SYS-C011": ("none",),
 }
 
 NUMBERS_TITLE = "## 门禁数字（脚本渲染自日志，勿手写）"

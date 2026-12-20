@@ -1,35 +1,41 @@
 event: meta
-data: {"thread_id": "9b3509a0a5a44a16a7b889598555c171:1", "conversation_id": "9b3509a0a5a44a16a7b889598555c171"}
+data: {"thread_id": "88df2d88204c4120aff906933897d107:1", "conversation_id": "88df2d88204c4120aff906933897d107"}
 event: trace
-data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 3 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文核心研究问题与目标", "论文采用的研究方法", "论文得出的主要结论与贡献"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
+data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 4 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文核心研究主题与目标", "论文采用的研究方法与实验设计", "论文得出的主要研究结论", "论文的创新点与存在的局限性"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
 event: trace
 data: {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}
 event: trace
-data: {"node": "planner", "title": "任务规划", "summary": "3 步 · 1 篇 × 3 面", "payload": {"steps": [{"paper_id": "p_5e63806c2d4a", "query": "研究问题 研究目标 研究目的 拟解决问题 研究意义", "aspect": "论文核心研究问题与目标", "step_id": "s1-1"}, {"paper_id": "p_5e63806c2d4a", "query": "研究方法 研究手段 研究设计 分析方法 研究路径", "aspect": "论文采用的研究方法", "step_id": "s1-2"}, {"paper_id": "p_5e63806c2d4a", "query": "研究结论 主要贡献 研究发现 研究成果 研究价值", "aspect": "论文得出的主要结论与贡献", "step_id": "s1-3"}], "truncated": false}}
+data: {"node": "planner", "title": "任务规划", "summary": "4 步 · 1 篇 × 4 面", "payload": {"steps": [{"paper_id": "p_7b9776c6d95e", "query": "研究主题 研究目标 研究问题 研究方向 研究目的", "aspect": "论文核心研究主题与目标", "step_id": "s1-1"}, {"paper_id": "p_7b9776c6d95e", "query": "研究方法 实验设计 研究方案 实验方案 研究手段", "aspect": "论文采用的研究方法与实验设计", "step_id": "s1-2"}, {"paper_id": "p_7b9776c6d95e", "query": "研究结论 研究结果 研究发现 核心结论 主要结论", "aspect": "论文得出的主要研究结论", "step_id": "s1-3"}, {"paper_id": "p_7b9776c6d95e", "query": "创新点 局限性 研究创新 研究不足 研究缺陷", "aspect": "论文的创新点与存在的局限性", "step_id": "s1-4"}], "truncated": false}}
 event: plan
-data: {"round": 1, "mode": "summary", "steps": [{"step_id": "s1-1", "title": "论文核心研究问题与目标", "aspect": "论文核心研究问题与目标", "paper_id": "p_5e63806c2d4a", "query": "研究问题 研究目标 研究目的 拟解决问题 研究意义"}, {"step_id": "s1-2", "title": "论文采用的研究方法", "aspect": "论文采用的研究方法", "paper_id": "p_5e63806c2d4a", "query": "研究方法 研究手段 研究设计 分析方法 研究路径"}, {"step_id": "s1-3", "title": "论文得出的主要结论与贡献", "aspect": "论文得出的主要结论与贡献", "paper_id": "p_5e63806c2d4a", "query": "研究结论 主要贡献 研究发现 研究成果 研究价值"}]}
+data: {"round": 1, "mode": "summary", "steps": [{"step_id": "s1-1", "title": "论文核心研究主题与目标", "aspect": "论文核心研究主题与目标", "paper_id": "p_7b9776c6d95e", "query": "研究主题 研究目标 研究问题 研究方向 研究目的"}, {"step_id": "s1-2", "title": "论文采用的研究方法与实验设计", "aspect": "论文采用的研究方法与实验设计", "paper_id": "p_7b9776c6d95e", "query": "研究方法 实验设计 研究方案 实验方案 研究手段"}, {"step_id": "s1-3", "title": "论文得出的主要研究结论", "aspect": "论文得出的主要研究结论", "paper_id": "p_7b9776c6d95e", "query": "研究结论 研究结果 研究发现 核心结论 主要结论"}, {"step_id": "s1-4", "title": "论文的创新点与存在的局限性", "aspect": "论文的创新点与存在的局限性", "paper_id": "p_7b9776c6d95e", "query": "创新点 局限性 研究创新 研究不足 研究缺陷"}]}
 event: tool_call
-data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_5e63806c2d4a", "query": "研究问题 研究目标 研究目的 拟解决问题 研究意义", "top_k": 10}}
+data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_7b9776c6d95e", "query": "研究主题 研究目标 研究问题 研究方向 研究目的", "top_k": 10}}
 event: tool_call
-data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_5e63806c2d4a", "query": "研究方法 研究手段 研究设计 分析方法 研究路径", "top_k": 10}}
+data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_7b9776c6d95e", "query": "研究方法 实验设计 研究方案 实验方案 研究手段", "top_k": 10}}
 event: tool_call
-data: {"step_id": "s1-3", "tool": "kb_search", "args": {"paper_id": "p_5e63806c2d4a", "query": "研究结论 主要贡献 研究发现 研究成果 研究价值", "top_k": 10}}
+data: {"step_id": "s1-3", "tool": "kb_search", "args": {"paper_id": "p_7b9776c6d95e", "query": "研究结论 研究结果 研究发现 核心结论 主要结论", "top_k": 10}}
+event: tool_call
+data: {"step_id": "s1-4", "tool": "kb_search", "args": {"paper_id": "p_7b9776c6d95e", "query": "创新点 局限性 研究创新 研究不足 研究缺陷", "top_k": 10}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "研究方法 研究手段 研究设计 分析方法 研究路径 → 1 块", "payload": {"paper_id": "p_5e63806c2d4a", "query": "研究方法 研究手段 研究设计 分析方法 研究路径", "aspect": "论文采用的研究方法", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "创新点 局限性 研究创新 研究不足 研究缺陷 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "创新点 局限性 研究创新 研究不足 研究缺陷", "aspect": "论文的创新点与存在的局限性", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
 event: tool_result
-data: {"step_id": "s1-2", "ok": true, "summary": "研究方法 研究手段 研究设计 分析方法 研究路径 → 1 块", "refs": ["c_0f0606ec82a6"], "elapsed_ms": 581, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+data: {"step_id": "s1-4", "ok": true, "summary": "创新点 局限性 研究创新 研究不足 研究缺陷 → 1 块", "refs": ["c_68068ce8786e"], "elapsed_ms": 614, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "研究结论 主要贡献 研究发现 研究成果 研究价值 → 1 块", "payload": {"paper_id": "p_5e63806c2d4a", "query": "研究结论 主要贡献 研究发现 研究成果 研究价值", "aspect": "论文得出的主要结论与贡献", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "研究方法 实验设计 研究方案 实验方案 研究手段 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "研究方法 实验设计 研究方案 实验方案 研究手段", "aspect": "论文采用的研究方法与实验设计", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
 event: tool_result
-data: {"step_id": "s1-3", "ok": true, "summary": "研究结论 主要贡献 研究发现 研究成果 研究价值 → 1 块", "refs": ["c_0f0606ec82a6"], "elapsed_ms": 602, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+data: {"step_id": "s1-2", "ok": true, "summary": "研究方法 实验设计 研究方案 实验方案 研究手段 → 1 块", "refs": ["c_68068ce8786e"], "elapsed_ms": 633, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "研究问题 研究目标 研究目的 拟解决问题 研究意义 → 1 块", "payload": {"paper_id": "p_5e63806c2d4a", "query": "研究问题 研究目标 研究目的 拟解决问题 研究意义", "aspect": "论文核心研究问题与目标", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "研究结论 研究结果 研究发现 核心结论 主要结论 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "研究结论 研究结果 研究发现 核心结论 主要结论", "aspect": "论文得出的主要研究结论", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
 event: tool_result
-data: {"step_id": "s1-1", "ok": true, "summary": "研究问题 研究目标 研究目的 拟解决问题 研究意义 → 1 块", "refs": ["c_0f0606ec82a6"], "elapsed_ms": 615, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+data: {"step_id": "s1-3", "ok": true, "summary": "研究结论 研究结果 研究发现 核心结论 主要结论 → 1 块", "refs": ["c_68068ce8786e"], "elapsed_ms": 644, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
 event: trace
-data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 3 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 3, "reranked": true}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "研究主题 研究目标 研究问题 研究方向 研究目的 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "研究主题 研究目标 研究问题 研究方向 研究目的", "aspect": "论文核心研究主题与目标", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+event: tool_result
+data: {"step_id": "s1-1", "ok": true, "summary": "研究主题 研究目标 研究问题 研究方向 研究目的 → 1 块", "refs": ["c_68068ce8786e"], "elapsed_ms": 659, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}
+event: trace
+data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 4 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 4, "reranked": true}}
 event: evidence
-data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 3, "hits": [{"chunk_id": "c_0f0606ec82a6", "paper_id": "p_5e63806c2d4a", "section_path": "前言", "score": 0.3081, "rrf": 0.04918, "kind": "figure", "aspect": "论文核心研究问题与目标", "aspects": ["论文得出的主要结论与贡献", "论文核心研究问题与目标", "论文采用的研究方法"], "rerank": 1.0, "text": "[图 f1 · p0 · §前言] （无图注）\n图说明（模型生成）：[示意图] 这是一枚红色科研测试专用章示意图，采用双红色同心圆边框，环内上方印有“科研测试专用章”字样，右下角标注有“2026.1”字样。", "page": 1}]}
+data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 4, "hits": [{"chunk_id": "c_68068ce8786e", "paper_id": "p_7b9776c6d95e", "section_path": "前言", "score": 0.3085, "rrf": 0.065574, "kind": "figure", "aspect": "论文核心研究主题与目标", "aspects": ["论文得出的主要研究结论", "论文核心研究主题与目标", "论文的创新点与存在的局限性", "论文采用的研究方法与实验设计"], "rerank": 1.0, "text": "[图 f1 · p0 · §前言] （无图注）\n图说明（模型生成）：[示意图] 这是一枚红色圆形科研测试专用章，由内外双红圆环构成，环内上方印有“科研测试专用章”字样，右下角标注日期“2026.1”，章内中心区域为空白。", "page": 1}]}
 event: trace
 data: {"node": "verifier", "title": "证据校验", "summary": "通过 · 1 块覆盖全部检索面", "payload": {"sufficient": true}}
 event: verifier
@@ -79,13 +85,15 @@ data: {"text": "、"}
 event: delta
 data: {"text": "摘要"}
 event: delta
-data: {"text": "或"}
+data: {"text": "、"}
 event: delta
-data: {"text": "引言"}
+data: {"text": "图"}
 event: delta
-data: {"text": "部分"}
+data: {"text": "注"}
 event: delta
-data: {"text": "的"}
+data: {"text": "等"}
+event: delta
+data: {"text": "正式"}
 event: delta
 data: {"text": "文本"}
 event: delta
@@ -95,16 +103,146 @@ data: {"text": "后"}
 event: delta
 data: {"text": "再"}
 event: delta
-data: {"text": "进行"}
-event: delta
 data: {"text": "提问"}
 event: delta
 data: {"text": "。"}
+event: delta
+data: {"text": "\n\n"}
+event: delta
+data: {"text": "未能"}
+event: delta
+data: {"text": "回答"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "部分"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "文档"}
+event: delta
+data: {"text": "未"}
+event: delta
+data: {"text": "明确"}
+event: delta
+data: {"text": "说明"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "论文"}
+event: delta
+data: {"text": "核心"}
+event: delta
+data: {"text": "研究"}
+event: delta
+data: {"text": "主题"}
+event: delta
+data: {"text": "与"}
+event: delta
+data: {"text": "目标"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "文档"}
+event: delta
+data: {"text": "未"}
+event: delta
+data: {"text": "明确"}
+event: delta
+data: {"text": "说明"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "论文"}
+event: delta
+data: {"text": "采用"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "研究"}
+event: delta
+data: {"text": "方法"}
+event: delta
+data: {"text": "与"}
+event: delta
+data: {"text": "实验"}
+event: delta
+data: {"text": "设计"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "文档"}
+event: delta
+data: {"text": "未"}
+event: delta
+data: {"text": "明确"}
+event: delta
+data: {"text": "说明"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "论文"}
+event: delta
+data: {"text": "得出"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "主要"}
+event: delta
+data: {"text": "研究"}
+event: delta
+data: {"text": "结论"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "文档"}
+event: delta
+data: {"text": "未"}
+event: delta
+data: {"text": "明确"}
+event: delta
+data: {"text": "说明"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "论文"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "创新"}
+event: delta
+data: {"text": "点"}
+event: delta
+data: {"text": "与"}
+event: delta
+data: {"text": "存在"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "局限性"}
 event: trace
 data: {"node": "responder", "title": "生成回答", "summary": "证据不足拒答 · 已附最近证据供人工判断", "payload": {"mode": "refusal", "claims": 0, "agent": "reader"}}
 event: retrieval
-data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 3, "hits": [{"chunk_id": "c_0f0606ec82a6", "paper_id": "p_5e63806c2d4a", "section_path": "前言", "score": 0.3081, "rrf": 0.04918, "kind": "figure", "aspect": "论文核心研究问题与目标", "aspects": ["论文得出的主要结论与贡献", "论文核心研究问题与目标", "论文采用的研究方法"], "rerank": 1.0, "text": "[图 f1 · p0 · §前言] （无图注）\n图说明（模型生成）：[示意图] 这是一枚红色科研测试专用章示意图，采用双红色同心圆边框，环内上方印有“科研测试专用章”字样，右下角标注有“2026.1”字样。", "page": 1}]}
+data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 4, "hits": [{"chunk_id": "c_68068ce8786e", "paper_id": "p_7b9776c6d95e", "section_path": "前言", "score": 0.3085, "rrf": 0.065574, "kind": "figure", "aspect": "论文核心研究主题与目标", "aspects": ["论文得出的主要研究结论", "论文核心研究主题与目标", "论文的创新点与存在的局限性", "论文采用的研究方法与实验设计"], "rerank": 1.0, "text": "[图 f1 · p0 · §前言] （无图注）\n图说明（模型生成）：[示意图] 这是一枚红色圆形科研测试专用章，由内外双红圆环构成，环内上方印有“科研测试专用章”字样，右下角标注日期“2026.1”，章内中心区域为空白。", "page": 1}]}
 event: final
-data: {"answer": "【未找到依据】检索到的片段无法回答该问题。\n建议：补充论文正文、摘要或引言部分的文本内容后再进行提问。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p1 · §前言 · [图 f1 · p0 · §前言] （无图注）\n图说明（模型生成）：[示意图] 这是一枚红色科研测试专用章示意图，采用双红色同心圆边框，环内上方印有“科研测试专用章”字样，右下角标注有“2026.1”字样。…", "claims": [], "mode": "refusal", "guardrails": ["no_citation_found"], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 3 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文核心研究问题与目标", "论文采用的研究方法", "论文得出的主要结论与贡献"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "3 步 · 1 篇 × 3 面", "payload": {"steps": [{"paper_id": "p_5e63806c2d4a", "query": "研究问题 研究目标 研究目的 拟解决问题 研究意义", "aspect": "论文核心研究问题与目标", "step_id": "s1-1"}, {"paper_id": "p_5e63806c2d4a", "query": "研究方法 研究手段 研究设计 分析方法 研究路径", "aspect": "论文采用的研究方法", "step_id": "s1-2"}, {"paper_id": "p_5e63806c2d4a", "query": "研究结论 主要贡献 研究发现 研究成果 研究价值", "aspect": "论文得出的主要结论与贡献", "step_id": "s1-3"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "研究问题 研究目标 研究目的 拟解决问题 研究意义 → 1 块", "payload": {"paper_id": "p_5e63806c2d4a", "query": "研究问题 研究目标 研究目的 拟解决问题 研究意义", "aspect": "论文核心研究问题与目标", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "retrieve_task", "title": "并行检索", "summary": "研究方法 研究手段 研究设计 分析方法 研究路径 → 1 块", "payload": {"paper_id": "p_5e63806c2d4a", "query": "研究方法 研究手段 研究设计 分析方法 研究路径", "aspect": "论文采用的研究方法", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "retrieve_task", "title": "并行检索", "summary": "研究结论 主要贡献 研究发现 研究成果 研究价值 → 1 块", "payload": {"paper_id": "p_5e63806c2d4a", "query": "研究结论 主要贡献 研究发现 研究成果 研究价值", "aspect": "论文得出的主要结论与贡献", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 3 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 3, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 1 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "证据不足拒答 · 已附最近证据供人工判断", "payload": {"mode": "refusal", "claims": 0, "agent": "reader"}}], "elapsed": 5.6, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "summarize → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 1, "section_path": "前言", "paper_id": "p_5e63806c2d4a", "paper_label": "", "bbox": [0.5625, 0.6321, 1.0, 0.8982], "chunk_id": "c_0f0606ec82a6", "block_ids": [], "kind": "figure", "figure_id": "f1"}}, "thread_id": "9b3509a0a5a44a16a7b889598555c171:1", "conversation_id": "9b3509a0a5a44a16a7b889598555c171"}
+data: {"answer": "【未找到依据】检索到的片段无法回答该问题。\n建议：补充论文正文、摘要、图注等正式文本内容后再提问。\n\n未能回答的部分：\n- 文档未明确说明：论文核心研究主题与目标\n- 文档未明确说明：论文采用的研究方法与实验设计\n- 文档未明确说明：论文得出的主要研究结论\n- 文档未明确说明：论文的创新点与存在的局限性\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p1 · §前言 · [图 f1 · p0 · §前言] （无图注）\n图说明（模型生成）：[示意图] 这是一枚红色圆形科研测试专用章，由内外双红圆环构成，环内上方印有“科研测试专用章”字样，右下角标注日期“2026.1”，章内中心区域为空白。…", "claims": [], "mode": "refusal", "guardrails": ["no_citation_found"], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 4 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文核心研究主题与目标", "论文采用的研究方法与实验设计", "论文得出的主要研究结论", "论文的创新点与存在的局限性"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "4 步 · 1 篇 × 4 面", "payload": {"steps": [{"paper_id": "p_7b9776c6d95e", "query": "研究主题 研究目标 研究问题 研究方向 研究目的", "aspect": "论文核心研究主题与目标", "step_id": "s1-1"}, {"paper_id": "p_7b9776c6d95e", "query": "研究方法 实验设计 研究方案 实验方案 研究手段", "aspect": "论文采用的研究方法与实验设计", "step_id": "s1-2"}, {"paper_id": "p_7b9776c6d95e", "query": "研究结论 研究结果 研究发现 核心结论 主要结论", "aspect": "论文得出的主要研究结论", "step_id": "s1-3"}, {"paper_id": "p_7b9776c6d95e", "query": "创新点 局限性 研究创新 研究不足 研究缺陷", "aspect": "论文的创新点与存在的局限性", "step_id": "s1-4"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "研究主题 研究目标 研究问题 研究方向 研究目的 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "研究主题 研究目标 研究问题 研究方向 研究目的", "aspect": "论文核心研究主题与目标", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "retrieve_task", "title": "并行检索", "summary": "研究方法 实验设计 研究方案 实验方案 研究手段 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "研究方法 实验设计 研究方案 实验方案 研究手段", "aspect": "论文采用的研究方法与实验设计", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "retrieve_task", "title": "并行检索", "summary": "研究结论 研究结果 研究发现 核心结论 主要结论 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "研究结论 研究结果 研究发现 核心结论 主要结论", "aspect": "论文得出的主要研究结论", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "retrieve_task", "title": "并行检索", "summary": "创新点 局限性 研究创新 研究不足 研究缺陷 → 1 块", "payload": {"paper_id": "p_7b9776c6d95e", "query": "创新点 局限性 研究创新 研究不足 研究缺陷", "aspect": "论文的创新点与存在的局限性", "hits": 1, "channels": ["bm25", "dense"], "bm25": 0, "dense": 1}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 4 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 4, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 1 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "证据不足拒答 · 已附最近证据供人工判断", "payload": {"mode": "refusal", "claims": 0, "agent": "reader"}}], "elapsed": 6.5, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "summarize → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 1, "section_path": "前言", "paper_id": "p_7b9776c6d95e", "paper_label": "", "bbox": [0.5625, 0.6321, 1.0, 0.8982], "chunk_id": "c_68068ce8786e", "block_ids": [], "kind": "figure", "figure_id": "f1"}}, "thread_id": "88df2d88204c4120aff906933897d107:1", "conversation_id": "88df2d88204c4120aff906933897d107"}
 event: done
 data: {"temperature": 0.1}

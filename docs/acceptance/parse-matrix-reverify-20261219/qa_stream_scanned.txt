@@ -1,29 +1,29 @@
 event: meta
-data: {"thread_id": "06436f5b402d42d485ae43140a515a0d:1", "conversation_id": "06436f5b402d42d485ae43140a515a0d"}
+data: {"thread_id": "a1698c64f03d447aa3be6b62fe9be070:1", "conversation_id": "a1698c64f03d447aa3be6b62fe9be070"}
 event: trace
-data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文提出的核心方法或技术框架是什么", "论文得出的主要结论或实验结果是什么"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
+data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文提出的核心方法", "论文得出的主要结论"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
 event: trace
 data: {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}
 event: trace
-data: {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_29c81724cbf6", "query": "核心方法 技术框架 模型架构 算法设计 实现方案", "aspect": "论文提出的核心方法或技术框架是什么", "step_id": "s1-1"}, {"paper_id": "p_29c81724cbf6", "query": "主要结论 实验结果 性能指标 消融实验 对比分析", "aspect": "论文得出的主要结论或实验结果是什么", "step_id": "s1-2"}], "truncated": false}}
+data: {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_cec94c7ed233", "query": "论文 核心方法 提出 模型 算法 框架", "aspect": "论文提出的核心方法", "step_id": "s1-1"}, {"paper_id": "p_cec94c7ed233", "query": "论文 主要结论 研究结果 实验结论 总结", "aspect": "论文得出的主要结论", "step_id": "s1-2"}], "truncated": false}}
 event: plan
-data: {"round": 1, "mode": "summary", "steps": [{"step_id": "s1-1", "title": "论文提出的核心方法或技术框架是什么", "aspect": "论文提出的核心方法或技术框架是什么", "paper_id": "p_29c81724cbf6", "query": "核心方法 技术框架 模型架构 算法设计 实现方案"}, {"step_id": "s1-2", "title": "论文得出的主要结论或实验结果是什么", "aspect": "论文得出的主要结论或实验结果是什么", "paper_id": "p_29c81724cbf6", "query": "主要结论 实验结果 性能指标 消融实验 对比分析"}]}
+data: {"round": 1, "mode": "summary", "steps": [{"step_id": "s1-1", "title": "论文提出的核心方法", "aspect": "论文提出的核心方法", "paper_id": "p_cec94c7ed233", "query": "论文 核心方法 提出 模型 算法 框架"}, {"step_id": "s1-2", "title": "论文得出的主要结论", "aspect": "论文得出的主要结论", "paper_id": "p_cec94c7ed233", "query": "论文 主要结论 研究结果 实验结论 总结"}]}
 event: tool_call
-data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_29c81724cbf6", "query": "核心方法 技术框架 模型架构 算法设计 实现方案", "top_k": 10}}
+data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_cec94c7ed233", "query": "论文 核心方法 提出 模型 算法 框架", "top_k": 10}}
 event: tool_call
-data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_29c81724cbf6", "query": "主要结论 实验结果 性能指标 消融实验 对比分析", "top_k": 10}}
+data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_cec94c7ed233", "query": "论文 主要结论 研究结果 实验结论 总结", "top_k": 10}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "核心方法 技术框架 模型架构 算法设计 实现方案 → 10 块", "payload": {"paper_id": "p_29c81724cbf6", "query": "核心方法 技术框架 模型架构 算法设计 实现方案", "aspect": "论文提出的核心方法或技术框架是什么", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "论文 主要结论 研究结果 实验结论 总结 → 10 块", "payload": {"paper_id": "p_cec94c7ed233", "query": "论文 主要结论 研究结果 实验结论 总结", "aspect": "论文得出的主要结论", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
 event: tool_result
-data: {"step_id": "s1-1", "ok": true, "summary": "核心方法 技术框架 模型架构 算法设计 实现方案 → 10 块", "refs": ["c_38c95137f2db", "c_d62521f092de", "c_a247b1480391", "c_db3480c3dd5f", "c_567fcb12ec47", "c_551a8fac8ffe", "c_4e1ebe5f5a92", "c_dc1729f4896c", "c_95dbeb89bf72", "c_8bd0b73b55d5"], "elapsed_ms": 637, "payload": {"hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
+data: {"step_id": "s1-2", "ok": true, "summary": "论文 主要结论 研究结果 实验结论 总结 → 10 块", "refs": ["c_0c9f8496d015", "c_91498eba80ec", "c_5a15627e84ca", "c_ca74ec4d2b7f", "c_dc739d7a7730", "c_591a42079e38", "c_a323c871bd1e", "c_961e20df0ffb", "c_d4b5f0d51d52", "c_904b6f0aeceb"], "elapsed_ms": 595, "payload": {"hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "主要结论 实验结果 性能指标 消融实验 对比分析 → 10 块", "payload": {"paper_id": "p_29c81724cbf6", "query": "主要结论 实验结果 性能指标 消融实验 对比分析", "aspect": "论文得出的主要结论或实验结果是什么", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "论文 核心方法 提出 模型 算法 框架 → 10 块", "payload": {"paper_id": "p_cec94c7ed233", "query": "论文 核心方法 提出 模型 算法 框架", "aspect": "论文提出的核心方法", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
 event: tool_result
-data: {"step_id": "s1-2", "ok": true, "summary": "主要结论 实验结果 性能指标 消融实验 对比分析 → 10 块", "refs": ["c_a247b1480391", "c_dc1729f4896c", "c_95dbeb89bf72", "c_4e1ebe5f5a92", "c_c1b7fe65a1bf", "c_d62521f092de", "c_c28f3c936680", "c_38c95137f2db", "c_551a8fac8ffe", "c_6897f05c6568"], "elapsed_ms": 635, "payload": {"hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
+data: {"step_id": "s1-1", "ok": true, "summary": "论文 核心方法 提出 模型 算法 框架 → 10 块", "refs": ["c_5a15627e84ca", "c_dc739d7a7730", "c_b7740b8d43b5", "c_7ead1c4117e8", "c_14556f53b74b", "c_841528002d1a", "c_2745d2da4e74", "c_f4eaa9658dfc", "c_591a42079e38", "c_d4b5f0d51d52"], "elapsed_ms": 673, "payload": {"hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
 event: trace
-data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 2, "reranked": true}}
+data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位", "payload": {"channels": ["bm25", "dense"], "branch_count": 2, "reranked": true}}
 event: evidence
-data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_95dbeb89bf72", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3095, "rrf": 0.030366, "kind": "detail", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "ader societal impacts, and attempt a preliminary analysis of GPT-3's characteristics in this regard.\nThe remainder of this paper is organized as follows. In Section 2, we describe our approach and methods for training\nGPT-3 and evaluating it. Section 3 presents results on the full range of tasks in ", "page": 4}, {"chunk_id": "c_d62521f092de", "paper_id": "p_29c81724cbf6", "section_path": "Few-shot", "score": 0.3455, "rrf": 0.031281, "kind": "figure", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[图 2.1 · p4 · §Few-shot] Figure 2.1: Zero-shot, one-shot and few-shot, contrasted with traditional fine-tuning. The panels above show\nfour methods for performing  task with a language mdel–fine-tuning is th traditional method", "page": 5}, {"chunk_id": "c_a247b1480391", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3413, "rrf": 0.032266, "kind": "summary", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[章节概览] 1 Introduction（pp.0-3）：Recent years have featured a trend towards pre-trained anguage representations in NLP systems, applied in increasingly\nfexible and task-agnostic ways for downstream transfer. First, single-layer representations were leared using word\nvectors [MCCD13, PSM14] and fed to t", "page": 1}, {"chunk_id": "c_38c95137f2db", "paper_id": "p_29c81724cbf6", "section_path": "2Approach", "score": 0.3474, "rrf": 0.031099, "kind": "summary", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[章节概览] 2Approach（pp.3-3）：Our basic pre-training approach, including model, data, and training, is similar to the process described in [RWC+19],\nwith relatively staighfrward scaling upof the mdel sie, dataset ize and diversit, and lenghof taining.ur u\nof in-context learning is also similar to\\mathrm ", "page": 4}, {"chunk_id": "c_c28f3c936680", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3334, "rrf": 0.014925, "kind": "detail", "aspect": "论文得出的主要结论或实验结果是什么", "aspects": ["论文得出的主要结论或实验结果是什么"], "rerank": 1.0, "text": "stribution and does not generalize well outside it\n[ \\mathrm { Y d C ^ { + } } \\bar { 1 } 9, MPL19].\nThus, the performance of fine-tuned models on specifc benchmarks, even when it is nominally at\nhuman-level, may exaggerate actual performance on the underlying task[ \\mathrm { G S L ^ { + } } 1 8, NK", "page": 1}, {"chunk_id": "c_8bd0b73b55d5", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3084, "rrf": 0.014286, "kind": "detail", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "large supervised training dataset, especially when the process must be repeated\nfor every new task.\nSecond, the potential to exploit spurious correlations in training data fundamentally grows with the expressiveness\nof the model and the narrowness of the training distribution. This can create proble", "page": 1}, {"chunk_id": "c_db3480c3dd5f", "paper_id": "p_29c81724cbf6", "section_path": "Zero-shot", "score": 0.3287, "rrf": 0.015625, "kind": "summary", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[章节概览] Zero-shot（pp.4-4）：The model predicts the answer given only a natural language\ndescription of the task. No gradient updates are performed.\nThe model is trained via repeated gradient updates using a\nlarge corpus of example tasks.", "page": 5}, {"chunk_id": "c_c1b7fe65a1bf", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3493, "rrf": 0.015385, "kind": "detail", "aspect": "论文得出的主要结论或实验结果是什么", "aspects": ["论文得出的主要结论或实验结果是什么"], "rerank": 1.0, "text": "Recent years have featured a trend towards pre-trained anguage representations in NLP systems, applied in increasingly\nfexible and task-agnostic ways for downstream transfer. First, single-layer representations were leared using word\nvectors [MCCD13, PSM14] and fed to task-specifc architectures, the", "page": 1}]}
+data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_dc739d7a7730", "paper_id": "p_cec94c7ed233", "section_path": "1 Introduction", "score": 0.3224, "rrf": 0.031514, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文得出的主要结论", "论文提出的核心方法"], "rerank": 1.0, "text": "ader societal impacts, and attempt a preliminary analysis of GPT-3's characteristics in this regard.\nThe remainder of this paper is organized as follows. In Section 2, we describe our approach and methods for training\nGPT-3 and evaluating it. Section 3 presents results on the full range of tasks in ", "page": 4}, {"chunk_id": "c_f4eaa9658dfc", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.304, "rrf": 0.014706, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文提出的核心方法"], "rerank": 1.0, "text": ", seem like the fairest comparisons to human performance,\nand are important targets for future work.\nSections 2.1-2.3 below give details on our models, training data, and raining prces respectively. Section 2.4 discusse\nthe details of how we do few-shot, one-shot, and zero-shot evaluations.", "page": 5}, {"chunk_id": "c_5a15627e84ca", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.3243, "rrf": 0.032266, "kind": "figure", "aspect": "论文提出的核心方法", "aspects": ["论文得出的主要结论", "论文提出的核心方法"], "rerank": 1.0, "text": "[图 2.1 · p4 · §Few-shot] Figure 2.1: Zero-shot, one-shot and few-shot, contrasted with traditional fine-tuning. The panels above show\nfour methods for performing  task with a language mdel–fine-tuning is th traditional method", "page": 5}, {"chunk_id": "c_841528002d1a", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.3079, "rrf": 0.015152, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文提出的核心方法"], "rerank": 1.0, "text": "nslation example\nin Figure 2.1, a human would likely know what to do from just the text instruction.\nFigure 2.1 shows the four methods using the example of translating English to French. In this paper we focus on\nzero-shot, one-shot and few-shot, with the aim of comparing them not as competing alter", "page": 5}, {"chunk_id": "c_961e20df0ffb", "paper_id": "p_cec94c7ed233", "section_path": "2Approach", "score": 0.2673, "rrf": 0.014706, "kind": "detail", "aspect": "论文得出的主要结论", "aspects": ["论文得出的主要结论"], "rerank": 1.0, "text": "reduced potential to larn an overly narrow distribution from a large but narrow fine-tuning dataset.\nThe main\ndisadvantage is that results from this method have so far been much worse than state-of-the-art fine-tuned\nmodels. Also, a small amount of task specific data is still required. As indicated ", "page": 4}, {"chunk_id": "c_ca74ec4d2b7f", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.2776, "rrf": 0.015625, "kind": "detail", "aspect": "论文得出的主要结论", "aspects": ["论文得出的主要结论"], "rerank": 1.0, "text": "the task description, the model sees a few\nexamples of the task. No gradient updates are performed.\n• Zero-Shot (Os) is the same as one-shot except that no demonstrations are allowed, and the model is only given\na natural language instruction describing the task. This method provides maximum conveni", "page": 5}, {"chunk_id": "c_d4b5f0d51d52", "paper_id": "p_cec94c7ed233", "section_path": "1 Introduction", "score": 0.2979, "rrf": 0.028778, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文得出的主要结论", "论文提出的核心方法"], "rerank": 1.0, "text": "large supervised training dataset, especially when the process must be repeated\nfor every new task.\nSecond, the potential to exploit spurious correlations in training data fundamentally grows with the expressiveness\nof the model and the narrowness of the training distribution. This can create proble", "page": 1}, {"chunk_id": "c_0c9f8496d015", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.2944, "rrf": 0.016393, "kind": "figure", "aspect": "论文得出的主要结论", "aspects": ["论文得出的主要结论"], "rerank": null, "text": "[图 f4 · p4 · §Few-shot] Fine-tuning", "page": 5}]}
 event: trace
 data: {"node": "verifier", "title": "证据校验", "summary": "通过 · 8 块覆盖全部检索面", "payload": {"sufficient": true}}
 event: verifier
@@ -41,9 +41,9 @@ data: {"text": "的"}
 event: delta
 data: {"text": "方法"}
 event: delta
-data: {"text": "相关"}
+data: {"text": "与"}
 event: delta
-data: {"text": "内容"}
+data: {"text": "结论"}
 event: delta
 data: {"text": "\n"}
 event: delta
@@ -53,85 +53,115 @@ data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
+data: {"text": " **"}
+event: delta
+data: {"text": "核心"}
+event: delta
+data: {"text": "方法"}
+event: delta
+data: {"text": "**"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
 data: {"text": " "}
 event: delta
 data: {"text": "论文"}
 event: delta
-data: {"text": "的"}
+data: {"text": "聚焦"}
 event: delta
-data: {"text": "基础"}
-event: delta
-data: {"text": "预"}
-event: delta
-data: {"text": "训练"}
-event: delta
-data: {"text": "方法"}
-event: delta
-data: {"text": "与"}
-event: delta
-data: {"text": "GPT"}
-event: delta
-data: {"text": "-"}
-event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "流程"}
-event: delta
-data: {"text": "类似"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "核心"}
-event: delta
-data: {"text": "是"}
-event: delta
-data: {"text": "对"}
+data: {"text": "语言"}
 event: delta
 data: {"text": "模型"}
 event: delta
-data: {"text": "规模"}
+data: {"text": "的"}
+event: delta
+data: {"text": "三种"}
+event: delta
+data: {"text": "任务"}
+event: delta
+data: {"text": "适配"}
+event: delta
+data: {"text": "设置"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "零"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "（"}
+event: delta
+data: {"text": "zero"}
+event: delta
+data: {"text": "-shot"}
+event: delta
+data: {"text": "）"}
 event: delta
 data: {"text": "、"}
 event: delta
-data: {"text": "数据集"}
+data: {"text": "单"}
 event: delta
-data: {"text": "规模"}
+data: {"text": "样本"}
 event: delta
-data: {"text": "与"}
+data: {"text": "（"}
 event: delta
-data: {"text": "多样性"}
+data: {"text": "one"}
+event: delta
+data: {"text": "-shot"}
+event: delta
+data: {"text": "）"}
 event: delta
 data: {"text": "、"}
 event: delta
-data: {"text": "训练"}
+data: {"text": "少"}
 event: delta
-data: {"text": "时长"}
+data: {"text": "样本"}
 event: delta
-data: {"text": "进行"}
+data: {"text": "（"}
 event: delta
-data: {"text": "直接"}
+data: {"text": "few"}
 event: delta
-data: {"text": "扩展"}
+data: {"text": "-shot"}
+event: delta
+data: {"text": "）"}
 event: delta
 data: {"text": "，"}
 event: delta
-data: {"text": "同时"}
+data: {"text": "并"}
 event: delta
-data: {"text": "采用"}
+data: {"text": "将"}
 event: delta
-data: {"text": "了"}
+data: {"text": "其"}
 event: delta
-data: {"text": "上下文"}
+data: {"text": "与"}
 event: delta
-data: {"text": "学习"}
+data: {"text": "传统"}
 event: delta
-data: {"text": "的"}
+data: {"text": "微调"}
 event: delta
-data: {"text": "思路"}
+data: {"text": "（"}
+event: delta
+data: {"text": "fine"}
+event: delta
+data: {"text": "-t"}
+event: delta
+data: {"text": "uning"}
+event: delta
+data: {"text": "）"}
+event: delta
+data: {"text": "方法"}
+event: delta
+data: {"text": "对比"}
 event: delta
 data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "3"}
+event: delta
+data: {"text": "]["}
 event: delta
 data: {"text": "E"}
 event: delta
@@ -141,83 +171,45 @@ data: {"text": "]"}
 event: delta
 data: {"text": "。"}
 event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "论文"}
-event: delta
-data: {"text": "对比"}
-event: delta
-data: {"text": "了"}
-event: delta
-data: {"text": "四种"}
-event: delta
-data: {"text": "任务"}
-event: delta
-data: {"text": "执行"}
-event: delta
-data: {"text": "范式"}
+data: {"text": "其中"}
 event: delta
 data: {"text": "："}
 event: delta
-data: {"text": "传统"}
+data: {"text": "\n"}
 event: delta
-data: {"text": "微调"}
+data: {"text": "   "}
 event: delta
-data: {"text": "、"}
+data: {"text": " -"}
 event: delta
-data: {"text": "零"}
-event: delta
-data: {"text": "样本"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "单"}
-event: delta
-data: {"text": "样本"}
-event: delta
-data: {"text": "、"}
+data: {"text": " "}
 event: delta
 data: {"text": "少"}
 event: delta
 data: {"text": "样本"}
 event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "其中"}
-event: delta
-data: {"text": "零"}
-event: delta
-data: {"text": "样本"}
-event: delta
-data: {"text": "模式"}
+data: {"text": "设置"}
 event: delta
 data: {"text": "下"}
 event: delta
+data: {"text": "，"}
+event: delta
 data: {"text": "模型"}
 event: delta
-data: {"text": "仅"}
+data: {"text": "会"}
 event: delta
-data: {"text": "通过"}
-event: delta
-data: {"text": "自然"}
-event: delta
-data: {"text": "语言"}
-event: delta
-data: {"text": "描述"}
+data: {"text": "收到"}
 event: delta
 data: {"text": "任务"}
 event: delta
-data: {"text": "给出"}
+data: {"text": "描述"}
 event: delta
-data: {"text": "预测"}
+data: {"text": "以及"}
+event: delta
+data: {"text": "少量"}
+event: delta
+data: {"text": "任务"}
+event: delta
+data: {"text": "示例"}
 event: delta
 data: {"text": "，"}
 event: delta
@@ -231,35 +223,293 @@ data: {"text": "梯度"}
 event: delta
 data: {"text": "更新"}
 event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "6"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "；"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " -"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "零"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "设置"}
+event: delta
+data: {"text": "下"}
+event: delta
 data: {"text": "，"}
 event: delta
-data: {"text": "模型"}
+data: {"text": "不"}
 event: delta
-data: {"text": "本身"}
+data: {"text": "允许"}
 event: delta
-data: {"text": "是"}
+data: {"text": "提供"}
 event: delta
-data: {"text": "通过"}
+data: {"text": "任何"}
 event: delta
-data: {"text": "大量"}
-event: delta
-data: {"text": "任务"}
+data: {"text": "演示"}
 event: delta
 data: {"text": "示例"}
 event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "仅"}
+event: delta
+data: {"text": "向"}
+event: delta
+data: {"text": "模型"}
+event: delta
+data: {"text": "给出"}
+event: delta
+data: {"text": "描述"}
+event: delta
+data: {"text": "任务"}
+event: delta
 data: {"text": "的"}
 event: delta
-data: {"text": "重复"}
+data: {"text": "自然"}
 event: delta
-data: {"text": "梯度"}
+data: {"text": "语言"}
 event: delta
-data: {"text": "更新"}
+data: {"text": "指令"}
 event: delta
-data: {"text": "完成"}
+data: {"text": "["}
 event: delta
-data: {"text": "训练"}
+data: {"text": "E"}
+event: delta
+data: {"text": "6"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "。"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "论文"}
+event: delta
+data: {"text": "将"}
+event: delta
+data: {"text": "这"}
+event: delta
+data: {"text": "三种"}
+event: delta
+data: {"text": "设置"}
+event: delta
+data: {"text": "视为"}
+event: delta
+data: {"text": "不同"}
 event: delta
 data: {"text": "的"}
+event: delta
+data: {"text": "问题"}
+event: delta
+data: {"text": "场景"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "而非"}
+event: delta
+data: {"text": "相互"}
+event: delta
+data: {"text": "竞争"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "替代"}
+event: delta
+data: {"text": "方案"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "它们"}
+event: delta
+data: {"text": "在"}
+event: delta
+data: {"text": "特定"}
+event: delta
+data: {"text": "基准"}
+event: delta
+data: {"text": "性能"}
+event: delta
+data: {"text": "与"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "效率"}
+event: delta
+data: {"text": "之间"}
+event: delta
+data: {"text": "提供"}
+event: delta
+data: {"text": "不同"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "权衡"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "4"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "。"}
+event: delta
+data: {"text": "\n\n"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "."}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": " **"}
+event: delta
+data: {"text": "主要"}
+event: delta
+data: {"text": "结论"}
+event: delta
+data: {"text": "**"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " -"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "论文"}
+event: delta
+data: {"text": "特别"}
+event: delta
+data: {"text": "强调"}
+event: delta
+data: {"text": "少"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "结果"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "因为"}
+event: delta
+data: {"text": "其中"}
+event: delta
+data: {"text": "许多"}
+event: delta
+data: {"text": "结果"}
+event: delta
+data: {"text": "仅"}
+event: delta
+data: {"text": "略"}
+event: delta
+data: {"text": "逊"}
+event: delta
+data: {"text": "于"}
+event: delta
+data: {"text": "当前"}
+event: delta
+data: {"text": "最优"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "微调"}
+event: delta
+data: {"text": "模型"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "4"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "；"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " -"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "从"}
+event: delta
+data: {"text": "与"}
+event: delta
+data: {"text": "人类"}
+event: delta
+data: {"text": "表现"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "公平"}
+event: delta
+data: {"text": "对比"}
+event: delta
+data: {"text": "角度"}
+event: delta
+data: {"text": "看"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "单"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "甚至"}
+event: delta
+data: {"text": "零"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "是"}
+event: delta
+data: {"text": "更"}
+event: delta
+data: {"text": "合适"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "对比"}
+event: delta
+data: {"text": "对象"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "也是"}
+event: delta
+data: {"text": "未来"}
+event: delta
+data: {"text": "工作"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "重要"}
+event: delta
+data: {"text": "目标"}
 event: delta
 data: {"text": "["}
 event: delta
@@ -271,127 +521,351 @@ data: {"text": "]["}
 event: delta
 data: {"text": "E"}
 event: delta
-data: {"text": "7"}
+data: {"text": "4"}
 event: delta
 data: {"text": "]"}
 event: delta
-data: {"text": "。"}
+data: {"text": "；"}
 event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "3"}
+data: {"text": "   "}
 event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
+data: {"text": " -"}
 event: delta
 data: {"text": " "}
 event: delta
-data: {"text": "论文"}
+data: {"text": "零"}
 event: delta
-data: {"text": "梳理"}
+data: {"text": "样本"}
 event: delta
-data: {"text": "了"}
+data: {"text": "设置"}
 event: delta
-data: {"text": "N"}
+data: {"text": "具备"}
 event: delta
-data: {"text": "LP"}
-event: delta
-data: {"text": "领域"}
-event: delta
-data: {"text": "预"}
-event: delta
-data: {"text": "训练"}
-event: delta
-data: {"text": "语言"}
-event: delta
-data: {"text": "表征"}
+data: {"text": "最高"}
 event: delta
 data: {"text": "的"}
 event: delta
-data: {"text": "发展"}
-event: delta
-data: {"text": "脉络"}
-event: delta
-data: {"text": "："}
-event: delta
-data: {"text": "从"}
-event: delta
-data: {"text": "早期"}
-event: delta
-data: {"text": "词"}
-event: delta
-data: {"text": "向量"}
-event: delta
-data: {"text": "搭配"}
-event: delta
-data: {"text": "任务"}
-event: delta
-data: {"text": "专属"}
-event: delta
-data: {"text": "架构"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "到"}
-event: delta
-data: {"text": "多层"}
-event: delta
-data: {"text": "循环"}
-event: delta
-data: {"text": "神经网络"}
-event: delta
-data: {"text": "构建"}
-event: delta
-data: {"text": "上下文"}
-event: delta
-data: {"text": "表征"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "再"}
-event: delta
-data: {"text": "到"}
-event: delta
-data: {"text": "预"}
-event: delta
-data: {"text": "训练"}
-event: delta
-data: {"text": "循环"}
-event: delta
-data: {"text": "/"}
-event: delta
-data: {"text": "Transformer"}
-event: delta
-data: {"text": "语言"}
-event: delta
-data: {"text": "模型"}
-event: delta
-data: {"text": "直接"}
-event: delta
-data: {"text": "微调"}
+data: {"text": "便利性"}
 event: delta
 data: {"text": "、"}
 event: delta
-data: {"text": "无需"}
-event: delta
-data: {"text": "任务"}
-event: delta
-data: {"text": "专属"}
-event: delta
-data: {"text": "架构"}
+data: {"text": "潜在"}
 event: delta
 data: {"text": "的"}
 event: delta
-data: {"text": "演进"}
+data: {"text": "鲁"}
 event: delta
-data: {"text": "路径"}
+data: {"text": "棒"}
+event: delta
+data: {"text": "性"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "且"}
+event: delta
+data: {"text": "可"}
+event: delta
+data: {"text": "避免"}
+event: delta
+data: {"text": "虚假"}
+event: delta
+data: {"text": "相关"}
+event: delta
+data: {"text": "（"}
+event: delta
+data: {"text": "除非"}
+event: delta
+data: {"text": "这类"}
+event: delta
+data: {"text": "相关"}
+event: delta
+data: {"text": "在"}
+event: delta
+data: {"text": "大规模"}
+event: delta
+data: {"text": "预"}
+event: delta
+data: {"text": "训练"}
+event: delta
+data: {"text": "语"}
+event: delta
+data: {"text": "料"}
+event: delta
+data: {"text": "中"}
+event: delta
+data: {"text": "广泛"}
+event: delta
+data: {"text": "存在"}
+event: delta
+data: {"text": "）"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "但"}
+event: delta
+data: {"text": "同时"}
+event: delta
+data: {"text": "也是"}
+event: delta
+data: {"text": "最"}
+event: delta
+data: {"text": "具"}
+event: delta
+data: {"text": "挑战性"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "设置"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "部分"}
+event: delta
+data: {"text": "场景"}
+event: delta
+data: {"text": "下"}
+event: delta
+data: {"text": "甚至"}
+event: delta
+data: {"text": "对"}
+event: delta
+data: {"text": "人类"}
+event: delta
+data: {"text": "而言"}
+event: delta
+data: {"text": "也"}
+event: delta
+data: {"text": "难以"}
+event: delta
+data: {"text": "在"}
+event: delta
+data: {"text": "无"}
+event: delta
+data: {"text": "示例"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "情况下"}
+event: delta
+data: {"text": "理解"}
+event: delta
+data: {"text": "任务"}
+event: delta
+data: {"text": "格式"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "属于"}
+event: delta
+data: {"text": "“"}
+event: delta
+data: {"text": "不公平"}
+event: delta
+data: {"text": "地"}
+event: delta
+data: {"text": "困难"}
+event: delta
+data: {"text": "”"}
 event: delta
 data: {"text": "["}
 event: delta
 data: {"text": "E"}
 event: delta
-data: {"text": "8"}
+data: {"text": "6"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "；"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " -"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "少"}
+event: delta
+data: {"text": "样本"}
+event: delta
+data: {"text": "学习"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "主要"}
+event: delta
+data: {"text": "缺点"}
+event: delta
+data: {"text": "是"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "目前"}
+event: delta
+data: {"text": "该"}
+event: delta
+data: {"text": "方法"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "结果"}
+event: delta
+data: {"text": "远"}
+event: delta
+data: {"text": "差"}
+event: delta
+data: {"text": "于"}
+event: delta
+data: {"text": "当前"}
+event: delta
+data: {"text": "最优"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "微调"}
+event: delta
+data: {"text": "模型"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "且"}
+event: delta
+data: {"text": "仍"}
+event: delta
+data: {"text": "需要"}
+event: delta
+data: {"text": "少量"}
+event: delta
+data: {"text": "任务"}
+event: delta
+data: {"text": "特定"}
+event: delta
+data: {"text": "数据"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "5"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "；"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " -"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "传统"}
+event: delta
+data: {"text": "预"}
+event: delta
+data: {"text": "训练"}
+event: delta
+data: {"text": "加"}
+event: delta
+data: {"text": "微调"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "范式"}
+event: delta
+data: {"text": "存在"}
+event: delta
+data: {"text": "局限"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "模型"}
+event: delta
+data: {"text": "在"}
+event: delta
+data: {"text": "非常"}
+event: delta
+data: {"text": "狭窄"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "任务"}
+event: delta
+data: {"text": "分布"}
+event: delta
+data: {"text": "上"}
+event: delta
+data: {"text": "微调"}
+event: delta
+data: {"text": "时"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "容易"}
+event: delta
+data: {"text": "过度"}
+event: delta
+data: {"text": "拟合"}
+event: delta
+data: {"text": "训练"}
+event: delta
+data: {"text": "分布"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "分布"}
+event: delta
+data: {"text": "外"}
+event: delta
+data: {"text": "泛"}
+event: delta
+data: {"text": "化"}
+event: delta
+data: {"text": "能力"}
+event: delta
+data: {"text": "较差"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "且"}
+event: delta
+data: {"text": "更大"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "模型"}
+event: delta
+data: {"text": "并不"}
+event: delta
+data: {"text": "一定"}
+event: delta
+data: {"text": "能"}
+event: delta
+data: {"text": "带来"}
+event: delta
+data: {"text": "更好"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "分布"}
+event: delta
+data: {"text": "外"}
+event: delta
+data: {"text": "泛"}
+event: delta
+data: {"text": "化"}
+event: delta
+data: {"text": "效果"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "7"}
 event: delta
 data: {"text": "]"}
 event: delta
@@ -413,11 +887,7 @@ data: {"text": "部分"}
 event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
+data: {"text": "-"}
 event: delta
 data: {"text": " "}
 event: delta
@@ -437,27 +907,53 @@ data: {"text": "提出"}
 event: delta
 data: {"text": "的"}
 event: delta
-data: {"text": "完整"}
-event: delta
 data: {"text": "核心"}
 event: delta
-data: {"text": "技术"}
-event: delta
-data: {"text": "框架"}
+data: {"text": "方法"}
 event: delta
 data: {"text": "的"}
 event: delta
-data: {"text": "全部"}
+data: {"text": "完整"}
+event: delta
+data: {"text": "技术"}
 event: delta
 data: {"text": "细节"}
 event: delta
+data: {"text": "（"}
+event: delta
+data: {"text": "如"}
+event: delta
+data: {"text": "模型"}
+event: delta
+data: {"text": "规模"}
+event: delta
+data: {"text": "、"}
+event: delta
+data: {"text": "训练"}
+event: delta
+data: {"text": "数据"}
+event: delta
+data: {"text": "构成"}
+event: delta
+data: {"text": "、"}
+event: delta
+data: {"text": "训练"}
+event: delta
+data: {"text": "流程"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "具体"}
+event: delta
+data: {"text": "参数"}
+event: delta
+data: {"text": "）"}
+event: delta
+data: {"text": "。"}
+event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
+data: {"text": "-"}
 event: delta
 data: {"text": " "}
 event: delta
@@ -473,30 +969,36 @@ data: {"text": "："}
 event: delta
 data: {"text": "论文"}
 event: delta
-data: {"text": "得出"}
+data: {"text": "在"}
 event: delta
-data: {"text": "的"}
+data: {"text": "全"}
 event: delta
-data: {"text": "主要"}
+data: {"text": "范围"}
 event: delta
-data: {"text": "结论"}
+data: {"text": "任务"}
 event: delta
-data: {"text": "或"}
-event: delta
-data: {"text": "实验"}
-event: delta
-data: {"text": "结果"}
+data: {"text": "上"}
 event: delta
 data: {"text": "的"}
 event: delta
 data: {"text": "具体"}
 event: delta
-data: {"text": "内容"}
+data: {"text": "实验"}
+event: delta
+data: {"text": "结果"}
+event: delta
+data: {"text": "与"}
+event: delta
+data: {"text": "量化"}
+event: delta
+data: {"text": "结论"}
+event: delta
+data: {"text": "。"}
 event: trace
-data: {"node": "responder", "title": "生成回答", "summary": "生成式 · 5 条论断 · L1-L4 校验完成", "payload": {"mode": "generative", "claims": 5, "agent": "reader"}}
+data: {"node": "responder", "title": "生成回答", "summary": "生成式 · 13 条论断 · L1-L4 校验完成 · 2 条无支撑", "payload": {"mode": "generative", "claims": 13, "agent": "reader"}}
 event: retrieval
-data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_95dbeb89bf72", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3095, "rrf": 0.030366, "kind": "detail", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "ader societal impacts, and attempt a preliminary analysis of GPT-3's characteristics in this regard.\nThe remainder of this paper is organized as follows. In Section 2, we describe our approach and methods for training\nGPT-3 and evaluating it. Section 3 presents results on the full range of tasks in ", "page": 4}, {"chunk_id": "c_d62521f092de", "paper_id": "p_29c81724cbf6", "section_path": "Few-shot", "score": 0.3455, "rrf": 0.031281, "kind": "figure", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[图 2.1 · p4 · §Few-shot] Figure 2.1: Zero-shot, one-shot and few-shot, contrasted with traditional fine-tuning. The panels above show\nfour methods for performing  task with a language mdel–fine-tuning is th traditional method", "page": 5}, {"chunk_id": "c_a247b1480391", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3413, "rrf": 0.032266, "kind": "summary", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[章节概览] 1 Introduction（pp.0-3）：Recent years have featured a trend towards pre-trained anguage representations in NLP systems, applied in increasingly\nfexible and task-agnostic ways for downstream transfer. First, single-layer representations were leared using word\nvectors [MCCD13, PSM14] and fed to t", "page": 1}, {"chunk_id": "c_38c95137f2db", "paper_id": "p_29c81724cbf6", "section_path": "2Approach", "score": 0.3474, "rrf": 0.031099, "kind": "summary", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文得出的主要结论或实验结果是什么", "论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[章节概览] 2Approach（pp.3-3）：Our basic pre-training approach, including model, data, and training, is similar to the process described in [RWC+19],\nwith relatively staighfrward scaling upof the mdel sie, dataset ize and diversit, and lenghof taining.ur u\nof in-context learning is also similar to\\mathrm ", "page": 4}, {"chunk_id": "c_c28f3c936680", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3334, "rrf": 0.014925, "kind": "detail", "aspect": "论文得出的主要结论或实验结果是什么", "aspects": ["论文得出的主要结论或实验结果是什么"], "rerank": 1.0, "text": "stribution and does not generalize well outside it\n[ \\mathrm { Y d C ^ { + } } \\bar { 1 } 9, MPL19].\nThus, the performance of fine-tuned models on specifc benchmarks, even when it is nominally at\nhuman-level, may exaggerate actual performance on the underlying task[ \\mathrm { G S L ^ { + } } 1 8, NK", "page": 1}, {"chunk_id": "c_8bd0b73b55d5", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3084, "rrf": 0.014286, "kind": "detail", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "large supervised training dataset, especially when the process must be repeated\nfor every new task.\nSecond, the potential to exploit spurious correlations in training data fundamentally grows with the expressiveness\nof the model and the narrowness of the training distribution. This can create proble", "page": 1}, {"chunk_id": "c_db3480c3dd5f", "paper_id": "p_29c81724cbf6", "section_path": "Zero-shot", "score": 0.3287, "rrf": 0.015625, "kind": "summary", "aspect": "论文提出的核心方法或技术框架是什么", "aspects": ["论文提出的核心方法或技术框架是什么"], "rerank": 1.0, "text": "[章节概览] Zero-shot（pp.4-4）：The model predicts the answer given only a natural language\ndescription of the task. No gradient updates are performed.\nThe model is trained via repeated gradient updates using a\nlarge corpus of example tasks.", "page": 5}, {"chunk_id": "c_c1b7fe65a1bf", "paper_id": "p_29c81724cbf6", "section_path": "1 Introduction", "score": 0.3493, "rrf": 0.015385, "kind": "detail", "aspect": "论文得出的主要结论或实验结果是什么", "aspects": ["论文得出的主要结论或实验结果是什么"], "rerank": 1.0, "text": "Recent years have featured a trend towards pre-trained anguage representations in NLP systems, applied in increasingly\nfexible and task-agnostic ways for downstream transfer. First, single-layer representations were leared using word\nvectors [MCCD13, PSM14] and fed to task-specifc architectures, the", "page": 1}]}
+data: {"channels": ["bm25", "dense"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_dc739d7a7730", "paper_id": "p_cec94c7ed233", "section_path": "1 Introduction", "score": 0.3224, "rrf": 0.031514, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文得出的主要结论", "论文提出的核心方法"], "rerank": 1.0, "text": "ader societal impacts, and attempt a preliminary analysis of GPT-3's characteristics in this regard.\nThe remainder of this paper is organized as follows. In Section 2, we describe our approach and methods for training\nGPT-3 and evaluating it. Section 3 presents results on the full range of tasks in ", "page": 4}, {"chunk_id": "c_f4eaa9658dfc", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.304, "rrf": 0.014706, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文提出的核心方法"], "rerank": 1.0, "text": ", seem like the fairest comparisons to human performance,\nand are important targets for future work.\nSections 2.1-2.3 below give details on our models, training data, and raining prces respectively. Section 2.4 discusse\nthe details of how we do few-shot, one-shot, and zero-shot evaluations.", "page": 5}, {"chunk_id": "c_5a15627e84ca", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.3243, "rrf": 0.032266, "kind": "figure", "aspect": "论文提出的核心方法", "aspects": ["论文得出的主要结论", "论文提出的核心方法"], "rerank": 1.0, "text": "[图 2.1 · p4 · §Few-shot] Figure 2.1: Zero-shot, one-shot and few-shot, contrasted with traditional fine-tuning. The panels above show\nfour methods for performing  task with a language mdel–fine-tuning is th traditional method", "page": 5}, {"chunk_id": "c_841528002d1a", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.3079, "rrf": 0.015152, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文提出的核心方法"], "rerank": 1.0, "text": "nslation example\nin Figure 2.1, a human would likely know what to do from just the text instruction.\nFigure 2.1 shows the four methods using the example of translating English to French. In this paper we focus on\nzero-shot, one-shot and few-shot, with the aim of comparing them not as competing alter", "page": 5}, {"chunk_id": "c_961e20df0ffb", "paper_id": "p_cec94c7ed233", "section_path": "2Approach", "score": 0.2673, "rrf": 0.014706, "kind": "detail", "aspect": "论文得出的主要结论", "aspects": ["论文得出的主要结论"], "rerank": 1.0, "text": "reduced potential to larn an overly narrow distribution from a large but narrow fine-tuning dataset.\nThe main\ndisadvantage is that results from this method have so far been much worse than state-of-the-art fine-tuned\nmodels. Also, a small amount of task specific data is still required. As indicated ", "page": 4}, {"chunk_id": "c_ca74ec4d2b7f", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.2776, "rrf": 0.015625, "kind": "detail", "aspect": "论文得出的主要结论", "aspects": ["论文得出的主要结论"], "rerank": 1.0, "text": "the task description, the model sees a few\nexamples of the task. No gradient updates are performed.\n• Zero-Shot (Os) is the same as one-shot except that no demonstrations are allowed, and the model is only given\na natural language instruction describing the task. This method provides maximum conveni", "page": 5}, {"chunk_id": "c_d4b5f0d51d52", "paper_id": "p_cec94c7ed233", "section_path": "1 Introduction", "score": 0.2979, "rrf": 0.028778, "kind": "detail", "aspect": "论文提出的核心方法", "aspects": ["论文得出的主要结论", "论文提出的核心方法"], "rerank": 1.0, "text": "large supervised training dataset, especially when the process must be repeated\nfor every new task.\nSecond, the potential to exploit spurious correlations in training data fundamentally grows with the expressiveness\nof the model and the narrowness of the training distribution. This can create proble", "page": 1}, {"chunk_id": "c_0c9f8496d015", "paper_id": "p_cec94c7ed233", "section_path": "Few-shot", "score": 0.2944, "rrf": 0.016393, "kind": "figure", "aspect": "论文得出的主要结论", "aspects": ["论文得出的主要结论"], "rerank": null, "text": "[图 f4 · p4 · §Few-shot] Fine-tuning", "page": 5}]}
 event: final
-data: {"answer": "### 可回答的方法相关内容\n1.  论文的基础预训练方法与GPT-2的流程类似，核心是对模型规模、数据集规模与多样性、训练时长进行直接扩展，同时采用了上下文学习的思路[E4]。\n2.  论文对比了四种任务执行范式：传统微调、零样本、单样本、少样本，其中零样本模式下模型仅通过自然语言描述任务给出预测，全程不执行梯度更新，模型本身是通过大量任务示例的重复梯度更新完成训练的[E2][E7]。\n3.  论文梳理了NLP领域预训练语言表征的发展脉络：从早期词向量搭配任务专属架构，到多层循环神经网络构建上下文表征，再到预训练循环/Transformer语言模型直接微调、无需任务专属架构的演进路径[E8]。\n\n### 未能回答的部分\n1.  文档未明确说明：论文提出的完整核心技术框架的全部细节\n2.  文档未明确说明：论文得出的主要结论或实验结果的具体内容", "claims": [{"text": "论文的基础预训练方法与GPT-2的流程类似，核心是对模型规模、数据集规模与多样性、训练时长进行直接扩展，同时采用了上下文学习的思路。", "status": "supported", "support": [{"eid": "E4", "page": 4, "section_path": "2Approach", "chunk_id": "c_38c95137f2db", "quote": "Our basic pre-training approach, including model, data, and training, is similar to the process described in [RWC+19], with relatively staighfrward scaling upof the mdel sie, dataset ize and diversit, and lenghof taining.ur u of in-context learning is also similar to", "block_id": "b22", "block_bbox": [0.116, 0.4053, 0.884, 0.5025]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "论文对比了四种任务执行范式：传统微调、零样本、单样本、少样本。", "status": "supported", "support": [{"eid": "E2", "page": 5, "section_path": "Few-shot", "chunk_id": "c_d62521f092de", "quote": "Zero-shot, one-shot and few-shot, contrasted with traditional fine-tuning. The panels above show four methods for performing task with a language mdel–fine-tuning is th traditional method"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "零样本模式下模型仅通过自然语言描述任务给出预测，全程不执行梯度更新。", "status": "supported", "support": [{"eid": "E7", "page": 5, "section_path": "Zero-shot", "chunk_id": "c_db3480c3dd5f", "quote": "The model predicts the answer given only a natural language description of the task. No gradient updates are performed.", "block_id": "b27", "block_bbox": [0.1928, 0.1313, 0.4526, 0.1528]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "模型本身是通过大量任务示例的重复梯度更新完成训练的。", "status": "supported", "support": [{"eid": "E7", "page": 5, "section_path": "Zero-shot", "chunk_id": "c_db3480c3dd5f", "quote": "The model is trained via repeated gradient updates using a large corpus of example tasks.", "block_id": "b28", "block_bbox": [0.5212, 0.1313, 0.7745, 0.1528]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "论文梳理了NLP领域预训练语言表征的发展脉络：从早期词向量搭配任务专属架构，到多层循环神经网络构建上下文表征，再到预训练循环/Transformer语言模型直接微调、无需任务专属架构的演进路径。", "status": "supported", "support": [{"eid": "E8", "page": 1, "section_path": "1 Introduction", "chunk_id": "c_c1b7fe65a1bf", "quote": "First, single-layer representations were leared using word vectors [MCCD13, PSM14] and fed to task-specifc architectures, then RNNs with multiple layers of representations and contextual state were used to form stronger representations [DL15, MBXS17, PNZtY18] (though stil applied to task-specific architectures), and more recently pre-trained recurrent or transformer language models[ VSP+i7 ]have been directly fine-tuned, entirely removing the need for task-specific architectures [RNSS 18, DCLT18, HR18].", "block_id": "b2", "block_bbox": [0.1144, 0.1237, 0.8824, 0.2071], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}], "mode": "generative", "guardrails": [], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文提出的核心方法或技术框架是什么", "论文得出的主要结论或实验结果是什么"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_29c81724cbf6", "query": "核心方法 技术框架 模型架构 算法设计 实现方案", "aspect": "论文提出的核心方法或技术框架是什么", "step_id": "s1-1"}, {"paper_id": "p_29c81724cbf6", "query": "主要结论 实验结果 性能指标 消融实验 对比分析", "aspect": "论文得出的主要结论或实验结果是什么", "step_id": "s1-2"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "核心方法 技术框架 模型架构 算法设计 实现方案 → 10 块", "payload": {"paper_id": "p_29c81724cbf6", "query": "核心方法 技术框架 模型架构 算法设计 实现方案", "aspect": "论文提出的核心方法或技术框架是什么", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}, {"node": "retrieve_task", "title": "并行检索", "summary": "主要结论 实验结果 性能指标 消融实验 对比分析 → 10 块", "payload": {"paper_id": "p_29c81724cbf6", "query": "主要结论 实验结果 性能指标 消融实验 对比分析", "aspect": "论文得出的主要结论或实验结果是什么", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 2, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 8 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "生成式 · 5 条论断 · L1-L4 校验完成", "payload": {"mode": "generative", "claims": 5, "agent": "reader"}}], "elapsed": 13.1, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "summarize → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 4, "section_path": "1 Introduction", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.116, 0.2904, 0.884, 0.3472], "chunk_id": "c_95dbeb89bf72", "block_ids": ["b19", "b20"], "kind": "detail"}, "E2": {"page": 5, "section_path": "Few-shot", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.2108, 0.4154, 0.4739, 0.5076], "chunk_id": "c_d62521f092de", "block_ids": [], "kind": "figure", "figure_id": "f6"}, "E3": {"page": 1, "section_path": "1 Introduction", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.1144, 0.1237, 0.8824, 0.2071], "chunk_id": "c_a247b1480391", "block_ids": ["b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9"], "kind": "summary"}, "E4": {"page": 4, "section_path": "2Approach", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.116, 0.4053, 0.884, 0.5025], "chunk_id": "c_38c95137f2db", "block_ids": ["b22", "b23", "b24", "b25"], "kind": "summary"}, "E5": {"page": 1, "section_path": "1 Introduction", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.1144, 0.3775, 0.884, 0.4899], "chunk_id": "c_c28f3c936680", "block_ids": ["b5", "b6"], "kind": "detail"}, "E6": {"page": 1, "section_path": "1 Introduction", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.1144, 0.3775, 0.884, 0.4899], "chunk_id": "c_8bd0b73b55d5", "block_ids": ["b4", "b5"], "kind": "detail"}, "E7": {"page": 5, "section_path": "Zero-shot", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.1928, 0.1313, 0.4526, 0.1528], "chunk_id": "c_db3480c3dd5f", "block_ids": ["b27", "b28"], "kind": "summary"}, "E8": {"page": 1, "section_path": "1 Introduction", "paper_id": "p_29c81724cbf6", "paper_label": "", "bbox": [0.1144, 0.1237, 0.8824, 0.2071], "chunk_id": "c_c1b7fe65a1bf", "block_ids": ["b2"], "kind": "detail"}}, "thread_id": "06436f5b402d42d485ae43140a515a0d:1", "conversation_id": "06436f5b402d42d485ae43140a515a0d"}
+data: {"answer": "### 可回答的方法与结论\n1.  **核心方法**\n    论文聚焦语言模型的三种任务适配设置：零样本（zero-shot）、单样本（one-shot）、少样本（few-shot），并将其与传统微调（fine-tuning）方法对比[E3][E4]。其中：\n    - 少样本设置下，模型会收到任务描述以及少量任务示例，全程不执行梯度更新[E6]；\n    - 零样本设置下，不允许提供任何演示示例，仅向模型给出描述任务的自然语言指令[E6]。\n    论文将这三种设置视为不同的问题场景，而非相互竞争的替代方案，它们在特定基准性能与样本效率之间提供不同的权衡[E4]。\n\n2.  **主要结论**\n    - 论文特别强调少样本结果，因为其中许多结果仅略逊于当前最优的微调模型[E4]；\n    - 从与人类表现的公平对比角度看，单样本甚至零样本是更合适的对比对象，也是未来工作的重要目标[E2][E4]；\n    - 零样本设置具备最高的便利性、潜在的鲁棒性，且可避免虚假相关（除非这类相关在大规模预训练语料中广泛存在），但同时也是最具挑战性的设置，部分场景下甚至对人类而言也难以在无示例的情况下理解任务格式，属于“不公平地困难”[E6]；\n    - 少样本学习的主要缺点是，目前该方法的结果远差于当前最优的微调模型，且仍需要少量任务特定数据[E5]；\n    - 传统预训练加微调的范式存在局限：模型在非常狭窄的任务分布上微调时，容易过度拟合训练分布，分布外泛化能力较差，且更大的模型并不一定能带来更好的分布外泛化效果[E7]。\n\n### 未能回答的部分\n- 文档未明确说明：论文提出的核心方法的完整技术细节（如模型规模、训练数据构成、训练流程的具体参数）。\n- 文档未明确说明：论文在全范围任务上的具体实验结果与量化结论。", "claims": [{"text": "论文聚焦语言模型的三种任务适配设置：零样本（zero-shot）、单样本（one-shot）、少样本（few-shot），并将其与传统微调（fine-tuning）方法对比。", "status": "supported", "support": [{"eid": "E3", "page": 5, "section_path": "Few-shot", "chunk_id": "c_5a15627e84ca", "quote": "Figure 2.1: Zero-shot, one-shot and few-shot, contrasted with traditional fine-tuning. The panels above show\nfour methods for performing  task with a language mdel–fine-tuning is th traditional method"}, {"eid": "E4", "page": 5, "section_path": "Few-shot", "chunk_id": "c_841528002d1a", "quote": "Figure 2.1 shows the four methods using the example of translating English to French. In this paper we focus on\nzero-shot, one-shot and few-shot, with the aim of comparing them not as competing alternatives, but as diferent\nproblem settings which offer a varying trade-off between performance on specifc benchmarks and sample fficieny.", "block_id": "b35", "block_bbox": [0.1144, 0.7929, 0.884, 0.8763]}], "quote_coverages": [1.0, 1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "少样本设置下，模型会收到任务描述以及少量任务示例，全程不执行梯度更新。", "status": "supported", "support": [{"eid": "E6", "page": 5, "section_path": "Few-shot", "chunk_id": "c_ca74ec4d2b7f", "quote": "the task description, the model sees a few examples of the task. No gradient updates are performed.", "block_id": "b33", "block_bbox": [0.1912, 0.3838, 0.4412, 0.4066]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "零样本设置下，不允许提供任何演示示例，仅向模型给出描述任务的自然语言指令。", "status": "supported", "support": [{"eid": "E6", "page": 5, "section_path": "Few-shot", "chunk_id": "c_ca74ec4d2b7f", "quote": "Zero-Shot (Os) is the same as one-shot except that no demonstrations are allowed, and the model is only given a natural language instruction describing the task.", "block_id": "b34", "block_bbox": [0.1601, 0.6389, 0.884, 0.7778]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "论文将零样本、单样本、少样本三种设置视为不同的问题场景，而非相互竞争的替代方案，它们在特定基准性能与样本效率之间提供不同的权衡。", "status": "supported", "support": [{"eid": "E4", "page": 5, "section_path": "Few-shot", "chunk_id": "c_841528002d1a", "quote": "comparing them not as competing alternatives, but as diferent problem settings which offer a varying trade-off between performance on specifc benchmarks and sample fficieny.", "block_id": "b35", "block_bbox": [0.1144, 0.7929, 0.884, 0.8763]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "论文特别强调少样本结果，因为其中许多结果仅略逊于当前最优的微调模型。", "status": "supported", "support": [{"eid": "E4", "page": 5, "section_path": "Few-shot", "chunk_id": "c_841528002d1a", "quote": "We especially highlight the few-shot results as many of them are only slightly behind state-of-the-art fine-tuned models.", "block_id": "b35", "block_bbox": [0.1144, 0.7929, 0.884, 0.8763]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "从与人类表现的公平对比角度看，单样本甚至零样本是更合适的对比对象，也是未来工作的重要目标。", "status": "supported", "support": [{"eid": "E2", "page": 5, "section_path": "Few-shot", "chunk_id": "c_f4eaa9658dfc", "quote": "seem like the fairest comparisons to human performance,\nand are important targets for future work.", "block_id": "b35", "block_bbox": [0.1144, 0.7929, 0.884, 0.8763]}, {"eid": "E4", "page": 5, "section_path": "Few-shot", "chunk_id": "c_841528002d1a", "quote": "one-shot, or ven sometimes zero-shot, seem like the fairest comparisons to human performance, and are important targets for future work.", "block_id": "b35", "block_bbox": [0.1144, 0.7929, 0.884, 0.8763]}], "quote_coverages": [1.0, 1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "零样本设置具备最高的便利性、潜在的鲁棒性，且可避免虚假相关（除非这类相关在大规模预训练语料中广泛存在）。", "status": "supported", "support": [{"eid": "E6", "page": 5, "section_path": "Few-shot", "chunk_id": "c_ca74ec4d2b7f", "quote": "This method provides maximum convenience, potential for robustness, and avoidance of spurious correlations (unless they occur very broadly across the large corpus of pre-training data)", "block_id": "b34", "block_bbox": [0.1601, 0.6389, 0.884, 0.7778]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "零样本设置是最具挑战性的设置，部分场景下甚至对人类而言也难以在无示例的情况下理解任务格式，属于“不公平地困难”。", "status": "supported", "support": [{"eid": "E6", "page": 5, "section_path": "Few-shot", "chunk_id": "c_ca74ec4d2b7f", "quote": "but is also the most challenging setting. In some cases it may even be dificult for humans to understand the format of the task without prior examples, so this setting is in some cases \"unfairly hard\".", "block_id": "b34", "block_bbox": [0.1601, 0.6389, 0.884, 0.7778]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "少样本学习的主要缺点是，目前该方法的结果远差于当前最优的微调模型，且仍需要少量任务特定数据。", "status": "supported", "support": [{"eid": "E5", "page": 4, "section_path": "2Approach", "chunk_id": "c_961e20df0ffb", "quote": "The main disadvantage is that results from this method have so far been much worse than state-of-the-art fine-tuned models. Also, a small amount of task specific data is still required.", "block_id": "b24", "block_bbox": [0.1585, 0.6389, 0.884, 0.8194]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "传统预训练加微调的范式存在局限：模型在非常狭窄的任务分布上微调时，容易过度拟合训练分布，分布外泛化能力较差。", "status": "supported", "support": [{"eid": "E7", "page": 1, "section_path": "1 Introduction", "chunk_id": "c_d4b5f0d51d52", "quote": "models are designed to be large to absorb information during pre-training, but are then fi ne-tuned on very narrow task distributions. ... the generalization achieved under this paradig can be poor because the model is overly specifc to the training distribution and does not generalize well outside it", "block_id": "b5", "block_bbox": [0.1144, 0.3775, 0.884, 0.4899], "block_estimated": true}], "quote_coverages": [0.992], "quote_status": "verified", "quote_coverage": 0.992, "semantic_status": "yes"}, {"text": "传统预训练加微调范式下，更大的模型并不一定能带来更好的分布外泛化效果。", "status": "supported", "support": [{"eid": "E7", "page": 1, "section_path": "1 Introduction", "chunk_id": "c_d4b5f0d51d52", "quote": "larger models do not necessarily generalize better out-of-distribution.", "block_id": "b5", "block_bbox": [0.1144, 0.3775, 0.884, 0.4899]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "文档未明确说明论文提出的核心方法的完整技术细节（如模型规模、训练数据构成、训练流程的具体参数）。", "status": "unsupported", "support": []}, {"text": "文档未明确说明论文在全范围任务上的具体实验结果与量化结论。", "status": "unsupported", "support": []}], "mode": "generative", "guardrails": [], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "summarize → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "summarize", "aspects": ["论文提出的核心方法", "论文得出的主要结论"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_cec94c7ed233", "query": "论文 核心方法 提出 模型 算法 框架", "aspect": "论文提出的核心方法", "step_id": "s1-1"}, {"paper_id": "p_cec94c7ed233", "query": "论文 主要结论 研究结果 实验结论 总结", "aspect": "论文得出的主要结论", "step_id": "s1-2"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "论文 核心方法 提出 模型 算法 框架 → 10 块", "payload": {"paper_id": "p_cec94c7ed233", "query": "论文 核心方法 提出 模型 算法 框架", "aspect": "论文提出的核心方法", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}, {"node": "retrieve_task", "title": "并行检索", "summary": "论文 主要结论 研究结果 实验结论 总结 → 10 块", "payload": {"paper_id": "p_cec94c7ed233", "query": "论文 主要结论 研究结果 实验结论 总结", "aspect": "论文得出的主要结论", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位", "payload": {"channels": ["bm25", "dense"], "branch_count": 2, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 8 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "生成式 · 13 条论断 · L1-L4 校验完成 · 2 条无支撑", "payload": {"mode": "generative", "claims": 13, "agent": "reader"}}], "elapsed": 27.4, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "summarize → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 4, "section_path": "1 Introduction", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.116, 0.2904, 0.884, 0.3472], "chunk_id": "c_dc739d7a7730", "block_ids": ["b19", "b20"], "kind": "detail"}, "E2": {"page": 5, "section_path": "Few-shot", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.1144, 0.8826, 0.8775, 0.9116], "chunk_id": "c_f4eaa9658dfc", "block_ids": ["b35", "b36"], "kind": "detail"}, "E3": {"page": 5, "section_path": "Few-shot", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.2108, 0.4154, 0.4739, 0.5076], "chunk_id": "c_5a15627e84ca", "block_ids": [], "kind": "figure", "figure_id": "f6"}, "E4": {"page": 5, "section_path": "Few-shot", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.1144, 0.7929, 0.884, 0.8763], "chunk_id": "c_841528002d1a", "block_ids": ["b34", "b35"], "kind": "detail"}, "E5": {"page": 4, "section_path": "2Approach", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.1585, 0.6389, 0.884, 0.8194], "chunk_id": "c_961e20df0ffb", "block_ids": ["b24"], "kind": "detail"}, "E6": {"page": 5, "section_path": "Few-shot", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.1601, 0.6389, 0.884, 0.7778], "chunk_id": "c_ca74ec4d2b7f", "block_ids": ["b33", "b34"], "kind": "detail"}, "E7": {"page": 1, "section_path": "1 Introduction", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.1144, 0.3775, 0.884, 0.4899], "chunk_id": "c_d4b5f0d51d52", "block_ids": ["b4", "b5"], "kind": "detail"}, "E8": {"page": 5, "section_path": "Few-shot", "paper_id": "p_cec94c7ed233", "paper_label": "", "bbox": [0.1912, 0.1616, 0.4722, 0.2045], "chunk_id": "c_0c9f8496d015", "block_ids": ["b5"], "kind": "figure", "figure_id": "f4"}}, "thread_id": "a1698c64f03d447aa3be6b62fe9be070:1", "conversation_id": "a1698c64f03d447aa3be6b62fe9be070"}
 event: done
 data: {"temperature": 0.1}

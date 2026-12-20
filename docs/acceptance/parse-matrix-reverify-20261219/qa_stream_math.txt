@@ -1,29 +1,29 @@
 event: meta
-data: {"thread_id": "9945d46ae1204e8c92fedcbc082afc03:1", "conversation_id": "9945d46ae1204e8c92fedcbc082afc03"}
+data: {"thread_id": "51ebd78ac0344beabd2eadc66c5bf8ef:1", "conversation_id": "51ebd78ac0344beabd2eadc66c5bf8ef"}
 event: trace
-data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文的核心证明思路是什么", "论文的核心公式有哪些"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
+data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文的核心证明思路", "论文的核心公式"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
 event: trace
 data: {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}
 event: trace
-data: {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_65ac2d377efd", "query": "证明思路 核心论证 推导逻辑 证明框架", "aspect": "论文的核心证明思路是什么", "step_id": "s1-1"}, {"paper_id": "p_65ac2d377efd", "query": "核心公式 关键等式 重要定理 核心表达式", "aspect": "论文的核心公式有哪些", "step_id": "s1-2"}], "truncated": false}}
+data: {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_0c2c47729c36", "query": "证明思路 证明方法 推导逻辑 论证路径", "aspect": "论文的核心证明思路", "step_id": "s1-1"}, {"paper_id": "p_0c2c47729c36", "query": "核心公式 关键公式 数学表达式 核心方程", "aspect": "论文的核心公式", "step_id": "s1-2"}], "truncated": false}}
 event: plan
-data: {"round": 1, "mode": "single", "steps": [{"step_id": "s1-1", "title": "论文的核心证明思路是什么", "aspect": "论文的核心证明思路是什么", "paper_id": "p_65ac2d377efd", "query": "证明思路 核心论证 推导逻辑 证明框架"}, {"step_id": "s1-2", "title": "论文的核心公式有哪些", "aspect": "论文的核心公式有哪些", "paper_id": "p_65ac2d377efd", "query": "核心公式 关键等式 重要定理 核心表达式"}]}
+data: {"round": 1, "mode": "single", "steps": [{"step_id": "s1-1", "title": "论文的核心证明思路", "aspect": "论文的核心证明思路", "paper_id": "p_0c2c47729c36", "query": "证明思路 证明方法 推导逻辑 论证路径"}, {"step_id": "s1-2", "title": "论文的核心公式", "aspect": "论文的核心公式", "paper_id": "p_0c2c47729c36", "query": "核心公式 关键公式 数学表达式 核心方程"}]}
 event: tool_call
-data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_65ac2d377efd", "query": "证明思路 核心论证 推导逻辑 证明框架", "top_k": 10}}
+data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_0c2c47729c36", "query": "证明思路 证明方法 推导逻辑 论证路径", "top_k": 10}}
 event: tool_call
-data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_65ac2d377efd", "query": "核心公式 关键等式 重要定理 核心表达式", "top_k": 10}}
+data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_0c2c47729c36", "query": "核心公式 关键公式 数学表达式 核心方程", "top_k": 10}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "证明思路 核心论证 推导逻辑 证明框架 → 10 块", "payload": {"paper_id": "p_65ac2d377efd", "query": "证明思路 核心论证 推导逻辑 证明框架", "aspect": "论文的核心证明思路是什么", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "核心公式 关键公式 数学表达式 核心方程 → 10 块", "payload": {"paper_id": "p_0c2c47729c36", "query": "核心公式 关键公式 数学表达式 核心方程", "aspect": "论文的核心公式", "hits": 10, "channels": ["bm25", "dense", "formula_rescue"], "bm25": 0, "dense": 10}}
 event: tool_result
-data: {"step_id": "s1-1", "ok": true, "summary": "证明思路 核心论证 推导逻辑 证明框架 → 10 块", "refs": ["c_eef99d72b560", "c_1651725afac0", "c_ca0feaa4dca3", "c_e78da84b35c5", "c_8919a3a49dab", "c_8fffc28852fd", "c_1db16ef70127", "c_f5fdc086fb71", "c_e05c504de57a", "c_0fd446b57199"], "elapsed_ms": 603, "payload": {"hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
+data: {"step_id": "s1-2", "ok": true, "summary": "核心公式 关键公式 数学表达式 核心方程 → 10 块", "refs": ["c_5ecf42605a4b", "c_ff05ea069f41", "c_d08129b5d301", "c_4cc89da054b7", "c_257d1401f08b", "c_9b7a374f4eb3", "c_41f1a935d452", "c_2bf013578bfd", "c_37ee7863d44f", "c_6fbd1754a040"], "elapsed_ms": 618, "payload": {"hits": 10, "channels": ["bm25", "dense", "formula_rescue"], "bm25": 0, "dense": 10}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "核心公式 关键等式 重要定理 核心表达式 → 10 块", "payload": {"paper_id": "p_65ac2d377efd", "query": "核心公式 关键等式 重要定理 核心表达式", "aspect": "论文的核心公式有哪些", "hits": 10, "channels": ["bm25", "dense", "formula_rescue"], "bm25": 0, "dense": 10}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "证明思路 证明方法 推导逻辑 论证路径 → 10 块", "payload": {"paper_id": "p_0c2c47729c36", "query": "证明思路 证明方法 推导逻辑 论证路径", "aspect": "论文的核心证明思路", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
 event: tool_result
-data: {"step_id": "s1-2", "ok": true, "summary": "核心公式 关键等式 重要定理 核心表达式 → 10 块", "refs": ["c_1db16ef70127", "c_8fffc28852fd", "c_6bdf168416d1", "c_02b199a605f5", "c_f5fdc086fb71", "c_b520848ae933", "c_06eb62aea315", "c_e05c504de57a", "c_0fd446b57199", "c_eef99d72b560"], "elapsed_ms": 618, "payload": {"hits": 10, "channels": ["bm25", "dense", "formula_rescue"], "bm25": 0, "dense": 10}}
+data: {"step_id": "s1-1", "ok": true, "summary": "证明思路 证明方法 推导逻辑 论证路径 → 10 块", "refs": ["c_c3b567bedc1e", "c_65f946c9296a", "c_d08129b5d301", "c_5ecf42605a4b", "c_8e9753d8711d", "c_1ee372d65d87", "c_b7f23404c990", "c_fa49c6368b62", "c_964d83ffccff", "c_ff05ea069f41"], "elapsed_ms": 627, "payload": {"hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}
 event: trace
 data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense+formula_rescue · rerank 已精排", "payload": {"channels": ["bm25", "dense", "formula_rescue"], "branch_count": 2, "reranked": true}}
 event: evidence
-data: {"channels": ["bm25", "dense", "formula_rescue"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_8fffc28852fd", "paper_id": "p_65ac2d377efd", "section_path": "Introduction", "score": 0.328, "rrf": 0.031281, "kind": "summary", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "[章节概览] Introduction（pp.0-1）：In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ {", "page": 1}, {"chunk_id": "c_b520848ae933", "paper_id": "p_65ac2d377efd", "section_path": "Preliminaries", "score": 0.354, "rrf": 0.015152, "kind": "detail", "aspect": "论文的核心公式有哪些", "aspects": ["论文的核心公式有哪些"], "rerank": 1.0, "text": "right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 } } } } = { \\frac { 1 } { 2 } } c _ { 2 } ,\n\\cos \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\ldots + { \\sqrt { 2 } } } } } } } } = { \\frac { 1 } { 2 } } c _ { k } .\nTher", "page": 3}, {"chunk_id": "c_1db16ef70127", "paper_id": "p_65ac2d377efd", "section_path": "Introduction", "score": 0.3277, "rrf": 0.031319, "kind": "detail", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ { i x } = \\cos ( x ) + i \\sin", "page": 1}, {"chunk_id": "c_f5fdc086fb71", "paper_id": "p_65ac2d377efd", "section_path": "Irrationality of π", "score": 0.3254, "rrf": 0.03009, "kind": "summary", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "[章节概览] Irrationality of π（pp.5-8）：Thus, equation (2) can be expressed in the form\n\\pi = \\frac { 2 ^ { k + 1 } } { \\alpha _ { k } + \\beta _ { k } } , \\qquad k \\ge 1 .\nSince the fractional part\\beta _ { k }cannot be smaller than zero and greater than\nor equal to one while the integer part\\alpha _ { k ", "page": 5}, {"chunk_id": "c_02b199a605f5", "paper_id": "p_65ac2d377efd", "section_path": "Preliminaries", "score": 0.3574, "rrf": 0.015625, "kind": "detail", "aspect": "论文的核心公式有哪些", "aspects": ["论文的核心公式有哪些"], "rerank": 1.0, "text": "fty } 2 ^ { k - 1 } \\arctan \\left( { \\frac { \\sqrt { 2 - c _ { k - 1 } } } { c _ { k } } } \\right) .\nUsing the limit (5), we can derive a well-known formula for\\pi[22]\n\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - { \\underset { k - 1 { \\mathrm { ~ s q u a r e ~ r o o t s ", "page": 4}, {"chunk_id": "c_6bdf168416d1", "paper_id": "p_65ac2d377efd", "section_path": "Preliminaries", "score": 0.383, "rrf": 0.015873, "kind": "summary", "aspect": "论文的核心公式有哪些", "aspects": ["论文的核心公式有哪些"], "rerank": 1.0, "text": "[章节概览] Preliminaries（pp.2-3）：The identity (2) below has been used in our previous publications [18–20] as\na starting point to generate Machin-like formulas that can be algorithmically\nimplemented for rapid and efficient computation of the decimal digits of\\pi\n[7]. The following theorem 2.1 shows how", "page": 3}, {"chunk_id": "c_eef99d72b560", "paper_id": "p_65ac2d377efd", "section_path": "Conclusion", "score": 0.3737, "rrf": 0.030679, "kind": "detail", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "[12] Niven, I. A simple proof that\\piis irrational. Bulletin. Amer.\nMath. Soc. 1947, 53(6), 509. https://doi.org/10.1090/\ns0002-9904-1947-08821-2.\n[13] Huylebrouck, D. Similarities in irrationality proofs for\\pi, ln 2,\\zeta ( 2 ), and\n\\zeta(3). Amer. Math. Monthly 2021, 108(3), 222–231. https://doi.", "page": 30}, {"chunk_id": "c_e78da84b35c5", "paper_id": "p_65ac2d377efd", "section_path": "Introduction", "score": 0.3386, "rrf": 0.015625, "kind": "detail", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心证明思路是什么"], "rerank": 1.0, "text": "e ofxcannot be rational when the expansion on the right side\nis rational. Therefore, in the equation\n\\tan \\left( { \\frac { \\pi } { 4 } } \\right) = 1\nthe constant\\pimust be irrational.\nThe first proof of the irrationality of\\piby contradiction was found in\n1873 by the French mathematician Charles Her", "page": 2}]}
+data: {"channels": ["bm25", "dense", "formula_rescue"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_d08129b5d301", "paper_id": "p_0c2c47729c36", "section_path": "Introduction", "score": 0.3874, "rrf": 0.031746, "kind": "summary", "aspect": "论文的核心证明思路", "aspects": ["论文的核心公式", "论文的核心证明思路"], "rerank": 1.0, "text": "[章节概览] Introduction（pp.0-1）：In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ {", "page": 1}, {"chunk_id": "c_257d1401f08b", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.3485, "rrf": 0.015385, "kind": "detail", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 } } } } = { \\frac { 1 } { 2 } } c _ { 2 } ,\n\\cos \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\ldots + { \\sqrt { 2 } } } } } } } } = { \\frac { 1 } { 2 } } c _ { k } .\nTher", "page": 3}, {"chunk_id": "c_5ecf42605a4b", "paper_id": "p_0c2c47729c36", "section_path": "Introduction", "score": 0.3842, "rrf": 0.032018, "kind": "detail", "aspect": "论文的核心证明思路", "aspects": ["论文的核心公式", "论文的核心证明思路"], "rerank": 1.0, "text": "In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ { i x } = \\cos ( x ) + i \\sin", "page": 1}, {"chunk_id": "c_ff05ea069f41", "paper_id": "p_0c2c47729c36", "section_path": "Irrationality of π", "score": 0.3566, "rrf": 0.030415, "kind": "summary", "aspect": "论文的核心证明思路", "aspects": ["论文的核心公式", "论文的核心证明思路"], "rerank": 1.0, "text": "[章节概览] Irrationality of π（pp.5-8）：Thus, equation (2) can be expressed in the form\n\\pi = \\frac { 2 ^ { k + 1 } } { \\alpha _ { k } + \\beta _ { k } } , \\qquad k \\ge 1 .\nSince the fractional part\\beta _ { k }cannot be smaller than zero and greater than\nor equal to one while the integer part\\alpha _ { k ", "page": 5}, {"chunk_id": "c_9b7a374f4eb3", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.3347, "rrf": 0.015152, "kind": "detail", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "fty } 2 ^ { k - 1 } \\arctan \\left( { \\frac { \\sqrt { 2 - c _ { k - 1 } } } { c _ { k } } } \\right) .\nUsing the limit (5), we can derive a well-known formula for\\pi[22]\n\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - { \\underset { k - 1 { \\mathrm { ~ s q u a r e ~ r o o t s ", "page": 4}, {"chunk_id": "c_41f1a935d452", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.3319, "rrf": 0.014925, "kind": "detail", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "The identity (2) below has been used in our previous publications [18–20] as\na starting point to generate Machin-like formulas that can be algorithmically\nimplemented for rapid and efficient computation of the decimal digits of\\pi\n[7]. The following theorem 2.1 shows how this identity can be derived", "page": 3}, {"chunk_id": "c_4cc89da054b7", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.349, "rrf": 0.015625, "kind": "summary", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "[章节概览] Preliminaries（pp.2-3）：The identity (2) below has been used in our previous publications [18–20] as\na starting point to generate Machin-like formulas that can be algorithmically\nimplemented for rapid and efficient computation of the decimal digits of\\pi\n[7]. The following theorem 2.1 shows how", "page": 3}, {"chunk_id": "c_c3b567bedc1e", "paper_id": "p_0c2c47729c36", "section_path": "Conclusion", "score": 0.4025, "rrf": 0.016393, "kind": "detail", "aspect": "论文的核心证明思路", "aspects": ["论文的核心证明思路"], "rerank": 1.0, "text": "[12] Niven, I. A simple proof that\\piis irrational. Bulletin. Amer.\nMath. Soc. 1947, 53(6), 509. https://doi.org/10.1090/\ns0002-9904-1947-08821-2.\n[13] Huylebrouck, D. Similarities in irrationality proofs for\\pi, ln 2,\\zeta ( 2 ), and\n\\zeta(3). Amer. Math. Monthly 2021, 108(3), 222–231. https://doi.", "page": 30}]}
 event: trace
 data: {"node": "verifier", "title": "证据校验", "summary": "通过 · 8 块覆盖全部检索面", "payload": {"sufficient": true}}
 event: verifier
@@ -33,507 +33,37 @@ data: {"text": "###"}
 event: delta
 data: {"text": " "}
 event: delta
-data: {"text": "可"}
-event: delta
-data: {"text": "回答"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "部分"}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "论文"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "核心"}
-event: delta
-data: {"text": "证明"}
-event: delta
-data: {"text": "思路"}
-event: delta
-data: {"text": "："}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "   "}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "文档"}
-event: delta
-data: {"text": "仅"}
-event: delta
-data: {"text": "提及"}
-event: delta
-data: {"text": "该"}
-event: delta
-data: {"text": "表述"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "未"}
-event: delta
-data: {"text": "进一步"}
-event: delta
-data: {"text": "说明"}
-event: delta
-data: {"text": "："}
-event: delta
-data: {"text": "论文"}
-event: delta
-data: {"text": "通过"}
-event: delta
-data: {"text": "反"}
-event: delta
-data: {"text": "证"}
-event: delta
-data: {"text": "法"}
-event: delta
-data: {"text": "证明"}
-event: delta
-data: {"text": "π"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "无"}
-event: delta
-data: {"text": "理性"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "具体"}
-event: delta
-data: {"text": "推导"}
-event: delta
-data: {"text": "逻辑"}
-event: delta
-data: {"text": "为"}
-event: delta
-data: {"text": "："}
-event: delta
-data: {"text": "当"}
-event: delta
-data: {"text": "正"}
-event: delta
-data: {"text": "切"}
-event: delta
-data: {"text": "展开"}
-event: delta
-data: {"text": "式"}
-event: delta
-data: {"text": "右侧"}
-event: delta
-data: {"text": "为"}
-event: delta
-data: {"text": "有理数"}
-event: delta
-data: {"text": "时"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "x"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "取值"}
-event: delta
-data: {"text": "不可能"}
-event: delta
-data: {"text": "为"}
-event: delta
-data: {"text": "有理数"}
-event: delta
-data: {"text": "；"}
-event: delta
-data: {"text": "结合"}
-event: delta
-data: {"text": "等式"}
-event: delta
-data: {"text": "$\\"}
-event: delta
-data: {"text": "tan"}
-event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "left"}
-event: delta
-data: {"text": "("}
-event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "frac"}
-event: delta
-data: {"text": "{\\"}
-event: delta
-data: {"text": "pi"}
-event: delta
-data: {"text": "}{"}
-event: delta
-data: {"text": "4"}
-event: delta
-data: {"text": "}"}
-event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "right"}
-event: delta
-data: {"text": ")"}
-event: delta
-data: {"text": " ="}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "$"}
-event: delta
-data: {"text": "右侧"}
-event: delta
-data: {"text": "为"}
-event: delta
-data: {"text": "有理数"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "条件"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "可"}
-event: delta
-data: {"text": "推"}
-event: delta
-data: {"text": "导出"}
-event: delta
-data: {"text": "常数"}
-event: delta
-data: {"text": "π"}
-event: delta
-data: {"text": "必然"}
-event: delta
-data: {"text": "是"}
-event: delta
-data: {"text": "无理"}
-event: delta
-data: {"text": "数"}
-event: delta
-data: {"text": "["}
-event: delta
-data: {"text": "E"}
-event: delta
-data: {"text": "8"}
-event: delta
-data: {"text": "]"}
-event: delta
-data: {"text": "。"}
-event: delta
-data: {"text": "文档"}
-event: delta
-data: {"text": "仅"}
-event: delta
-data: {"text": "提及"}
-event: delta
-data: {"text": "该"}
-event: delta
-data: {"text": "表述"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "未"}
-event: delta
-data: {"text": "进一步"}
-event: delta
-data: {"text": "说明"}
-event: delta
-data: {"text": "："}
-event: delta
-data: {"text": "历史"}
-event: delta
-data: {"text": "上"}
-event: delta
-data: {"text": "首个"}
-event: delta
-data: {"text": "通过"}
-event: delta
-data: {"text": "反"}
-event: delta
-data: {"text": "证"}
-event: delta
-data: {"text": "法"}
-event: delta
-data: {"text": "完成"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "π"}
-event: delta
-data: {"text": "无"}
-event: delta
-data: {"text": "理性"}
-event: delta
-data: {"text": "证明"}
-event: delta
-data: {"text": "由"}
-event: delta
-data: {"text": "法国"}
-event: delta
-data: {"text": "数学家"}
-event: delta
-data: {"text": "Charles"}
-event: delta
-data: {"text": " Herm"}
-event: delta
-data: {"text": "ite"}
-event: delta
-data: {"text": "于"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "8"}
-event: delta
-data: {"text": "7"}
-event: delta
-data: {"text": "3"}
-event: delta
-data: {"text": "年"}
-event: delta
-data: {"text": "提出"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "后续"}
-event: delta
-data: {"text": "存在"}
-event: delta
-data: {"text": "多种"}
-event: delta
-data: {"text": "不同"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "π"}
-event: delta
-data: {"text": "无"}
-event: delta
-data: {"text": "理性"}
-event: delta
-data: {"text": "证明"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "其中"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "9"}
-event: delta
-data: {"text": "4"}
-event: delta
-data: {"text": "7"}
-event: delta
-data: {"text": "年"}
-event: delta
-data: {"text": "N"}
-event: delta
-data: {"text": "iven"}
-event: delta
-data: {"text": "发表"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "证明"}
-event: delta
-data: {"text": "同样"}
-event: delta
-data: {"text": "采用"}
-event: delta
-data: {"text": "反"}
-event: delta
-data: {"text": "证"}
-event: delta
-data: {"text": "法"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "借助"}
-event: delta
-data: {"text": "级数"}
-event: delta
-data: {"text": "展开"}
-event: delta
-data: {"text": "$"}
-event: delta
-data: {"text": "F"}
-event: delta
-data: {"text": "(x"}
-event: delta
-data: {"text": ")"}
-event: delta
-data: {"text": " ="}
-event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "sum"}
-event: delta
-data: {"text": "_{"}
-event: delta
-data: {"text": "m"}
-event: delta
-data: {"text": "="}
-event: delta
-data: {"text": "0"}
-event: delta
-data: {"text": "}^{"}
-event: delta
-data: {"text": "n"}
-event: delta
-data: {"text": "}"}
-event: delta
-data: {"text": " (-"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": ")^"}
-event: delta
-data: {"text": "m"}
-event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "frac"}
-event: delta
-data: {"text": "{d"}
-event: delta
-data: {"text": "^{"}
-event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "m"}
-event: delta
-data: {"text": "}}{"}
-event: delta
-data: {"text": "dx"}
-event: delta
-data: {"text": "^{"}
-event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "m"}
-event: delta
-data: {"text": "}}"}
-event: delta
-data: {"text": " f"}
-event: delta
-data: {"text": "(x"}
-event: delta
-data: {"text": ")$"}
-event: delta
-data: {"text": "（"}
-event: delta
-data: {"text": "其中"}
-event: delta
-data: {"text": "$f"}
-event: delta
-data: {"text": "(x"}
-event: delta
-data: {"text": ")"}
-event: delta
-data: {"text": " ="}
-event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "frac"}
-event: delta
-data: {"text": "{x"}
-event: delta
-data: {"text": "^"}
-event: delta
-data: {"text": "n"}
-event: delta
-data: {"text": " ("}
-event: delta
-data: {"text": "a"}
-event: delta
-data: {"text": " -"}
-event: delta
-data: {"text": " bx"}
-event: delta
-data: {"text": ")^"}
-event: delta
-data: {"text": "n"}
-event: delta
-data: {"text": "}{"}
-event: delta
-data: {"text": "n"}
-event: delta
-data: {"text": "!"}
-event: delta
-data: {"text": "}$"}
-event: delta
-data: {"text": "）"}
-event: delta
-data: {"text": "完成"}
-event: delta
-data: {"text": "推导"}
-event: delta
-data: {"text": "["}
-event: delta
-data: {"text": "E"}
-event: delta
-data: {"text": "8"}
-event: delta
-data: {"text": "]"}
-event: delta
-data: {"text": "。"}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "论文"}
-event: delta
-data: {"text": "涉及"}
-event: delta
-data: {"text": "的"}
-event: delta
 data: {"text": "核心"}
 event: delta
 data: {"text": "公式"}
 event: delta
-data: {"text": "："}
-event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "   "}
+data: {"text": "1"}
 event: delta
-data: {"text": " -"}
+data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
-data: {"text": "欧拉"}
+data: {"text": " "}
 event: delta
-data: {"text": "相关"}
+data: {"text": "基础"}
 event: delta
 data: {"text": "恒"}
 event: delta
 data: {"text": "等式"}
 event: delta
 data: {"text": "："}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "7"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "4"}
+event: delta
+data: {"text": "年"}
 event: delta
 data: {"text": "Roger"}
 event: delta
@@ -541,25 +71,17 @@ data: {"text": " C"}
 event: delta
 data: {"text": "otes"}
 event: delta
-data: {"text": "于"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "7"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "4"}
-event: delta
-data: {"text": "年"}
-event: delta
 data: {"text": "发现"}
+event: delta
+data: {"text": "的"}
 event: delta
 data: {"text": "恒"}
 event: delta
 data: {"text": "等式"}
 event: delta
-data: {"text": "$"}
+data: {"text": "为"}
+event: delta
+data: {"text": " $"}
 event: delta
 data: {"text": "ix"}
 event: delta
@@ -569,13 +91,7 @@ data: {"text": " \\"}
 event: delta
 data: {"text": "ln"}
 event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "left"}
-event: delta
-data: {"text": "("}
-event: delta
-data: {"text": " \\"}
+data: {"text": "(\\"}
 event: delta
 data: {"text": "cos"}
 event: delta
@@ -593,19 +109,13 @@ data: {"text": "sin"}
 event: delta
 data: {"text": "(x"}
 event: delta
-data: {"text": ")"}
+data: {"text": "))"}
 event: delta
-data: {"text": " \\"}
-event: delta
-data: {"text": "right"}
-event: delta
-data: {"text": ")$"}
+data: {"text": "$"}
 event: delta
 data: {"text": "，"}
 event: delta
-data: {"text": "数十年"}
-event: delta
-data: {"text": "后"}
+data: {"text": "后续"}
 event: delta
 data: {"text": "Leon"}
 event: delta
@@ -627,7 +137,7 @@ data: {"text": "变形"}
 event: delta
 data: {"text": "形式"}
 event: delta
-data: {"text": "$"}
+data: {"text": " $"}
 event: delta
 data: {"text": "e"}
 event: delta
@@ -661,17 +171,13 @@ data: {"text": ")$"}
 event: delta
 data: {"text": "，"}
 event: delta
-data: {"text": "由"}
-event: delta
-data: {"text": "该"}
-event: delta
-data: {"text": "式"}
+data: {"text": "由此"}
 event: delta
 data: {"text": "可"}
 event: delta
-data: {"text": "进一步"}
+data: {"text": "推"}
 event: delta
-data: {"text": "推出"}
+data: {"text": "导出"}
 event: delta
 data: {"text": "欧拉"}
 event: delta
@@ -679,7 +185,7 @@ data: {"text": "恒"}
 event: delta
 data: {"text": "等式"}
 event: delta
-data: {"text": "$"}
+data: {"text": " $"}
 event: delta
 data: {"text": "e"}
 event: delta
@@ -709,7 +215,9 @@ data: {"text": "，"}
 event: delta
 data: {"text": "该"}
 event: delta
-data: {"text": "式"}
+data: {"text": "公式"}
+event: delta
+data: {"text": "因"}
 event: delta
 data: {"text": "关联"}
 event: delta
@@ -719,21 +227,41 @@ data: {"text": "数学"}
 event: delta
 data: {"text": "中"}
 event: delta
-data: {"text": "广泛"}
+data: {"text": "最"}
 event: delta
-data: {"text": "使用"}
+data: {"text": "常用"}
 event: delta
 data: {"text": "的"}
 event: delta
+data: {"text": "几个"}
+event: delta
 data: {"text": "常数"}
 event: delta
-data: {"text": "π"}
+data: {"text": "，"}
 event: delta
-data: {"text": "与"}
+data: {"text": "被"}
 event: delta
-data: {"text": "e"}
+data: {"text": "普遍"}
+event: delta
+data: {"text": "认为"}
+event: delta
+data: {"text": "是"}
+event: delta
+data: {"text": "最美"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "数学"}
+event: delta
+data: {"text": "公式"}
 event: delta
 data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "]["}
 event: delta
 data: {"text": "E"}
 event: delta
@@ -745,17 +273,19 @@ data: {"text": "。"}
 event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "   "}
+data: {"text": "2"}
 event: delta
-data: {"text": " -"}
+data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
-data: {"text": "半"}
+data: {"text": " "}
+event: delta
+data: {"text": "倍"}
 event: delta
 data: {"text": "角"}
 event: delta
-data: {"text": "三角"}
+data: {"text": "相关"}
 event: delta
 data: {"text": "恒"}
 event: delta
@@ -763,17 +293,47 @@ data: {"text": "等式"}
 event: delta
 data: {"text": "："}
 event: delta
-data: {"text": "$\\"}
+data: {"text": "通过"}
+event: delta
+data: {"text": "归纳"}
+event: delta
+data: {"text": "法"}
+event: delta
+data: {"text": "可"}
+event: delta
+data: {"text": "得到"}
+event: delta
+data: {"text": "多"}
+event: delta
+data: {"text": "倍"}
+event: delta
+data: {"text": "角"}
+event: delta
+data: {"text": "余弦"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "嵌套"}
+event: delta
+data: {"text": "根式"}
+event: delta
+data: {"text": "表达"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " $$"}
+event: delta
+data: {"text": "\\"}
 event: delta
 data: {"text": "cos"}
 event: delta
-data: {"text": " \\"}
+data: {"text": "\\left"}
 event: delta
-data: {"text": "left"}
-event: delta
-data: {"text": "("}
-event: delta
-data: {"text": " \\"}
+data: {"text": "(\\"}
 event: delta
 data: {"text": "frac"}
 event: delta
@@ -793,9 +353,7 @@ data: {"text": "+"}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": "}}"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "}}\\"}
 event: delta
 data: {"text": "right"}
 event: delta
@@ -815,9 +373,7 @@ data: {"text": "}{"}
 event: delta
 data: {"text": "2"}
 event: delta
-data: {"text": "}"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "}\\"}
 event: delta
 data: {"text": "sqrt"}
 event: delta
@@ -825,9 +381,7 @@ data: {"text": "{"}
 event: delta
 data: {"text": "2"}
 event: delta
-data: {"text": " +"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "+\\"}
 event: delta
 data: {"text": "sqrt"}
 event: delta
@@ -835,9 +389,7 @@ data: {"text": "{"}
 event: delta
 data: {"text": "2"}
 event: delta
-data: {"text": " +"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "+\\"}
 event: delta
 data: {"text": "sqrt"}
 event: delta
@@ -845,15 +397,11 @@ data: {"text": "{"}
 event: delta
 data: {"text": "2"}
 event: delta
-data: {"text": " +"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "+\\"}
 event: delta
 data: {"text": "ldots"}
 event: delta
-data: {"text": " +"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "+\\"}
 event: delta
 data: {"text": "sqrt"}
 event: delta
@@ -881,15 +429,19 @@ data: {"text": "2"}
 event: delta
 data: {"text": "}"}
 event: delta
-data: {"text": " c"}
+data: {"text": "c"}
 event: delta
 data: {"text": "_k"}
 event: delta
-data: {"text": "$"}
+data: {"text": "$$"}
 event: delta
-data: {"text": "，"}
+data: {"text": "\n"}
 event: delta
-data: {"text": "对应"}
+data: {"text": "   "}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "对应的"}
 event: delta
 data: {"text": "正弦"}
 event: delta
@@ -897,17 +449,21 @@ data: {"text": "表达式"}
 event: delta
 data: {"text": "为"}
 event: delta
-data: {"text": "$\\"}
+data: {"text": "："}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " $$"}
+event: delta
+data: {"text": "\\"}
 event: delta
 data: {"text": "sin"}
 event: delta
-data: {"text": " \\"}
+data: {"text": "\\left"}
 event: delta
-data: {"text": "left"}
-event: delta
-data: {"text": "("}
-event: delta
-data: {"text": " \\"}
+data: {"text": "(\\"}
 event: delta
 data: {"text": "frac"}
 event: delta
@@ -927,9 +483,7 @@ data: {"text": "+"}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": "}}"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "}}\\"}
 event: delta
 data: {"text": "right"}
 event: delta
@@ -945,9 +499,7 @@ data: {"text": "{"}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": " -"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "-\\"}
 event: delta
 data: {"text": "cos"}
 event: delta
@@ -955,13 +507,9 @@ data: {"text": "^"}
 event: delta
 data: {"text": "2"}
 event: delta
-data: {"text": " \\"}
+data: {"text": "\\left"}
 event: delta
-data: {"text": "left"}
-event: delta
-data: {"text": "("}
-event: delta
-data: {"text": " \\"}
+data: {"text": "(\\"}
 event: delta
 data: {"text": "frac"}
 event: delta
@@ -981,9 +529,7 @@ data: {"text": "+"}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": "}}"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "}}\\"}
 event: delta
 data: {"text": "right"}
 event: delta
@@ -999,9 +545,7 @@ data: {"text": "{"}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": " -"}
-event: delta
-data: {"text": " \\"}
+data: {"text": "-\\"}
 event: delta
 data: {"text": "frac"}
 event: delta
@@ -1015,7 +559,7 @@ data: {"text": "4"}
 event: delta
 data: {"text": "}"}
 event: delta
-data: {"text": " c"}
+data: {"text": "c"}
 event: delta
 data: {"text": "_k"}
 event: delta
@@ -1025,11 +569,215 @@ data: {"text": "2"}
 event: delta
 data: {"text": "}$"}
 event: delta
-data: {"text": "["}
+data: {"text": "$"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " ["}
 event: delta
 data: {"text": "E"}
 event: delta
 data: {"text": "2"}
+event: delta
+data: {"text": "]["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "6"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "3"}
+event: delta
+data: {"text": "."}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "定理"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "."}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "给出"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "恒"}
+event: delta
+data: {"text": "等式"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " $$"}
+event: delta
+data: {"text": "\\"}
+event: delta
+data: {"text": "frac"}
+event: delta
+data: {"text": "{\\"}
+event: delta
+data: {"text": "pi"}
+event: delta
+data: {"text": "}{"}
+event: delta
+data: {"text": "4"}
+event: delta
+data: {"text": "}"}
+event: delta
+data: {"text": " ="}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "^{"}
+event: delta
+data: {"text": "k"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "}\\"}
+event: delta
+data: {"text": "ar"}
+event: delta
+data: {"text": "ct"}
+event: delta
+data: {"text": "an"}
+event: delta
+data: {"text": "\\left"}
+event: delta
+data: {"text": "(\\"}
+event: delta
+data: {"text": "frac"}
+event: delta
+data: {"text": "{\\"}
+event: delta
+data: {"text": "sqrt"}
+event: delta
+data: {"text": "{"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "-c"}
+event: delta
+data: {"text": "_{"}
+event: delta
+data: {"text": "k"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "}}"}
+event: delta
+data: {"text": "}{"}
+event: delta
+data: {"text": "c"}
+event: delta
+data: {"text": "_k"}
+event: delta
+data: {"text": "}\\"}
+event: delta
+data: {"text": "right"}
+event: delta
+data: {"text": "),"}
+event: delta
+data: {"text": " \\"}
+event: delta
+data: {"text": "quad"}
+event: delta
+data: {"text": " k"}
+event: delta
+data: {"text": "\\"}
+event: delta
+data: {"text": "geq"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "$$"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "该"}
+event: delta
+data: {"text": "恒"}
+event: delta
+data: {"text": "等式"}
+event: delta
+data: {"text": "是"}
+event: delta
+data: {"text": "作者"}
+event: delta
+data: {"text": "此前"}
+event: delta
+data: {"text": "生成"}
+event: delta
+data: {"text": "类"}
+event: delta
+data: {"text": "Mach"}
+event: delta
+data: {"text": "in"}
+event: delta
+data: {"text": "公式"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "起点"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "可"}
+event: delta
+data: {"text": "通过"}
+event: delta
+data: {"text": "算法"}
+event: delta
+data: {"text": "实现"}
+event: delta
+data: {"text": "快速"}
+event: delta
+data: {"text": "高效"}
+event: delta
+data: {"text": "计算"}
+event: delta
+data: {"text": "π"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "十进制"}
+event: delta
+data: {"text": "数位"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "6"}
+event: delta
+data: {"text": "]["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "7"}
 event: delta
 data: {"text": "]"}
 event: delta
@@ -1037,31 +785,29 @@ data: {"text": "。"}
 event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "   "}
+data: {"text": "4"}
 event: delta
-data: {"text": " -"}
+data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
-data: {"text": "两类"}
-event: delta
-data: {"text": "π"}
+data: {"text": " π"}
 event: delta
 data: {"text": "的"}
 event: delta
 data: {"text": "极限"}
 event: delta
-data: {"text": "计算公式"}
+data: {"text": "表达式"}
 event: delta
 data: {"text": "："}
 event: delta
-data: {"text": "第一"}
+data: {"text": "\n"}
 event: delta
-data: {"text": "类"}
+data: {"text": "   "}
 event: delta
-data: {"text": "为"}
+data: {"text": " $$"}
 event: delta
-data: {"text": "$\\"}
+data: {"text": "\\"}
 event: delta
 data: {"text": "pi"}
 event: delta
@@ -1113,15 +859,51 @@ data: {"text": "-"}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": "}}$"}
+data: {"text": "}}"}
 event: delta
-data: {"text": "，"}
+data: {"text": "$$"}
 event: delta
-data: {"text": "第二类"}
+data: {"text": "\n"}
 event: delta
-data: {"text": "为"}
+data: {"text": "   "}
 event: delta
-data: {"text": "$\\"}
+data: {"text": " "}
+event: delta
+data: {"text": "以及"}
+event: delta
+data: {"text": "另"}
+event: delta
+data: {"text": "一个"}
+event: delta
+data: {"text": "可"}
+event: delta
+data: {"text": "由"}
+event: delta
+data: {"text": "同一"}
+event: delta
+data: {"text": "极限"}
+event: delta
+data: {"text": "推导"}
+event: delta
+data: {"text": "得到"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "π"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "表达式"}
+event: delta
+data: {"text": "："}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " $$"}
+event: delta
+data: {"text": "\\"}
 event: delta
 data: {"text": "pi"}
 event: delta
@@ -1203,7 +985,13 @@ data: {"text": "_n"}
 event: delta
 data: {"text": "}$"}
 event: delta
-data: {"text": "["}
+data: {"text": "$"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " ["}
 event: delta
 data: {"text": "E"}
 event: delta
@@ -1211,15 +999,19 @@ data: {"text": "5"}
 event: delta
 data: {"text": "]"}
 event: delta
-data: {"text": "。"}
-event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "   "}
+data: {"text": "5"}
 event: delta
-data: {"text": " -"}
+data: {"text": "."}
 event: delta
-data: {"text": " π"}
+data: {"text": " "}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "用于"}
+event: delta
+data: {"text": "π"}
 event: delta
 data: {"text": "无"}
 event: delta
@@ -1229,13 +1021,17 @@ data: {"text": "证明"}
 event: delta
 data: {"text": "的"}
 event: delta
-data: {"text": "推导"}
-event: delta
-data: {"text": "形式"}
+data: {"text": "表达式"}
 event: delta
 data: {"text": "："}
 event: delta
-data: {"text": "$\\"}
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " $$"}
+event: delta
+data: {"text": "\\"}
 event: delta
 data: {"text": "pi"}
 event: delta
@@ -1281,15 +1077,19 @@ data: {"text": " k"}
 event: delta
 data: {"text": " \\"}
 event: delta
-data: {"text": "ge"}
+data: {"text": "geq"}
 event: delta
 data: {"text": " "}
 event: delta
 data: {"text": "1"}
 event: delta
-data: {"text": "$"}
+data: {"text": "$$"}
 event: delta
-data: {"text": "，"}
+data: {"text": "\n"}
+event: delta
+data: {"text": "   "}
+event: delta
+data: {"text": " "}
 event: delta
 data: {"text": "其中"}
 event: delta
@@ -1301,7 +1101,7 @@ data: {"text": "_k"}
 event: delta
 data: {"text": "$"}
 event: delta
-data: {"text": "为"}
+data: {"text": "是"}
 event: delta
 data: {"text": "小数"}
 event: delta
@@ -1309,11 +1109,7 @@ data: {"text": "部分"}
 event: delta
 data: {"text": "，"}
 event: delta
-data: {"text": "取值"}
-event: delta
-data: {"text": "范围"}
-event: delta
-data: {"text": "为"}
+data: {"text": "满足"}
 event: delta
 data: {"text": "$"}
 event: delta
@@ -1321,7 +1117,7 @@ data: {"text": "0"}
 event: delta
 data: {"text": " \\"}
 event: delta
-data: {"text": "le"}
+data: {"text": "leq"}
 event: delta
 data: {"text": " \\"}
 event: delta
@@ -1339,6 +1135,10 @@ data: {"text": "$"}
 event: delta
 data: {"text": "，"}
 event: delta
+data: {"text": "整数"}
+event: delta
+data: {"text": "部分"}
+event: delta
 data: {"text": "$\\"}
 event: delta
 data: {"text": "alpha"}
@@ -1347,17 +1147,13 @@ data: {"text": "_k"}
 event: delta
 data: {"text": "$"}
 event: delta
-data: {"text": "为"}
-event: delta
-data: {"text": "整数"}
-event: delta
-data: {"text": "部分"}
-event: delta
-data: {"text": "，"}
-event: delta
 data: {"text": "随"}
 event: delta
+data: {"text": "$"}
+event: delta
 data: {"text": "k"}
+event: delta
+data: {"text": "$"}
 event: delta
 data: {"text": "增大"}
 event: delta
@@ -1372,6 +1168,398 @@ event: delta
 data: {"text": "4"}
 event: delta
 data: {"text": "]"}
+event: delta
+data: {"text": "。"}
+event: delta
+data: {"text": "\n\n"}
+event: delta
+data: {"text": "###"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "核心"}
+event: delta
+data: {"text": "证明"}
+event: delta
+data: {"text": "思路"}
+event: delta
+data: {"text": "\n"}
+event: delta
+data: {"text": "文档"}
+event: delta
+data: {"text": "仅"}
+event: delta
+data: {"text": "提及"}
+event: delta
+data: {"text": "该"}
+event: delta
+data: {"text": "恒"}
+event: delta
+data: {"text": "等式"}
+event: delta
+data: {"text": "（"}
+event: delta
+data: {"text": "即"}
+event: delta
+data: {"text": "定理"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "."}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "$\\"}
+event: delta
+data: {"text": "frac"}
+event: delta
+data: {"text": "{\\"}
+event: delta
+data: {"text": "pi"}
+event: delta
+data: {"text": "}{"}
+event: delta
+data: {"text": "4"}
+event: delta
+data: {"text": "}"}
+event: delta
+data: {"text": " ="}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "^{"}
+event: delta
+data: {"text": "k"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "}\\"}
+event: delta
+data: {"text": "ar"}
+event: delta
+data: {"text": "ct"}
+event: delta
+data: {"text": "an"}
+event: delta
+data: {"text": "\\left"}
+event: delta
+data: {"text": "(\\"}
+event: delta
+data: {"text": "frac"}
+event: delta
+data: {"text": "{\\"}
+event: delta
+data: {"text": "sqrt"}
+event: delta
+data: {"text": "{"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "-c"}
+event: delta
+data: {"text": "_{"}
+event: delta
+data: {"text": "k"}
+event: delta
+data: {"text": "-"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "}}"}
+event: delta
+data: {"text": "}{"}
+event: delta
+data: {"text": "c"}
+event: delta
+data: {"text": "_k"}
+event: delta
+data: {"text": "}\\"}
+event: delta
+data: {"text": "right"}
+event: delta
+data: {"text": ")$"}
+event: delta
+data: {"text": "）"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "证明"}
+event: delta
+data: {"text": "使用"}
+event: delta
+data: {"text": "了"}
+event: delta
+data: {"text": "倍"}
+event: delta
+data: {"text": "角"}
+event: delta
+data: {"text": "恒"}
+event: delta
+data: {"text": "等式"}
+event: delta
+data: {"text": "$\\"}
+event: delta
+data: {"text": "cos"}
+event: delta
+data: {"text": "("}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "x"}
+event: delta
+data: {"text": ")"}
+event: delta
+data: {"text": " ="}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "\\"}
+event: delta
+data: {"text": "cos"}
+event: delta
+data: {"text": "^"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "(x"}
+event: delta
+data: {"text": ")"}
+event: delta
+data: {"text": " -"}
+event: delta
+data: {"text": " "}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "$"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "通过"}
+event: delta
+data: {"text": "归纳"}
+event: delta
+data: {"text": "法"}
+event: delta
+data: {"text": "推导"}
+event: delta
+data: {"text": "得到"}
+event: delta
+data: {"text": "多"}
+event: delta
+data: {"text": "倍"}
+event: delta
+data: {"text": "角"}
+event: delta
+data: {"text": "余弦"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "嵌套"}
+event: delta
+data: {"text": "根式"}
+event: delta
+data: {"text": "形式"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "进而"}
+event: delta
+data: {"text": "完成"}
+event: delta
+data: {"text": "该"}
+event: delta
+data: {"text": "恒"}
+event: delta
+data: {"text": "等式"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "证明"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "6"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "；"}
+event: delta
+data: {"text": "同时"}
+event: delta
+data: {"text": "提及"}
+event: delta
+data: {"text": "π"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "无"}
+event: delta
+data: {"text": "理性"}
+event: delta
+data: {"text": "证明"}
+event: delta
+data: {"text": "中"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "通过"}
+event: delta
+data: {"text": "将"}
+event: delta
+data: {"text": "π"}
+event: delta
+data: {"text": "表示"}
+event: delta
+data: {"text": "为"}
+event: delta
+data: {"text": "$\\"}
+event: delta
+data: {"text": "pi"}
+event: delta
+data: {"text": " ="}
+event: delta
+data: {"text": " \\"}
+event: delta
+data: {"text": "frac"}
+event: delta
+data: {"text": "{"}
+event: delta
+data: {"text": "2"}
+event: delta
+data: {"text": "^{"}
+event: delta
+data: {"text": "k"}
+event: delta
+data: {"text": "+"}
+event: delta
+data: {"text": "1"}
+event: delta
+data: {"text": "}}{\\"}
+event: delta
+data: {"text": "alpha"}
+event: delta
+data: {"text": "_k"}
+event: delta
+data: {"text": " +"}
+event: delta
+data: {"text": " \\"}
+event: delta
+data: {"text": "beta"}
+event: delta
+data: {"text": "_k"}
+event: delta
+data: {"text": "}$"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "形式"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "利用"}
+event: delta
+data: {"text": "小数"}
+event: delta
+data: {"text": "部分"}
+event: delta
+data: {"text": "$\\"}
+event: delta
+data: {"text": "beta"}
+event: delta
+data: {"text": "_k"}
+event: delta
+data: {"text": "$"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "取值"}
+event: delta
+data: {"text": "范围"}
+event: delta
+data: {"text": "、"}
+event: delta
+data: {"text": "整数"}
+event: delta
+data: {"text": "部分"}
+event: delta
+data: {"text": "$\\"}
+event: delta
+data: {"text": "alpha"}
+event: delta
+data: {"text": "_k"}
+event: delta
+data: {"text": "$"}
+event: delta
+data: {"text": "随"}
+event: delta
+data: {"text": "$"}
+event: delta
+data: {"text": "k"}
+event: delta
+data: {"text": "$"}
+event: delta
+data: {"text": "增大"}
+event: delta
+data: {"text": "趋于"}
+event: delta
+data: {"text": "无穷"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "性质"}
+event: delta
+data: {"text": "展开"}
+event: delta
+data: {"text": "论证"}
+event: delta
+data: {"text": "["}
+event: delta
+data: {"text": "E"}
+event: delta
+data: {"text": "4"}
+event: delta
+data: {"text": "]"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "文档"}
+event: delta
+data: {"text": "仅"}
+event: delta
+data: {"text": "提及"}
+event: delta
+data: {"text": "上述"}
+event: delta
+data: {"text": "表述"}
+event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "未"}
+event: delta
+data: {"text": "进一步"}
+event: delta
+data: {"text": "说明"}
+event: delta
+data: {"text": "完整"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "证明"}
+event: delta
+data: {"text": "推导"}
+event: delta
+data: {"text": "细节"}
 event: delta
 data: {"text": "。"}
 event: delta
@@ -1403,9 +1591,13 @@ data: {"text": "："}
 event: delta
 data: {"text": "论文"}
 event: delta
-data: {"text": "自身"}
+data: {"text": "针对"}
 event: delta
-data: {"text": "原创"}
+data: {"text": "π"}
+event: delta
+data: {"text": "无"}
+event: delta
+data: {"text": "理性"}
 event: delta
 data: {"text": "的"}
 event: delta
@@ -1415,44 +1607,16 @@ data: {"text": "核心"}
 event: delta
 data: {"text": "证明"}
 event: delta
-data: {"text": "思路"}
+data: {"text": "逻辑"}
 event: delta
-data: {"text": "细节"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "以及"}
-event: delta
-data: {"text": "论文"}
-event: delta
-data: {"text": "提出"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "专属"}
-event: delta
-data: {"text": "核心"}
-event: delta
-data: {"text": "公式"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "完整"}
-event: delta
-data: {"text": "推导"}
-event: delta
-data: {"text": "与"}
-event: delta
-data: {"text": "应用"}
-event: delta
-data: {"text": "场景"}
+data: {"text": "链条"}
 event: delta
 data: {"text": "。"}
 event: trace
-data: {"node": "responder", "title": "生成回答", "summary": "生成式 · 13 条论断 · L1-L4 校验完成 · 1 条需核对", "payload": {"mode": "generative", "claims": 13, "agent": "reader"}}
+data: {"node": "responder", "title": "生成回答", "summary": "生成式 · 15 条论断 · L1-L4 校验完成 · 1 条需核对 · 1 条无支撑", "payload": {"mode": "generative", "claims": 15, "agent": "reader"}}
 event: retrieval
-data: {"channels": ["bm25", "dense", "formula_rescue"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_8fffc28852fd", "paper_id": "p_65ac2d377efd", "section_path": "Introduction", "score": 0.328, "rrf": 0.031281, "kind": "summary", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "[章节概览] Introduction（pp.0-1）：In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ {", "page": 1}, {"chunk_id": "c_b520848ae933", "paper_id": "p_65ac2d377efd", "section_path": "Preliminaries", "score": 0.354, "rrf": 0.015152, "kind": "detail", "aspect": "论文的核心公式有哪些", "aspects": ["论文的核心公式有哪些"], "rerank": 1.0, "text": "right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 } } } } = { \\frac { 1 } { 2 } } c _ { 2 } ,\n\\cos \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\ldots + { \\sqrt { 2 } } } } } } } } = { \\frac { 1 } { 2 } } c _ { k } .\nTher", "page": 3}, {"chunk_id": "c_1db16ef70127", "paper_id": "p_65ac2d377efd", "section_path": "Introduction", "score": 0.3277, "rrf": 0.031319, "kind": "detail", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ { i x } = \\cos ( x ) + i \\sin", "page": 1}, {"chunk_id": "c_f5fdc086fb71", "paper_id": "p_65ac2d377efd", "section_path": "Irrationality of π", "score": 0.3254, "rrf": 0.03009, "kind": "summary", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "[章节概览] Irrationality of π（pp.5-8）：Thus, equation (2) can be expressed in the form\n\\pi = \\frac { 2 ^ { k + 1 } } { \\alpha _ { k } + \\beta _ { k } } , \\qquad k \\ge 1 .\nSince the fractional part\\beta _ { k }cannot be smaller than zero and greater than\nor equal to one while the integer part\\alpha _ { k ", "page": 5}, {"chunk_id": "c_02b199a605f5", "paper_id": "p_65ac2d377efd", "section_path": "Preliminaries", "score": 0.3574, "rrf": 0.015625, "kind": "detail", "aspect": "论文的核心公式有哪些", "aspects": ["论文的核心公式有哪些"], "rerank": 1.0, "text": "fty } 2 ^ { k - 1 } \\arctan \\left( { \\frac { \\sqrt { 2 - c _ { k - 1 } } } { c _ { k } } } \\right) .\nUsing the limit (5), we can derive a well-known formula for\\pi[22]\n\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - { \\underset { k - 1 { \\mathrm { ~ s q u a r e ~ r o o t s ", "page": 4}, {"chunk_id": "c_6bdf168416d1", "paper_id": "p_65ac2d377efd", "section_path": "Preliminaries", "score": 0.383, "rrf": 0.015873, "kind": "summary", "aspect": "论文的核心公式有哪些", "aspects": ["论文的核心公式有哪些"], "rerank": 1.0, "text": "[章节概览] Preliminaries（pp.2-3）：The identity (2) below has been used in our previous publications [18–20] as\na starting point to generate Machin-like formulas that can be algorithmically\nimplemented for rapid and efficient computation of the decimal digits of\\pi\n[7]. The following theorem 2.1 shows how", "page": 3}, {"chunk_id": "c_eef99d72b560", "paper_id": "p_65ac2d377efd", "section_path": "Conclusion", "score": 0.3737, "rrf": 0.030679, "kind": "detail", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心公式有哪些", "论文的核心证明思路是什么"], "rerank": 1.0, "text": "[12] Niven, I. A simple proof that\\piis irrational. Bulletin. Amer.\nMath. Soc. 1947, 53(6), 509. https://doi.org/10.1090/\ns0002-9904-1947-08821-2.\n[13] Huylebrouck, D. Similarities in irrationality proofs for\\pi, ln 2,\\zeta ( 2 ), and\n\\zeta(3). Amer. Math. Monthly 2021, 108(3), 222–231. https://doi.", "page": 30}, {"chunk_id": "c_e78da84b35c5", "paper_id": "p_65ac2d377efd", "section_path": "Introduction", "score": 0.3386, "rrf": 0.015625, "kind": "detail", "aspect": "论文的核心证明思路是什么", "aspects": ["论文的核心证明思路是什么"], "rerank": 1.0, "text": "e ofxcannot be rational when the expansion on the right side\nis rational. Therefore, in the equation\n\\tan \\left( { \\frac { \\pi } { 4 } } \\right) = 1\nthe constant\\pimust be irrational.\nThe first proof of the irrationality of\\piby contradiction was found in\n1873 by the French mathematician Charles Her", "page": 2}]}
+data: {"channels": ["bm25", "dense", "formula_rescue"], "bm25_count": 0, "dense_count": 20, "hits": [{"chunk_id": "c_d08129b5d301", "paper_id": "p_0c2c47729c36", "section_path": "Introduction", "score": 0.3874, "rrf": 0.031746, "kind": "summary", "aspect": "论文的核心证明思路", "aspects": ["论文的核心公式", "论文的核心证明思路"], "rerank": 1.0, "text": "[章节概览] Introduction（pp.0-1）：In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ {", "page": 1}, {"chunk_id": "c_257d1401f08b", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.3485, "rrf": 0.015385, "kind": "detail", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 } } } } = { \\frac { 1 } { 2 } } c _ { 2 } ,\n\\cos \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\ldots + { \\sqrt { 2 } } } } } } } } = { \\frac { 1 } { 2 } } c _ { k } .\nTher", "page": 3}, {"chunk_id": "c_5ecf42605a4b", "paper_id": "p_0c2c47729c36", "section_path": "Introduction", "score": 0.3842, "rrf": 0.032018, "kind": "detail", "aspect": "论文的核心证明思路", "aspects": ["论文的核心公式", "论文的核心证明思路"], "rerank": 1.0, "text": "In 1714, the English mathematician Roger Cotes discovered a remarkable\nidentity [1, 2]\ni x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .\nA few decades later, the Swiss mathematician Leonhard Euler independently\nrediscovered a reformulated form of this identity as\ne ^ { i x } = \\cos ( x ) + i \\sin", "page": 1}, {"chunk_id": "c_ff05ea069f41", "paper_id": "p_0c2c47729c36", "section_path": "Irrationality of π", "score": 0.3566, "rrf": 0.030415, "kind": "summary", "aspect": "论文的核心证明思路", "aspects": ["论文的核心公式", "论文的核心证明思路"], "rerank": 1.0, "text": "[章节概览] Irrationality of π（pp.5-8）：Thus, equation (2) can be expressed in the form\n\\pi = \\frac { 2 ^ { k + 1 } } { \\alpha _ { k } + \\beta _ { k } } , \\qquad k \\ge 1 .\nSince the fractional part\\beta _ { k }cannot be smaller than zero and greater than\nor equal to one while the integer part\\alpha _ { k ", "page": 5}, {"chunk_id": "c_9b7a374f4eb3", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.3347, "rrf": 0.015152, "kind": "detail", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "fty } 2 ^ { k - 1 } \\arctan \\left( { \\frac { \\sqrt { 2 - c _ { k - 1 } } } { c _ { k } } } \\right) .\nUsing the limit (5), we can derive a well-known formula for\\pi[22]\n\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - { \\underset { k - 1 { \\mathrm { ~ s q u a r e ~ r o o t s ", "page": 4}, {"chunk_id": "c_41f1a935d452", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.3319, "rrf": 0.014925, "kind": "detail", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "The identity (2) below has been used in our previous publications [18–20] as\na starting point to generate Machin-like formulas that can be algorithmically\nimplemented for rapid and efficient computation of the decimal digits of\\pi\n[7]. The following theorem 2.1 shows how this identity can be derived", "page": 3}, {"chunk_id": "c_4cc89da054b7", "paper_id": "p_0c2c47729c36", "section_path": "Preliminaries", "score": 0.349, "rrf": 0.015625, "kind": "summary", "aspect": "论文的核心公式", "aspects": ["论文的核心公式"], "rerank": 1.0, "text": "[章节概览] Preliminaries（pp.2-3）：The identity (2) below has been used in our previous publications [18–20] as\na starting point to generate Machin-like formulas that can be algorithmically\nimplemented for rapid and efficient computation of the decimal digits of\\pi\n[7]. The following theorem 2.1 shows how", "page": 3}, {"chunk_id": "c_c3b567bedc1e", "paper_id": "p_0c2c47729c36", "section_path": "Conclusion", "score": 0.4025, "rrf": 0.016393, "kind": "detail", "aspect": "论文的核心证明思路", "aspects": ["论文的核心证明思路"], "rerank": 1.0, "text": "[12] Niven, I. A simple proof that\\piis irrational. Bulletin. Amer.\nMath. Soc. 1947, 53(6), 509. https://doi.org/10.1090/\ns0002-9904-1947-08821-2.\n[13] Huylebrouck, D. Similarities in irrationality proofs for\\pi, ln 2,\\zeta ( 2 ), and\n\\zeta(3). Amer. Math. Monthly 2021, 108(3), 222–231. https://doi.", "page": 30}]}
 event: final
-data: {"answer": "### 可回答的部分\n1.  论文的核心证明思路：\n    文档仅提及该表述，未进一步说明：论文通过反证法证明π的无理性，具体推导逻辑为：当正切展开式右侧为有理数时，x的取值不可能为有理数；结合等式$\\tan \\left( \\frac{\\pi}{4} \\right) = 1$右侧为有理数的条件，可推导出常数π必然是无理数[E8]。文档仅提及该表述，未进一步说明：历史上首个通过反证法完成的π无理性证明由法国数学家Charles Hermite于1873年提出，后续存在多种不同的π无理性证明，其中1947年Niven发表的证明同样采用反证法，借助级数展开$F(x) = \\sum_{m=0}^{n} (-1)^m \\frac{d^{2m}}{dx^{2m}} f(x)$（其中$f(x) = \\frac{x^n (a - bx)^n}{n!}$）完成推导[E8]。\n2.  论文涉及的核心公式：\n    - 欧拉相关恒等式：Roger Cotes于1714年发现恒等式$ix = \\ln \\left( \\cos(x) + i\\sin(x) \\right)$，数十年后Leonhard Euler独立重新推导得到其变形形式$e^{ix} = \\cos(x) + i\\sin(x)$，由该式可进一步推出欧拉恒等式$e^{i\\pi} + 1 = 0$，该式关联了数学中广泛使用的常数π与e[E3]。\n    - 半角三角恒等式：$\\cos \\left( \\frac{\\pi}{2^{k+1}} \\right) = \\frac{1}{2} \\sqrt{2 + \\sqrt{2 + \\sqrt{2 + \\ldots + \\sqrt{2}}}} = \\frac{1}{2} c_k$，对应正弦表达式为$\\sin \\left( \\frac{\\pi}{2^{k+1}} \\right) = \\sqrt{1 - \\cos^2 \\left( \\frac{\\pi}{2^{k+1}} \\right)} = \\sqrt{1 - \\frac{1}{4} c_k^2}$[E2]。\n    - 两类π的极限计算公式：第一类为$\\pi = \\lim_{k \\to \\infty} 2^k \\sqrt{2 - c_{k-1}}$，第二类为$\\pi = \\lim_{k \\to \\infty} 2^k \\sum_{n \\geq k} \\frac{\\sqrt{2 - c_{n-1}}}{c_n}$[E5]。\n    - π无理性证明的推导形式：$\\pi = \\frac{2^{k+1}}{\\alpha_k + \\beta_k}, \\quad k \\ge 1$，其中$\\beta_k$为小数部分，取值范围为$0 \\le \\beta_k < 1$，$\\alpha_k$为整数部分，随k增大趋于无穷[E4]。\n\n### 未能回答的部分\n文档未明确说明：论文自身原创的完整核心证明思路细节，以及论文提出的专属核心公式的完整推导与应用场景。", "claims": [{"text": "论文通过反证法证明π的无理性，具体推导逻辑为：当正切展开式右侧为有理数时，x的取值不可能为有理数；结合等式tan(π/4)=1右侧为有理数的条件，可推导出常数π必然是无理数。", "status": "supported", "support": [{"eid": "E8", "page": 2, "section_path": "Introduction", "chunk_id": "c_e78da84b35c5", "quote": "e of x cannot be rational when the expansion on the right side is rational. Therefore, in the equation tan(π/4)=1 the constant π must be irrational.", "block_id": "b19", "block_bbox": [0.1797, 0.4747, 0.8186, 0.5101], "block_estimated": true}], "quote_coverages": [0.975], "quote_status": "verified", "quote_coverage": 0.975, "semantic_status": "yes"}, {"text": "历史上首个通过反证法完成的π无理性证明由法国数学家Charles Hermite于1873年提出。", "status": "supported", "support": [{"eid": "E8", "page": 2, "section_path": "Introduction", "chunk_id": "c_e78da84b35c5", "quote": "The first proof of the irrationality of π by contradiction was found in 1873 by the French mathematician Charles Hermite [10].", "block_id": "b22", "block_bbox": [0.1781, 0.5758, 0.8186, 0.6843], "block_estimated": true}], "quote_coverages": [0.991], "quote_status": "verified", "quote_coverage": 0.991, "semantic_status": "yes"}, {"text": "后续存在多种不同的π无理性证明，其中1947年Niven发表的证明同样采用反证法，借助级数展开F(x) = ∑_{m=0}^{n} (-1)^m d^{2m}/dx^{2m} f(x)（其中f(x) = x^n (a - bx)^n / n!）完成推导。", "status": "supported", "support": [{"eid": "E8", "page": 2, "section_path": "Introduction", "chunk_id": "c_e78da84b35c5", "quote": "One of them, published by Niven in 1947, is particularly interesting and attracts much attention. In his work [12], Niven proved the irrationality of π also by contradiction. In particular, with the help of the series expansion F(x) = ∑_{m=0}^{n} (-1)^m d^{2m}/dx^{2m} f(x), where f(x) = x^n (a - bx)^n / n!,", "block_id": "b22", "block_bbox": [0.1781, 0.5758, 0.8186, 0.6843], "block_estimated": true}], "quote_coverages": [0.984], "quote_status": "verified", "quote_coverage": 0.984, "semantic_status": "yes"}, {"text": "Roger Cotes于1714年发现恒等式ix = ln(cos(x) + i sin(x))。", "status": "supported", "support": [{"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_1db16ef70127", "quote": "In 1714, the English mathematician Roger Cotes discovered a remarkable identity [1, 2] i x = ln( cos(x) + i sin(x) ).", "block_id": "b8", "block_bbox": [0.1781, 0.6212, 0.8186, 0.6578], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "数十年后Leonhard Euler独立重新推导得到上述恒等式的变形形式e^{ix} = cos(x) + i sin(x)。", "status": "supported", "support": [{"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_1db16ef70127", "quote": "A few decades later, the Swiss mathematician Leonhard Euler independently rediscovered a reformulated form of this identity as e^{ix} = cos(x) + i sin(x)", "block_id": "b10", "block_bbox": [0.1765, 0.6843, 0.8154, 0.721], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "由e^{ix} = cos(x) + i sin(x)可进一步推出欧拉恒等式e^{iπ} + 1 = 0，该式关联了数学中广泛使用的常数π与e。", "status": "supported", "support": [{"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_1db16ef70127", "quote": "from which it follows that e^{iπ} + 1 = 0. This equation, also known as Euler’s identity, is commonly considered the most beautiful formula in mathematics as it relates the ubiquitous constants π and e to each other [2].", "block_id": "b14", "block_bbox": [0.1797, 0.8144, 0.8186, 0.851], "block_estimated": true}], "quote_coverages": [0.989], "quote_status": "verified", "quote_coverage": 0.989, "semantic_status": "yes"}, {"text": "半角三角恒等式为cos(π/2^{k+1}) = 1/2 √(2 + √(2 + √(2 + … + √2))) = 1/2 c_k。", "status": "supported", "support": [{"eid": "E2", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_b520848ae933", "quote": "\\cos \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\ldots + { \\sqrt { 2 } } } } } } } } = { \\frac { 1 } { 2 } } c _ { k } .", "block_id": "b39", "block_bbox": [0.2827, 0.7563, 0.7124, 0.8081]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "对应上述半角余弦恒等式的正弦表达式为sin(π/2^{k+1}) = √(1 - cos²(π/2^{k+1})) = √(1 - 1/4 c_k²)。", "status": "supported", "support": [{"eid": "E2", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_b520848ae933", "quote": "\\sin \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\sqrt { 1 - \\cos ^ { 2 } \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) } } = { \\sqrt { 1 - { \\frac { 1 } { 4 } } c _ { k } ^ { 2 } } } .", "block_id": "b41", "block_bbox": [0.3039, 0.1894, 0.6912, 0.2311]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "第一类π的极限计算公式为π = lim_{k→∞} 2^k √(2 - c_{k-1})。", "status": "supported", "support": [{"eid": "E5", "page": 4, "section_path": "Preliminaries", "chunk_id": "c_02b199a605f5", "quote": "\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - { \\underset { k - 1 { \\mathrm { ~ s q u a r e ~ r o o t s } } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\cdots + { \\sqrt { 2 } } } } } } } } } } } } } = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - c _ { k - 1 } } } .", "block_id": "b50", "block_bbox": [0.2075, 0.5922, 0.7647, 0.6667]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "第二类π的极限计算公式为π = lim_{k→∞} 2^k ∑_{n≥k} √(2 - c_{n-1}) / c_n。", "status": "supported", "support": [{"eid": "E5", "page": 4, "section_path": "Preliminaries", "chunk_id": "c_02b199a605f5", "quote": "\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } \\sum _ { n \\geq k } { \\frac { \\sqrt { 2 - c _ { n - 1 } } } { c _ { n } } } .", "block_id": "b52", "block_bbox": [0.3856, 0.7298, 0.6095, 0.7753]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "π无理性证明的推导形式为π = 2^{k+1}/(α_k + β_k), k ≥ 1。", "status": "supported", "support": [{"eid": "E4", "page": 5, "section_path": "Irrationality of π", "chunk_id": "c_f5fdc086fb71", "quote": "Thus, equation (2) can be expressed in the form π = 2^{k+1}/(α_k + β_k), k ≥ 1.", "block_id": "b68", "block_bbox": [0.1781, 0.1591, 0.5866, 0.178], "block_estimated": true}], "quote_coverages": [0.885], "quote_status": "verified", "quote_coverage": 0.885, "semantic_status": "yes"}, {"text": "在π无理性证明的推导形式中，β_k为小数部分，取值范围为0 ≤ β_k < 1。", "status": "needs_check", "support": [{"eid": "E4", "page": 5, "section_path": "Irrationality of π", "chunk_id": "c_f5fdc086fb71", "quote": "Since the fractional part β_k cannot be smaller than zero and greater than or equal to one", "block_id": "b70", "block_bbox": [0.1781, 0.2386, 0.8186, 0.2904], "block_estimated": true}], "quote_coverages": [0.986], "quote_status": "verified", "quote_coverage": 0.986, "unverified_numbers": ["0"], "semantic_status": "yes"}, {"text": "在π无理性证明的推导形式中，α_k为整数部分，随k增大趋于无穷。", "status": "supported", "support": [{"eid": "E4", "page": 5, "section_path": "Irrationality of π", "chunk_id": "c_f5fdc086fb71", "quote": "while the integer part α_k tends to infinity as k increases", "block_id": "b70", "block_bbox": [0.1781, 0.2386, 0.8186, 0.2904], "block_estimated": true}], "quote_coverages": [0.98], "quote_status": "verified", "quote_coverage": 0.98, "semantic_status": "yes"}], "mode": "generative", "guardrails": ["number_not_in_evidence:1"], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文的核心证明思路是什么", "论文的核心公式有哪些"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_65ac2d377efd", "query": "证明思路 核心论证 推导逻辑 证明框架", "aspect": "论文的核心证明思路是什么", "step_id": "s1-1"}, {"paper_id": "p_65ac2d377efd", "query": "核心公式 关键等式 重要定理 核心表达式", "aspect": "论文的核心公式有哪些", "step_id": "s1-2"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "证明思路 核心论证 推导逻辑 证明框架 → 10 块", "payload": {"paper_id": "p_65ac2d377efd", "query": "证明思路 核心论证 推导逻辑 证明框架", "aspect": "论文的核心证明思路是什么", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}, {"node": "retrieve_task", "title": "并行检索", "summary": "核心公式 关键等式 重要定理 核心表达式 → 10 块", "payload": {"paper_id": "p_65ac2d377efd", "query": "核心公式 关键等式 重要定理 核心表达式", "aspect": "论文的核心公式有哪些", "hits": 10, "channels": ["bm25", "dense", "formula_rescue"], "bm25": 0, "dense": 10}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense+formula_rescue · rerank 已精排", "payload": {"channels": ["bm25", "dense", "formula_rescue"], "branch_count": 2, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 8 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "生成式 · 13 条论断 · L1-L4 校验完成 · 1 条需核对", "payload": {"mode": "generative", "claims": 13, "agent": "reader"}}], "elapsed": 30.7, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "qa_single → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 1, "section_path": "Introduction", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.1781, 0.6212, 0.8186, 0.6578], "chunk_id": "c_8fffc28852fd", "block_ids": ["b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15"], "kind": "summary"}, "E2": {"page": 3, "section_path": "Preliminaries", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.2827, 0.7563, 0.7124, 0.8081], "chunk_id": "c_b520848ae933", "block_ids": ["b38", "b39", "b40", "b41", "b42"], "kind": "detail"}, "E3": {"page": 1, "section_path": "Introduction", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.1781, 0.6212, 0.8186, 0.6578], "chunk_id": "c_1db16ef70127", "block_ids": ["b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15"], "kind": "detail"}, "E4": {"page": 5, "section_path": "Irrationality of π", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.1781, 0.1591, 0.5866, 0.178], "chunk_id": "c_f5fdc086fb71", "block_ids": ["b68", "b69", "b70", "b71", "b72", "b73", "b74", "b75"], "kind": "summary"}, "E5": {"page": 4, "section_path": "Preliminaries", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.2059, 0.5593, 0.7598, 0.5783], "chunk_id": "c_02b199a605f5", "block_ids": ["b48", "b49", "b50", "b51", "b52", "b53"], "kind": "detail"}, "E6": {"page": 3, "section_path": "Preliminaries", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.1797, 0.3699, 0.8186, 0.4444], "chunk_id": "c_6bdf168416d1", "block_ids": ["b30", "b31", "b32", "b33", "b34", "b35", "b36", "b37"], "kind": "summary"}, "E7": {"page": 30, "section_path": "Conclusion", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.1863, 0.154, 0.8219, 0.8523], "chunk_id": "c_eef99d72b560", "block_ids": ["b469"], "kind": "detail"}, "E8": {"page": 2, "section_path": "Introduction", "paper_id": "p_65ac2d377efd", "paper_label": "", "bbox": [0.4428, 0.5202, 0.5507, 0.5492], "chunk_id": "c_e78da84b35c5", "block_ids": ["b19", "b20", "b21", "b22", "b23", "b24", "b25"], "kind": "detail"}}, "thread_id": "9945d46ae1204e8c92fedcbc082afc03:1", "conversation_id": "9945d46ae1204e8c92fedcbc082afc03"}
+data: {"answer": "### 核心公式\n1.  基础恒等式：1714年Roger Cotes发现的恒等式为 $ix = \\ln(\\cos(x) + i\\sin(x))$，后续Leonhard Euler独立重新推导得到其变形形式 $e^{ix} = \\cos(x) + i\\sin(x)$，由此可推导出欧拉恒等式 $e^{i\\pi} + 1 = 0$，该公式因关联了数学中最常用的几个常数，被普遍认为是最美的数学公式[E1][E3]。\n2.  倍角相关恒等式：通过归纳法可得到多倍角余弦的嵌套根式表达：\n    $$\\cos\\left(\\frac{\\pi}{2^{k+1}}\\right) = \\frac{1}{2}\\sqrt{2+\\sqrt{2+\\sqrt{2+\\ldots+\\sqrt{2}}}} = \\frac{1}{2}c_k$$\n    对应的正弦表达式为：\n    $$\\sin\\left(\\frac{\\pi}{2^{k+1}}\\right) = \\sqrt{1-\\cos^2\\left(\\frac{\\pi}{2^{k+1}}\\right)} = \\sqrt{1-\\frac{1}{4}c_k^2}$$\n    [E2][E6]\n3.  定理2.1给出的恒等式：\n    $$\\frac{\\pi}{4} = 2^{k-1}\\arctan\\left(\\frac{\\sqrt{2-c_{k-1}}}{c_k}\\right), \\quad k\\geq1$$\n    该恒等式是作者此前生成类Machin公式的起点，可通过算法实现快速高效计算π的十进制数位[E6][E7]。\n4.  π的极限表达式：\n    $$\\pi = \\lim_{k \\to \\infty} 2^k \\sqrt{2 - c_{k-1}}$$\n    以及另一个可由同一极限推导得到的π的表达式：\n    $$\\pi = \\lim_{k \\to \\infty} 2^k \\sum_{n \\geq k} \\frac{\\sqrt{2 - c_{n-1}}}{c_n}$$\n    [E5]\n5.  用于π无理性证明的表达式：\n    $$\\pi = \\frac{2^{k+1}}{\\alpha_k + \\beta_k}, \\quad k \\geq 1$$\n    其中$\\beta_k$是小数部分，满足$0 \\leq \\beta_k < 1$，整数部分$\\alpha_k$随$k$增大趋于无穷[E4]。\n\n### 核心证明思路\n文档仅提及该恒等式（即定理2.1的$\\frac{\\pi}{4} = 2^{k-1}\\arctan\\left(\\frac{\\sqrt{2-c_{k-1}}}{c_k}\\right)$）的证明使用了倍角恒等式$\\cos(2x) = 2\\cos^2(x) - 1$，通过归纳法推导得到多倍角余弦的嵌套根式形式，进而完成该恒等式的证明[E6]；同时提及π的无理性证明中，通过将π表示为$\\pi = \\frac{2^{k+1}}{\\alpha_k + \\beta_k}$的形式，利用小数部分$\\beta_k$的取值范围、整数部分$\\alpha_k$随$k$增大趋于无穷的性质展开论证[E4]，文档仅提及上述表述，未进一步说明完整的证明推导细节。\n\n### 未能回答的部分\n文档未明确说明：论文针对π无理性的完整核心证明逻辑链条。", "claims": [{"text": "1714年英国数学家Roger Cotes发现了恒等式 $ix = \\ln(\\cos(x) + i\\sin(x))$。", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "Introduction", "chunk_id": "c_d08129b5d301", "quote": "In 1714, the English mathematician Roger Cotes discovered a remarkable identity [1, 2] i x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .", "block_id": "b8", "block_bbox": [0.1781, 0.6212, 0.8186, 0.6768], "block_ids": ["b8", "b9"], "block_span": true}, {"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_5ecf42605a4b", "quote": "In 1714, the English mathematician Roger Cotes discovered a remarkable identity [1, 2] i x = \\ln \\left( \\cos ( x ) + i \\sin ( x ) \\right) .", "block_id": "b8", "block_bbox": [0.1781, 0.6212, 0.8186, 0.6768], "block_ids": ["b8", "b9"], "block_span": true}], "quote_coverages": [1.0, 1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "数十年后瑞士数学家Leonhard Euler独立重新推导得到该恒等式的变形形式 $e^{ix} = \\cos(x) + i\\sin(x)$。", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "Introduction", "chunk_id": "c_d08129b5d301", "quote": "A few decades later, the Swiss mathematician Leonhard Euler independently rediscovered a reformulated form of this identity as e ^ { i x } = \\cos ( x ) + i \\sin ( x )", "block_id": "b10", "block_bbox": [0.1765, 0.6843, 0.8154, 0.7551], "block_ids": ["b10", "b11"], "block_span": true}, {"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_5ecf42605a4b", "quote": "A few decades later, the Swiss mathematician Leonhard Euler independently rediscovered a reformulated form of this identity as e ^ { i x } = \\cos ( x ) + i \\sin ( x )", "block_id": "b10", "block_bbox": [0.1765, 0.6843, 0.8154, 0.7551], "block_ids": ["b10", "b11"], "block_span": true}], "quote_coverages": [0.977, 1.0], "quote_status": "verified", "quote_coverage": 0.977, "semantic_status": "yes"}, {"text": "由欧拉的变形恒等式可推导出欧拉恒等式 $e^{i\\pi} + 1 = 0$。", "status": "supported", "support": [{"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_5ecf42605a4b", "quote": "e ^ { i x } = \\cos ( x ) + i \\sin ( x ) from which it follows that e ^ { i \\pi } + 1 = 0 ."}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "欧拉恒等式因关联了数学中多个常用常数，被普遍认为是最美的数学公式。", "status": "supported", "support": [{"eid": "E3", "page": 1, "section_path": "Introduction", "chunk_id": "c_5ecf42605a4b", "quote": "This equation, also known as Euler’s identity, is commonly considered the most beautiful formula in mathematics as it relates the ubiquitous constants \\pi and e to each other [2].", "block_id": "b14", "block_bbox": [0.1797, 0.8144, 0.8186, 0.851], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "通过归纳法可得到多倍角余弦的嵌套根式表达：$\\cos\\left(\\frac{\\pi}{2^{k+1}}\\right) = \\frac{1}{2}\\sqrt{2+\\sqrt{2+\\sqrt{2+\\ldots+\\sqrt{2}}}} = \\frac{1}{2}c_k$。", "status": "supported", "support": [{"eid": "E2", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_257d1401f08b", "quote": "\\cos \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 + { \\sqrt { 2 + \\ldots + { \\sqrt { 2 } } } } } } } } = { \\frac { 1 } { 2 } } c _ { k } .", "block_id": "b39", "block_bbox": [0.2827, 0.7563, 0.7124, 0.8081]}, {"eid": "E6", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_41f1a935d452", "quote": "by induction it follows that\n\\cos \\left( { \\frac { \\pi } { 2 ^ { 2 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 } } = { \\frac { 1 } { 2 } } c _ { 1 } ,\n\\cos \\left( { \\frac { \\pi } { 2 ^ { 3 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 + { \\sqrt { 2 } } } } = { \\frac { 1 } { 2 } } c _ { 2 } ,"}], "quote_coverages": [1.0, 1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "对应的正弦表达式为：$\\sin\\left(\\frac{\\pi}{2^{k+1}}\\right) = \\sqrt{1-\\cos^2\\left(\\frac{\\pi}{2^{k+1}}\\right)} = \\sqrt{1-\\frac{1}{4}c_k^2}$。", "status": "supported", "support": [{"eid": "E2", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_257d1401f08b", "quote": "\\sin \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) = { \\sqrt { 1 - \\cos ^ { 2 } \\left( { \\frac { \\pi } { 2 ^ { k + 1 } } } \\right) } } = { \\sqrt { 1 - { \\frac { 1 } { 4 } } c _ { k } ^ { 2 } } } .", "block_id": "b41", "block_bbox": [0.3039, 0.1894, 0.6912, 0.2311]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "定理2.1给出的恒等式为 $\\frac{\\pi}{4} = 2^{k-1}\\arctan\\left(\\frac{\\sqrt{2-c_{k-1}}}{c_k}\\right), \\quad k\\geq1$。", "status": "supported", "support": [{"eid": "E6", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_41f1a935d452", "quote": "THEOREM 2.1. The following equation [21] { \\frac { \\pi } { 4 } } = 2 ^ { k - 1 } \\arctan \\left( { \\frac { \\sqrt { 2 - c _ { k - 1 } } } { c _ { k } } } \\right) , \\qquad k \\geq 1 , holds.", "block_id": "b32", "block_bbox": [0.3186, 0.4874, 0.6765, 0.529], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "该恒等式是作者此前生成类Machin公式的起点，可通过算法实现快速高效计算π的十进制数位。", "status": "supported", "support": [{"eid": "E6", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_41f1a935d452", "quote": "The identity (2) below has been used in our previous publications [18–20] as a starting point to generate Machin-like formulas that can be algorithmically implemented for rapid and efficient computation of the decimal digits of \\pi [7].", "block_id": "b30", "block_bbox": [0.1797, 0.3699, 0.8186, 0.4444]}, {"eid": "E7", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_4cc89da054b7", "quote": "The identity (2) below has been used in our previous publications [18–20] as a starting point to generate Machin-like formulas that can be algorithmically implemented for rapid and efficient computation of the decimal digits of \\pi [7].", "block_id": "b30", "block_bbox": [0.1797, 0.3699, 0.8186, 0.4444]}], "quote_coverages": [1.0, 1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "π的极限表达式之一为 $\\pi = \\lim_{k \\to \\infty} 2^k \\sqrt{2 - c_{k-1}}$。", "status": "supported", "support": [{"eid": "E5", "page": 4, "section_path": "Preliminaries", "chunk_id": "c_9b7a374f4eb3", "quote": "\\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } { \\sqrt { 2 - c _ { k - 1 } } } .", "block_id": "b48", "block_bbox": [0.3464, 0.5063, 0.6503, 0.548], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "另一个可由同一极限推导得到的π的表达式为 $\\pi = \\lim_{k \\to \\infty} 2^k \\sum_{n \\geq k} \\frac{\\sqrt{2 - c_{n-1}}}{c_n}$。", "status": "supported", "support": [{"eid": "E5", "page": 4, "section_path": "Preliminaries", "chunk_id": "c_9b7a374f4eb3", "quote": "Another formula for \\pi that can also be derived from the limit (5) is given by (see [23] and literature therein) \\pi = \\operatorname* { l i m } _ { k \\to \\infty } 2 ^ { k } \\sum _ { n \\geq k } { \\frac { \\sqrt { 2 - c _ { n - 1 } } } { c _ { n } } } .", "block_id": "b51", "block_bbox": [0.1781, 0.678, 0.817, 0.7753], "block_ids": ["b51", "b52"], "block_span": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "用于π无理性证明的表达式为 $\\pi = \\frac{2^{k+1}}{\\alpha_k + \\beta_k}, \\quad k \\geq 1$。", "status": "supported", "support": [{"eid": "E4", "page": 5, "section_path": "Irrationality of π", "chunk_id": "c_ff05ea069f41", "quote": "Thus, equation (2) can be expressed in the form \\pi = \\frac { 2 ^ { k + 1 } } { \\alpha _ { k } + \\beta _ { k } } , \\qquad k \\ge 1 ."}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "其中$\\beta_k$是小数部分，满足$0 \\leq \\beta_k < 1$，整数部分$\\alpha_k$随$k$增大趋于无穷。", "status": "needs_check", "support": [{"eid": "E4", "page": 5, "section_path": "Irrationality of π", "chunk_id": "c_ff05ea069f41", "quote": "Since the fractional part \\beta _ { k } cannot be smaller than zero and greater than or equal to one while the integer part \\alpha _ { k } tends to infinity as k increases", "block_id": "b70", "block_bbox": [0.1781, 0.2386, 0.8186, 0.2904]}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "unverified_numbers": ["0"], "semantic_status": "yes"}, {"text": "定理2.1的恒等式证明使用了倍角恒等式$\\cos(2x) = 2\\cos^2(x) - 1$，通过归纳法推导得到多倍角余弦的嵌套根式形式，进而完成该恒等式的证明。", "status": "supported", "support": [{"eid": "E6", "page": 3, "section_path": "Preliminaries", "chunk_id": "c_41f1a935d452", "quote": "Proof. Using the double-angle identity \\cos ( 2 x ) = 2 \\cos ^ { 2 } ( x ) - 1 , by induction it follows that \\cos \\left( { \\frac { \\pi } { 2 ^ { 2 } } } \\right) = { \\frac { 1 } { 2 } } { \\sqrt { 2 } } = { \\frac { 1 } { 2 } } c _ { 1 } ,"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "π的无理性证明中，通过将π表示为$\\pi = \\frac{2^{k+1}}{\\alpha_k + \\beta_k}$的形式，利用小数部分$\\beta_k$的取值范围、整数部分$\\alpha_k$随$k$增大趋于无穷的性质展开论证。", "status": "supported", "support": [{"eid": "E4", "page": 5, "section_path": "Irrationality of π", "chunk_id": "c_ff05ea069f41", "quote": "Thus, equation (2) can be expressed in the form \\pi = \\frac { 2 ^ { k + 1 } } { \\alpha _ { k } + \\beta _ { k } } , \\qquad k \\ge 1 . Since the fractional part \\beta _ { k } cannot be smaller than zero and greater than or equal to one while the integer part \\alpha _ { k } tends to infinity as k increases", "block_id": "b70", "block_bbox": [0.1781, 0.2386, 0.8186, 0.2904], "block_estimated": true}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes"}, {"text": "文档未明确说明论文针对π无理性的完整核心证明逻辑链条。", "status": "unsupported", "support": []}], "mode": "generative", "guardrails": ["number_not_in_evidence:1"], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文的核心证明思路", "论文的核心公式"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_0c2c47729c36", "query": "证明思路 证明方法 推导逻辑 论证路径", "aspect": "论文的核心证明思路", "step_id": "s1-1"}, {"paper_id": "p_0c2c47729c36", "query": "核心公式 关键公式 数学表达式 核心方程", "aspect": "论文的核心公式", "step_id": "s1-2"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "证明思路 证明方法 推导逻辑 论证路径 → 10 块", "payload": {"paper_id": "p_0c2c47729c36", "query": "证明思路 证明方法 推导逻辑 论证路径", "aspect": "论文的核心证明思路", "hits": 10, "channels": ["bm25", "dense"], "bm25": 0, "dense": 10}}, {"node": "retrieve_task", "title": "并行检索", "summary": "核心公式 关键公式 数学表达式 核心方程 → 10 块", "payload": {"paper_id": "p_0c2c47729c36", "query": "核心公式 关键公式 数学表达式 核心方程", "aspect": "论文的核心公式", "hits": 10, "channels": ["bm25", "dense", "formula_rescue"], "bm25": 0, "dense": 10}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense+formula_rescue · rerank 已精排", "payload": {"channels": ["bm25", "dense", "formula_rescue"], "branch_count": 2, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 8 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "生成式 · 15 条论断 · L1-L4 校验完成 · 1 条需核对 · 1 条无支撑", "payload": {"mode": "generative", "claims": 15, "agent": "reader"}}], "elapsed": 28.5, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "qa_single → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 1, "section_path": "Introduction", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.1781, 0.6212, 0.8186, 0.6578], "chunk_id": "c_d08129b5d301", "block_ids": ["b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15"], "kind": "summary"}, "E2": {"page": 3, "section_path": "Preliminaries", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.2827, 0.7563, 0.7124, 0.8081], "chunk_id": "c_257d1401f08b", "block_ids": ["b38", "b39", "b40", "b41", "b42"], "kind": "detail"}, "E3": {"page": 1, "section_path": "Introduction", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.1781, 0.6212, 0.8186, 0.6578], "chunk_id": "c_5ecf42605a4b", "block_ids": ["b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15"], "kind": "detail"}, "E4": {"page": 5, "section_path": "Irrationality of π", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.1781, 0.1591, 0.5866, 0.178], "chunk_id": "c_ff05ea069f41", "block_ids": ["b68", "b69", "b70", "b71", "b72", "b73", "b74", "b75"], "kind": "summary"}, "E5": {"page": 4, "section_path": "Preliminaries", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.2059, 0.5593, 0.7598, 0.5783], "chunk_id": "c_9b7a374f4eb3", "block_ids": ["b48", "b49", "b50", "b51", "b52", "b53"], "kind": "detail"}, "E6": {"page": 3, "section_path": "Preliminaries", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.1797, 0.3699, 0.8186, 0.4444], "chunk_id": "c_41f1a935d452", "block_ids": ["b30", "b31", "b32", "b33", "b34", "b35", "b36", "b37", "b38"], "kind": "detail"}, "E7": {"page": 3, "section_path": "Preliminaries", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.1797, 0.3699, 0.8186, 0.4444], "chunk_id": "c_4cc89da054b7", "block_ids": ["b30", "b31", "b32", "b33", "b34", "b35", "b36", "b37"], "kind": "summary"}, "E8": {"page": 30, "section_path": "Conclusion", "paper_id": "p_0c2c47729c36", "paper_label": "", "bbox": [0.1863, 0.154, 0.8219, 0.8523], "chunk_id": "c_c3b567bedc1e", "block_ids": ["b469"], "kind": "detail"}}, "thread_id": "51ebd78ac0344beabd2eadc66c5bf8ef:1", "conversation_id": "51ebd78ac0344beabd2eadc66c5bf8ef"}
 event: done
 data: {"temperature": 0.1}

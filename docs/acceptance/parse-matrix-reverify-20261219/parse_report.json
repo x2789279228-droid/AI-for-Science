@@ -6,7 +6,7 @@
    "page_count": 32,
    "text_coverage": 1.0,
    "formula_count": 198,
-   "peak_mb": 129.1,
+   "peak_mb": 144.7,
    "block_types": {
     "heading": 13,
     "paragraph": 260,
@@ -21,28 +21,28 @@
     "summary": 5
    },
    "detail_chunks": 81,
-   "paper_id": "p_65ac2d377efd",
+   "paper_id": "p_0c2c47729c36",
    "job_status": "done",
-   "job_seconds": null,
+   "job_seconds": 784.6,
    "qa": {
-    "answer_len": 1249,
-    "answer_head": "### 可回答的部分\n1.  论文的核心证明思路：\n    文档仅提及该表述，未进一步说明：论文通过反证法证明π的无理性，具体推导逻辑为：当正切展开式右侧为有理数时，x的取值不可能为有理数；结合等式$\\tan \\left( \\frac{\\p",
+    "answer_len": 1398,
+    "answer_head": "### 核心公式\n1.  基础恒等式：1714年Roger Cotes发现的恒等式为 $ix = \\ln(\\cos(x) + i\\sin(x))$，后续Leonhard Euler独立重新推导得到其变形形式 $e^{ix} = \\cos(x",
     "refusal": false,
     "evidence_kinds": {
      "summary": 3,
      "detail": 5
     },
     "evidence_chunk_ids": [
-     "c_8fffc28852fd",
-     "c_b520848ae933",
-     "c_1db16ef70127",
-     "c_f5fdc086fb71",
-     "c_02b199a605f5",
-     "c_6bdf168416d1",
-     "c_eef99d72b560",
-     "c_e78da84b35c5"
+     "c_d08129b5d301",
+     "c_257d1401f08b",
+     "c_5ecf42605a4b",
+     "c_ff05ea069f41",
+     "c_9b7a374f4eb3",
+     "c_41f1a935d452",
+     "c_4cc89da054b7",
+     "c_c3b567bedc1e"
     ],
-    "event_count": 729
+    "event_count": 811
    }
   },
   "scanned": {
@@ -51,7 +51,7 @@
    "page_count": 6,
    "text_coverage": 1.0,
    "formula_count": 0,
-   "peak_mb": 239.7,
+   "peak_mb": 237.2,
    "block_types": {
     "heading": 7,
     "paragraph": 36
@@ -67,29 +67,28 @@
     "table": 1
    },
    "detail_chunks": 36,
-   "paper_id": "p_29c81724cbf6",
+   "paper_id": "p_cec94c7ed233",
    "job_status": "done",
-   "job_seconds": null,
+   "job_seconds": 224.9,
    "qa": {
-    "answer_len": 377,
-    "answer_head": "### 可回答的方法相关内容\n1.  论文的基础预训练方法与GPT-2的流程类似，核心是对模型规模、数据集规模与多样性、训练时长进行直接扩展，同时采用了上下文学习的思路[E4]。\n2.  论文对比了四种任务执行范式：传统微调、零样本、单样本",
+    "answer_len": 767,
+    "answer_head": "### 可回答的方法与结论\n1.  **核心方法**\n    论文聚焦语言模型的三种任务适配设置：零样本（zero-shot）、单样本（one-shot）、少样本（few-shot），并将其与传统微调（fine-tuning）方法对比[E3",
     "refusal": false,
     "evidence_kinds": {
-     "detail": 4,
-     "figure": 1,
-     "summary": 3
+     "detail": 6,
+     "figure": 2
     },
     "evidence_chunk_ids": [
-     "c_95dbeb89bf72",
-     "c_d62521f092de",
-     "c_a247b1480391",
-     "c_38c95137f2db",
-     "c_c28f3c936680",
-     "c_8bd0b73b55d5",
-     "c_db3480c3dd5f",
-     "c_c1b7fe65a1bf"
+     "c_dc739d7a7730",
+     "c_f4eaa9658dfc",
+     "c_5a15627e84ca",
+     "c_841528002d1a",
+     "c_961e20df0ffb",
+     "c_ca74ec4d2b7f",
+     "c_d4b5f0d51d52",
+     "c_0c9f8496d015"
     ],
-    "event_count": 251
+    "event_count": 502
    }
   },
   "rotated": {
@@ -98,7 +97,7 @@
    "page_count": 1,
    "text_coverage": 1.0,
    "formula_count": 0,
-   "peak_mb": 310.8,
+   "peak_mb": 305.6,
    "block_types": {},
    "blocks": 0,
    "tables": 1,
@@ -108,20 +107,20 @@
     "table": 1
    },
    "detail_chunks": 0,
-   "paper_id": "p_8001e5ed97fa",
+   "paper_id": "p_8181183e1825",
    "job_status": "done",
-   "job_seconds": null,
+   "job_seconds": 107.1,
    "qa": {
-    "answer_len": 739,
-    "answer_head": "### 可回答的部分\n#### 1. 表格包含的数据字段\n该表格为论文中所有任务、设置与模型的得分统计表，涉及的字段维度包括：\n- 任务名称：涵盖SAT Analogies、Reversed Words、Symbol Insertion、A",
+    "answer_len": 629,
+    "answer_head": "该表格为论文中所有任务、设置与模型的得分统计表，包含的字段如下：\n1. 任务名称字段：涵盖SAT Analogies、Reversed Words、Symbol Insertion、ace Anagrams 2、Anagrams 1、Cyc",
     "refusal": false,
     "evidence_kinds": {
      "table": 1
     },
     "evidence_chunk_ids": [
-     "c_5fd8cc6e50c9"
+     "c_14207cb74190"
     ],
-    "event_count": 470
+    "event_count": 374
    }
   },
   "vertical": {
@@ -130,7 +129,7 @@
    "page_count": 1,
    "text_coverage": 1.0,
    "formula_count": 0,
-   "peak_mb": 330.1,
+   "peak_mb": 324.4,
    "block_types": {
     "paragraph": 1
    },
@@ -142,20 +141,20 @@
     "figure": 1
    },
    "detail_chunks": 0,
-   "paper_id": "p_5e63806c2d4a",
+   "paper_id": "p_7b9776c6d95e",
    "job_status": "done",
-   "job_seconds": null,
+   "job_seconds": 40.6,
    "qa": {
-    "answer_len": 207,
-    "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n建议：补充论文正文、摘要或引言部分的文本内容后再进行提问。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p1 · §前言 · [图 f1 · p0 · §前言]",
+    "answer_len": 315,
+    "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n建议：补充论文正文、摘要、图注等正式文本内容后再提问。\n\n未能回答的部分：\n- 文档未明确说明：论文核心研究主题与目标\n- 文档未明确说明：论文采用的研究方法与实验设计\n- 文档未明确说明：论文得",
     "refusal": true,
     "evidence_kinds": {
      "figure": 1
     },
     "evidence_chunk_ids": [
-     "c_0f0606ec82a6"
+     "c_68068ce8786e"
     ],
-    "event_count": 55
+    "event_count": 124
    }
   }
  },
@@ -189,13 +188,13 @@
   }
  },
  "meta": {
-  "mode": "recompute",
+  "mode": "end-to-end",
   "base": "http://127.0.0.1:8103",
-  "data_dir": "D:\\传智杯\\_review_scratch\\p57_reverify_data",
+  "data_dir": "D:\\传智杯\\_review_scratch\\p57_reverify_data_20261220",
   "fixtures": "D:\\传智杯\\_review_scratch\\img_matrix_archive\\fixtures",
-  "data_dir_fresh": "n/a（复算：复用既有数据目录）",
-  "started_at": "2026-12-20T09:45:27",
-  "finished_at": "2026-12-20T09:45:43",
+  "data_dir_fresh": true,
+  "started_at": "2026-12-20T23:03:14",
+  "finished_at": "2026-12-20T23:24:14",
   "driver_sha256": "5e1476ecf70913d757c6a24b1160cc07ab240df723839710f17763a70dbc9ac4"
  }
 }

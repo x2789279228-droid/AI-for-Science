@@ -1,67 +1,27 @@
 event: meta
-data: {"thread_id": "da41b8f9ff5d4c0399555a6590412398:1", "conversation_id": "da41b8f9ff5d4c0399555a6590412398"}
+data: {"thread_id": "73dc9a398dda4080b9c1f10df8f0b67a:1", "conversation_id": "73dc9a398dda4080b9c1f10df8f0b67a"}
 event: trace
-data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文表格包含的数据字段", "论文表格的具体数据内容"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
+data: {"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文中表格包含的数据或字段"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}
 event: trace
 data: {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}
 event: trace
-data: {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_8001e5ed97fa", "query": "论文表格 数据字段 列名 指标 变量", "aspect": "论文表格包含的数据字段", "step_id": "s1-1"}, {"paper_id": "p_8001e5ed97fa", "query": "论文表格 具体数据 数值 统计结果 样本数据", "aspect": "论文表格的具体数据内容", "step_id": "s1-2"}], "truncated": false}}
+data: {"node": "planner", "title": "任务规划", "summary": "1 步 · 1 篇 × 1 面", "payload": {"steps": [{"paper_id": "p_8181183e1825", "query": "论文 表格 数据 字段 统计指标 变量 列名", "aspect": "论文中表格包含的数据或字段", "step_id": "s1-1"}], "truncated": false}}
 event: plan
-data: {"round": 1, "mode": "single", "steps": [{"step_id": "s1-1", "title": "论文表格包含的数据字段", "aspect": "论文表格包含的数据字段", "paper_id": "p_8001e5ed97fa", "query": "论文表格 数据字段 列名 指标 变量"}, {"step_id": "s1-2", "title": "论文表格的具体数据内容", "aspect": "论文表格的具体数据内容", "paper_id": "p_8001e5ed97fa", "query": "论文表格 具体数据 数值 统计结果 样本数据"}]}
+data: {"round": 1, "mode": "single", "steps": [{"step_id": "s1-1", "title": "论文中表格包含的数据或字段", "aspect": "论文中表格包含的数据或字段", "paper_id": "p_8181183e1825", "query": "论文 表格 数据 字段 统计指标 变量 列名"}]}
 event: tool_call
-data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_8001e5ed97fa", "query": "论文表格 数据字段 列名 指标 变量", "top_k": 10}}
-event: tool_call
-data: {"step_id": "s1-2", "tool": "kb_search", "args": {"paper_id": "p_8001e5ed97fa", "query": "论文表格 具体数据 数值 统计结果 样本数据", "top_k": 10}}
+data: {"step_id": "s1-1", "tool": "kb_search", "args": {"paper_id": "p_8181183e1825", "query": "论文 表格 数据 字段 统计指标 变量 列名", "top_k": 10}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "论文表格 具体数据 数值 统计结果 样本数据 → 1 块", "payload": {"paper_id": "p_8001e5ed97fa", "query": "论文表格 具体数据 数值 统计结果 样本数据", "aspect": "论文表格的具体数据内容", "hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}
+data: {"node": "retrieve_task", "title": "并行检索", "summary": "论文 表格 数据 字段 统计指标 变量 列名 → 1 块", "payload": {"paper_id": "p_8181183e1825", "query": "论文 表格 数据 字段 统计指标 变量 列名", "aspect": "论文中表格包含的数据或字段", "hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}
 event: tool_result
-data: {"step_id": "s1-2", "ok": true, "summary": "论文表格 具体数据 数值 统计结果 样本数据 → 1 块", "refs": ["c_5fd8cc6e50c9"], "elapsed_ms": 600, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}
+data: {"step_id": "s1-1", "ok": true, "summary": "论文 表格 数据 字段 统计指标 变量 列名 → 1 块", "refs": ["c_14207cb74190"], "elapsed_ms": 694, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}
 event: trace
-data: {"node": "retrieve_task", "title": "并行检索", "summary": "论文表格 数据字段 列名 指标 变量 → 1 块", "payload": {"paper_id": "p_8001e5ed97fa", "query": "论文表格 数据字段 列名 指标 变量", "aspect": "论文表格包含的数据字段", "hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}
-event: tool_result
-data: {"step_id": "s1-1", "ok": true, "summary": "论文表格 数据字段 列名 指标 变量 → 1 块", "refs": ["c_5fd8cc6e50c9"], "elapsed_ms": 647, "payload": {"hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}
-event: trace
-data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 2 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 2, "reranked": true}}
+data: {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 1 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 1, "reranked": true}}
 event: evidence
-data: {"channels": ["bm25", "dense"], "bm25_count": 2, "dense_count": 2, "hits": [{"chunk_id": "c_5fd8cc6e50c9", "paper_id": "p_8001e5ed97fa", "section_path": "前言", "score": 0.8755, "rrf": 0.032787, "kind": "table", "aspect": "论文表格包含的数据字段", "aspects": ["论文表格包含的数据字段", "论文表格的具体数据内容"], "rerank": 1.0, "text": "[表格 t1 · Table H.1: Scores for every task, setting and model that we investigate in this paper.；H Results on All Tasks for All Model Sizes · §前言]\n| SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0 | ANLIR3 ANLI R2 | ANLIR1 SuperGLUE ReCoRD Re", "page": 1}]}
+data: {"channels": ["bm25", "dense"], "bm25_count": 1, "dense_count": 1, "hits": [{"chunk_id": "c_14207cb74190", "paper_id": "p_8181183e1825", "section_path": "前言", "score": 0.8747, "rrf": 0.016393, "kind": "table", "aspect": "论文中表格包含的数据或字段", "aspects": ["论文中表格包含的数据或字段"], "rerank": 1.0, "text": "[表格 t1 · Table H.1: Scores for every task, setting and model that we investigate in this paper.；H Results on All Tasks for All Model Sizes · §前言]\n| SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0 | ANLIR3 ANLI R2 | ANLIR1 SuperGLUE ReCoRD Re", "page": 1}]}
 event: trace
 data: {"node": "verifier", "title": "证据校验", "summary": "通过 · 1 块覆盖全部检索面", "payload": {"sufficient": true}}
 event: verifier
 data: {"verdict": "pass", "missing": [], "evidence_count": 1, "action": "respond"}
-event: delta
-data: {"text": "###"}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "可"}
-event: delta
-data: {"text": "回答"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "部分"}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "####"}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "表格"}
-event: delta
-data: {"text": "包含"}
-event: delta
-data: {"text": "的数据"}
-event: delta
-data: {"text": "字段"}
-event: delta
-data: {"text": "\n"}
 event: delta
 data: {"text": "该"}
 event: delta
@@ -93,27 +53,29 @@ data: {"text": "统计表"}
 event: delta
 data: {"text": "，"}
 event: delta
-data: {"text": "涉及"}
+data: {"text": "包含"}
 event: delta
 data: {"text": "的"}
 event: delta
 data: {"text": "字段"}
 event: delta
-data: {"text": "维度"}
-event: delta
-data: {"text": "包括"}
+data: {"text": "如下"}
 event: delta
 data: {"text": "："}
 event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "-"}
+data: {"text": "1"}
+event: delta
+data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
 data: {"text": "任务"}
 event: delta
 data: {"text": "名称"}
+event: delta
+data: {"text": "字段"}
 event: delta
 data: {"text": "："}
 event: delta
@@ -143,7 +105,9 @@ data: {"text": "ion"}
 event: delta
 data: {"text": "、"}
 event: delta
-data: {"text": "An"}
+data: {"text": "ace"}
+event: delta
+data: {"text": " An"}
 event: delta
 data: {"text": "agrams"}
 event: delta
@@ -173,9 +137,9 @@ data: {"text": "、"}
 event: delta
 data: {"text": "AN"}
 event: delta
-data: {"text": "LI"}
+data: {"text": "L"}
 event: delta
-data: {"text": " R"}
+data: {"text": "IR"}
 event: delta
 data: {"text": "3"}
 event: delta
@@ -193,9 +157,9 @@ data: {"text": "、"}
 event: delta
 data: {"text": "AN"}
 event: delta
-data: {"text": "LI"}
+data: {"text": "L"}
 event: delta
-data: {"text": " R"}
+data: {"text": "IR"}
 event: delta
 data: {"text": "1"}
 event: delta
@@ -207,9 +171,7 @@ data: {"text": "GL"}
 event: delta
 data: {"text": "UE"}
 event: delta
-data: {"text": "系列"}
-event: delta
-data: {"text": "（"}
+data: {"text": "、"}
 event: delta
 data: {"text": "Re"}
 event: delta
@@ -326,8 +288,6 @@ event: delta
 data: {"text": "Win"}
 event: delta
 data: {"text": "ograd"}
-event: delta
-data: {"text": "）"}
 event: delta
 data: {"text": "、"}
 event: delta
@@ -469,7 +429,9 @@ data: {"text": "Sw"}
 event: delta
 data: {"text": "ag"}
 event: delta
-data: {"text": "等"}
+data: {"text": "、"}
+event: delta
+data: {"text": "Name"}
 event: delta
 data: {"text": "["}
 event: delta
@@ -483,7 +445,9 @@ data: {"text": "。"}
 event: delta
 data: {"text": "\n"}
 event: delta
-data: {"text": "-"}
+data: {"text": "2"}
+event: delta
+data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
@@ -491,11 +455,17 @@ data: {"text": "评估"}
 event: delta
 data: {"text": "指标"}
 event: delta
+data: {"text": "字段"}
+event: delta
 data: {"text": "："}
 event: delta
 data: {"text": "包含"}
 event: delta
 data: {"text": "acc"}
+event: delta
+data: {"text": "、"}
+event: delta
+data: {"text": "average"}
 event: delta
 data: {"text": "、"}
 event: delta
@@ -517,39 +487,13 @@ data: {"text": "-m"}
 event: delta
 data: {"text": "b"}
 event: delta
-data: {"text": "等"}
+data: {"text": " test"}
 event: delta
-data: {"text": "["}
+data: {"text": "、"}
 event: delta
-data: {"text": "E"}
+data: {"text": "Metric"}
 event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "]"}
-event: delta
-data: {"text": "。"}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "-"}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "数据"}
-event: delta
-data: {"text": "划分"}
-event: delta
-data: {"text": "与"}
-event: delta
-data: {"text": "模型"}
-event: delta
-data: {"text": "相关"}
-event: delta
-data: {"text": "字段"}
-event: delta
-data: {"text": "："}
-event: delta
-data: {"text": "包含"}
+data: {"text": "、"}
 event: delta
 data: {"text": "Split"}
 event: delta
@@ -571,8 +515,6 @@ data: {"text": "-t"}
 event: delta
 data: {"text": "une"}
 event: delta
-data: {"text": "等"}
-event: delta
 data: {"text": "["}
 event: delta
 data: {"text": "E"}
@@ -583,67 +525,61 @@ data: {"text": "]"}
 event: delta
 data: {"text": "。"}
 event: delta
-data: {"text": "\n\n"}
+data: {"text": "\n"}
 event: delta
-data: {"text": "####"}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "2"}
+data: {"text": "3"}
 event: delta
 data: {"text": "."}
 event: delta
 data: {"text": " "}
 event: delta
-data: {"text": "表格"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "具体"}
+data: {"text": "得分"}
 event: delta
 data: {"text": "数据"}
 event: delta
-data: {"text": "内容"}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "表格"}
-event: delta
-data: {"text": "中"}
-event: delta
-data: {"text": "可"}
-event: delta
-data: {"text": "识别"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "具体"}
-event: delta
-data: {"text": "数值"}
-event: delta
-data: {"text": "内容"}
-event: delta
-data: {"text": "包括"}
+data: {"text": "字段"}
 event: delta
 data: {"text": "："}
 event: delta
-data: {"text": "\n"}
+data: {"text": "表格"}
 event: delta
-data: {"text": "-"}
+data: {"text": "内"}
 event: delta
-data: {"text": " "}
+data: {"text": "记录"}
 event: delta
-data: {"text": "部分"}
+data: {"text": "了"}
+event: delta
+data: {"text": "对应"}
 event: delta
 data: {"text": "任务"}
 event: delta
+data: {"text": "、"}
+event: delta
+data: {"text": "设置"}
+event: delta
+data: {"text": "下"}
+event: delta
 data: {"text": "的"}
+event: delta
+data: {"text": "模型"}
 event: delta
 data: {"text": "得分"}
 event: delta
 data: {"text": "数值"}
 event: delta
-data: {"text": "："}
+data: {"text": "，"}
+event: delta
+data: {"text": "例如"}
+event: delta
+data: {"text": "8"}
+event: delta
+data: {"text": "5"}
+event: delta
+data: {"text": "."}
+event: delta
+data: {"text": "6"}
+event: delta
+data: {"text": "、"}
 event: delta
 data: {"text": "8"}
 event: delta
@@ -715,139 +651,7 @@ data: {"text": "."}
 event: delta
 data: {"text": "0"}
 event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "8"}
-event: delta
-data: {"text": "5"}
-event: delta
-data: {"text": "."}
-event: delta
-data: {"text": "6"}
-event: delta
 data: {"text": "等"}
-event: delta
-data: {"text": "["}
-event: delta
-data: {"text": "E"}
-event: delta
-data: {"text": "1"}
-event: delta
-data: {"text": "]"}
-event: delta
-data: {"text": "。"}
-event: delta
-data: {"text": "\n"}
-event: delta
-data: {"text": "-"}
-event: delta
-data: {"text": " "}
-event: delta
-data: {"text": "其余"}
-event: delta
-data: {"text": "大量"}
-event: delta
-data: {"text": "单元格"}
-event: delta
-data: {"text": "内容"}
-event: delta
-data: {"text": "为"}
-event: delta
-data: {"text": "乱"}
-event: delta
-data: {"text": "码"}
-event: delta
-data: {"text": "或"}
-event: delta
-data: {"text": "无法"}
-event: delta
-data: {"text": "识别"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "符号"}
-event: delta
-data: {"text": "（"}
-event: delta
-data: {"text": "如"}
-event: delta
-data: {"text": "0"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "2"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "3"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "日"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "m"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "四"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "吧"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "品"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "明"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "U"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "B"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "r"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "$"}
-event: delta
-data: {"text": "、"}
-event: delta
-data: {"text": "a"}
-event: delta
-data: {"text": "$"}
-event: delta
-data: {"text": "等"}
-event: delta
-data: {"text": "）"}
-event: delta
-data: {"text": "，"}
-event: delta
-data: {"text": "无法"}
-event: delta
-data: {"text": "对应"}
-event: delta
-data: {"text": "到"}
-event: delta
-data: {"text": "具体"}
-event: delta
-data: {"text": "任务"}
-event: delta
-data: {"text": "的"}
-event: delta
-data: {"text": "有效"}
-event: delta
-data: {"text": "得分"}
 event: delta
 data: {"text": "["}
 event: delta
@@ -861,10 +665,6 @@ data: {"text": "。"}
 event: delta
 data: {"text": "\n\n"}
 event: delta
-data: {"text": "###"}
-event: delta
-data: {"text": " "}
-event: delta
 data: {"text": "未能"}
 event: delta
 data: {"text": "回答"}
@@ -872,6 +672,8 @@ event: delta
 data: {"text": "的"}
 event: delta
 data: {"text": "部分"}
+event: delta
+data: {"text": "："}
 event: delta
 data: {"text": "\n"}
 event: delta
@@ -891,50 +693,56 @@ data: {"text": "中"}
 event: delta
 data: {"text": "各"}
 event: delta
-data: {"text": "乱"}
-event: delta
-data: {"text": "码"}
-event: delta
-data: {"text": "符号"}
+data: {"text": "得分"}
 event: delta
 data: {"text": "对应的"}
 event: delta
 data: {"text": "具体"}
 event: delta
-data: {"text": "含义"}
+data: {"text": "模型"}
+event: delta
+data: {"text": "名称"}
 event: delta
 data: {"text": "、"}
 event: delta
-data: {"text": "各"}
-event: delta
-data: {"text": "任务"}
-event: delta
-data: {"text": "得分"}
-event: delta
-data: {"text": "与"}
-event: delta
-data: {"text": "对应"}
-event: delta
-data: {"text": "模型"}
-event: delta
-data: {"text": "/"}
+data: {"text": "具体"}
 event: delta
 data: {"text": "设置"}
+event: delta
+data: {"text": "参数"}
 event: delta
 data: {"text": "的"}
 event: delta
 data: {"text": "完整"}
 event: delta
-data: {"text": "匹配"}
+data: {"text": "对应"}
 event: delta
 data: {"text": "关系"}
 event: delta
+data: {"text": "，"}
+event: delta
+data: {"text": "以及"}
+event: delta
+data: {"text": "部分"}
+event: delta
+data: {"text": "乱"}
+event: delta
+data: {"text": "码"}
+event: delta
+data: {"text": "字段"}
+event: delta
+data: {"text": "的"}
+event: delta
+data: {"text": "准确"}
+event: delta
+data: {"text": "含义"}
+event: delta
 data: {"text": "。"}
 event: trace
-data: {"node": "responder", "title": "生成回答", "summary": "生成式 · 8 条论断 · L1-L4 校验完成 · 2 条无支撑", "payload": {"mode": "generative", "claims": 8, "agent": "reader"}}
+data: {"node": "responder", "title": "生成回答", "summary": "生成式 · 5 条论断 · L1-L4 校验完成 · 1 条无支撑", "payload": {"mode": "generative", "claims": 5, "agent": "reader"}}
 event: retrieval
-data: {"channels": ["bm25", "dense"], "bm25_count": 2, "dense_count": 2, "hits": [{"chunk_id": "c_5fd8cc6e50c9", "paper_id": "p_8001e5ed97fa", "section_path": "前言", "score": 0.8755, "rrf": 0.032787, "kind": "table", "aspect": "论文表格包含的数据字段", "aspects": ["论文表格包含的数据字段", "论文表格的具体数据内容"], "rerank": 1.0, "text": "[表格 t1 · Table H.1: Scores for every task, setting and model that we investigate in this paper.；H Results on All Tasks for All Model Sizes · §前言]\n| SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0 | ANLIR3 ANLI R2 | ANLIR1 SuperGLUE ReCoRD Re", "page": 1}]}
+data: {"channels": ["bm25", "dense"], "bm25_count": 1, "dense_count": 1, "hits": [{"chunk_id": "c_14207cb74190", "paper_id": "p_8181183e1825", "section_path": "前言", "score": 0.8747, "rrf": 0.016393, "kind": "table", "aspect": "论文中表格包含的数据或字段", "aspects": ["论文中表格包含的数据或字段"], "rerank": 1.0, "text": "[表格 t1 · Table H.1: Scores for every task, setting and model that we investigate in this paper.；H Results on All Tasks for All Model Sizes · §前言]\n| SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0 | ANLIR3 ANLI R2 | ANLIR1 SuperGLUE ReCoRD Re", "page": 1}]}
 event: final
-data: {"answer": "### 可回答的部分\n#### 1. 表格包含的数据字段\n该表格为论文中所有任务、设置与模型的得分统计表，涉及的字段维度包括：\n- 任务名称：涵盖SAT Analogies、Reversed Words、Symbol Insertion、Anagrams 2、Anagrams 1、Cycled Letters、ANLI R3、ANLI R2、ANLI R1、SuperGLUE系列（ReCoRD、MultiRC、WSC、BoolQ、DROP、CoQA、SQuADv2、RACE-m、RACE-h、Quac、OpenBookQA、ARC (Easy)、ARC (Challenge)、PIQA、Winogrande、Winograd）、多语言翻译任务（En→De 16、De→En 16、En→Fr 14、Fr→En 14、En→Ro 16、Ro→En 16）、WebQs、TriviaQA、StoryCloze、LAMBADA、HellaSwag等[E1]。\n- 评估指标：包含acc、BLEU-sb、BLEU-mb等[E1]。\n- 数据划分与模型相关字段：包含Split、SOTA、K、Fine-tune等[E1]。\n\n#### 2. 表格的具体数据内容\n表格中可识别的具体数值内容包括：\n- 部分任务的得分数值：88.2、93.8、92.5、94.8、66、69、91.0、90.0、85.6等[E1]。\n- 其余大量单元格内容为乱码或无法识别的符号（如0、2、3、日、m、四、吧、品、明、U、B、r、$、a$等），无法对应到具体任务的有效得分[E1]。\n\n### 未能回答的部分\n文档未明确说明：表格中各乱码符号对应的具体含义、各任务得分与对应模型/设置的完整匹配关系。", "claims": [{"text": "该表格为论文中所有任务、设置与模型的得分统计表", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_5fd8cc6e50c9", "quote": "Table H.1: Scores for every task, setting and model that we investigate in this paper."}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格涵盖的任务名称包括SAT Analogies、Reversed Words、Symbol Insertion、Anagrams 2、Anagrams 1、Cycled Letters、ANLI R3、ANLI R2、ANLI R1、SuperGLUE系列（ReCoRD、MultiRC、WSC、BoolQ、DROP、CoQA、SQuADv2、RACE-m、RACE-h、Quac、OpenBookQA、ARC (Easy)、ARC (Challenge)、PIQA、Winogrande、Winograd）、多语言翻译任务（En→De 16、De→En 16、En→Fr 14、Fr→En 14、En→Ro 16、Ro→En 16）、WebQs、TriviaQA、StoryCloze、LAMBADA、HellaSwag", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_5fd8cc6e50c9", "quote": "SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0 | ANLIR3 ANLI R2 | ANLIR1 SuperGLUE ReCoRD ReCoRD MuliRC MultiRC WSC 日 | 日 BoolQ DROP CoQA SQuADv2 SQuADv2 RACE-m | RACE-h Quac OpenBookQA ARC (Easy) | ARC (Challenge) acc PIQA Winogrande Winograd | En→→De 16 En→De 16 De→En 16 De→→En 16 En→Fr 14 En→Fr 14 Fr→En 14 Fr→En 14 En→Ro 16 En→Ro 16 Ro→En 16 | Ro→En 16 WebQs TriviaQA \\$ | StoryCloze LAMBADA LAMBADA | HellaSwag Name"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格包含的评估指标有acc、BLEU-sb、BLEU-mb", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_5fd8cc6e50c9", "quote": "acc | 0 2 0 | 0 2 2 0 3 0 2 3 2 3 | 3 0 2 | average 日 2 日 2 3 0 3 0 日 0 2 | 日 U U m 0 2 U | 0 0 2 | 0 2 BLEU-sb | BLEU-sb BLEU-mb test BLEU-sb test BLEU-sb test BLEU-mb test BLEU-sb test BLEU-mb test BLEU-sb test"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格包含Split、SOTA、K、Fine-tune等数据划分与模型相关字段", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_5fd8cc6e50c9", "quote": "Split SOTA K Fine-tune"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格中可识别的部分任务得分数值为88.2、93.8、92.5、94.8、66、69、91.0、90.0、85.6", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_5fd8cc6e50c9", "quote": "8 88.2 93.8 2 92.5 94.8 66 69 91.0 | 18 0 168 20 18 90.0 | 2 10 L | 48 18 | r \\$ 5 8 | 6 8 a\\$ | \\$ 8 88 | Split SOTA K Fine-tune"}], "quote_coverages": [0.966], "quote_status": "verified", "quote_coverage": 0.966, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格中大量单元格内容为乱码或无法识别的符号，无法对应到具体任务的有效得分", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_5fd8cc6e50c9", "quote": "0 2 0 | 0 2 2 0 3 0 2 3 2 3 | 3 0 2 | average 日 2 日 2 3 0 3 0 日 0 2 | 日 U U m 0 2 U | 0 0 2 | 0 2 BLEU-sb | BLEU-sb BLEU-mb test BLEU-sb test BLEU-sb test BLEU-mb test BLEU-sb test BLEU-mb test BLEU-sb test | 2 3 3 | 0 三 0 2 | Metric"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "文档未明确说明表格中各乱码符号对应的具体含义", "status": "unsupported", "support": []}, {"text": "文档未明确说明表格中各任务得分与对应模型/设置的完整匹配关系", "status": "unsupported", "support": []}], "mode": "generative", "guardrails": [], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 2 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文表格包含的数据字段", "论文表格的具体数据内容"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "2 步 · 1 篇 × 2 面", "payload": {"steps": [{"paper_id": "p_8001e5ed97fa", "query": "论文表格 数据字段 列名 指标 变量", "aspect": "论文表格包含的数据字段", "step_id": "s1-1"}, {"paper_id": "p_8001e5ed97fa", "query": "论文表格 具体数据 数值 统计结果 样本数据", "aspect": "论文表格的具体数据内容", "step_id": "s1-2"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "论文表格 数据字段 列名 指标 变量 → 1 块", "payload": {"paper_id": "p_8001e5ed97fa", "query": "论文表格 数据字段 列名 指标 变量", "aspect": "论文表格包含的数据字段", "hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}, {"node": "retrieve_task", "title": "并行检索", "summary": "论文表格 具体数据 数值 统计结果 样本数据 → 1 块", "payload": {"paper_id": "p_8001e5ed97fa", "query": "论文表格 具体数据 数值 统计结果 样本数据", "aspect": "论文表格的具体数据内容", "hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 2 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 2, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 1 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "生成式 · 8 条论断 · L1-L4 校验完成 · 2 条无支撑", "payload": {"mode": "generative", "claims": 8, "agent": "reader"}}], "elapsed": 22.0, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "qa_single → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 1, "section_path": "前言", "paper_id": "p_8001e5ed97fa", "paper_label": "", "bbox": [0.1814, 0.2412, 0.8758, 0.7588], "chunk_id": "c_5fd8cc6e50c9", "block_ids": ["t1"], "kind": "table"}}, "thread_id": "da41b8f9ff5d4c0399555a6590412398:1", "conversation_id": "da41b8f9ff5d4c0399555a6590412398"}
+data: {"answer": "该表格为论文中所有任务、设置与模型的得分统计表，包含的字段如下：\n1. 任务名称字段：涵盖SAT Analogies、Reversed Words、Symbol Insertion、ace Anagrams 2、Anagrams 1、Cycled Letters、ANLIR3、ANLI R2、ANLIR1、SuperGLUE、ReCoRD、MultiRC、WSC、BoolQ、DROP、CoQA、SQuADv2、RACE-m、RACE-h、Quac、OpenBookQA、ARC (Easy)、ARC (Challenge)、PIQA、Winogrande、Winograd、多语言翻译任务（En→De 16、De→En 16、En→Fr 14、Fr→En 14、En→Ro 16、Ro→En 16）、WebQs、TriviaQA、StoryCloze、LAMBADA、HellaSwag、Name[E1]。\n2. 评估指标字段：包含acc、average、BLEU-sb、BLEU-mb test、Metric、Split、SOTA、K、Fine-tune[E1]。\n3. 得分数据字段：表格内记录了对应任务、设置下的模型得分数值，例如85.6、88.2、93.8、92.5、94.8、66、69、91.0、90.0等[E1]。\n\n未能回答的部分：\n文档未明确说明：表格中各得分对应的具体模型名称、具体设置参数的完整对应关系，以及部分乱码字段的准确含义。", "claims": [{"text": "该表格为论文中所有任务、设置与模型的得分统计表。", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_14207cb74190", "quote": "Table H.1: Scores for every task, setting and model that we investigate in this paper."}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格任务名称字段涵盖SAT Analogies、Reversed Words、Symbol Insertion、ace Anagrams 2、Anagrams 1、Cycled Letters、ANLIR3、ANLI R2、ANLIR1、SuperGLUE、ReCoRD、MultiRC、WSC、BoolQ、DROP、CoQA、SQuADv2、RACE-m、RACE-h、Quac、OpenBookQA、ARC (Easy)、ARC (Challenge)、PIQA、Winogrande、Winograd、多语言翻译任务（En→De 16、De→En 16、En→Fr 14、Fr→En 14、En→Ro 16、Ro→En 16）、WebQs、TriviaQA、StoryCloze、LAMBADA、HellaSwag、Name。", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_14207cb74190", "quote": "| SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0 | ANLIR3 ANLI R2 | ANLIR1 SuperGLUE ReCoRD ReCoRD MuliRC MultiRC WSC 日 | 日 BoolQ DROP CoQA SQuADv2 SQuADv2 RACE-m | RACE-h Quac OpenBookQA ARC (Easy) | ARC (Challenge) acc PIQA Winogrande Winograd | En→→De 16 En→De 16 De→En 16 De→→En 16 En→Fr 14 En→Fr 14 Fr→En 14 Fr→En 14 En→Ro 16 En→Ro 16 Ro→En 16 | Ro→En 16 WebQs TriviaQA \\$ | StoryCloze LAMBADA LAMBADA | HellaSwag Name |"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格评估指标字段包含acc、average、BLEU-sb、BLEU-mb test、Metric、Split、SOTA、K、Fine-tune。", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_14207cb74190", "quote": "| acc | 0 2 0 | 0 2 2 0 3 0 2 3 2 3 | 3 0 2 | average 日 2 日 2 3 0 3 0 日 0 2 | 日 U U m 0 2 U | 0 0 2 | 0 2 BLEU-sb | BLEU-sb BLEU-mb test BLEU-sb test BLEU-sb test BLEU-mb test BLEU-sb test BLEU-mb test BLEU-sb test | 2 3 3 | 0 三 0 2 | Metric |"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "表格得分数据字段记录了对应任务、设置下的模型得分数值，例如85.6、88.2、93.8、92.5、94.8、66、69、91.0、90.0等。", "status": "supported", "support": [{"eid": "E1", "page": 1, "section_path": "前言", "chunk_id": "c_14207cb74190", "quote": "|  |  |  |  | 8 88.2 93.8 2 92.5 94.8 66 69 91.0 | 18 0 168 20 18 90.0 | 2 10 L | 48 18 | r $ 5 8 | 6 8 a$ | $ 8 88 | Split SOTA K Fine-tune |"}], "quote_coverages": [1.0], "quote_status": "verified", "quote_coverage": 1.0, "semantic_status": "yes", "claim_kind": "inference"}, {"text": "文档未明确说明表格中各得分对应的具体模型名称、具体设置参数的完整对应关系，以及部分乱码字段的准确含义。", "status": "unsupported", "support": []}], "mode": "generative", "guardrails": [], "trace": [{"node": "router", "title": "意图识别 + Agent 分发", "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面", "payload": {"intent": {"type": "qa_single", "aspects": ["论文中表格包含的数据或字段"], "language": "zh", "source": "llm"}, "agent": "reader", "fast_path": false}}, {"node": "reader_entry", "title": "Reader Agent 接手", "summary": "单篇精读 · 1 篇在册", "payload": {"agent": "reader", "scope_lock": false}}, {"node": "planner", "title": "任务规划", "summary": "1 步 · 1 篇 × 1 面", "payload": {"steps": [{"paper_id": "p_8181183e1825", "query": "论文 表格 数据 字段 统计指标 变量 列名", "aspect": "论文中表格包含的数据或字段", "step_id": "s1-1"}], "truncated": false}}, {"node": "retrieve_task", "title": "并行检索", "summary": "论文 表格 数据 字段 统计指标 变量 列名 → 1 块", "payload": {"paper_id": "p_8181183e1825", "query": "论文 表格 数据 字段 统计指标 变量 列名", "aspect": "论文中表格包含的数据或字段", "hits": 1, "channels": ["bm25", "dense"], "bm25": 1, "dense": 1}}, {"node": "executor_fuse", "title": "证据融合", "summary": "RRF · 1 路原始 → 1 块证据 · 通道 bm25+dense · rerank 已精排", "payload": {"channels": ["bm25", "dense"], "branch_count": 1, "reranked": true}}, {"node": "verifier", "title": "证据校验", "summary": "通过 · 1 块覆盖全部检索面", "payload": {"sufficient": true}}, {"node": "responder", "title": "生成回答", "summary": "生成式 · 5 条论断 · L1-L4 校验完成 · 1 条无支撑", "payload": {"mode": "generative", "claims": 5, "agent": "reader"}}], "elapsed": 17.9, "agent": "reader", "handoffs": [{"from": "router", "to": "reader", "note": "qa_single → Reader Agent · 单篇精读（LLM 意图分类）"}, {"to": "reader", "note": "自动路由 → 单篇精读"}], "anchors": {"E1": {"page": 1, "section_path": "前言", "paper_id": "p_8181183e1825", "paper_label": "", "bbox": [0.1814, 0.2412, 0.8758, 0.7588], "chunk_id": "c_14207cb74190", "block_ids": ["t1"], "kind": "table"}}, "thread_id": "73dc9a398dda4080b9c1f10df8f0b67a:1", "conversation_id": "73dc9a398dda4080b9c1f10df8f0b67a"}
 event: done
 data: {"temperature": 0.1}

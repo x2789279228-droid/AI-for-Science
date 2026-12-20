@@ -566,15 +566,17 @@ def write_summary(ctx: Ctx) -> int:
 
 
 def _default_min_tests(repo: Path) -> int:
-    """pytest 通过数下限：从 web/lib/evidence.ts 读最近快照的用例总数（T1-3 动态化）。
+    """pytest 通过数下限：从 web/lib/evidence.ts 读最近快照的 passed（T1-3 动态化）。
 
     旧口径写死 109，早就远低于实际规模（982+）——下限永远不设防。现在下限=最近
-    一次证据的 total：新增测试后没再生成证据，验收会亮红灯提示补跑。evidence.ts
-    缺席（新克隆/极端情况）时退回 0（不设下限），避免把一键验收卡死在环境问题上。
+    一次证据的 passed：新增测试后没再生成证据，验收会亮红灯提示补跑。
+    注意取 passed 而不是 total——total 含 skipped，拿它比 passed 在有跳过项时永远不过
+    （2026-12-20 实测：快照 total=1126 / passed=1122 / skipped=4，默认下限会假失败）。
+    evidence.ts 缺席（新克隆/极端情况）时退回 0（不设下限），避免把一键验收卡死在环境问题上。
     """
     ev = repo / "web" / "lib" / "evidence.ts"
     try:
-        m = re.search(r"pytest:\s*\{[^}]*total:\s*(\d+)", ev.read_text(encoding="utf-8"))
+        m = re.search(r"pytest:\s*\{[^}]*passed:\s*(\d+)", ev.read_text(encoding="utf-8"))
         return int(m.group(1)) if m else 0
     except OSError:
         return 0
