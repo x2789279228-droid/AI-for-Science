@@ -248,7 +248,8 @@ def step_ruff(ctx: Ctx) -> None:
 
 
 def step_pytest(ctx: Ctx, min_tests: int, cov: bool = False) -> None:
-    cmd = [ctx.py, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    # -rA：日志带逐条 PASSED/SKIPPED 汇总行，build_test_report.py --backfill 据此按条回填用例结果
+    cmd = [ctx.py, "-m", "pytest", "-q", "-rA", "-p", "no:cacheprovider"]
     if cov:
         cmd += ["--cov=app", "--cov-report=term-missing", "--cov-fail-under=85"]
     code, out = run(ctx, "pytest", cmd, cwd=ctx.api, timeout=2400)
@@ -323,7 +324,8 @@ def step_e2e_strict(ctx: Ctx) -> None:
     if not pw:
         ctx.add(Result("Playwright e2e（E2E_STRICT）", "SKIP", "未找到 @playwright/test"))
         return
-    code, out = run(ctx, "e2e_strict", [*pw, "test", "--reporter=line"], cwd=ctx.web,
+    # list reporter：每条用例一行 ok/x/-，日志可直接按 spec 回填用例结果
+    code, out = run(ctx, "e2e_strict", [*pw, "test", "--reporter=list"], cwd=ctx.web,
                     env={"E2E_STRICT": "1"}, timeout=2400)
     m = re.search(r"(\d+) passed", out)
     s = re.search(r"(\d+) skipped", out)

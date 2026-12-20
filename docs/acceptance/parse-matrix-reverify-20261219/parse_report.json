@@ -1,89 +1,166 @@
 {
  "scenarios": {
   "math": {
+   "route": "native",
+   "engine": "mineru",
+   "page_count": 32,
+   "text_coverage": 1.0,
+   "formula_count": 198,
+   "peak_mb": 129.1,
+   "block_types": {
+    "heading": 13,
+    "paragraph": 260,
+    "formula": 198
+   },
+   "blocks": 471,
+   "tables": 0,
+   "figures": 0,
+   "latex_hits": 540,
+   "chunks_indexed": {
+    "detail": 81,
+    "summary": 5
+   },
+   "detail_chunks": 81,
    "paper_id": "p_65ac2d377efd",
    "job_status": "done",
-   "parse_engine": null,
-   "text_coverage": null,
-   "page_count": null,
-   "block_kinds": {
-    "?": 471
-   },
-   "block_total": 471,
-   "latex_hits": 274,
-   "text_sample": "A proof of the irrationality of\\pimotivated by nested radicals with roots of 2 Sanjar M. Abrarov, Rehan Siddiqui, Rajinder Kumar Jagpal and Brendan M. Quine Sep",
+   "job_seconds": null,
    "qa": {
     "answer_len": 1249,
     "answer_head": "### 可回答的部分\n1.  论文的核心证明思路：\n    文档仅提及该表述，未进一步说明：论文通过反证法证明π的无理性，具体推导逻辑为：当正切展开式右侧为有理数时，x的取值不可能为有理数；结合等式$\\tan \\left( \\frac{\\p",
+    "refusal": false,
     "evidence_kinds": {
      "summary": 3,
      "detail": 5
-    }
+    },
+    "evidence_chunk_ids": [
+     "c_8fffc28852fd",
+     "c_b520848ae933",
+     "c_1db16ef70127",
+     "c_f5fdc086fb71",
+     "c_02b199a605f5",
+     "c_6bdf168416d1",
+     "c_eef99d72b560",
+     "c_e78da84b35c5"
+    ],
+    "event_count": 729
    }
   },
   "scanned": {
+   "route": "scanned",
+   "engine": "mineru",
+   "page_count": 6,
+   "text_coverage": 1.0,
+   "formula_count": 0,
+   "peak_mb": 239.7,
+   "block_types": {
+    "heading": 7,
+    "paragraph": 36
+   },
+   "blocks": 43,
+   "tables": 1,
+   "figures": 6,
+   "latex_hits": 0,
+   "chunks_indexed": {
+    "detail": 36,
+    "figure": 6,
+    "summary": 7,
+    "table": 1
+   },
+   "detail_chunks": 36,
    "paper_id": "p_29c81724cbf6",
    "job_status": "done",
-   "parse_engine": null,
-   "text_coverage": null,
-   "page_count": null,
-   "block_kinds": {
-    "?": 43
-   },
-   "block_total": 43,
-   "latex_hits": 0,
-   "text_sample": "1 Introduction Recent years have featured a trend towards pre-trained anguage representations in NLP systems, applied in increasingly fexible and task-agnostic ",
+   "job_seconds": null,
    "qa": {
     "answer_len": 377,
     "answer_head": "### 可回答的方法相关内容\n1.  论文的基础预训练方法与GPT-2的流程类似，核心是对模型规模、数据集规模与多样性、训练时长进行直接扩展，同时采用了上下文学习的思路[E4]。\n2.  论文对比了四种任务执行范式：传统微调、零样本、单样本",
+    "refusal": false,
     "evidence_kinds": {
      "detail": 4,
      "figure": 1,
      "summary": 3
-    }
+    },
+    "evidence_chunk_ids": [
+     "c_95dbeb89bf72",
+     "c_d62521f092de",
+     "c_a247b1480391",
+     "c_38c95137f2db",
+     "c_c28f3c936680",
+     "c_8bd0b73b55d5",
+     "c_db3480c3dd5f",
+     "c_c1b7fe65a1bf"
+    ],
+    "event_count": 251
    }
   },
   "rotated": {
+   "route": "scanned",
+   "engine": "mineru",
+   "page_count": 1,
+   "text_coverage": 1.0,
+   "formula_count": 0,
+   "peak_mb": 310.8,
+   "block_types": {},
+   "blocks": 0,
+   "tables": 1,
+   "figures": 0,
+   "latex_hits": 0,
+   "chunks_indexed": {
+    "table": 1
+   },
+   "detail_chunks": 0,
    "paper_id": "p_8001e5ed97fa",
    "job_status": "done",
-   "parse_engine": null,
-   "text_coverage": null,
-   "page_count": null,
-   "block_kinds": {},
-   "block_total": 0,
-   "latex_hits": 0,
-   "text_sample": "",
+   "job_seconds": null,
    "qa": {
     "answer_len": 739,
     "answer_head": "### 可回答的部分\n#### 1. 表格包含的数据字段\n该表格为论文中所有任务、设置与模型的得分统计表，涉及的字段维度包括：\n- 任务名称：涵盖SAT Analogies、Reversed Words、Symbol Insertion、A",
+    "refusal": false,
     "evidence_kinds": {
      "table": 1
-    }
+    },
+    "evidence_chunk_ids": [
+     "c_5fd8cc6e50c9"
+    ],
+    "event_count": 470
    }
   },
   "vertical": {
+   "route": "scanned",
+   "engine": "mineru",
+   "page_count": 1,
+   "text_coverage": 1.0,
+   "formula_count": 0,
+   "peak_mb": 330.1,
+   "block_types": {
+    "paragraph": 1
+   },
+   "blocks": 1,
+   "tables": 0,
+   "figures": 1,
+   "latex_hits": 0,
+   "chunks_indexed": {
+    "figure": 1
+   },
+   "detail_chunks": 0,
    "paper_id": "p_5e63806c2d4a",
    "job_status": "done",
-   "parse_engine": null,
-   "text_coverage": null,
-   "page_count": null,
-   "block_kinds": {
-    "?": 1
-   },
-   "block_total": 1,
-   "latex_hits": 0,
-   "text_sample": "档专用 识别测试印章归 研平台竖排文字 人工智能辅助科",
+   "job_seconds": null,
    "qa": {
     "answer_len": 207,
     "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n建议：补充论文正文、摘要或引言部分的文本内容后再进行提问。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p1 · §前言 · [图 f1 · p0 · §前言]",
+    "refusal": true,
     "evidence_kinds": {
      "figure": 1
-    }
+    },
+    "evidence_chunk_ids": [
+     "c_0f0606ec82a6"
+    ],
+    "event_count": 55
    }
   }
  },
  "checks": {
-  "scanned_mineru_route": true,
+  "scanned_route": true,
   "scanned_coverage>=0.6": true,
   "math_latex_present": true,
   "rotated_table_extracted": true,
@@ -92,91 +169,33 @@
   "all_qa_answered": true,
   "all_jobs_done": true
  },
- "verified_values": {
-  "scanned": {
-   "engine": "mineru",
-   "route": "scanned",
-   "quality": {
-    "text_coverage": 1.0,
-    "toc_depth": 1,
-    "heading_rate": 1.0,
-    "heading_outline_hit": null,
-    "title_ok": true,
-    "formula_count": 0,
-    "table_count": 1,
-    "table_continuation": 0,
-    "reference_parse_rate": null,
-    "ref_count_consistency": null,
-    "ref_anomaly": 0,
-    "scanned_ratio": 1.0
-   },
-   "blocks": 43,
-   "tables": 1,
-   "figures": 6
-  },
-  "math": {
-   "engine": "mineru",
-   "route": "native",
-   "quality": {
-    "text_coverage": 1.0,
-    "toc_depth": 2,
-    "heading_rate": 0.556,
-    "heading_outline_hit": 0.556,
-    "title_ok": true,
-    "formula_count": 198,
-    "table_count": 0,
-    "table_continuation": 0,
-    "reference_parse_rate": 1.0,
-    "ref_count_consistency": 1.0,
-    "ref_anomaly": 0,
-    "scanned_ratio": 0.0
-   },
-   "blocks": 471,
-   "tables": 0,
-   "figures": 0
-  },
+ "observations": {
   "rotated": {
-   "engine": "mineru",
-   "route": "scanned",
-   "quality": {
-    "text_coverage": 1.0,
-    "toc_depth": 0,
-    "heading_rate": null,
-    "heading_outline_hit": null,
-    "title_ok": false,
-    "formula_count": 0,
-    "table_count": 1,
-    "table_continuation": 0,
-    "reference_parse_rate": null,
-    "ref_count_consistency": null,
-    "ref_anomaly": 0,
-    "scanned_ratio": 1.0
-   },
-   "blocks": 0,
-   "tables": 1,
-   "figures": 0
+   "headers": 12,
+   "rows": 27,
+   "cells": 324,
+   "pure_numeric_cells": 14,
+   "merged_digit_run_cells": 135,
+   "header_sample": "SAT Analogies | Reversed Words acc Symbol Insertion ace Anagrams 2 Anagrams 1 | Cycled Letters R 0 U 卓 U 0"
   },
   "vertical": {
-   "engine": "mineru",
-   "route": "scanned",
-   "quality": {
-    "text_coverage": 1.0,
-    "toc_depth": 0,
-    "heading_rate": null,
-    "heading_outline_hit": null,
-    "title_ok": false,
-    "formula_count": 0,
-    "table_count": 0,
-    "table_continuation": 0,
-    "reference_parse_rate": null,
-    "ref_count_consistency": null,
-    "ref_anomaly": 0,
-    "scanned_ratio": 1.0
-   },
-   "blocks": 1,
-   "tables": 0,
-   "figures": 1
+   "columns": 4,
+   "chars_source": 24,
+   "chars_ocr": 24,
+   "chars_hit": 24,
+   "ltr_equals_source": false,
+   "rtl_equals_source": true,
+   "ocr_text": "档专用/识别测试印章归/研平台竖排文字/人工智能辅助科"
   }
  },
- "note": "首轮两处 FAIL 为驱动脚本取数形状错误（API /docir 响应剥离 quality、表格在独立 tables 数组）——以磁盘 DocIR 原文复核修正；产品解析无回归。"
+ "meta": {
+  "mode": "recompute",
+  "base": "http://127.0.0.1:8103",
+  "data_dir": "D:\\传智杯\\_review_scratch\\p57_reverify_data",
+  "fixtures": "D:\\传智杯\\_review_scratch\\img_matrix_archive\\fixtures",
+  "data_dir_fresh": "n/a（复算：复用既有数据目录）",
+  "started_at": "2026-12-20T09:45:27",
+  "finished_at": "2026-12-20T09:45:43",
+  "driver_sha256": "5e1476ecf70913d757c6a24b1160cc07ab240df723839710f17763a70dbc9ac4"
+ }
 }

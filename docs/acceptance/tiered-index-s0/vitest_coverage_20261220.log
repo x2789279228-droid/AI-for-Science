@@ -1,0 +1,955 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+
+ RUN  v5.1.2 D:/传智杯/scholar-agent/web
+      Coverage enabled with v8
+
+ ✓ features/reader/__tests__/use-docir.test.ts (8 tests) 933ms
+ ✓ features/reader/__tests__/use-reader-translate.test.ts (15 tests) 532ms
+ ✓ features/reader/__tests__/use-selection-annotate.test.ts (7 tests) 284ms
+ ✓ features/discover/__tests__/use-discover.test.ts (18 tests) 174ms
+ ✓ features/reader/__tests__/use-ref-nav.test.ts (10 tests) 147ms
+ ✓ features/library/__tests__/use-library.test.ts (15 tests) 106ms
+ ✓ features/copilot/__tests__/use-copilot.test.ts (12 tests) 80ms
+ ✓ features/graph/__tests__/use-graph-canvas.test.ts (7 tests) 79ms
+ ✓ features/chat/__tests__/use-chat-stream.test.tsx (5 tests) 78ms
+ ✓ features/graph/__tests__/use-graph-insights.test.ts (9 tests) 58ms
+ ✓ features/reader/__tests__/use-pane-sync.test.ts (8 tests) 56ms
+ ✓ features/reader/__tests__/use-reader-shortcuts.test.ts (7 tests) 45ms
+ ✓ features/reader/__tests__/use-block-jump.test.ts (7 tests) 57ms
+ ✓ features/reader/__tests__/use-reading-pos.test.ts (6 tests) 38ms
+ ✓ features/reader/__tests__/use-full-text-search.test.ts (8 tests) 51ms
+ ✓ features/graph/__tests__/use-graph-data.test.ts (9 tests) 98ms
+ ✓ features/graph/__tests__/use-time-machine.test.ts (6 tests) 45ms
+ ✓ features/reader/__tests__/use-confirm-dialog.test.ts (4 tests) 33ms
+ ✓ lib/__tests__/sse.test.ts (7 tests) 17ms
+ ✓ lib/__tests__/canvas-palette.test.ts (4 tests) 12ms
+ ✓ features/reader/__tests__/pure.test.ts (4 tests) 8ms
+ ✓ lib/__tests__/storage.test.ts (3 tests) 9ms
+ ✓ features/graph/__tests__/node-label.test.ts (4 tests) 9ms
+ ✓ lib/__tests__/api-surface.test.ts (4 tests) 11ms
+ ✓ lib/__tests__/tm-stats.test.ts (4 tests) 8ms
+ ✓ features/chat/__tests__/chat-history.test.ts (4 tests) 8ms
+ ✓ features/chat/__tests__/stream-acc.test.ts (4 tests) 8ms
+ ✓ components/chat/__tests__/chat-shared.test.ts (3 tests) 6ms
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/brand.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `)` but found `:`
+13:   + "L857.0 607.3L851.8 624.5H599.9L605.1 607.3L678.6 583.5Z";
+14: 
+15: export function Seal({ size = 26, className }: { size?: number; className?: string }) {
+                                                 ^
+16:   const rx = size <= 18 ? 5 : size <= 22 ? 6 : size <= 28 ? 7.5 : 8.5;
+17:   const k = 0.0205;
+13:   + "L857.0 607.3L851.8 624.5H599.9L605.1 607.3L678.6 583.5Z";
+14: 
+15: export function Seal({ size = 26, className }: { size?: number; className?: string }) {
+                        ^
+16:   const rx = size <= 18 ? 5 : size <= 22 ? 6 : size <= 28 ? 7.5 : 8.5;
+17:   const k = 0.0205;
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 1)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 740
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/EmptyState.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+2: 
+3: /** 全局空态规范：icon + 标题 + 描述 + 可选行动按钮。v3 去皮肤插画（plain 文本空态）。 */
+4: import type { ReactNode } from "react";
+               ^
+5: 
+6: export default function EmptyState({ icon, title, desc, action }: {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 2)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 87
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/ChartCard.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 7:  * - 语义保持：标题/轴标签/provenance 文案与原版本一致
+ 8:  */
+ 9: import type { ChartSpec } from "@/lib/api";
+                ^
+10: 
+11: const W = 680, H = 240, PAD_L = 44, PAD_B = 34, PAD_T = 12, PAD_R = 8;
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 12)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 205
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/ShellContext.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+12: import { flushSync } from "react-dom";
+13: import { THEME_KEY, currentTheme, readStoredTheme, revealTheme } from "@/lib/theme";
+14: import type { Theme } from "@/lib/theme";
+                ^
+15: 
+16: /** 双模式：scholar ↔ 后端 doc_type=paper；general ↔ doc_type=general */
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 5)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 581
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/ChatHistoryList.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Unexpected token
+12: import ConfirmDialog from "@/components/ui/ConfirmDialog";
+13: 
+14: export interface ConversationItem {
+           ^
+15:   id: string;
+16:   title: string;
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 13)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 472
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/icons.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+1: /* Meridian 图标集：inline SVG，零依赖。24 网格 / 圆头圆角；描边 1.8（≤16px 时 2）。size 单位 px，默认 16。
+2:  * 取自方向 B / C 的图标族（55 枚，见 原型/_meridian-v5-src/gen/icons.mjs）；族里没有的沿用 v4 路径并统一描边。 */
+3: import type { CSSProperties } from "react";
+               ^
+4: 
+5: interface IconProps {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 3)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 176
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/PdfAnchored.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `}` but found `Identifier`
+21:  * 内联 style 只保留动态坐标/尺寸与契约要求的 bboxPulse 动画、--scale-factor 变量。
+22:  */
+23: import { useEffect, useRef, useState, type CSSProperties } from "react";
+                                               ^
+24: import type { PDFDocumentProxy } from "pdfjs-dist";
+25: import { API } from "@/lib/api";
+21:  * 内联 style 只保留动态坐标/尺寸与契约要求的 bboxPulse 动画、--scale-factor 变量。
+22:  */
+23: import { useEffect, useRef, useState, type CSSProperties } from "react";
+           ^
+24: import type { PDFDocumentProxy } from "pdfjs-dist";
+25: import { API } from "@/lib/api";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 4)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 823
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/AnswerParts.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 7:  * MemoryBriefCard 研究简报卡 / MemoryLocModal 会话轮次回放浮层。
+ 8:  */
+ 9: import type { ReactNode } from "react";
+                ^
+10: import { useEffect, useRef, useState } from "react";
+11: import {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 11)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 266
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/ChatScreen.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `}` but found `Identifier`
+32: import {
+33:   Claims, CompareTableView, EvidenceModal, Fold, FinalMeta, GraphView, MemoryBriefCard,
+34:   MemoryLocModal, OutlineView, Pipeline, type EvidenceLoc,
+                                                  ^
+35: } from "@/components/chat/AnswerParts";
+36: import { AGENT_LABEL, AGENT_OPTIONS, lsGet, lsRemove, lsSet, secName } from "@/components/chat/chat-shared";
+30: import EvidenceTimeBand from "@/components/chat/EvidenceTimeBand";
+31: import Composer from "@/components/chat/Composer";
+32: import {
+           ^
+33:   Claims, CompareTableView, EvidenceModal, Fold, FinalMeta, GraphView, MemoryBriefCard,
+34:   MemoryLocModal, OutlineView, Pipeline, type EvidenceLoc,
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 14)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 1453
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/ThemeToggle.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Unexpected JSX expression
+13:   // 可访问名称不随主题变化：服务端渲染时不知道当前是哪一面，随主题变会在水合时报属性不一致
+14:   return (
+15:     <button type="button" className="theme-btn" data-testid="theme-toggle"
+        ^
+16:       aria-label="切换主题（月之亮面 / 月之暗面）"
+17:       title="月之暗面 / 月之亮面"
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 6)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 419
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/Composer.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 7:  */
+ 8: import { useEffect, useRef, useState } from "react";
+ 9: import type { Paper } from "@/lib/api";
+                ^
+10: import { ChevronDown, Library, Send, Spark, Stop } from "@/components/icons";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 15)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 246
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/AppShell.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected a semicolon or an implicit semicolon after a statement, but found none
+24:  *  conv-refresh（chat↔侧栏：列表已变，双方重拉）/ conv-deleted（侧栏→chat：删除回传） */
+25: 
+26: interface NavItem {
+             ^
+27:   href: string;
+28:   label: string;
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 0)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 1003
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/graph/TimeMachine.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Unexpected token
+14: import { Pause, Play, RotateCcw } from "@/components/icons";
+15: 
+16: export interface TmWindowStats {
+           ^
+17:   visible: number;
+18:   total: number;
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 7)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 586
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/EvidenceTimeBand.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+13:  */
+14: import { useMemo } from "react";
+15: import type { Anchor, FinalEvent, Paper } from "@/lib/api";
+                ^
+16: import { Clock } from "@/components/icons";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 0)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 564
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/blocks.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `)` but found `:`
+ 9: import { Check, ChevronRight } from "@/components/icons";
+10: 
+11: function katexHtml(tex: string, display: boolean): string {
+                          ^
+12:   try {
+13:     return katex.renderToString(tex, { displayMode: display, throwOnError: false });
+ 9: import { Check, ChevronRight } from "@/components/icons";
+10: 
+11: function katexHtml(tex: string, display: boolean): string {
+                      ^
+12:   try {
+13:     return katex.renderToString(tex, { displayMode: display, throwOnError: false });
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 13)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 345
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/graph/GraphChrome.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+5: import { useEffect, useRef } from "react";
+6: import { GitBranch, Info, Maximize, Pin, X } from "@/components/icons";
+7: import type { FullGraph, GraphNode, GraphSky, Paper } from "@/lib/api";
+               ^
+8: import { ROLE_BADGE } from "@/features/graph/graph-constants";
+9: import { nodeLabel } from "@/features/graph/labels";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 5)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 238
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/memory/StarTrail.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `)` but found `:`
+14: /** ts_iso（UTC ISO 串）→ 本地时间文字：与 chat/memory 事件流同口径（此前 slice UTC 串
+15:  *  会比本地时间早时差）；lib/format 无日期助手且不属本组件写域，就地小工具。 */
+16: const fmtTs = (tsIso: string): string => {
+                        ^
+17:   const d = new Date(tsIso);
+18:   return Number.isNaN(d.getTime()) ? tsIso : d.toLocaleString();
+14: /** ts_iso（UTC ISO 串）→ 本地时间文字：与 chat/memory 事件流同口径（此前 slice UTC 串
+15:  *  会比本地时间早时差）；lib/format 无日期助手且不属本组件写域，就地小工具。 */
+16: const fmtTs = (tsIso: string): string => {
+                  ^
+17:   const d = new Date(tsIso);
+18:   return Number.isNaN(d.getTime()) ? tsIso : d.toLocaleString();
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 10)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 554
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/GraphConstellation.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 7:  */
+ 8: import Link from "next/link";
+ 9: import type { GraphData } from "@/lib/api";
+                ^
+10: 
+11: export default function GraphConstellation({ graph }: { graph: GraphData }) {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 1)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 232
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/ui/ConfirmDialog.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `)` but found `:`
+15:   trigger, children, title, desc, confirmLabel = "确认", danger, onConfirm,
+16:   open: controlledOpen, onOpenChange,
+17: }: {
+     ^
+18:   trigger?: ReactNode;
+19:   children?: ReactNode;          // 缺省 trigger 时作为触发内容
+12: import { ReactNode, useState } from "react";
+13: 
+14: export default function ConfirmDialog({
+                                         ^
+15:   trigger, children, title, desc, confirmLabel = "确认", danger, onConfirm,
+16:   open: controlledOpen, onOpenChange,
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 11)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 610
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/Overlays.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+5: import { X, List } from "@/components/icons";
+6: import ConfirmDialog from "@/components/ui/ConfirmDialog";
+7: import type { PagePayload } from "@/features/reader/docir-types";
+               ^
+8: 
+9: /** 沉浸态:左侧浮动目录按钮 + 抽屉(隐藏侧边栏后的导航补偿)。 */
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 15)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 208
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/library/PaperRow.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 8: import ConfirmDialog from "@/components/ui/ConfirmDialog";
+ 9: import { Alert } from "@/components/icons";
+10: import type { DedupAlert, FamilyGroup, Job, Paper } from "@/lib/api";
+                ^
+11: 
+12: const BREAKDOWN_LABELS: Record<string, string> = {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 8)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 321
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/MetaCards.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 7: import { useIsland } from "@/lib/island";
+ 8: import { Alert, Check, ChevronDown, ChevronRight, X } from "@/components/icons";
+ 9: import type { DocIRMeta } from "@/features/reader/docir-types";
+                ^
+10: 
+11: /** 解析报告面板：六指标 + 解析引擎 + 峰值内存（4.3）。普通文档不渲染参考文献解析率。 */
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 14)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 356
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/memory/MemoryGraph.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+11:  */
+12: import { useEffect, useMemo, useRef, useState } from "react";
+13: import type { CSSProperties } from "react";
+                ^
+14: import type { MemoryEdge, MemoryEvent } from "@/lib/api";
+15: import { loadG6 } from "@/lib/g6-loader";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 9)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 360
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/TracePanel.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected a semicolon or an implicit semicolon after a statement, but found none
+17:  */
+18: 
+19: type StepStatus = "pending" | "running" | "done" | "degraded" | "failed";
+        ^
+20: 
+21: interface StepRow {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 4)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 653
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/ui/Toast.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Unexpected JSX expression
+15:   const { event } = useIsland();
+16:   return (
+17:     <>
+        ^
+18:       <div className="sr-only" role={event?.kind === "error" ? "alert" : "status"}
+19:         aria-live="polite">
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 12)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 512
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/graph/InsightCards.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+5: import { Check, X } from "@/components/icons";
+6: import { EvidenceText } from "@/features/graph/labels";
+7: import type { FutureCheckItem, IdeaItem, SurveySection } from "@/lib/api";
+               ^
+8: 
+9: export function SurveyCard({ sections, note, cached, activeCount, onExport, onCollapse }: {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 6)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 219
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/MarkdownWithCitations.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+13: import remarkMath from "remark-math";
+14: import rehypeKatex from "rehype-katex";
+15: import type { Anchor, MemoryAnchor } from "@/lib/api";
+                ^
+16: import { copyText } from "@/lib/api";
+17: import { Check, Copy } from "@/components/icons";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 2)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 574
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/chat/ThinkingBlock.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `)` but found `:`
+11: import { ChevronRight } from "@/components/icons";
+12: 
+13: export default function ThinkingBlock({ text, active, ms }: {
+                                                              ^
+14:   text: string;
+15:   active: boolean;
+11: import { ChevronRight } from "@/components/icons";
+12: 
+13: export default function ThinkingBlock({ text, active, ms }: {
+                                         ^
+14:   text: string;
+15:   active: boolean;
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 3)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 403
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/Panels.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+4:  *  标题树（常规面板与沉浸态抽屉共用）、全文搜索结果面板。 */
+5: import { markSnippet } from "./blocks";
+6: import type { SearchHit } from "@/lib/api";
+               ^
+7: import { Alert } from "@/components/icons";
+8: import type { DocIRMeta, OutlinePayload, TocEntry } from "@/features/reader/docir-types";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 0)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 158
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/Panes.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+6:  *  pdf-bilingual 双向联动 JSX。 */
+7: import PdfAnchored from "@/components/PdfAnchored";
+8: import type { Annotation } from "@/lib/annotations";
+               ^
+9: import type { DisplayBlock, ViewMode } from "@/features/reader/docir-types";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 1)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 285
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/ReaderView.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+44: import { QualityPanel, PaperMetaCard, SelectionPopup } from "@/components/reader/MetaCards";
+45: import { CitationChips, FormulaBlock } from "@/components/reader/blocks";
+46: import type { Block, TocEntry, ViewMode } from "@/features/reader/docir-types";
+                ^
+47: import { computeDisplayBlocks, computeOrderOffMode } from "@/features/reader/order-restore";
+48: import { buildBilingualDoc, downloadName } from "@/features/reader/export-doc";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 2)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 2361
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/ReferencesPanel.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+4:  *  手风琴 + 凑数引用可逆过滤 + 逐条（库内/意图/正文 ×N）chips，点击反向跳正文。 */
+5: import { ChevronRight } from "@/components/icons";
+6: import type { RefEntry } from "@/features/reader/docir-types";
+               ^
+7: 
+8: export interface ReferencesPanelProps {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 3)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 193
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/SidePanels.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+6: import { X } from "@/components/icons";
+7: import { AccCard } from "./blocks";
+8: import type { Annotation } from "@/lib/annotations";
+               ^
+9: import type { Figure, PagePayload } from "@/features/reader/docir-types";
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 4)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 218
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/components/reader/Toolbar.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `from` but found `{`
+ 9:   Search, Stop,
+10: } from "@/components/icons";
+11: import type { TocEntry, ViewMode } from "@/features/reader/docir-types";
+                ^
+12: 
+13: export interface ReaderToolbarProps {
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 5)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 337
+}
+Failed to parse file:///D:/传智杯/scholar-agent/web/features/graph/labels.tsx. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected `,` or `)` but found `:`
+ 6: 
+ 7: /** [E#] → 可点击 chip（悬停显示对应锚点信息）。 */
+ 8: export function EvidenceText({ text, anchors }: { text: string; anchors: Record<string, unknown> }) {
+                                                  ^
+ 9:   const parts = text.split(/(\[E\d+\])/g);
+10:   return (
+ 6: 
+ 7: /** [E#] → 可点击 chip（悬停显示对应锚点信息）。 */
+ 8: export function EvidenceText({ text, anchors }: { text: string; anchors: Record<string, unknown> }) {
+                                ^
+ 9:   const parts = text.split(/(\[E\d+\])/g);
+10:   return (
+    at error (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/shared/logs-BZ4h6bri.mjs:166:24)
+    at normalizeParseError (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/rolldown@1.3.4/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 6)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/@vitest+coverage-v8@5.1.2_vitest@5.1.2/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///D:/%E4%BC%A0%E6%99%BA%E6%9D%AF/scholar-agent/web/node_modules/.pnpm/vitest@5.1.2_@types+node@20_cbbf80c6ea76769778c00f72e584b7f2/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 269
+}
+
+ Test Files  28 passed (28)
+      Tests  202 passed (202)
+   Start at  09:39:26
+   Duration  54.81s (environment 72%, setup 17%, tests 6%, worker 3%, transform 1%, import 1%)
+
+Environment  jsdom was created 28 times · 34.05s total, 72% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   66.95 |    53.36 |   64.44 |   68.88 |                   
+ components/chat   |   78.94 |    67.64 |      80 |    86.2 |                   
+  chat-shared.ts   |   78.94 |    67.64 |      80 |    86.2 | 41,44,46,48       
+ features/chat     |   47.72 |    44.36 |   33.33 |   51.23 |                   
+  stream-acc.ts    |   97.67 |    84.84 |     100 |     100 | 41,67,72-73       
+  useChatStream.ts |    40.2 |       31 |   26.47 |   44.12 | ...31-415,423-426 
+ features/copilot  |   99.07 |    86.48 |   95.45 |     100 |                   
+  useCopilot.ts    |   99.07 |    86.48 |   95.45 |     100 | 36,70,80,91,109   
+ features/discover |   84.24 |    79.56 |   79.16 |   87.61 |                   
+  useDiscover.ts   |   84.24 |    79.56 |   79.16 |   87.61 | ...88-289,328-329 
+ features/graph    |   88.03 |    70.64 |    75.6 |   89.45 |                   
+  ...-constants.ts |     100 |      100 |     100 |     100 |                   
+  node-label.ts    |   92.59 |    95.83 |     100 |     100 | 22                
+  ...raphCanvas.ts |   78.62 |    43.24 |   56.25 |   79.64 | ...54,197-201,210 
+  useGraphData.ts  |     100 |    93.75 |     100 |     100 | 39                
+  ...phInsights.ts |   88.81 |    81.57 |   77.14 |    90.9 | ...03-104,180-181 
+  ...imeMachine.ts |   98.11 |    83.67 |      95 |   97.43 | 68                
+ features/library  |   94.73 |    74.15 |      92 |   95.18 |                   
+  useLibrary.ts    |   94.73 |    74.15 |      92 |   95.18 | ...79,288,293-296 
+ features/reader   |   95.14 |    80.57 |   93.52 |   96.78 |                   
+  docir-types.ts   |       0 |        0 |       0 |       0 |                   
+  export-doc.ts    |      90 |    73.07 |     100 |      90 | 46-47,73          
+  order-restore.ts |   75.75 |     61.9 |   71.42 |   73.91 | 28-34             
+  refs-index.ts    |   95.83 |     87.5 |     100 |     100 | 13,31             
+  useBlockJump.ts  |     100 |    91.66 |     100 |     100 | 40,47,64          
+  ...firmDialog.ts |     100 |      100 |     100 |     100 |                   
+  useDocir.ts      |   98.14 |    73.07 |     100 |     100 | 32-50,61          
+  ...TextSearch.ts |     100 |       90 |     100 |     100 | 23                
+  usePaneSync.ts   |   94.31 |       75 |     100 |     100 | ...6,67-82,97,102 
+  ...rShortcuts.ts |     100 |     93.1 |     100 |     100 | 38,41             
+  ...rTranslate.ts |    91.8 |    78.72 |   85.71 |   93.87 | ...12,123,150,160 
+  useReadingPos.ts |     100 |       95 |     100 |     100 | 23                
+  useRefNav.ts     |     100 |    86.36 |     100 |     100 | 42,66,92          
+  ...onAnnotate.ts |     100 |    83.87 |     100 |     100 | 24,29-31,49       
+ lib               |   37.87 |    32.07 |   31.25 |   34.25 |                   
+  annotations.ts   |       0 |        0 |       0 |       0 | 1-47              
+  ...as-palette.ts |   71.42 |      100 |      50 |   71.42 | 87-88             
+  data-cache.ts    |    7.89 |        0 |       0 |    9.09 | 23-73             
+  format.ts        |       0 |        0 |       0 |       0 | 8-26              
+  g6-loader.ts     |       0 |      100 |       0 |       0 | 1-14              
+  storage.ts       |     100 |      100 |     100 |     100 |                   
+  theme.ts         |       0 |        0 |       0 |       0 | 13-68             
+  tm-stats.ts      |     100 |      100 |     100 |     100 |                   
+ lib/api           |   15.87 |    10.79 |   10.98 |      18 |                   
+  chat.ts          |    6.45 |     7.69 |   11.11 |       8 | 25-53,82-119      
+  client.ts        |      35 |       44 |    37.5 |   36.84 | 14-48,66,80       
+  copilot.ts       |     2.7 |        0 |       0 |     3.7 | 25-33,44-101      
+  diff.ts          |       0 |        0 |       0 |       0 | 39-55             
+  discover.ts      |    1.88 |        0 |       0 |    2.56 | ...58-186,197-207 
+  graph.ts         |       0 |        0 |       0 |       0 | 25-52             
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  insights.ts      |       0 |        0 |       0 |       0 | 27-154            
+  memory.ts        |       0 |        0 |       0 |       0 | 60-87             
+  papers.ts        |       0 |        0 |       0 |       0 | 80-307            
+  sse.ts           |   71.84 |    45.31 |      75 |   84.93 | 20-22,37-44       
+  trace.ts         |       0 |        0 |       0 |       0 | 89-115            
+  translate.ts     |       0 |        0 |       0 |       0 | 31-101            
+  types.ts         |       0 |        0 |       0 |       0 |                   
+-------------------|---------|----------|---------|---------|-------------------

@@ -1,0 +1,203 @@
+$ D:\传智杯\scholar-agent\api\.venv\Scripts\python.exe scripts/eval_gold.py --profile fast --out D:\传智杯\scholar-agent\scripts\runs\20261219-200057\eval-fast
+(cwd=D:\传智杯\scholar-agent\api)
+
+[isolate] SCHOLAR_DATA_DIR → D:\传智杯\scholar-agent\scripts\runs\20261219-200057\eval-fast\_isolated
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+  [R@5] ✓ r1/r10:1 How many GPUs were the base models trained
+  [R@5] ✓+s r1/r10:1 How long did the big model train for?
+  [R@5] ✓+s r1/r10:1 What BLEU score did the big model achieve 
+  [R@5] ✓+s r1/r10:1 What attention mechanism computes in const
+  [R@5] ✓+s r1/r10:1 Which optimizer was used?
+  [R@5] ✓+s r2/r10:2 What learning rate schedule was applied?
+  [R@5] ✓+s r1/r10:1 What is the dropout applied to the sum of 
+  [R@5] ✓+s r1/r10:1 How many encoder and decoder layers?
+  [R@5] ✗+s r0/r10:0 What is the model dimension d_model?
+  [R@5] ✓+s r2/r10:2 Which regularization prevented overfitting
+  [ZH] ✓ 注意力机制是怎么计算的？
+  [ZH] ✓ 训练用了多少块 GPU？
+  [ZH] ✓ 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+  [ZH] ✓ 编码器和解码器各有几层？
+  [ZH] ✓ 使用了什么优化器？
+  [CORE-R] ✓+s r1 [single_hop] How many GPUs were the base models trained o
+  [CORE-R] ✓+s r3 [single_hop] How long did the big model train for?
+  [CORE-R] ✓+s r2 [single_hop] What BLEU score did the big model achieve on
+  [CORE-R] ✓+s r1 [single_hop] What attention mechanism computes in constan
+  [CORE-R] ✓+s r1 [single_hop] Which optimizer was used?
+  [CORE-R] ✓+s r2 [single_hop] What learning rate schedule was applied?
+  [CORE-R] ✓+s r1 [single_hop] What is the dropout applied to the sum of em
+  [CORE-R] ✓+s r1 [single_hop] How many encoder and decoder layers?
+  [CORE-R] ✗ r0 [single_hop] What is the model dimension d_model?
+  [CORE-R] ✗ r8 [single_hop] Which regularization prevented overfitting?
+  [CORE-R] ✗ r0 [single_hop] 注意力机制是怎么计算的？
+  [CORE-R] ✓+s r1 [single_hop] 训练用了多少块 GPU？
+  [CORE-R] ✓+s r1 [single_hop] 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+  [CORE-R] ✓+s r1 [single_hop] 编码器和解码器各有几层？
+  [CORE-R] ✓+s r1 [single_hop] 使用了什么优化器？
+  [CORE-R] ✓+s r4 [single_hop] BERT-Base 有多少参数？
+  [CORE-R] ✓+s r2 [single_hop] RoBERTa 后期实验用多大的批（序列数）训练？
+  [CORE-R] ✓+s r1 [single_hop] How many parameters does GPT-3 have?
+  [CORE-R] ✓+s r1 [single_hop] Longformer 把位置嵌入扩展到支持多长的序列？
+  [CORE-R] ✗ r0 [single_hop] ViT 如何把图像输入送进 Transformer？
+  [CORE-R] ✓+s r1 [table] What BLEU score did the big Transformer achi
+  [CORE-R] ✓+s r1 [table] What is GPT-3's zero-shot accuracy on LAMBAD
+  [CORE-R] ✓+s r2 [table] What is the SST-2 dev accuracy of BERT_BASE 
+  [CORE-R] ✓+s r1 [table] RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多
+  [CORE-R] ✓+s r2 [table] ALBERT-base 的参数量是多少？
+  [CORE-R] ✓+s r5 [table] What is the fitted critical model size Nc in
+  [CORE-R] ✓+s r1 [multi_hop] 论文为什么对点积注意力做缩放？不缩放会发生什么？
+  [CORE-R] ✓+s r2 [multi_hop] 解码器如何防止位置看到后续位置？这保证了什么？
+  [CORE-R] ✓+s r1 [multi_hop] BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？
+  [CORE-R] ✗ r7 [multi_hop] RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？
+  [CORE-R] ✓+s r4 [multi_hop] GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？
+  [CORE-R] ✓+s r2 [multi_hop] ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token
+  [CORE-R] ✓+s r1 [multi_hop] LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少
+  [CORE-R] ✓+s r1 [multi_hop] Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？
+  [CORE-R] ✓+s r1 [compare] 对比这两篇论文的预训练目标与上下文表示方式的核心差异
+  [CORE-R] ✗ r6 [compare] 对比 BERT 与 RoBERTa 在下一句预测（NSP）任务上的取舍
+  [CORE-R] ✓+s r2 [compare] 对比 Longformer 与 BigBird 的长序列注意力机制
+  [CORE-R] ✓+s r4 [paraphrase] How many accelerator chips did training the 
+  [CORE-R] ✓+s r1 [paraphrase] What score did the biggest model obtain on t
+  [CORE-R] ✓+s r2 [paraphrase] 论文使用的那种自适应一阶优化算法叫什么名字？
+  [CORE-R] ✗ r0 [paraphrase] 模型每个位置的向量表示维度是多少？
+  [CORE-R] ✓+s r2 [paraphrase] How does the step-size schedule evolve over 
+  [CORE-R] ✓+s r1 [paraphrase] 编解码器各自堆叠了多少个相同的层？
+  [CORE-R] ✓+s r1 [figure] Longformer 论文的图 1 对比了什么？
+  [CORE-R] ✓+s r1 [figure] Longformer 图 2 展示了哪几种注意力模式的对比？
+  [CORE-R] ✓+s r1 [figure] Longformer 图 3 里 LED 的效果随什么变化？
+  [CORE-R] ✓+s r1 [figure] BART 论文图 2 的噪声变换指什么？
+  [CORE-R] ✓+s r1 [figure] BART 图 3 展示了哪些下游微调方式？
+  [CORE-R] ✓+s r2 [figure] ELECTRA 图 1 的结论是什么？
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 2 概览了什么流程？
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 4 对比了什么？
+  [CORE-R] ✓+s r1 [figure] UDL 教材图 1.2 讲的是什么问题类型？
+  [CORE-R] ✓+s r3 [figure] UDL 图 1.4 讲的是什么？
+  [CORE-R] ✓+s r2 [figure] UDL 图 1.5 概览了什么模型？
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.7 的 Inpainting 示例做了什么？
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.9 关于人脸变化提到了什么事实？
+  [CORE-R] ✓+s r1 [figure] Attention 论文的模型架构图展示了什么结构？
+  [CORE-R] ✓+s r1 [figure] ViT 论文的架构图展示了什么？
+  [CORE-R] ✗ r0 [figure] GPT-3 论文的图展示了什么学习形式？
+  [CORE-R] ✓+s r1 [formula] 缩放点积注意力的公式是什么？
+  [CORE-R] ✓+s r1 [formula] ELECTRA 生成器的条件概率公式怎么写？
+  [CORE-R] ✓+s r1 [formula] ELECTRA 判别器的 sigmoid 输出公式怎么定义？
+  [CORE-R] ✓+s r2 [formula] ELECTRA 论文里 MIM 目标函数的损失项公式是什么？
+  [CORE-R] ✓+s r5 [formula] ELECTRA 的极小极大（min-max）目标公式是什么？
+  [CORE-R] ✓+s r1 [formula] ELECTRA 判别器损失对生成器参数的梯度公式怎么近似？
+  [CORE-R] ✓+s r1 [formula] Scaling Laws 里非嵌入参数的损失函数 L(N) 公式是什么？
+  [CORE-R] ✓+s r1 [formula] Longformer 复述的注意力公式是什么？
+  [CORE-R] ✓+s r1 [figure_trap] Longformer 图 1 里 full self-attention 的运行时间具体
+  [CORE-R] ✓+s r1 [figure_trap] UDL 图 1.9 的图注里说人脸大约有多少块肌肉？
+  [CORE-R] ✓+s r1 [figure_trap] ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？
+  [CORE-R] ✓+s r1 [figure_trap] BART 图 2 的噪声变换一共有几种？
+  [CORE-R] ✓+s r5 [single_hop] Which optimizer does T5 use for fine-tuning?
+  [CORE-R] ✗ r0 [single_hop] What dataset is T5 pre-trained on before fin
+  [CORE-R] ✗ r0 [paraphrase] T5 的预训练语料叫什么名字？
+  [CORE-R] ✓+s r3 [single_hop] What pre-training objective does XLNet propo
+  [CORE-R] ✓+s r1 [single_hop] Which neural architecture does XLNet use as 
+  [CORE-R] ✗ r0 [paraphrase] XLNet 以哪个模型作为骨干网络？
+  [CORE-R] ✗ r0 [single_hop] Why is the learning-rate warm-up stage essen
+  [CORE-R] ✓+s r1 [single_hop] Can the learning-rate warm-up stage be remov
+  [CORE-R] ✓+s r5 [paraphrase] Pre-LN Transformer 训练时还需要学习率 warm-up 吗？
+  [CORE-R] ✓+s r3 [single_hop] Which two novel techniques does DeBERTa intr
+  [CORE-R] ✓+s r5 [single_hop] How are attention weights computed among wor
+  [CORE-R] ✓+s r1 [paraphrase] DeBERTa 的双向量表示把哪两种信息解耦了？
+  [CORE-R] ✓+s r1 [single_hop] Up to what parameter size were GPT-2 models 
+  [CORE-R] ✓+s r3 [single_hop] How does Megatron-LM parallelize transformer
+  [CORE-R] ✓+s r5 [paraphrase] Megatron-LM 研究的 BERT 模型最大参数规模是多少？
+
+== 金标门禁 ==
+  [PASS] recall_at5>=0.8
+  [PASS] strict_recall_at5>=0.7
+  [PASS] core_recall_at5>=base-0.03
+  [PASS] judge_failed<=0.10
+已写出：D:\传智杯\scholar-agent\scripts\runs\20261219-200057\eval-fast\eval_gold.json
+
+[stderr]
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m2026-12-19 21:29:12.969[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:13.693[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:14.414[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:15.057[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:15.700[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:16.368[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:16.970[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:17.624[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:18.442[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:19.219[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:19.783[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:20.461[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:21.040[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:21.740[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:22.377[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:23.204[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:23.974[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:24.558[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:25.332[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:26.068[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:26.680[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:27.293[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:27.910[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:28.509[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:29.170[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:29.809[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:30.465[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:31.124[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:31.934[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:32.552[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:33.188[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:33.827[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:34.516[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:35.190[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:35.811[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:36.488[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:37.202[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:37.824[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:38.439[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:39.097[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:39.781[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:40.475[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:41.078[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:41.731[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:42.446[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:43.052[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:43.675[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:44.331[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:44.928[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:45.493[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:46.084[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:46.682[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:47.549[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:48.286[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:48.957[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:49.606[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:50.366[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:50.937[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:51.543[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:52.135[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:52.810[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:53.438[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:54.045[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:54.649[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:55.329[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:56.027[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:56.611[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:57.227[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:57.842[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:58.528[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:59.138[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:29:59.847[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:00.559[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:01.154[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:01.743[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:02.914[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:03.651[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:04.295[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:04.917[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:05.533[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:06.145[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:06.751[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:07.366[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:08.065[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:08.674[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-19 21:30:09.221[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m

@@ -1,0 +1,182 @@
+$ D:\传智杯\scholar-agent\api\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --cov=app --cov-report=term-missing --cov-fail-under=85
+(cwd=D:\传智杯\scholar-agent\api)
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+....................................................................ssss [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 96%]
+.............................................                            [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fitz\__init__.py:17
+  D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.13-final-0 _______________
+
+Name                                    Stmts   Miss  Cover   Missing
+---------------------------------------------------------------------
+app\__init__.py                             0      0   100%
+app\agents\__init__.py                      0      0   100%
+app\agents\_debug.py                       26      0   100%
+app\agents\cancel.py                       18      1    94%   23
+app\agents\checkpointer.py                 67      3    96%   88, 137-138
+app\agents\copilot.py                     179     14    92%   39, 57, 101, 122, 177, 195-196, 198, 205, 233, 246, 256-258, 305
+app\agents\csv_viz.py                     251     27    89%   54, 74, 82, 102, 120, 160, 164-166, 222, 227, 235, 244-245, 285-288, 296, 301, 315, 332, 337, 351, 374-376
+app\agents\diagram.py                     163      7    96%   57, 59, 88, 104, 223-225, 258
+app\agents\events.py                       10      0   100%
+app\agents\graph.py                        88      3    97%   67, 74, 88
+app\agents\insights\__init__.py             9      0   100%
+app\agents\insights\citations.py          351     42    88%   81, 86, 105-106, 109-119, 134, 152, 185, 191, 231, 259-260, 278-279, 302, 319, 328, 345-348, 375, 390-391, 428-430, 439, 443, 509, 526-527
+app\agents\insights\common.py             182     16    91%   71-72, 79-80, 107, 116-117, 128, 152-153, 190-192, 245-246, 278
+app\agents\insights\future.py             188     31    84%   25, 125, 143, 160, 168, 176, 182, 186, 189, 216, 220, 237-238, 251, 289-314
+app\agents\insights\ideas.py              150     17    89%   40, 63, 94, 101, 108, 111-113, 120, 126, 171-172, 200-202, 212, 217
+app\agents\insights\survey.py              61      2    97%   83, 96
+app\agents\nodes\__init__.py               15      0   100%
+app\agents\nodes\common.py                  5      0   100%
+app\agents\nodes\executor.py               78      3    96%   67-68, 105
+app\agents\nodes\fuse.py                   81      0   100%
+app\agents\nodes\planner.py                78      0   100%
+app\agents\nodes\recover.py                67      3    96%   47, 83, 144
+app\agents\nodes\responder.py             274     48    82%   94-97, 157, 167, 176-187, 249-250, 259-260, 276, 289, 336-338, 344, 361-363, 382-386, 391-392, 414-415, 426-427, 442, 444, 449-458, 467
+app\agents\nodes\router.py                 74     15    80%   43, 49, 80, 83-109, 118-121
+app\agents\nodes\verifier.py              103     16    84%   33, 99-102, 104, 108, 112, 128-135, 146, 172
+app\agents\recommend.py                   149      7    95%   62-63, 106-107, 174, 222, 237
+app\agents\recovery.py                     23      2    91%   40-41
+app\agents\runner.py                      195     30    85%   38-44, 113-118, 136-137, 218-219, 263-268, 277-278, 319-338
+app\agents\specialists\__init__.py          7      0   100%
+app\agents\specialists\compare.py          52      5    90%   58-59, 70-71, 81
+app\agents\specialists\graph.py            42      8    81%   39-45, 55-56
+app\agents\specialists\reader.py           25      0   100%
+app\agents\specialists\viz.py              63      5    92%   38-42, 75
+app\agents\specialists\writer.py           12      0   100%
+app\agents\state.py                        80      0   100%
+app\agents\tools\__init__.py               20      0   100%
+app\agents\tools\impls.py                 345     42    88%   31, 131-132, 134, 218, 239-240, 243, 278, 300, 303, 311-312, 392, 425, 440-442, 446, 450-454, 458-459, 462-464, 478, 493-494, 506, 525, 576-578, 609-610, 618-620
+app\agents\tools\registry.py               72      0   100%
+app\agents\trace_ledger.py                 20      4    80%   29-30, 46-47
+app\agents\tracker.py                     128     15    88%   52-53, 67, 87-89, 156, 185-188, 209, 218-220
+app\api_routes\__init__.py                  0      0   100%
+app\api_routes\annotation_routes.py        66      2    97%   109-110
+app\api_routes\audit_routes.py             48      2    96%   77-78
+app\api_routes\chat_routes.py              11      0   100%
+app\api_routes\copilot_routes.py          139     38    73%   43-69, 92-93, 95, 162-167, 186-198, 200, 204
+app\api_routes\discover_routes.py         142     45    68%   66-77, 89-106, 115-116, 146-154, 157-166, 178-179, 209, 214-216, 235-238
+app\api_routes\export_routes.py            26      3    88%   22, 26, 45
+app\api_routes\graph_routes.py            193     17    91%   34, 55, 142, 169-170, 191, 221, 225-226, 238-239, 261, 277-278, 303, 314-315
+app\api_routes\health_report.py             2      0   100%
+app\api_routes\jobs_routes.py              16      0   100%
+app\api_routes\memory_routes.py            83      1    99%   35
+app\api_routes\papers_routes.py           158     10    94%   59, 62, 82, 84, 96, 100-101, 112, 188, 197
+app\api_routes\recommend_routes.py         37      2    95%   55-56
+app\api_routes\routes.py                   20      0   100%
+app\api_routes\threads_routes.py           79      9    89%   37-38, 49, 58, 71, 103, 121, 127-128
+app\api_routes\tracking_routes.py          55     11    80%   26-29, 37, 57, 69, 72-73, 83-85
+app\api_routes\translate_routes.py        138     16    88%   44, 46, 49, 58, 77, 100-103, 123, 125, 132, 143, 187, 196-197
+app\cache.py                               58      2    97%   46-47
+app\citation_graph.py                      66      1    98%   84
+app\config.py                             116      9    92%   159, 164, 166, 168, 185-189
+app\db\__init__.py                         36      1    97%   63
+app\db\_runtime.py                         52      2    96%   52-53
+app\db\migrations.py                      113     15    87%   39, 51, 65, 79, 99, 110, 117, 141, 159, 161, 164, 173, 188, 191-192
+app\db\records.py                         107     11    90%   75, 86-90, 105-110, 120-124
+app\db\schema.py                            2      0   100%
+app\docir.py                               62      3    95%   97-98, 104
+app\envcheck.py                            15      0   100%
+app\export\__init__.py                      0      0   100%
+app\export\pdf_export.py                  200     17    92%   38, 73-74, 84, 113-115, 139-141, 169, 264, 271-272, 282-284
+app\http.py                                22      0   100%
+app\jobs.py                                68      6    91%   120-124, 165
+app\library\__init__.py                     0      0   100%
+app\library\cleanup.py                     80      0   100%
+app\library\dedup.py                      250     30    88%   34-35, 45-57, 70-86, 113, 135-136, 142, 257, 309-310, 324, 337, 399, 406
+app\library\families.py                    54      1    98%   23
+app\library\pipeline.py                   278     79    72%   46-47, 74, 133-134, 153-154, 173, 177-178, 186-187, 191, 205-206, 212, 217, 258-259, 264, 270, 276-279, 283-286, 289-290, 297-301, 306, 318, 324-325, 330-332, 354, 361-364, 389-423, 443
+app\library\upload.py                      42      8    81%   40, 44, 64-72
+app\library\versions.py                    48      7    85%   59-61, 64, 67, 74-75
+app\llm\__init__.py                         0      0   100%
+app\llm\client.py                         230     33    86%   121, 123, 125, 241-246, 251-252, 261, 277-278, 280, 289, 292-295, 300-301, 308-309, 311-320, 373, 383-386
+app\llm\prompts.py                         66      3    95%   46, 49-50
+app\llm\schemas.py                        128     19    85%   16, 20, 25, 37, 94, 138-148, 202-205, 210-214
+app\llm\vision.py                          60      2    97%   56-57
+app\log.py                                 50      5    90%   39, 62-63, 84-85
+app\main.py                               251     12    95%   136-137, 153-154, 182, 198, 228, 241-242, 275, 390-391
+app\memory\__init__.py                      0      0   100%
+app\memory\briefing.py                    280     26    91%   58, 97, 103, 163, 170-172, 183-185, 198-199, 215, 252, 263-265, 267, 271-272, 322-323, 445, 468, 470-471
+app\memory\drift.py                        67      2    97%   94, 130
+app\memory\extract.py                     189     15    92%   97, 103, 149, 198, 207, 211, 260-262, 267-268, 297, 301, 318-319
+app\memory\graph.py                       137     17    88%   54-62, 67, 95-97, 99, 103-104, 196, 199
+app\memory\memory_qa.py                    53      3    94%   85, 110-111
+app\memory\retrieve.py                    215     19    91%   37, 48, 55, 57-58, 63, 97-98, 153-154, 169-170, 244, 246, 261-262, 271-272, 338
+app\memory\store.py                       174      2    99%   71, 205
+app\memory\timeparse.py                    73      7    90%   41, 57-58, 69-70, 209-210
+app\memory\worker.py                       91      9    90%   55-56, 73-74, 78, 112-113, 123-124
+app\netguard.py                            36      4    89%   49-50, 54-55
+app\parsing\__init__.py                     0      0   100%
+app\parsing\_types.py                       5      0   100%
+app\parsing\longdoc.py                    247     80    68%   45-46, 63, 66-67, 86, 95-98, 126-127, 132-134, 148, 151-152, 155-156, 160, 163, 166-167, 175-176, 179-183, 224, 234-240, 247, 255-258, 266, 276-311, 351-356, 375-376
+app\parsing\mineru_engine.py              317     43    86%   41, 62, 74-75, 96, 102, 116-121, 143-144, 160, 167, 184, 210-211, 223-226, 235, 240, 253-254, 321-323, 341-346, 359, 363, 384, 409, 419, 422, 427, 432
+app\parsing\pipeline\__init__.py            9      0   100%
+app\parsing\pipeline\main.py              192     18    91%   55, 85, 98-99, 109-110, 118, 135-136, 188-195, 227, 292
+app\parsing\pipeline\reading_order.py      46      1    98%   20
+app\parsing\pipeline\references.py        175      6    97%   68, 103, 105, 125, 139, 174
+app\parsing\pipeline\toc.py                64      0   100%
+app\parsing\pipeline\tools.py              52      6    88%   90-94, 100
+app\parsing\quality.py                     73      2    97%   98, 131
+app\parsing\router.py                     139     12    91%   154-155, 167-169, 195, 222-227
+app\parsing\tables.py                      78      7    91%   25, 33, 89-90, 102-103, 105
+app\parsing\vlm_engine.py                 252     17    93%   59-60, 62, 77-78, 183, 291, 300, 313, 327, 351, 353-355, 360, 371, 374
+app\rag\__init__.py                         0      0   100%
+app\rag\answering\__init__.py               6      0   100%
+app\rag\answering\compose.py              115     12    90%   34-37, 48-54, 125, 208
+app\rag\answering\generate.py             118     16    86%   60, 81, 90, 98-108, 129, 208
+app\rag\answering\prompts.py               33      0   100%
+app\rag\answering\support.py               74      9    88%   10, 38, 48, 50, 79, 92-95
+app\rag\chunking\__init__.py                5      0   100%
+app\rag\chunking\context.py                31      0   100%
+app\rag\chunking\sections.py              107      7    93%   76-80, 102, 104
+app\rag\chunking\structural.py            249      8    97%   50, 73-74, 116, 213, 353, 384-385
+app\rag\citation_match.py                  92      3    97%   92, 96, 119
+app\rag\cjk.py                              3      0   100%
+app\rag\discovery.py                      258     54    79%   36-45, 85, 90, 121-126, 150, 182, 203-204, 221-222, 229-261, 275, 285-286, 300-301, 325, 349-352, 369, 386-387, 394
+app\rag\fingerprint.py                    180     22    88%   56, 58, 114, 130-131, 138, 155, 166-169, 192, 215-217, 222, 236, 258-260, 277-278
+app\rag\indexing\__init__.py               17      0   100%
+app\rag\indexing\dense.py                  94     10    89%   36-37, 42, 48-51, 93, 112, 115
+app\rag\indexing\embeddings.py             81      3    96%   100-102
+app\rag\indexing\hybrid.py                171     20    88%   94-96, 157, 181, 187, 229, 267-274, 285-289
+app\rag\indexing\indexer.py               167     14    92%   96, 145, 209, 248, 251, 267-284
+app\rag\indexing\media.py                  42     12    71%   32-33, 48-49, 53-60
+app\rag\indexing\rerank.py                 68      0   100%
+app\rag\media_desc.py                      94     13    86%   76-77, 79, 106, 140-149
+app\rag\metadata.py                       264     22    92%   121-122, 140, 145, 152, 162, 169, 172, 186, 205, 208-209, 218, 221-222, 236, 386, 389-390, 399, 402-403
+app\rag\timewindow.py                     174      9    95%   85-86, 97, 118, 143, 241-244, 332
+app\rag\verify.py                         218     15    93%   45, 66, 78-79, 97, 145, 161-165, 226, 289, 335, 340
+app\rag\version_diff.py                   180     21    88%   70, 81-82, 99, 137-141, 161-164, 179, 215-221, 259, 272
+app\ratelimit.py                           36      1    97%   41
+app\services\__init__.py                    0      0   100%
+app\services\chat.py                       82     14    83%   48-49, 52-54, 57-58, 81, 106, 112-114, 131, 142-143
+app\services\graph.py                      37      4    89%   28-31
+app\services\health.py                    323     23    93%   46, 62, 80, 90, 93-94, 125-126, 142, 201, 228-230, 243, 299-300, 336-337, 655, 664-665, 690-691
+app\services\library.py                   219     20    91%   29-30, 85, 111-112, 180-181, 209-210, 226, 260, 272, 276, 294-295, 306, 308, 323, 348, 351
+app\sse.py                                 54      0   100%
+app\textutil.py                            33      4    88%   50, 53-54, 62
+app\threads_store.py                      110      6    95%   57, 134, 154-155, 202-203
+app\tool_cache.py                          21      4    81%   25-26, 35-36
+app\trace_store.py                         44      3    93%   90-92
+app\translate.py                          234     13    94%   63, 134, 235, 245, 247, 249, 253, 255, 272, 290, 296, 347, 372
+---------------------------------------------------------------------
+TOTAL                                   14416   1446    90%
+Required test coverage of 85% reached. Total coverage: 89.97%
+1121 passed, 4 skipped, 1 warning in 681.32s (0:11:21)
