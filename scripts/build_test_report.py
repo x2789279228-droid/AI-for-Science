@@ -281,8 +281,8 @@ def render_numbers(paths: dict[str, str]) -> str:
     首行是出处声明（HTML 注注），--check 按声明取日志校验，数字块因此自带溯源。
     """
     def _read(rel: str) -> str:
-        p = ROOT / rel
-        return p.read_text(encoding="utf-8", errors="replace") if rel and p.is_file() else ""
+        # 走证据层的读取器：accept_round 落盘的日志带终端颜色转义，不剥掉 vitest 汇总行解析不到
+        return te._read(ROOT / rel if rel else None)
 
     py = we.parse_pytest(_read(paths["pytest_log"]))
     vt_text = _read(paths["vitest_log"])

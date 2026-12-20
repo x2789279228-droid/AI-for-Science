@@ -1,0 +1,8 @@
+$ cd api && .venv/Scripts/python.exe scripts/eval_evidence_manifest.py --allow-dirty
+$ --allow-dirty 的原因：工作区只剩负责人两个未跟踪文件（docs/架构总览-简明版.png、docs/系统架构图.html），脚本把任何未提交项都算 dirty
+$ HEAD 0ab26afd · 2026-12-21 03:18:26
+manifest: 85 files → D:\传智杯\scholar-agent\api\scripts\evidence_manifest.json
+  e67c9b390cc8… docs\acceptance\eval-20261114\eval-20261114\eval_gold.json
+  22e7681bc99d… docs\acceptance\eval-20261114-r2\eval_gold.json
+  333efc901ca1… docs\acceptance\eval-20261114-r3\eval_gold.json
+exit=0

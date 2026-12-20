@@ -1,15 +1,15 @@
 # 单轮验收取证 · `accept_round.py --suite serial-all` 一次全 PASS
 
 > 对应准出标准 #1「`accept_round.py --suite serial-all` 一次通过」。
-> 本目录是两次尝试的完整轮次日志（`cp -p` 归档，保留原始时间戳）；**数字一律看各目录里的 `summary.md` 与日志，
-> 本文件只做说明，不另抄结果表。**
+> 本目录是两次尝试的完整轮次日志（`cp -p` 归档，保留原始时间戳）；**数字一律看各目录里 `summary.md` 的逐步表与日志，
+> 本文件只做说明，不另抄结果表。** `summary.md` 末尾的「总计」行当时把 WARN 并进了 PASS（见第四节），以逐步表为准。
 
 ## 一、目录
 
 | 位置 | 时间 | 内容 |
 |---|---|---|
-| `attempt-010337/` | 2026-12-21 01:03 → 02:26 | **第 2 次尝试（权威）：16 PASS / 0 FAIL / 1 SKIP** |
-| `attempt-233242/` | 2026-12-20 23:32 → 12-21 00:51 | 第 1 次尝试：15 PASS / 1 FAIL / 1 SKIP——e2e 步因环境问题整步失败 |
+| `attempt-010337/` | 2026-12-21 01:03 → 02:26 | **第 2 次尝试（权威）：14 PASS / 0 FAIL / 2 WARN / 1 SKIP** |
+| `attempt-233242/` | 2026-12-20 23:32 → 12-21 00:51 | 第 1 次尝试：13 PASS / 1 FAIL / 2 WARN / 1 SKIP——e2e 步因环境问题整步失败 |
 | `e2e_confirm_localtmp_20261221.log` | 2026-12-21 00:5x | 修正后的全量 e2e 确认跑（与第 2 次整轮分开、先于整轮执行） |
 
 每个 `attempt-*/` 内：`summary.md` / `summary.json`（逐步结果）、`pytest.log`（`-rA` + 覆盖率表）、
@@ -46,6 +46,7 @@ Chromium 启动时要在系统临时目录里建 profile 目录，被本机拒�
 - **轮次期间的工作区**：`app/`、`web/` 源码自 2548d3d4 起未变；轮次进行中只动过 `docs/` 与两个证据脚本
   （`scripts/test_evidence.py`、`scripts/build_test_report.py`，`accept_round.py` 不加载它们）。
 - `summary.md` 的标题「Round2 验收报告」是脚本沿用的旧标题，与尝试次数无关。
+- **`summary.md` 末尾的「总计」行多报了 PASS**：两次尝试的归档里分别写成「16 PASS / 0 FAIL / 1 SKIP」和「15 PASS / 1 FAIL / 1 SKIP」——脚本原先用「总步数 − FAIL − SKIP」当 PASS，把 2 条 WARN 也算了进去。按逐步表：第 2 次 14 PASS / 0 FAIL / 2 WARN / 1 SKIP，第 1 次 13 PASS / 1 FAIL / 2 WARN / 1 SKIP（各 17 步）。归档文件保持原样；`scripts/accept_round.py` 已改为 WARN 单列。
 - pytest 的 4 条 skipped 在 `-rA` 日志里逐条列明，全部在 `tests/test_engine_smoke.py`
   （需 `SCHOLAR_ENGINE_TESTS=1` 才跑的密闭自证用例）。
 

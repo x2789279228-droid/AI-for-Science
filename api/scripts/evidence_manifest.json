@@ -1,9 +1,10 @@
 {
-  "generated_at": "2026-11-15 19:13:07",
+  "generated_at": "2026-12-21 03:18:27",
   "algorithm": "sha256",
-  "git_head": "df124e5",
-  "dirty": "",
+  "git_head": "0ab26afd",
+  "dirty": "?? \"docs/\\346\\236\\266\\346\\236\\204\\346\\200\\273\\350\\247\\210-\\347\\256\\200\\346\\230\\216\\347\\211\\210.png\"\n?? \"docs/\\347\\263\\273\\347\\273\\237\\346\\236\\266\\346\\236\\204\\345\\233\\276.html\"",
   "note": "评测证据包：报告数字 ← 这些脚本 × 这份源码 × 这些数据。复核=逐条比对 sha256。",
+  "missing_targets": [],
   "files": [
     {
       "path": "docs\\acceptance\\eval-20261114\\eval-20261114\\eval_gold.json",
@@ -24,6 +25,96 @@
       "path": "docs\\acceptance\\eval-20261115-r1\\eval_gold.json",
       "bytes": 86939,
       "sha256": "25fc0a18c6423f623b231b58a9fc6e18e8c65fcb259452ce1901941757b41187"
+    },
+    {
+      "path": "docs\\acceptance\\eval-20261130-full1\\eval_gold.json",
+      "bytes": 1534393,
+      "sha256": "1ea5fdff1a715d907d501dade48bda9e013caaf846858da0e05b7b6fce184def"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-judged\\eval_gold.json",
+      "bytes": 512927,
+      "sha256": "07bf12d049f0968a4c6b8177d8143a6ccf344e54455b3d646852f646e18fb69f"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval\\eval_gold.json",
+      "bytes": 198474,
+      "sha256": "18d64e4f78d2926a881b6752c371c4a6b67aed0fd0cb8d9657bba124f7f615f1"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval2\\eval_gold.json",
+      "bytes": 198642,
+      "sha256": "ee19c341c218e058cd3255393b8b858087ee129a0abfceae32ec91ed8ebf4c05"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval3\\eval_gold.json",
+      "bytes": 198648,
+      "sha256": "3be6d756cf12450d45eb15ead0d573df74ae73c9b3a382c8cfb7ebce58349eb2"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval4\\eval_gold.json",
+      "bytes": 199532,
+      "sha256": "f9ba66c7948fc30b3d15f13a3da3df215c90855443ae3defc898c0c1970e0c20"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval5\\eval_gold.json",
+      "bytes": 199498,
+      "sha256": "56daf788500eee0de0a5fb8f9d8267810e935eff961d0dddf2c2ccca1f8fe736"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval6\\eval_gold.json",
+      "bytes": 199165,
+      "sha256": "7f4b4955eda37da1cedbd0d15871b7a4445c36ee0f1943eaadfff5c2f02e4adf"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval7\\eval_gold.json",
+      "bytes": 199022,
+      "sha256": "cfa62d0738f50fad2e1cc9942033989c46b7564ff9b1b5856e31f51ce3681273"
+    },
+    {
+      "path": "docs\\acceptance\\figure-formula-20261130\\eval-retrieval8\\eval_gold.json",
+      "bytes": 197959,
+      "sha256": "d59952f23a28fab8221386771548cc6fa531b66f15813cad38bd9fab42ba3f6e"
+    },
+    {
+      "path": "docs\\acceptance\\full-20261213\\eval_gold.json",
+      "bytes": 1999325,
+      "sha256": "fd96407e42ef150eec45407e80b59a10f3b4003212dfc6b3041fe17149f6328a"
+    },
+    {
+      "path": "docs\\acceptance\\latest-verify\\eval-fast\\eval_gold.json",
+      "bytes": 490399,
+      "sha256": "85946be437e8bd7f4db8ede2da7afa06ce67d921cb7a9b57be6879dac3545e83"
+    },
+    {
+      "path": "docs\\acceptance\\retr-20261129-r1\\eval_after\\eval_gold.json",
+      "bytes": 54347,
+      "sha256": "6d2bd6d5486040e217f754e163cc50a5a1c26d2cf4c8f57ac2ae3cec53aa2e31"
+    },
+    {
+      "path": "docs\\acceptance\\retr-20261129-r1\\eval_before\\eval_gold.json",
+      "bytes": 54347,
+      "sha256": "112fc51b608a8da8cc1b5647a9a7c04e73901e62264eac0f55d48f9fe45858f8"
+    },
+    {
+      "path": "docs\\acceptance\\retr-20261129-r1\\eval_full\\eval_gold.json",
+      "bytes": 93363,
+      "sha256": "bf91e94fd19a1e7b457e0642a101641418884369d5fd64f9f2644a8d6d9c1112"
+    },
+    {
+      "path": "docs\\acceptance\\retr-20261129-r1\\eval_full_goldset\\eval_gold.json",
+      "bytes": 100532,
+      "sha256": "870525fcbdc58ec23f131efa1cf662162c8944ed7ce4cbefec58c3ad337b70cb"
+    },
+    {
+      "path": "docs\\acceptance\\retr-20261129-r1\\eval_repeat\\eval_gold.json",
+      "bytes": 54347,
+      "sha256": "618c988c6b068a59f4af4a7cf9e15265378ba8d0eb0ccbd0fddf46055b95d238"
+    },
+    {
+      "path": "docs\\acceptance\\retr-20261129-r2\\temporal_gate\\eval_gold.json",
+      "bytes": 99224,
+      "sha256": "56c30982d6bcf14f86929080605bec6bbc49ac0ab93d066d87ff73df477c548d"
     },
     {
       "path": "docs\\acceptance\\round2-20261108\\eval_gold.json",
@@ -61,29 +152,129 @@
       "sha256": "0ccad40762fc990d2f6f81169243b68c39a13bb14ff8c125256d3a5b7f7564bd"
     },
     {
+      "path": "docs\\acceptance\\test-round-20261220\\attempt-010337\\eval-fast\\eval_gold.json",
+      "bytes": 490267,
+      "sha256": "2f928646eba0f6453478a45089b3e31755b0088c4e5e2949b49fc6ad3e6ae629"
+    },
+    {
+      "path": "docs\\acceptance\\test-round-20261220\\attempt-233242\\eval-fast\\eval_gold.json",
+      "bytes": 490399,
+      "sha256": "333cac35e7878806b69897e356a0ab239acdc13febb72b3652ffb6b5b73d761e"
+    },
+    {
+      "path": "docs\\acceptance\\test-round-20261221\\eval-longdoc\\eval_gold.json",
+      "bytes": 109796,
+      "sha256": "46030c75f85d38eeb3c65adc8f1212a7977770e9fa8e0c2900420a138df0483b"
+    },
+    {
+      "path": "docs\\acceptance\\test-round-20261221\\eval-temporal\\eval_gold.json",
+      "bytes": 494915,
+      "sha256": "e59f2170b7a50c890240590d9ff93ff4fa133021b2da05af6384110b826fdf61"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\eval-fast\\eval_gold.json",
+      "bytes": 490353,
+      "sha256": "ce8bbdb1794d487d3960b312c79f84ce7d5d4d3dfac0610cd877c24f36e2ab1c"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\eval-fast-after\\eval_gold.json",
+      "bytes": 490476,
+      "sha256": "7dfb559e359b352bff9879df072f4ab504099f4c6d05f1fde88567e632f18b99"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\eval-fast-s1\\eval_gold.json",
+      "bytes": 490210,
+      "sha256": "571d7af7927a25d66bebff2f01d942c5df14d39f8cbdb116ec82509f689bc6e6"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\eval-full-after\\eval_gold.json",
+      "bytes": 1994965,
+      "sha256": "56f42a05c1fe75ea2c80ad21af45ef2fa92eb1142b3652bb595cf46ce7f6adbc"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\eval-longdoc-after\\eval_gold.json",
+      "bytes": 109798,
+      "sha256": "0b2ee2156e6556d21fd3b720b37fd3c67f3b48364d30fc629b7bdf5328ed66d6"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\eval-longdoc-before\\eval_gold.json",
+      "bytes": 103904,
+      "sha256": "7ecc4434c5a3209abe770752432cd76a6d388ec6eabd45851ed1c8da7fe8cd0e"
+    },
+    {
+      "path": "docs\\acceptance\\tiered-index-s0\\serial-all-20261219-200057\\eval-fast\\eval_gold.json",
+      "bytes": 490273,
+      "sha256": "d28e0691f5d88260f9a5a87cea90e1607328e1afdfefff3cf8facfbd57318273"
+    },
+    {
+      "path": "docs\\acceptance\\time-base\\eval_gold.json",
+      "bytes": 94435,
+      "sha256": "f64f6ddf244fe068b5b2831b23da1d43b2fa898058af9b2846bf488c8f42f525"
+    },
+    {
+      "path": "docs\\acceptance\\time-baseline-off\\eval_gold.json",
+      "bytes": 88911,
+      "sha256": "d4f79b1ca70b8157d0cef0251543f3f79f4f1c489e1601a67b26edfb16a3dfe3"
+    },
+    {
+      "path": "docs\\acceptance\\time-final\\eval_gold.json",
+      "bytes": 101802,
+      "sha256": "05024046ddadb5ed1459182442df88aba7e9df64078dee711fcff393d42026c0"
+    },
+    {
+      "path": "docs\\acceptance\\time-final2\\eval_gold.json",
+      "bytes": 97950,
+      "sha256": "c2d5e890913014c05f1fb99e4eb623c55032c7fdbe9bc5ad60bf135c8a0ad671"
+    },
+    {
+      "path": "api\\scripts\\eval_ab_longterm.py",
+      "bytes": 14285,
+      "sha256": "fc89b6c903058c0ec9cbbf48be6b7b04e40b0bf4bdf041ef238ef5ea2fac29e9"
+    },
+    {
       "path": "api\\scripts\\eval_ablation.py",
       "bytes": 11262,
       "sha256": "d793d9bff3643fae82f490e3797cb55dfaa2d9cfe52cec0a1c2898a80ebcacdd"
     },
     {
+      "path": "api\\scripts\\eval_chunk_ctx_ab.py",
+      "bytes": 8103,
+      "sha256": "4099f56ce01f3f3f06388a3dd27078766c687a9d2cd1759f6d4e7e9e5e718ff6"
+    },
+    {
       "path": "api\\scripts\\eval_evidence_manifest.py",
-      "bytes": 4072,
-      "sha256": "68579a986dcac2cf5fd235445856008413341b8fc9a3f75b64eed9a22f0f443d"
+      "bytes": 4881,
+      "sha256": "1e2228a0e75e6a68c7f7391c1581568789986cc8ce15902f4d6e396fd8862157"
     },
     {
       "path": "api\\scripts\\eval_gold.py",
-      "bytes": 46832,
-      "sha256": "99d155be00ae1dcf3cec049f7ebe553bb9baa72cc653ec629080859eed514294"
+      "bytes": 98692,
+      "sha256": "026c45d510af3d33e31aaa333fe69b79f8660981d51a7db0167d0c00c9a561c8"
+    },
+    {
+      "path": "api\\scripts\\eval_judge.py",
+      "bytes": 8696,
+      "sha256": "48fd2c80f1b23fc26e3d324c30fbbe09101250c32eb4833b645ac899e9fb9b14"
     },
     {
       "path": "api\\scripts\\eval_kappa.py",
-      "bytes": 15307,
-      "sha256": "ee63075277e8ef9a620efbe43e4366ed6d6b736e8626eab382d43b7d2e0545d6"
+      "bytes": 11326,
+      "sha256": "9e4505eeadb7d13a72074a0d01b76e63511d8beb58fcde9a3202465155b1f3be"
+    },
+    {
+      "path": "api\\scripts\\eval_memory.py",
+      "bytes": 17558,
+      "sha256": "c9674d16ab55e7088fb001b8ee652ae1c714836d0357734573a1adfdaa9261f8"
     },
     {
       "path": "api\\scripts\\eval_quick.py",
       "bytes": 4918,
       "sha256": "7a1901581cb087c8863f5f1e2de13297a7d51888984b0d1ed6f079875c662d78"
+    },
+    {
+      "path": "api\\scripts\\eval_rerank_ab.py",
+      "bytes": 30835,
+      "sha256": "d9f649f033b7472653df6920266f565dc1a69d9e2f5ecc4fc91b009b688c494d"
     },
     {
       "path": "api\\scripts\\eval_round6_metrics.py",
@@ -94,6 +285,11 @@
       "path": "api\\scripts\\eval_seeds.py",
       "bytes": 5775,
       "sha256": "680b4a1b94c15261714d8304e0a1ce5869a63c6c8eee636f1e8c9ef23bac6dfb"
+    },
+    {
+      "path": "api\\scripts\\eval_weight_sweep.py",
+      "bytes": 8810,
+      "sha256": "9f09c19ee37491923e40b341b982a9c8f76a5a7482baa9a5d6424bb230813f3d"
     },
     {
       "path": "api\\scripts\\verify_goldset_40.py",
@@ -146,11 +342,6 @@
       "sha256": "29e1039858cd2ce571f45cdf1d6cc6a386cdc42dd7d6d3b24ebb341e02c4aa87"
     },
     {
-      "path": "api\\app\\agents\\nodes.py",
-      "bytes": 54864,
-      "sha256": "908eb9c53b72c1b0acdf26e503cc5b3b441d4b2f9416166f54ab6e07e4e583f0"
-    },
-    {
       "path": "api\\app\\agents\\graph.py",
       "bytes": 8979,
       "sha256": "2ebcc65c46c214edb6142b94a4b7ca7c424335e0f7d8219980a2e4e87a869acc"
@@ -161,19 +352,84 @@
       "sha256": "b658946517929a955f03aceefb41d73c68c0934c153a417bc58c38e2e7977952"
     },
     {
-      "path": "api\\app\\rag\\answering.py",
-      "bytes": 25610,
-      "sha256": "5ac150312606c1d0d71ee4325def6a520567ecf30de53b8afbd5e0988c898b75"
-    },
-    {
       "path": "api\\app\\api_routes\\routes.py",
-      "bytes": 60880,
-      "sha256": "f33e914a145af8543939dd82ea1e1d4e97932a1b6e7f440c0d357e0461ffb465"
+      "bytes": 3588,
+      "sha256": "1e1d5fb0ff533c60aac87f60fc961dd090fa86738075864fed16d52d0a7b9ff5"
     },
     {
       "path": "api\\app\\api_routes\\graph_routes.py",
-      "bytes": 13758,
-      "sha256": "037c9ecb6703905c8f2a07242b1465e66c7c8d8a7789b588e0dab7900f80ed0e"
+      "bytes": 13913,
+      "sha256": "36cfd373565003911b5760ffb4eed505e7537f53857bccd94c8d0b5cfc7664ca"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\__init__.py",
+      "bytes": 1883,
+      "sha256": "6030184e3c9cbd0ec622cf432183909f7c8c7cfb7430b1fc8a1d7d1d8e278afe"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\common.py",
+      "bytes": 561,
+      "sha256": "53a71c8f26b94deb542be7d3dc73949c1e0a5721537ea4d76354ba280ac3d07e"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\executor.py",
+      "bytes": 8182,
+      "sha256": "4005c5d7803102e9101067bf8cf5fbaff14518a34fc4177d015515284f30ea6b"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\fuse.py",
+      "bytes": 6732,
+      "sha256": "df37f58e94998d617487246eb0d8861c6fa8cad2b41e2bcd3496336b442424b9"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\planner.py",
+      "bytes": 7804,
+      "sha256": "70203d87541ef1225f444bc40f50194854675a0a64cb250f7a505a7a66b610d6"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\recover.py",
+      "bytes": 9275,
+      "sha256": "dcac1206b9a0439d29cc1bd053db1b8fd8ea687c62c5f01ebf90d9509a70ee29"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\responder.py",
+      "bytes": 28269,
+      "sha256": "f020a8749decdae03c5104312e57abb62167c1933f8d1156d7e0c38295fb5718"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\router.py",
+      "bytes": 7751,
+      "sha256": "4e1ef757762d643166a1f3816e549156e13847bf7adb6442aa3ae10020cff3af"
+    },
+    {
+      "path": "api\\app\\agents\\nodes\\verifier.py",
+      "bytes": 9022,
+      "sha256": "ac77e42641f370f496e9a535b4f9efb7af09a4dc4fe94d47487da53ea7da3e57"
+    },
+    {
+      "path": "api\\app\\rag\\answering\\__init__.py",
+      "bytes": 3346,
+      "sha256": "92bf1edea4b464c507192a86128c606dcd0eed1d255bca67140e3f1e1d7d3b2b"
+    },
+    {
+      "path": "api\\app\\rag\\answering\\compose.py",
+      "bytes": 11212,
+      "sha256": "e8f7f246c338aa1c5023d80e5a7a4d369ad92fd87ef450bf7a81446d6ba0dfb8"
+    },
+    {
+      "path": "api\\app\\rag\\answering\\generate.py",
+      "bytes": 10705,
+      "sha256": "59ba48430f3c4a8cda5a8922ac44ee5c409bea439129b739e1aa63fcc74fc63f"
+    },
+    {
+      "path": "api\\app\\rag\\answering\\prompts.py",
+      "bytes": 11659,
+      "sha256": "a760b5aca1bbd61ec8fe31f4bf3dc13cb3abdc4776008ac20e279bf57f25521a"
+    },
+    {
+      "path": "api\\app\\rag\\answering\\support.py",
+      "bytes": 4783,
+      "sha256": "1c60363670c4b6141c280de5339912d4f00f3ef1df990eff5a3b8c9851ac5fa8"
     }
   ]
 }

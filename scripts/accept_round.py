@@ -549,6 +549,10 @@ def step_round_evidence(ctx: Ctx, round_name: str) -> None:
 def write_summary(ctx: Ctx) -> int:
     fail = [r for r in ctx.results if r.status == "FAIL"]
     skip = [r for r in ctx.results if r.status == "SKIP"]
+    warn = [r for r in ctx.results if r.status == "WARN"]
+    # WARN 单列：此前总计把它并进了 PASS，会多报（12-21 实测 14 PASS 被写成 16）
+    tally = (f"{len(ctx.results) - len(fail) - len(skip) - len(warn)} PASS / {len(fail)} FAIL / "
+             f"{len(warn)} WARN / {len(skip)} SKIP")
     lines = ["# Round2 验收报告", "",
              f"- 时间：{time.strftime('%Y-%m-%d %H:%M:%S')}",
              f"- 仓库：`{ctx.repo}`",
@@ -556,15 +560,13 @@ def write_summary(ctx: Ctx) -> int:
              "## 结果", "", "| 步骤 | 结果 | 说明 |", "|---|---|---|"]
     for r in ctx.results:
         lines.append(f"| {r.name} | **{r.status}** | {r.detail} |")
-    lines += ["", f"**总计：{len(ctx.results) - len(fail) - len(skip)} PASS / "
-                  f"{len(fail)} FAIL / {len(skip)} SKIP**", ""]
+    lines += ["", f"**总计：{tally}**", ""]
     (ctx.outdir / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     (ctx.outdir / "summary.json").write_text(
         json.dumps([r.__dict__ for r in ctx.results], ensure_ascii=False, indent=2),
         encoding="utf-8")
     print("\n" + "=" * 72)
-    print(f"汇总：{len(ctx.results) - len(fail) - len(skip)} PASS / "
-          f"{len(fail)} FAIL / {len(skip)} SKIP")
+    print(f"汇总：{tally}")
     if fail:
         print("FAIL 项：" + "、".join(r.name for r in fail))
     print(f"报告：{ctx.outdir / 'summary.md'}")
