@@ -324,9 +324,16 @@ def step_e2e_strict(ctx: Ctx) -> None:
     if not pw:
         ctx.add(Result("Playwright e2e（E2E_STRICT）", "SKIP", "未找到 @playwright/test"))
         return
+    # 本机系统临时目录对子进程不可写/会挂起（DEF-S5-4；conftest 对 pytest 的临时根目录同样处理）。
+    # 2026-12-20 23:40 serial-all 实证：Chromium 启动时 mkdtemp 系统临时目录 EPERM，
+    # 46 条用例在 browserType.launch 处全灭（几分钟后单独复跑同一用例却正常）——属环境瞬态。
+    # 把 TEMP/TMP 指到本轮运行目录，Playwright 的浏览器配置目录不再依赖系统临时目录。
+    tmp = ctx.outdir / "tmp_e2e"
+    tmp.mkdir(parents=True, exist_ok=True)
     # list reporter：每条用例一行 ok/x/-，日志可直接按 spec 回填用例结果
     code, out = run(ctx, "e2e_strict", [*pw, "test", "--reporter=list"], cwd=ctx.web,
-                    env={"E2E_STRICT": "1"}, timeout=2400)
+                    env={"E2E_STRICT": "1", "TEMP": tmp, "TMP": tmp, "TMPDIR": tmp},
+                    timeout=2400)
     m = re.search(r"(\d+) passed", out)
     s = re.search(r"(\d+) skipped", out)
     detail = f"{m.group(1) if m else '?'} passed"

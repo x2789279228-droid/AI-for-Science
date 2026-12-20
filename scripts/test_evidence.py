@@ -34,9 +34,13 @@ class Verdict:
         return f"{self.status} {self.date}（{self.detail}）"
 
 
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
 def _read(path: str | Path | None) -> str:
     p = Path(path) if path else None
-    return p.read_text(encoding="utf-8", errors="replace") if p and p.is_file() else ""
+    # accept_round 落盘的日志带终端颜色转义，解析前统一剥掉
+    return ANSI.sub("", p.read_text(encoding="utf-8", errors="replace")) if p and p.is_file() else ""
 
 
 def _load_json(path: str | Path | None) -> dict | list | None:
@@ -72,7 +76,9 @@ def _hms_to_s(t: tuple) -> float:
 
 
 # ---------------------------------------------------------------- 日志解析
-PY_LINE = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\s+(\S+?)(?:\s+-\s.*)?$")
+PY_LINE = re.compile(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS)\s+(\S+?)(?:\s+-\s.*)?$")
+# -rA 的 SKIPPED 行不带函数名：`SKIPPED [1] tests/x.py:18: 原因`——只能按文件计数
+PY_SKIP = re.compile(r"^SKIPPED\s+\[\d+\]\s+(\S+?):\d+:")
 PY_SUMMARY = re.compile(r"^((?:\d+ \w+,\s*)*\d+ \w+) in ([\d.]+)s", re.MULTILINE)
 VT_LINE = re.compile(r"^\s*(✓|❯|×|↓)\s+(\S+?\.test\.tsx?)\s+\((\d+) tests?([^)]*)\)", re.MULTILINE)
 VT_TESTS = re.compile(r"^\s*Tests\s+(?:(\d+) failed \| )?(\d+) passed", re.MULTILINE)
@@ -89,8 +95,14 @@ LOGURU_TS = re.compile(r"(\d{2}):(\d{2}):(\d{2})\.(\d{3})")
 
 def parse_pytest(text: str) -> dict:
     nodes: dict[str, set[str]] = {}
+    skipped_files: Counter = Counter()
     for ln in text.splitlines():
-        m = PY_LINE.match(ln.strip())
+        s = ln.strip()
+        ms = PY_SKIP.match(s)
+        if ms:
+            skipped_files[ms.group(1).replace("\\", "/")] += 1
+            continue
+        m = PY_LINE.match(s)
         if m:
             nodes.setdefault(m.group(2).replace("\\", "/").split("[", 1)[0], set()).add(m.group(1))
     totals: dict[str, int] = {}
@@ -99,7 +111,7 @@ def parse_pytest(text: str) -> dict:
     if sm:
         totals = {w: int(n) for n, w in re.findall(r"(\d+) (\w+)", sm.group(1))}
         seconds = float(sm.group(2))
-    return {"nodes": nodes, "totals": totals, "seconds": seconds}
+    return {"nodes": nodes, "skipped_files": dict(skipped_files), "totals": totals, "seconds": seconds}
 
 
 def parse_vitest(text: str) -> dict:
@@ -169,10 +181,11 @@ class Evidence:
     """各证据文件的解析结果 + 单锚点判定。构造参数均为可选路径（仓库相对或绝对）。"""
 
     def __init__(self, **paths: str) -> None:
-        self.py = parse_pytest(_read(paths.get("pytest_log")))
-        self.py_date = _mtime_date(paths.get("pytest_log"))
-        self.py_serial = parse_pytest(_read(paths.get("pytest_serial_log")))
-        self.py_serial_date = _mtime_date(paths.get("pytest_serial_log"))
+        self.py_src, self.py_serial_src = paths.get("pytest_log"), paths.get("pytest_serial_log")
+        self.py = parse_pytest(_read(self.py_src))
+        self.py_date = _mtime_date(self.py_src)
+        self.py_serial = parse_pytest(_read(self.py_serial_src))
+        self.py_serial_date = _mtime_date(self.py_serial_src)
         self.vt = parse_vitest(_read(paths.get("vitest_log")))
         self.vt_date = _mtime_date(paths.get("vitest_log"))
         self.pw = parse_playwright(_read(paths.get("e2e_log")))
@@ -208,20 +221,35 @@ class Evidence:
         if not self.py["totals"] and not self.py["nodes"]:
             return None
         if self.py["nodes"]:
-            key = f"{base}::{func}" if func else base
-            sel = [(n, st) for n, st in self.py["nodes"].items() if n == key or n.startswith(key + "[")]
+            # -rA 的 SKIPPED 行只有「文件:行」没有函数名，跳过数只能按文件计
+            skipped = self.py["skipped_files"].get(base, 0)
+            if func:
+                key = f"{base}::{func}"
+                sel = [(n, st) for n, st in self.py["nodes"].items()
+                       if n == key or n.startswith(key + "[")]
+                if not sel and skipped:
+                    return Verdict(SKIP, "pytest 逐条 · 该条 skipped", self.py_date)
+            else:
+                sel = [(n, st) for n, st in self.py["nodes"].items() if n.startswith(base + "::")]
             if not sel:
+                if not func and skipped:
+                    return Verdict(SKIP, f"pytest 逐条 · 该文件 {skipped} 条全部 skipped", self.py_date)
+                if not func and base.endswith("conftest.py") and any((r / base).is_file() for r in (Path("."), Path("api"))):
+                    # conftest 没有独立用例；其 autouse 夹具的证据就是全量结果
+                    t = self.py["totals"]
+                    bad = t.get("failed", 0) + t.get("error", 0) + t.get("errors", 0)
+                    return Verdict(FAIL if bad else PASS, f"pytest 全量 {t.get('passed')} passed"
+                                   f"（conftest 无独立用例，autouse 夹具随全量加载）", self.py_date)
                 return None  # 本轮运行里没有这个文件/用例
             c: Counter = Counter()
             for _n, st in sel:
                 c.update(st)
-            failed, skipped = c["FAILED"] + c["ERROR"], c["SKIPPED"]
-            passed = c["PASSED"] + c["XPASS"]
+            failed, passed = c["FAILED"] + c["ERROR"], c["PASSED"] + c["XPASS"]
             if failed:
                 return Verdict(FAIL, f"pytest 逐条 · {failed} 条失败", self.py_date)
             if not passed:
-                return Verdict(SKIP, f"pytest 逐条 · 全部 skipped（{skipped}）", self.py_date)
-            tail = f" / {skipped} skipped" if skipped else ""
+                return Verdict(SKIP, "pytest 逐条 · 全部 skipped", self.py_date)
+            tail = f" / {skipped} skipped" if skipped and not func else ""
             return Verdict(PASS, f"pytest 逐条 · {passed} passed{tail}", self.py_date)
         t = self.py["totals"]
         if t.get("failed") or t.get("error") or t.get("errors"):
@@ -345,8 +373,14 @@ class Evidence:
             if a is None and b is None:
                 return None
             worst_ok = all(s <= 600 for s in (a, b) if s is not None)
-            parts = " · ".join(x for x in (f"serial-all {_fmt_secs(a)}" if a is not None else "",
-                                          f"独立复跑 {_fmt_secs(b)}" if b is not None else "") if x)
+            # 同一份日志既当 serial-all 又当独立复跑传入时只写一次（同路径或同耗时且同日期）
+            same = a is not None and b is not None and (
+                self.py_serial_src == self.py_src or (a == b and self.py_serial_date == self.py_date))
+            if same:
+                parts = f"serial-all {_fmt_secs(a)}"
+            else:
+                parts = " · ".join(x for x in (f"serial-all {_fmt_secs(a)}" if a is not None else "",
+                                              f"独立复跑 {_fmt_secs(b)}" if b is not None else "") if x)
             return Verdict(PASS if worst_ok else FAIL, f"pytest 耗时 {parts}（线：≤10 分钟）", self.py_date)
         if kind == "build_shared_kb":
             kb = self.build["shared_kb"]
