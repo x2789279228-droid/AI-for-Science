@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 IntentType = Literal["qa_single", "qa_compare", "summarize", "graph_query", "writing", "viz", "chitchat"]
 
@@ -51,6 +51,11 @@ class Step(TypedDict):
     query: str
     aspect: str
     step_id: str      # Trace 时间线：步骤唯一标识（"s{round}-{序号}"，planner 与 recover① 分配）
+    # Function Calling 规划的步骤附带（规则/legacy 步骤不带这些键——下游读不到即零影响）
+    tool: NotRequired[str]        # 该步执行的工具（目前恒 kb_search）
+    call_id: NotRequired[str]     # 模型 tool_calls 里的 id（ReAct 回喂对账用）
+    decision: NotRequired[str]    # 谁定的这一步：model=模型 Function Calling；rule=规则补底
+    top_k: NotRequired[int]       # 模型指定的 top_k（缺省由 executor 按 retries 推导）
 
 
 class Plan(TypedDict, total=False):
@@ -58,6 +63,10 @@ class Plan(TypedDict, total=False):
     mode: Literal["single", "compare", "summary"]
     time_window: dict[str, Any] | None   # 发表时间窗（时序生态第 2 步；general 模式不解析；
                                          # PubWindow.to_dict() JSON 安全投影，随 Send 载荷下发）
+    # Function Calling 规划附带（仅 plan.source == "model" 时出现；其余路径键集合不变）
+    source: str                        # model=模型经 tool_calls 自主规划（legacy/rule 不写此键）
+    extra_calls: list[dict[str, Any]]  # 模型选的非检索类工具调用（executor 包装节点执行）
+    round: int                         # 计划轮次（= retries+1）
 
 
 class AgentState(TypedDict, total=False):
@@ -108,6 +117,9 @@ class AgentState(TypedDict, total=False):
     regen_count: int                                          # 策略③格式非法重生成计数
     retry_prompt: str                                         # recover 组装的纠错反馈指令
     degraded: bool                                            # 策略②工具失败降级标记（→抽取式）
+    # Function Calling / ReAct（planner 产出，executor 包装节点消费）
+    react: dict[str, Any] | None                              # ReAct 对话（messages），executor 消费后置 None
+    tool_results: Annotated[list[dict[str, Any]], operator.add]   # 模型选的非检索类工具结果（外部工具结果供 responder 引用）
 
 
 class ExecutorState(TypedDict, total=False):
@@ -116,6 +128,7 @@ class ExecutorState(TypedDict, total=False):
     question: str
     plan: Plan
     retries: int
+    agent: str                                                # 发起调用的 Agent（call_tool 白名单用）
     raw_hits: Annotated[list[dict[str, Any]], operator.add]
     branch_stats: Annotated[list[dict[str, Any]], operator.add]
     evidence: list[dict[str, Any]]

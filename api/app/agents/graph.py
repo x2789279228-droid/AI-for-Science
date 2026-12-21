@@ -22,6 +22,7 @@ Router(分发) → Agent入口 → [Planner → Executor(子图,并行) → Veri
 from __future__ import annotations
 
 import sqlite3
+import time
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy
@@ -29,14 +30,18 @@ from langgraph.types import RetryPolicy
 from ._debug import failable
 from .nodes import (
     _check_sufficiency,
+    _merge,
     executor_entry_node,
     fan_out,
     fuse_node,
     planner_node,
+    react,
+    react_refine_loop,
     recover_node,
     responder_node,
     retrieve_task_node,
     router_node,
+    run_extra_calls,
     verifier_node,
 )
 from .specialists import (
@@ -134,18 +139,49 @@ def executor_node(state: AgentState, config=None) -> dict:
     透传 config 时 configurable 白名单只保留 queue：父图（带 SqliteSaver）会经 config
     私有键向子图传播 checkpointer，若带入，子图将以无 thread_id 的 config 调
     get_tuple 而抛 KeyError；子图仅需 queue（节点卡片 _emit 通道）。
+
+    模型规划的计划（plan.source == "model"）在此完成 ReAct：① 执行模型选的非检索类工具
+    ② 子图执行计划步骤 ③ 复盘循环（工具观察回喂模型 → 追加调用 → 再执行，见
+    nodes.executor.react_refine_loop）。节点与边不变——循环是节点内的 Python 循环。
+    规则/legacy 计划走原路径，返回键集合不变。
     """
     cfg = dict(config or {})
     q = (cfg.get("configurable") or {}).get("queue")
     cfg["configurable"] = {"queue": q} if q is not None else {}
-    out = _executor_app.invoke(
-        {"question": state.get("question", ""), "plan": state.get("plan", {}),
-         "retries": state.get("retries", 0)}, cfg)
-    return {"evidence": out.get("evidence", []),
-            "branch_stats": out.get("branch_stats", []),
-            "trace": out.get("trace", []),
-            "guardrails": out.get("guardrails", []),
-            "failures": out.get("failures", [])}
+    plan = state.get("plan", {})
+    base = {"question": state.get("question", ""), "plan": plan,
+            "retries": state.get("retries", 0), "agent": state.get("agent", "reader")}
+    is_model = plan.get("source") == "model"
+    t0 = time.monotonic()   # ReAct 时间预算起点（含第 1 轮的工具调用耗时）
+    acc: dict = {"evidence": [], "branch_stats": [], "trace": [], "guardrails": [], "failures": []}
+    extra: dict = {}
+    if is_model:
+        extra = run_extra_calls(base["agent"], plan.get("extra_calls") or [], config,
+                                round_no=plan.get("round", 1))
+        acc["tool_results"] = extra["tool_results"]
+        _merge(acc, extra)
+    out = _executor_app.invoke(base, cfg)
+    _merge(acc, out)
+    if is_model:
+        acc["raw_hits"] = out.get("raw_hits") or []   # 复盘轮作子图种子（不回传父图，沿用原口径）
+        react_ctx = state.get("react") or {}
+        obs, note = react.kb_observations(
+            plan.get("steps") or [], out.get("branch_stats") or [], out.get("raw_hits") or [])
+        # auto 模式的复盘触发：有工具调用失败，或模型第一轮只调了辅助工具、没发起任何检索
+        # （顺序规划：先 get_meta 再打算检索——需要一次机会执行它设想的下一步）
+        aux_only = bool(plan.get("extra_calls")) and not plan.get("searched", False)
+        react_refine_loop(
+            base=base, cfg=cfg, config=config, acc=acc,
+            messages=react_ctx.get("messages") or [],
+            observations=(list(extra.get("observations") or [])
+                          + list(react_ctx.get("observations") or []) + obs),
+            note=note, paper_ids=state.get("paper_ids") or [], invoke=_executor_app.invoke,
+            tool_failed=bool(extra.get("failed")) or aux_only, t0=t0)
+        acc["react"] = None            # ReAct 对话用完即清，不随 checkpoint 长留
+        if not acc.get("tool_results"):
+            acc.pop("tool_results", None)
+    acc.pop("raw_hits", None)
+    return acc
 
 
 def build_graph(checkpointer=None):

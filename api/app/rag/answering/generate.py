@@ -145,14 +145,16 @@ def build_qa_messages(question: str, hits: list[dict], language: str = "",
                       doc_mode: str = "paper", aspects: list[str] | None = None,
                       missing: list[str] | None = None,
                       memory_block: str = "", time_note: str = "",
-                      time_window: dict | None = None) -> list[dict]:
+                      time_window: dict | None = None, tool_block: str = "") -> list[dict]:
     """QA 消息组装。doc_mode=general 时选用普通模式槽位（system_qa_general）——
     两套提示词并存：学术槽位文本与版本不受普通模式影响。
     aspects/missing（v2.3.0 分级作答）：复合问题的子问题清单与证据缺失面，
     供 responder 按「能答的作答 + 缺失面单列」分级输出；均为空时消息与旧版一致。
     memory_block（模块七）：注入记忆时间线 <memory_timeline> 块（[M#] 编号空间独立）。
     time_window/time_note（时序生态第 2 步）：有窗时证据标签带年份（_pkg.format_context）
-    并注入 <time_window_note> 说明块（qa.yaml 版本化槽位）；缺省 → 消息与旧版一致。"""
+    并注入 <time_window_note> 说明块（qa.yaml 版本化槽位）；缺省 → 消息与旧版一致。
+    tool_block（ReAct 外部工具）：注入 <tool_notes> 块——模型经 Function Calling 调用外部
+    API（arXiv / GitHub）的结果。非库内证据：不可标 [E#]，引用时注明来源工具；为空时消息与旧版一致。"""
     context, _ = _pkg.format_context(hits, time_window=time_window)
     if doc_mode == "general":
         system, _ = _resolve("qa", "system_qa_general", SYSTEM_QA_GENERAL)
@@ -169,6 +171,16 @@ def build_qa_messages(question: str, hits: list[dict], language: str = "",
             "（引用格式同 [E#] 规则；M# 不适用于「未找到依据」的判定）——"
             "这优先于本提示词中「仅使用 <context> 证据」的限制。"
             "论文内容相关论断仍只以 [E#] 为准，M# 与 E# 不得互相冒用。")
+    if tool_block:
+        # 外部工具补充资料例外（ReAct）：<tool_notes> 是模型调用外部 API 带回的结果，
+        # 溯源锚点对不上库内 chunk——不能给它标 [E#]，但也不能让「仅使用 <context> 证据」
+        # 把它压成拒答（用户问的就是库外内容）。与记忆例外同层级声明，规则才站得住。
+        system += (
+            "\n【外部工具补充资料】用户消息中 <tool_notes> 的内容来自外部工具（如 arXiv 检索、"
+            "GitHub 检索）的结果，不属于库内证据：不能为其标注 [E编号]，也不适用 [M编号]。"
+            "仅当问题涉及库外文献、开源实现等 <context> 无法回答的内容时使用；"
+            "把这部分内容单独成段（如「相关新论文（来自 arXiv 检索）」），"
+            "并在句末注明来源工具。涉及库内论文的论断仍只以 [E#] 为准、照常标注。")
     blocks = [f"<context>\n{context}\n</context>"]
     if time_note:
         note_txt, _v = _resolve("qa", "time_window_note", _TIME_WINDOW_NOTE)
@@ -180,6 +192,8 @@ def build_qa_messages(question: str, hits: list[dict], language: str = "",
         blocks.append("<figure_readout_note>\n" + note_txt + "\n</figure_readout_note>")
     if memory_block:
         blocks.append(f"<memory_timeline>\n{memory_block}\n</memory_timeline>")
+    if tool_block:
+        blocks.append(f"<tool_notes>\n{tool_block}\n</tool_notes>")
     if aspects:
         blocks.append("<sub_questions>\n" + "\n".join(f"- {a}" for a in aspects) + "\n</sub_questions>")
     if missing:

@@ -78,6 +78,12 @@ class LLMResult(dict):
     def ok(self) -> bool:
         return bool(self.get("text"))
 
+    @property
+    def has_tool_calls(self) -> bool:
+        """Function Calling 响应带 tool_calls（纯 tool_calls 响应 content 为空，ok 恒 False——
+        用这个判定，不要用 ok）。"""
+        return bool(self.get("tool_calls"))
+
 
 def _endpoint() -> tuple[str, str, str] | None:
     return settings.llm_endpoint
@@ -87,7 +93,8 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
          max_tokens: int = 2048, json_mode: bool = False, module: str = "chat",
          audit_prompt: str = "", prompt_version: str = "",
          thinking: str | None = None, timeout: float = 120.0,
-         audit: bool = True) -> LLMResult:
+         audit: bool = True, tools: list[dict] | None = None,
+         tool_choice: str | dict | None = None) -> LLMResult:
     """同步调用。失败返回 {"text":"","error":...}；全程落审计日志（含 prompt 版本号）。
 
     Round6-P1：瞬时故障重试（429 限流 / 5xx / 网络异常，2 次退避 1s/3s）——
@@ -95,7 +102,10 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
     前置调用不再因单次 429 直接掉进规则兜底（劣化检索面语言，中文题检索崩溃）。
     thinking："disabled"/"enabled" 显式指定（评测判卷器等按调用控制），None=跟随全局。
     timeout：单次请求超时秒（健康探测传短超时，见 available()）。
-    audit=False：不落 qa_logs（连通性探测每次一行，真实库里已占审计表 1/6，且只是噪声）。"""
+    audit=False：不落 qa_logs（连通性探测每次一行，真实库里已占审计表 1/6，且只是噪声）。
+    tools/tool_choice：OpenAI Function Calling——tools 协议原样进请求体，响应里的
+    message.tool_calls 与 finish_reason 随 LLMResult 返回（见 has_tool_calls）；
+    端点回 HTTP 4xx 时结果附 status_code（调用方据此判定「端点不支持 tools」）。"""
     ep = _endpoint()
     t0 = time.time()
     if not ep:
@@ -126,6 +136,11 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
     elif thinking is None and settings.llm_thinking_disabled:
         # 火山方舟 doubao-seed 系列：关闭默认思考模式（其他兼容端点忽略/需容忍该字段）
         payload["thinking"] = {"type": "disabled"}
+    if tools:
+        # Function Calling：tool_choice 缺省即 auto（各兼容端点支持面最大的取值）
+        payload["tools"] = tools
+        if tool_choice is not None:
+            payload["tool_choice"] = tool_choice
     retried = 0
     _BACKOFF = (1.0, 3.0)
     for attempt in range(3):
@@ -141,7 +156,10 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
                 resp.raise_for_status()
             resp.raise_for_status()
             data = resp.json()
-            text = data["choices"][0]["message"]["content"] or ""
+            choice0 = data["choices"][0]
+            message = choice0["message"]
+            # Function Calling 响应的 content 可为 null（纯 tool_calls）——不能当成失败
+            text = message.get("content") or ""
             usage = data.get("usage", {})
             if audit:
                 _audit_safe(module=module, model=model, prompt=audit_prompt,
@@ -152,7 +170,9 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
                             prompt_version=prompt_version)
             return LLMResult(text=text, model=model,
                              prompt_tokens=usage.get("prompt_tokens", 0),
-                             completion_tokens=usage.get("completion_tokens", 0))
+                             completion_tokens=usage.get("completion_tokens", 0),
+                             tool_calls=list(message.get("tool_calls") or []),
+                             finish_reason=choice0.get("finish_reason") or "")
         except Exception as e:  # noqa: BLE001 —— 任何 LLM 故障都必须降级而非 500
             # 瞬时判定：网络/超时异常，或 5xx HTTPStatusError。（429/5xx 状态码在
             # try 分支已按 attempt<2 处理——走到 except 的 429 只可能是末次尝试，
@@ -170,7 +190,10 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
                                       + (f"(retried{retried})" if retried else ""),
                             latency_ms=int((time.time() - t0) * 1000),
                             prompt_version=prompt_version)
-            return LLMResult(text="", error=str(e))
+            failed = LLMResult(text="", error=str(e))
+            if isinstance(e, httpx.HTTPStatusError) and e.response is not None:
+                failed["status_code"] = e.response.status_code
+            return failed
 
 
 def chat_json_validated(messages: list[dict], model_cls: Any, *, retries: int = 1,

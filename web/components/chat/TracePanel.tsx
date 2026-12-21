@@ -229,13 +229,21 @@ function RowView({ row, open, toggle }: {
           <div><b>意图识别</b><span className="kv"> · {row.card.summary}</span></div>
         </div>
       );
-    case "round":
+    case "round": {
+      // Agent 编排：模型经 Function Calling 自主规划（source=model）或查看工具结果后自主追加
+      // （source=react）；不带 source 的是规则规划与旧回放，渲染与此前一致
+      const react = row.plan.source === "react";
+      const laterRound = row.plan.round > 1;
       return (
         <div className="tl-round">
           <div className="tl-round-head">
             <span className="tl-dot tl-done" />
-            <b>{row.plan.round > 1 ? `补检索 · 第 ${row.plan.round} 轮计划` : "检索计划"}</b>
-            {row.plan.round > 1 && <span className="badge warn">Verifier 打回</span>}
+            <b>{laterRound ? `${react ? "模型复盘" : "补检索"} · 第 ${row.plan.round} 轮计划` : "检索计划"}</b>
+            {laterRound && (react
+              ? <span className="badge ok">模型自主追加</span>
+              : <span className="badge warn">Verifier 打回</span>)}
+            {/* 复盘轮不再加「模型规划」芯片：抽屉仅 380px 宽，两枚标记会把标题行挤成两行 */}
+            {row.plan.source === "model" && <span className="chip accent">模型规划</span>}
             {/* 时序生态（第 2 步）：规划卡时间窗（无窗问题不下发，行自动隐藏） */}
             {row.plan.time_window?.label && (
               <span className="badge time-chip">
@@ -244,11 +252,15 @@ function RowView({ row, open, toggle }: {
             )}
             <span className="kv">{row.plan.steps.length} 步</span>
           </div>
+          {row.plan.thought && (
+            <div className="kv" title={row.plan.thought}>模型：{row.plan.thought}</div>
+          )}
           {row.steps.map((s) => (
             <StepView key={s.step_id} s={s} open={open} toggle={toggle} />
           ))}
         </div>
       );
+    }
     case "tool":
       return <StepView s={row.step} open={open} toggle={toggle} />;
     case "fuse":
@@ -357,7 +369,10 @@ function StepView({ s, open, toggle }: {
         title={`${s.title} — ${s.query}`}>
         <span className={`tl-dot ${DOT_CLS[s.status]}`} />
         <span className="tl-step-title">{s.title}</span>
-        <span className="chip">{s.call?.tool ?? "kb_search"}</span>
+        {/* 模型经 Function Calling 亲选的调用用强调色芯片（decision=model）；规则步骤维持原样 */}
+        <span className={`chip${s.call?.decision === "model" ? " accent" : ""}`}>
+          {s.call?.tool ?? "kb_search"}
+        </span>
         <span className="kv">{STATUS_TEXT[s.status]}{s.result ? <> · <span className="num">{s.result.elapsed_ms}ms</span></> : ""}</span>
         <ChevronDown size={12} className="tl-step-caret"
           style={{ transform: isOpen ? "rotate(180deg)" : "none" }} />

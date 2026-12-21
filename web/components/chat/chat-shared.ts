@@ -28,6 +28,10 @@ const GUARD_LABEL: Record<string, string> = {   // 死导出清理（R15）：�
   user_stopped: "已手动停止生成",
   aspect_judge_applied: "检索面可答性复核（LLM judge 修正覆盖判定）",
   rerank_not_configured: "Rerank 未配置，融合排序后截断",
+  // Agent 编排（Function Calling / ReAct）：回退与追加的如实提示
+  react_tool_calling_unsupported: "LLM 端点不支持 Function Calling，已回退查询改写规划",
+  react_no_tool_calls: "模型未给出工具调用，已回退规则规划",
+  react_aspect_backfill: "模型未覆盖全部检索面，已按规则补检索",
 };
 
 /** guardrail 标签：精确匹配 + 前缀匹配（graph_error:* / quote_unverified:2 等动态键）。 */
@@ -51,6 +55,12 @@ export const guardLabel = (g: string): string => {
     return `越界记忆引用 ${g.slice("invalid_memory_citation:".length)} 已剔除`;
   if (g.startsWith("time_window_mismatch:"))
     return `引用了时间窗之外的证据：${g.slice("time_window_mismatch:".length)}`;
+  if (g.startsWith("react_refine:"))
+    return `模型查看工具结果后自主追加检索（第 ${g.slice("react_refine:".length)} 轮）`;
+  if (g.startsWith("react_refine_stop:")) return "模型复盘：证据已足，不再追加调用";
+  if (g.startsWith("react_budget_exhausted")) return "模型复盘超出时间预算，已停止追加调用";
+  if (g.startsWith("react_rejected:"))
+    return `${g.slice("react_rejected:".length)} 次模型调用因参数不合法被拒绝`;
   return "";
 };
 

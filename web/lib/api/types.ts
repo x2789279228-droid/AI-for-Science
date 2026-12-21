@@ -238,6 +238,10 @@ export interface PlanEvent {
   mode: string;
   steps: PlanStep[];
   time_window?: { label?: string; mode: string };   // 时序生态（第 2 步）：规划卡时间窗
+  // Agent 编排（可选；规则/legacy 规划与旧回放不带）：model=模型经 Function Calling 自主规划，
+  // react=模型查看工具结果后自主追加的复盘轮
+  source?: "model" | "react";
+  thought?: string;             // 模型的一句规划理由
 }
 
 export interface ToolCallEvent {
@@ -245,6 +249,8 @@ export interface ToolCallEvent {
   tool: string;
   agent?: string;      // 发起调用的 Agent（注册表工具事件携带）
   args: Record<string, unknown>;
+  decision?: "model" | "rule";   // 谁定的这次调用：model=模型 Function Calling；rule=代码规则
+  call_id?: string;             // 模型 tool_calls 里的 id
 }
 
 export interface ToolResultEvent {

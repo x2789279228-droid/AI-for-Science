@@ -335,10 +335,11 @@ from ...tool_cache import tool_cache_read as _tool_cache_read
 from ...tool_cache import tool_cache_write as _tool_cache_write
 
 
-def _arxiv_search(query: str, max_results: int = 8) -> dict:
+def _arxiv_search(query: str, max_results: int = 8, timeout: float = 30) -> dict:
     """arXiv 检索（export.arxiv.org Atom API，无需 key），按提交时间倒序。
 
     断网兜底：网络失败时回放 data/tool_cache/ 上次成功结果（source=cache_offline 如实标注）。
+    timeout：默认 30s（离线任务口径）；交互式问答路径（ReAct）传短超时，用户等不起。
     """
     import xml.etree.ElementTree as ET
 
@@ -350,7 +351,7 @@ def _arxiv_search(query: str, max_results: int = 8) -> dict:
             params={"search_query": f"all:{q}", "start": 0,
                     "max_results": max(1, min(int(max_results), 20)),
                     "sortBy": "submittedDate", "sortOrder": "descending"},
-            headers={"User-Agent": "meridian-scholar-agent/1.0"}, timeout=30,
+            headers={"User-Agent": "meridian-scholar-agent/1.0"}, timeout=timeout,
             follow_redirects=True)   # arXiv http→https 301（不跟随则 raise_for_status 误报失败）
         resp.raise_for_status()
         root = ET.fromstring(resp.text)
@@ -498,8 +499,9 @@ def _repro_score(repo: dict) -> float:
     return round(0.4 * stars_tier + 0.4 * activity + 0.2 * lic, 2)
 
 
-def _github_repro(title: str) -> dict:
-    """GitHub 仓库搜索 + 复现性打分（可选 GITHUB_TOKEN 提额；无 token 限流如实降级）。"""
+def _github_repro(title: str, timeout: float = 20) -> dict:
+    """GitHub 仓库搜索 + 复现性打分（可选 GITHUB_TOKEN 提额；无 token 限流如实降级）。
+    timeout：默认 20s；交互式问答路径（ReAct）传短超时。"""
     q = "+".join(re.sub(r"[^A-Za-z0-9 ]", " ", title).split()[:6])
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "meridian-scholar-agent"}
     if settings.github_token:
@@ -507,7 +509,7 @@ def _github_repro(title: str) -> dict:
     try:
         r = httpx.get("https://api.github.com/search/repositories",
                       params={"q": q, "sort": "stars", "per_page": 3},
-                      headers=headers, timeout=20)
+                      headers=headers, timeout=timeout)
         r.raise_for_status()
         repos = [{"repo": it["full_name"], "stars": it.get("stargazers_count", 0),
                   "pushed_at": (it.get("pushed_at") or "")[:10],

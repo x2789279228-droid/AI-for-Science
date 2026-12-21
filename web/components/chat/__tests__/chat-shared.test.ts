@@ -22,6 +22,14 @@ test("guardLabel：未知键返回空串；有编号的已知前缀按族解析"
   assert.match(guardLabel("graph_error:RuntimeError"), /^图执行异常：RuntimeError$/);
 });
 
+test("guardLabel：Agent 编排（Function Calling / ReAct）的回退与追加提示", () => {
+  assert.equal(guardLabel("react_tool_calling_unsupported"), "LLM 端点不支持 Function Calling，已回退查询改写规划");
+  assert.equal(guardLabel("react_no_tool_calls"), "模型未给出工具调用，已回退规则规划");
+  assert.equal(guardLabel("react_refine:2"), "模型查看工具结果后自主追加检索（第 2 轮）");
+  assert.equal(guardLabel("react_refine_stop:2"), "模型复盘：证据已足，不再追加调用");
+  assert.equal(guardLabel("react_rejected:1"), "1 次模型调用因参数不合法被拒绝");
+});
+
 test("isTimeoutFinal：超时稿不是成功稿，也不该被当成可续跑的图级失败", () => {
   assert.equal(isTimeoutFinal({ answer: "[执行超时]", guardrails: [] }), true);
   assert.equal(isTimeoutFinal({ answer: "x", guardrails: ["timeout"] }), true);

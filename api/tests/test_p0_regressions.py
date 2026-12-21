@@ -367,27 +367,48 @@ def test_day3_paper_selection_cap(monkeypatch):
 
 
 def test_day3_fanout_cap_llm_path(monkeypatch):
-    """LLM planner 重建路径同样受 MAX_FANOUT 收口（此前完全旁路，P1-2）。"""
+    """LLM planner 重建路径同样受 MAX_FANOUT 收口（此前完全旁路，P1-2）。
+
+    LLM 规划有两条路径，都要收口：Function Calling（模型给出 4 面 × 4 篇 = 16 个 kb_search
+    调用）与 legacy JSON 改写（端点不支持 tools 时）。"""
     from app.agents import nodes as nodes_mod
     from app.llm import client as llm_client
 
     monkeypatch.setattr(llm_client, "available", lambda force=False: True)
+    state = {"question": "q", "paper_ids": [f"p{i}" for i in range(4)], "retries": 0,
+             "intent": {"aspects": ["a1", "a2", "a3", "a4"]}, "plan": {}}
+
+    def _assert_capped(upd):
+        steps = upd["plan"]["steps"]
+        assert len(steps) <= nodes_mod.MAX_FANOUT <= 12, "LLM 路径扇出必须 ≤12"
+        assert "fanout_truncated" in upd["guardrails"]
+        # 每个检索面至少保留一路（轮转截断不丢用户问题面）
+        assert {s["aspect"] for s in steps} == {"a1", "a2", "a3", "a4"}
+
+    # ① Function Calling：模型一次给出 16 个调用 → 截到 12
+    tool_calls = [{"id": f"c{i}", "type": "function", "function": {
+        "name": "kb_search", "arguments": json.dumps({"paper_id": pid, "query": f"q{i}", "aspect": a})}}
+        for i, (a, pid) in enumerate((a, f"p{j}") for a in ["a1", "a2", "a3", "a4"]
+                                     for j in range(4))]
+    monkeypatch.setattr(llm_client, "chat", lambda msgs, **kw:
+                        {"text": "", "model": "stub", "tool_calls": tool_calls})
+    upd = nodes_mod.planner_node(state, config=None)
+    _assert_capped(upd)
+    assert upd["plan"]["source"] == "model"
+
+    # ② legacy JSON 改写（端点不支持 tools）：同样收口
+    monkeypatch.setenv("SCHOLAR_TOOL_CALLING", "off")
     monkeypatch.setattr(llm_client, "chat", lambda msgs, **kw:
                         {"text": json.dumps({"queries": ["q1", "q2", "q3", "q4"]}),
                          "model": "stub"})
+    _assert_capped(nodes_mod.planner_node(state, config=None))
 
-    state = {"question": "q", "paper_ids": [f"p{i}" for i in range(4)], "retries": 0,
-             "intent": {"aspects": ["a1", "a2", "a3", "a4"]}, "plan": {}}
-    upd = nodes_mod.planner_node(state, config=None)
-    steps = upd["plan"]["steps"]
-    assert len(steps) <= nodes_mod.MAX_FANOUT <= 12, "LLM 路径扇出必须 ≤12"
-    assert "fanout_truncated" in upd["guardrails"]
-    # 每个检索面至少保留一路（轮转截断不丢用户问题面）
-    aspects_kept = {s["aspect"] for s in steps}
-    assert aspects_kept == {"a1", "a2", "a3", "a4"}
+    # ③ 模型没给调用 / 改写不是 JSON → 规则路径兜底，同样收口
+    monkeypatch.setenv("SCHOLAR_TOOL_CALLING", "on")
     monkeypatch.setattr(llm_client, "chat", lambda msgs, **kw: {"text": "not json"})
     upd2 = nodes_mod.planner_node(state, config=None)
     assert len(upd2["plan"]["steps"]) <= nodes_mod.MAX_FANOUT   # 规则路径兜底同样收口
+    assert "react_no_tool_calls" in upd2["guardrails"]
 
 
 def test_day3_rule_fanout_per_aspect():

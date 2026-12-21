@@ -39,6 +39,7 @@ from ..state import (
     AgentState,
     trace_card,
 )
+from . import react
 from .verifier import _aspect_coverage
 
 
@@ -289,13 +290,17 @@ def responder_node(state: AgentState, config=None) -> dict:
         messages = build_graph_messages(state.get("graph_data", {}).get("metrics", {}),
                                         question, hits, language=language)
     else:
+        # ReAct 外部工具：模型自主调用 arXiv/GitHub 的结果经 <tool_notes> 注入（非库内证据，
+        # 不可标 [E#]）；没有外部结果时为空串，消息与旧版一致
         messages = build_qa_messages(question, hits, language=language,
                                      doc_mode=state.get("doc_mode", "paper"),
                                      aspects=plan_aspects or None,
                                      missing=missing_aspects or None,
                                      memory_block=memory_block,
                                      time_note=f"时间窗 {window.label()}" if window else "",
-                                     time_window=window.to_dict() if window else None)
+                                     time_window=window.to_dict() if window else None,
+                                     tool_block=react.tool_notes_block(
+                                         state.get("tool_results") or []))
     if retry_prompt and prev_answer:
         # recover 注入的纠错反馈：上一轮答案 + 具体违规点，定向修复而非盲重试
         messages += [{"role": "assistant", "content": prev_answer},
