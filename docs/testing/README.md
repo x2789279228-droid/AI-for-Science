@@ -48,7 +48,7 @@ python scripts/accept_round.py --suite serial-all
 | `tiered-index-s0/` | 12-18 ~ 19 | **现行** | 分级索引 S0–S5 全程留底（最新成文报告）；`serial-all-20261219-200057/` 为终轮串行门禁的汇总与各步日志 |
 | `round9-20261219-ab/`、`parse-matrix-reverify-20261219/` | 12-19 ~ 20 | **现行** | 记忆 A/B 复跑、解析矩阵小场景复验的原始证据（驱动脚本随证据入库） |
 | `test-round-20261220/` | 12-20 ~ 21 | **现行** | 单轮验收 `accept_round.py --suite serial-all` 两次尝试的完整日志；`attempt-010337/` 为一次全 PASS 的权威轮次（pytest `-rA`、e2e list reporter） |
-| `test-round-20261221/` | 12-21 | **现行** | 轮次后专项补做：gitleaks 全历史扫描、git 钩子、时序 / 长文档金标、记忆消融（干净种子）、copilot 真模型、三项性能基线；驱动脚本与回填参数随证据入库 |
+| `test-round-20261221/` | 12-21 | **现行** | 轮次后专项补做：gitleaks 全历史扫描、git 钩子、时序 / 长文档金标、记忆消融（干净种子）、copilot 真模型、三项性能基线、兼容矩阵（Edge / Firefox / WebKit / 平板视口）、docker 形态起栈与冒烟；驱动脚本与回填参数随证据入库 |
 | `wrapup-20261202/收尾清单.md` | 12-02 | 现行 | 深挖工程收口清单 |
 | `eval-20261130-full1/` | 11-30 | 现行 | 阶段 0 全量评测（被 evidence.ts 引用） |
 | `_bench/`、`redesign-v5/` | 12 月 | 现行 | 性能基准数字 / v5 视觉验收截图 |

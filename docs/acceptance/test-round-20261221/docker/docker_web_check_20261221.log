@@ -1,0 +1,21 @@
+$ HEAD bf55e9d8 · 2026-12-21 10:43:43 · 补验 web 容器就绪（首次冒烟的 web GET 疑为启动竞态）
+$ docker compose -f docker-compose.yml -f D:/传智杯/scholar-agent/scripts/runs/docker-smoke-20261221/compose.override.yml up -d（不带 --build，镜像沿用首次冒烟构建产物）
+ Container scholar-agent-api-1 Waiting 
+ Container scholar-agent-api-1 Healthy 
+ Container scholar-agent-web-1 Starting 
+ Container scholar-agent-web-1 Started 
+up exit=0
+[DOCKER] api health: ready after ~5s
+[DOCKER] web http://127.0.0.1:13000/ → HTTP 200（第 2 次探测；web http://127.0.0.1:13000/ → HTTP 200）
+$ web http://127.0.0.1:13000/ → HTTP 200
+[DOCKER] web 首页 <title>：<title>Meridian · 科研助手 Agent</title>
+$ docker compose -f docker-compose.yml -f D:/传智杯/scholar-agent/scripts/runs/docker-smoke-20261221/compose.override.yml ps
+NAME                  IMAGE               COMMAND                   SERVICE   CREATED          STATUS                    PORTS
+scholar-agent-api-1   scholar-agent-api   "uv run --no-dev --n…"   api       25 seconds ago   Up 25 seconds (healthy)   0.0.0.0:18100->8100/tcp, [::]:18100->8100/tcp
+scholar-agent-web-1   scholar-agent-web   "docker-entrypoint.s…"   web       25 seconds ago   Up 7 seconds              0.0.0.0:13000->3000/tcp, [::]:13000->3000/tcp
+$ docker compose -f docker-compose.yml -f D:/传智杯/scholar-agent/scripts/runs/docker-smoke-20261221/compose.override.yml down
+ Container scholar-agent-api-1 Removing 
+ Container scholar-agent-api-1 Removed 
+ Network scholar-agent_default Removing 
+ Network scholar-agent_default Removed 
+down exit=0 · end 2026-12-21 10:44:22

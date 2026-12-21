@@ -21,6 +21,8 @@
 | `bench-retrieval/` | TC-SYS-P004（P1） | `bench_retrieval.py`：50 轮 × 6 相位（隔离副本）。首跑 AttributeError，修补脚本后重跑 | 基线已出 |
 | `embed-throughput/` | TC-SYS-P002（P2） | `measure_embed_throughput.py --max-batches 60`：真实 DocIR 只读，直连 embeddings 端点 | 基线已出 |
 | `api/scripts/evidence_manifest.json` | TC-EVAL-E015（P3） | `eval_evidence_manifest.py`，在证据入库后的提交上生成 | 见用例库 |
+| `compat/` | TC-SYS-C002（P1）/ C003 / C004（P3）/ C006（P2） | 浏览器与视口兼容矩阵：Edge channel 走全量 49 条；Firefox / WebKit（`playwright install` 后）与平板视口 768×1024 各跑 preflight + theme + supplement + acceptance 子集；临时 config 随证据入库 | Edge 48 过（1 条复跑过）、Firefox 44/44、WebKit 44/44、平板 42/44 |
+| `docker/` | TC-SYS-D003（P0）/ C011（P1）/ D008（P1 部分） | compose 隔离起栈（API→18100 web→13000、数据挂 data-real 隔离副本，不碰 dev 栈）：两镜像构建、smoke_web 9/9、web 首页 HTTP 200、down 干净；构建过程同时实证 `uv sync --frozen` / `pnpm install --frozen-lockfile` | 全过（首次 web GET 的 HTTP 000 为启动竞态，补验第 2 次探测 200，见 `docker_web_check_20261221.log`） |
 | `post_round_steps.log`、`run_post_round.sh`、`backfill_args.sh` | — | 串行驱动及其逐步退出码；回填用的完整证据参数 | — |
 
 ## 二、需要如实说明的几点
@@ -58,6 +60,12 @@
    （`run_gitleaks_check.sh`、`run_hooks_check.sh`，当时写有完整的假 key 字面量）当作密钥样式拒掉了
    （`hooks/real_commit_blocked.log`）。处理办法不是绕过钩子，而是把假 key 改成运行时由两段拼接，脚本里不再出现完整字面量。
    注意钩子的兜底正则不认 `gitleaks:allow` 行内标注——标注只对 gitleaks 本体有效。
+10. **对外文档的用例规模数字已同步（P6-8 的可机改部分）。** `intro_doc/generate_intro.js`、`techdoc/generate_doc.py`、
+    `提交资料/作品文档/README/README.md` 三处源里的 342→1122、19→49、32/35→100 个测试文件已更新（原文件备份在
+    仓库外 `_review_scratch/p68_backup_20261221/`）；**二进制成品（作品介绍文档 docx/pdf、techdoc pdf）未重新生成**，
+    需要时由负责人跑各自生成器。**未动的叙事口径**：三处源与核对清单里的「金标 17/17 gates」「judge 双 κ 0.856/0.928」、
+    `D:\传智杯\答辩演讲稿-边讲边演.md` 的数字——当前事实是 20 项门禁 18 过（未过 2 项同一根因已登记）与判卷门禁未激活
+    （等 100 条人工标注），怎么对外表述由负责人定稿。
 
 ## 三、复现
 

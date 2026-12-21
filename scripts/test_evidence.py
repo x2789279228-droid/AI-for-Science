@@ -24,7 +24,8 @@ EVIDENCE_KEYS = ("pytest_log", "vitest_log", "e2e_log", "eval_json", "pytest_ser
                  "serial_summary", "p57_json", "drill_log", "smoke_log",
                  "eval_temporal_json", "eval_longdoc_json", "eval_memory_json", "copilot_log",
                  "qa_latency_json", "bench_retrieval_json", "embed_throughput_json", "hooks_log",
-                 "manifest_json", "gitleaks_log", "gitleaks_json", "gitleaks_control_log")
+                 "manifest_json", "gitleaks_log", "gitleaks_json", "gitleaks_control_log",
+                 "smoke_docker_log", "docker_log")
 
 
 @dataclass
@@ -252,6 +253,11 @@ class Evidence:
         self.gitleaks_date = _mtime_date(paths.get("gitleaks_log"))
         self.gitleaks_findings = _load_json(paths.get("gitleaks_json"))
         self.gitleaks_control = _read(paths.get("gitleaks_control_log"))
+        # docker 形态：smoke_web 打容器端口 + compose 起栈全流程日志
+        self.smoke_docker_text = _read(paths.get("smoke_docker_log"))
+        self.smoke_docker_date = _mtime_date(paths.get("smoke_docker_log"))
+        self.docker_text = _read(paths.get("docker_log"))
+        self.docker_date = _mtime_date(paths.get("docker_log"))
 
     # ---- pytest / contract（contract 金标本身就在 pytest 全量里）
     def pytest(self, rel: str, func: str | None = None) -> Verdict | None:
@@ -523,6 +529,25 @@ class Evidence:
                            f"时序金标 窗管线={t.get('window_pipeline_acc')} · 反例不触发={t.get('negative_no_window')} · "
                            f"窗内证据={t.get('in_window_evidence_ratio')}（基线 {t.get('in_window_evidence_ratio_baseline')}）"
                            + (f"；未过 {'、'.join(bad)}" if bad else ""), self.ev_temporal_date)
+        if kind == "smoke_docker":
+            if not self.smoke_docker_text:
+                return None
+            p = len(re.findall(r"^\[PASS\]", self.smoke_docker_text, re.MULTILINE))
+            f = len(re.findall(r"^\[FAIL\]", self.smoke_docker_text, re.MULTILINE))
+            return Verdict(PASS if p and not f else FAIL,
+                           f"smoke_web（docker 形态）{p} PASS / {f} FAIL", self.smoke_docker_date)
+        if kind == "docker_compose":
+            if not self.docker_text:
+                return None
+            up_ok = re.search(r"^up exit=0", self.docker_text, re.MULTILINE) is not None
+            health = re.search(r"api health: ready", self.docker_text) is not None
+            web_200 = re.search(r"web http://127\.0\.0\.1:\d+/ → HTTP 200", self.docker_text) is not None
+            down_ok = re.search(r"^down exit=0", self.docker_text, re.MULTILINE) is not None
+            checks = {"compose up --build": up_ok, "api healthcheck": health,
+                      "web 首页 HTTP 200": web_200, "compose down": down_ok}
+            bad = [k for k, v in checks.items() if not v]
+            detail = " · ".join(f"{k}={'ok' if v else '未过'}" for k, v in checks.items())
+            return Verdict(PASS if not bad else FAIL, detail, self.docker_date)
         if kind == "eval_longdoc":
             cr = (self.ev_longdoc.get("core_retrieval") or {}).get("overall") or {}
             if not cr:

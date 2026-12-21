@@ -67,8 +67,9 @@ TC_OVERRIDES = {
     "TC-SYS-P009": ("pytest_seconds",),    # pytest 全量 ≤10 分钟
     "TC-SYS-P007": ("build_shared_kb",),   # 首屏共享 JS 体积
     "TC-SYS-P008": ("eval_fast_seconds",),  # eval-fast 耗时
-    # docker 形态冒烟：同一脚本但需要 docker 形态的证据，dev 形态隔离实例的冒烟日志不算
-    "TC-SYS-C011": ("none",),
+    # docker 形态：compose 起栈全流程 / smoke_web 打容器端口（与 dev 形态的 D004 分开）
+    "TC-SYS-C011": ("smoke_docker",),
+    "TC-SYS-D003": ("docker_compose",),
     # 专项档：时序金标三项合判 / 长文档题库引文逐字（--eval-temporal-json / --eval-longdoc-json）
     "TC-CHT-E006": ("eval_temporal_all",),
     "TC-CHT-E007": ("eval_longdoc",),
@@ -447,7 +448,8 @@ def _add_evidence_args(ap: argparse.ArgumentParser) -> None:
             ("bench-retrieval-json", "检索微基准 JSON"), ("embed-throughput-json", "嵌入吞吐 JSON"),
             ("hooks-log", "git 钩子验证日志"), ("manifest-json", "评测证据清单 evidence_manifest.json"),
             ("gitleaks-log", "gitleaks 全历史扫描日志"), ("gitleaks-json", "gitleaks 报告（findings）"),
-            ("gitleaks-control-log", "gitleaks 阳性对照日志")):
+            ("gitleaks-control-log", "gitleaks 阳性对照日志"),
+            ("smoke-docker-log", "docker 形态 smoke_web 日志"), ("docker-log", "compose 起栈全流程日志")):
         ap.add_argument("--" + key, default="", help=help_ + "（仓库相对路径）")
 
 

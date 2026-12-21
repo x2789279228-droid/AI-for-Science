@@ -23,5 +23,6 @@ EV_ARGS="--pytest-log $R/pytest.log --pytest-serial-log $R/pytest.log \
 --hooks-log $P/hooks/hooks.log \
 --gitleaks-log $P/gitleaks/gitleaks.log --gitleaks-json $P/gitleaks/gitleaks_report.json \
 --gitleaks-control-log $P/gitleaks/control_repo_config.log \
+--smoke-docker-log $P/docker/smoke_docker_20261221.log --docker-log $P/docker/docker_web_check_20261221.log \
 --manifest-json api/scripts/evidence_manifest.json"
 export EV_ARGS

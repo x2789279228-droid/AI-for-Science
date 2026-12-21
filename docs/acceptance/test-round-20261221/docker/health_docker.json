@@ -1,0 +1,1 @@
+{"status":"ok","llm":{"configured":true,"available":true,"provider":"custom","model":"doubao-seed-2.1-lite"},"dense":true,"tempdir":{"path":"/tmp","writable":true,"fell_back_to_cwd":false},"papers":20}

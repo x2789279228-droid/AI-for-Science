@@ -1,0 +1,7 @@
+# docker 冒烟专用覆盖（TC-SYS-D003 / C011，2026-12-21）：
+# 不动 dev 栈 —— compose 的默认 ./data 挂载换成 data-real 的隔离副本，端口也换到 18100 / 13000。
+# 用法见同目录 run_docker_smoke.sh；临时文件，不并入常规 compose。
+services:
+  api:
+    volumes:
+      - D:/传智杯/scholar-agent/scripts/runs/post-round-20261221/_isolated:/app/data

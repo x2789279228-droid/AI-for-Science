@@ -1,0 +1,8 @@
+[WebServer] [WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WebServer] $ next dev -p 3005
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\pages.spec.ts:41:1 › ㊺ /library：上传 → 行出现 → 重命名 → 彻底删除 (4.3s)
+
+  1 passed (25.8s)

@@ -1,0 +1,13 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[PASS] health · papers=20
+[PASS] upload · paper_id=p_9b7ea84c9790
+[PASS] parse job · status=done
+[PASS] outline 载荷 · 3145 bytes · toc=5
+[PASS] 按页正文 · blocks=2
+[PASS] chat SSE 溯源链路 · 锚点引用=True · 如实拒答=False · claims=1
+[PASS] translate 缓存端点 
+[PASS] terminology 增删 
+[PASS] graph 端点 · nodes=20 edges=81
+
+== 冒烟：9/9 PASS ==

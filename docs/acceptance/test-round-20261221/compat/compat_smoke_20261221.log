@@ -1,0 +1,259 @@
+== 兼容矩阵冒烟 · 2026-12-21 10:44:52 · 子集 = preflight(1) + theme(6) + supplement(7) + acceptance(20) = 34 条
+$ TEMP/TMP/TMPDIR 重定向 · E2E_STRICT=1 · config=playwright.ffwebkit.config.ts --project=firefox-smoke · specs: e2e/0-preflight.spec.ts e2e/theme.spec.ts e2e/supplement.spec.ts e2e/acceptance.spec.ts
+$ HEAD bf55e9d8 · 2026-12-21 10:44:52
+[WebServer] [WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WebServer] $ next dev -p 3005
+
+Running 44 tests using 1 worker
+
+[preflight] ✓ api_health: llm=true papers=25
+[preflight] ✓ papers_present: 24 篇
+[preflight] ✓ dense_paper: Understanding Deep Learning (541p)
+[preflight] ✓ attention_paper: FlashAttention: Fast and Memory-Efficient Exact Attention
+with IO-Awareness
+[preflight] ✓ dense_blocks: 最密页 29 块（需 ≥12）
+[preflight] ✓ translated_blocks: 密页缓存译文 3 块（⑥⑦ 依赖；无则先跑一次双语视图）
+  ok  1 [firefox-smoke] › e2e\0-preflight.spec.ts:12:1 › ⓪ E2E 语料体检（API 健康 / 语料 / 密页 / 缓存译文） (271ms)
+  ok  2 [firefox-smoke] › e2e\acceptance.spec.ts:28:1 › ① 双语对照：左栏滚动 → 右栏跟随 (11.6s)
+  ok  3 [firefox-smoke] › e2e\acceptance.spec.ts:79:1 › ② [n] 引用标记 → References 跳转高亮 (5.5s)
+  ok  4 [firefox-smoke] › e2e\acceptance.spec.ts:99:1 › ③ Copilot：CSV → 柱状图 canvas + 图注 (19.2s)
+  ok  5 [firefox-smoke] › e2e\acceptance.spec.ts:114:1 › ④ Discover：多源搜索完成（结果或错误如实） (7.8s)
+  ok  6 [firefox-smoke] › e2e\acceptance.spec.ts:130:1 › ⑤ Graph：G6 渲染节点 > 0 + 20 篇全量性能 (24.8s)
+  ok  7 [firefox-smoke] › e2e\acceptance.spec.ts:145:1 › ⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定 (21.2s)
+  ok  8 [firefox-smoke] › e2e\acceptance.spec.ts:225:1 › ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮 (13.1s)
+  ok  9 [firefox-smoke] › e2e\acceptance.spec.ts:258:1 › ⑧ Discover：从库内导入参考文献 + 含金量可逆过滤 (3.2s)
+  ok 10 [firefox-smoke] › e2e\acceptance.spec.ts:295:1 › ⑨ 双语滚动同步量化：中线块锚定一致 (4.8s)
+  ok 11 [firefox-smoke] › e2e\acceptance.spec.ts:350:1 › ⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码 + PNG） (10.4s)
+  ok 12 [firefox-smoke] › e2e\acceptance.spec.ts:370:1 › ⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构 (3.8s)
+  ok 13 [firefox-smoke] › e2e\acceptance.spec.ts:391:1 › ⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出） (5.1s)
+  ok 14 [firefox-smoke] › e2e\acceptance.spec.ts:410:1 › ⑬ 图谱舞台：画布高度 ≥560px + 统计 popover 可见 + 无渲染失败 (25.9s)
+  ok 15 [firefox-smoke] › e2e\acceptance.spec.ts:425:1 › ⑭ 评审导览：8 步路线 + 全页无 D11/排期徽章 (3.9s)
+  ok 16 [firefox-smoke] › e2e\acceptance.spec.ts:435:1 › ⑮ 健康中心：运行时 7 子分+工程快照+样本/外部校准明细 (5.8s)
+  ok 17 [firefox-smoke] › e2e\acceptance.spec.ts:468:1 › ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮 (3.5s)
+  ok 18 [firefox-smoke] › e2e\acceptance.spec.ts:488:1 › ⑰ [n, m] 分组引用：逐号 chip + 双向跳转 (4.1s)
+  ok 19 [firefox-smoke] › e2e\acceptance.spec.ts:519:1 › ⑱ 大纲加载失败：错误态 + 重试恢复 (2.6s)
+  ok 20 [firefox-smoke] › e2e\acceptance.spec.ts:539:1 › ⑲ PDF TextLayer：容器提供 --scale-factor（取词框对齐） (2.5s)
+  ok 21 [firefox-smoke] › e2e\acceptance.spec.ts:632:1 › ⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染 (8.8s)
+  ok 22 [firefox-smoke] › e2e\acceptance.spec.ts:647:1 › ㉑ chat 开场研究简报卡：被推翻假设如实指出 + 判定徽章 (43.1s)
+  ok 23 [firefox-smoke] › e2e\acceptance.spec.ts:657:1 › ㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层 (5.0s)
+  ok 24 [firefox-smoke] › e2e\acceptance.spec.ts:668:1 › ㉓ 时间机（v3 纯 2D）：拉窄年份窗 → 统计更新 → 平面实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复 (1.1m)
+  ok 25 [firefox-smoke] › e2e\acceptance.spec.ts:778:1 › ㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要 (8.7s)
+  ok 26 [firefox-smoke] › e2e\acceptance.spec.ts:821:1 › ㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四种形态如实陈述 (2.8s)
+  ok 27 [firefox-smoke] › e2e\acceptance.spec.ts:858:1 › ㉖ 首页发问成线程（v3）：demo 卡点击 → hero 收起 → 回答渲染 + composer 贴底回归 (2.7s)
+  ok 28 [firefox-smoke] › e2e\acceptance.spec.ts:873:1 › ㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话 (2.6s)
+  ok 29 [firefox-smoke] › e2e\acceptance.spec.ts:881:1 › ㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换 (24.2s)
+  ok 30 [firefox-smoke] › e2e\acceptance.spec.ts:894:1 › ㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内 (2.8s)
+  ok 31 [firefox-smoke] › e2e\acceptance.spec.ts:909:1 › ㉚ 引用角标键盘可达：Enter / 空格打开原文浮层；查无此号的角标不进 Tab 序 (7.3s)
+  ok 32 [firefox-smoke] › e2e\acceptance.spec.ts:940:1 › ㉛ 会话历史加载期不吞提问：加载中不铺 hero，加载结束后点建议问法照常发出 (5.1s)
+  ok 33 [firefox-smoke] › e2e\supplement.spec.ts:21:1 › ㊼ 非法 PDF 上传：服务端拒绝（400 not_a_pdf），文献列表不增 (2.0s)
+  ok 34 [firefox-smoke] › e2e\supplement.spec.ts:41:1 › ㊽ 进行中解析作业可取消：job 状态如实变为 cancelled (895ms)
+  ok 35 [firefox-smoke] › e2e\supplement.spec.ts:70:1 › ㊾ /reader/{不存在id}：不白屏不崩溃（无未捕获 JS 错误） (2.2s)
+  ok 36 [firefox-smoke] › e2e\supplement.spec.ts:80:1 › ㊿ /discover 无结果检索：空态渲染不白屏 (1.9s)
+  ok 37 [firefox-smoke] › e2e\supplement.spec.ts:93:1 › 51 手机视口 390×844：五关键页可渲染、主区可见 (8.6s)
+  ok 38 [firefox-smoke] › e2e\supplement.spec.ts:102:1 › 52 541 页长文档阅读器打开：大纲级首屏有界（dev 栈 <15s） (14.4s)
+  ok 39 [firefox-smoke] › e2e\theme.spec.ts:41:1 › ㊱ 月相钮切换亮暗两面 (4.1s)
+  ok 40 [firefox-smoke] › e2e\theme.spec.ts:60:1 › ㊲ 选择被记住：刷新后仍是暗面 (5.6s)
+  ok 41 [firefox-smoke] › e2e\theme.spec.ts:73:1 › ㊳ 没有存储偏好时跟随系统 (6.3s)
+  ok 42 [firefox-smoke] › e2e\theme.spec.ts:85:1 › ㊴ 减少动态效果时直接切换，不走圆形揭示 (2.3s)
+  ok 43 [firefox-smoke] › e2e\theme.spec.ts:98:1 › ㊵ 常规设置下切换走圆形揭示，结束后页面恢复可点 (3.8s)
+  ok 44 [firefox-smoke] › e2e\theme.spec.ts:112:1 › ㊶ 暗面下画布页无页面错误；图谱换面后重建、节点数不变 (1.2m)
+
+  Slow test file: [firefox-smoke] › e2e\acceptance.spec.ts (5.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  44 passed (8.3m)
+exit=0 · end 2026-12-21 10:53:09
+$ TEMP/TMP/TMPDIR 重定向 · E2E_STRICT=1 · config=playwright.ffwebkit.config.ts --project=webkit-smoke · specs: e2e/0-preflight.spec.ts e2e/theme.spec.ts e2e/supplement.spec.ts e2e/acceptance.spec.ts
+$ HEAD bf55e9d8 · 2026-12-21 10:53:09
+[WebServer] [WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WebServer] $ next dev -p 3005
+
+Running 44 tests using 1 worker
+
+[preflight] ✓ api_health: llm=true papers=25
+[preflight] ✓ papers_present: 24 篇
+[preflight] ✓ dense_paper: Understanding Deep Learning (541p)
+[preflight] ✓ attention_paper: FlashAttention: Fast and Memory-Efficient Exact Attention
+with IO-Awareness
+[preflight] ✓ dense_blocks: 最密页 29 块（需 ≥12）
+[preflight] ✓ translated_blocks: 密页缓存译文 3 块（⑥⑦ 依赖；无则先跑一次双语视图）
+  ok  1 [webkit-smoke] › e2e\0-preflight.spec.ts:12:1 › ⓪ E2E 语料体检（API 健康 / 语料 / 密页 / 缓存译文） (173ms)
+  ok  2 [webkit-smoke] › e2e\acceptance.spec.ts:28:1 › ① 双语对照：左栏滚动 → 右栏跟随 (6.5s)
+  ok  3 [webkit-smoke] › e2e\acceptance.spec.ts:79:1 › ② [n] 引用标记 → References 跳转高亮 (3.4s)
+  ok  4 [webkit-smoke] › e2e\acceptance.spec.ts:99:1 › ③ Copilot：CSV → 柱状图 canvas + 图注 (14.0s)
+  ok  5 [webkit-smoke] › e2e\acceptance.spec.ts:114:1 › ④ Discover：多源搜索完成（结果或错误如实） (6.4s)
+  ok  6 [webkit-smoke] › e2e\acceptance.spec.ts:130:1 › ⑤ Graph：G6 渲染节点 > 0 + 20 篇全量性能 (17.4s)
+  ok  7 [webkit-smoke] › e2e\acceptance.spec.ts:145:1 › ⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定 (6.0s)
+  ok  8 [webkit-smoke] › e2e\acceptance.spec.ts:225:1 › ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮 (3.6s)
+  ok  9 [webkit-smoke] › e2e\acceptance.spec.ts:258:1 › ⑧ Discover：从库内导入参考文献 + 含金量可逆过滤 (2.2s)
+  ok 10 [webkit-smoke] › e2e\acceptance.spec.ts:295:1 › ⑨ 双语滚动同步量化：中线块锚定一致 (3.2s)
+  ok 11 [webkit-smoke] › e2e\acceptance.spec.ts:350:1 › ⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码 + PNG） (6.8s)
+  ok 12 [webkit-smoke] › e2e\acceptance.spec.ts:370:1 › ⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构 (1.4s)
+  ok 13 [webkit-smoke] › e2e\acceptance.spec.ts:391:1 › ⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出） (4.0s)
+  ok 14 [webkit-smoke] › e2e\acceptance.spec.ts:410:1 › ⑬ 图谱舞台：画布高度 ≥560px + 统计 popover 可见 + 无渲染失败 (42.0s)
+  ok 15 [webkit-smoke] › e2e\acceptance.spec.ts:425:1 › ⑭ 评审导览：8 步路线 + 全页无 D11/排期徽章 (3.4s)
+  ok 16 [webkit-smoke] › e2e\acceptance.spec.ts:435:1 › ⑮ 健康中心：运行时 7 子分+工程快照+样本/外部校准明细 (6.4s)
+  ok 17 [webkit-smoke] › e2e\acceptance.spec.ts:468:1 › ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮 (1.7s)
+  ok 18 [webkit-smoke] › e2e\acceptance.spec.ts:488:1 › ⑰ [n, m] 分组引用：逐号 chip + 双向跳转 (2.7s)
+  ok 19 [webkit-smoke] › e2e\acceptance.spec.ts:519:1 › ⑱ 大纲加载失败：错误态 + 重试恢复 (1.2s)
+  ok 20 [webkit-smoke] › e2e\acceptance.spec.ts:539:1 › ⑲ PDF TextLayer：容器提供 --scale-factor（取词框对齐） (1.3s)
+  ok 21 [webkit-smoke] › e2e\acceptance.spec.ts:632:1 › ⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染 (5.7s)
+  ok 22 [webkit-smoke] › e2e\acceptance.spec.ts:647:1 › ㉑ chat 开场研究简报卡：被推翻假设如实指出 + 判定徽章 (22.0s)
+  ok 23 [webkit-smoke] › e2e\acceptance.spec.ts:657:1 › ㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层 (23.7s)
+  ok 24 [webkit-smoke] › e2e\acceptance.spec.ts:668:1 › ㉓ 时间机（v3 纯 2D）：拉窄年份窗 → 统计更新 → 平面实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复 (45.4s)
+  ok 25 [webkit-smoke] › e2e\acceptance.spec.ts:778:1 › ㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要 (10.4s)
+  ok 26 [webkit-smoke] › e2e\acceptance.spec.ts:821:1 › ㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四种形态如实陈述 (1.3s)
+  ok 27 [webkit-smoke] › e2e\acceptance.spec.ts:858:1 › ㉖ 首页发问成线程（v3）：demo 卡点击 → hero 收起 → 回答渲染 + composer 贴底回归 (1.2s)
+  ok 28 [webkit-smoke] › e2e\acceptance.spec.ts:873:1 › ㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话 (1.2s)
+  ok 29 [webkit-smoke] › e2e\acceptance.spec.ts:881:1 › ㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换 (6.3s)
+  ok 30 [webkit-smoke] › e2e\acceptance.spec.ts:894:1 › ㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内 (1.5s)
+  ok 31 [webkit-smoke] › e2e\acceptance.spec.ts:909:1 › ㉚ 引用角标键盘可达：Enter / 空格打开原文浮层；查无此号的角标不进 Tab 序 (6.6s)
+  ok 32 [webkit-smoke] › e2e\acceptance.spec.ts:940:1 › ㉛ 会话历史加载期不吞提问：加载中不铺 hero，加载结束后点建议问法照常发出 (2.5s)
+  ok 33 [webkit-smoke] › e2e\supplement.spec.ts:21:1 › ㊼ 非法 PDF 上传：服务端拒绝（400 not_a_pdf），文献列表不增 (11.7s)
+  ok 34 [webkit-smoke] › e2e\supplement.spec.ts:41:1 › ㊽ 进行中解析作业可取消：job 状态如实变为 cancelled (6.4s)
+  ok 35 [webkit-smoke] › e2e\supplement.spec.ts:70:1 › ㊾ /reader/{不存在id}：不白屏不崩溃（无未捕获 JS 错误） (1.7s)
+  ok 36 [webkit-smoke] › e2e\supplement.spec.ts:80:1 › ㊿ /discover 无结果检索：空态渲染不白屏 (1.5s)
+  ok 37 [webkit-smoke] › e2e\supplement.spec.ts:93:1 › 51 手机视口 390×844：五关键页可渲染、主区可见 (4.6s)
+  ok 38 [webkit-smoke] › e2e\supplement.spec.ts:102:1 › 52 541 页长文档阅读器打开：大纲级首屏有界（dev 栈 <15s） (4.1s)
+  ok 39 [webkit-smoke] › e2e\theme.spec.ts:41:1 › ㊱ 月相钮切换亮暗两面 (3.5s)
+  ok 40 [webkit-smoke] › e2e\theme.spec.ts:60:1 › ㊲ 选择被记住：刷新后仍是暗面 (3.0s)
+  ok 41 [webkit-smoke] › e2e\theme.spec.ts:73:1 › ㊳ 没有存储偏好时跟随系统 (2.8s)
+  ok 42 [webkit-smoke] › e2e\theme.spec.ts:85:1 › ㊴ 减少动态效果时直接切换，不走圆形揭示 (2.1s)
+  ok 43 [webkit-smoke] › e2e\theme.spec.ts:98:1 › ㊵ 常规设置下切换走圆形揭示，结束后页面恢复可点 (2.2s)
+  ok 44 [webkit-smoke] › e2e\theme.spec.ts:112:1 › ㊶ 暗面下画布页无页面错误；图谱换面后重建、节点数不变 (54.8s)
+
+  44 passed (6.2m)
+exit=0 · end 2026-12-21 10:59:22
+$ TEMP/TMP/TMPDIR 重定向 · E2E_STRICT=1 · config=playwright.tablet.config.ts  · specs: e2e/0-preflight.spec.ts e2e/theme.spec.ts e2e/supplement.spec.ts e2e/acceptance.spec.ts
+$ HEAD bf55e9d8 · 2026-12-21 10:59:22
+[WebServer] [WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+[WebServer] $ next dev -p 3005
+
+Running 44 tests using 1 worker
+
+[preflight] ✓ api_health: llm=true papers=25
+[preflight] ✓ papers_present: 24 篇
+[preflight] ✓ dense_paper: Understanding Deep Learning (541p)
+[preflight] ✓ attention_paper: FlashAttention: Fast and Memory-Efficient Exact Attention
+with IO-Awareness
+[preflight] ✓ dense_blocks: 最密页 29 块（需 ≥12）
+[preflight] ✓ translated_blocks: 密页缓存译文 3 块（⑥⑦ 依赖；无则先跑一次双语视图）
+  ok  1 e2e\0-preflight.spec.ts:12:1 › ⓪ E2E 语料体检（API 健康 / 语料 / 密页 / 缓存译文） (189ms)
+  ok  2 e2e\acceptance.spec.ts:28:1 › ① 双语对照：左栏滚动 → 右栏跟随 (5.6s)
+  ok  3 e2e\acceptance.spec.ts:79:1 › ② [n] 引用标记 → References 跳转高亮 (3.7s)
+  ok  4 e2e\acceptance.spec.ts:99:1 › ③ Copilot：CSV → 柱状图 canvas + 图注 (15.3s)
+  ok  5 e2e\acceptance.spec.ts:114:1 › ④ Discover：多源搜索完成（结果或错误如实） (7.3s)
+  ok  6 e2e\acceptance.spec.ts:130:1 › ⑤ Graph：G6 渲染节点 > 0 + 20 篇全量性能 (18.4s)
+  ok  7 e2e\acceptance.spec.ts:145:1 › ⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定 (5.7s)
+  ok  8 e2e\acceptance.spec.ts:225:1 › ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮 (3.2s)
+  ok  9 e2e\acceptance.spec.ts:258:1 › ⑧ Discover：从库内导入参考文献 + 含金量可逆过滤 (2.7s)
+  ok 10 e2e\acceptance.spec.ts:295:1 › ⑨ 双语滚动同步量化：中线块锚定一致 (3.2s)
+  ok 11 e2e\acceptance.spec.ts:350:1 › ⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码 + PNG） (7.6s)
+  x  12 e2e\acceptance.spec.ts:370:1 › ⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构 (6.5s)
+  ok 13 e2e\acceptance.spec.ts:391:1 › ⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出） (4.6s)
+  ok 14 e2e\acceptance.spec.ts:410:1 › ⑬ 图谱舞台：画布高度 ≥560px + 统计 popover 可见 + 无渲染失败 (36.3s)
+  ok 15 e2e\acceptance.spec.ts:425:1 › ⑭ 评审导览：8 步路线 + 全页无 D11/排期徽章 (3.4s)
+  ok 16 e2e\acceptance.spec.ts:435:1 › ⑮ 健康中心：运行时 7 子分+工程快照+样本/外部校准明细 (6.4s)
+  ok 17 e2e\acceptance.spec.ts:468:1 › ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮 (1.8s)
+  ok 18 e2e\acceptance.spec.ts:488:1 › ⑰ [n, m] 分组引用：逐号 chip + 双向跳转 (2.8s)
+  ok 19 e2e\acceptance.spec.ts:519:1 › ⑱ 大纲加载失败：错误态 + 重试恢复 (2.1s)
+  ok 20 e2e\acceptance.spec.ts:539:1 › ⑲ PDF TextLayer：容器提供 --scale-factor（取词框对齐） (1.3s)
+  ok 21 e2e\acceptance.spec.ts:632:1 › ⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染 (6.5s)
+  ok 22 e2e\acceptance.spec.ts:647:1 › ㉑ chat 开场研究简报卡：被推翻假设如实指出 + 判定徽章 (22.8s)
+  ok 23 e2e\acceptance.spec.ts:657:1 › ㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层 (23.1s)
+  ok 24 e2e\acceptance.spec.ts:668:1 › ㉓ 时间机（v3 纯 2D）：拉窄年份窗 → 统计更新 → 平面实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复 (46.5s)
+  ok 25 e2e\acceptance.spec.ts:778:1 › ㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要 (5.1s)
+  ok 26 e2e\acceptance.spec.ts:821:1 › ㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四种形态如实陈述 (1.3s)
+  ok 27 e2e\acceptance.spec.ts:858:1 › ㉖ 首页发问成线程（v3）：demo 卡点击 → hero 收起 → 回答渲染 + composer 贴底回归 (1.8s)
+  ok 28 e2e\acceptance.spec.ts:873:1 › ㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话 (1.4s)
+  x  29 e2e\acceptance.spec.ts:881:1 › ㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换 (9.1s)
+  ok 30 e2e\acceptance.spec.ts:894:1 › ㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内 (2.0s)
+  ok 31 e2e\acceptance.spec.ts:909:1 › ㉚ 引用角标键盘可达：Enter / 空格打开原文浮层；查无此号的角标不进 Tab 序 (4.1s)
+  ok 32 e2e\acceptance.spec.ts:940:1 › ㉛ 会话历史加载期不吞提问：加载中不铺 hero，加载结束后点建议问法照常发出 (3.2s)
+  ok 33 e2e\supplement.spec.ts:21:1 › ㊼ 非法 PDF 上传：服务端拒绝（400 not_a_pdf），文献列表不增 (968ms)
+  ok 34 e2e\supplement.spec.ts:41:1 › ㊽ 进行中解析作业可取消：job 状态如实变为 cancelled (229ms)
+  ok 35 e2e\supplement.spec.ts:70:1 › ㊾ /reader/{不存在id}：不白屏不崩溃（无未捕获 JS 错误） (1.6s)
+  ok 36 e2e\supplement.spec.ts:80:1 › ㊿ /discover 无结果检索：空态渲染不白屏 (1.5s)
+  ok 37 e2e\supplement.spec.ts:93:1 › 51 手机视口 390×844：五关键页可渲染、主区可见 (4.5s)
+  ok 38 e2e\supplement.spec.ts:102:1 › 52 541 页长文档阅读器打开：大纲级首屏有界（dev 栈 <15s） (12.9s)
+  ok 39 e2e\theme.spec.ts:41:1 › ㊱ 月相钮切换亮暗两面 (3.3s)
+  ok 40 e2e\theme.spec.ts:60:1 › ㊲ 选择被记住：刷新后仍是暗面 (3.6s)
+  ok 41 e2e\theme.spec.ts:73:1 › ㊳ 没有存储偏好时跟随系统 (2.6s)
+  ok 42 e2e\theme.spec.ts:85:1 › ㊴ 减少动态效果时直接切换，不走圆形揭示 (1.5s)
+  ok 43 e2e\theme.spec.ts:98:1 › ㊵ 常规设置下切换走圆形揭示，结束后页面恢复可点 (3.2s)
+  ok 44 e2e\theme.spec.ts:112:1 › ㊶ 暗面下画布页无页面错误；图谱换面后重建、节点数不变 (27.8s)
+
+
+  1) e2e\acceptance.spec.ts:370:1 › ⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构 ───────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.sidebar .side-item').filter({ hasText: '文献库' }).first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.sidebar .side-item').filter({ hasText: '文献库' }).first() with timeout 5000ms
+      - waiting for locator('.sidebar .side-item').filter({ hasText: '文献库' }).first()
+
+
+      378 |   // 侧栏：新对话主按钮 + 主导航含文献库 + 模式切换
+      379 |   await expect(page.getByTestId("new-chat")).toBeVisible();
+    > 380 |   await expect(page.locator(".sidebar .side-item").filter({ hasText: "文献库" }).first()).toBeVisible();
+          |                                                                                        ^
+      381 |   await expect(page.getByTestId("mode-switch").first()).toBeVisible();
+      382 |   // 「更多」组默认收起 → 展开含学术模块 → 收起复原
+      383 |   const more = page.locator(".side-more");
+        at D:\传智杯\scholar-agent\web\e2e\acceptance.spec.ts:380:88
+
+    Error Context: test-results\acceptance-⑪-首页对话优先（v3）：hero-词标-居中-composer-建议-chips-侧栏结构\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\acceptance-⑪-首页对话优先（v3）：hero-词标-居中-composer-建议-chips-侧栏结构\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\acceptance-⑪-首页对话优先（v3）：hero-词标-居中-composer-建议-chips-侧栏结构\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\acceptance.spec.ts:881:1 › ㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换 ────────────────────────────────────
+
+    Error: expect(locator).not.toHaveClass(expected) failed
+
+    Locator: locator('.app')
+    Expected pattern: not /nav-collapsed/
+    Received string: "app nav-collapsed"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toHaveClass" locator('.app') with timeout 5000ms
+      - waiting for locator('.app')
+        13 × locator resolved to <div class="app nav-collapsed">…</div>
+           - unexpected value "app nav-collapsed"
+
+
+      885 |   await page.waitForLoadState("networkidle");
+      886 |   const app = page.locator(".app");
+    > 887 |   await expect(app).not.toHaveClass(/nav-collapsed/);
+          |                         ^
+      888 |   await page.keyboard.press("[");
+      889 |   await expect(app).toHaveClass(/nav-collapsed/);
+      890 |   await page.keyboard.press("[");
+        at D:\传智杯\scholar-agent\web\e2e\acceptance.spec.ts:887:25
+
+    Error Context: test-results\acceptance-㉘-侧栏折叠（v3）：-键折叠-展开，折叠态类名切换\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\acceptance-㉘-侧栏折叠（v3）：-键折叠-展开，折叠态类名切换\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\acceptance-㉘-侧栏折叠（v3）：-键折叠-展开，折叠态类名切换\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e\acceptance.spec.ts:370:1 › ⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构 ────────────
+    e2e\acceptance.spec.ts:881:1 › ㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换 ─────────────────────────────────────
+  42 passed (5.7m)
+exit=1 · end 2026-12-21 11:05:06
+driver exit=0

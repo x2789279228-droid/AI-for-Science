@@ -1,0 +1,64 @@
+$ HEAD bf55e9d8 · 2026-12-21 10:32:21 · docker Docker version 29.6.2, build dfc4efb
+$ 端口/数据隔离：API→18100 web→13000 data→scripts/runs/post-round-20261221/_isolated（data-real 副本）
+$ docker compose -f docker-compose.yml -f D:/传智杯/scholar-agent/scripts/runs/docker-smoke-20261221/compose.override.yml up -d --build
+#29 [web] exporting to image
+#29 exporting layers
+#29 exporting layers 62.3s done
+#29 exporting manifest sha256:c6495f001afb8bd0110c3a9d779750ca08ac7d05d2f127e37f7b2092a91d2314 0.0s done
+#29 exporting config sha256:919c2800cb6ddfff2c0c0c7e78c5cc6b4c1128bb69d89c71dc521bb01bac0fde 0.0s done
+#29 exporting attestation manifest sha256:5d6b9169a9cb847cda1684e6a955ce954cc467ce526ce277ef5442eaa18cac4e
+#29 exporting attestation manifest sha256:5d6b9169a9cb847cda1684e6a955ce954cc467ce526ce277ef5442eaa18cac4e 0.1s done
+#29 exporting manifest list sha256:4b2f3f425545bfead067373d8a0439d6b03505037df1b205e10a4ae7240ab5df 0.0s done
+#29 naming to docker.io/library/scholar-agent-web:latest
+#29 naming to docker.io/library/scholar-agent-web:latest done
+#29 unpacking to docker.io/library/scholar-agent-web:latest
+#29 unpacking to docker.io/library/scholar-agent-web:latest 48.1s done
+#29 DONE 110.8s
+
+#30 [web] resolving provenance for metadata file
+#30 DONE 0.0s
+ Image scholar-agent-api Built 
+ Image scholar-agent-web Built 
+ Network scholar-agent_default Creating 
+ Network scholar-agent_default Created 
+ Container scholar-agent-api-1 Creating 
+ Container scholar-agent-api-1 Created 
+ Container scholar-agent-web-1 Creating 
+ Container scholar-agent-web-1 Created 
+ Container scholar-agent-api-1 Starting 
+ Container scholar-agent-api-1 Started 
+ Container scholar-agent-api-1 Waiting 
+ Container scholar-agent-api-1 Healthy 
+ Container scholar-agent-web-1 Starting 
+ Container scholar-agent-web-1 Started 
+up exit=0
+[DOCKER] api health: ready after ~5s · {"status":"ok","llm":{"configured":true,"available":true,"provider":"custom","model":"doubao-seed-2.1-lite"},"dense":true,"tempdir":{"path":"/tmp","writable":true,"fell_back_to_cwd":false},"papers":20
+[DOCKER] web http://127.0.0.1:13000/ → HTTP 000（首页 HTML）
+[DOCKER] api http://127.0.0.1:18100/api/health → HTTP 200
+$ docker compose -f docker-compose.yml -f D:/传智杯/scholar-agent/scripts/runs/docker-smoke-20261221/compose.override.yml ps
+NAME                  IMAGE               COMMAND                   SERVICE   CREATED          STATUS                    PORTS
+scholar-agent-api-1   scholar-agent-api   "uv run --no-dev --n…"   api       27 seconds ago   Up 26 seconds (healthy)   0.0.0.0:18100->8100/tcp, [::]:18100->8100/tcp
+scholar-agent-web-1   scholar-agent-web   "docker-entrypoint.s…"   web       27 seconds ago   Up 1 second               0.0.0.0:13000->3000/tcp, [::]:13000->3000/tcp
+$ cd api && API_BASE=http://127.0.0.1:18100 .venv/Scripts/python.exe scripts/smoke_web.py
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[PASS] health · papers=20
+[PASS] upload · paper_id=p_9b7ea84c9790
+[PASS] parse job · status=done
+[PASS] outline 载荷 · 3145 bytes · toc=5
+[PASS] 按页正文 · blocks=2
+[PASS] chat SSE 溯源链路 · 锚点引用=True · 如实拒答=False · claims=1
+[PASS] translate 缓存端点 
+[PASS] terminology 增删 
+[PASS] graph 端点 · nodes=20 edges=81
+
+== 冒烟：9/9 PASS ==
+smoke exit=0
+$ docker compose -f docker-compose.yml -f D:/传智杯/scholar-agent/scripts/runs/docker-smoke-20261221/compose.override.yml down（容器删除；镜像 scholar-agent-api / scholar-agent-web 保留）
+ Container scholar-agent-api-1 Stopping 
+ Container scholar-agent-api-1 Stopped 
+ Container scholar-agent-api-1 Removing 
+ Container scholar-agent-api-1 Removed 
+ Network scholar-agent_default Removing 
+ Network scholar-agent_default Removed 
+down exit=0 · end 2026-12-21 10:42:50
