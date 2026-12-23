@@ -1,0 +1,727 @@
+{
+  "source_eval": "..\\docs\\acceptance\\eval-20261130-full1\\eval_gold.json",
+  "meta": {
+    "target": {
+      "supported": 20,
+      "needs_check": 20,
+      "absent_or_unsupported": 20
+    },
+    "actual": {
+      "supported": 20,
+      "needs_check": 20,
+      "absent_or_unsupported": 20
+    }
+  },
+  "claim_label_space": [
+    "supported",
+    "partial",
+    "unsupported"
+  ],
+  "answer_label_space": [
+    "correct",
+    "partial",
+    "incorrect"
+  ],
+  "keys": [
+    {
+      "id": "c001",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "c002",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "c003",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "c004",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "c005",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "c006",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "c007",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_b41ac80c"
+    },
+    {
+      "id": "c008",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_b41ac80c"
+    },
+    {
+      "id": "c009",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "unverified",
+      "conversation_id": "gold_50abd71a"
+    },
+    {
+      "id": "c010",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c011",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c012",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c013",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c014",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c015",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c016",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c017",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_c13dd089"
+    },
+    {
+      "id": "c018",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_c13dd089"
+    },
+    {
+      "id": "c019",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_c13dd089"
+    },
+    {
+      "id": "c020",
+      "type": "claim",
+      "pipeline_status": "supported",
+      "quote_status": "verified",
+      "conversation_id": "gold_c13dd089"
+    },
+    {
+      "id": "c021",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_6a13f063"
+    },
+    {
+      "id": "c022",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_a0cecd3f"
+    },
+    {
+      "id": "c023",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_442b5d82"
+    },
+    {
+      "id": "c024",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3b861eb3"
+    },
+    {
+      "id": "c025",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3b861eb3"
+    },
+    {
+      "id": "c026",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_7a48f832"
+    },
+    {
+      "id": "c027",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_0a9070f4"
+    },
+    {
+      "id": "c028",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_f0c2ee0f"
+    },
+    {
+      "id": "c029",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_cmp_2f3aaf3e"
+    },
+    {
+      "id": "c030",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_cmp_62cc27ff"
+    },
+    {
+      "id": "c031",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_cmp_fdc7bd47"
+    },
+    {
+      "id": "c032",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c033",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c034",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c035",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c036",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c037",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c038",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "c039",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_08b18de9"
+    },
+    {
+      "id": "c040",
+      "type": "claim",
+      "pipeline_status": "needs_check",
+      "quote_status": "verified",
+      "conversation_id": "gold_143d7e31"
+    },
+    {
+      "id": "c041",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_b41ac80c"
+    },
+    {
+      "id": "c042",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c043",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c044",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c045",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "c046",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": "verified",
+      "conversation_id": "gold_b6574217"
+    },
+    {
+      "id": "c047",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_b6574217"
+    },
+    {
+      "id": "c048",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_b6574217"
+    },
+    {
+      "id": "c049",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_b6574217"
+    },
+    {
+      "id": "c050",
+      "type": "claim",
+      "pipeline_status": "absent",
+      "quote_status": null,
+      "conversation_id": "gold_cc87b119"
+    },
+    {
+      "id": "c051",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_cc87b119"
+    },
+    {
+      "id": "c052",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": "verified",
+      "conversation_id": "gold_7577d6cf"
+    },
+    {
+      "id": "c053",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_5de4dfaf"
+    },
+    {
+      "id": "c054",
+      "type": "claim",
+      "pipeline_status": "absent",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_2f3aaf3e"
+    },
+    {
+      "id": "c055",
+      "type": "claim",
+      "pipeline_status": "absent",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_62cc27ff"
+    },
+    {
+      "id": "c056",
+      "type": "claim",
+      "pipeline_status": "absent",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_62cc27ff"
+    },
+    {
+      "id": "c057",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": "verified",
+      "conversation_id": "gold_40fd6a8c"
+    },
+    {
+      "id": "c058",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_40fd6a8c"
+    },
+    {
+      "id": "c059",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_08b18de9"
+    },
+    {
+      "id": "c060",
+      "type": "claim",
+      "pipeline_status": "unsupported",
+      "quote_status": null,
+      "conversation_id": "gold_08b18de9"
+    },
+    {
+      "id": "a001",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_7dfd1736"
+    },
+    {
+      "id": "a002",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_581c624a"
+    },
+    {
+      "id": "a003",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_3b861eb3"
+    },
+    {
+      "id": "a004",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_2f3aaf3e"
+    },
+    {
+      "id": "a005",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_d9f7e5a9"
+    },
+    {
+      "id": "a006",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_143d7e31"
+    },
+    {
+      "id": "a007",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_faeb10a6"
+    },
+    {
+      "id": "a008",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_t_8f5036b8"
+    },
+    {
+      "id": "a009",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_f41ebf03"
+    },
+    {
+      "id": "a010",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_b41ac80c"
+    },
+    {
+      "id": "a011",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_7a48f832"
+    },
+    {
+      "id": "a012",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_62cc27ff"
+    },
+    {
+      "id": "a013",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_1ea39ac3"
+    },
+    {
+      "id": "a014",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_55f31197"
+    },
+    {
+      "id": "a015",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_b8eb60e2"
+    },
+    {
+      "id": "a016",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_t_8064f77d"
+    },
+    {
+      "id": "a017",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_22c024d9"
+    },
+    {
+      "id": "a018",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_50abd71a"
+    },
+    {
+      "id": "a019",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_613391dc"
+    },
+    {
+      "id": "a020",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_fdc7bd47"
+    },
+    {
+      "id": "a021",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_40fd6a8c"
+    },
+    {
+      "id": "a022",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_dab502e0"
+    },
+    {
+      "id": "a023",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_31f969cf"
+    },
+    {
+      "id": "a024",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_t_9c406537"
+    },
+    {
+      "id": "a025",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_50389ee3"
+    },
+    {
+      "id": "a026",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_5f828a1a"
+    },
+    {
+      "id": "a027",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_f0181a21"
+    },
+    {
+      "id": "a028",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_f0a48a6d"
+    },
+    {
+      "id": "a029",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_3fabbebf"
+    },
+    {
+      "id": "a030",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_f8f31fd2"
+    },
+    {
+      "id": "a031",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_5e46544e"
+    },
+    {
+      "id": "a032",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_t_373a3808"
+    },
+    {
+      "id": "a033",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_b3720c5c"
+    },
+    {
+      "id": "a034",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_c13dd089"
+    },
+    {
+      "id": "a035",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_0a9070f4"
+    },
+    {
+      "id": "a036",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_08b18de9"
+    },
+    {
+      "id": "a037",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_31c25f3e"
+    },
+    {
+      "id": "a038",
+      "type": "answer",
+      "pipeline_status": "refusal",
+      "quote_status": null,
+      "conversation_id": "gold_4d773563"
+    },
+    {
+      "id": "a039",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_t_26b3f5ad"
+    },
+    {
+      "id": "a040",
+      "type": "answer",
+      "pipeline_status": "generative",
+      "quote_status": null,
+      "conversation_id": "gold_3392f6f0"
+    }
+  ]
+}

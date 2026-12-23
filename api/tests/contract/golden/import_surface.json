@@ -68,9 +68,11 @@
   "app.rag.version_diff",
   "app.ratelimit",
   "app.services",
-  "app.services.chat"
+  "app.services.chat",
+  "app.verification",
+  "app.verification.manifest"
  ],
- "n_imports": 69,
+ "n_imports": 71,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",

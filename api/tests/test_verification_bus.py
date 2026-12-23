@@ -1,0 +1,118 @@
+"""V1 校验总线单测：包装不重写、不新增 LLM 调用、落库与导出闭环。
+
+验收口径（纵向拓展方针 V1）：
+- 总线只包装 verify_claims（原签名不动）；同输入下 claims/guardrails 与直调一致；
+- 总线自身不新增 LLM 调用；
+- 每次校验写一行 artifacts；GET /api/artifacts/{id}/manifest 返回 200 且 schema 对。
+"""
+from __future__ import annotations
+
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.verification import bus
+
+
+@pytest.fixture()
+def fresh_db(tmp_path, monkeypatch):
+    from app import db
+    target = tmp_path / "bus.db"
+    monkeypatch.setattr(db, "DB_PATH", target)
+    import app.db._runtime as _db_rt
+    _db_rt._local = threading.local()
+    db.init_db()
+    yield target
+    import app.db._runtime as _db_rt
+    _db_rt._local = threading.local()
+
+
+@pytest.fixture()
+def _stub_llm(monkeypatch):
+    """替身：llm_claims / verify_claims 恒返回固定结果，计数 LLM 触达次数。"""
+    calls = {"llm_claims": 0, "verify_claims": 0}
+
+    def fake_llm_claims(text, hits):
+        calls["llm_claims"] += 1
+        return ([{"text": "论断 A。", "status": "supported",
+                  "support": [{"eid": "E1", "page": 1, "chunk_id": "c1", "quote": "q"}]}],
+                {1: {"text": "q 的证据", "page": 0, "section_path": "s",
+                     "chunk_id": "c1", "block_ids": ["b1"]}})
+
+    def fake_verify(claims, eid_map, timings=None):
+        calls["verify_claims"] += 1
+        if timings is not None:
+            timings["l2_local"] = 1
+        return claims, ["quote_unverified:0"]
+
+    monkeypatch.setattr(bus, "llm_claims", fake_llm_claims)
+    monkeypatch.setattr(bus, "verify_claims", fake_verify)
+    return calls
+
+
+HITS = [{"text": "q 的证据", "page": 0, "section_path": "s", "chunk_id": "c1",
+         "paper_id": "p1", "block_ids": ["b1"]}]
+
+
+def test_bus_wraps_not_rewrites(_stub_llm):
+    """总线产出与直调对一致（包装语义）；总线本身不新增 LLM 调用（各计 1 次）。"""
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                              model="m", prompt_version="1")
+    direct_claims, direct_eid = bus.llm_claims("答案", HITS)
+    direct, _g = bus.verify_claims(direct_claims, direct_eid)
+    assert [c["text"] for c in res.claims] == [c["text"] for c in direct]
+    assert res.guardrails == ["quote_unverified:0"]
+    assert _stub_llm == {"llm_claims": 2, "verify_claims": 2}
+
+
+def test_seal_and_manifest_roundtrip(fresh_db, _stub_llm):
+    """校验 → 落库 → 读回 manifest：一行 artifacts，manifest 可复原。"""
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                              model="m", prompt_version="1")
+    artifact_id = bus.seal_artifact(res, text="答案", eid_map=res.eid_map,
+                                    thread_id="t1")
+    assert artifact_id.startswith("art_")
+    from app import db
+    rows = db.query("SELECT * FROM artifacts")
+    assert len(rows) == 1, "每次校验写一行"
+    row = rows[0]
+    assert row["type"] == "answer" and row["thread_id"] == "t1"
+    manifest = bus.artifact_manifest(artifact_id)
+    assert manifest is not None
+    assert manifest["artifact_type"] == "answer"
+    assert manifest["text_sha256"] == res.manifest["text_sha256"]
+    assert manifest["evidence"]["E1"]["chunk_id"] == "c1"
+
+
+def test_manifest_route(fresh_db, _stub_llm):
+    """GET /api/artifacts/{id}/manifest：200 + schema；未知 id 404。"""
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                              model="m", prompt_version="1")
+    aid = bus.seal_artifact(res, text="答案", eid_map=res.eid_map, thread_id="t1")
+    from app.main import app
+    client = TestClient(app)
+    r = client.get(f"/api/artifacts/{aid}/manifest")
+    assert r.status_code == 200
+    body = r.json()
+    for k in ("artifact_id", "artifact_type", "text_sha256", "evidence", "claims",
+              "manifest_version", "manifest_sha256"):
+        assert k in body, f"manifest 契约缺字段 {k}"
+    assert body["artifact_id"] == aid
+    assert client.get("/api/artifacts/art_missing/manifest").status_code == 404
+
+
+def test_seal_deterministic_manifest(fresh_db, _stub_llm):
+    """同一 artifact 重复 seal 落库的 manifest 内容一致（键序无关）。"""
+    import json
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                              model="m", prompt_version="1")
+    m1 = json.dumps(res.manifest, sort_keys=True, ensure_ascii=False)
+    res2 = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                               model="m", prompt_version="1")
+    m2 = json.dumps(res2.manifest, sort_keys=True, ensure_ascii=False)
+    assert m1 == m2

@@ -83,8 +83,24 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
     .filter(([, label]) => label);
   const hasMeta = final.mode !== "generative" || guards.length > 0
     || (final.handoffs?.length ?? 0) > 0
-    || (final.partial_missing?.length ?? 0) > 0;
+    || (final.partial_missing?.length ?? 0) > 0
+    || Boolean(final.artifact_id);
   if (!hasMeta) return null;
+  /** V1 校验总线：导出本轮回答的证据清单（manifest + 指纹，.evidence.json）。 */
+  const exportEvidence = async () => {
+    if (!final.artifact_id) return;
+    try {
+      const res = await fetch(`${API}/api/artifacts/${final.artifact_id}/manifest`);
+      if (!res.ok) return;
+      const blob = new Blob([JSON.stringify(await res.json(), null, 1)],
+        { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${final.artifact_id}.evidence.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch { /* 导出失败静默（按钮只是便利入口，溯源链路不受影响） */ }
+  };
   return (
     <p className="final-meta">
       {final.handoffs && final.handoffs.length > 0 && (
@@ -100,6 +116,14 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
         </span>
       )}
       {guards.map(([g, label]) => <span key={g} className="badge warn"><AlertCircle size={12} />{label}</span>)}
+      {final.artifact_id && (
+        <span className="badge" role="button" tabIndex={0} style={{ cursor: "pointer" }}
+          title={`导出本轮证据清单（${final.artifact_id}）：论断 hash、引文 hash 与页码定位，可离线复核`}
+          onClick={() => void exportEvidence()}
+          onKeyDown={keyActivate(() => void exportEvidence())}>
+          <Check size={12} />导出证据清单
+        </span>
+      )}
     </p>
   );
 }

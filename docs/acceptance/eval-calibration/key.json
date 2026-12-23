@@ -1,5 +1,5 @@
 {
-  "source_eval": "..\\docs\\acceptance\\eval-20261130-full1\\eval_gold.json",
+  "source_eval": "..\\docs\\acceptance\\perf-20261223_full\\eval_gold.json",
   "meta": {
     "target": {
       "supported": 20,
@@ -28,700 +28,700 @@
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_9e38256c"
     },
     {
       "id": "c002",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_f1ba14bf"
     },
     {
       "id": "c003",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_ece0e081"
     },
     {
       "id": "c004",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_a2507671"
     },
     {
       "id": "c005",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_3f61f732"
     },
     {
       "id": "c006",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_9b2d426d"
     },
     {
       "id": "c007",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_b41ac80c"
+      "conversation_id": "gold_f9456d5f"
     },
     {
       "id": "c008",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_b41ac80c"
+      "conversation_id": "gold_b5cbae42"
     },
     {
       "id": "c009",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "unverified",
-      "conversation_id": "gold_50abd71a"
+      "conversation_id": "gold_b3ac11e2"
     },
     {
       "id": "c010",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_43af0ebf"
     },
     {
       "id": "c011",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_7eea5f5b"
     },
     {
       "id": "c012",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_d439738a"
     },
     {
       "id": "c013",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_7711c9dc"
     },
     {
       "id": "c014",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_c55840a8"
     },
     {
       "id": "c015",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_f3c82c49"
     },
     {
       "id": "c016",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_7ab0eeab"
     },
     {
       "id": "c017",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_c13dd089"
+      "conversation_id": "gold_f142d954"
     },
     {
       "id": "c018",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_c13dd089"
+      "conversation_id": "gold_f38eb2f0"
     },
     {
       "id": "c019",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_c13dd089"
+      "conversation_id": "gold_c7072661"
     },
     {
       "id": "c020",
       "type": "claim",
       "pipeline_status": "supported",
       "quote_status": "verified",
-      "conversation_id": "gold_c13dd089"
+      "conversation_id": "gold_f6f45417"
     },
     {
       "id": "c021",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_6a13f063"
+      "conversation_id": "gold_cmp_0f41f68c"
     },
     {
       "id": "c022",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_a0cecd3f"
+      "conversation_id": "gold_f6e6a877"
     },
     {
       "id": "c023",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_442b5d82"
+      "conversation_id": "gold_cmp_d3333564"
     },
     {
       "id": "c024",
       "type": "claim",
       "pipeline_status": "needs_check",
-      "quote_status": "verified",
-      "conversation_id": "gold_3b861eb3"
+      "quote_status": "unverified",
+      "conversation_id": "gold_a5e3062e"
     },
     {
       "id": "c025",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3b861eb3"
+      "conversation_id": "gold_0b83b10c"
     },
     {
       "id": "c026",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_7a48f832"
+      "conversation_id": "gold_b787e73e"
     },
     {
       "id": "c027",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_0a9070f4"
+      "conversation_id": "gold_dba0a882"
     },
     {
       "id": "c028",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_f0c2ee0f"
+      "conversation_id": "gold_4a213705"
     },
     {
       "id": "c029",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_cmp_2f3aaf3e"
+      "conversation_id": "gold_10380098"
     },
     {
       "id": "c030",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_cmp_62cc27ff"
+      "conversation_id": "gold_fd486859"
     },
     {
       "id": "c031",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_cmp_fdc7bd47"
+      "conversation_id": "gold_f37867ec"
     },
     {
       "id": "c032",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_1161cbbe"
     },
     {
       "id": "c033",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_c70ab57f"
     },
     {
       "id": "c034",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_681968cc"
     },
     {
       "id": "c035",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_b8794a65"
     },
     {
       "id": "c036",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_0b83b10c"
     },
     {
       "id": "c037",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_dba0a882"
     },
     {
       "id": "c038",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_c70ab57f"
     },
     {
       "id": "c039",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_08b18de9"
+      "conversation_id": "gold_681968cc"
     },
     {
       "id": "c040",
       "type": "claim",
       "pipeline_status": "needs_check",
       "quote_status": "verified",
-      "conversation_id": "gold_143d7e31"
+      "conversation_id": "gold_b8794a65"
     },
     {
       "id": "c041",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_b41ac80c"
+      "conversation_id": "gold_f1ba14bf"
     },
     {
       "id": "c042",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_a2507671"
     },
     {
       "id": "c043",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_9b2d426d"
     },
     {
       "id": "c044",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_f9456d5f"
     },
     {
       "id": "c045",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_7eea5f5b"
     },
     {
       "id": "c046",
       "type": "claim",
-      "pipeline_status": "unsupported",
-      "quote_status": "verified",
-      "conversation_id": "gold_b6574217"
+      "pipeline_status": "absent",
+      "quote_status": null,
+      "conversation_id": "gold_cmp_72735940"
     },
     {
       "id": "c047",
       "type": "claim",
-      "pipeline_status": "unsupported",
+      "pipeline_status": "absent",
       "quote_status": null,
-      "conversation_id": "gold_b6574217"
+      "conversation_id": "gold_cmp_0f41f68c"
     },
     {
       "id": "c048",
       "type": "claim",
       "pipeline_status": "unsupported",
-      "quote_status": null,
-      "conversation_id": "gold_b6574217"
+      "quote_status": "verified",
+      "conversation_id": "gold_f6e6a877"
     },
     {
       "id": "c049",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_b6574217"
+      "conversation_id": "gold_607e6584"
     },
     {
       "id": "c050",
       "type": "claim",
-      "pipeline_status": "absent",
+      "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_cc87b119"
+      "conversation_id": "gold_307fac0e"
     },
     {
       "id": "c051",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_cc87b119"
+      "conversation_id": "gold_314fe879"
     },
     {
       "id": "c052",
       "type": "claim",
       "pipeline_status": "unsupported",
-      "quote_status": "verified",
-      "conversation_id": "gold_7577d6cf"
+      "quote_status": null,
+      "conversation_id": "gold_f6d7c995"
     },
     {
       "id": "c053",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_5de4dfaf"
+      "conversation_id": "gold_d571491d"
     },
     {
       "id": "c054",
       "type": "claim",
-      "pipeline_status": "absent",
+      "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_cmp_2f3aaf3e"
+      "conversation_id": "gold_095b121d"
     },
     {
       "id": "c055",
       "type": "claim",
-      "pipeline_status": "absent",
+      "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_cmp_62cc27ff"
+      "conversation_id": "gold_0fe1160b"
     },
     {
       "id": "c056",
       "type": "claim",
-      "pipeline_status": "absent",
+      "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_cmp_62cc27ff"
+      "conversation_id": "gold_bf168d86"
     },
     {
       "id": "c057",
       "type": "claim",
       "pipeline_status": "unsupported",
-      "quote_status": "verified",
-      "conversation_id": "gold_40fd6a8c"
+      "quote_status": null,
+      "conversation_id": "gold_ce78c220"
     },
     {
       "id": "c058",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_40fd6a8c"
+      "conversation_id": "gold_35252361"
     },
     {
       "id": "c059",
       "type": "claim",
       "pipeline_status": "unsupported",
-      "quote_status": null,
-      "conversation_id": "gold_08b18de9"
+      "quote_status": "verified",
+      "conversation_id": "gold_20cf2dc9"
     },
     {
       "id": "c060",
       "type": "claim",
       "pipeline_status": "unsupported",
       "quote_status": null,
-      "conversation_id": "gold_08b18de9"
+      "conversation_id": "gold_b91a76f7"
     },
     {
       "id": "a001",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_7dfd1736"
+      "conversation_id": "gold_f1ba14bf"
     },
     {
       "id": "a002",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_581c624a"
+      "conversation_id": "gold_cmp_72735940"
     },
     {
       "id": "a003",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_3b861eb3"
+      "conversation_id": "gold_f6e6a877"
     },
     {
       "id": "a004",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_cmp_2f3aaf3e"
+      "conversation_id": "gold_307fac0e"
     },
     {
       "id": "a005",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_d9f7e5a9"
+      "conversation_id": "gold_695de2ce"
     },
     {
       "id": "a006",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_143d7e31"
+      "conversation_id": "gold_a2507671"
     },
     {
       "id": "a007",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_faeb10a6"
+      "conversation_id": "gold_cmp_0f41f68c"
     },
     {
       "id": "a008",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_t_8f5036b8"
+      "conversation_id": "gold_607e6584"
     },
     {
       "id": "a009",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_f41ebf03"
+      "conversation_id": "gold_314fe879"
     },
     {
       "id": "a010",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_b41ac80c"
+      "conversation_id": "gold_9b2d426d"
     },
     {
       "id": "a011",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_7a48f832"
+      "conversation_id": "gold_cmp_d3333564"
     },
     {
       "id": "a012",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_cmp_62cc27ff"
+      "conversation_id": "gold_f6d7c995"
     },
     {
       "id": "a013",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_1ea39ac3"
+      "conversation_id": "gold_f9456d5f"
     },
     {
       "id": "a014",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_55f31197"
+      "conversation_id": "gold_d571491d"
     },
     {
       "id": "a015",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_b8eb60e2"
+      "conversation_id": "gold_7eea5f5b"
     },
     {
       "id": "a016",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_t_8064f77d"
+      "conversation_id": "gold_095b121d"
     },
     {
       "id": "a017",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_22c024d9"
+      "conversation_id": "gold_a5e3062e"
     },
     {
       "id": "a018",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_50abd71a"
+      "conversation_id": "gold_0fe1160b"
     },
     {
       "id": "a019",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_613391dc"
+      "conversation_id": "gold_0b83b10c"
     },
     {
       "id": "a020",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_cmp_fdc7bd47"
+      "conversation_id": "gold_bf168d86"
     },
     {
       "id": "a021",
       "type": "answer",
-      "pipeline_status": "generative",
+      "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_40fd6a8c"
+      "conversation_id": "gold_6ff5ac38"
     },
     {
       "id": "a022",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_dab502e0"
+      "conversation_id": "gold_9e38256c"
     },
     {
       "id": "a023",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_31f969cf"
+      "conversation_id": "gold_7ab0eeab"
     },
     {
       "id": "a024",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_t_9c406537"
+      "conversation_id": "gold_cmp_3147eecb"
     },
     {
       "id": "a025",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_50389ee3"
+      "conversation_id": "gold_6bc352a9"
     },
     {
       "id": "a026",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_5f828a1a"
+      "conversation_id": "gold_3e3ec0e4"
     },
     {
       "id": "a027",
       "type": "answer",
-      "pipeline_status": "generative",
+      "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_f0181a21"
+      "conversation_id": "gold_b859ef0a"
     },
     {
       "id": "a028",
       "type": "answer",
-      "pipeline_status": "generative",
+      "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_cmp_f0a48a6d"
+      "conversation_id": "gold_26e372ec"
     },
     {
       "id": "a029",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_3fabbebf"
+      "conversation_id": "gold_ece0e081"
     },
     {
       "id": "a030",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_f8f31fd2"
+      "conversation_id": "gold_f142d954"
     },
     {
       "id": "a031",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_5e46544e"
+      "conversation_id": "gold_3e087eda"
     },
     {
       "id": "a032",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_t_373a3808"
+      "conversation_id": "gold_8deb9d8f"
     },
     {
       "id": "a033",
       "type": "answer",
       "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_b3720c5c"
+      "conversation_id": "gold_bd667c15"
     },
     {
       "id": "a034",
       "type": "answer",
-      "pipeline_status": "generative",
+      "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_c13dd089"
+      "conversation_id": "gold_becad6e3"
     },
     {
       "id": "a035",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_0a9070f4"
+      "conversation_id": "gold_3f61f732"
     },
     {
       "id": "a036",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_08b18de9"
+      "conversation_id": "gold_f38eb2f0"
     },
     {
       "id": "a037",
       "type": "answer",
       "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_31c25f3e"
+      "conversation_id": "gold_dc72a321"
     },
     {
       "id": "a038",
       "type": "answer",
-      "pipeline_status": "refusal",
+      "pipeline_status": "generative",
       "quote_status": null,
-      "conversation_id": "gold_4d773563"
+      "conversation_id": "gold_fd5c76a6"
     },
     {
       "id": "a039",
       "type": "answer",
-      "pipeline_status": "generative",
+      "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_t_26b3f5ad"
+      "conversation_id": "gold_2c47c83a"
     },
     {
       "id": "a040",
       "type": "answer",
-      "pipeline_status": "generative",
+      "pipeline_status": "refusal",
       "quote_status": null,
-      "conversation_id": "gold_3392f6f0"
+      "conversation_id": "gold_d31e446e"
     }
   ]
 }

@@ -154,6 +154,19 @@ def summarize_community(comm: dict, ready: bool | None = None, now: float | None
     answer, g1 = validate_citations(answer, eid_map)
     claims, g2 = _claims_safe(answer, hits)
     claims, g3 = verify_claims(claims, eid_map)
+    # V1 校验总线：community_summary 产物证据清单（后台批量作业，失败只记 guardrail）
+    if settings.verification_manifest:
+        try:
+            from ...verification import bus as verification_bus
+            from ...verification.models import VerificationResult
+            verification_bus.seal_artifact(
+                VerificationResult(artifact_type="community_summary", claims=claims,
+                                   guardrails=g1 + g2 + g3, eid_map=eid_map),
+                text=answer, eid_map=eid_map,
+                model=(settings.llm_endpoint or ("", "", ""))[2], prompt_version=pv)
+        except Exception as e:  # noqa: BLE001 —— 清单失败不吞摘要
+            logger.warning(f"kg community 证据清单失败: {type(e).__name__}: {e}",
+                           module="kg_community")
     return _store(comm, "done", now=now, summary=answer, claims=claims, anchors=build_anchors(eid_map),
                   guardrails=g1 + g2 + g3, model=(settings.llm_endpoint or ("", "", ""))[2],
                   prompt_version=pv)

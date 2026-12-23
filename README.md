@@ -105,6 +105,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **DocIR 统一底座** | PyMuPDF 解析 → blocks(page,bbox 锚点) / 标题树 / 表格 / 图注 / References，六大模块共用 |
 | **混合检索** | SQLite FTS5(BM25，CJK bigram 中文可命中) + 可选 Dense(OpenAI 兼容 embeddings) → RRF(k=60) → bge-reranker 全局精排（失败静默降级融合排序 + guardrail），表格单独成块支撑数值类问题 |
 | **四层防御** | ① 混合检索+Rerank（SiliconFlow bge-reranker-v2-m3，未配 RERANK_API_KEY 时降级 RRF 融合排序+guardrail 如实标注） ② Evidence Pack（块级 page/bbox/章节，显式编号 E1..En）③ 强制 `[E#]` 引用生成（无效编号剔除+定向重生成环）④ **Claim-Citation 校验器**：L1 编号存在性 / L2 引文原文覆盖率≥0.85（失败重抽）/ L3 数值·型号逐字比对（未命中标「需核对」）/ L4 语义 judge（LLM 批量判定，no→未验证，失败兜底跳过） |
+| **校验总线/证据清单（V1）** | 产物级校验经统一总线落 `artifacts` 表（answer/survey/future_check/community_summary 已接）；manifest 确定性可重放（归一化 SHA256/键排序/无时间戳/E#→chunk_id）；`GET /api/artifacts/{id}/manifest` 导出 `.evidence.json`（前端「导出证据清单」徽标）；final 超集字段 `artifact_id`；开关 `VERIFICATION_MANIFEST`（默认开） |
 | **ClaimTrace 四态** | 已验证（绿）/ 需核对（黄：数值或引文待人工核对）/ 未验证（红）/ 缺失声明 absent（诚实负向，不计失败）；`final.anchors` 携带 E#→块级锚点，前端点击弹 PDF 对应页 + bbox 红框高亮 |
 | **拒答策略** | 查无依据明确拒答并附「最接近的 3 条证据」；寒暄/范围外拒答；无 LLM 抽取式降级（停用词过滤防噪声命中） |
 | **页码口径** | SSE 对外统一 1 基人读页码；DB/DocIR 内部 0 基 |

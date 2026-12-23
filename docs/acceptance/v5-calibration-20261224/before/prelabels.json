@@ -1,0 +1,431 @@
+{
+  "label_source": "模型预标",
+  "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；人工标注请填 labels.csv，届时以人工为准",
+  "judge_model": "doubao-seed-2.1-lite",
+  "prompt_versions": [
+    "1.0.0"
+  ],
+  "answer_ref_coverage": {
+    "with_reference": 19,
+    "without_reference": 16
+  },
+  "n": 100,
+  "prelabels": [
+    {
+      "id": "c001",
+      "label": "supported"
+    },
+    {
+      "id": "c002",
+      "label": "supported"
+    },
+    {
+      "id": "c003",
+      "label": "supported"
+    },
+    {
+      "id": "c004",
+      "label": "unsupported"
+    },
+    {
+      "id": "c005",
+      "label": "partial"
+    },
+    {
+      "id": "c006",
+      "label": "unsupported"
+    },
+    {
+      "id": "c007",
+      "label": "supported"
+    },
+    {
+      "id": "c008",
+      "label": "supported"
+    },
+    {
+      "id": "c009",
+      "label": "partial"
+    },
+    {
+      "id": "c010",
+      "label": "supported"
+    },
+    {
+      "id": "c011",
+      "label": "partial"
+    },
+    {
+      "id": "c012",
+      "label": "supported"
+    },
+    {
+      "id": "c013",
+      "label": "supported"
+    },
+    {
+      "id": "c014",
+      "label": "partial"
+    },
+    {
+      "id": "c015",
+      "label": "supported"
+    },
+    {
+      "id": "c016",
+      "label": "supported"
+    },
+    {
+      "id": "c017",
+      "label": "supported"
+    },
+    {
+      "id": "c018",
+      "label": "supported"
+    },
+    {
+      "id": "c019",
+      "label": "supported"
+    },
+    {
+      "id": "c020",
+      "label": "supported"
+    },
+    {
+      "id": "c021",
+      "label": "supported"
+    },
+    {
+      "id": "c022",
+      "label": "supported"
+    },
+    {
+      "id": "c023",
+      "label": "partial"
+    },
+    {
+      "id": "c024",
+      "label": "supported"
+    },
+    {
+      "id": "c025",
+      "label": "supported"
+    },
+    {
+      "id": "c026",
+      "label": "supported"
+    },
+    {
+      "id": "c027",
+      "label": "supported"
+    },
+    {
+      "id": "c028",
+      "label": "partial"
+    },
+    {
+      "id": "c029",
+      "label": "partial"
+    },
+    {
+      "id": "c030",
+      "label": "supported"
+    },
+    {
+      "id": "c031",
+      "label": "supported"
+    },
+    {
+      "id": "c032",
+      "label": "partial"
+    },
+    {
+      "id": "c033",
+      "label": "partial"
+    },
+    {
+      "id": "c034",
+      "label": "partial"
+    },
+    {
+      "id": "c035",
+      "label": "partial"
+    },
+    {
+      "id": "c036",
+      "label": "partial"
+    },
+    {
+      "id": "c037",
+      "label": "partial"
+    },
+    {
+      "id": "c038",
+      "label": "supported"
+    },
+    {
+      "id": "c039",
+      "label": "supported"
+    },
+    {
+      "id": "c040",
+      "label": "supported"
+    },
+    {
+      "id": "c041",
+      "label": "partial"
+    },
+    {
+      "id": "c042",
+      "label": "unsupported"
+    },
+    {
+      "id": "c043",
+      "label": "unsupported"
+    },
+    {
+      "id": "c044",
+      "label": "unsupported"
+    },
+    {
+      "id": "c045",
+      "label": "partial"
+    },
+    {
+      "id": "c046",
+      "label": "supported"
+    },
+    {
+      "id": "c047",
+      "label": "unsupported"
+    },
+    {
+      "id": "c048",
+      "label": "unsupported"
+    },
+    {
+      "id": "c049",
+      "label": "partial"
+    },
+    {
+      "id": "c050",
+      "label": "partial"
+    },
+    {
+      "id": "c051",
+      "label": "unsupported"
+    },
+    {
+      "id": "c052",
+      "label": "supported"
+    },
+    {
+      "id": "c053",
+      "label": "unsupported"
+    },
+    {
+      "id": "c054",
+      "label": "supported"
+    },
+    {
+      "id": "c055",
+      "label": "partial"
+    },
+    {
+      "id": "c056",
+      "label": "supported"
+    },
+    {
+      "id": "c057",
+      "label": "supported"
+    },
+    {
+      "id": "c058",
+      "label": "unsupported"
+    },
+    {
+      "id": "c059",
+      "label": "partial"
+    },
+    {
+      "id": "c060",
+      "label": "partial"
+    },
+    {
+      "id": "a001",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a002",
+      "label": "correct"
+    },
+    {
+      "id": "a003",
+      "label": "correct"
+    },
+    {
+      "id": "a004",
+      "label": "correct"
+    },
+    {
+      "id": "a005",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a006",
+      "label": "correct"
+    },
+    {
+      "id": "a007",
+      "label": "correct"
+    },
+    {
+      "id": "a008",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a009",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a010",
+      "label": "correct"
+    },
+    {
+      "id": "a011",
+      "label": "correct"
+    },
+    {
+      "id": "a012",
+      "label": "incorrect"
+    },
+    {
+      "id": "a013",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a014",
+      "label": "correct"
+    },
+    {
+      "id": "a015",
+      "label": "correct"
+    },
+    {
+      "id": "a016",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a017",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a018",
+      "label": "correct"
+    },
+    {
+      "id": "a019",
+      "label": "correct"
+    },
+    {
+      "id": "a020",
+      "label": "incorrect"
+    },
+    {
+      "id": "a021",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a022",
+      "label": "correct"
+    },
+    {
+      "id": "a023",
+      "label": "correct"
+    },
+    {
+      "id": "a024",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a025",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a026",
+      "label": "partial"
+    },
+    {
+      "id": "a027",
+      "label": "correct"
+    },
+    {
+      "id": "a028",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a029",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a030",
+      "label": "incorrect"
+    },
+    {
+      "id": "a031",
+      "label": "correct"
+    },
+    {
+      "id": "a032",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a033",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a034",
+      "label": "correct"
+    },
+    {
+      "id": "a035",
+      "label": "partial"
+    },
+    {
+      "id": "a036",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a037",
+      "label": "correct"
+    },
+    {
+      "id": "a038",
+      "label": "correct"
+    },
+    {
+      "id": "a039",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+    },
+    {
+      "id": "a040",
+      "label": "correct"
+    }
+  ]
+}

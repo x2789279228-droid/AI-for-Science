@@ -32,6 +32,7 @@ from . import db, httppool, jobs, threads_store
 from .agents import recovery
 from .agents import tracker as tracker_worker
 from .api_routes.annotation_routes import router as annotation_router
+from .api_routes.artifact_routes import router as artifact_router
 from .api_routes.copilot_routes import router as copilot_router
 from .api_routes.discover_routes import router as discover_router
 from .api_routes.export_routes import router as export_router
@@ -438,6 +439,7 @@ def create_app() -> FastAPI:
     app.include_router(recommend_router)
     app.include_router(memory_router)
     app.include_router(copilot_router)
+    app.include_router(artifact_router)    # V1 校验总线：证据清单只读导出
     return app
 
 

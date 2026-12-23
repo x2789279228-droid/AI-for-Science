@@ -5,6 +5,7 @@ import json
 import re
 import time
 
+from ...config import settings
 from ...llm import client as llm
 from ...llm import prompts
 from ...log import logger
@@ -22,14 +23,13 @@ from ...rag.answering import (
     build_writer_messages,
     extractive_answer,
     format_context,
-    llm_claims,
     near_evidence_block,
     refine_support_blocks,
     validate_citations,
     validate_memory_citations,
 )
 from ...rag.timewindow import PubWindow, freshness_for
-from ...rag.verify import verify_claims
+from ...verification import bus as verification_bus
 from .. import cancel as cancel_mod
 from .. import thinking as thinking_mod
 from ..events import _emit, _emit_event, _queue
@@ -138,6 +138,8 @@ def responder_node(state: AgentState, config=None) -> dict:
         return {"time_window": payload,
                 "time_check": {"outside": outside, "undated": undated}}, guards
 
+    artifact_id = ""   # V1：证据清单 id（生成路径 seal 后赋值；闭包读取须先初始化）
+
     def finish(answer: str, claims: list[dict], mode: str, summary: str,
                partial_missing: list[str] | None = None) -> dict:
         tw_out, tw_guards = _time_outputs(answer)
@@ -151,6 +153,8 @@ def responder_node(state: AgentState, config=None) -> dict:
                      "guardrails": guardrails, "trace": [card], "retry_prompt": "",
                      "anchors": build_anchors({i: h for i, h in
                                                enumerate(ev_hits, 1)})}
+        if artifact_id:
+            out["artifact_id"] = artifact_id   # V1：final 超集字段（旧字段全保留）
         if m_anchors:
             out["memory_anchors"] = m_anchors   # M# → 会话轮次回放锚点（final 下发前端）
         if partial_missing:
@@ -436,13 +440,17 @@ def responder_node(state: AgentState, config=None) -> dict:
         answer += "\n\n> ⚠️ 该回答未通过引用后验校验（无有效证据编号锚点），请人工核对原文。"
 
     _t_claims = time.monotonic()
-    claims, eid_map_claims = llm_claims(answer, hits)
-    claims_ms = int((time.monotonic() - _t_claims) * 1000)
-    # 四层防御④：L2 引文子串 / L3 数值实体 / L4 语义 judge（L1 已在 validate_citations 完成）
-    # P3：verify_claims 重排 + timings 出各段毫秒；本段此前是 trace 黑箱，现补齐分阶段计时
+    # V1（纵向拓展方针）：产物校验走总线——内部就是同一 llm_claims + verify_claims
+    # 组合（不重写、不新增 LLM 调用）；timings["claims"] 由总线填 llm_claims 段耗时，
+    # 校验链计时卡口径与直调一致
     _verify_timings: dict = {}
-    claims, verify_guards = verify_claims(claims, eid_map_claims, timings=_verify_timings)
-    guardrails += verify_guards
+    artifact = verification_bus.verify_artifact(
+        "answer", answer, hits,
+        paper_ids=[p for p in state.get("paper_ids", []) if p],
+        prompt_version=prompt_version, timings=_verify_timings)
+    claims, eid_map_claims = artifact.claims, artifact.eid_map
+    claims_ms = _verify_timings.get("claims", int((time.monotonic() - _t_claims) * 1000))
+    guardrails += artifact.guardrails
 
     # 细粒度锚点（P0）：support 的 quote 定位回原句 DocIR 块（block_id/block_bbox）；
     # 失败不阻断——support 保持 chunk 级 E# 锚点（诚实回退）
@@ -468,6 +476,20 @@ def responder_node(state: AgentState, config=None) -> dict:
     for c in claims:
         if c.get("status") in ("supported", "needs_check") and c.get("support")                 and not any(s.get("block_id") or s.get("block_ids") for s in c["support"]):
             c["claim_kind"] = "inference"
+
+    # V1（纵向拓展方针）：证据清单落库——块级锚点与 claim_kind 定稿后才 seal，
+    # manifest 里的 E# → 稳定块映射才完整。开关关/失败都不阻断回答（guardrail 如实记录）。
+    artifact_id = ""
+    if settings.verification_manifest:
+        try:
+            artifact_id = verification_bus.seal_artifact(
+                artifact, text=answer, eid_map=eid_map_claims, thread_id=tid,
+                paper_ids=[p for p in state.get("paper_ids", []) if p],
+                model=(llm._endpoint() or ("", "", ""))[2],
+                prompt_version=prompt_version)
+        except Exception as e:  # noqa: BLE001 —— 清单失败不吞回答
+            logger.warning(f"证据清单落库失败: {type(e).__name__}: {e}", module="verify")
+            guardrails.append("artifact_seal_failed")
 
     def verify_note() -> str:
         n_check = sum(1 for c in claims if c.get("status") == "needs_check")

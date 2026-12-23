@@ -68,6 +68,19 @@ def community_summary(paper_ids: list[str], community_id: int) -> dict:
     claims, _ = llm_claims_safe(answer, hits)
     claims, g2 = verify_claims(claims, eid_map)
     guardrails += g2
+    # V1 校验总线：future_check 产物证据清单（失败不阻断综述交付）
+    from ...config import settings as _settings
+    from ...verification import bus as verification_bus
+    from ...verification.models import VerificationResult
+    if _settings.verification_manifest:
+        try:
+            verification_bus.seal_artifact(
+                VerificationResult(artifact_type="future_check", claims=claims,
+                                   guardrails=guardrails, eid_map=eid_map),
+                text=answer, eid_map=eid_map,
+                model=(llm._endpoint() or ("", "", ""))[2], prompt_version=pv)
+        except Exception:  # noqa: BLE001
+            guardrails.append("artifact_seal_failed")
     from ...rag.answering import build_anchors
     return {"summary": answer, "claims": claims,
             "anchors": build_anchors(eid_map), "guardrails": guardrails}

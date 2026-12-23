@@ -1,0 +1,104 @@
+{
+  "time": "2026-12-13 03:09:36",
+  "label_source": "人工",
+  "annotators": 1,
+  "n_human": 100,
+  "n_prelabel": 0,
+  "prelabel_meta": {
+    "label_source": "模型预标",
+    "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；人工标注请填 labels.csv，届时以人工为准",
+    "judge_model": "doubao-seed-2.1-lite",
+    "prompt_version": null,
+    "prompt_versions": [
+      "1.0.0"
+    ],
+    "answer_ref_coverage": {
+      "with_reference": 19,
+      "without_reference": 16
+    }
+  },
+  "n": 100,
+  "judge_model": "doubao-seed-2.1-lite",
+  "prompt_version": "（未记录）",
+  "prompt_versions": [
+    "1.0.0"
+  ],
+  "answer_ref_coverage": {
+    "with_reference": 19,
+    "without_reference": 16
+  },
+  "degenerate": [
+    "论断标注退化：60/60 条全是「supported」（占比 ≥80%）——负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由",
+    "回答标注退化：40/40 条全是「correct」（占比 ≥80%）——负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由"
+  ],
+  "claim_pipeline_vs_labels": {
+    "n": 60,
+    "kappa_3class": 0.0,
+    "ci95_3class": [
+      0.0,
+      0.0
+    ],
+    "kappa_binary": 0.0,
+    "ci95_binary": [
+      0.0,
+      0.0
+    ],
+    "confusion": {
+      "supported": {
+        "supported": 20,
+        "partial": 20,
+        "unsupported": 20
+      }
+    }
+  },
+  "claim_judge_vs_labels": {
+    "n": 60,
+    "kappa_3class": 0.0,
+    "ci95_3class": [
+      0.0,
+      0.0
+    ],
+    "kappa_binary": 0.0,
+    "ci95_binary": [
+      0.0,
+      0.0
+    ],
+    "confusion": {
+      "supported": {
+        "supported": 30,
+        "unsupported": 10,
+        "partial": 20
+      }
+    }
+  },
+  "answer_judge_vs_labels": {
+    "n": 24,
+    "kappa_3class": 0.0,
+    "ci95_3class": [
+      0.0,
+      0.0
+    ],
+    "kappa_binary": 0.0,
+    "ci95_binary": [
+      0.0,
+      1.0
+    ],
+    "confusion": {
+      "correct": {
+        "correct": 19,
+        "incorrect": 3,
+        "partial": 2
+      }
+    }
+  },
+  "activation": {
+    "judge_in_gates": false,
+    "reason": "κ(判卷,标注)=0.0 CI=[0.0, 0.0] 未达 0.60/0.40 线；另有标注退化问题（见 degenerate），修复标注前激活无从谈起"
+  },
+  "notes": [
+    "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",
+    "证据等级：label_source=模型预标 时全部 κ 仅作参考，不构成判卷器授权（方案 0.4）。",
+    "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
+    "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。"
+  ]
+}

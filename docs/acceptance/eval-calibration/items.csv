@@ -1,372 +1,333 @@
 ﻿id,type,tag,question,text,evidence
-c001,claim,gen,How many GPUs were the base models trained on?,The base models were trained on a single machine equipped with 8 NVIDIA P100 GPUs.,We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper...
-c002,claim,gen,How many GPUs were the base models trained on?,The Hardware and Schedule section opens with a general statement that all models trained by the research team were run on one machine with 8 NVIDIA P100 GPUs.,We trained our models on one machine with 8 NVIDIA P100 GPUs.
-c003,claim,gen,How many GPUs were the base models trained on?,"The Hardware and Schedule section introduces the training parameters of the base models (including per-step training time, total training steps and total training duration) under the aforementioned hardware setup.","For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours."
-c004,claim,gen,How many GPUs were the base models trained on?,The Hardware and Schedule section introduces the training parameters of the big models under the aforementioned hardware setup.,"For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days)."
-c005,claim,gen,How many GPUs were the base models trained on?,The 12-hour total training duration of the base models recorded in the Hardware and Schedule section is consistent with the description in the Introduction that the Transformer can reach a new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs.,"We trained the base models for a total of 100,000 steps or 12 hours."
-c006,claim,gen,How many GPUs were the base models trained on?,The consistency between the 12-hour training duration record in the Hardware and Schedule section and the Introduction description further verifies the hardware configuration for base model training.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using
-the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We
-trained the base models for a total of 100,000 steps or 12 hours."
-c007,claim,gen,How long did the big model train for?,"论文中对应表3底行配置的大模型，单步训练耗时为1.0秒，累计完成300,000步训练，总训练时长为3.5天。","For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days)."
-c008,claim,gen,How long did the big model train for?,面向WMT 2014英德翻译任务的Transformer (big)模型，在搭载8块NVIDIA P100 GPU的设备上完成训练的总耗时为3.5天。,"On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models... Training took 3.5 days on 8 P100 GPUs."
-c009,claim,gen,What BLEU score did the big model achieve on EN-DE?,The big Transformer model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task.,| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |
-c010,claim,gen,What attention mechanism computes in constant memory?,自注意力层以常数数量的顺序执行操作连接所有位置，相比之下循环层需要O(n)的顺序操作。,"a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requiresO ( n )sequential operations"
-c011,claim,gen,What attention mechanism computes in constant memory?,完全基于注意力机制、摒弃循环与卷积的Transformer架构，将关联任意两个输入或输出位置信号所需的操作数减少到常数数量。,"We propose a new simple network architecture, the Transformer,
-based solely on attention mechanisms, dispensing with recurrence and convolutions
-entirely."
-c012,claim,gen,What attention mechanism computes in constant memory?,此前基于卷积构建的Extended Neural GPU、ByteNet、ConvS2S模型中，关联两个任意位置信号所需的操作数随位置间距离增长。,the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions
-c013,claim,gen,What attention mechanism computes in constant memory?,ConvS2S模型中关联两个任意位置信号所需的操作数随位置间距离呈线性增长。,linearly for ConvS2S
-c014,claim,gen,What attention mechanism computes in constant memory?,ByteNet模型中关联两个任意位置信号所需的操作数随位置间距离呈对数增长。,logarithmically for ByteNet
-c015,claim,gen,What attention mechanism computes in constant memory?,点积注意力在实际应用中比加性注意力速度更快、空间效率更高。,dot-product attention is much faster and more space-efficient in practice
-c016,claim,gen,What attention mechanism computes in constant memory?,点积注意力速度更快、空间效率更高的原因是其可通过高度优化的矩阵乘法代码实现。,since it can be implemented using highly optimized matrix multiplication code
-c017,claim,gen,Which optimizer was used?,训练过程中使用的优化器为Adam优化器,We used the Adam optimizer [20]
-c018,claim,gen,Which optimizer was used?,优化器的β₁超参数设置为0.9,\beta _ { 1 } = 0 . 9
-c019,claim,gen,Which optimizer was used?,优化器的β₂超参数设置为0.98,\beta _ { 2 } = 0 . 9 8
-c020,claim,gen,Which optimizer was used?,优化器的ε超参数设置为10⁻⁹,\epsilon = 1 0 ^ { - 9 }
-c021,claim,gen,What is the model dimension d_model?,"In the multi-head attention setup, the dimension of each attention head is defined as d_k = d_v = d_model/h = 64, where the number of parallel attention heads h is set to 8, which is consistent with the defined d_model value.","In this work we employ h := 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model/h = 64."
-c022,claim,gen,训练用了多少块 GPU？,Transformer架构具备更强的并行化能力，可在8块P100 GPU上仅训练12小时就达到翻译质量的新最优水平,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c023,claim,gen,模型在 WMT14 英德翻译上拿到了多少 BLEU？,Transformer（base模型）在WMT14英德翻译任务上的BLEU得分为27.3。,| Transformer (base model) | 27.3 | 38.1 | 3.3 ·1018 |  |
-c024,claim,replay,How many GPUs were the base models trained on?,Transformer的基础模型版本仅需12小时训练即可达到当时最优的翻译质量。,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c025,claim,replay,How many GPUs were the base models trained on?,该12小时的训练过程正是在8块P100 GPU上开展的。,after being trained for as little as twelve hours on eight P100 GPUs.
-c026,claim,replay,How many GPUs were the base models trained on?,文献中存在“在8块P100 GPU上训练12小时即可达到翻译质量新的最优水平”的描述。,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c027,claim,replay,How many GPUs were the base models trained on?,文献中存在“Transformer仅在8块P100 GPU上训练12小时就达到翻译质量领域新SOTA”的描述。,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c028,claim,replay,How many GPUs were the base models trained on?,文献在引言部分提及，经过12小时训练即可达到翻译质量新SOTA的Transformer模型，是在8块P100 GPU上完成训练的。,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c029,claim,compare,对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数,《Attention Is All You Need》公开了两类Transformer模型在WMT 2014英德翻译任务上的BLEU得分：Transformer（base）模型得分为27.3，Transformer（big）模型得分为28.4。,"| Transformer (base model) | 27.3 | 38.1 | 3.3 ·1018 |  |
-| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |"
-c030,claim,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,BERT的第二类无监督预训练任务为下一句预测（NSP），用于联合预训练文本对表示。,"In addition to the masked language model, we also use a “next sentence prediction” task that jointly pre-trains text-pair representations."
-c031,claim,compare,对比这两篇论文的模型层数与参数量,《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》消融实验中还测试了3层、6层、12层、24层等不同层数的模型在下游任务上的表现,[表格 t6] | Hyperparams | Hyperparams | Dev Set Accuracy | Dev Set Accuracy | |---|---|---|---| | # | #H #A LM (ppl) | MNLI-m MRPC | SST-2 | | 3 | 768 12 | 77.9 | 79.8 88.4 | | 6 | 768 3 | 80.6 | 82.2 90.7 | | 6 | 768 12 | 81.9 | 84.8 91.3 | | 12 | 768 12 3.99 | 84.4 | 86.7 92.9 | | 12 1024 | 16 3.54 | 85.7 | 86.9 93.3 | | 24 1024 | 16 3.23 | 86.6 | 87.8 93.7 |
-c032,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,ByteNet在WMT 2014英语到德语翻译任务上的BLEU得分为23.75。,| ByteNet [18] | 23.75 |  |  |  |
-c033,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,GNMT + RL在WMT 2014英语到德语翻译任务上的BLEU得分为24.6。,| GNMT + RL [38] | 24.6 | 39.92 | 2.3 · 1019 | 1.4· 1020 |
-c034,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,ConvS2S在WMT 2014英语到德语翻译任务上的BLEU得分为25.16。,| ConvS2S [9] | 25.16 | 40.46 | 9.6 · 1018 | 1.5 ·1020 |
-c035,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,MoE在WMT 2014英语到德语翻译任务上的BLEU得分为26.03。,| MoE [32] | 26.03 | 40.56 | 2.0 ·1019 | 1.2 · 1020 |
-c036,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,GNMT + RL集成模型在WMT 2014英语到德语翻译任务上的BLEU得分为26.30。,| GNMT + RL Ensemble [38] | 26.30 | 41.16 | 1.8· 1020 | 1.1 · 1021 |
-c037,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,ConvS2S集成模型在WMT 2014英语到德语翻译任务上的BLEU得分为26.36。,| ConvS2S Ensemble [9] | 26.36 | 41.29 | 7.7.1019 | 1.2· 1021 |
-c038,claim,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,Transformer（base模型）在WMT 2014英语到德语翻译任务上的BLEU得分为27.3。,| Transformer (base model) | 27.3 | 38.1 | 3.3 ·1018 |  |
-c039,claim,rubric,多头注意力为什么比单头好？,该研究中每个头的维度d_k=d_v=d_model/h=64。,For each of these we use d_k = d_v = d_model / h = 64.
-c040,claim,core_answer,How many GPUs were the base models trained on?,Transformer模型仅需在8块P100 GPU上训练12小时即可达到翻译质量的新SOTA。,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c041,claim,gen,How long did the big model train for?,文档未明确说明针对WMT 2014英法翻译任务调整了dropout参数的Transformer (big)模型的具体训练时长。,
-c042,claim,gen,What attention mechanism computes in constant memory?,现有文档仅提及自注意力层的顺序操作特性，未进一步说明该机制的内存计算特性。,
-c043,claim,gen,What attention mechanism computes in constant memory?,现有文档仅提及Transformer架构的操作数特性，未进一步说明该架构中注意力机制的内存计算特性。,
-c044,claim,gen,What attention mechanism computes in constant memory?,现有文档仅提及点积注意力的速度与空间效率特性，未进一步说明该机制是否为常数内存计算。,
-c045,claim,gen,What attention mechanism computes in constant memory?,现有文档未明确说明哪种注意力机制以常数内存（constant memory）完成计算。,
-c046,claim,gen,What is the dropout applied to the sum of embeddings?,文档仅提及上述关于该dropout的位置与参数表述，未进一步说明更多细节。,"We employ three types of regularization during training: Residual Dropout ... For the base model, we use a rate of P _ { d r o p } = 0 . 1."
-c047,claim,gen,What is the dropout applied to the sum of embeddings?,文档未明确说明该针对嵌入与位置编码求和结果的dropout的具体操作时序细节。,
-c048,claim,gen,What is the dropout applied to the sum of embeddings?,文档未明确说明除基础模型、英译法任务大模型之外的其他模型配置下，该dropout的具体参数设置。,
-c049,claim,gen,What is the dropout applied to the sum of embeddings?,文档未明确说明该特定位置dropout的独立作用机制与效果。,
-c050,claim,gen,Which regularization prevented overfitting?,文档未提及标签平滑是否具备防止过拟合的作用,
-c051,claim,gen,Which regularization prevented overfitting?,文档未明确说明除dropout外其余两类训练所用正则化方法是否具备防止过拟合的作用,
-c052,claim,replay,How many GPUs were the base models trained on?,The base models were trained on one machine equipped with 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
-c053,claim,replay,How many GPUs were the base models trained on?,The document does not explicitly state whether there are additional special settings for the usage configuration of the 8 GPUs during base model training.,
-c054,claim,compare,对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数,《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》的证据未涉及WMT 2014英德翻译任务上的BLEU分数。,
-c055,claim,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,《Attention Is All You Need》的证据未涉及预训练目标设计的相关内容。,
-c056,claim,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,《Attention Is All You Need》的证据未涉及预训练阶段的上下文表示方式的相关内容。,
-c057,claim,rubric,训练用了什么 GPU、多少块、多久？,基础模型的训练配置下即可在翻译任务上达到新的最优性能。,The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.
-c058,claim,rubric,训练用了什么 GPU、多少块、多久？,文档未明确说明英语成分句法分析等非翻译任务的训练所使用的GPU型号、GPU数量及训练时长。,
-c059,claim,rubric,多头注意力为什么比单头好？,文档未明确说明多头注意力可抵消的n加权位置效应的具体内容。,
-c060,claim,rubric,多头注意力为什么比单头好？,文档未明确说明n加权位置效应是否为单头注意力存在的固有缺陷。,
-a001,answer,refusal,今天天气怎么样？,"【未找到依据】检索到的片段为Transformer相关自然语言处理学术文献内容，无法回答该问题。
-建议：更换与当前学术文献主题匹配的检索关键词，或指定包含天气相关内容的文献进行查询。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p10 · §Conclusion · ence on
-Computational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July
-2006.
-[30] Ofir Press and Lior Wolf. Using th…
-> 2. [E2] p10 · §Conclusion · eful to Nal Kalchbrenner and Stephan Gouws for their fruitful
-comments, corrections and inspiration.
-[1] Jimmy Lei Ba, Jamie Ryan Kiros, and…
-> 3. [E3] p10 · §Conclusion · Lapata. Long short-term memory-networks for machine
-reading. arXiv preprint arXiv:1601.06733, 2016.
-[5] Kyunghyun Cho, Bart van Merrienboer,…",
-a002,answer,gen,How many GPUs were the base models trained on?,"The base models were trained on a single machine equipped with 8 NVIDIA P100 GPUs [E1].
-The relevant supporting details are as follows:
-1. The Hardware and Schedule section starts with a general statement that all models trained by the research team were run on one machine with 8 NVIDIA P100 GPUs, before introducing the training parameters of the base models (including per-step training time, total training steps and total training duration) and the big models in sequence under this hardware setup [E1].
-2. The 12-hour total training duration of the base models recorded in the above section is consistent with the description in the Introduction that the Transformer can reach a new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, which further verifies the hardware configuration for base model training [E1][E3].",
-a003,answer,replay,How many GPUs were the base models trained on?,基础模型是在配备8块NVIDIA P100 GPU的单台机器上完成训练的[E1]。相关描述也可印证这一点：Transformer的基础模型版本仅需12小时训练即可达到当时最优的翻译质量，该训练过程正是在8块P100 GPU上开展的[E3]。,
-a004,answer,compare,对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数,"### 对比维度：WMT 2014 英德翻译任务的BLEU分数
-1.  [P1（《Attention Is All You Need》）] 公开了两类Transformer模型在该任务上的BLEU得分：Transformer（base）模型得分为27.3，Transformer（big）模型得分为28.4；其中Transformer（big）的得分较此前包括集成模型在内的所有已报告最优结果高出2.0以上BLEU，创下该任务的新最优成绩[E2][E5][E6]。
-2.  [P2（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 的证据未涉及〈WMT 2014 英德翻译任务上的BLEU分数〉。",
-a005,answer,rubric,这篇论文的作者和所属机构？,"根据提供的文献片段，已明确的论文作者及对应所属机构如下：
-1. Ashish Vaswani：所属机构为Google Brain[E1]
-2. Noam Shazeer：所属机构为Google Brain[E1]
-3. Niki Parmar：所属机构为Google Research[E1]
-4. Jakob Uszkoreit：所属机构为Google Research[E1]
-5. Llion Jones：所属机构为Google Research[E1]
-6. Aidan N. Gomez：所属机构为University of Toronto[E1]
-7. Łukasz Kaiser：所属机构为Google Brain[E1][E6]
+c001,claim,gen,How many GPUs were the base models trained on?,The base models were trained on 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
+c002,claim,gen,How long did the big model train for?,对应表3底行配置的大Transformer模型单步训练耗时为1.0秒,"For our big models,(described on the bottom line of table 3), step time was 1.0 seconds."
+c003,claim,gen,What BLEU score did the big model achieve on EN-DE?,The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task.,"On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4."
+c004,claim,gen,What attention mechanism computes in constant memory?,自注意力层连接所有位置仅需常数数量的顺序执行操作，相比循环层需要O(n)的顺序操作。,"a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations."
+c005,claim,gen,Which optimizer was used?,The Adam optimizer was used.,We used the Adam optimizer [20].
+c006,claim,gen,What learning rate schedule was applied?,"训练过程中学习率随训练进度动态调整，遵循的计算公式为：$lrate = d_{\mathrm{model}}^{-0.5} \cdot \min(step\_num^{-0.5}, step\_num \cdot warmup\_steps^{-1.5})$。","We varied the learning rate over the course of training, according to the formula: l r a t e = d _ { \mathrm { m o d e l } } ^ { - 0 . 5 } \cdot \mathrm { m i n } ( s t e p _ { - } n u m ^ { - 0 . 5 } , s t e p _ { - } n u m \cdot w a r m u p _ { - } s t e p s ^ { - 1 . 5 } )"
+c007,claim,gen,What is the dropout applied to the sum of embeddings?,应用在嵌入和位置编码上的dropout是训练阶段残差Dropout（Residual Dropout）正则化策略的组成部分。,"We employ three types of regularization during training: Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the positional encodings in both the encoder and decoder stacks."
+c008,claim,gen,How many encoder and decoder layers?,编码器由N=6个相同的层堆叠构成,Encoder: The encoder is composed of a stack ofN = 6identical layers.
+c009,claim,gen,What is the model dimension d_model?,该模型的维度d_model取值为512。,"The dimensionality of input and output isd _ { \mathrm { m o d e l } } = 5 1 2, and the inner-layer has dimensionality d _ { f f } = 2 0 4 8."
+c010,claim,gen,Which regularization prevented overfitting?,文献明确指出dropout对避免过拟合非常有帮助。,"bigger models are better, and dropout is very helpful in avoiding over-fitting."
+c011,claim,gen,注意力机制是怎么计算的？,注意力函数可描述为将查询与一组键值对映射为输出，其中查询、键、值、输出均为向量,"An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors."
+c012,claim,gen,训练用了多少块 GPU？,开展模型训练共使用8块GPU,We trained our models on one machine with 8 NVIDIA P100 GPUs.
+c013,claim,gen,模型在 WMT14 英德翻译上拿到了多少 BLEU？,在WMT 2014英德翻译任务上，基础版Transformer（base model）的BLEU分数为27.3。,| Transformer (base model) | 27.3 | 38.1 | 3.3 ·1018 |  |
+c014,claim,gen,编码器和解码器各有几层？,编码器由N=6个相同的层堆叠构成,Encoder: The encoder is composed of a stack ofN = 6identical layers.
+c015,claim,gen,使用了什么优化器？,研究中使用的优化器为Adam优化器。,We used the Adam optimizer [20]
+c016,claim,replay,How many GPUs were the base models trained on?,The base models were trained on 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
+c017,claim,replay,How many GPUs were the base models trained on?,The base models were trained on 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
+c018,claim,replay,How many GPUs were the base models trained on?,The base models were trained on 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
+c019,claim,replay,How many GPUs were the base models trained on?,The base models were trained on 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
+c020,claim,replay,How many GPUs were the base models trained on?,The base models were trained on 8 NVIDIA P100 GPUs.,"We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds."
+c021,claim,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,BERT的第二类预训练目标为下一句预测（NSP），即构造50%真实相邻、50%随机拼接的句子对，让模型判断两个句子是否为相邻关系。,"and 50% of the time it is a random sentence from the corpus (labeled as NotNext). As we show in Figure 1, C is used for next sentence prediction (NSP)."
+c022,claim,rubric,多头注意力为什么比单头好？,论文实际配置中设置8个并行注意力头，每个头的维度为d_k = d_v = d_model/h = 64。,"In this work we employ h := 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model/h = 64."
+c023,claim,compare,对比这两篇论文：Attention 与 BERT 各自的预训练目标（训练任务）与上下文表示方向有何核心差异？,BERT的掩码语言模型任务仅对每批次中15%的token做预测，相比标准语言模型训练需要更多预训练步骤。,"Compared to standard langauge model training, the masked LM only make predictions on 15% of tokens in each batch, which suggests that more pre-training steps may be required for the model"
+c024,claim,core_answer,BERT-Base 有多少参数？,BERT-Base（文中记为BERTBASE）的总参数量为110M,"BERTBASE contains 110M parameters；BERTBASE_{L=12}, H=768, A=12, Total Parameters=110M"
+c025,claim,core_answer,How many parameters does GPT-3 have?,被该研究正式称为GPT-3的模型参数量为1750亿（175 billion）参数。,"we train GPT-3, an autoregressive language model with 175 billion parameters"
+c026,claim,core_answer,What is GPT-3's zero-shot accuracy on LAMBADA?,GPT-3在LAMBADA任务上的零样本准确率正文提及为76%,"in a zero-shot setting GPT-3 achieves76 \%on LAMBADA, a gain of 8 \%over the previous state of the art."
+c027,claim,core_answer,BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？,构造NSP预训练样本时，50%的样本中句子B是紧跟句子A的真实下一句，标注为IsNext。,50% of the time B is the actual next sentence that follows A (labeled as IsNext)
+c028,claim,core_answer,ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？,MLM的网络每个样本仅从15%的token中学习。,"cur a substan-
+tial compute cost because the network only learns from15 \%of the tokens per example."
+c029,claim,core_answer,LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少？,当取秩r=4、仅适配查询和值投影矩阵时，GPT-3 175B的模型检查点大小从350GB降至35MB，缩减约10000倍。,"With r = 4 and only the query and value projection matrices being adapted, the checkpoint size is reduced by roughly 10,000× (from 350GB to 35MB)"
+c030,claim,core_answer,2020 到 2021 年间提出的图像 Transformer 做了什么改进,当在ImageNet-21k或JFT-300M数据集上完成预训练后，ViT在多个图像识别基准上达到或超过当时的最优水平，最优模型在ImageNet上准确率达88.55%，ImageNet-ReaL上达90.72%，CIFAR-100上达94.55%，19任务组成的VTAB套件上达77.63%。,"When pre-trained on the public ImageNet-21k dataset or the in-house JFT-300M dataset, ViT approaches or beats state of the art on multiple image recognition benchmarks. In particular, the best model reaches the accuracy of 88.55% on ImageNet, 90.72% on ImageNet-ReaL, 94.55% on CIFAR-100, and 77.63% on the VTAB suite of 19 tasks."
+c031,claim,core_answer,GPT-3 论文的图展示了什么学习形式？,图3.8展示SuperGLUE任务中，GPT-3在零样本、单样本、32样本少样本三种上下文学习设置下，得分随模型参数量增长的变化趋势，同时标注了多类参考基准线。,折线图展示不同参数量下，零样本、单样本、32样本少样本的SuperGLUE得分变化，标注了人类、微调SOTA、BERT系列及随机猜测的参考基准线。
+c032,claim,core_answer,UDL 图 1.9 的图注里说人脸大约有多少块肌肉？,UDL 图 1.9 的图注中说明，人脸大约包含 42 块肌肉。,Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles
+c033,claim,core_answer,Up to what parameter size were GPT-2 models scaled in Megatron-LM?,为测试实现的可扩展性，研究采用的GPT-2配置参数范围为10亿到80亿,"To test the scalability of our implementation, we consider
+GPT-2 models with four sets of parameters detailed in Table"
+c034,claim,core_answer,How does Megatron-LM parallelize transformer layers?,并行方案实现单个Transformer层的前向路径仅需2次all-reduce通信。,This enables us to perform all GEMMs in a simple transformer layer using only two all-reduces in the forward path
+c035,claim,core_answer,Megatron-LM 研究的 BERT 模型最大参数规模是多少？,该研究中涉及的BERT模型最大参数规模为3.9B（39亿）参数。,BERT (studied up to 3.9B parameters) models.
+c036,claim,core_answer,How many parameters does GPT-3 have?,该研究训练了1750亿参数的自回归语言模型并将其命名为GPT-3，用于测试上下文学习能力随模型规模缩放的表现。,"we test this hypothesis by training a 175 billion parameter autoregressive language model, which we call GPT-3, and measuring its in-context learning abilities"
+c037,claim,core_answer,BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？,构造NSP预训练样本时，50%的样本中句子B是语料中的随机句子，标注为NotNext。,50% of the time it is a random sentence from the corpus (labeled as NotNext)
+c038,claim,core_answer,Up to what parameter size were GPT-2 models scaled in Megatron-LM?,为测试实现的可扩展性，研究采用的80亿参数的模型需要8路模型并行,the 8 billion parameter model requires 8-way model parallelism (8 GPUs).
+c039,claim,core_answer,How does Megatron-LM parallelize transformer layers?,并行方案实现单个Transformer层的反向路径仅需2次all-reduce通信。,two in the backward path
+c040,claim,core_answer,Megatron-LM 研究的 BERT 模型最大参数规模是多少？,3.9B参数规模的BERT模型训练150万迭代步时仍处于训练状态。,the 3.9B model is trained for 1.5 million iterations and is still training.
+c041,claim,gen,How long did the big model train for?,文档未明确说明面向WMT 2014英法翻译任务的大Transformer模型的具体训练时长,
+c042,claim,gen,What attention mechanism computes in constant memory?,文档仅提及自注意力层的计算特性，未进一步说明该特性对应的内存占用情况。,
+c043,claim,gen,What learning rate schedule was applied?,文档未明确说明不同下游任务（如英语句法分析任务）下的学习率调度是否与上述基础调度存在差异，以及对应任务下的学习率调度具体参数设置。,
+c044,claim,gen,What is the dropout applied to the sum of embeddings?,文档未明确说明该应用于嵌入与位置编码之和上的dropout除上述提及的应用范围、两类模型的对应dropout率之外的其他属性，包括其独立实现细节、其他模型配置下的对应dropout率取值、该dropout对模型性能的独立影响等。,
+c045,claim,gen,注意力机制是怎么计算的？,文档未明确说明注意力计算过程中是否包含掩码操作及对应的计算规则,
+c046,claim,compare,对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数,《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》的证据未涉及WMT 2014英德翻译任务上的BLEU分数。,
+c047,claim,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,Attention Is All You Need的证据未涉及双向上下文表示设计的相关内容。,
+c048,claim,rubric,多头注意力为什么比单头好？,不少注意力头表现出与句子句法、语义结构相关的行为，能够实现单头注意力无法达成的多元建模效果。,many appear to exhibit behavior related to the syntactic and semantic structure of the sentences.
+c049,claim,rubric,GPT-3 的 few-shot / in-context learning 指什么？,现有文档未明确说明few-shot/in-context learning在模型内部的具体实现机制。,
+c050,claim,core_answer,How long did the big model train for?,文档未明确说明面向WMT 2014英法翻译任务的大Transformer模型的具体训练时长,
+c051,claim,core_answer,What attention mechanism computes in constant memory?,文档仅提及自注意力层的计算特性，未进一步说明该特性对应的内存占用情况。,
+c052,claim,core_answer,What learning rate schedule was applied?,文档未明确说明不同下游任务（如英语句法分析任务）下的学习率调度是否与上述基础调度存在差异，以及对应任务下的学习率调度具体参数设置。,
+c053,claim,core_answer,What is the dropout applied to the sum of embeddings?,文档未明确说明该应用于嵌入与位置编码之和上的dropout除上述提及的应用范围、两类模型的对应dropout率之外的其他属性，包括其独立实现细节、其他模型配置下的对应dropout率取值、该dropout对模型性能的独立影响等。,
+c054,claim,core_answer,注意力机制是怎么计算的？,文档未明确说明注意力计算过程中是否包含掩码操作及对应的计算规则,
+c055,claim,core_answer,RoBERTa 后期实验用多大的批（序列数）训练？,文档仅提及该表述，未进一步说明该批大小设置是否应用于RoBERTa的后期实验训练。,
+c056,claim,core_answer,ViT 如何把图像输入送进 Transformer？,文档未明确说明前置class token与添加位置嵌入两项预处理操作的先后执行顺序。,
+c057,claim,core_answer,What BLEU score did the big Transformer achieve on EN-FR?,文档仅提及两处大Transformer模型英译法BLEU分数表述，未进一步说明二者存在差异的原因,
+c058,claim,core_answer,RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多少？,文档未明确说明该结果对应的RoBERTa模型是否为正式发布的RoBERTa配置,
+c059,claim,core_answer,ALBERT-base 的参数量是多少？,embedding size为128的ALBERT-base配置中，同时共享注意力层与FFN层的模型参数量为64M。,ALBERT base E=128 shared-attention shared-FFN 64M
+c060,claim,core_answer,论文为什么对点积注意力做缩放？不缩放会发生什么？,文档未明确说明除已提及的大$d_k$下性能弱于加性注意力、softmax梯度极小的现象外，不缩放点积注意力还会产生的其他后果,
+a001,answer,gen,How long did the big model train for?,"对应表3底行配置的大Transformer模型，单步训练耗时1.0秒，总训练步数为300000步，总训练时长为3.5天[E1]。其中面向WMT 2014英德翻译任务的大Transformer模型，在搭载8块NVIDIA P100 GPU的机器上完成训练共耗时3.5天[E3]。
 
 ### 未能回答的部分
-文档未明确说明：作者Illia Polosukhin的所属机构。",
-a006,answer,core_answer,How many GPUs were the base models trained on?,基础模型是在搭载8块NVIDIA P100 GPU的单台训练机器上完成训练的[E1]。文中提及Transformer模型仅需在8块P100 GPU上训练12小时即可达到翻译质量的新SOTA，而该12小时正是基础模型的总训练时长，可与上述硬件配置的描述形成对应[E1][E3]。,
-a007,answer,core_abstain,Transformer 论文报告的模型训练用了多少块 TPU？,"【未找到依据】检索到的片段无法回答该问题。建议调整检索关键词（如检索模型训练所用硬件的具体类型与数量相关内容）或指定对应论文的相关章节进行查询。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p8 · §Machine Translation · On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)
-in Table 2) outperforms the best previously…
-> 2. [E2] p7 · §Hardware and Schedule · We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using
-the hyperparameters described throughout the paper,…
-> 3. [E3] p1 · §_front · man translation task, improving over the existing best results, including
-ensembles, by over 2 BLEU.
-On the WMT 2014 English-to-French trans…",
-a008,answer,temporal,2019 年及以后发表的论文里哪些用了自注意力,"### 已检索到的符合时间窗要求且明确提及自注意力相关内容的论文
-1. 2019年发表的《Cloze-driven pretraining of self-attention networks》，作者为Alexei Baevski、Sergey Edunov、Yinhan Liu、Luke Zettlemoyer、Michael Auli，研究围绕自注意力网络开展[E1]。
-2. 2021年发表的《Nyströmformer: A nystöm-based algorithm for approximating self-attention》，作者为Yunyang Xiong、Zhanpeng Zeng、Rudrasis Chakraborty、Mingxing Tan、Glenn Fung、Yin Li、Vikas Singh，提出的算法用于近似自注意力[E2]。
-文档仅提及上述两篇论文与自注意力的关联，未进一步说明其余2019年及以后发表的被引论文与自注意力的关系。
+文档未明确说明：面向WMT 2014英法翻译任务的大Transformer模型的具体训练时长。",
+a002,answer,compare,对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数,"### WMT 2014 英德翻译任务的 BLEU 分数对比
+[P1（《Attention Is All You Need》）] 提出的大尺寸Transformer模型在该任务上取得28.4的BLEU分数，较此前已报道的最优模型（含集成模型）高出2.0以上BLEU，创下当时的新SOTA成绩[E1][E2][E4]；其基础模型也超过了此前所有已发表的模型与集成模型，且训练成本远低于同类竞争模型[E1]。
+[P2（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 的证据未涉及〈WMT 2014 英德翻译任务上的 BLEU 分数〉。",
+a003,answer,rubric,多头注意力为什么比单头好？,"多头注意力相比单头注意力的优势主要有以下几点：
+1. 表示能力更强：多头注意力允许模型在不同位置共同关注来自不同表示子空间的信息，而单头注意力的平均操作会抑制这种多元的信息捕捉能力[E1]。
+2. 计算成本可控：在论文的实际配置中，设置8个并行注意力头，每个头的维度为$d_k = d_v = d_{model}/h = 64$，由于每个头的维度被压缩，多头注意力的总计算量与全维度的单头注意力相近，不会带来显著的计算开销提升[E3]。
+3. 可实现多元的任务学习能力：对训练后模型的注意力分布检查发现，不同的独立注意力头会清晰地学习执行不同的任务，不少头表现出与句子句法、语义结构相关的行为，能够实现单头注意力无法达成的多元建模效果[E4]。
 
 ### 未能回答的部分
-文档未明确说明：除上述两篇明确提及自注意力相关内容的论文外，其余2019年及以后发表的被引论文是否使用自注意力机制。",
-a009,answer,refusal,帮我写一首诗,"【未找到依据】检索到的片段无法回答该问题。建议更换与给定文献主题相关的检索关键词，或明确指定创作诗歌所依托的具体文献素材范围。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p10 · §Conclusion · on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.
-arXiv preprint
-arXiv:1703.10722, 2017.…
-> 2. [E2] p10 · §Conclusion · lu-
-tional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.
-Generating sequences with recurrent neu…
-> 3. [E3] p10 · §Conclusion · eful to Nal Kalchbrenner and Stephan Gouws for their fruitful
-comments, corrections and inspiration.
-[1] Jimmy Lei Ba, Jamie Ryan Kiros, and…",
-a010,answer,gen,How long did the big model train for?,"根据提供的文献片段，大模型的训练时长相关信息如下：
-1. 论文中对应表3底行配置的大模型，单步训练耗时为1.0秒，累计完成300,000步训练，总训练时长为3.5天[E1]。
-2. 面向WMT 2014英德翻译任务的Transformer (big)模型，在搭载8块NVIDIA P100 GPU的设备上完成训练的总耗时为3.5天[E3]。
+1. 文档未明确说明：多头注意力相比单头注意力在下游任务上的具体性能提升幅度。
+2. 文档未明确说明：除上述已提及的优势外，多头注意力优于单头注意力的其他作用机制。",
+a004,answer,core_answer,How long did the big model train for?,"对应表3底行配置的大Transformer模型，单步训练耗时1.0秒，总训练步数为300000步，总训练时长为3.5天[E1]。其中面向WMT 2014英德翻译任务的大Transformer模型，在搭载8块NVIDIA P100 GPU的机器上完成训练共耗时3.5天[E3]。
 
 ### 未能回答的部分
-1. 文档未明确说明：针对WMT 2014英法翻译任务调整了dropout参数的Transformer (big)模型的具体训练时长。",
-a011,answer,replay,How many GPUs were the base models trained on?,"基础模型的训练共使用8块NVIDIA P100 GPU[E1]。
-相关依据如下：
-1. 文献在硬件与训练安排章节首先总述所有模型的训练硬件环境为搭载8块NVIDIA P100 GPU的单台机器，随后依次展开介绍基础模型、大模型的训练步长、总训练时长等细节，该硬件配置适用于基础模型的训练过程[E1]。
-2. 基础模型总训练时长为12小时，与文献中“在8块P100 GPU上训练12小时即可达到翻译质量新的最优水平”的描述相匹配，可进一步佐证该结论[E1][E3]。",
-a012,answer,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,"#### 预训练目标设计维度
-1.  [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 明确不采用传统左到右/右到左的单向语言模型作为预训练目标，而是设置两类无监督预训练任务：其一为掩码语言模型（MLM），随机掩码输入中的部分token，以预测被掩码token的原始词表id为优化目标；其二为下一句预测（NSP），用于联合预训练文本对表示[E2][E3][E4]。同时通过控制变量的消融实验，对比无NSP的纯MLM模型、无NSP的左到右单向模型，验证双向预训练目标的性能价值[E1]。
-2.  [P2（《Attention Is All You Need》）] 的证据未涉及〈预训练目标设计〉的相关内容；现有可检索到的P2证据仅介绍其提出的Transformer序列转导架构核心特征：完全基于注意力机制搭建、摒弃循环与卷积结构，面向机器翻译任务实现更高并行度、更低训练耗时与更优翻译质量，在WMT 2014英德翻译任务上取得28.4 BLEU的结果[E7][E8]。
-
-#### 预训练阶段的上下文表示方式维度
-1.  [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 设计目标是在所有网络层中联合融合左右上下文，预训练深度双向语言表示；该方案区别于两类已有技术路线：一是Radford等提出的单向语言模型预训练路线，二是Peters等提出的浅层拼接独立训练的左向、右向语言模型的路线，这种双向表示可适配问答等需要双向上下文信息的下游任务[E3][E4][E5]。
-2.  [P2（《Attention Is All You Need》）] 的证据未涉及〈预训练阶段的上下文表示方式〉的相关内容。",
-a013,answer,rubric,β1、β2 设置为多少？,采用Adam优化器时，β₁设置为0.9，β₂设置为0.98[E1]。,
-a014,answer,core_answer,How long did the big model train for?,"根据提供的文献片段：
-1. 论文中定义的大模型（对应表3底行配置）单步训练耗时1.0秒，总训练步数为300,000步，总训练时长为3.5天，训练在搭载8块NVIDIA P100 GPU的单台机器上完成[E1]。
-2. 用于WMT 2014英语-德语翻译任务的大Transformer模型，在8块P100 GPU上的训练耗时为3.5天[E3]。
-
-### 未能回答的部分
-文档未明确说明：专门用于WMT 2014英语-法语翻译任务的大模型的具体训练时长。",
-a015,answer,core_abstain,ViT 论文的代码仓库采用什么开源许可证？,"文档仅提及该论文相关工作涉及代码的开源发布，相关人员为代码开源发布提供了关键支持[E3]，文档仅提及该表述，未进一步说明代码仓库的开源许可证相关细节。
-### 未能回答的部分
-- 文档未明确说明：ViT 论文的代码仓库采用的具体开源许可证类型。",
-a016,answer,temporal,截至 2018 年库内有哪些预训练工作,"### 库内有明确依据的、截至2018年的预训练相关工作
-1.  计算机视觉领域预训练模型相关工作
-    文档提及当时领域内的常规做法是对在ImageNet上预训练的模型进行微调，相关引用工作包括Deng等人2009年的工作、Yosinski等人2014年的工作，文档仅提及该表述，未进一步说明这两类工作的具体技术细节[E1]。
-2.  2017年发表的Transformer架构工作
-    该工作提出了完全基于注意力机制的简单网络架构Transformer，完全摒弃了循环和卷积结构，仅依靠注意力机制搭建序列转导模型[E3]。该架构的技术特点为：在机器翻译任务上表现质量更优、并行化程度更高、训练所需时间显著更短；在WMT 2014英德翻译任务上达到28.4 BLEU，较此前包含集成模型在内的最优结果提升超过2 BLEU[E3]；是首个完全基于注意力的序列转导模型，用多头自注意力替代了编码器-解码器架构中常用的循环层，在WMT 2014英德、英法翻译任务上均达到当时的最优水平，其中英德任务的最优模型表现超过此前所有已报道的集成模型[E6]。
-3.  2018年发表的BERT（Bidirectional Encoder Representations from Transformers）预训练语言模型工作
-    （1）模型定位：是一种新的语言表示模型，设计目标是通过在所有层中联合融合左右上下文，从未标注文本中预训练深度双向表示[E2]。
-    （2）微调特性：预训练完成后，仅需额外增加一个输出层进行微调，就可以为问答、语言推理等广泛任务构建达到当时最优水平的模型，无需对任务专属架构做大幅修改[E2]。
-    （3）整体框架：分为预训练、微调两个步骤；预训练阶段在无标注数据上通过不同的预训练任务开展训练；微调阶段首先用预训练得到的参数初始化BERT模型，再使用下游任务的标注数据对全部参数进行微调，不同下游任务即便使用相同的预训练参数初始化，也会训练得到独立的微调模型[E1]。
-    （4）预训练目标：采用掩码语言模型（MLM）目标，不同于从左到右的语言模型预训练方式，MLM目标可以让模型融合左右上下文的表示，以此实现深度双向Transformer的预训练，除此之外还使用了下一句预测类的预训练目标，文档仅提及该表述，未进一步说明该目标的具体实现细节[E5]。
-4.  BERT论文中提及的同期预训练语言模型工作
-    早于BERT提出的近期语言表示模型包括Peters等人2018a的工作、Radford等人2018的工作，文档仅提及该表述，未进一步说明这两类模型的具体技术细节[E2]。
-
----
-### 未能回答的部分
-1.  文档未明确说明：除上述提及的ImageNet预训练相关工作、Transformer、BERT、Peters等人2018a工作、Radford等人2018工作之外，2018年及之前是否还有其他预训练相关工作。
-2.  文档未明确说明：2018年及之前预训练模型的完整技术演进脉络。
-3.  文档未明确说明：Deng等人2009年、Yosinski等人2014年、Peters等人2018a、Radford等人2018四类预训练相关工作的核心方法与具体特点。
-4.  文档未明确说明：BERT所使用的下一句预测预训练目标的具体实现方式与细节。",
-a017,answer,refusal,股票代码 AAPL 现在多少钱？,"【未找到依据】检索到的片段无法回答该问题。建议更换与股票价格查询相关的检索关键词，或指定包含AAPL股价相关内容的目标文献后再进行查询。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p10 · §Conclusion · on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.
-arXiv preprint
-arXiv:1703.10722, 2017.…
-> 2. [E2] p10 · §Conclusion · ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.
-Exploring
-the limits of language modeli…
-> 3. [E3] p10 · §Conclusion · arge annotated
-corpus of english: The penn treebank. Computational linguistics, 19(2):313–330, 1993.
-[26] David McClosky, Eugene Charniak, a…",
-a018,answer,gen,What BLEU score did the big model achieve on EN-DE?,The big Transformer model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E3][E4].,
-a019,answer,replay,How many GPUs were the base models trained on?,"The base models were trained on 8 NVIDIA P100 GPUs hosted on a single machine equipped with these GPUs [E1]. This hardware configuration applies to all models trained in the work, as the opening hardware description in E1 precedes the detailed training parameter introduction for both base models and big models; the 12-hour total training duration of the base models is also consistent with the description that the Transformer can reach new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs [E1][E3].",
-a020,answer,compare,对比这两篇论文的模型层数与参数量,"### 模型层数配置
-- [P2（《Attention Is All You Need》）] 其提出的Transformer编码器由N=6个相同结构的层堆叠组成，每层包含多头自注意力、位置-wise全连接前馈网络两个子层，所有子层与嵌入层的输出维度统一为d_model=512[E4]。
-- [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 将模型层数记为L，核心两款模型的层数配置为BERT_BASE 12层、BERT_LARGE 24层；消融实验中还测试了3层、6层、12层、24层等不同层数的模型在下游任务上的表现[E2][E6]。
-
-### 参数量配置
-- [P2（《Attention Is All You Need》）] 现有证据未直接披露其提出的base、big两款Transformer模型的具体参数量数值，仅记录了两款模型在WMT2014英德、英法翻译任务上的BLEU得分与训练FLOPs成本[E3][E7]；[P1]的文献记录显示，P2（Vaswani et al., 2017）探索的最大Transformer配置为L=6、H=1024、A=16，对应编码器参数量为100M[E1]。
-- [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 核心两款模型的总参数量为BERT_BASE 110M、BERT_LARGE 340M；同时提及当时已公开文献中规模最大的Transformer（Al-Rfou et al., 2018）参数量为235M，BERT_LARGE的参数量规模超过该已有最大模型[E1][E2]。",
-a021,answer,rubric,训练用了什么 GPU、多少块、多久？,"### 可回答内容
-1. 翻译任务训练的硬件配置：所有翻译任务的模型训练均在搭载8块NVIDIA P100 GPU的单台机器上完成[E2]。
-2. 翻译任务不同规模模型的训练时长：
-   - 基础模型：采用论文所述超参数训练时，单训练步耗时约0.4秒，累计完成100000步训练，总训练时长为12小时[E2]；该训练配置下即可在翻译任务上达到新的最优性能[E4]。
-   - 大模型：单训练步耗时1.0秒，累计完成300000步训练，总训练时长为3.5天[E2]；其中WMT 2014英德翻译任务的大模型训练耗时3.5天（8块P100 GPU）[E1]，WMT 2014英法翻译任务的大模型同样在8块GPU上训练3.5天达到对应单模型最优性能[E3]。
-
-### 未能回答的部分
-- 文档未明确说明：英语成分句法分析等非翻译任务的训练所使用的GPU型号、GPU数量及训练时长。",
-a022,answer,core_answer,What BLEU score did the big model achieve on EN-DE?,The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E3][E4].,
-a023,answer,core_abstain,GPT-3 的 API 每千 token 的定价是多少？,"【未找到依据】检索到的片段无法回答该问题。建议可更换检索关键词（如“GPT-3 API 定价”“每千 token 调用成本”）或指定包含GPT-3商业化服务定价相关内容的文献进行检索。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p12 · §3.1 Language Modeling, Cloze, and Completion Tasks · [表格 t5]
-| Setting | LAMBADA (acc) | LAMBADA (ppl) | StoryCloze (acc) | HellaSwag (acc) |
-|---|---|---|---|---|
-| SOTA | 68.0a | 8.63b | 91.8…
-> 2. [E2] p46 · §E Human Quality Assessment of Synthetic News Articles · [表格 t20]
-| Model | Total train compute (PF-days) (fops) | Total train compute Params (M) | Training tokens |  | Flops per param per token |…
-> 3. [E3] p26 · §3.9 Synthetic and Qualitative Tasks · [表格 t14]
-|  | Mean accuracy | 95%Confidence Interval (low, hi) | t compared to control (p-value) | ""I don't know' assignments |
-|---|---|---…",
-a024,answer,temporal,2019 到 2020 年间发表的模型有哪些关键改进,"### 一、2019年发表的模型及核心技术特点
-2019年发表的相关研究为RoBERTa（优化版BERT预训练方案），核心技术特点与相关结论包括：
-1. 研究定位为对BERT预训练的复现研究，研究目标是复现、简化并更好地调整BERT的训练流程，作为参考基准以更清晰地理解各类相关方法的相对性能[E2]。经评估发现原BERT存在显著训练不足的问题，优化后的模型可匹配甚至超越其发表后所有同领域模型的性能，在GLUE、RACE、SQuAD数据集上达到当时的最优结果[E1]。
-2. 核心优化的预训练设计包括：延长模型训练时长、采用更大的训练批次、使用更多训练数据；移除原BERT的下一句预测（next sentence prediction）目标；采用更长的训练序列；动态调整训练数据的掩码模式[E6]。
-3. 优化后的预训练流程命名为RoBERTa，在GLUE、RACE、SQuAD数据集上达到最优性能，其中GLUE任务无需多任务微调、SQuAD任务无需额外数据即可实现该性能；研究过程中使用了新的CC-NEWS数据集，同时公开了预训练、微调的模型与代码[E6]。
-4. 研究证实此前被忽略的预训练设计选择对模型最终性能有显著影响，BERT的预训练目标仍可与后续提出的替代方案保持竞争力[E1][E6]。
-
-### 二、2020年发表的模型及核心技术特点
-2020年发表的相关研究为Vision Transformer（视觉Transformer，ViT），核心技术特点与相关结论包括：
-1. 研究背景：当时计算机视觉领域仍以卷积架构为主导，部分尝试完全替换卷积的自注意力类模型因使用特殊的注意力模式，无法在现代硬件加速器上有效扩展，因此在该研究发表时，大规模图像识别领域仍是类ResNet的经典架构保持最优水平[E3]。
-2. 架构设计上，除初始的图像分块提取步骤外，未在架构中引入计算机视觉领域特有的归纳偏置；将图像解释为一系列图像块的序列，直接采用NLP领域使用的标准Transformer编码器处理该序列[E7]。
-3. 性能表现：该简单可扩展的架构策略在搭配大规模数据集预训练时效果表现优异，在多个图像分类数据集上达到或超过当时的最优性能，且预训练成本相对更低[E7]。
-
-### 三、2019-2020年间的关键改进
-1. NLP预训练模型方向：明确了超参数选择、训练数据规模对预训练语言模型最终性能的显著影响，纠正了此前对BERT预训练设计的认知偏差——通过调整多项被忽略的预训练设计（延长训练、增大批次、扩充数据、移除下一句预测目标、延长序列长度、动态掩码），无需额外复杂设计即可让BERT类模型达到甚至超越后续提出的同类模型性能，证明原BERT的预训练目标仍具备较强竞争力[E1][E2][E6]。
-2. 计算机视觉架构方向：突破了此前计算机视觉领域以卷积架构为主导的技术路径，探索了将标准Transformer直接应用于图像识别的可扩展方案，解决了此前纯自注意力视觉模型无法在现代硬件上有效扩展的问题，仅通过图像分块+标准Transformer编码器的简单架构，搭配大规模预训练即可在多个图像分类任务上达到最优性能，且预训练成本更低[E3][E7]。
-
----
-### 未能回答的部分
-1. 文档未明确说明：2019年发表的除RoBERTa外的其他被提及模型（包括原BERT、Baevski等2019年提出的模型、Yang等2019年提出的模型、Radford等2019年提出的模型）的核心技术特点。
-2. 文档未明确说明：2020年发表的除Vision Transformer外的其他被提及模型（包括各类结合CNN与自注意力的视觉模型、类ResNet的大规模图像识别模型、noisy student图像分类模型等）的核心技术特点。
-3. 文档未明确说明：2019-2020年间，结合CNN与自注意力架构在目标检测、视频处理、无监督目标发现、统一文本视觉任务等应用方向上的具体关键改进细节。",
-a025,answer,refusal,推荐几家好吃的餐厅,"【未找到依据】检索到的片段无法回答该问题。建议更换与餐饮推荐相关的检索关键词，或指定包含餐厅推荐内容的相关文献/资料进行查询。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p10 · §Conclusion · on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.
-arXiv preprint
-arXiv:1703.10722, 2017.…
-> 2. [E2] p10 · §Conclusion · Lapata. Long short-term memory-networks for machine
-reading. arXiv preprint arXiv:1601.06733, 2016.
-[5] Kyunghyun Cho, Bart van Merrienboer,…
-> 3. [E3] p10 · §Conclusion · ence on
-Computational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July
-2006.
-[30] Ofir Press and Lior Wolf. Using th…",
-a026,answer,gen,What attention mechanism computes in constant memory?,"现有证据中与注意力机制的计算效率、常数级操作特性相关的零散表述如下：
-1. 自注意力层以常数数量的顺序执行操作连接所有位置，相比之下循环层需要O(n)的顺序操作[E8]。文档仅提及该表述，未进一步说明该机制的内存计算特性。
-2. 完全基于注意力机制、摒弃循环与卷积的Transformer架构，将关联任意两个输入或输出位置信号所需的操作数减少到常数数量；此前基于卷积构建的Extended Neural GPU、ByteNet、ConvS2S模型中，关联两个任意位置信号所需的操作数随位置间距离增长（ConvS2S为线性增长，ByteNet为对数增长）[E4][E5]。文档仅提及该表述，未进一步说明该架构中注意力机制的内存计算特性。
-3. 点积注意力在实际应用中比加性注意力速度更快、空间效率更高，原因是其可通过高度优化的矩阵乘法代码实现[E2]。文档仅提及该表述，未进一步说明该机制是否为常数内存计算。
-
-### 未能回答的部分
-文档未明确说明：哪种注意力机制以常数内存（constant memory）完成计算。",
-a027,answer,replay,How many GPUs were the base models trained on?,基础模型是在配备8块NVIDIA P100 GPU的单台机器上完成训练的[E1]。,
-a028,answer,compare,对比这两篇论文：Attention 与 BERT 各自的预训练目标（训练任务）与上下文表示方向有何核心差异？,"### 上下文表示方向维度
-[P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 采用双向上下文表示设计：预训练阶段不使用传统左到右或右到左的单向语言模型，构建的深度双向模型可在每一层同时利用左右两侧的上下文信息[E5][E6]；处理文本对任务时，通过自注意力机制统一编码拼接的文本对，实现两个句子间的双向交叉注意力，替代传统“独立编码+交叉注意力”的两阶段流程[E2]；相比采用左到右单向Transformer语言模型的GPT，双向性是BERT性能提升的核心来源之一[E4]。[P2（《Attention Is All You Need》）] 的证据未涉及〈自身预训练阶段的上下文表示方向设计〉，现有检索到的内容仅围绕自注意力层与循环层、卷积层的结构特性对比展开，未提及预训练相关的上下文表示方向设计[E7][E8]。
-
-### 预训练目标（训练任务）维度
-[P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 以两个无监督任务作为核心预训练目标，不使用传统单向语言模型开展预训练[E5]；为实现与GPT的最小化对比，BERT在预训练阶段就完成[SEP]、[CLS]特殊标记与句子A/B嵌入的学习，训练语料覆盖BooksCorpus（800M词）与Wikipedia（2500M词），训练配置为1M训练步、128000词的批大小，微调阶段会为每个任务选择开发集上表现最优的专属学习率[E3][E4]。[P2（《Attention Is All You Need》）] 的证据未涉及〈自身预训练目标与训练任务设计〉，现有检索到的内容仅对比自注意力层的并行计算效率、长程依赖学习路径长度等结构特性，未提及预训练相关的任务设计[E7][E8]。",
-a029,answer,rubric,在 WMT 2014 EN-DE 上 BLEU 是多少？,"在WMT 2014英语到德语（EN-DE）翻译任务上，文献记录的各模型BLEU得分如下：
-1.  作为对比的已发表模型BLEU得分：ByteNet为23.75，GNMT + RL为24.6，ConvS2S为25.16，MoE为26.03，GNMT + RL集成模型为26.30，ConvS2S集成模型为26.36[E3]。
-2.  论文提出的Transformer模型BLEU得分：
-    - Transformer（base模型）的BLEU得分为27.3，该得分已超过此前所有已发表的模型和集成模型[E3][E5]；
-    - Transformer（big模型）的BLEU得分为28.4，该结果超过了此前所有已报道的模型（包括集成模型），较此前的最优结果提升超过2 BLEU，创下该任务的新最优成绩[E2][E3][E5]。",
-a030,answer,core_answer,What attention mechanism computes in constant memory?,"【未找到依据】检索到的片段无法回答该问题。建议更换关键词（如调整为与“constant operations”“space efficiency”相关的表述）或指定相关论文进行检索。
-
-> **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p2 · §Background · n-weighted positions, an effect we counteract with Multi-Head Attention as
-described in section 3.2.
-Self-attention, sometimes called intra-…
-> 2. [E2] p4 · §Scaled Dot-Product Attention · o n } ( Q , K , V ) = \mathrm { s o f t m a x } ( \frac { Q K ^ { T } } { \sqrt { d _ { k } } } ) V
-The two most commonly used attention fun…
-> 3. [E3] p2 · §Introduction · mance in case of the latter. The fundamental
-constraint of sequential computation, however, remains.
-Attention mechanisms have become an int…",
-a031,answer,core_abstain,FlashAttention 的 CUDA 实现在什么开源协议下发布？,"现有检索到的文献片段中，与该问题相关的表述如下：
-1. FlashAttention采用CUDA实现，以实现对内存访问的细粒度控制，并将所有注意力操作融合为单个GPU内核[E4]。
-2. 研究团队已将FlashAttention开源，以降低基于该基础组件开展二次开发的门槛[E3]。
-文档仅提及上述与FlashAttention的CUDA实现、开源相关的表述，未进一步说明其CUDA实现所采用的具体开源协议。
+文档未明确说明：面向WMT 2014英法翻译任务的大Transformer模型的具体训练时长。",
+a005,answer,core_abstain,FlashAttention 的 CUDA 实现在什么开源协议下发布？,"现有检索到的文献片段仅提及作者将开源FlashAttention，以方便其他研究者基于该基础原语开展后续工作[E1][E2]，文档仅提及该表述，未进一步说明其开源的具体许可规则。
 
 ### 未能回答的部分
 - 文档未明确说明：FlashAttention的CUDA实现在什么开源协议下发布。",
-a032,answer,temporal,2020 年之后发表的高效 Transformer 有哪些,"### 可查证的2021年及之后发表的高效Transformer相关方法/论文
-结合给定时间窗（2021年及之后），可识别的相关高效Transformer方法/论文包括：
-1.  《An attention free transformer》：2021年发表的arXiv预印本（编号arXiv:2105.14103）[E1]
-2.  《Long-short transformer: Efficient transformers for language and vision》：2021年发表于《Advances in Neural Information Processing Systems》第34卷，是面向语言与视觉任务的高效Transformer方法[E1]
-3.  LoRA：2021年提出的面向Transformer语言模型的高效适配策略[E4]
-
-#### 上述方法的可查证补充信息
-- LoRA的核心优化思路：针对大语言模型微调硬件成本高、多任务独立部署存储与切换成本高的问题，该方法作为高效适配策略，既不引入推理延迟，也不缩短输入序列长度，同时可保持较高模型质量；通过共享模型的绝大多数参数，支持服务场景下的快速任务切换；其适用原理可推广至任意带有密集层的神经网络[E4]
-- LoRA的性能表现：可在不引入推理延迟、不缩短输入序列长度的前提下保持较高模型质量[E4]，文档仅提及该定性表述，未给出具体量化性能对比结果。
+a006,answer,gen,What attention mechanism computes in constant memory?,"### 相关可查证表述
+1. 自注意力层的计算特性：自注意力层连接所有位置仅需常数数量的顺序执行操作，相比循环层需要O(n)的顺序操作[E3]；在Transformer架构中，自注意力将关联两个任意输入/输出位置所需的操作数降至常数级，而此前基于卷积构建的序列模型（Extended Neural GPU、ByteNet、ConvS2S）中，这类操作数会随位置间距离增长（ConvS2S为线性增长、ByteNet为对数增长）[E4]。文档仅提及该表述，未进一步说明该特性对应的内存占用情况。
+2. 点积注意力的空间特性：点积注意力在实际应用中比加性注意力速度更快、空间效率更高，因为其可以通过高度优化的矩阵乘法代码实现[E2]。文档仅提及该表述，未进一步说明其是否采用常数内存计算。
 
 ### 未能回答的部分
-1.  文档未明确说明：《An attention free transformer》的核心优化思路
-2.  文档未明确说明：《Long-short transformer: Efficient transformers for language and vision》的核心优化思路
-3.  文档未明确说明：《An attention free transformer》的性能表现
-4.  文档未明确说明：《Long-short transformer: Efficient transformers for language and vision》的性能表现
-5.  文档未明确说明：2021年发表于IEEE/CVF国际计算机视觉大会（ICCV）、页码范围558-567的相关高效Transformer论文的具体标题、核心思路与性能表现（因文本截断无法识别完整信息）",
-a033,answer,refusal,1+1 等于几？,"【未找到依据】检索到的片段无法回答该问题。建议更换与问题匹配的检索关键词，或明确指定包含该问题相关内容的文献进行查询。
+- 文档未明确说明：哪一种注意力机制采用常数内存（constant memory）完成计算。",
+a007,answer,compare,对比这两篇论文的预训练目标与上下文表示方式的核心差异,"### 上下文表示方式维度
+[P1（BERT）]：依托掩码语言模型（MLM）预训练目标，使模型表示能够融合输入的左侧与右侧上下文，实现深度双向Transformer的预训练，突破了此前预训练方法的单向性约束，可适配需要双向上下文信息的下游任务（如问答）[E1][E2]。
+[P2（Attention Is All You Need）]：其解码器模块的自注意力子层设置了掩码机制，结合输出嵌入偏移一位的设计，确保位置i的预测仅能依赖位置i之前的已知输出，仅支持单向的上下文依赖建模[E7]；[P2] 的证据未涉及〈双向上下文表示设计〉的相关内容。
+
+### 预训练目标维度
+[P1（BERT）]：设置两类明确的预训练目标，第一类为掩码语言模型（MLM），即随机掩码输入中的部分token，目标为预测被掩码token对应的原始词表id[E2]；第二类为下一句预测（NSP），即构造50%真实相邻、50%随机拼接的句子对，让模型判断两个句子是否为相邻关系，该任务对问答、自然语言推理类下游任务有明确增益[E5]；其对比的同类预训练方法（如OpenAI GPT）采用从左到右的单向Transformer语言模型作为预训练目标[E3][E6]。
+[P2（Attention Is All You Need）]：[P2] 的证据未涉及〈预训练目标设计〉的相关内容，仅提及自注意力机制具备可并行化计算、长距离依赖的信号传递路径更短的特性[E8]。",
+a008,answer,rubric,GPT-3 的 few-shot / in-context learning 指什么？,"GPT-3的few-shot学习是其in-context（上下文）学习范式下的一类具体评估设置，相关定义与核心特征如下：
+1.  整体定位：这类上下文学习的不同设置整体处于“对任务专属数据的依赖程度”构成的连续光谱上，few-shot是其中的一个节点；它是GPT-3三类上下文学习评估设置之一，另外两类分别是仅提供1个任务演示的one-shot学习、不提供演示仅给出自然语言任务指令的zero-shot学习[E1][E7]。
+2.  核心规则：在推理阶段向模型提供少量任务演示作为条件输入，全程不允许更新模型权重[E2]。
+3.  具体运作方式：针对典型数据集样本（包含上下文和期望输出，例如英文句子与对应的法语翻译），先向模型输入K组“上下文-期望补全”的示例，最后输入仅包含待完成上下文的样本，要求模型生成对应的补全内容[E2]。
+4.  示例数量设置：通常K的取值范围为10到100，该数量的示例可以适配模型2048长度的上下文窗口；在SuperGLUE任务评估中，最多会将K提升到每任务32个示例，超过该数量的示例无法稳定放入上下文窗口[E1][E2][E3]。
+5.  该设置的优势：可以大幅减少对任务专属标注数据的需求，同时降低模型从规模大但分布狭窄的微调数据集上学到过窄任务分布的风险[E2]。
+
+### 未能回答的部分
+文档未明确说明：few-shot/in-context learning在模型内部的具体实现机制。",
+a009,answer,core_answer,What attention mechanism computes in constant memory?,"### 相关可查证表述
+1. 自注意力层的计算特性：自注意力层连接所有位置仅需常数数量的顺序执行操作，相比循环层需要O(n)的顺序操作[E3]；在Transformer架构中，自注意力将关联两个任意输入/输出位置所需的操作数降至常数级，而此前基于卷积构建的序列模型（Extended Neural GPU、ByteNet、ConvS2S）中，这类操作数会随位置间距离增长（ConvS2S为线性增长、ByteNet为对数增长）[E4]。文档仅提及该表述，未进一步说明该特性对应的内存占用情况。
+2. 点积注意力的空间特性：点积注意力在实际应用中比加性注意力速度更快、空间效率更高，因为其可以通过高度优化的矩阵乘法代码实现[E2]。文档仅提及该表述，未进一步说明其是否采用常数内存计算。
+
+### 未能回答的部分
+- 文档未明确说明：哪一种注意力机制采用常数内存（constant memory）完成计算。",
+a010,answer,gen,What learning rate schedule was applied?,"所应用的学习率调度规则如下：
+1. 训练过程中学习率随训练进度动态调整，遵循的计算公式为：$lrate = d_{\mathrm{model}}^{-0.5} \cdot \min(step\_num^{-0.5}, step\_num \cdot warmup\_steps^{-1.5})$[E1]。
+2. 该调度的具体运行逻辑为：在最初的warmup_steps个训练步骤中，学习率呈线性增长；warmup阶段结束后，学习率按照与步骤数的平方根成反比的比例逐步下降[E1]。
+3. 本次实验中设置的warmup_steps参数取值为4000[E1]。
+
+### 未能回答的部分
+文档未明确说明：不同下游任务（如英语句法分析任务）下的学习率调度是否与上述基础调度存在差异，以及对应任务下的学习率调度具体参数设置。",
+a011,answer,compare,对比这两篇论文：Attention 与 BERT 各自的预训练目标（训练任务）与上下文表示方向有何核心差异？,"### 上下文表示方向维度
+- [P1]（BERT）：采用掩码语言模型预训练目标，使模型表示能够融合输入token的左侧与右侧上下文，预训练得到深度双向的Transformer表示；该设计区别于单向左到右的预训练范式，也区别于拼接独立训练的左到右、右到左语言模型的浅度双向方案[E2][E3]。
+- [P2]（Attention Is All You Need）：其解码器模块对自注意力子层做了掩码修改，阻止位置关注后续位置，结合输出嵌入偏移一位的设计，保证位置i的预测仅依赖位置小于i的已知输出，形成单向的上下文依赖约束[E5]。
+- 未覆盖说明：[P2] 的证据未涉及〈BERT 的上下文表示方向（双向 vs 单向）〉；[P1] 的证据未涉及〈Attention 论文的上下文表示方向（单向/双向）〉。
+
+### 预训练目标（训练任务）维度
+- [P1]（BERT）：设置两类联合预训练任务，一是掩码语言模型（MLM）任务，随机掩码部分输入token，目标是预测被掩码token的原始词表id，该任务仅对每批次中15%的token做预测，相比标准语言模型训练需要更多预训练步骤[E2][E3][E6]；二是“下一句预测”任务，用于联合预训练文本对表示[E2]。
+- [P2]（Attention Is All You Need）：[P2] 的证据未检索到其明确的预训练目标/训练任务相关内容，仅提及模型采用编码器-解码器结构，自注意力层具备可并行化、缩短网络中长距离依赖路径长度的优势[E4][E7][E8]。
+- 未覆盖说明：[P2] 的证据未涉及〈BERT 的预训练目标（训练任务）〉；[P1] 的证据未涉及〈Attention 论文的训练任务与上下文表示方向〉。
+
+### 跨论文核心差异对比维度
+- [P2] 的证据未涉及〈Attention 与 BERT 各自的预训练目标与上下文表示方向的核心差异对比〉；[P1] 的证据未涉及〈Attention 与 BERT 各自的预训练目标与上下文表示方向的核心差异对比〉。",
+a012,answer,core_answer,What learning rate schedule was applied?,"所应用的学习率调度规则如下：
+1. 训练过程中学习率随训练进度动态调整，遵循的计算公式为：$lrate = d_{\mathrm{model}}^{-0.5} \cdot \min(step\_num^{-0.5}, step\_num \cdot warmup\_steps^{-1.5})$[E1]。
+2. 该调度的具体运行逻辑为：在最初的warmup_steps个训练步骤中，学习率呈线性增长；warmup阶段结束后，学习率按照与步骤数的平方根成反比的比例逐步下降[E1]。
+3. 本次实验中设置的warmup_steps参数取值为4000[E1]。
+
+### 未能回答的部分
+文档未明确说明：不同下游任务（如英语句法分析任务）下的学习率调度是否与上述基础调度存在差异，以及对应任务下的学习率调度具体参数设置。",
+a013,answer,gen,What is the dropout applied to the sum of embeddings?,"### 可依据证据回答的内容
+应用在嵌入和上的dropout是训练阶段残差Dropout（Residual Dropout）正则化策略的组成部分：
+1.  应用规则：除了对每个子层输出（在与子层输入相加并完成归一化之前）施加dropout外，还会在编码器栈与解码器栈中，对嵌入与位置编码的和施加dropout[E1]。
+2.  对应dropout率设置：
+    - 基础模型中，该残差Dropout（包含对嵌入与位置编码和的dropout操作）的率为\(P_{drop}=0.1\)[E1]；
+    - 面向英译法任务训练的大模型，所采用的dropout率为\(P_{drop}=0.1\)，而非0.3[E4]。
+
+### 未能回答的部分
+文档未明确说明：该应用于嵌入与位置编码之和上的dropout除上述提及的应用范围、两类模型的对应dropout率之外的其他属性，包括其独立实现细节、其他模型配置下的对应dropout率取值、该dropout对模型性能的独立影响等。",
+a014,answer,core_answer,What is the dropout applied to the sum of embeddings?,"### 可依据证据回答的内容
+应用在嵌入和上的dropout是训练阶段残差Dropout（Residual Dropout）正则化策略的组成部分：
+1.  应用规则：除了对每个子层输出（在与子层输入相加并完成归一化之前）施加dropout外，还会在编码器栈与解码器栈中，对嵌入与位置编码的和施加dropout[E1]。
+2.  对应dropout率设置：
+    - 基础模型中，该残差Dropout（包含对嵌入与位置编码和的dropout操作）的率为\(P_{drop}=0.1\)[E1]；
+    - 面向英译法任务训练的大模型，所采用的dropout率为\(P_{drop}=0.1\)，而非0.3[E4]。
+
+### 未能回答的部分
+文档未明确说明：该应用于嵌入与位置编码之和上的dropout除上述提及的应用范围、两类模型的对应dropout率之外的其他属性，包括其独立实现细节、其他模型配置下的对应dropout率取值、该dropout对模型性能的独立影响等。",
+a015,answer,gen,注意力机制是怎么计算的？,"### 注意力机制的计算逻辑（基于提供的文献内容）
+1.  **通用注意力函数的核心定义**
+    注意力函数可描述为将查询（query）与一组键值对（key-value pairs）映射为输出，其中查询、键、值、输出均为向量；输出为所有值的加权和，每个值对应的权重由查询与对应键的兼容函数计算得到[E1]。
+2.  **缩放点积注意力的计算流程**
+    该类注意力的输入为维度$d_k$的查询、键，以及维度$d_v$的值，具体计算步骤为：①计算查询与所有键的点积；②将每个点积结果除以$\sqrt{d_k}$；③对缩放后的结果应用softmax函数，得到对应值的权重。实际计算时会将批量查询打包为矩阵$Q$，键、值分别打包为矩阵$K$、$V$，最终输出矩阵的计算公式为：
+    $$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+    [E2]
+3.  **两类主流注意力的计算差异**
+    目前最常用的两类注意力函数为加性注意力与点积注意力：其中点积注意力的计算逻辑与上述缩放点积注意力基本一致，仅缺少$1/\sqrt{d_k}$的缩放因子；加性注意力采用带单隐藏层的前馈网络计算查询与键的兼容函数[E3]。
+4.  **多头注意力的计算流程**
+    多头注意力不直接使用$d_{\mathrm{model}}$维度的原始键、值、查询执行单次注意力计算，具体流程为：①将查询、键、值分别通过$h$个不同的可学习线性投影，映射到$d_k$、$d_k$、$d_v$维度；②对每个投影后的查询、键、值并行执行缩放点积注意力计算，得到$d_v$维度的输出；③将所有并行计算得到的输出结果拼接后，再经过一次线性投影得到最终输出[E6]。对应的数学表达为：
+    $$\mathrm{MultiHead}(Q,K,V)=\mathrm{Concat}(\mathrm{head}_1,...,\mathrm{head}_h)W^O$$
+    其中每个注意力头的计算为$\mathrm{head}_i=\mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)$，涉及的参数矩阵包括各头的投影矩阵$W_i^Q \in \mathbb{R}^{d_{\mathrm{model}} \times d_k}$、$W_i^K \in \mathbb{R}^{d_{\mathrm{model}} \times d_k}$、$W_i^V \in \mathbb{R}^{d_{\mathrm{model}} \times d_v}$，以及最终的输出投影矩阵$W^O \in \mathbb{R}^{h d_v \times d_{\mathrm{model}}}$[E8]。
+
+### 未能回答的部分
+- 文档未明确说明：注意力计算过程中是否包含掩码操作及对应的计算规则。
+- 文档未明确说明：多头注意力中并行头数$h$、各维度参数$d_k$、$d_v$、$d_{\mathrm{model}}$的具体取值。
+- 文档未明确说明：softmax函数在注意力计算中的具体实现细节。",
+a016,answer,core_answer,注意力机制是怎么计算的？,"### 注意力机制的计算逻辑（基于提供的文献内容）
+1.  **通用注意力函数的核心定义**
+    注意力函数可描述为将查询（query）与一组键值对（key-value pairs）映射为输出，其中查询、键、值、输出均为向量；输出为所有值的加权和，每个值对应的权重由查询与对应键的兼容函数计算得到[E1]。
+2.  **缩放点积注意力的计算流程**
+    该类注意力的输入为维度$d_k$的查询、键，以及维度$d_v$的值，具体计算步骤为：①计算查询与所有键的点积；②将每个点积结果除以$\sqrt{d_k}$；③对缩放后的结果应用softmax函数，得到对应值的权重。实际计算时会将批量查询打包为矩阵$Q$，键、值分别打包为矩阵$K$、$V$，最终输出矩阵的计算公式为：
+    $$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+    [E2]
+3.  **两类主流注意力的计算差异**
+    目前最常用的两类注意力函数为加性注意力与点积注意力：其中点积注意力的计算逻辑与上述缩放点积注意力基本一致，仅缺少$1/\sqrt{d_k}$的缩放因子；加性注意力采用带单隐藏层的前馈网络计算查询与键的兼容函数[E3]。
+4.  **多头注意力的计算流程**
+    多头注意力不直接使用$d_{\mathrm{model}}$维度的原始键、值、查询执行单次注意力计算，具体流程为：①将查询、键、值分别通过$h$个不同的可学习线性投影，映射到$d_k$、$d_k$、$d_v$维度；②对每个投影后的查询、键、值并行执行缩放点积注意力计算，得到$d_v$维度的输出；③将所有并行计算得到的输出结果拼接后，再经过一次线性投影得到最终输出[E6]。对应的数学表达为：
+    $$\mathrm{MultiHead}(Q,K,V)=\mathrm{Concat}(\mathrm{head}_1,...,\mathrm{head}_h)W^O$$
+    其中每个注意力头的计算为$\mathrm{head}_i=\mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)$，涉及的参数矩阵包括各头的投影矩阵$W_i^Q \in \mathbb{R}^{d_{\mathrm{model}} \times d_k}$、$W_i^K \in \mathbb{R}^{d_{\mathrm{model}} \times d_k}$、$W_i^V \in \mathbb{R}^{d_{\mathrm{model}} \times d_v}$，以及最终的输出投影矩阵$W^O \in \mathbb{R}^{h d_v \times d_{\mathrm{model}}}$[E8]。
+
+### 未能回答的部分
+- 文档未明确说明：注意力计算过程中是否包含掩码操作及对应的计算规则。
+- 文档未明确说明：多头注意力中并行头数$h$、各维度参数$d_k$、$d_v$、$d_{\mathrm{model}}$的具体取值。
+- 文档未明确说明：softmax函数在注意力计算中的具体实现细节。",
+a017,answer,core_answer,BERT-Base 有多少参数？,BERT-Base（文中记为BERTBASE）的总参数量为110M[E1][E2][E3]。,
+a018,answer,core_answer,RoBERTa 后期实验用多大的批（序列数）训练？,"现有证据提及，作者在完成BERT_BASE的批大小对比实验后，在后续开展的后期实验中采用的批大小为8K序列[E1]。文档仅提及该表述，未进一步说明该批大小设置是否应用于RoBERTa的后期实验训练。
+
+### 未能回答的部分
+文档未明确说明：RoBERTa后期实验训练所采用的批大小（序列数）具体为多少。",
+a019,answer,core_answer,How many parameters does GPT-3 have?,"被该研究正式称为GPT-3的模型参数量为1750亿（175 billion）参数[E1][E2][E3][E4]。
+相关依据细节：
+1.  文献明确将GPT-3描述为拥有1750亿参数的自回归语言模型，其参数量是此前任意非稀疏语言模型的10倍[E1]。
+2.  该研究训练了一个1750亿参数的自回归语言模型，并将其命名为GPT-3，用于测试上下文学习能力随模型规模缩放的表现[E2]。
+3.  研究共训练了8个规模跨度达三个数量级的模型，参数量范围从1.25亿到1750亿不等，其中参数量为1750亿的最大版本就是被称作GPT-3的模型[E3]。
+4.  模型配置表中，标注为“GPT-3 175B or ‘GPT-3’”的条目对应的参数量为175.0B[E4]。",
+a020,answer,core_answer,ViT 如何把图像输入送进 Transformer？,"ViT将图像输入送入Transformer的处理流程，根据文档记载如下：
+1.  图像分块与重塑：标准Transformer的原生输入为1D token嵌入序列，为适配2D图像输入，首先将原始图像拆分为固定大小的patch，将分辨率为H×W、通道数为C的原始图像$x \in \mathbb{R}^{H \times W \times C}$重塑为展平的2D patch序列$x_p \in \mathbb{R}^{N \times (P^2 \cdot C)}$；其中P为单个图像patch的分辨率，$N=HW/P^2$为最终得到的patch总数，该数值同时作为Transformer的有效输入序列长度[E1][E3]。
+2.  线性投影生成patch嵌入：由于Transformer全层采用固定的隐向量维度D，会将展平后的patch通过可训练的线性投影映射到D维度空间，该投影的输出即为patch嵌入[E3][E4]。
+3.  输入序列预处理：在得到patch嵌入后，文档提及两项预处理操作，操作完成后得到的嵌入向量序列将作为输入送入标准Transformer编码器：
+    （1）参考BERT的[class] token设计，在嵌入后的patch序列最前面前置一个可学习的class嵌入，该嵌入在Transformer编码器输出端的状态将作为最终的图像表征[E7]。
+    （2）将标准可学习的1D位置嵌入添加到patch嵌入上以保留位置信息，该操作的默认执行时机为模型stem之后、输入送入Transformer编码器之前；论文中未观察到更先进的2D感知位置嵌入能带来显著性能提升[E5][E6]。
+4.  送入编码器：经过上述预处理得到的嵌入向量序列，将送入由交替堆叠的多头自注意力块、MLP块构成的标准Transformer编码器（每个块前应用层归一化，块后接入残差连接）[E1][E6]。
+
+未能回答的部分：
+1.  文档未明确说明：前置class token与添加位置嵌入两项预处理操作的先后执行顺序。
+2.  文档未明确说明：class token是否需要额外添加对应的位置嵌入。",
+a021,answer,refusal,今天天气怎么样？,"【未找到依据】检索到的片段无法回答该问题。
+建议：可更换与天气、气象观测相关的检索关键词，或指定包含天气相关内容的文献进行查询。
 
 > **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p8 · §Results · [表格 t2]
-| Model | BLEU | BLEU | Training Cost (FLOPs) | Training Cost (FLOPs) |
-|---|---|---|---|---|
-| Model | EN-DE | EN-FR | EN-DE | EN-F…
-> 2. [E2] p10 · §Conclusion · ence on
-Computational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July
-2006.
-[30] Ofir Press and Lior Wolf. Using th…
-> 3. [E3] p2 · §Model Architecture · [章节概览] Model Architecture（pp.1-1）：Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].
-Here, t…",
-a034,answer,gen,Which optimizer was used?,"训练过程中使用的优化器为Adam优化器[E1]，配套的相关设置如下：
-1.  优化器本身的超参数配置：设置β₁=0.9，β₂=0.98，ε=10⁻⁹[E1]。
-2.  适配该优化器的动态学习率调整策略：训练全程的学习率按照公式 $lrate = d_{\mathrm{model}}^{-0.5} \cdot \min(step\_num^{-0.5}, step\_num \cdot warmup\_steps^{-1.5})$ 动态变化，具体规则为在前warmup_steps个训练步骤中线性提升学习率，之后学习率与训练步数的平方根成反比下降；本次实验设置的warmup_steps取值为4000[E1]。
+> 1. [E1] p10 · §Conclusion · te of the art. In the former task our best
+model outperforms even all previously reported ensembles.
+We are excited about the future of atte…
+> 2. [E2] p3 · §Attention · An attention function can be described as mapping a query and a set of key-value pairs to an output,
+where the query, keys, values, and outp…
+> 3. [E3] p6 · §Why Self-Attention · [章节概览] Why Self-Attention（pp.5-5）：In this section we compare various aspects of self-attention layers to the recurrent and convolu-
+tional l…",
+a022,answer,gen,How many GPUs were the base models trained on?,"The base models were trained on 8 NVIDIA P100 GPUs.
+The paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with the detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) presented immediately after this hardware configuration description [E1]. This is further corroborated by the introduction section's note that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, a training duration that exactly matches the recorded total training time of the base models [E4].",
+a023,answer,replay,How many GPUs were the base models trained on?,"The base models were trained on 8 NVIDIA P100 GPUs.
+The paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with the detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) presented immediately after this hardware configuration description [E1]. This is further corroborated by the introduction section's note that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, a training duration that exactly matches the recorded total training time of the base models [E4].",
+a024,answer,compare,对比这两篇论文的模型层数与参数量,"### 模型层数与参数量维度对比
+1.  [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 正式发布的两款核心模型规格：BERT_BASE为12层Transformer块、隐藏维度768、12个自注意力头，总参数量110M；BERT_LARGE为24层Transformer块、隐藏维度1024、16个自注意力头，总参数量340M[E1][E2][E3]。
+2.  [P1] 模型规模消融实验覆盖的配置：包含3层、6层、12层、24层共4档层数，搭配768/1024两档隐藏维度、3/12/16三档注意力头数的多组模型，用于验证模型规模对下游任务精度的影响[E4][E6]。
+3.  [P1] 记录的同期文献中已有的Transformer规模：Vaswani等人2017年（即P2）探索的最大Transformer为6层、隐藏维度1024、16个注意力头，编码器参数量100M；Al-Rfou等人2018年提出的当时文献中规模最大的Transformer为64层、隐藏维度512、2个注意力头，参数量235M[E2]。
+4.  [P2（《Attention Is All You Need》）] 基础翻译模型规格：为6层编码器-解码器堆叠、模型维度d_model=512、前馈网络维度d_ff=2048、8个注意力头，总参数量65M[E5]。
+5.  [P2] 架构消融实验覆盖的配置：包含调整注意力头数量（1/4/16/32个）、调整堆叠层数（8/24层）、调整前馈网络维度（256/1024）的多组模型变体，对应参数量范围为23.7M至80M[E5]。",
+a025,answer,rubric,这篇论文的作者和所属机构？,"这篇论文的作者及对应所属机构信息如下：
+1.  Ashish Vaswani：所属机构为Google Brain[E1]
+2.  Noam Shazeer：所属机构为Google Brain[E1]
+3.  Niki Parmar：所属机构为Google Research[E1]
+4.  Jakob Uszkoreit：所属机构为Google Research[E1]
+5.  Llion Jones：所属机构为Google Research[E1]
+6.  Aidan N. Gomez：所属机构为University of Toronto[E1]
+7.  Łukasz Kaiser：所属机构为Google Brain[E1]
+8.  Illia Polosukhin：证据片段中仅标注了其联系邮箱为illia.polosukhin@gmail.com，未标注所属机构信息。
 
 ### 未能回答的部分
-无。",
-a035,answer,replay,How many GPUs were the base models trained on?,"基础模型是在配备8块NVIDIA P100 GPU的单机上完成训练的[E1]。该硬件配置与文献中“Transformer仅在8块P100 GPU上训练12小时就达到翻译质量领域新SOTA”的描述相匹配，而12小时正是基础模型的总训练时长[E3][E1]。
-
-### 未能回答的部分
-无。",
-a036,answer,rubric,多头注意力为什么比单头好？,"多头注意力相比单头注意力的优势主要体现在以下方面：
-1. 表征能力更强：多头注意力允许模型在不同位置共同关注来自不同表示子空间的信息，而单头注意力的平均操作会抑制这种跨不同子空间、不同位置的信息获取能力[E1]。
-2. 计算成本可控：该研究中设置并行注意力头数h=8，每个头的维度d_k=d_v=d_model/h=64，由于每个头的维度被压缩降低，多头注意力的总计算量与全维度的单头注意力相近，不会因获得多子空间的表征能力而带来过高的计算开销[E3]。
-此外，文档提及多头注意力可抵消某种与n加权位置相关的效应[E2]，但文档仅提及该表述，未进一步说明该效应的具体内涵。
-
-### 未能回答的部分
-文档未明确说明：多头注意力可抵消的n加权位置效应的具体内容，以及该效应是否为单头注意力存在的固有缺陷。",
-a037,answer,core_answer,Which optimizer was used?,"The Adam optimizer was used for model training [E1]. The specific configuration associated with this optimizer is as follows:
-1.  Fixed optimizer hyperparameters: $\beta_1 = 0.9$, $\beta_2 = 0.98$, and $\epsilon = 10^{-9}$ [E1].
-2.  Dynamic learning rate schedule: The learning rate was adjusted over the course of training following the formula $lrate = d_{\mathrm{model}}^{-0.5} \cdot \min(step\_num^{-0.5}, step\_num \cdot warmup\_steps^{-1.5})$. This schedule linearly increases the learning rate during the first warmup_steps training steps, then decreases the learning rate proportionally to the inverse square root of the step number after the warmup phase; the value of warmup_steps was set to 4000 [E1].",
-a038,answer,core_abstain,Longformer 在 ImageNet 上取得了多少 top-1 准确率？,"【未找到依据】检索到的片段无法回答该问题。建议更换检索关键词（如聚焦Longformer涉及的NLP类任务相关指标）或指定包含ImageNet相关实验的论文进行检索。
+- 文档未明确说明：作者Illia Polosukhin的所属机构。",
+a026,answer,core_answer,How many GPUs were the base models trained on?,"The base models were trained on 8 NVIDIA P100 GPUs.
+The paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with the detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) presented immediately after this hardware configuration description [E1]. This is further corroborated by the introduction section's note that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, a training duration that exactly matches the recorded total training time of the base models [E4].",
+a027,answer,core_abstain,Transformer 论文报告的模型训练用了多少块 TPU？,"【未找到依据】检索到的片段无法回答该问题。建议调整检索关键词，补充检索论文中涉及TPU硬件配置的相关章节内容，或指定包含TPU相关表述的文献片段进行查询。
 
 > **未找到明确表述。**最接近的证据（供人工判断）：
-> 1. [E1] p9 · §7
-Longformer-Encoder-Decoder (LED) · [表格 t10]
-| Model | Accuracy / ∆ |
-|---|---|
-| Longformer (seqlen: 4,096) | 73.8 |
-| RoBERTa-base (seqlen: 512) | 72.4 / -1.4 |
-| Longformer…
-> 2. [E2] p8 · §model from Joshi et al. (2019), a modiﬁcation of · t
-consists of short documents and thus it is expected
-to see smaller improvements. For OntoNotes, we
-Longformer-large for QA We also evaluat…
-> 3. [E3] p1 · §Longformer: The Long-Document Transformer · Allen Institute for Artificial Intelligence, Seattle, WA, USA
-{beltagy,matthewp,armanc}@allenai.org
-Transformer-based models are unable to p…",
-a039,answer,temporal,2018 年之前提出了哪些注意力相关方法,"### 可回答内容
-根据2017年发表的窗内文献记载，2018年之前提出的注意力相关方法/组件包括：
-1. 与循环网络结合使用的注意力机制：该类注意力机制是当时序列建模与转导模型的核心组成部分，可实现对输入或输出序列中任意距离依赖关系的建模；除少数例外情况，这类注意力机制均与循环网络配合使用[E2]。文档仅提及存在少数不与循环网络结合的注意力机制应用场景，未进一步说明具体方法细节。
-2. 编码器-解码器连接注意力机制：当时性能最优的序列转导模型会通过该类注意力机制连接编码器与解码器模块[E3]。
-3. 通用注意力计算函数：其计算逻辑为将查询（query）与一组键值对（key-value pairs）映射为输出，输出为所有值的加权和，每个值对应的权重由查询与对应键的兼容性函数计算得到[E6]。
-4. 多头自注意力机制：作为首个完全基于注意力的序列转导模型Transformer的核心组件，用于替代传统编码器-解码器架构中常用的循环层，支撑模型无需循环即可实现输入输出间全局依赖关系的建模[E1][E2][E4]。
+> 1. [E1] p1 · §_front · man translation task, improving over the existing best results, including
+ensembles, by over 2 BLEU.
+On the WMT 2014 English-to-French trans…
+> 2. [E2] p2 · §Introduction · mance in case of the latter. The fundamental
+constraint of sequential computation, however, remains.
+Attention mechanisms have become an int…
+> 3. [E3] p7 · §Hardware and Schedule · We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using
+the hyperparameters described throughout the paper,…",
+a028,answer,refusal,帮我写一首诗,"【未找到依据】检索到的片段为Transformer相关学术论文的正文、参考文献节选内容，无任何与诗歌创作相关的可引用素材，无法基于现有证据完成写诗需求。建议更换与诗歌创作相关的检索关键词，或指定包含诗歌内容的文献作为作答依据。
 
-### 未能回答的部分
-文档未明确说明：各类注意力方法的完整核心原理细节与对应应用场景
-文档未明确说明：不同注意力方法的完整技术演进脉络",
-a040,answer,gen,What learning rate schedule was applied?,"文档中明确记载的英德基础翻译模型所应用的学习率调度规则如下：
-1. 训练过程中学习率随训练步数动态调整，遵循的计算公式为：$lrate = d_{\mathrm{model}}^{-0.5} \cdot \min(step\_num^{-0.5}, step\_num \cdot warmup\_steps^{-1.5})$[E1]。
-2. 该调度的运行逻辑为：在最初的warmup_steps个训练步骤中，学习率线性增长；warmup阶段结束后，学习率与训练步数的平方根成反比下降[E1]。
-3. 实验中设置的warmup_steps取值为4000[E1]。
+> **未找到明确表述。**最接近的证据（供人工判断）：
+> 1. [E1] p10 · §Conclusion · event neural networks from overfitting. Journal of Machine
+Learning Research, 15(1):1929–1958, 2014.
+[34] Sainbayar Sukhbaatar, Arthur Szlam…
+> 2. [E2] p6 · §Positional Encoding · , 2 i + 1 ) } = c o s ( p o s / 1 0 0 0 0 ^ { 2 i / d _ { \mathrm { m o d e l } } } ) } \end{array}
+where pos is the position andiis the dim…
+> 3. [E3] p6 · §Why Self-Attention · on of a self-attention layer and a point-wise feed-forward layer,
+the approach we take in our model.
+As side benefit, self-attention could y…",
+a029,answer,gen,What BLEU score did the big model achieve on EN-DE?,The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E2][E3].,
+a030,answer,replay,How many GPUs were the base models trained on?,"The base models were trained on 8 NVIDIA P100 GPUs.
+The paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with the detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) presented immediately after this hardware configuration description [E1]. This is further corroborated by the introduction section's note that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, a training duration that exactly matches the recorded total training time of the base models [E4].",
+a031,answer,rubric,β1、β2 设置为多少？,采用Adam优化器时，β₁设置为0.9，β₂设置为0.98[E1]。,
+a032,answer,core_answer,What BLEU score did the big model achieve on EN-DE?,The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E2][E3].,
+a033,answer,core_abstain,ViT 论文的代码仓库采用什么开源许可证？,"【未找到依据】检索到的片段无法回答该问题。建议补充检索论文中涉及代码开源许可声明的相关章节内容，或直接查询对应代码仓库的官方说明获取其采用的开源许可证类型。
 
-### 未能回答的部分
-1. 文档未明确说明：英语成分句法分析任务中所采用的学习率调度的具体规则与参数（仅提及该任务在Section 22开发集上开展少量实验选取学习率相关参数，其余参数与英德基础翻译模型保持一致，未明确说明该任务的学习率调度细节）。
-2. 文档未明确说明：大模型所采用的学习率调度的具体规则与参数（仅提及大模型的单步训练时长为1.0秒、总训练步数为300000步，未明确说明其学习率调度细节）。",
+> **未找到明确表述。**最接近的证据（供人工判断）：
+> 1. [E1] p9 · §5 Conclusion · supervised pre-
+training. Finally, further scaling of ViT would likely lead to improved performance.
+The work was performed in Berlin, Zuric…
+> 2. [E2] p5 · §4.2 Comparison to State of the Art · [表格 t1 · 1 · Table 1: Details of Vision Transformer model variants. · §4.2 Comparison to State of the Art]
+上文：performance, especially
+on the…
+> 3. [E3] p1 · §_front · cal contribution, †equal advising
+Google Research, Brain Team
+{adosovitskiy, neilhoulsby}@google.com
+While the Transformer architecture has…",
+a034,answer,refusal,股票代码 AAPL 现在多少钱？,"【未找到依据】检索到的片段无法回答该问题。建议更换与AAPL实时股价相关的检索关键词，或指定包含对应股票价格信息的文献/数据源进行查询。
+
+> **未找到明确表述。**最接近的证据（供人工判断）：
+> 1. [E1] p4 · §Multi-Head Attention · Instead of performing a single attention function withd _ { \mathrm { m o d e l } }-dimensional keys, values and queries,
+we found it benefi…
+> 2. [E2] p6 · §Why Self-Attention · length between any two input and output positions in networks composed of the
+different layer types.
+As noted in Table 1, a self-attention l…
+> 3. [E3] p3 · §Attention · An attention function can be described as mapping a query and a set of key-value pairs to an output,
+where the query, keys, values, and outp…",
+a035,answer,gen,Which optimizer was used?,"The Adam optimizer was used[E1]. It was configured with hyperparameters β₁ = 0.9, β₂ = 0.98, and ε = 10⁻⁹[E1]. The learning rate of this optimizer was dynamically adjusted during training: it increased linearly over the first 4000 warmup steps, then decreased proportionally to the inverse square root of the step number[E1].",
+a036,answer,replay,How many GPUs were the base models trained on?,"The base models were trained on 8 NVIDIA P100 GPUs.
+The paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with the detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) presented immediately after this hardware configuration description [E1]. This is further corroborated by the introduction section's note that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, a training duration that exactly matches the recorded total training time of the base models [E4].",
+a037,answer,rubric,训练用了什么 GPU、多少块、多久？,"训练相关的硬件配置与时长信息如下：
+1. GPU配置：训练工作在单台搭载8块NVIDIA P100 GPU的机器上完成[E1][E3]。
+2. 分模型的训练时长：
+   - 基础模型：采用论文中描述的对应超参数训练时，单步训练耗时约0.4秒，累计完成100000步训练，总训练时长为12小时[E1]。
+   - 大模型：单步训练耗时1.0秒，累计完成300000步训练，总训练时长为3.5天[E1][E2][E3]。",
+a038,answer,core_answer,Which optimizer was used?,"The Adam optimizer was used[E1]. It was configured with hyperparameters β₁ = 0.9, β₂ = 0.98, and ε = 10⁻⁹[E1]. The learning rate of this optimizer was dynamically adjusted during training: it increased linearly over the first 4000 warmup steps, then decreased proportionally to the inverse square root of the step number[E1].",
+a039,answer,core_abstain,GPT-3 的 API 每千 token 的定价是多少？,"【未找到依据】检索到的片段无法回答该问题。建议可更换关键词（如“GPT-3 API 定价”“每千token成本”）检索对应资料，或指定包含GPT-3商业服务定价内容的文献进行查询。
+
+> **未找到明确表述。**最接近的证据（供人工判断）：
+> 1. [E1] p8 · §2.2 Training Dataset · [表格 t2 · §2.2 Training Dataset]
+上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality…
+> 2. [E2] p23 · §3.9 Synthetic and Qualitative Tasks · [表格 t13 · §3.9 Synthetic and Qualitative Tasks]
+上文：3.11.
+Task performance tends to grow smoothly with model size, with the full GPT-3 model…
+> 3. [E3] p47 · §E Human Quality Assessment of Synthetic News Articles · [表格 t21 · §E Human Quality Assessment of Synthetic News Articles]
+上文：the
+average time spent for a given set of questions increases as the mo…",
+a040,answer,refusal,推荐几家好吃的餐厅,"【未找到依据】检索到的片段无法回答该问题。
+建议：请更换与餐厅推荐相关的检索关键词，或指定包含餐厅推荐相关内容的对应文献资料后再进行查询。
+
+> **未找到明确表述。**最接近的证据（供人工判断）：
+> 1. [E1] p3 · §Attention · An attention function can be described as mapping a query and a set of key-value pairs to an output,
+where the query, keys, values, and outp…
+> 2. [E2] p10 · §Conclusion · ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.
+Exploring
+the limits of language modeli…
+> 3. [E3] p6 · §Why Self-Attention · on of a self-attention layer and a point-wise feed-forward layer,
+the approach we take in our model.
+As side benefit, self-attention could y…",

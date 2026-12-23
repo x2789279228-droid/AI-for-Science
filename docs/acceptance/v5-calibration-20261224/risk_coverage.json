@@ -1,0 +1,156 @@
+{
+  "time": "2026-12-24 03:10:17",
+  "eval": "..\\docs\\acceptance\\perf-20261223_full\\eval_gold.json",
+  "truth_source": "模型预标（prelabels.json，judge=doubao-seed-2.1-lite）——非独立真值，曲线仅作参考",
+  "judge_model": "doubao-seed-2.1-lite",
+  "n_points": 27,
+  "n_unlabeled": 13,
+  "n_noquestion": 0,
+  "risk_formula": "0.5*(1-quote_coverage_mean) + 0.3*unsupported_frac + 0.2*(1-semantic_yes_frac)（权重固定，未调）",
+  "n": 27,
+  "aurc": 0.9064,
+  "random_baseline_accuracy": 0.7778,
+  "aurc_gain_over_random": 0.1286,
+  "coverage_at_acc_090": 0.7778,
+  "curve": [
+    {
+      "k": 1,
+      "coverage": 0.037,
+      "accuracy": 1.0
+    },
+    {
+      "k": 2,
+      "coverage": 0.0741,
+      "accuracy": 1.0
+    },
+    {
+      "k": 3,
+      "coverage": 0.1111,
+      "accuracy": 1.0
+    },
+    {
+      "k": 4,
+      "coverage": 0.1481,
+      "accuracy": 1.0
+    },
+    {
+      "k": 5,
+      "coverage": 0.1852,
+      "accuracy": 1.0
+    },
+    {
+      "k": 6,
+      "coverage": 0.2222,
+      "accuracy": 1.0
+    },
+    {
+      "k": 7,
+      "coverage": 0.2593,
+      "accuracy": 1.0
+    },
+    {
+      "k": 8,
+      "coverage": 0.2963,
+      "accuracy": 1.0
+    },
+    {
+      "k": 9,
+      "coverage": 0.3333,
+      "accuracy": 0.8889
+    },
+    {
+      "k": 10,
+      "coverage": 0.3704,
+      "accuracy": 0.9
+    },
+    {
+      "k": 11,
+      "coverage": 0.4074,
+      "accuracy": 0.9091
+    },
+    {
+      "k": 12,
+      "coverage": 0.4444,
+      "accuracy": 0.9167
+    },
+    {
+      "k": 13,
+      "coverage": 0.4815,
+      "accuracy": 0.8846
+    },
+    {
+      "k": 14,
+      "coverage": 0.5185,
+      "accuracy": 0.8571
+    },
+    {
+      "k": 15,
+      "coverage": 0.5556,
+      "accuracy": 0.8667
+    },
+    {
+      "k": 16,
+      "coverage": 0.5926,
+      "accuracy": 0.875
+    },
+    {
+      "k": 17,
+      "coverage": 0.6296,
+      "accuracy": 0.8824
+    },
+    {
+      "k": 18,
+      "coverage": 0.6667,
+      "accuracy": 0.8889
+    },
+    {
+      "k": 19,
+      "coverage": 0.7037,
+      "accuracy": 0.8947
+    },
+    {
+      "k": 20,
+      "coverage": 0.7407,
+      "accuracy": 0.9
+    },
+    {
+      "k": 21,
+      "coverage": 0.7778,
+      "accuracy": 0.9048
+    },
+    {
+      "k": 22,
+      "coverage": 0.8148,
+      "accuracy": 0.8636
+    },
+    {
+      "k": 23,
+      "coverage": 0.8519,
+      "accuracy": 0.8696
+    },
+    {
+      "k": 24,
+      "coverage": 0.8889,
+      "accuracy": 0.8333
+    },
+    {
+      "k": 25,
+      "coverage": 0.9259,
+      "accuracy": 0.8
+    },
+    {
+      "k": 26,
+      "coverage": 0.963,
+      "accuracy": 0.7692
+    },
+    {
+      "k": 27,
+      "coverage": 1.0,
+      "accuracy": 0.7778
+    }
+  ],
+  "caveats": [
+    "真值为模型预标时，本曲线是「判卷器口径下的自评排序」，非独立真值（V5 注意事项）。",
+    "n 为校准集抽样（40 条回答内有标注者），曲线只作趋势参考，不作门禁。"
+  ]
+}

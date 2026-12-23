@@ -271,3 +271,11 @@ event: done        → {}
 - `eval_gold.py` 新参数：`--profile fast|full`、`--only <类别>`、`--variant legacy|ctx_title|ctx_llm`、`--isolated`（默认开，data-real 隔离副本）、`--goldset-core`。
 
 **评测口径**：见 `docs/acceptance/eval-spec.md`（门禁 v2 定义、判卷器激活条件、已知缺口）。
+
+## 校验总线 / 证据清单（V1，2026-12-24，docs/acceptance/v1-verification-bus-20261224/）
+
+- `GET /api/artifacts/{artifact_id}/manifest` — 产物证据清单（确定性 manifest：归一化 SHA256、键排序、无时间戳、E#→chunk_id 映射）+ `manifest_sha256` 指纹（防篡改校验）；不存在 404。final 事件超集新增 `artifact_id`（answer 产物默认下发），前端「导出证据清单」徽标据此下载 `.evidence.json`。
+- 落库：`artifacts` 表（每次产物级校验一行；answer/survey/future_check/community_summary 已接入；writing_section/translation/memory_brief 待轻量契约）。
+- 开关：`VERIFICATION_MANIFEST=1`（默认开；0 = 旧行为逐字节复现：不写行、final 无 artifact_id）。校验流水本身（L1-L4）不受开关影响。
+
+

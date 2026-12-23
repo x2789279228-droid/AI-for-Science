@@ -90,6 +90,8 @@ export interface FinalEvent {
   // 时序生态（第 2 步）：有窗问题才下发
   time_window?: TimeWindowInfo;   // 时间窗 + 本轮论文窗内/窗外/未知清单
   time_check?: { outside: string[]; undated: string[] };   // 引用后验（E# 级）
+  // V1 校验总线：本轮回答的证据清单 id（GET /api/artifacts/{id}/manifest 导出 .evidence.json）
+  artifact_id?: string;
   // P6：答案级缓存命中的回放轮（0 次 LLM；伴随 cache_hit 事件）
   cached?: boolean;
 }

@@ -6,8 +6,8 @@
     "1.0.0"
   ],
   "answer_ref_coverage": {
-    "with_reference": 19,
-    "without_reference": 16
+    "with_reference": 26,
+    "without_reference": 10
   },
   "n": 100,
   "prelabels": [
@@ -25,15 +25,15 @@
     },
     {
       "id": "c004",
-      "label": "unsupported"
+      "label": "supported"
     },
     {
       "id": "c005",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c006",
-      "label": "unsupported"
+      "label": "supported"
     },
     {
       "id": "c007",
@@ -45,7 +45,7 @@
     },
     {
       "id": "c009",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c010",
@@ -53,7 +53,7 @@
     },
     {
       "id": "c011",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c012",
@@ -61,11 +61,11 @@
     },
     {
       "id": "c013",
-      "label": "supported"
+      "label": "partial"
     },
     {
       "id": "c014",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c015",
@@ -93,7 +93,7 @@
     },
     {
       "id": "c021",
-      "label": "supported"
+      "label": "partial"
     },
     {
       "id": "c022",
@@ -121,7 +121,7 @@
     },
     {
       "id": "c028",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c029",
@@ -137,35 +137,35 @@
     },
     {
       "id": "c032",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c033",
-      "label": "partial"
+      "label": "unsupported"
     },
     {
       "id": "c034",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c035",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c036",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c037",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c038",
-      "label": "supported"
+      "label": "partial"
     },
     {
       "id": "c039",
-      "label": "supported"
+      "label": "partial"
     },
     {
       "id": "c040",
@@ -173,7 +173,7 @@
     },
     {
       "id": "c041",
-      "label": "partial"
+      "label": "unsupported"
     },
     {
       "id": "c042",
@@ -181,7 +181,7 @@
     },
     {
       "id": "c043",
-      "label": "unsupported"
+      "label": "partial"
     },
     {
       "id": "c044",
@@ -201,7 +201,7 @@
     },
     {
       "id": "c048",
-      "label": "unsupported"
+      "label": "partial"
     },
     {
       "id": "c049",
@@ -209,7 +209,7 @@
     },
     {
       "id": "c050",
-      "label": "partial"
+      "label": "unsupported"
     },
     {
       "id": "c051",
@@ -217,7 +217,7 @@
     },
     {
       "id": "c052",
-      "label": "supported"
+      "label": "unsupported"
     },
     {
       "id": "c053",
@@ -225,19 +225,19 @@
     },
     {
       "id": "c054",
-      "label": "supported"
+      "label": "unsupported"
     },
     {
       "id": "c055",
-      "label": "partial"
+      "label": "unsupported"
     },
     {
       "id": "c056",
-      "label": "supported"
+      "label": "unsupported"
     },
     {
       "id": "c057",
-      "label": "supported"
+      "label": "unsupported"
     },
     {
       "id": "c058",
@@ -245,16 +245,15 @@
     },
     {
       "id": "c059",
-      "label": "partial"
+      "label": "supported"
     },
     {
       "id": "c060",
-      "label": "partial"
+      "label": "unsupported"
     },
     {
       "id": "a001",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a002",
@@ -262,7 +261,8 @@
     },
     {
       "id": "a003",
-      "label": "correct"
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
     },
     {
       "id": "a004",
@@ -270,16 +270,15 @@
     },
     {
       "id": "a005",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a006",
-      "label": "correct"
+      "label": "incorrect"
     },
     {
       "id": "a007",
-      "label": "correct"
+      "label": "incorrect"
     },
     {
       "id": "a008",
@@ -288,8 +287,7 @@
     },
     {
       "id": "a009",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "incorrect"
     },
     {
       "id": "a010",
@@ -297,16 +295,16 @@
     },
     {
       "id": "a011",
-      "label": "correct"
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
     },
     {
       "id": "a012",
-      "label": "incorrect"
+      "label": "correct"
     },
     {
       "id": "a013",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a014",
@@ -314,21 +312,19 @@
     },
     {
       "id": "a015",
-      "label": "correct"
+      "label": "partial"
     },
     {
       "id": "a016",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "partial"
     },
     {
       "id": "a017",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a018",
-      "label": "correct"
+      "label": "incorrect"
     },
     {
       "id": "a019",
@@ -336,7 +332,7 @@
     },
     {
       "id": "a020",
-      "label": "incorrect"
+      "label": "correct"
     },
     {
       "id": "a021",
@@ -353,8 +349,7 @@
     },
     {
       "id": "a024",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "incorrect"
     },
     {
       "id": "a025",
@@ -363,7 +358,7 @@
     },
     {
       "id": "a026",
-      "label": "partial"
+      "label": "correct"
     },
     {
       "id": "a027",
@@ -376,43 +371,42 @@
     },
     {
       "id": "a029",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a030",
-      "label": "incorrect"
+      "label": "correct"
     },
     {
       "id": "a031",
-      "label": "correct"
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
     },
     {
       "id": "a032",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a033",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a034",
-      "label": "correct"
-    },
-    {
-      "id": "a035",
-      "label": "partial"
-    },
-    {
-      "id": "a036",
       "label": null,
       "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
     },
     {
-      "id": "a037",
+      "id": "a035",
       "label": "correct"
+    },
+    {
+      "id": "a036",
+      "label": "correct"
+    },
+    {
+      "id": "a037",
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
     },
     {
       "id": "a038",
@@ -420,12 +414,12 @@
     },
     {
       "id": "a039",
-      "label": null,
-      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
+      "label": "correct"
     },
     {
       "id": "a040",
-      "label": "correct"
+      "label": null,
+      "note": "无金标参考答案，不预标（judge_answer 需 reference/key_points）"
     }
   ]
 }

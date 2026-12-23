@@ -13,6 +13,18 @@
    "type": "index"
   },
   {
+   "name": "idx_artifacts_thread",
+   "sql": "CREATE INDEX idx_artifacts_thread ON artifacts(thread_id, created_at)",
+   "tbl_name": "artifacts",
+   "type": "index"
+  },
+  {
+   "name": "idx_artifacts_type",
+   "sql": "CREATE INDEX idx_artifacts_type ON artifacts(type, created_at)",
+   "tbl_name": "artifacts",
+   "type": "index"
+  },
+  {
    "name": "idx_chunks_paper",
    "sql": "CREATE INDEX idx_chunks_paper ON chunks(paper_id, seq)",
    "tbl_name": "chunks",
@@ -154,6 +166,12 @@
    "name": "answer_cache",
    "sql": "CREATE TABLE answer_cache (\n  key             TEXT PRIMARY KEY,\n  question        TEXT NOT NULL,              -- 归一化后的问题（展示/调试用，非键本体）\n  paper_ids_json  TEXT NOT NULL,              -- sorted list\n  doc_mode        TEXT NOT NULL,\n  thinking_effort TEXT NOT NULL,\n  model           TEXT NOT NULL,\n  prompt_version  TEXT NOT NULL,\n  data_revision   INTEGER NOT NULL,\n  memory_revision INTEGER NOT NULL,\n  answer          TEXT NOT NULL,\n  claims_json     TEXT DEFAULT '[]',\n  guardrails_json TEXT DEFAULT '[]',\n  mode            TEXT DEFAULT '',            -- generative | extractive | refusal\n  anchors_json    TEXT DEFAULT '{}',          -- E# → 溯源锚点（缓存回放用）\n  trace_json      TEXT DEFAULT '[]',          -- 收尾 trace 卡片（可空）\n  created_at      REAL NOT NULL,\n  hits            INTEGER DEFAULT 0           -- 命中计数（演示可观测）\n)",
    "tbl_name": "answer_cache",
+   "type": "table"
+  },
+  {
+   "name": "artifacts",
+   "sql": "CREATE TABLE artifacts (\n  id               TEXT PRIMARY KEY,          -- art_<12hex>\n  type             TEXT NOT NULL,             -- answer/survey/writing_section/translation/memory_brief/community_summary/future_check\n  thread_id        TEXT DEFAULT '',\n  text_hash        TEXT NOT NULL,             -- 产物文本归一化 SHA256（= manifest.text_sha256）\n  claims_json      TEXT DEFAULT '[]',         -- verify.py 产物 claims 全量\n  guardrails_json  TEXT DEFAULT '[]',\n  manifest_json    TEXT NOT NULL,\n  manifest_sha256  TEXT NOT NULL,             -- manifest 指纹（防篡改校验）\n  model            TEXT DEFAULT '',\n  prompt_version   TEXT DEFAULT '',\n  paper_ids_json   TEXT DEFAULT '[]',\n  created_at       REAL NOT NULL\n)",
+   "tbl_name": "artifacts",
    "type": "table"
   },
   {

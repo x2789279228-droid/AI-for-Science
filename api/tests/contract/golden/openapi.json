@@ -1,5 +1,5 @@
 {
- "n_paths": 69,
+ "n_paths": 70,
  "paths": {
   "/api/annotations": [
    "get",
@@ -7,6 +7,9 @@
   ],
   "/api/annotations/{aid}": [
    "delete"
+  ],
+  "/api/artifacts/{artifact_id}/manifest": [
+   "get"
   ],
   "/api/audit/prompts": [
    "get"

@@ -18,6 +18,7 @@ kappa_report.json 字段：label_source、annotators、n、judge_model、prompt_
 from __future__ import annotations
 
 import argparse
+import collections
 import csv
 import json
 import random
@@ -120,7 +121,6 @@ def degenerate_warnings(rows: list[dict]) -> list[str]:
     历史教训：labels.csv 曾是 60 条全 supported + 40 条全 correct 的单值口径，
     κ 恒为 0、CI [0,0]——不是判卷器差，是标注本身没有信息量。
     """
-    import collections
     msgs: list[str] = []
     for typ, prefix in (("论断", "c"), ("回答", "a")):
         labs = [r["label"] for r in rows if r["id"].startswith(prefix) and r.get("label")]
@@ -133,12 +133,40 @@ def degenerate_warnings(rows: list[dict]) -> list[str]:
     return msgs
 
 
+def judge_pairs_from(rows: list[dict], pre: dict[str, str]) -> list[tuple[str, str, str]]:
+    """标注行 vs 独立判卷对拍，返回 (id, 标注, 判卷) 三元组（标签不做映射）。
+
+    模型预标行必须剔除（V5 修复）：预标就是判卷器自己的输出，自己对自己
+    恒 κ=1——2026-12-24 之前 rows 全量来自 prelabels 时会产出假数字。"""
+    out: list[tuple[str, str, str]] = []
+    for r in rows:
+        if r.get("source") != "human":
+            continue
+        j = pre.get(r["id"])
+        if not j:
+            continue
+        out.append((r["id"], r["label"], j))
+    return out
+
+
+def prevalence(pairs: list[tuple[str, str]]) -> dict:
+    """标签分布（V5：κ 对 prevalence 敏感，负例太少必然退化——分布必须入册）。"""
+    n = len(pairs)
+    truth = collections.Counter(t for t, _ in pairs)
+    pred = collections.Counter(p for _, p in pairs)
+    rate = lambda c: {k: round(v / n, 3) for k, v in c.items()} if n else {}
+    return {"n": n,
+            "truth": dict(sorted(truth.items())), "truth_rate": rate(truth),
+            "pred": dict(sorted(pred.items())), "pred_rate": rate(pred)}
+
+
 def kappa_report(pairs: list[tuple[str, str]], positive: set[str], meta: dict) -> dict:
     k3 = cohens_kappa(pairs)
     bin_pairs = collapse_binary(pairs, positive)
     kb = cohens_kappa(bin_pairs)
     return {"n": len(pairs), "kappa_3class": k3, "ci95_3class": bootstrap_ci(pairs),
             "kappa_binary": kb, "ci95_binary": bootstrap_ci(bin_pairs),
+            "prevalence": prevalence(pairs),
             "confusion": confusion(pairs)}
 
 
@@ -172,18 +200,17 @@ def main() -> int:
     if pre_path.exists():
         pre = {r["id"]: r["label"] for r in
                json.loads(pre_path.read_text(encoding="utf-8")).get("prelabels", [])}
-    # 判卷列：优先 prelabels（独立判卷器）；与标注行对齐
+    # 判卷列：优先 prelabels（独立判卷器）；只对拍人工标注行——模型预标行是判卷器
+    # 自己的输出，对拍恒 κ=1（V5 修复；2026-12-24 前该路径会产出假数字）
     judge_pairs_claim = []
     judge_pairs_answer = []
-    for r in rows:
-        j = pre.get(r["id"])
-        if not j:
-            continue
-        if r["id"].startswith("c"):
-            judge_pairs_claim.append((CLAIM_MAP.get(r["label"], r["label"]),
-                                      CLAIM_MAP.get(j, j)))
+    for rid, truth, judge in judge_pairs_from(rows, pre):
+        if rid.startswith("c"):
+            judge_pairs_claim.append((CLAIM_MAP.get(truth, truth),
+                                      CLAIM_MAP.get(judge, judge)))
         else:
-            judge_pairs_answer.append((r["label"], j))
+            judge_pairs_answer.append((truth, judge))
+    n_prelabel_rows = sum(1 for r in rows if r.get("source") != "human")
 
     rep_claim_pipe = kappa_report(pipe_pairs, {"supported", "partial"}, meta) \
         if pipe_pairs else {"n": 0}
@@ -214,6 +241,17 @@ def main() -> int:
         activation["reason"] += "；另有标注退化问题（见 degenerate），修复标注前激活无从谈起"
 
     pre_meta = meta.get("prelabel_meta") or {}
+    notes = [
+        "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",
+        "证据等级：label_source=模型预标 时全部 κ 仅作参考，不构成判卷器授权（方案 0.4）。",
+        "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
+        "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。",
+        ("判卷 vs 标注的对拍只计人工标注行（V5）：模型预标行是判卷器自身输出，"
+         "自对拍恒 κ=1，不构成一致性证据。"),
+    ]
+    if n_prelabel_rows and meta["n_human"] == 0:
+        notes.append(f"本轮标注行全部来自模型预标（{n_prelabel_rows} 条）——"
+                     "「判卷 vs 标注」两组 n=0 是防伪剔除后的如实结果，不是缺数据。")
     out = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         **meta,
@@ -227,12 +265,7 @@ def main() -> int:
         "claim_judge_vs_labels": rep_claim_judge,
         "answer_judge_vs_labels": rep_ans_judge,
         "activation": activation,
-        "notes": [
-            "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",
-            "证据等级：label_source=模型预标 时全部 κ 仅作参考，不构成判卷器授权（方案 0.4）。",
-            "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
-            "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。",
-        ],
+        "notes": notes,
     }
     dest = calib / "kappa_report.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")

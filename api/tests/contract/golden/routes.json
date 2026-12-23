@@ -1,5 +1,5 @@
 {
- "n_endpoints": 79,
+ "n_endpoints": 80,
  "route_order": [
   {
    "methods": [
@@ -740,6 +740,16 @@
     }
    ],
    "path": "/api/copilot/translate"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_artifact_manifest",
+     "path": "/api/artifacts/{artifact_id}/manifest"
+    }
+   ],
+   "path": "/api/artifacts/{artifact_id}/manifest"
   }
  ]
 }

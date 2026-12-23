@@ -82,6 +82,7 @@
   "prompt_variant",
   "eval_judge_thinking",
   "eval_judge_model",
+  "verification_manifest",
   "citation_match_mode",
   "chunk_context_mode",
   "figure_vector_mode",
@@ -491,6 +492,10 @@
   },
   "trust_proxy": {
    "default": false,
+   "type": "<class 'bool'>"
+  },
+  "verification_manifest": {
+   "default": true,
    "type": "<class 'bool'>"
   },
   "vision_embedding_api_key": {

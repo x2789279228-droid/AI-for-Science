@@ -553,4 +553,25 @@ CREATE TABLE IF NOT EXISTS meta (
   value TEXT NOT NULL,
   ts    REAL NOT NULL DEFAULT 0
 );
+
+-- V1（纵向拓展方针）· 校验总线产物表：每次产物级校验写一行。
+-- manifest_json 是确定性证据清单（键排序/空白归一/无时间戳，verification/manifest.py）；
+-- manifest_sha256 是清单自身指纹（manifest_fingerprint），导出方据此校验未被篡改。
+-- claims/guardrails 冗余成列是为审计直查（manifest 里只有 hash 与状态视图）。
+CREATE TABLE IF NOT EXISTS artifacts (
+  id               TEXT PRIMARY KEY,          -- art_<12hex>
+  type             TEXT NOT NULL,             -- answer/survey/writing_section/translation/memory_brief/community_summary/future_check
+  thread_id        TEXT DEFAULT '',
+  text_hash        TEXT NOT NULL,             -- 产物文本归一化 SHA256（= manifest.text_sha256）
+  claims_json      TEXT DEFAULT '[]',         -- verify.py 产物 claims 全量
+  guardrails_json  TEXT DEFAULT '[]',
+  manifest_json    TEXT NOT NULL,
+  manifest_sha256  TEXT NOT NULL,             -- manifest 指纹（防篡改校验）
+  model            TEXT DEFAULT '',
+  prompt_version   TEXT DEFAULT '',
+  paper_ids_json   TEXT DEFAULT '[]',
+  created_at       REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_artifacts_thread ON artifacts(thread_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_artifacts_type ON artifacts(type, created_at);
 """

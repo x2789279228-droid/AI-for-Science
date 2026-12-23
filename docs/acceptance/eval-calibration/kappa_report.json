@@ -1,9 +1,9 @@
 {
-  "time": "2026-12-13 03:09:36",
-  "label_source": "人工",
-  "annotators": 1,
-  "n_human": 100,
-  "n_prelabel": 0,
+  "time": "2026-12-24 03:09:59",
+  "label_source": "模型预标（无人工）",
+  "annotators": 0,
+  "n_human": 0,
+  "n_prelabel": 90,
   "prelabel_meta": {
     "label_source": "模型预标",
     "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；人工标注请填 labels.csv，届时以人工为准",
@@ -13,92 +13,89 @@
       "1.0.0"
     ],
     "answer_ref_coverage": {
-      "with_reference": 19,
-      "without_reference": 16
+      "with_reference": 26,
+      "without_reference": 10
     }
   },
-  "n": 100,
+  "n": 90,
   "judge_model": "doubao-seed-2.1-lite",
   "prompt_version": "（未记录）",
   "prompt_versions": [
     "1.0.0"
   ],
   "answer_ref_coverage": {
-    "with_reference": 19,
-    "without_reference": 16
+    "with_reference": 26,
+    "without_reference": 10
   },
-  "degenerate": [
-    "论断标注退化：60/60 条全是「supported」（占比 ≥80%）——负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由",
-    "回答标注退化：40/40 条全是「correct」（占比 ≥80%）——负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由"
-  ],
+  "degenerate": [],
   "claim_pipeline_vs_labels": {
     "n": 60,
-    "kappa_3class": 0.0,
+    "kappa_3class": 0.45,
     "ci95_3class": [
-      0.0,
-      0.0
+      0.283,
+      0.609
     ],
-    "kappa_binary": 0.0,
+    "kappa_binary": 0.72,
     "ci95_binary": [
-      0.0,
-      0.0
+      0.509,
+      0.891
     ],
+    "prevalence": {
+      "n": 60,
+      "truth": {
+        "partial": 10,
+        "supported": 35,
+        "unsupported": 15
+      },
+      "truth_rate": {
+        "supported": 0.583,
+        "partial": 0.167,
+        "unsupported": 0.25
+      },
+      "pred": {
+        "partial": 20,
+        "supported": 20,
+        "unsupported": 20
+      },
+      "pred_rate": {
+        "supported": 0.333,
+        "partial": 0.333,
+        "unsupported": 0.333
+      }
+    },
     "confusion": {
       "supported": {
-        "supported": 20,
-        "partial": 20,
-        "unsupported": 20
+        "supported": 19,
+        "partial": 14,
+        "unsupported": 2
+      },
+      "partial": {
+        "supported": 1,
+        "partial": 5,
+        "unsupported": 4
+      },
+      "unsupported": {
+        "partial": 1,
+        "unsupported": 14
       }
     }
   },
   "claim_judge_vs_labels": {
-    "n": 60,
-    "kappa_3class": 0.0,
-    "ci95_3class": [
-      0.0,
-      0.0
-    ],
-    "kappa_binary": 0.0,
-    "ci95_binary": [
-      0.0,
-      0.0
-    ],
-    "confusion": {
-      "supported": {
-        "supported": 30,
-        "unsupported": 10,
-        "partial": 20
-      }
-    }
+    "n": 0
   },
   "answer_judge_vs_labels": {
-    "n": 24,
-    "kappa_3class": 0.0,
-    "ci95_3class": [
-      0.0,
-      0.0
-    ],
-    "kappa_binary": 0.0,
-    "ci95_binary": [
-      0.0,
-      1.0
-    ],
-    "confusion": {
-      "correct": {
-        "correct": 19,
-        "incorrect": 3,
-        "partial": 2
-      }
-    }
+    "n": 0
   },
   "activation": {
     "judge_in_gates": false,
-    "reason": "κ(判卷,标注)=0.0 CI=[0.0, 0.0] 未达 0.60/0.40 线；另有标注退化问题（见 degenerate），修复标注前激活无从谈起"
+    "reason": "无人工标注（或不足 20 条）——模型预标不可作为授权依据，判卷器不进门禁"
   },
   "notes": [
     "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",
     "证据等级：label_source=模型预标 时全部 κ 仅作参考，不构成判卷器授权（方案 0.4）。",
     "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
-    "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。"
+    "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。",
+    "判卷 vs 标注的对拍只计人工标注行（V5）：模型预标行是判卷器自身输出，自对拍恒 κ=1，不构成一致性证据。",
+    "本轮标注行全部来自模型预标（90 条）——「判卷 vs 标注」两组 n=0 是防伪剔除后的如实结果，不是缺数据。"
   ]
 }

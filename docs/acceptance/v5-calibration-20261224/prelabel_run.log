@@ -1,0 +1,3 @@
+claims 全量 784 → 抽 60；answers 全量 138 → 抽 40（风险回答 58 条优先入选）
+已写出 D:\传智杯\scholar-agent\docs\acceptance\eval-calibration/items.csv, key.json, labels.csv（human_label 留空待人工；annotator/annotated_at 请如实填写——只有一人就写 annotators=1，模型代标必须写 label_source=模型预标）
+已写出 D:\传智杯\scholar-agent\docs\acceptance\eval-calibration/prelabels.json（模型预标 100 条：claims+拒答+金标回答 26，无参考不预标 10；judge_model=doubao-seed-2.1-lite）

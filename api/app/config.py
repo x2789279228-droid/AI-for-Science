@@ -201,6 +201,9 @@ class Settings(BaseSettings):
     # 深挖工程 0.3：独立判卷器（eval_judge）——默认关思考；可换模型降低同源偏好
     eval_judge_thinking: bool = False
     eval_judge_model: str = ""   # 空 = 同问答模型
+    # V1（纵向拓展方针）：校验总线证据清单开关。关=旧行为逐字节复现（不写
+    # artifacts 行、final 不带 artifact_id）；校验流水本身不受开关影响。
+    verification_manifest: bool = True
     # 深挖工程 1a.3：参考文献连边消歧档位（legacy=旧规则 / strict=基id+归一标题 /
     # fuzzy=strict+唯一最优相似度）；默认 fuzzy，legacy 可回退复现旧边集
     citation_match_mode: str = "fuzzy"

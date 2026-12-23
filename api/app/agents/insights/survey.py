@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from ... import db
+from ...config import settings as _settings
 from ...llm import client as llm
 from ...llm.prompts import resolve as _resolve
 from ...rag.answering import validate_citations
 from ...rag.indexing import hybrid_search
 from ...rag.kg import communities as _kg_communities
 from ...rag.verify import verify_claims
+from ...verification import bus as verification_bus
 from ..tools import _citation_graph
 from . import common, dynamics
 
@@ -133,6 +135,17 @@ def survey(paper_ids: list[str], *, progress=None) -> dict:
         from ...rag.answering import build_anchors
         sections.append({"title": name, "content": answer, "claims": claims,
                          "anchors": build_anchors(pack["eid_map"])})
+        # V1 校验总线：每小节一条证据清单（survey 产物；失败不阻断综述交付）
+        if _settings.verification_manifest:
+            try:
+                from ...verification.models import VerificationResult
+                verification_bus.seal_artifact(
+                    VerificationResult(artifact_type="survey", claims=claims,
+                                       guardrails=g1 + g2, eid_map=pack["eid_map"]),
+                    text=answer, eid_map=pack["eid_map"],
+                    model=(llm._endpoint() or ("", "", ""))[2], prompt_version=pv)
+            except Exception:  # noqa: BLE001 —— 清单失败不吞综述
+                guardrails_all.append("artifact_seal_failed")
 
     content_md = ("# 领域综述（自动生成 · 机器草稿）\n\n"
                   + "\n\n".join(f"## {s['title']}\n\n{s['content']}" for s in sections))

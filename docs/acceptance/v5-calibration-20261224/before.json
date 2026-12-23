@@ -1,0 +1,14 @@
+{
+  "snapshot": "重建校准集前的 κ 报告基线（2026-12-13 产出）",
+  "label_source": "人工",
+  "annotators": 1,
+  "degenerate": [
+    "论断标注退化：60/60 条全是「supported」（占比 ≥80%）——负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由",
+    "回答标注退化：40/40 条全是「correct」（占比 ≥80%）——负例缺失，κ 无意义；请补标 partial / unsupported（或 incorrect）等并附理由"
+  ],
+  "claim_judge_kappa": 0.0,
+  "activation": {
+    "judge_in_gates": false,
+    "reason": "κ(判卷,标注)=0.0 CI=[0.0, 0.0] 未达 0.60/0.40 线；另有标注退化问题（见 degenerate），修复标注前激活无从谈起"
+  }
+}

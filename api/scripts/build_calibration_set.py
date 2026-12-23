@@ -10,8 +10,11 @@
 
 抽样口径（方案 0.4，对「各 20」的读法做保守解释）：
 - 论断 60 条 = supported 20 + needs_check 20 + (absent|unsupported) 20，分层不足时
-  从其余层补齐并在 meta.actual 里如实记录；
-- 回答 40 条：按来源段（gen/rubric/compare/temporal/core/…）轮转抽样。
+  从其余层补齐并在 meta.actual 里如实记录；层内按对话打散（不再连取头部，
+  避免同一对话的论断占满一层）；
+- 回答 40 条：**负例分层优先**（V5 重做标注集）——含未支持论断的回答（管线真实
+  失败信号）先抽满 20，其余按来源段（gen/rubric/compare/temporal/core/…）轮转补齐；
+  否则门禁全绿的全量轮上仍会抽出「全 correct」的回答，标注退化复发。
 
 用法：cd api && uv run python scripts/build_calibration_set.py \
         --eval ../docs/acceptance/<run>/eval_gold.json [--prelabel]
@@ -37,17 +40,26 @@ def _claim_stratum(status: str) -> str:
     return "absent_or_unsupported" if status in ("absent", "unsupported") else status
 
 
-def collect(eval_path: Path) -> tuple[list[dict], list[dict]]:
-    """从 eval_gold.json 的 per_question 存档里收 claims 与 answers。"""
+def collect(eval_path: Path) -> tuple[list[dict], list[dict], set]:
+    """从 eval_gold.json 的 per_question 存档里收 claims、answers 与风险回答标识。
+
+    风险回答 = 该题任一论断 status ≠ supported（unsupported/absent/needs_check）
+    ——管线真实失败信号，是回答类负例的抽样来源（V5 重做标注集）。"""
     data = json.loads(eval_path.read_text(encoding="utf-8"))
     claims: list[dict] = []
     answers: list[dict] = []
+    risky: set = set()
     for t in data.get("per_question") or []:
         q = t.get("question") or ""
         ans = t.get("answer") or ""
+        cid = t.get("conversation_id") or q
+        has_bad = any((c.get("status") or "unsupported") != "supported"
+                      for c in t.get("claims") or [])
         if ans:
             answers.append({"tag": t.get("tag", ""), "question": q, "answer": ans,
-                            "mode": t.get("mode"), "conversation_id": t.get("conversation_id")})
+                            "mode": t.get("mode"), "conversation_id": cid})
+            if has_bad:
+                risky.add(cid)
         for c in t.get("claims") or []:
             sup = (c.get("support") or [{}])[0]
             claims.append({"tag": t.get("tag", ""), "question": q,
@@ -55,8 +67,25 @@ def collect(eval_path: Path) -> tuple[list[dict], list[dict]]:
                            "quote": sup.get("quote") or "",
                            "status": c.get("status") or "unsupported",
                            "quote_status": c.get("quote_status"),
-                           "conversation_id": t.get("conversation_id")})
-    return claims, answers
+                           "conversation_id": cid})
+    return claims, answers, risky
+
+
+def _diversify(pool: list[dict], k: int) -> list[dict]:
+    """层内按对话打散轮转取 k 条（确定性，无随机）：连取头部会把同一对话
+    同一题的论断占满一层，标注人看到的是同质内容。"""
+    by_cv: dict[str, list[dict]] = defaultdict(list)
+    for c in pool:
+        by_cv[c.get("conversation_id") or ""].append(c)
+    groups = list(by_cv.values())
+    picked: list[dict] = []
+    gi = 0
+    while len(picked) < k and any(g for g in groups):
+        g = groups[gi % len(groups)]
+        if g:
+            picked.append(g.pop(0))
+        gi += 1
+    return picked[:k]
 
 
 def sample_claims(claims: list[dict]) -> tuple[list[dict], dict]:
@@ -66,32 +95,50 @@ def sample_claims(claims: list[dict]) -> tuple[list[dict], dict]:
     picked: list[dict] = []
     actual: dict[str, int] = {}
     for stratum, target in CLAIM_TARGET.items():
-        pool = by.get(stratum, [])
-        take = pool[:target]
+        take = _diversify(by.get(stratum, []), target)
         picked.extend(take)
         actual[stratum] = len(take)
-    # 分层不足：从超编层按顺序补齐到 60
+    # 分层不足：从超编层打散补齐到 60
     if len(picked) < sum(CLAIM_TARGET.values()):
         chosen = {id(x) for x in picked}
         for stratum in CLAIM_TARGET:
             extra = [c for c in by.get(stratum, []) if id(c) not in chosen]
             need = sum(CLAIM_TARGET.values()) - len(picked)
-            picked.extend(extra[:need])
+            picked.extend(_diversify(extra, need))
             actual[stratum] = actual.get(stratum, 0) + min(len(extra), need)
             if len(picked) >= sum(CLAIM_TARGET.values()):
                 break
     return picked, {"target": dict(CLAIM_TARGET), "actual": actual}
 
 
-def sample_answers(answers: list[dict]) -> list[dict]:
+def sample_answers(answers: list[dict], risky_ids: set,
+                   target: int = ANSWER_TARGET, risky_target: int = 20) -> list[dict]:
+    """回答抽样：负例分层优先（V5 重做标注集）。
+
+    - 风险组（含未支持论断的回答，risky_ids 命中）先抽满 risky_target，层内
+      按来源段轮转；
+    - 不足额从干净组按来源段轮转补齐到 target（干净组是对照层，人工标注
+      需要正例，不能全抽负例）。"""
+    def _is_risky(a: dict) -> bool:
+        return (a.get("conversation_id") or a.get("question") or "") in risky_ids
+
+    by_risky: dict[str, list[dict]] = defaultdict(list)
+    for a in answers:
+        if _is_risky(a):
+            by_risky[a.get("tag") or "other"].append(a)
+    picked: list[dict] = []
+    while len(picked) < risky_target and any(by_risky.values()):
+        for tag in list(by_risky):
+            if by_risky[tag] and len(picked) < risky_target:
+                picked.append(by_risky[tag].pop(0))
+    chosen = {id(a) for a in picked}
     by_tag: dict[str, list[dict]] = defaultdict(list)
     for a in answers:
-        by_tag[a.get("tag") or "other"].append(a)
-    picked: list[dict] = []
-    # 轮转抽取保证来源多样
-    while len(picked) < ANSWER_TARGET and any(by_tag.values()):
+        if id(a) not in chosen and not _is_risky(a):
+            by_tag[a.get("tag") or "other"].append(a)
+    while len(picked) < target and any(by_tag.values()):
         for tag in list(by_tag):
-            if by_tag[tag] and len(picked) < ANSWER_TARGET:
+            if by_tag[tag] and len(picked) < target:
                 picked.append(by_tag[tag].pop(0))
     return picked
 
@@ -117,10 +164,11 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    claims, answers = collect(eval_path)
+    claims, answers, risky = collect(eval_path)
     c_sample, c_meta = sample_claims(claims)
-    a_sample = sample_answers(answers)
-    print(f"claims 全量 {len(claims)} → 抽 {len(c_sample)}；answers 全量 {len(answers)} → 抽 {len(a_sample)}")
+    a_sample = sample_answers(answers, risky)
+    print(f"claims 全量 {len(claims)} → 抽 {len(c_sample)}；answers 全量 {len(answers)} → 抽 {len(a_sample)}"
+          f"（风险回答 {len(risky)} 条优先入选）")
 
     items, keys, labels = [], [], []
     for i, c in enumerate(c_sample, 1):
@@ -148,10 +196,14 @@ def main() -> int:
         "answer_label_space": ["correct", "partial", "incorrect"],
         "keys": keys}, ensure_ascii=False, indent=2), encoding="utf-8")
     with (out / "labels.csv").open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "human_label", "notes"])
+        w = csv.DictWriter(f, fieldnames=["id", "human_label", "notes",
+                                          "annotator", "annotated_at", "label_source"])
         w.writeheader()
-        w.writerows(labels)
-    print(f"已写出 {out}/items.csv, key.json, labels.csv（human_label 留空待人工）")
+        w.writerows([{**row, "annotator": "", "annotated_at": "", "label_source": ""}
+                     for row in labels])
+    print(f"已写出 {out}/items.csv, key.json, labels.csv"
+          f"（human_label 留空待人工；annotator/annotated_at 请如实填写——"
+          f"只有一人就写 annotators=1，模型代标必须写 label_source=模型预标）")
 
     if args.prelabel:
         write_prelabels(out, items)
