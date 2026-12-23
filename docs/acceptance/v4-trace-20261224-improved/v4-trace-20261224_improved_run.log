@@ -1,0 +1,12 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m2026-12-24 07:47:45.916[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:47:46.642[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:48:48.090[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:48:48.910[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:48:53.318[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[isolate] 语料副本 → ..\docs\acceptance\v4-trace-20261224-improved\_corpus
+[1/2] t26 · calls=6 (meta 1) · seen=['arxiv_search', 'get_meta', 'kb_search'] · F1行: hits 1/1 · recover=fallback:True · 63.8s
+[2/2] t27 · calls=3 (meta 0) · seen=['github_repro', 'kb_search'] · F1行: hits 1/1 · recover=fallback:True · 51.8s
+任务 2 · tool P=0.625 R=1.0 F1=0.769 · first-tool=1.0 · unnecessary=0.375 · forbidden=0 · recovery=1.0 · calls p50=3 p95=6 · 耗时 p50=51.8s p95=63.8s
+已写出 ..\docs\acceptance\v4-trace-20261224-improved\eval_trace.json + ..\docs\acceptance\v4-trace-20261224-improved\traces/

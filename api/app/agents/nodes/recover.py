@@ -148,6 +148,11 @@ def recover_node(state: AgentState, config=None) -> dict:
                         "detail": card["summary"][:120]}]
     upd["trace"] = [card]
     _emit(config, card)
+    # V4 轨迹评测：恢复决策协议事件（失败分类 → 策略 → 路由，eval_trace 算 recovery rate）
+    _emit_event(config, "recover", {"count": recover_count, "kind": kind or "unknown",
+                                    "strategy": (card.get("payload") or {}).get("strategy",
+                                                                                "noop"),
+                                    "route": upd["recover_route"]})
     if plan_evt is not None:
         _emit_event(config, "plan", plan_evt)
     return upd

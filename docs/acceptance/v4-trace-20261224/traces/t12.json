@@ -1,0 +1,1389 @@
+{
+ "task": "t12",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_57eb7647effa",
+      "query": "ViT 论文代码仓库采用什么开源许可证？",
+      "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "paper_id": "p_57eb7647effa",
+     "query": "ViT 论文代码仓库采用什么开源许可证？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_57eb7647effa",
+    "query": "ViT 论文代码仓库采用什么开源许可证？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "ViT 论文代码仓库采用什么开源许可证？ → 10 块",
+   "payload": {
+    "paper_id": "p_57eb7647effa",
+    "query": "ViT 论文代码仓库采用什么开源许可证？",
+    "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "ViT 论文代码仓库采用什么开源许可证？ → 10 块",
+   "refs": [
+    "c_ab53bcb69f11",
+    "c_9362ae800b0c",
+    "c_3b3cb185cecf",
+    "c_81a2569b11d0",
+    "c_086b90f28af2",
+    "c_248e01a0d75c",
+    "c_fe0f67be7445",
+    "c_57fb7a7b32ab",
+    "c_6ded5eb01093",
+    "c_450c1824f884"
+   ],
+   "elapsed_ms": 21,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 859
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_81a2569b11d0",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4.2 Comparison to State of the Art",
+     "score": 7.5867,
+     "rrf": 0.015625,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0082,
+     "text": "[表格 t1 · 1 · Table 1: Details of Vision Transformer model variants. · §4.2 Comparison to State of the Art]\n上文：performance, especially\non the more challenging datasets – ImageNet, CIFAR-100, and the VTAB suite. Interestingly, this\n| Model | Layers | Hidden size D | MLP size | Heads | Params |\n|---|--",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_450c1824f884",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 0.4578,
+     "rrf": 0.014286,
+     "kind": "figure",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0028,
+     "text": "[图 1 · p2 · §3 Method] Figure 1: Model overview. We split an image into fixed-size patches, linearly embed each of them,\nadd position embeddings, and feed the resulting sequence of vectors to a standard Transformer\nencoder.\n图说明（模型生成）：[架构图] Vision Transformer（ViT）整体架构示意图，展示图像分块、线性投影、位置嵌入、Transformer ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_248e01a0d75c",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "_front",
+     "score": 0.4768,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0021,
+     "text": "cal contribution, †equal advising\nGoogle Research, Brain Team\n{adosovitskiy, neilhoulsby}@google.com\nWhile the Transformer architecture has become the de-facto standard for natural\nlanguage processing tasks, its applications to computer vision remain limited. In\nvision, attention is either applied i",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_3b3cb185cecf",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "1 Introduction",
+     "score": 7.6575,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0014,
+     "text": "This\nseemingly discouraging outcome may be expected: Transformers lack some of the inductive biases\ninherent to CNNs, such as translation equivariance and locality, and therefore do not generalize well\nwhen trained on insufficient amounts of data.\nHowever, the picture changes if the models are train",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_ab53bcb69f11",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4 Experiments",
+     "score": 8.1456,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0014,
+     "text": "nd satellite\nimagery, and Structured – tasks that require geometric understanding like localization.\nModel Variants. We base ViT configurations on those used for BERT (Devlin et al., 2019), as\nsummarized in Table 1. The “Base” and “Large” models are directly adopted from BERT and we\nadd the larger “",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_57fb7a7b32ab",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "B Experiment details",
+     "score": 8.7674,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0012,
+     "text": "[表格 t3 · 3 · Table 3: Hyperparameters for training. All models are trained with a batch size of 4096 and learn-\ning rate warmup of1 0 \\mathrm { k }steps. For ImageNet we found it beneficial to additionally apply g · §B Experiment details]\n上文：ame setup, with the only\nexception of ImageNet where we ad",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_fe0f67be7445",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 9.03,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0003,
+     "text": "[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32. Center: Sim-\nilarity of position embeddings of ViT-L/32. Tiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_086b90f28af2",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.6 Axial Attention",
+     "score": 9.192,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0001,
+     "text": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute. This is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with column self-\nat",
+     "page": 19
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "T"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "许可证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是什么"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "T"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "许可证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "告知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记录"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "告知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建议"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更换"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关键词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "声明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "章节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "重试"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "T"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "没有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "许可证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "许可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "【"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "找到"
+  },
+  {
+   "kind": "delta",
+   "text": "依据"
+  },
+  {
+   "kind": "delta",
+   "text": "】"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "片段"
+  },
+  {
+   "kind": "delta",
+   "text": "无法"
+  },
+  {
+   "kind": "delta",
+   "text": "回答"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "问题"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "建议"
+  },
+  {
+   "kind": "delta",
+   "text": "更换"
+  },
+  {
+   "kind": "delta",
+   "text": "关键词"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "如"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "开源"
+  },
+  {
+   "kind": "delta",
+   "text": "许可证"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "代码"
+  },
+  {
+   "kind": "delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "delta",
+   "text": "许可"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "License"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "重新"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "或"
+  },
+  {
+   "kind": "delta",
+   "text": "提供"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "delta",
+   "text": "代码"
+  },
+  {
+   "kind": "delta",
+   "text": "发布"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "开源"
+  },
+  {
+   "kind": "delta",
+   "text": "声明"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "章节"
+  },
+  {
+   "kind": "delta",
+   "text": "内容"
+  },
+  {
+   "kind": "delta",
+   "text": "后"
+  },
+  {
+   "kind": "delta",
+   "text": "再"
+  },
+  {
+   "kind": "delta",
+   "text": "查询"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "证据不足拒答 · 已附最近证据供人工判断",
+   "payload": {
+    "mode": "refusal",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_81a2569b11d0",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4.2 Comparison to State of the Art",
+     "score": 7.5867,
+     "rrf": 0.015625,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0082,
+     "text": "[表格 t1 · 1 · Table 1: Details of Vision Transformer model variants. · §4.2 Comparison to State of the Art]\n上文：performance, especially\non the more challenging datasets – ImageNet, CIFAR-100, and the VTAB suite. Interestingly, this\n| Model | Layers | Hidden size D | MLP size | Heads | Params |\n|---|--",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_450c1824f884",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 0.4578,
+     "rrf": 0.014286,
+     "kind": "figure",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0028,
+     "text": "[图 1 · p2 · §3 Method] Figure 1: Model overview. We split an image into fixed-size patches, linearly embed each of them,\nadd position embeddings, and feed the resulting sequence of vectors to a standard Transformer\nencoder.\n图说明（模型生成）：[架构图] Vision Transformer（ViT）整体架构示意图，展示图像分块、线性投影、位置嵌入、Transformer ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_248e01a0d75c",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "_front",
+     "score": 0.4768,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0021,
+     "text": "cal contribution, †equal advising\nGoogle Research, Brain Team\n{adosovitskiy, neilhoulsby}@google.com\nWhile the Transformer architecture has become the de-facto standard for natural\nlanguage processing tasks, its applications to computer vision remain limited. In\nvision, attention is either applied i",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_3b3cb185cecf",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "1 Introduction",
+     "score": 7.6575,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0014,
+     "text": "This\nseemingly discouraging outcome may be expected: Transformers lack some of the inductive biases\ninherent to CNNs, such as translation equivariance and locality, and therefore do not generalize well\nwhen trained on insufficient amounts of data.\nHowever, the picture changes if the models are train",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_ab53bcb69f11",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4 Experiments",
+     "score": 8.1456,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0014,
+     "text": "nd satellite\nimagery, and Structured – tasks that require geometric understanding like localization.\nModel Variants. We base ViT configurations on those used for BERT (Devlin et al., 2019), as\nsummarized in Table 1. The “Base” and “Large” models are directly adopted from BERT and we\nadd the larger “",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_57fb7a7b32ab",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "B Experiment details",
+     "score": 8.7674,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0012,
+     "text": "[表格 t3 · 3 · Table 3: Hyperparameters for training. All models are trained with a batch size of 4096 and learn-\ning rate warmup of1 0 \\mathrm { k }steps. For ImageNet we found it beneficial to additionally apply g · §B Experiment details]\n上文：ame setup, with the only\nexception of ImageNet where we ad",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_fe0f67be7445",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 9.03,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0003,
+     "text": "[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32. Center: Sim-\nilarity of position embeddings of ViT-L/32. Tiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_086b90f28af2",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.6 Axial Attention",
+     "score": 9.192,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": 0.0001,
+     "text": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute. This is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with column self-\nat",
+     "page": 19
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "【未找到依据】检索到的片段无法回答该问题。建议更换关键词（如“开源许可证”“代码仓库许可”“License”）重新检索，或提供论文中涉及代码发布、开源声明的对应章节内容后再查询。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p5 · §4.2 Comparison to State of the Art · [表格 t1 · 1 · Table 1: Details of Vision Transformer model variants. · §4.2 Comparison to State of the Art]\n上文：performance, especially\non the…\n> 2. [E2] p3 · §3 Method · [图 1 · p2 · §3 Method] Figure 1: Model overview. We split an image into fixed-size patches, linearly embed each of them,\nadd position embedd…\n> 3. [E3] p1 · §_front · cal contribution, †equal advising\nGoogle Research, Brain Team\n{adosovitskiy, neilhoulsby}@google.com\nWhile the Transformer architecture has…",
+  "claims": [],
+  "mode": "refusal",
+  "guardrails": [
+   "fast_path_plan",
+   "no_citation_found"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "ViT 论文代码仓库采用什么开源许可证？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_57eb7647effa",
+       "query": "ViT 论文代码仓库采用什么开源许可证？",
+       "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "ViT 论文代码仓库采用什么开源许可证？ → 10 块",
+    "payload": {
+     "paper_id": "p_57eb7647effa",
+     "query": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 859
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "证据不足拒答 · 已附最近证据供人工判断",
+    "payload": {
+     "mode": "refusal",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 8.9,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 5,
+    "section_path": "4.2 Comparison to State of the Art",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.2761,
+     0.101,
+     0.7222,
+     0.1679
+    ],
+    "chunk_id": "c_81a2569b11d0",
+    "block_ids": [
+     "t1"
+    ],
+    "kind": "table"
+   },
+   "E2": {
+    "page": 3,
+    "section_path": "3 Method",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.2402,
+     0.1023,
+     0.7663,
+     0.3131
+    ],
+    "chunk_id": "c_450c1824f884",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1"
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.2288,
+     0.1705,
+     0.799,
+     0.2184
+    ],
+    "chunk_id": "c_248e01a0d75c",
+    "block_ids": [
+     "b3",
+     "b5"
+    ],
+    "kind": "detail"
+   },
+   "E4": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5556,
+     0.8252,
+     0.6389
+    ],
+    "chunk_id": "c_3b3cb185cecf",
+    "block_ids": [
+     "b10",
+     "b11",
+     "b12"
+    ],
+    "kind": "detail"
+   },
+   "E5": {
+    "page": 4,
+    "section_path": "4 Experiments",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.798,
+     0.8252,
+     0.9242
+    ],
+    "chunk_id": "c_ab53bcb69f11",
+    "block_ids": [
+     "b37",
+     "b38"
+    ],
+    "kind": "detail"
+   },
+   "E6": {
+    "page": 13,
+    "section_path": "B Experiment details",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1846,
+     0.101,
+     0.8137,
+     0.3043
+    ],
+    "chunk_id": "c_57fb7a7b32ab",
+    "block_ids": [
+     "t3"
+    ],
+    "kind": "table"
+   },
+   "E7": {
+    "page": 9,
+    "section_path": "5 Conclusion",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1716,
+     0.1149,
+     0.8186,
+     0.2614
+    ],
+    "chunk_id": "c_fe0f67be7445",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f7"
+   },
+   "E8": {
+    "page": 19,
+    "section_path": "D.6 Axial Attention",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.5947,
+     0.8252,
+     0.721
+    ],
+    "chunk_id": "c_086b90f28af2",
+    "block_ids": [
+     "b177",
+     "b178"
+    ],
+    "kind": "detail"
+   }
+  },
+  "thread_id": "37c903afc65047adacaa48b1fc68a4b9:1",
+  "conversation_id": "37c903afc65047adacaa48b1fc68a4b9"
+ },
+ "elapsed_s": 9.0
+}

@@ -1,0 +1,3618 @@
+{
+ "task": "t06",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_94db928f9476",
+      "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+      "aspect": "FlashAttention 主要解决什么瓶颈？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_rx9tt4cmutr60nopkyidha1u",
+      "decision": "model",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_94db928f9476",
+       "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+       "aspect": "FlashAttention 主要解决什么瓶颈？",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "paper_id": "p_94db928f9476",
+     "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢"
+    }
+   ],
+   "source": "model",
+   "thought": ""
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_94db928f9476",
+    "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+    "top_k": 10,
+    "aspect": "FlashAttention 主要解决什么瓶颈？"
+   },
+   "decision": "model",
+   "call_id": "call_rx9tt4cmutr60nopkyidha1u"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力… → 10 块",
+   "payload": {
+    "paper_id": "p_94db928f9476",
+    "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+    "aspect": "FlashAttention 主要解决什么瓶颈？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢 → 10 块",
+   "refs": [
+    "c_153b7a6b59ff",
+    "c_b156df842d6d",
+    "c_5a7f34d723bf",
+    "c_bc242cb9c554",
+    "c_de8525e88436",
+    "c_372128a13905",
+    "c_1c0d202bde56",
+    "c_732d64476a16",
+    "c_75926ebe8cda",
+    "c_27da878bfecb"
+   ],
+   "elapsed_ms": 86,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 500
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_75926ebe8cda",
+     "paper_id": "p_94db928f9476",
+     "section_path": "_front",
+     "score": 0.6215,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.9986,
+     "text": "danfu}@cs.stanford.edu, ermon@stanford.edu, atri@buffalo.edu,\nchrismre@cs.stanford.edu\nJune 24, 2022\nTransformers are slow and memory-hungry on long sequences, since the time and memory complexity\nof self-attention are quadratic in sequence length. Approximate attention methods have attempted\nto add",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_372128a13905",
+     "paper_id": "p_94db928f9476",
+     "section_path": "B Algorithm Details",
+     "score": 26.4892,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.941,
+     "text": "We first derive the forward and backward passes of attention and show that they can be computed in a\nmemory-efficient manner (requiring extra memory linear instead of quadratic in the sequence length). Though\nthey reduce the amount of extra memory required, naively they still incur quadratic HBM acc",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_de8525e88436",
+     "paper_id": "p_94db928f9476",
+     "section_path": "2.2 Standard Attention Implementation",
+     "score": 30.8121,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.8724,
+     "text": "}by blocks from HBM, compute\\mathbf { 0 } = \\mathbf { P V }, write\\mathbf { 0 }to HBM.\n4: Return O.\nWe show how to compute exact attention with fewer HBM reads/writes and without storing large intermediate\nmatrices for the backward pass. This yields an attention algorithm that is both memory efficie",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_b156df842d6d",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 24.6964,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.221,
+     "text": "which may not\ncorrelate with wall-clock speed) and tend to ignore overheads from memory access (IO).\nIn this paper, we argue that a missing principle is making attention algorithmsI O-aware [1]—that is,\ncarefully accounting for reads and writes to different levels of fast and slow memory (e.g., betw",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_5a7f34d723bf",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 23.5044,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.1057,
+     "text": "U\non-chip SRAM and relatively slow GPU high bandwidth memory, or HBM [45], Figure 1 left). On modern\nGPUs, compute speed has out-paced memory speed [61, 62, 63], and most operations in Transformers are\nbottlenecked by memory accesses [43]. IO-aware algorithms have been critical for similar memory-bo",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_27da878bfecb",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 0.615,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.0141,
+     "text": "fficient can help Transformer models address their runtime and memory\nchallenges for long sequences.\nMany approximate attention methods have aimed to reduce the compute and memory requirements of\nattention. These methods range from sparse-approximation [51, 74] to low-rank approximation [12, 50, 84]",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_bc242cb9c554",
+     "paper_id": "p_94db928f9476",
+     "section_path": "4.3 Benchmarking Attention",
+     "score": 45.4651,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.0057,
+     "text": "[图 3 · p8 · §4.3 Benchmarking Attention] Figure 3: Left: runtime of forward pass^ +backward pass. Right: attention memory usage.\n图说明（模型生成）：[双折线对比图] 双折线对比图，左图展示不同注意力机制的前向+反向运行时间随序列长度的变化，标注交叉点；右图展示内存占用随序列长度的变化，标注优化倍数。",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_153b7a6b59ff",
+     "paper_id": "p_94db928f9476",
+     "section_path": "2 Background",
+     "score": 29.2934,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": null,
+     "text": "We focus here on GPUs. Performance on other hardware accelerators are similar [46, 48].\nGPU Memory Hierarchy. The GPU memory hierarchy (Fig. 1 left) comprises multiple forms of\nmemory of different sizes and speeds, with smaller memory being faster. As an example, the A100 GPU\nhas 40-80GB of high ban",
+     "page": 3
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解决"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "什么"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "瓶颈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "从"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "近似"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实际"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "加速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "考虑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "读写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "针对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "瓶颈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原生"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "增长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "慢"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "耗"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "近似"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "削减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "F"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "LO"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "忽略"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "IO"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实际"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "加速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "受"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "访问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "瓶颈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "还"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "粒度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "控制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "访问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "策略"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "降低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "IO"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "牺牲"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "精度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前提下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "兼顾"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "运行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "占用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "首"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "校验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "避免"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第二条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "近似"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "归属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第三条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "IO"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "感知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "精确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "牺牲"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "精度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "兼顾"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "运行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "占用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "针对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "瓶颈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通顺"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": "主要"
+  },
+  {
+   "kind": "delta",
+   "text": "针对"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "瓶颈"
+  },
+  {
+   "kind": "delta",
+   "text": "及"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "解决"
+  },
+  {
+   "kind": "delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "delta",
+   "text": "如下"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "原生"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "固有"
+  },
+  {
+   "kind": "delta",
+   "text": "性能"
+  },
+  {
+   "kind": "delta",
+   "text": "瓶颈"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "机制"
+  },
+  {
+   "kind": "delta",
+   "text": "时间"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "随"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "长度"
+  },
+  {
+   "kind": "delta",
+   "text": "呈"
+  },
+  {
+   "kind": "delta",
+   "text": "二次"
+  },
+  {
+   "kind": "delta",
+   "text": "增长"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "导致"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "长"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "场景"
+  },
+  {
+   "kind": "delta",
+   "text": "下"
+  },
+  {
+   "kind": "delta",
+   "text": "运行"
+  },
+  {
+   "kind": "delta",
+   "text": "缓慢"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "消耗"
+  },
+  {
+   "kind": "delta",
+   "text": "高"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "现有"
+  },
+  {
+   "kind": "delta",
+   "text": "近似"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "方法"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "共性"
+  },
+  {
+   "kind": "delta",
+   "text": "缺陷"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "这类"
+  },
+  {
+   "kind": "delta",
+   "text": "方法"
+  },
+  {
+   "kind": "delta",
+   "text": "多"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "牺牲"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "质量"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "代价"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "聚焦"
+  },
+  {
+   "kind": "delta",
+   "text": "F"
+  },
+  {
+   "kind": "delta",
+   "text": "LO"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "削减"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "忽略"
+  },
+  {
+   "kind": "delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "delta",
+   "text": "不同"
+  },
+  {
+   "kind": "delta",
+   "text": "层级"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "间"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "访问"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "IO"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "开销"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "往往"
+  },
+  {
+   "kind": "delta",
+   "text": "无法"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "实际"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "墙"
+  },
+  {
+   "kind": "delta",
+   "text": "钟"
+  },
+  {
+   "kind": "delta",
+   "text": "速度"
+  },
+  {
+   "kind": "delta",
+   "text": "提升"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "得到"
+  },
+  {
+   "kind": "delta",
+   "text": "广泛"
+  },
+  {
+   "kind": "delta",
+   "text": "应用"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "硬件"
+  },
+  {
+   "kind": "delta",
+   "text": "层面"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "底层"
+  },
+  {
+   "kind": "delta",
+   "text": "约束"
+  },
+  {
+   "kind": "delta",
+   "text": "放大"
+  },
+  {
+   "kind": "delta",
+   "text": "了"
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "问题"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "现代"
+  },
+  {
+   "kind": "delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "速度"
+  },
+  {
+   "kind": "delta",
+   "text": "提升"
+  },
+  {
+   "kind": "delta",
+   "text": "已"
+  },
+  {
+   "kind": "delta",
+   "text": "超过"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "速度"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "中的"
+  },
+  {
+   "kind": "delta",
+   "text": "多数"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "实际"
+  },
+  {
+   "kind": "delta",
+   "text": "受"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "BM"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "访问"
+  },
+  {
+   "kind": "delta",
+   "text": "限制"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "同时"
+  },
+  {
+   "kind": "delta",
+   "text": "Py"
+  },
+  {
+   "kind": "delta",
+   "text": "Tor"
+  },
+  {
+   "kind": "delta",
+   "text": "ch"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "Tensor"
+  },
+  {
+   "kind": "delta",
+   "text": "Flow"
+  },
+  {
+   "kind": "delta",
+   "text": "等"
+  },
+  {
+   "kind": "delta",
+   "text": "通用"
+  },
+  {
+   "kind": "delta",
+   "text": "深度学习"
+  },
+  {
+   "kind": "delta",
+   "text": "接口"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "支持"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "访问"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "细"
+  },
+  {
+   "kind": "delta",
+   "text": "粒度"
+  },
+  {
+   "kind": "delta",
+   "text": "控制"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "难以"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "底层"
+  },
+  {
+   "kind": "delta",
+   "text": "优化"
+  },
+  {
+   "kind": "delta",
+   "text": "释放"
+  },
+  {
+   "kind": "delta",
+   "text": "硬件"
+  },
+  {
+   "kind": "delta",
+   "text": "潜力"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "delta",
+   "text": "针对"
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "问题"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": "作为"
+  },
+  {
+   "kind": "delta",
+   "text": "IO"
+  },
+  {
+   "kind": "delta",
+   "text": "感知"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "精确"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "算法"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "分"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "策略"
+  },
+  {
+   "kind": "delta",
+   "text": "减少"
+  },
+  {
+   "kind": "delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "delta",
+   "text": "高"
+  },
+  {
+   "kind": "delta",
+   "text": "带宽"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "BM"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "片"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "SR"
+  },
+  {
+   "kind": "delta",
+   "text": "AM"
+  },
+  {
+   "kind": "delta",
+   "text": "之间"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "读写"
+  },
+  {
+   "kind": "delta",
+   "text": "次数"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "相比"
+  },
+  {
+   "kind": "delta",
+   "text": "标准"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "大幅"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "BM"
+  },
+  {
+   "kind": "delta",
+   "text": "访问"
+  },
+  {
+   "kind": "delta",
+   "text": "量"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "最终"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "更快"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "运行"
+  },
+  {
+   "kind": "delta",
+   "text": "速度"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "更小"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "内存"
+  },
+  {
+   "kind": "delta",
+   "text": "占用"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "无需"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "近似"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "牺牲"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "精度"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 4217ms · L2本地 62ms · L3 0ms · L2重抽∥L4 5733ms · 锚点 78ms",
+   "payload": {
+    "claims": 4217,
+    "l2_local": 62,
+    "l3": 0,
+    "l2_llm": 5733,
+    "l4": 5733,
+    "anchors": 78
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 8 条论断 · L1-L4 校验完成",
+   "payload": {
+    "mode": "generative",
+    "claims": 8,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_75926ebe8cda",
+     "paper_id": "p_94db928f9476",
+     "section_path": "_front",
+     "score": 0.6215,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.9986,
+     "text": "danfu}@cs.stanford.edu, ermon@stanford.edu, atri@buffalo.edu,\nchrismre@cs.stanford.edu\nJune 24, 2022\nTransformers are slow and memory-hungry on long sequences, since the time and memory complexity\nof self-attention are quadratic in sequence length. Approximate attention methods have attempted\nto add",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_372128a13905",
+     "paper_id": "p_94db928f9476",
+     "section_path": "B Algorithm Details",
+     "score": 26.4892,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.941,
+     "text": "We first derive the forward and backward passes of attention and show that they can be computed in a\nmemory-efficient manner (requiring extra memory linear instead of quadratic in the sequence length). Though\nthey reduce the amount of extra memory required, naively they still incur quadratic HBM acc",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_de8525e88436",
+     "paper_id": "p_94db928f9476",
+     "section_path": "2.2 Standard Attention Implementation",
+     "score": 30.8121,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.8724,
+     "text": "}by blocks from HBM, compute\\mathbf { 0 } = \\mathbf { P V }, write\\mathbf { 0 }to HBM.\n4: Return O.\nWe show how to compute exact attention with fewer HBM reads/writes and without storing large intermediate\nmatrices for the backward pass. This yields an attention algorithm that is both memory efficie",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_b156df842d6d",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 24.6964,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.221,
+     "text": "which may not\ncorrelate with wall-clock speed) and tend to ignore overheads from memory access (IO).\nIn this paper, we argue that a missing principle is making attention algorithmsI O-aware [1]—that is,\ncarefully accounting for reads and writes to different levels of fast and slow memory (e.g., betw",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_5a7f34d723bf",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 23.5044,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.1057,
+     "text": "U\non-chip SRAM and relatively slow GPU high bandwidth memory, or HBM [45], Figure 1 left). On modern\nGPUs, compute speed has out-paced memory speed [61, 62, 63], and most operations in Transformers are\nbottlenecked by memory accesses [43]. IO-aware algorithms have been critical for similar memory-bo",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_27da878bfecb",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 0.615,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.0141,
+     "text": "fficient can help Transformer models address their runtime and memory\nchallenges for long sequences.\nMany approximate attention methods have aimed to reduce the compute and memory requirements of\nattention. These methods range from sparse-approximation [51, 74] to low-rank approximation [12, 50, 84]",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_bc242cb9c554",
+     "paper_id": "p_94db928f9476",
+     "section_path": "4.3 Benchmarking Attention",
+     "score": 45.4651,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": 0.0057,
+     "text": "[图 3 · p8 · §4.3 Benchmarking Attention] Figure 3: Left: runtime of forward pass^ +backward pass. Right: attention memory usage.\n图说明（模型生成）：[双折线对比图] 双折线对比图，左图展示不同注意力机制的前向+反向运行时间随序列长度的变化，标注交叉点；右图展示内存占用随序列长度的变化，标注优化倍数。",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_153b7a6b59ff",
+     "paper_id": "p_94db928f9476",
+     "section_path": "2 Background",
+     "score": 29.2934,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "aspects": [
+      "FlashAttention 主要解决什么瓶颈？"
+     ],
+     "rerank": null,
+     "text": "We focus here on GPUs. Performance on other hardware accelerators are similar [46, 48].\nGPU Memory Hierarchy. The GPU memory hierarchy (Fig. 1 left) comprises multiple forms of\nmemory of different sizes and speeds, with smaller memory being faster. As an example, the A100 GPU\nhas 40-80GB of high ban",
+     "page": 3
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "FlashAttention主要针对的核心瓶颈及对应解决逻辑如下：\n1.  原生自注意力的固有性能瓶颈：Transformer的自注意力机制时间与内存复杂度随序列长度呈二次增长，导致模型在长序列场景下运行缓慢、内存消耗高[E1]。\n2.  现有近似注意力方法的共性缺陷：这类方法多以牺牲模型质量为代价降低计算复杂度，仅聚焦FLOP数量削减，忽略GPU不同层级内存间的访问（IO）开销，往往无法实现实际的墙钟速度提升，未得到广泛应用[E1][E6]。\n3.  硬件层面的底层约束放大了上述问题：现代GPU的计算速度提升已超过内存速度，Transformer中的多数操作实际受内存（HBM）访问限制；同时PyTorch、TensorFlow等通用深度学习接口不支持对内存访问的细粒度控制，难以通过底层优化释放硬件潜力[E5][E8]。\n\n针对上述问题，FlashAttention作为IO感知的精确注意力算法，通过分块策略减少GPU高带宽内存（HBM）与片上SRAM之间的内存读写次数，相比标准注意力大幅降低HBM访问量，最终实现更快的运行速度、更小的内存占用，无需通过近似计算牺牲模型精度[E1][E2][E3]。",
+  "claims": [
+   {
+    "text": "Transformer的自注意力机制时间与内存复杂度随序列长度呈二次增长，导致模型在长序列场景下运行缓慢、内存消耗高。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_75926ebe8cda",
+      "quote": "Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length.",
+      "block_id": "b5",
+      "block_bbox": [
+       0.1552,
+       0.3977,
+       0.8448,
+       0.6326
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "现有近似注意力方法多以牺牲模型质量为代价降低计算复杂度。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_75926ebe8cda",
+      "quote": "Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity",
+      "block_id": "b5",
+      "block_bbox": [
+       0.1552,
+       0.3977,
+       0.8448,
+       0.6326
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "现有近似注意力方法仅聚焦FLOP数量削减，忽略GPU不同层级内存间的访问（IO）开销。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_27da878bfecb",
+      "quote": "One main reason is that they focus on FLOP reduction (which may not correlate with wall-clock speed) and tend to ignore overheads from memory access (IO).",
+      "block_id": "b8",
+      "block_bbox": [
+       0.116,
+       0.7778,
+       0.884,
+       0.8674
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "现有近似注意力方法往往无法实现实际的墙钟速度提升，未得到广泛应用。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_75926ebe8cda",
+      "quote": "Approximate attention methods have attempted\nto address this problem by trading off model quality to reduce the compute complexity, but often do\nnot achieve wall-clock speedup.",
+      "block_id": "b5",
+      "block_bbox": [
+       0.1552,
+       0.3977,
+       0.8448,
+       0.6326
+      ]
+     },
+     {
+      "eid": "E6",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_27da878bfecb",
+      "quote": "many of them do not display wall-clock speedup against standard attention and have not gained wide adoption.",
+      "block_id": "b8",
+      "block_bbox": [
+       0.116,
+       0.7778,
+       0.884,
+       0.8674
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "现代GPU的计算速度提升已超过内存速度，Transformer中的多数操作实际受内存（HBM）访问限制。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_5a7f34d723bf",
+      "quote": "On modern GPUs, compute speed has out-paced memory speed, and most operations in Transformers are bottlenecked by memory accesses.",
+      "block_id": "b10",
+      "block_bbox": [
+       0.116,
+       0.4306,
+       0.8824,
+       0.5215
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E8",
+      "page": 3,
+      "section_path": "2 Background",
+      "chunk_id": "c_153b7a6b59ff",
+      "quote": "As compute\nhas gotten faster relative to memory speed [61, 62, 63], operations are increasingly bottlenecked by memory\n(HBM) accesses.",
+      "block_id": "b21",
+      "block_bbox": [
+       0.1144,
+       0.5631,
+       0.884,
+       0.6667
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "PyTorch、TensorFlow等通用深度学习接口不支持对内存访问的细粒度控制，难以通过底层优化释放硬件潜力。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_5a7f34d723bf",
+      "quote": "common Python interfaces to deep learning such as PyTorch and Tensorflow do not allow fine-grained control of memory access.",
+      "block_id": "b10",
+      "block_bbox": [
+       0.116,
+       0.4306,
+       0.8824,
+       0.5215
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "FlashAttention是IO感知的精确注意力算法，通过分块策略减少GPU高带宽内存（HBM）与片上SRAM之间的内存读写次数。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_75926ebe8cda",
+      "quote": "We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM.",
+      "block_id": "b5",
+      "block_bbox": [
+       0.1552,
+       0.3977,
+       0.8448,
+       0.6326
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "FlashAttention相比标准注意力大幅降低HBM访问量，最终实现更快的运行速度、更小的内存占用，无需通过近似计算牺牲模型精度。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_75926ebe8cda",
+      "quote": "showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes."
+     },
+     {
+      "eid": "E2",
+      "page": 17,
+      "section_path": "B Algorithm Details",
+      "chunk_id": "c_372128a13905",
+      "quote": "showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes."
+     },
+     {
+      "eid": "E3",
+      "page": 4,
+      "section_path": "2.2 Standard Attention Implementation",
+      "chunk_id": "c_de8525e88436",
+      "quote": "We show how to compute exact attention with fewer HBM reads/writes and without storing large intermediate\nmatrices for the backward pass. This yields an attention algorithm that is both memory efficient and faster in\nwall-clock time. We analyze its IO complexity, showing that our method requires much fewer HBM accesses\ncompared to standard attention."
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     0.429,
+     1.0
+    ],
+    "quote_status": "unverified",
+    "quote_coverage": 0.429,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "quote_unverified:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "FlashAttention 主要解决什么瓶颈？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_94db928f9476",
+       "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+       "aspect": "FlashAttention 主要解决什么瓶颈？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_rx9tt4cmutr60nopkyidha1u",
+       "decision": "model",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_94db928f9476",
+        "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+        "aspect": "FlashAttention 主要解决什么瓶颈？",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力… → 10 块",
+    "payload": {
+     "paper_id": "p_94db928f9476",
+     "query": "注意力瓶颈 内存访问 显存占用 IO感知 精确注意力 慢",
+     "aspect": "FlashAttention 主要解决什么瓶颈？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 500
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 8 条论断 · L1-L4 校验完成",
+    "payload": {
+     "mode": "generative",
+     "claims": 8,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 39.9,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1552,
+     0.2058,
+     0.8399,
+     0.3119
+    ],
+    "chunk_id": "c_75926ebe8cda",
+    "block_ids": [
+     "b3",
+     "b5"
+    ],
+    "kind": "detail"
+   },
+   "E2": {
+    "page": 17,
+    "section_path": "B Algorithm Details",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.8384,
+     0.8824,
+     0.8977
+    ],
+    "chunk_id": "c_372128a13905",
+    "block_ids": [
+     "b137",
+     "b138"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 4,
+    "section_path": "2.2 Standard Attention Implementation",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1127,
+     0.1654,
+     0.884,
+     0.1957
+    ],
+    "chunk_id": "c_de8525e88436",
+    "block_ids": [
+     "b37",
+     "b39",
+     "b40"
+    ],
+    "kind": "detail"
+   },
+   "E4": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_b156df842d6d",
+    "block_ids": [
+     "b8",
+     "b9"
+    ],
+    "kind": "detail"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_5a7f34d723bf",
+    "block_ids": [
+     "b9",
+     "b10"
+    ],
+    "kind": "detail"
+   },
+   "E6": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_27da878bfecb",
+    "block_ids": [
+     "b7",
+     "b8"
+    ],
+    "kind": "detail"
+   },
+   "E7": {
+    "page": 9,
+    "section_path": "4.3 Benchmarking Attention",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1716,
+     0.0896,
+     0.8235,
+     0.2437
+    ],
+    "chunk_id": "c_bc242cb9c554",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3"
+   },
+   "E8": {
+    "page": 3,
+    "section_path": "2 Background",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.5467,
+     0.7549,
+     0.5619
+    ],
+    "chunk_id": "c_153b7a6b59ff",
+    "block_ids": [
+     "b20",
+     "b21"
+    ],
+    "kind": "detail"
+   }
+  },
+  "thread_id": "ee2a66bf5df44634b7f1fb9c8ef57597:1",
+  "conversation_id": "ee2a66bf5df44634b7f1fb9c8ef57597"
+ },
+ "elapsed_s": 39.9
+}

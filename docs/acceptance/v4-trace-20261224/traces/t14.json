@@ -1,0 +1,5336 @@
+{
+ "task": "t14",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_2c98718315d1",
+      "query": "critical batch size 临界批大小 批大小 最优 batch size",
+      "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_3e89e0nypidz2ponxu9ko6og",
+      "decision": "model",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_2c98718315d1",
+       "query": "critical batch size 临界批大小 批大小 最优 batch size",
+       "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "critical batch size 临界批大小 批大小 最优 batch size",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "paper_id": "p_2c98718315d1",
+     "query": "critical batch size 临界批大小 批大小 最优 batch size"
+    }
+   ],
+   "source": "model",
+   "thought": ""
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_2c98718315d1",
+    "query": "critical batch size 临界批大小 批大小 最优 batch size",
+    "top_k": 10,
+    "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+   },
+   "decision": "model",
+   "call_id": "call_3e89e0nypidz2ponxu9ko6og"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "critical batch size 临界批大小 … → 10 块",
+   "payload": {
+    "paper_id": "p_2c98718315d1",
+    "query": "critical batch size 临界批大小 批大小 最优 batch size",
+    "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "critical batch size 临界批大小 批大小 最优 batch size → 10 块",
+   "refs": [
+    "c_326c20493189",
+    "c_81130892dcc1",
+    "c_a6ea598f6ade",
+    "c_07f3e7f27a1d",
+    "c_2f990d25e658",
+    "c_b7283d1d731b",
+    "c_50c9f0ad91ce",
+    "c_8597bdaae5d5",
+    "c_632ef236f09b",
+    "c_9e9aec7fc2cf"
+   ],
+   "elapsed_ms": 69,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 515
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_326c20493189",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 66.0943,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.999,
+     "text": "[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size. We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_b7283d1d731b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 20.5094,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9987,
+     "text": "umber of parameters yields a loss that\nis smaller by a factor2 ^ { - \\alpha _ { N } } ~ = ~ 0 . 9 5.\nThe precise numerical values ofN _ { \\mathrm { c } } , \\bar { C } _ { \\mathrm { c } } ^ { \\mathrm { { r m i n } } }, andD _ { \\mathrm { c } }depend on the\nvocabulary size and tokenization and hence d",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_50c9f0ad91ce",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 20.6623,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9959,
+     "text": "location\nof training compute between model size and training time, and then confirm that prediction.\nA simple empirical theory for the batch size dependence of training was developed in [MKAT18] (see also\n[ \\mathrm { S L A ^ { + } } 1 8,\\bar { Z _ { \\mathrm { L N } } } ^ { + } 1 9 ]). It was argued ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_9e9aec7fc2cf",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 19.877,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9954,
+     "text": "to LSTMs and recurrent Transformers[ \\mathrm { D G V ^ { + } } 1 8 ].\nWe use the following notation:\n•L– the cross entropy loss in nats. Typically it will be averaged over the tokens in a context, but in\nsome cases we report the loss for specific tokens within the context. •N– the number of model pa",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_81130892dcc1",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 56.6519,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9939,
+     "text": "\\mathrm { c r i t } } ( L ) \\equiv \\frac { E _ { \\mathrm { m i n } } } { S _ { \\mathrm { m i n } } }\nwhich is a function of the target value of the loss. Training at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processi",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_2f990d25e658",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 22.8671,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9934,
+     "text": "t the\ncritical batch size provides a roughly optimal compromise between time and compute efficiency.\n•C _ { \\mathrm { m i n } }– an estimate of the minimum amount of non-embedding compute to reach a given value of\nthe loss. This is the training compute that would be used if the model were trained at",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_07f3e7f27a1d",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 36.149,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9891,
+     "text": "number of training\nstepsSand the number of data examples processedE = B Ssatisfy the simple relation\n\\left( \\frac { S } { S _ { \\mathrm { m i n } } } - 1 \\right) \\left( \\frac { E } { E _ { \\mathrm { m i n } } } - 1 \\right) = 1\nwhen training to any fixed value of the lossL. HereS _ { \\mathrm { m i n ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_632ef236f09b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 0.4588,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9862,
+     "text": "inBresult in diminishing returns. It was also argued that the gradient noise scale provides a simple\nprediction forB _ { \\mathrm { c r i t } }, and that neither depends directly on model size except through the value of the loss that\nhas been attained. These results can be used to predict how traini",
+     "page": 12
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "根据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "context"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "含义"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "["
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "MK"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "]"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "概念"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "平衡"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "增大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "影响"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "很小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "收益"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "递减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在此"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最优"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "折中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更多"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "远"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "步数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "远"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "小于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "消耗"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "取"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "近似"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "利用率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定义"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "达到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "固定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "损失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "步数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "损失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "决定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "从"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "概念"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定位"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "权衡"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定义"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "四个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "展开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "精准"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定义"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "context"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定位"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梯度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "噪声"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "尺度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关联"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依赖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实际"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "损失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关联"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "还"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "权衡"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "影响"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "四个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "临界"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定义"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "损失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "决定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提取"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准备"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "工作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准备"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "工作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通顺"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "delta",
+   "text": "aling"
+  },
+  {
+   "kind": "delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "critical"
+  },
+  {
+   "kind": "delta",
+   "text": " batch"
+  },
+  {
+   "kind": "delta",
+   "text": " size"
+  },
+  {
+   "kind": "delta",
+   "text": ","
+  },
+  {
+   "kind": "delta",
+   "text": " $"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathrm"
+  },
+  {
+   "kind": "delta",
+   "text": "{"
+  },
+  {
+   "kind": "delta",
+   "text": "crit"
+  },
+  {
+   "kind": "delta",
+   "text": "}}$"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "含义"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "从"
+  },
+  {
+   "kind": "delta",
+   "text": "以下"
+  },
+  {
+   "kind": "delta",
+   "text": "方面"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "定位"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "它"
+  },
+  {
+   "kind": "delta",
+   "text": "是"
+  },
+  {
+   "kind": "delta",
+   "text": "刻画"
+  },
+  {
+   "kind": "delta",
+   "text": "数据"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "速度"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "权衡"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "概念"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "最早"
+  },
+  {
+   "kind": "delta",
+   "text": "由"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "MK"
+  },
+  {
+   "kind": "delta",
+   "text": "AT"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "提出"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "梯度"
+  },
+  {
+   "kind": "delta",
+   "text": "噪声"
+  },
+  {
+   "kind": "delta",
+   "text": "尺度"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "给出"
+  },
+  {
+   "kind": "delta",
+   "text": "简单"
+  },
+  {
+   "kind": "delta",
+   "text": "预测"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "二者"
+  },
+  {
+   "kind": "delta",
+   "text": "均"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "依赖"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "过程"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "实际"
+  },
+  {
+   "kind": "delta",
+   "text": "达到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "值"
+  },
+  {
+   "kind": "delta",
+   "text": "产生"
+  },
+  {
+   "kind": "delta",
+   "text": "关联"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "权衡"
+  },
+  {
+   "kind": "delta",
+   "text": "特性"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "  "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "当"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "超过"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "小时"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "增大"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "几乎"
+  },
+  {
+   "kind": "delta",
+   "text": "不会"
+  },
+  {
+   "kind": "delta",
+   "text": "造成"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "明显"
+  },
+  {
+   "kind": "delta",
+   "text": "下降"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "当"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "超过"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "小时"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "继续"
+  },
+  {
+   "kind": "delta",
+   "text": "增大"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "会"
+  },
+  {
+   "kind": "delta",
+   "text": "带来"
+  },
+  {
+   "kind": "delta",
+   "text": "收益"
+  },
+  {
+   "kind": "delta",
+   "text": "递减"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "  "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "不同"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "偏向"
+  },
+  {
+   "kind": "delta",
+   "text": "存在"
+  },
+  {
+   "kind": "delta",
+   "text": "差异"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "远"
+  },
+  {
+   "kind": "delta",
+   "text": "小于"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "最小"
+  },
+  {
+   "kind": "delta",
+   "text": "化"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "消耗"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "远"
+  },
+  {
+   "kind": "delta",
+   "text": "大于"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "最小"
+  },
+  {
+   "kind": "delta",
+   "text": "化"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "步数"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "取"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "approx"
+  },
+  {
+   "kind": "delta",
+   "text": " B"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathrm"
+  },
+  {
+   "kind": "delta",
+   "text": "{"
+  },
+  {
+   "kind": "delta",
+   "text": "crit"
+  },
+  {
+   "kind": "delta",
+   "text": "}}$"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "时间"
+  },
+  {
+   "kind": "delta",
+   "text": "和"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "之间"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "大致"
+  },
+  {
+   "kind": "delta",
+   "text": "最优"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "折中"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "最大化"
+  },
+  {
+   "kind": "delta",
+   "text": "二者"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "利用"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "定量"
+  },
+  {
+   "kind": "delta",
+   "text": "定义"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "对于"
+  },
+  {
+   "kind": "delta",
+   "text": "任意"
+  },
+  {
+   "kind": "delta",
+   "text": "固定"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "目标"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "被"
+  },
+  {
+   "kind": "delta",
+   "text": "定义"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "达到"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "所需"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "最小"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "步数"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "S"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "min"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "最小"
+  },
+  {
+   "kind": "delta",
+   "text": "需"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "数据"
+  },
+  {
+   "kind": "delta",
+   "text": "样本"
+  },
+  {
+   "kind": "delta",
+   "text": "量"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "min"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "比值"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "即"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathrm"
+  },
+  {
+   "kind": "delta",
+   "text": "{"
+  },
+  {
+   "kind": "delta",
+   "text": "crit"
+  },
+  {
+   "kind": "delta",
+   "text": "}}("
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": ")"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "equiv"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "frac"
+  },
+  {
+   "kind": "delta",
+   "text": "{E"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "min"
+  },
+  {
+   "kind": "delta",
+   "text": "}}{"
+  },
+  {
+   "kind": "delta",
+   "text": "S"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "min"
+  },
+  {
+   "kind": "delta",
+   "text": "}}$"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "下"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "达到"
+  },
+  {
+   "kind": "delta",
+   "text": "目标"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "需要"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "S"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "min"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "步数"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "累计"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "min"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "的数据"
+  },
+  {
+   "kind": "delta",
+   "text": "样本"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "变化"
+  },
+  {
+   "kind": "delta",
+   "text": "规律"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "临界"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "依赖"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "由"
+  },
+  {
+   "kind": "delta",
+   "text": "当前"
+  },
+  {
+   "kind": "delta",
+   "text": "达到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "值"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "决定"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "大致"
+  },
+  {
+   "kind": "delta",
+   "text": "服从"
+  },
+  {
+   "kind": "delta",
+   "text": "关于"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "幂"
+  },
+  {
+   "kind": "delta",
+   "text": "律"
+  },
+  {
+   "kind": "delta",
+   "text": "关系"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "_{\\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathrm"
+  },
+  {
+   "kind": "delta",
+   "text": "{"
+  },
+  {
+   "kind": "delta",
+   "text": "crit"
+  },
+  {
+   "kind": "delta",
+   "text": "}}("
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": ")"
+  },
+  {
+   "kind": "delta",
+   "text": " ="
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "frac"
+  },
+  {
+   "kind": "delta",
+   "text": "{B"
+  },
+  {
+   "kind": "delta",
+   "text": "_"
+  },
+  {
+   "kind": "delta",
+   "text": "*"
+  },
+  {
+   "kind": "delta",
+   "text": "}{"
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": "^{"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "/\\"
+  },
+  {
+   "kind": "delta",
+   "text": "alpha"
+  },
+  {
+   "kind": "delta",
+   "text": "_B"
+  },
+  {
+   "kind": "delta",
+   "text": "}}$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其中"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "_"
+  },
+  {
+   "kind": "delta",
+   "text": "*"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "sim"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "cdot"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "^"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathrm"
+  },
+  {
+   "kind": "delta",
+   "text": "{"
+  },
+  {
+   "kind": "delta",
+   "text": "tokens"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "$\\"
+  },
+  {
+   "kind": "delta",
+   "text": "alpha"
+  },
+  {
+   "kind": "delta",
+   "text": "_B"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "sim"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "规律"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "语言"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "同样"
+  },
+  {
+   "kind": "delta",
+   "text": "成立"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 5609ms · L2本地 92ms · L3 0ms · L2重抽∥L4 9000ms · 锚点 47ms",
+   "payload": {
+    "claims": 5609,
+    "l2_local": 92,
+    "l3": 0,
+    "l2_llm": 9000,
+    "l4": 9000,
+    "anchors": 47
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 12 条论断 · L1-L4 校验完成 · 1 条无支撑",
+   "payload": {
+    "mode": "generative",
+    "claims": 12,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_326c20493189",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 66.0943,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.999,
+     "text": "[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size. We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_b7283d1d731b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 20.5094,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9987,
+     "text": "umber of parameters yields a loss that\nis smaller by a factor2 ^ { - \\alpha _ { N } } ~ = ~ 0 . 9 5.\nThe precise numerical values ofN _ { \\mathrm { c } } , \\bar { C } _ { \\mathrm { c } } ^ { \\mathrm { { r m i n } } }, andD _ { \\mathrm { c } }depend on the\nvocabulary size and tokenization and hence d",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_50c9f0ad91ce",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 20.6623,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9959,
+     "text": "location\nof training compute between model size and training time, and then confirm that prediction.\nA simple empirical theory for the batch size dependence of training was developed in [MKAT18] (see also\n[ \\mathrm { S L A ^ { + } } 1 8,\\bar { Z _ { \\mathrm { L N } } } ^ { + } 1 9 ]). It was argued ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_9e9aec7fc2cf",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 19.877,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9954,
+     "text": "to LSTMs and recurrent Transformers[ \\mathrm { D G V ^ { + } } 1 8 ].\nWe use the following notation:\n•L– the cross entropy loss in nats. Typically it will be averaged over the tokens in a context, but in\nsome cases we report the loss for specific tokens within the context. •N– the number of model pa",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_81130892dcc1",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 56.6519,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9939,
+     "text": "\\mathrm { c r i t } } ( L ) \\equiv \\frac { E _ { \\mathrm { m i n } } } { S _ { \\mathrm { m i n } } }\nwhich is a function of the target value of the loss. Training at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processi",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_2f990d25e658",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 22.8671,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9934,
+     "text": "t the\ncritical batch size provides a roughly optimal compromise between time and compute efficiency.\n•C _ { \\mathrm { m i n } }– an estimate of the minimum amount of non-embedding compute to reach a given value of\nthe loss. This is the training compute that would be used if the model were trained at",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_07f3e7f27a1d",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 36.149,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9891,
+     "text": "number of training\nstepsSand the number of data examples processedE = B Ssatisfy the simple relation\n\\left( \\frac { S } { S _ { \\mathrm { m i n } } } - 1 \\right) \\left( \\frac { E } { E _ { \\mathrm { m i n } } } - 1 \\right) = 1\nwhen training to any fixed value of the lossL. HereS _ { \\mathrm { m i n ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_632ef236f09b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 0.4588,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": 0.9862,
+     "text": "inBresult in diminishing returns. It was also argued that the gradient noise scale provides a simple\nprediction forB _ { \\mathrm { c r i t } }, and that neither depends directly on model size except through the value of the loss that\nhas been attained. These results can be used to predict how traini",
+     "page": 12
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "Scaling Laws 中临界批大小（critical batch size, $B_{\\mathrm{crit}}$）的含义可从以下方面明确：\n1. 核心定位：它是刻画数据并行训练中速度与效率权衡的核心概念，最早由[MKAT18]提出[E2]；梯度噪声尺度可对临界批大小给出简单预测，二者均不直接依赖模型大小，仅通过训练过程中实际达到的损失值产生关联[E8]。\n2. 效率权衡特性：\n   - 当训练批大小$B$不超过临界批大小时，增大批大小几乎不会造成计算效率的明显下降；当批大小$B$超过临界批大小时，继续增大批大小会带来收益递减[E3][E8]。\n   - 不同批大小的效率偏向存在差异：采用远小于临界批大小的批训练，可最小化计算消耗；采用远大于临界批大小的批训练，可最小化训练步数；取批大小$B \\approx B_{\\mathrm{crit}}$训练，可在训练时间和计算效率之间实现大致最优的折中，最大化二者的利用效率[E4][E6][E8]。\n3. 定量定义：对于任意固定的目标损失$L$，临界批大小被定义为达到该损失所需的最小训练步数$S_{\\min}$与最小需处理数据样本量$E_{\\min}$的比值，即$B_{\\mathrm{crit}}(L) \\equiv \\frac{E_{\\min}}{S_{\\min}}$[E5][E7]；在临界批大小下训练达到目标损失，需要$2S_{\\min}$的训练步数，累计处理$2E_{\\min}$的数据样本[E5]。\n4. 变化规律：临界批大小不直接依赖模型规模，仅由当前达到的损失值$L$决定，大致服从关于损失的幂律关系$B_{\\mathrm{crit}}(L) = \\frac{B_*}{L^{1/\\alpha_B}}$，其中$B_* \\sim 2 \\cdot 10^8 \\mathrm{tokens}$，$\\alpha_B \\sim 0.21$[E1][E2][E5]；该规律在Transformer语言模型上同样成立[E5]。",
+  "claims": [
+   {
+    "text": "临界批大小是刻画数据并行训练中速度与效率权衡的核心概念，最早由[MKAT18]提出。",
+    "status": "unsupported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 2,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_b7283d1d731b",
+      "quote": "The critical batch size, which determines the speed/efficiency tradeoff for data parallelism ([MKAT18])",
+      "block_id": "b41",
+      "block_bbox": [
+       0.1438,
+       0.428,
+       0.8529,
+       0.4558
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "no"
+   },
+   {
+    "text": "梯度噪声尺度可对临界批大小给出简单预测，二者均不直接依赖模型大小，仅通过训练过程中实际达到的损失值产生关联。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_632ef236f09b",
+      "quote": "the gradient noise scale provides a simple prediction for B_crit, and that neither depends directly on model size except through the value of the loss that has been attained.",
+      "block_id": "b129",
+      "block_bbox": [
+       0.1438,
+       0.0909,
+       0.8546,
+       0.1616
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "当训练批大小B不超过临界批大小时，增大批大小几乎不会造成计算效率的明显下降。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_50c9f0ad91ce",
+      "quote": "for B up to B_crit the batch size can be increased with very minimal degradation in compute-efficiency"
+     },
+     {
+      "eid": "E8",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_632ef236f09b",
+      "quote": "forBup toB _ { \\mathrm { c r i t } }\nthe batch size can be increased with very minimal degradation in compute-efficiency"
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     0.619
+    ],
+    "quote_status": "unverified",
+    "quote_coverage": 0.619,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "当批大小B超过临界批大小时，继续增大批大小会带来收益递减。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_50c9f0ad91ce",
+      "quote": "whereas for B > B_crit increases in B result in diminishing returns."
+     },
+     {
+      "eid": "E8",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_632ef236f09b",
+      "quote": "whereas for B > B_crit increases in B result in diminishing returns."
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     0.526
+    ],
+    "quote_status": "unverified",
+    "quote_coverage": 0.526,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "采用远小于临界批大小的批训练，可最小化计算消耗。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 2,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_2f990d25e658",
+      "quote": "This is the training compute that would be used if the model were trained at a batch size\nmuch less than the critical batch size.",
+      "block_id": "b58",
+      "block_bbox": [
+       0.1846,
+       0.2336,
+       0.8562,
+       0.5013
+      ]
+     },
+     {
+      "eid": "E8",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_632ef236f09b",
+      "quote": "B << B_crit minimizes the use of compute.",
+      "block_id": "b129",
+      "block_bbox": [
+       0.1438,
+       0.0909,
+       0.8546,
+       0.1616
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     0.941
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.941,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "采用远大于临界批大小的批训练，可最小化训练步数。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 2,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_2f990d25e658",
+      "quote": "Training at B >> B_crit minimizes the number of training steps",
+      "block_id": "b58",
+      "block_bbox": [
+       0.1846,
+       0.2336,
+       0.8562,
+       0.5013
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E8",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_632ef236f09b",
+      "quote": "Training at B >> B_crit minimizes the number of training steps",
+      "block_id": "b129",
+      "block_bbox": [
+       0.1438,
+       0.0909,
+       0.8546,
+       0.1616
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.923,
+     0.962
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.923,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "取批大小B≈B_crit训练，可在训练时间和计算效率之间实现大致最优的折中，最大化二者的利用效率。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 2,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_9e9aec7fc2cf",
+      "quote": "t the\ncritical batch size provides a roughly optimal compromise between time and compute efficiency.",
+      "block_id": "b58",
+      "block_bbox": [
+       0.1846,
+       0.2336,
+       0.8562,
+       0.5013
+      ]
+     },
+     {
+      "eid": "E6",
+      "page": 2,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_2f990d25e658",
+      "quote": "t the\ncritical batch size provides a roughly optimal compromise between time and compute efficiency.",
+      "block_id": "b58",
+      "block_bbox": [
+       0.1846,
+       0.2336,
+       0.8562,
+       0.5013
+      ]
+     },
+     {
+      "eid": "E8",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_632ef236f09b",
+      "quote": "To utilize both training time and compute as effectively as possible, it is best to train with a batch size B ≈ B_crit.",
+      "block_id": "b129",
+      "block_bbox": [
+       0.1438,
+       0.0909,
+       0.8546,
+       0.1616
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0,
+     0.99
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.99,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "对于任意固定的目标损失L，临界批大小被定义为达到该损失所需的最小训练步数S_min与最小需处理数据样本量E_min的比值，即B_crit(L)≡E_min/S_min。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "B_crit(L) ≡ E_min / S_min which is a function of the target value of the loss.",
+      "block_id": "b135",
+      "block_bbox": [
+       0.1422,
+       0.3346,
+       0.8595,
+       0.3636
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E7",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_07f3e7f27a1d",
+      "quote": "when training to any fixed value of the lossL. HereS _ { \\mathrm { m i n } }is the minimum number of steps necessary to reach\nL, whileE _ { \\mathrm { m i n } }is the minimum number of data examples that must be processed.\nWe demonstrate the relation (5.1) for Transformers in Figure 18 in the appendix. This relation defines the\ncritical batch size\nB _ { \\mathrm { c r i t } } ( L ) \\equiv \\frac { E _ { \\mathrm { m i n } } } { S _ { \\mathrm { m i n } } }"
+     }
+    ],
+    "quote_coverages": [
+     0.937,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.937,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "在临界批大小下训练达到目标损失，需要2S_min的训练步数，累计处理2E_min的数据样本。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "Training at the critical batch size makes a roughly optimal time/compute tradeoff, requiring 2S_min training steps and processing E = 2E_min data examples.",
+      "block_id": "b135",
+      "block_bbox": [
+       0.1422,
+       0.3346,
+       0.8595,
+       0.3636
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "临界批大小不直接依赖模型规模，仅由当前达到的损失值L决定。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_326c20493189",
+      "quote": "Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size.",
+      "block_id": "b128",
+      "block_bbox": [
+       0.1454,
+       0.8561,
+       0.8546,
+       0.9116
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E5",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "We see that B_crit(L) is independent of model size, and only depends on the loss L.",
+      "block_id": "b136",
+      "block_bbox": [
+       0.1438,
+       0.3674,
+       0.8546,
+       0.4242
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "临界批大小大致服从关于损失的幂律关系B_crit(L)=B_*/L^(1/α_B)，其中B_*~2·10^8 tokens，α_B~0.21。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_326c20493189",
+      "quote": "The critical batch size can\nbe fit with a power-law in the loss\nB _ { \\mathrm { c r i t } } ( L ) \\approx \\frac { B _ { \\ast } } { L ^ { 1 / \\alpha _ { B } } }"
+     },
+     {
+      "eid": "E2",
+      "page": 2,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_b7283d1d731b",
+      "quote": "B _ { \\mathrm { c r i t } } \\left( L \\right) = \\frac { B _ { \\ast } } { L ^ { 1 / \\alpha _ { B } } } , \\qquad B _ { \\ast } \\sim 2 \\cdot 1 0 ^ { 8 } \\mathrm { t o k e n s , } \\alpha _ { B } \\sim 0 . 2 1"
+     },
+     {
+      "eid": "E5",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "The critical batch size can\nbe fit with a power-law in the loss\nB _ { \\mathrm { c r i t } } ( L ) \\approx \\frac { B _ { \\ast } } { L ^ { 1 / \\alpha _ { B } } }"
+     }
+    ],
+    "quote_coverages": [
+     0.45,
+     1.0,
+     1.0
+    ],
+    "quote_status": "unverified",
+    "quote_coverage": 0.45,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "临界批大小的幂律规律在Transformer语言模型上同样成立。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "So the predictions of [MKAT18] continue to hold for Transformer language models.",
+      "block_id": "b136",
+      "block_bbox": [
+       0.1438,
+       0.3674,
+       0.8546,
+       0.4242
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "quote_unverified:3"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_2c98718315d1",
+       "query": "critical batch size 临界批大小 批大小 最优 batch size",
+       "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_3e89e0nypidz2ponxu9ko6og",
+       "decision": "model",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_2c98718315d1",
+        "query": "critical batch size 临界批大小 批大小 最优 batch size",
+        "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "critical batch size 临界批大小 … → 10 块",
+    "payload": {
+     "paper_id": "p_2c98718315d1",
+     "query": "critical batch size 临界批大小 批大小 最优 batch size",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 515
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 12 条论断 · L1-L4 校验完成 · 1 条无支撑",
+    "payload": {
+     "mode": "generative",
+     "claims": 12,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 51.2,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.2925,
+     0.0934,
+     0.7059,
+     0.2967
+    ],
+    "chunk_id": "c_326c20493189",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f10"
+   },
+   "E2": {
+    "page": 2,
+    "section_path": "1 Introduction",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1438,
+     0.6149,
+     0.8546,
+     0.6982
+    ],
+    "chunk_id": "c_b7283d1d731b",
+    "block_ids": [
+     "b40",
+     "b41",
+     "b42"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_50c9f0ad91ce",
+    "block_ids": [
+     "b126",
+     "b128"
+    ],
+    "kind": "detail"
+   },
+   "E4": {
+    "page": 2,
+    "section_path": "1 Introduction",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1438,
+     0.6149,
+     0.8546,
+     0.6982
+    ],
+    "chunk_id": "c_9e9aec7fc2cf",
+    "block_ids": [
+     "b57",
+     "b58"
+    ],
+    "kind": "detail"
+   },
+   "E5": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_81130892dcc1",
+    "block_ids": [
+     "b134",
+     "b135",
+     "b136",
+     "b137"
+    ],
+    "kind": "detail"
+   },
+   "E6": {
+    "page": 2,
+    "section_path": "1 Introduction",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1438,
+     0.6149,
+     0.8546,
+     0.6982
+    ],
+    "chunk_id": "c_2f990d25e658",
+    "block_ids": [
+     "b58"
+    ],
+    "kind": "detail"
+   },
+   "E7": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_07f3e7f27a1d",
+    "block_ids": [
+     "b130",
+     "b131",
+     "b132",
+     "b133",
+     "b134"
+    ],
+    "kind": "detail"
+   },
+   "E8": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_632ef236f09b",
+    "block_ids": [
+     "b128",
+     "b129",
+     "b130"
+    ],
+    "kind": "detail"
+   }
+  },
+  "thread_id": "654b7ac432224b5dad2826fe67d764c9:1",
+  "conversation_id": "654b7ac432224b5dad2826fe67d764c9"
+ },
+ "elapsed_s": 51.2
+}

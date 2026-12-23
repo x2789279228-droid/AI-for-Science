@@ -1,0 +1,5079 @@
+{
+ "task": "t28",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "writing → Writer Agent · 写作 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "writing",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "writer",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "writer_entry",
+   "title": "Writer Agent 接手",
+   "summary": "写作模式 · 先检索建证据池，大纲先行、逐节带引用",
+   "payload": {
+    "agent": "writer"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 4 步 · 2 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+      "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_1udn0mg5knr1uc086uqn3a7w",
+      "decision": "model",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+      "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_hgpadefc3v1mynfmoa8ihzrj",
+      "decision": "model",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+      "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_h946kman0elkqpwa35340o9d",
+      "decision": "model",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+      "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_u5og19dpcvs1hh35airrzah5",
+      "decision": "model",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我将围绕「Transformer 训练并行化研究框架」这一主题，对两篇论文分别检索其架构基础与并行策略相关证据，共发起 4 个检索调用。",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "paper_id": "p_fc5094c7c36b",
+     "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "paper_id": "p_fc5094c7c36b",
+     "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率"
+    }
+   ],
+   "source": "model",
+   "thought": "我将围绕「Transformer 训练并行化研究框架」这一主题，对两篇论文分别检索其架构基础与并行策略相关证据，共发起 4 个检索调用。"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "writer",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+    "top_k": 8,
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+   },
+   "decision": "model",
+   "call_id": "call_1udn0mg5knr1uc086uqn3a7w"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "writer",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+    "top_k": 8,
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+   },
+   "decision": "model",
+   "call_id": "call_hgpadefc3v1mynfmoa8ihzrj"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "writer",
+   "args": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+    "top_k": 10,
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+   },
+   "decision": "model",
+   "call_id": "call_h946kman0elkqpwa35340o9d"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "writer",
+   "args": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+    "top_k": 10,
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+   },
+   "decision": "model",
+   "call_id": "call_u5og19dpcvs1hh35airrzah5"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Transformer 架构 编码器 解码器 多头注… → 8 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码 → 8 块",
+   "refs": [
+    "c_fa762326cf22",
+    "c_4b18ece8da05",
+    "c_e1c9d7895407",
+    "c_c6a4ababaaad",
+    "c_4b0fab3d319b",
+    "c_301253d52e45",
+    "c_812c5a1ebaf5",
+    "c_38365fb28d41"
+   ],
+   "elapsed_ms": 83,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "训练 计算复杂度 序列并行 自回归 训练成本 GPU → 8 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "训练 计算复杂度 序列并行 自回归 训练成本 GPU → 8 块",
+   "refs": [
+    "c_f4c77584e4a0",
+    "c_7ccf89f2a194",
+    "c_da3172c70854",
+    "c_5050fb999594",
+    "c_91f5d53592b9",
+    "c_8deb4de82a4f",
+    "c_fcfaed0d639e",
+    "c_fc6ef3b65d46"
+   ],
+   "elapsed_ms": 90,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积… → 10 块",
+   "payload": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率 → 10 块",
+   "refs": [
+    "c_7ba73a0d7f87",
+    "c_f0873c2fac45",
+    "c_ac57dee8de02",
+    "c_13e4511558e8",
+    "c_427fe1ef2bf4",
+    "c_37f8f2e1afeb",
+    "c_b9feacb59da4",
+    "c_347858cce5bf",
+    "c_1a717f41eeb3",
+    "c_a42f40332cd1"
+   ],
+   "elapsed_ms": 100,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "模型并行 张量并行 层内切分 列并行 行并行 前向反… → 10 块",
+   "payload": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信 → 10 块",
+   "refs": [
+    "c_45f0a57b6315",
+    "c_3ff189134d85",
+    "c_a0deb4c37359",
+    "c_90ad6b063cc3",
+    "c_ac57dee8de02",
+    "c_f0873c2fac45",
+    "c_b9feacb59da4",
+    "c_f50e56f2954f",
+    "c_52afefc0bbd3",
+    "c_5a026e54f507"
+   ],
+   "elapsed_ms": 116,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 36 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 4,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 1141
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 36,
+   "dense_count": 36,
+   "hits": [
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 45.3212,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.9854,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_90ad6b063cc3",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "_front",
+     "score": 33.5207,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.9795,
+     "text": "e rewriting the model, and rely on custom compilers\nand frameworks that are still under development.\nIn this work, we implement a simple and efficient model\nparallel approach using intra-layer model-parallelism. We\nexploit the inherent structure in transformer based language\nmodels to make a simple ",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 50.6967,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.9689,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_f0873c2fac45",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 0.6237,
+     "rrf": 0.02904,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.8545,
+     "text": "on offoperator.gis similar tofwith\nidentity in the backward and all-reduce in the forward\nfunctions.\nAs shown in Figure 3b, for the self attention block we exploit\ninherent parallelism in the multihead attention operation,\npartitioning the GEMMs associated with key( K ), query\n( Q ), and value( V )i",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_4b18ece8da05",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Multi-Head Attention",
+     "score": 34.3522,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.7844,
+     "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_a0deb4c37359",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 41.9969,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.5534,
+     "text": "{ 2 } ] = [ \\operatorname { G e L U } ( X A _ { 1 } ) , \\operatorname { G e L U } ( X A _ { 2 } ) ]\nThis is advantageous as it removes a synchronization point.\nHence, we partition the first GEMM in this column parallel\nfashion and split the second GEMM along its rows so it takes\nthe output of the Ge",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_52afefc0bbd3",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "B. Model Parallel Supplementary Material",
+     "score": 34.8662,
+     "rrf": 0.014493,
+     "kind": "summary",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.4962,
+     "text": "[章节概览] B. Model Parallel Supplementary Material（pp.10-10）：In this section, we present further details about the hybrid\nmodel and data parallelism and handling random number\ngeneration.\nModel parallelism is orthogonal to data parallelism, and so\nwe can use both simultaneously to train large models in",
+     "page": 11
+    },
+    {
+     "chunk_id": "c_fa762326cf22",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Attention",
+     "score": 81.2741,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 1 · p2 · §Attention] Figure 1: The Transformer - model architecture.\n图说明（模型生成）：[架构图] Transformer模型架构示意图，展示编码器-解码器结构，含嵌入、位置编码、多头注意力、前馈网络、残差归一化及输出层的数据流。",
+     "page": 3
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "outline",
+   "outline": {
+    "title": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "sections": [
+     "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+    ]
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按照"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "那个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "遵循"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "小节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大纲"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "取自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上下文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "控制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "学术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "轻量化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Py"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Tor"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ch"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "落地"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "级"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "级"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "极低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正交"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "满足"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "轻量化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "落地"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经典"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "架构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多头"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单元"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "少量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "成本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可控"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正交"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部署"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "学术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "伦理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确保"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "凝练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单元"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "管控"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "策略"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "草稿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "小节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "控制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "落实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到位"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大纲"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语句"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "落地"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "管控"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "策略"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单元"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开销"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "少量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "成本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可控"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "草稿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "校验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "被"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "伦理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "加上"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "伦理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "刚好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "既定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "撰写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "9"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "修正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两处"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "瑕疵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部署"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提交"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "**"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "这"
+  },
+  {
+   "kind": "delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "基础"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "写"
+  },
+  {
+   "kind": "delta",
+   "text": "一段"
+  },
+  {
+   "kind": "delta",
+   "text": " Trans"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "化"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "研究"
+  },
+  {
+   "kind": "delta",
+   "text": "框架"
+  },
+  {
+   "kind": "delta",
+   "text": "**"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "本"
+  },
+  {
+   "kind": "delta",
+   "text": "框架"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "经典"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "delta",
+   "text": "-"
+  },
+  {
+   "kind": "delta",
+   "text": "解码器"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "多头"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "结构"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "依据"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "轻量化"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "方案"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "无需"
+  },
+  {
+   "kind": "delta",
+   "text": "自定义"
+  },
+  {
+   "kind": "delta",
+   "text": "C"
+  },
+  {
+   "kind": "delta",
+   "text": "++"
+  },
+  {
+   "kind": "delta",
+   "text": "代码"
+  },
+  {
+   "kind": "delta",
+   "text": "或"
+  },
+  {
+   "kind": "delta",
+   "text": "专用"
+  },
+  {
+   "kind": "delta",
+   "text": "编译器"
+  },
+  {
+   "kind": "delta",
+   "text": "即可"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "Py"
+  },
+  {
+   "kind": "delta",
+   "text": "Tor"
+  },
+  {
+   "kind": "delta",
+   "text": "ch"
+  },
+  {
+   "kind": "delta",
+   "text": "生态"
+  },
+  {
+   "kind": "delta",
+   "text": "落地"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "且"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "方案"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "GP"
+  },
+  {
+   "kind": "delta",
+   "text": "ipe"
+  },
+  {
+   "kind": "delta",
+   "text": "代表"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "流水线"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "策略"
+  },
+  {
+   "kind": "delta",
+   "text": "正交"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "独立"
+  },
+  {
+   "kind": "delta",
+   "text": "应用"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "模块"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "框架"
+  },
+  {
+   "kind": "delta",
+   "text": "针对"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "两类"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "单元"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "低"
+  },
+  {
+   "kind": "delta",
+   "text": "同步"
+  },
+  {
+   "kind": "delta",
+   "text": "开销"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "规则"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "针对"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "模块"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "利用"
+  },
+  {
+   "kind": "delta",
+   "text": "多头"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "固有"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "性"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "Q"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "K"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "V"
+  },
+  {
+   "kind": "delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "delta",
+   "text": "G"
+  },
+  {
+   "kind": "delta",
+   "text": "EM"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "按"
+  },
+  {
+   "kind": "delta",
+   "text": "列"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "每个"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "delta",
+   "text": "乘法"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "单"
+  },
+  {
+   "kind": "delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "delta",
+   "text": "本地"
+  },
+  {
+   "kind": "delta",
+   "text": "完成"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "后续"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "线性"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "按"
+  },
+  {
+   "kind": "delta",
+   "text": "行"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "接收"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "融合"
+  },
+  {
+   "kind": "delta",
+   "text": "两组"
+  },
+  {
+   "kind": "delta",
+   "text": "G"
+  },
+  {
+   "kind": "delta",
+   "text": "EM"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "消除"
+  },
+  {
+   "kind": "delta",
+   "text": "中间"
+  },
+  {
+   "kind": "delta",
+   "text": "同步"
+  },
+  {
+   "kind": "delta",
+   "text": "点"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "针对"
+  },
+  {
+   "kind": "delta",
+   "text": "ML"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "模块"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "首个"
+  },
+  {
+   "kind": "delta",
+   "text": "G"
+  },
+  {
+   "kind": "delta",
+   "text": "EM"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "按"
+  },
+  {
+   "kind": "delta",
+   "text": "列"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "第二个"
+  },
+  {
+   "kind": "delta",
+   "text": "G"
+  },
+  {
+   "kind": "delta",
+   "text": "EM"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "按"
+  },
+  {
+   "kind": "delta",
+   "text": "行"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "接收"
+  },
+  {
+   "kind": "delta",
+   "text": "Ge"
+  },
+  {
+   "kind": "delta",
+   "text": "LU"
+  },
+  {
+   "kind": "delta",
+   "text": "激活"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "在前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "传播"
+  },
+  {
+   "kind": "delta",
+   "text": "保留"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "传播"
+  },
+  {
+   "kind": "delta",
+   "text": "保留"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "两类"
+  },
+  {
+   "kind": "delta",
+   "text": "共轭"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "需"
+  },
+  {
+   "kind": "delta",
+   "text": "少量"
+  },
+  {
+   "kind": "delta",
+   "text": "代码"
+  },
+  {
+   "kind": "delta",
+   "text": "即可"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "通信"
+  },
+  {
+   "kind": "delta",
+   "text": "开销"
+  },
+  {
+   "kind": "delta",
+   "text": "管控"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "框架"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "单个"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "全"
+  },
+  {
+   "kind": "delta",
+   "text": "流程"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "包含"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "通信"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "共轭"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "同步"
+  },
+  {
+   "kind": "delta",
+   "text": "成本"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "策略"
+  },
+  {
+   "kind": "delta",
+   "text": "组合"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "数据"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "正交"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "混合"
+  },
+  {
+   "kind": "delta",
+   "text": "部署"
+  },
+  {
+   "kind": "delta",
+   "text": "两类"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "策略"
+  },
+  {
+   "kind": "delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "高效"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "本"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "带"
+  },
+  {
+   "kind": "delta",
+   "text": "文献"
+  },
+  {
+   "kind": "delta",
+   "text": "依据"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "学习"
+  },
+  {
+   "kind": "delta",
+   "text": "/"
+  },
+  {
+   "kind": "delta",
+   "text": "研究"
+  },
+  {
+   "kind": "delta",
+   "text": "辅助"
+  },
+  {
+   "kind": "delta",
+   "text": "草稿"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "不得"
+  },
+  {
+   "kind": "delta",
+   "text": "作为"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "投稿"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "完整"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "使用"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "他人"
+  },
+  {
+   "kind": "delta",
+   "text": "成果"
+  },
+  {
+   "kind": "delta",
+   "text": "必须"
+  },
+  {
+   "kind": "delta",
+   "text": "保留"
+  },
+  {
+   "kind": "delta",
+   "text": "出处"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "遵守"
+  },
+  {
+   "kind": "delta",
+   "text": "版权"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "学术"
+  },
+  {
+   "kind": "delta",
+   "text": "规范"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 4717ms · L2本地 16ms · L3 0ms · L2重抽∥L4 1781ms · 锚点 62ms",
+   "payload": {
+    "claims": 4717,
+    "l2_local": 16,
+    "l3": 0,
+    "l2_llm": 1781,
+    "l4": 1781,
+    "anchors": 62
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "写作完成 · 9 条论断 · L1-L4 校验完成 · 大纲已下发",
+   "payload": {
+    "mode": "generative",
+    "claims": 9,
+    "agent": "writer",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 36,
+   "dense_count": 36,
+   "hits": [
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 45.3212,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.9854,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_90ad6b063cc3",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "_front",
+     "score": 33.5207,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.9795,
+     "text": "e rewriting the model, and rely on custom compilers\nand frameworks that are still under development.\nIn this work, we implement a simple and efficient model\nparallel approach using intra-layer model-parallelism. We\nexploit the inherent structure in transformer based language\nmodels to make a simple ",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 50.6967,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.9689,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_f0873c2fac45",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 0.6237,
+     "rrf": 0.02904,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.8545,
+     "text": "on offoperator.gis similar tofwith\nidentity in the backward and all-reduce in the forward\nfunctions.\nAs shown in Figure 3b, for the self attention block we exploit\ninherent parallelism in the multihead attention operation,\npartitioning the GEMMs associated with key( K ), query\n( Q ), and value( V )i",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_4b18ece8da05",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Multi-Head Attention",
+     "score": 34.3522,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.7844,
+     "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_a0deb4c37359",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 41.9969,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.5534,
+     "text": "{ 2 } ] = [ \\operatorname { G e L U } ( X A _ { 1 } ) , \\operatorname { G e L U } ( X A _ { 2 } ) ]\nThis is advantageous as it removes a synchronization point.\nHence, we partition the first GEMM in this column parallel\nfashion and split the second GEMM along its rows so it takes\nthe output of the Ge",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_52afefc0bbd3",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "B. Model Parallel Supplementary Material",
+     "score": 34.8662,
+     "rrf": 0.014493,
+     "kind": "summary",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": 0.4962,
+     "text": "[章节概览] B. Model Parallel Supplementary Material（pp.10-10）：In this section, we present further details about the hybrid\nmodel and data parallelism and handling random number\ngeneration.\nModel parallelism is orthogonal to data parallelism, and so\nwe can use both simultaneously to train large models in",
+     "page": 11
+    },
+    {
+     "chunk_id": "c_fa762326cf22",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Attention",
+     "score": 81.2741,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 1 · p2 · §Attention] Figure 1: The Transformer - model architecture.\n图说明（模型生成）：[架构图] Transformer模型架构示意图，展示编码器-解码器结构，含嵌入、位置编码、多头注意力、前馈网络、残差归一化及输出层的数据流。",
+     "page": 3
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "**以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架**\n本框架以经典Transformer编码器-解码器架构、多头注意力并行计算结构为架构依据[E8][E5]，核心采用轻量化层内模型并行方案，无需自定义C++代码或专用编译器即可在PyTorch生态落地，且该方案与GPipe代表的流水线模型并行策略正交，可独立应用[E2]。\n在模块并行拆分逻辑上，框架针对Transformer层的两类核心计算单元设计低同步开销的并行规则：针对自注意力模块，利用多头注意力的固有并行性，将Q、K、V对应的GEMM按列并行拆分，每个注意力头的矩阵乘法在单GPU本地完成，后续输出线性层按行并行，直接接收并行注意力层的输出，通过融合两组GEMM消除中间同步点[E4]；针对MLP模块，将首个GEMM按列并行拆分，第二个GEMM按行并行以直接接收GeLU激活的输出，仅在前向传播保留1次all-reduce操作、反向传播保留1次all-reduce操作，两类共轭算子仅需少量代码即可实现[E6]。\n在通信开销管控上，框架明确单个模型并行Transformer层的前向、反向全流程共包含4次通信操作，可通过共轭算子设计降低同步成本[E3]。在并行策略组合上，层内模型并行与数据并行正交，可混合部署两类并行策略支撑大模型高效训练[E7]。\n本输出仅为带文献依据的学习/研究辅助草稿，不得作为可直接投稿的完整论文使用；引用他人成果必须保留出处，遵守版权与学术规范。",
+  "claims": [
+   {
+    "text": "Transformer训练并行化研究框架以经典Transformer编码器-解码器架构、多头注意力并行计算结构为架构依据。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 3,
+      "section_path": "Attention",
+      "chunk_id": "c_fa762326cf22",
+      "quote": "Transformer模型架构示意图，展示编码器-解码器结构；Multi-Head Attention consists of several attention layers running in parallel."
+     },
+     {
+      "eid": "E5",
+      "page": 4,
+      "section_path": "Multi-Head Attention",
+      "chunk_id": "c_4b18ece8da05",
+      "quote": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel."
+     }
+    ],
+    "quote_coverages": [
+     0.3,
+     1.0
+    ],
+    "quote_status": "unverified",
+    "quote_coverage": 0.3,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "该框架核心采用轻量化层内模型并行方案，无需自定义C++代码或专用编译器即可在PyTorch生态落地。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_90ad6b063cc3",
+      "quote": "we implement a simple and efficient model parallel approach using intra-layer model-parallelism...trains efficiently in PyTorch, with no custom C++ code or compiler required.",
+      "block_id": "b8",
+      "block_bbox": [
+       0.5016,
+       0.7487,
+       0.8856,
+       0.8687
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.987
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.987,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "该层内模型并行方案与GPipe代表的流水线模型并行策略正交，可独立应用。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_90ad6b063cc3",
+      "quote": "This approach is orthogonal to pipeline-based model parallelism as advocated by approaches such as GPipe.",
+      "block_id": "b8",
+      "block_bbox": [
+       0.5016,
+       0.7487,
+       0.8856,
+       0.8687
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "针对自注意力模块，利用多头注意力的固有并行性，将Q、K、V对应的GEMM按列并行拆分，每个注意力头的矩阵乘法在单GPU本地完成。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_f0873c2fac45",
+      "quote": "for the self attention block we exploit inherent parallelism in the multihead attention operation, partitioning the GEMMs associated with key( K ), query ( Q ), and value( V )in a column parallel fashion such that the matrix multiply corresponding to each attention head is done locally on one GPU.",
+      "block_id": "b45",
+      "block_bbox": [
+       0.5016,
+       0.4596,
+       0.8856,
+       0.7323
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "自注意力模块后续输出线性层按行并行，直接接收并行注意力层的输出，通过融合两组GEMM消除中间同步点。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_f0873c2fac45",
+      "quote": "The subsequent GEMM from the output linear layer (after self attention) is parallelized along its rows and takes the output of the parallel attention layer directly...fuses groups of two GEMMs, eliminates a synchronization point in between.",
+      "block_id": "b45",
+      "block_bbox": [
+       0.5016,
+       0.4596,
+       0.8856,
+       0.7323
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.99
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.99,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "针对MLP模块，将首个GEMM按列并行拆分，第二个GEMM按行并行以直接接收GeLU激活的输出。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_a0deb4c37359",
+      "quote": "we partition the first GEMM in this column parallel fashion and split the second GEMM along its rows so it takes the output of the GeLU layer directly without requiring any communication.",
+      "block_id": "b42",
+      "block_bbox": [
+       0.0882,
+       0.5631,
+       0.4739,
+       0.774
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "MLP模块仅在前向传播保留1次all-reduce操作、反向传播保留1次all-reduce操作，两类共轭算子仅需少量代码即可实现。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_a0deb4c37359",
+      "quote": "requires only a single all-reduce operation in the forward pass( g operator) and a single all-reduce in the backward pass( f operator). These two operators are conjugates of each other and can be implemented in PyTorch with only a few lines of code.",
+      "block_id": "b42",
+      "block_bbox": [
+       0.0882,
+       0.5631,
+       0.4739,
+       0.774
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "单个模型并行Transformer层的前向、反向全流程共包含4次通信操作，可通过共轭算子设计降低同步成本。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 5,
+      "section_path": "4. Setup",
+      "chunk_id": "c_45f0a57b6315",
+      "quote": "There are 4 total communication operations in the forward and backward pass of a single model parallel transformer layer.",
+      "block_id": "b49",
+      "block_bbox": [
+       0.0899,
+       0.7854,
+       0.4739,
+       0.9053
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "层内模型并行与数据并行正交，可混合部署两类并行策略支撑大模型高效训练。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E7",
+      "page": 11,
+      "section_path": "B. Model Parallel Supplementary Material",
+      "chunk_id": "c_52afefc0bbd3",
+      "quote": "Model parallelism is orthogonal to data parallelism, and so we can use both simultaneously to train large models in a reasonable amount of time.",
+      "block_id": "b142",
+      "block_bbox": [
+       0.0899,
+       0.8157,
+       0.4722,
+       0.9053
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "quote_unverified:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "writing → Writer Agent · 写作 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "writing",
+      "aspects": [
+       "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "writer",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "writer_entry",
+    "title": "Writer Agent 接手",
+    "summary": "写作模式 · 先检索建证据池，大纲先行、逐节带引用",
+    "payload": {
+     "agent": "writer"
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 4 步 · 2 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_1udn0mg5knr1uc086uqn3a7w",
+       "decision": "model",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_hgpadefc3v1mynfmoa8ihzrj",
+       "decision": "model",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_h946kman0elkqpwa35340o9d",
+       "decision": "model",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_u5og19dpcvs1hh35airrzah5",
+       "decision": "model",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我将围绕「Transformer 训练并行化研究框架」这一主题，对两篇论文分别检索其架构基础与并行策略相关证据，共发起 4 个检索调用。",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d",
+        "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+        "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d",
+        "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+        "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_fc5094c7c36b",
+        "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+        "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_fc5094c7c36b",
+        "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+        "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Transformer 架构 编码器 解码器 多头注… → 8 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "Transformer 架构 编码器 解码器 多头注意力 前馈网络 位置编码",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "训练 计算复杂度 序列并行 自回归 训练成本 GPU → 8 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "训练 计算复杂度 序列并行 自回归 训练成本 GPU",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "模型并行 张量并行 层内切分 列并行 行并行 前向反… → 10 块",
+    "payload": {
+     "paper_id": "p_fc5094c7c36b",
+     "query": "模型并行 张量并行 层内切分 列并行 行并行 前向反向传播 通信",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积… → 10 块",
+    "payload": {
+     "paper_id": "p_fc5094c7c36b",
+     "query": "数据并行 流水线并行 ZeRO 优化器状态 梯度累积 混合精度 千亿参数 训练效率",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 36 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 4,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 1141
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "写作完成 · 9 条论断 · L1-L4 校验完成 · 大纲已下发",
+    "payload": {
+     "mode": "generative",
+     "claims": 9,
+     "agent": "writer",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 43.1,
+  "agent": "writer",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "writer",
+    "note": "writing → Writer Agent · 写作（UI 强制指定）"
+   },
+   {
+    "to": "writer",
+    "note": "写作请求 · 先检索后写作"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P1",
+    "bbox": [
+     0.5278,
+     0.0821,
+     0.8562,
+     0.375
+    ],
+    "chunk_id": "c_3ff189134d85",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3"
+   },
+   "E2": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P1",
+    "bbox": [
+     0.5016,
+     0.2816,
+     0.8856,
+     0.5063
+    ],
+    "chunk_id": "c_90ad6b063cc3",
+    "block_ids": [
+     "b7",
+     "b8",
+     "b9"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P1",
+    "bbox": [
+     0.1029,
+     0.0922,
+     0.451,
+     0.2172
+    ],
+    "chunk_id": "c_45f0a57b6315",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4"
+   },
+   "E4": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P1",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_f0873c2fac45",
+    "block_ids": [
+     "b44",
+     "b45"
+    ],
+    "kind": "detail"
+   },
+   "E5": {
+    "page": 4,
+    "section_path": "Multi-Head Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P2",
+    "bbox": [
+     0.2402,
+     0.0884,
+     0.7663,
+     0.3068
+    ],
+    "chunk_id": "c_4b18ece8da05",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2"
+   },
+   "E6": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P1",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_a0deb4c37359",
+    "block_ids": [
+     "b41",
+     "b42"
+    ],
+    "kind": "detail"
+   },
+   "E7": {
+    "page": 11,
+    "section_path": "B. Model Parallel Supplementary Material",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P1",
+    "bbox": [
+     0.0882,
+     0.7298,
+     0.4739,
+     0.774
+    ],
+    "chunk_id": "c_52afefc0bbd3",
+    "block_ids": [
+     "b140",
+     "b142",
+     "b143",
+     "b145",
+     "b146",
+     "b147",
+     "b148",
+     "b149"
+    ],
+    "kind": "summary"
+   },
+   "E8": {
+    "page": 3,
+    "section_path": "Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P2",
+    "bbox": [
+     0.3203,
+     0.0909,
+     0.6732,
+     0.4975
+    ],
+    "chunk_id": "c_fa762326cf22",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1"
+   }
+  },
+  "outline": {
+   "title": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+   "sections": [
+    "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+   ]
+  },
+  "thread_id": "a2d348a0fe4947ffa81792f62a32672b:1",
+  "conversation_id": "a2d348a0fe4947ffa81792f62a32672b"
+ },
+ "elapsed_s": 43.1
+}

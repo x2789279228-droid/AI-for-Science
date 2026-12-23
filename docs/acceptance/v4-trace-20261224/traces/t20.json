@@ -1,0 +1,8301 @@
+{
+ "task": "t20",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 3 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 3
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 6 步 · 3 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_00771102f400",
+      "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+      "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_wzcmw42szyggjyephr68ab1c",
+      "decision": "model",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_5b5eeecf4c8a",
+      "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+      "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_4n6bhev4dwf6bz2c4jo5t8rh",
+      "decision": "model",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_f33df402c407",
+      "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+      "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_s6chrfv2x3oflg37vxqpgag4",
+      "decision": "model",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_00771102f400",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-4"
+     },
+     {
+      "paper_id": "p_5b5eeecf4c8a",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-5"
+     },
+     {
+      "paper_id": "p_f33df402c407",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-6"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我将围绕「注意力复杂度设计」这一核心，按三个可比较的维度（注意力机制设计、复杂度分析、稀疏/分块策略）对三篇论文分别检索，确保每篇论文在每个维度上都有证据覆盖。\n\n首先，我需要检索三篇论文在**注意力机制设计**上的核心方法：",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_00771102f400",
+       "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5b5eeecf4c8a",
+       "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_f33df402c407",
+       "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "paper_id": "p_00771102f400",
+     "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "paper_id": "p_f33df402c407",
+     "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_00771102f400",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-5",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-6",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_f33df402c407",
+     "query": "key methodological differences between the two papers"
+    }
+   ],
+   "source": "model",
+   "thought": "我将围绕「注意力复杂度设计」这一核心，按三个可比较的维度（注意力机制设计、复杂度分析、稀疏/分块策略）对三篇论文分别检索，确保每篇论文在每个维度上都有证据覆盖。\n\n首先，我需要检索三篇论文在**注意力机制设计**上的核心方法："
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_00771102f400",
+    "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+    "top_k": 10,
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+   },
+   "decision": "model",
+   "call_id": "call_wzcmw42szyggjyephr68ab1c"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+    "top_k": 10,
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+   },
+   "decision": "model",
+   "call_id": "call_4n6bhev4dwf6bz2c4jo5t8rh"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_f33df402c407",
+    "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+    "top_k": 10,
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+   },
+   "decision": "model",
+   "call_id": "call_s6chrfv2x3oflg37vxqpgag4"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_00771102f400",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-5",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-6",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_f33df402c407",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机… → 10 块",
+   "payload": {
+    "paper_id": "p_00771102f400",
+    "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计 → 10 块",
+   "refs": [
+    "c_ca12e1d2175e",
+    "c_9b9f0fec0183",
+    "c_24d71404e33e",
+    "c_5ee7309324d1",
+    "c_3b16e46046ec",
+    "c_d605d4dd65d1",
+    "c_4d9e5126177f",
+    "c_180934184c3d",
+    "c_a3db612e9125",
+    "c_7ba832aadd57"
+   ],
+   "elapsed_ms": 79,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计 → 10 块",
+   "payload": {
+    "paper_id": "p_f33df402c407",
+    "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计 → 10 块",
+   "refs": [
+    "c_2ff00a3f9d14",
+    "c_8fbc536b6cae",
+    "c_5e07e5200e52",
+    "c_57c5077a52bb",
+    "c_1ffdf9847e8f",
+    "c_c5c9fa3016da",
+    "c_e7132aaadf6d",
+    "c_58b3b6c94aaf",
+    "c_cc16d3d784a0",
+    "c_68118ccafd12"
+   ],
+   "elapsed_ms": 105,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_f33df402c407",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-6",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_9848a21df82f",
+    "c_2d63d716357e",
+    "c_2b358a409d90",
+    "c_ba78131f23be",
+    "c_ad1da09a9f62",
+    "c_7832690bb934",
+    "c_22b66bdb10f1",
+    "c_c2a0467d862b",
+    "c_bb03c13cab1c",
+    "c_602e13ec7f90"
+   ],
+   "elapsed_ms": 99,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_00771102f400",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_8c948f05e744",
+    "c_78ab22d167ec",
+    "c_0ec194a15552",
+    "c_1b996e040aa0",
+    "c_fc26053d591c",
+    "c_a8a440f1dde6",
+    "c_3307cb3f8e6a",
+    "c_5232055a8b51",
+    "c_c18a557751bf",
+    "c_5ae8e784d1d8"
+   ],
+   "elapsed_ms": 109,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制… → 10 块",
+   "payload": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计 → 10 块",
+   "refs": [
+    "c_0981426aa85b",
+    "c_02bcb3f16b5b",
+    "c_781dab78443a",
+    "c_0a2c6e542dc8",
+    "c_c04cfa48897f",
+    "c_4ae1d95a6f3b",
+    "c_2073d1c6ea84",
+    "c_f0209e87e0c4",
+    "c_f9121524318b",
+    "c_5b35138b06e7"
+   ],
+   "elapsed_ms": 179,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-5"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-5",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_6b43e85c1092",
+    "c_e8f48a8e3bd1",
+    "c_be4b3a6039cf",
+    "c_9d4a2cf4f42e",
+    "c_205c00d74d8a",
+    "c_b1700274ac58",
+    "c_e7920c1903fd",
+    "c_23f46f4e141e",
+    "c_c04cfa48897f",
+    "c_2073d1c6ea84"
+   ],
+   "elapsed_ms": 180,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 60 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · compare 组保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 6,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 875
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 60,
+   "dense_count": 60,
+   "hits": [
+    {
+     "chunk_id": "c_24d71404e33e",
+     "paper_id": "p_00771102f400",
+     "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+     "score": 51.0053,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": 0.8146,
+     "text": "[章节概览] 2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),（pp.3-3）：which scales linearly with input sequence lengthn\nIn a transformer with\\elllayers, the receptive field\nsize at the top layer is\\ell \\times w(assumingwis fixed\nfor all layers). Depending on the ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_6b43e85c1092",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "E.3 Relationship to Contemporary Work",
+     "score": 17.4919,
+     "rrf": 0.032787,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": 0.7981,
+     "text": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently by Longofrmer[8]. Although BIGBIRD contains additional random tokens, there are\nalso differences in t",
+     "page": 35
+    },
+    {
+     "chunk_id": "c_0981426aa85b",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "2 BigBird Architecture",
+     "score": 64.4269,
+     "rrf": 0.032787,
+     "kind": "figure",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [],
+     "rerank": 0.7767,
+     "text": "[图 1 · p2 · §2 BigBird Architecture] Figure 1: Building blocks of the attention mechanism used in BIGBIRD. White color indicates absence\nof attention. (a) random attention withr = 2, (b) sliding window attention withw = 3(c) global\natten\n图说明（模型生成）：[示意图] 展示BIGBIRD注意力机制的四种稀疏注意力掩码矩阵示意图，白色为无注意力区域，分别对应随机",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_02bcb3f16b5b",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "D Implementation details",
+     "score": 55.9569,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": 0.7364,
+     "text": "[图 4 · p30 · §D Implementation details] Figure 4: Idea behind fast sparse attention computation in BIGBIRD.\n图说明（模型生成）：[示意图] 示意图，展示BIGBIRD快速稀疏注意力计算流程：左侧Query张量与多组Key张量相乘，右侧输出带行列分组的分块注意力矩阵，区分局部、随机边的注意力计算逻辑。",
+     "page": 31
+    },
+    {
+     "chunk_id": "c_0ec194a15552",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 0.3054,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": 0.6581,
+     "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.\n图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_2ff00a3f9d14",
+     "paper_id": "p_f33df402c407",
+     "section_path": "2 Locality-sensitive Hashing Attention",
+     "score": 50.6314,
+     "rrf": 0.032266,
+     "kind": "detail",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [],
+     "rerank": null,
+     "text": "the same hash\nwith high probability and that hash-buckets are of similar size with high probability.\nWe achieve this by employing random projections as follows (see Figure 1). To getbhashes, we\nfirst fix a random matrixRof size[ d _ { k } , b / 2 ]. We then defineh ( x ) = \\arg \\operatorname* { m a ",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_8c948f05e744",
+     "paper_id": "p_00771102f400",
+     "section_path": "7\nLongformer-Encoder-Decoder (LED)",
+     "score": 2.1641,
+     "rrf": 0.029199,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "s from the\nBART, and follow BART’s exact architecture in\nterms of number of layers and hidden sizes.\nThe\nonly difference is that to process longer inputs,\nwe extend position embedding to 16K tokens (up\nfrom BART’s 1K tokens) and we initialize the new\nposition embedding matrix by repeatedly copying\nB",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_9848a21df82f",
+     "paper_id": "p_f33df402c407",
+     "section_path": "5 Experiments",
+     "score": 4.7567,
+     "rrf": 0.031754,
+     "kind": "summary",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "[章节概览] 5 Experiments（pp.6-7）：In this section we present experimental results demonstrating the techniques described above. We\nanalyze the techniques one-by-one to make clear which combinations have impact on performance.\nWe start by showing that reversible layers and shared query-key spaces do not i",
+     "page": 7
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_00771102f400"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5b5eeecf4c8a"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-3",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_f33df402c407"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-3",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_24d71404e33e', 'paper_id': 'p_00771102f400', 'text': '[章节概览] 2w",
+    "paper_ids": "['p_00771102f400', 'p_5b5eeecf4c8a', 'p_f33df402c407']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 3 篇 · 命中 4/6 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 6
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_00771102f400",
+     "p_5b5eeecf4c8a",
+     "p_f33df402c407"
+    ],
+    "rows": [
+     {
+      "dimension": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "cells": [
+       {
+        "paper_id": "p_00771102f400",
+        "found": false,
+        "reason": "weak_match"
+       },
+       {
+        "paper_id": "p_5b5eeecf4c8a",
+        "found": true,
+        "chunk_id": "c_0981426aa85b",
+        "page": 3,
+        "section_path": "2 BigBird Architecture",
+        "quote": "[图 1 · p2 · §2 BigBird Architecture] Figure 1: Building blocks of the attention mechanism used in BIGBIRD. White color indicates absence\nof attention. (a) random attention withr = 2, (b) sliding windo",
+        "block_ids": [],
+        "bbox": [
+         0.1732,
+         0.0758,
+         0.8219,
+         0.2096
+        ],
+        "score": 0.032787,
+        "eid": "E3"
+       },
+       {
+        "paper_id": "p_f33df402c407",
+        "found": false,
+        "reason": "weak_match"
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_00771102f400",
+        "found": true,
+        "chunk_id": "c_8c948f05e744",
+        "page": 9,
+        "section_path": "7\nLongformer-Encoder-Decoder (LED)",
+        "quote": "s from the\nBART, and follow BART’s exact architecture in\nterms of number of layers and hidden sizes.\nThe\nonly difference is that to process longer inputs,\nwe extend position embedding to 16K tokens (u",
+        "block_ids": [
+         "b84"
+        ],
+        "bbox": [
+         0.5143,
+         0.1034,
+         0.8857,
+         0.2782
+        ],
+        "score": 0.029199,
+        "eid": "E7"
+       },
+       {
+        "paper_id": "p_5b5eeecf4c8a",
+        "found": true,
+        "chunk_id": "c_6b43e85c1092",
+        "page": 35,
+        "section_path": "E.3 Relationship to Contemporary Work",
+        "quote": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently b",
+        "block_ids": [
+         "b327"
+        ],
+        "bbox": [
+         0.1748,
+         0.6578,
+         0.8252,
+         0.7412
+        ],
+        "score": 0.032787,
+        "eid": "E2"
+       },
+       {
+        "paper_id": "p_f33df402c407",
+        "found": true,
+        "chunk_id": "c_9848a21df82f",
+        "page": 7,
+        "section_path": "5 Experiments",
+        "quote": "[章节概览] 5 Experiments（pp.6-7）：In this section we present experimental results demonstrating the techniques described above. We\nanalyze the techniques one-by-one to make clear which combinations have im",
+        "block_ids": [
+         "b66",
+         "b67",
+         "b68",
+         "b69",
+         "b70",
+         "b71",
+         "b72",
+         "b73"
+        ],
+        "bbox": [
+         0.1748,
+         0.7639,
+         0.8235,
+         0.8194
+        ],
+        "score": 0.031754,
+        "eid": "E8"
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_00771102f400": "Longformer: The Long-Document Transformer",
+     "p_5b5eeecf4c8a": "Big Bird: Transformers for Longer Sequences",
+     "p_f33df402c407": "REFORMER: THE EFFICIENT TRANSFORMER"
+    }
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对吧"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依托"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开展"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "待"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拟定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第一篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "O"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "(n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "×"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "w"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": ")"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "w"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "固定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "顶层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "感受"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "野"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ℓ"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "×"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "w"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "还"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示意图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "若"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "机制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随机"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全局"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "构建"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "还"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "强"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严禁"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "突破"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实际"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "获取"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "机制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "构成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "专属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "思路"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "构成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "专属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完毕"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "影响"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分析"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "重新"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "突破"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "归属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "至"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "机制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "迭代"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "版本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全局"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "token"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "而成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "还"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "专属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "影响"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分析"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "构成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "专属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "影响"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分析"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "若"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "强"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "还"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Big"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "专属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快速"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分析"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配套"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "轮"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "校验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剔除"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "###"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "对比"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "Long"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "delta",
+   "text": "表"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "本"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "结果"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "弱"
+  },
+  {
+   "kind": "delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "<"
+  },
+  {
+   "kind": "delta",
+   "text": "context"
+  },
+  {
+   "kind": "delta",
+   "text": ">"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "模式"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "O"
+  },
+  {
+   "kind": "delta",
+   "text": "(n"
+  },
+  {
+   "kind": "delta",
+   "text": "×"
+  },
+  {
+   "kind": "delta",
+   "text": "w"
+  },
+  {
+   "kind": "delta",
+   "text": ")"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "长度"
+  },
+  {
+   "kind": "delta",
+   "text": "n"
+  },
+  {
+   "kind": "delta",
+   "text": "呈"
+  },
+  {
+   "kind": "delta",
+   "text": "线性"
+  },
+  {
+   "kind": "delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "delta",
+   "text": "关系"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "当"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "w"
+  },
+  {
+   "kind": "delta",
+   "text": "固定"
+  },
+  {
+   "kind": "delta",
+   "text": "时"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "顶层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "感受"
+  },
+  {
+   "kind": "delta",
+   "text": "野"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "ℓ"
+  },
+  {
+   "kind": "delta",
+   "text": "×"
+  },
+  {
+   "kind": "delta",
+   "text": "w"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "对比"
+  },
+  {
+   "kind": "delta",
+   "text": "全"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "自身"
+  },
+  {
+   "kind": "delta",
+   "text": "三类"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "模式"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "delta",
+   "text": "范围"
+  },
+  {
+   "kind": "delta",
+   "text": "差异"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "长"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "适配"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "研究"
+  },
+  {
+   "kind": "delta",
+   "text": "表述"
+  },
+  {
+   "kind": "delta",
+   "text": "提到"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "Long"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "最初"
+  },
+  {
+   "kind": "delta",
+   "text": "引入"
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "机制"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "量"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "后续"
+  },
+  {
+   "kind": "delta",
+   "text": "迭代"
+  },
+  {
+   "kind": "delta",
+   "text": "版本"
+  },
+  {
+   "kind": "delta",
+   "text": "加入"
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "全局"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "组合"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "Big"
+  },
+  {
+   "kind": "delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "delta",
+   "text": "表"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "本"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "结果"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "由"
+  },
+  {
+   "kind": "delta",
+   "text": "随机"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "全局"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "三类"
+  },
+  {
+   "kind": "delta",
+   "text": "模块"
+  },
+  {
+   "kind": "delta",
+   "text": "组合"
+  },
+  {
+   "kind": "delta",
+   "text": "构成"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "机制"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "Long"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "相比"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "Big"
+  },
+  {
+   "kind": "delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "delta",
+   "text": "额外"
+  },
+  {
+   "kind": "delta",
+   "text": "引入"
+  },
+  {
+   "kind": "delta",
+   "text": "随机"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "且"
+  },
+  {
+   "kind": "delta",
+   "text": "全局"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "Long"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "存在"
+  },
+  {
+   "kind": "delta",
+   "text": "差异"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "同时"
+  },
+  {
+   "kind": "delta",
+   "text": "Big"
+  },
+  {
+   "kind": "delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "了"
+  },
+  {
+   "kind": "delta",
+   "text": "快速"
+  },
+  {
+   "kind": "delta",
+   "text": "稀疏"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "流程"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "区分"
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "随机"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "提升"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "现有"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "证据"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "给出"
+  },
+  {
+   "kind": "delta",
+   "text": "Big"
+  },
+  {
+   "kind": "delta",
+   "text": "Bird"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "数值"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "Re"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "delta",
+   "text": "表"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "本"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "结果"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "弱"
+  },
+  {
+   "kind": "delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "<"
+  },
+  {
+   "kind": "delta",
+   "text": "context"
+  },
+  {
+   "kind": "delta",
+   "text": ">"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "敏感"
+  },
+  {
+   "kind": "delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": "SH"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "随机"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "构建"
+  },
+  {
+   "kind": "delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "delta",
+   "text": "桶"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "使"
+  },
+  {
+   "kind": "delta",
+   "text": "相似"
+  },
+  {
+   "kind": "delta",
+   "text": "query"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "key"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "高"
+  },
+  {
+   "kind": "delta",
+   "text": "概率"
+  },
+  {
+   "kind": "delta",
+   "text": "落入"
+  },
+  {
+   "kind": "delta",
+   "text": "同一"
+  },
+  {
+   "kind": "delta",
+   "text": "哈希"
+  },
+  {
+   "kind": "delta",
+   "text": "桶"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "桶"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "量"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "研究"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "会"
+  },
+  {
+   "kind": "delta",
+   "text": "逐一"
+  },
+  {
+   "kind": "delta",
+   "text": "分析"
+  },
+  {
+   "kind": "delta",
+   "text": "可逆"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "共享"
+  },
+  {
+   "kind": "delta",
+   "text": "query"
+  },
+  {
+   "kind": "delta",
+   "text": "-key"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "等"
+  },
+  {
+   "kind": "delta",
+   "text": "配套"
+  },
+  {
+   "kind": "delta",
+   "text": "技术"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "性能"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "影响"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "现有"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "证据"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "给出"
+  },
+  {
+   "kind": "delta",
+   "text": "Re"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "数值"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 5280ms · L2本地 16ms · L3 0ms · L2重抽∥L4 0ms · 锚点 125ms",
+   "payload": {
+    "claims": 5280,
+    "l2_local": 16,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 1421,
+    "anchors": 125
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "对比合成 · 11 条论断 · L1-L4 校验完成 · 维度表已下发",
+   "payload": {
+    "mode": "generative",
+    "claims": 11,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 60,
+   "dense_count": 60,
+   "hits": [
+    {
+     "chunk_id": "c_24d71404e33e",
+     "paper_id": "p_00771102f400",
+     "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+     "score": 51.0053,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": 0.8146,
+     "text": "[章节概览] 2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),（pp.3-3）：which scales linearly with input sequence lengthn\nIn a transformer with\\elllayers, the receptive field\nsize at the top layer is\\ell \\times w(assumingwis fixed\nfor all layers). Depending on the ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_6b43e85c1092",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "E.3 Relationship to Contemporary Work",
+     "score": 17.4919,
+     "rrf": 0.032787,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": 0.7981,
+     "text": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently by Longofrmer[8]. Although BIGBIRD contains additional random tokens, there are\nalso differences in t",
+     "page": 35
+    },
+    {
+     "chunk_id": "c_0981426aa85b",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "2 BigBird Architecture",
+     "score": 64.4269,
+     "rrf": 0.032787,
+     "kind": "figure",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [],
+     "rerank": 0.7767,
+     "text": "[图 1 · p2 · §2 BigBird Architecture] Figure 1: Building blocks of the attention mechanism used in BIGBIRD. White color indicates absence\nof attention. (a) random attention withr = 2, (b) sliding window attention withw = 3(c) global\natten\n图说明（模型生成）：[示意图] 展示BIGBIRD注意力机制的四种稀疏注意力掩码矩阵示意图，白色为无注意力区域，分别对应随机",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_02bcb3f16b5b",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "D Implementation details",
+     "score": 55.9569,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": 0.7364,
+     "text": "[图 4 · p30 · §D Implementation details] Figure 4: Idea behind fast sparse attention computation in BIGBIRD.\n图说明（模型生成）：[示意图] 示意图，展示BIGBIRD快速稀疏注意力计算流程：左侧Query张量与多组Key张量相乘，右侧输出带行列分组的分块注意力矩阵，区分局部、随机边的注意力计算逻辑。",
+     "page": 31
+    },
+    {
+     "chunk_id": "c_0ec194a15552",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 0.3054,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": 0.6581,
+     "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.\n图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_2ff00a3f9d14",
+     "paper_id": "p_f33df402c407",
+     "section_path": "2 Locality-sensitive Hashing Attention",
+     "score": 50.6314,
+     "rrf": 0.032266,
+     "kind": "detail",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [],
+     "rerank": null,
+     "text": "the same hash\nwith high probability and that hash-buckets are of similar size with high probability.\nWe achieve this by employing random projections as follows (see Figure 1). To getbhashes, we\nfirst fix a random matrixRof size[ d _ { k } , b / 2 ]. We then defineh ( x ) = \\arg \\operatorname* { m a ",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_8c948f05e744",
+     "paper_id": "p_00771102f400",
+     "section_path": "7\nLongformer-Encoder-Decoder (LED)",
+     "score": 2.1641,
+     "rrf": 0.029199,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "s from the\nBART, and follow BART’s exact architecture in\nterms of number of layers and hidden sizes.\nThe\nonly difference is that to process longer inputs,\nwe extend position embedding to 16K tokens (up\nfrom BART’s 1K tokens) and we initialize the new\nposition embedding matrix by repeatedly copying\nB",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_9848a21df82f",
+     "paper_id": "p_f33df402c407",
+     "section_path": "5 Experiments",
+     "score": 4.7567,
+     "rrf": 0.031754,
+     "kind": "summary",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "[章节概览] 5 Experiments（pp.6-7）：In this section we present experimental results demonstrating the techniques described above. We\nanalyze the techniques one-by-one to make clear which combinations have impact on performance.\nWe start by showing that reversible layers and shared query-key spaces do not i",
+     "page": 7
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "### 注意力复杂度设计维度对比\n1. [P1（Longformer）] 对齐表中该篇在本维度的检索结果为弱匹配，<context>中可检索到的相关设计为：滑动窗口注意力模式的计算复杂度为O(n×w)，与输入序列长度n呈线性缩放关系；当所有层的窗口大小w固定时，Transformer顶层的感受野大小为ℓ×w[E1]。该论文通过对比全自注意力与自身三类注意力模式的覆盖范围差异，实现长序列适配[E5]。[P2]的相关研究表述提到，Longformer最初引入局部滑动窗口机制降低计算量，后续迭代版本加入局部滑动窗口与全局token的组合设计[E2]。\n2. [P2（BigBird）] 对齐表中该篇在本维度的检索结果为匹配，相关设计为：采用由随机注意力、滑动窗口注意力、全局注意力三类模块组合构成的稀疏注意力机制[E3]；与Longformer相比，BigBird额外引入随机token，且全局、局部token的实现逻辑与Longformer存在差异[E2]；同时BigBird设计了快速稀疏注意力计算流程，区分局部、随机边的注意力计算逻辑以提升计算效率[E4]。现有检索到的证据未明确给出BigBird的注意力复杂度数值。\n3. [P3（Reformer）] 对齐表中该篇在本维度的检索结果为弱匹配，<context>中可检索到的相关设计为：采用局部敏感哈希（LSH）注意力设计，通过随机投影构建哈希桶，使相似query与key以高概率落入同一哈希桶，仅对桶内token计算注意力以降低计算量[E6]；其研究中会逐一分析可逆层、共享query-key空间等配套技术对性能的影响[E8]。现有检索到的证据未明确给出Reformer的注意力复杂度数值。",
+  "claims": [
+   {
+    "text": "Longformer的滑动窗口注意力模式计算复杂度为O(n×w)，与输入序列长度n呈线性缩放关系",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+      "chunk_id": "c_24d71404e33e",
+      "quote": "The computation complexity of this pattern is O(n × w), which scales linearly with input sequence length n"
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "当所有层的窗口大小w固定时，Longformer对应Transformer顶层的感受野大小为ℓ×w",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+      "chunk_id": "c_24d71404e33e",
+      "quote": "In a transformer with ℓ layers, the receptive field size at the top layer is ℓ × w (assuming w is fixed for all layers)",
+      "block_id": "b28",
+      "block_bbox": [
+       0.1176,
+       0.0749,
+       0.4891,
+       0.1879
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.968
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.968,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer通过对比全自注意力与自身三类注意力模式的覆盖范围差异，实现长序列适配",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 3,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_0ec194a15552",
+      "quote": "Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer",
+      "block_id": "b25",
+      "block_bbox": [
+       0.5143,
+       0.5101,
+       0.8857,
+       0.6861
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer最初引入局部滑动窗口机制降低计算量，后续迭代版本加入局部滑动窗口与全局token的组合设计",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 35,
+      "section_path": "E.3 Relationship to Contemporary Work",
+      "chunk_id": "c_6b43e85c1092",
+      "quote": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A more recent version, which includes localized sliding windows and global tokens was introduced independently by Longformer[8]",
+      "block_id": "b327",
+      "block_bbox": [
+       0.1748,
+       0.6578,
+       0.8252,
+       0.7412
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.995
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.995,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "BigBird采用由随机注意力、滑动窗口注意力、全局注意力三类模块组合构成的稀疏注意力机制",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "2 BigBird Architecture",
+      "chunk_id": "c_0981426aa85b",
+      "quote": "(a) random attention with r = 2, (b) sliding window attention with w = 3 (c) global atten",
+      "block_id": "b22",
+      "block_bbox": [
+       0.1732,
+       0.6023,
+       0.8268,
+       0.7942
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "与Longformer相比，BigBird额外引入随机token，且全局、局部token的实现逻辑与Longformer存在差异",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 35,
+      "section_path": "E.3 Relationship to Contemporary Work",
+      "chunk_id": "c_6b43e85c1092",
+      "quote": "Although BIGBIRD contains additional random tokens, there are also differences in the way global and local tokens are realized",
+      "block_id": "b327",
+      "block_bbox": [
+       0.1748,
+       0.6578,
+       0.8252,
+       0.7412
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "BigBird设计了快速稀疏注意力计算流程，区分局部、随机边的注意力计算逻辑以提升计算效率",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 31,
+      "section_path": "D Implementation details",
+      "chunk_id": "c_02bcb3f16b5b",
+      "quote": "展示BIGBIRD快速稀疏注意力计算流程：左侧Query张量与多组Key张量相乘，右侧输出带行列分组的分块注意力矩阵，区分局部、随机边的注意力计算逻辑"
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "现有检索到的证据未明确给出BigBird的注意力复杂度数值",
+    "status": "absent",
+    "support": []
+   },
+   {
+    "text": "Reformer采用局部敏感哈希（LSH）注意力设计，通过随机投影构建哈希桶，使相似query与key以高概率落入同一哈希桶，仅对桶内token计算注意力以降低计算量",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 2,
+      "section_path": "2 Locality-sensitive Hashing Attention",
+      "chunk_id": "c_2ff00a3f9d14",
+      "quote": "the same hash with high probability and that hash-buckets are of similar size with high probability. We achieve this by employing random projections as follows",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1732,
+       0.5732,
+       0.8252,
+       0.6439
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Reformer的研究中会逐一分析可逆层、共享query-key空间等配套技术对性能的影响",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 7,
+      "section_path": "5 Experiments",
+      "chunk_id": "c_9848a21df82f",
+      "quote": "We analyze the techniques one-by-one to make clear which combinations have impact on performance. We start by showing that reversible layers and shared query-key spaces do not impact performance",
+      "block_id": "b66",
+      "block_bbox": [
+       0.1748,
+       0.7639,
+       0.8235,
+       0.8194
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "现有检索到的证据未明确给出Reformer的注意力复杂度数值",
+    "status": "absent",
+    "support": []
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "absence_claims:2",
+   "react_aspect_backfill"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 3 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 3
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 6 步 · 3 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_00771102f400",
+       "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_wzcmw42szyggjyephr68ab1c",
+       "decision": "model",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_4n6bhev4dwf6bz2c4jo5t8rh",
+       "decision": "model",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_s6chrfv2x3oflg37vxqpgag4",
+       "decision": "model",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_00771102f400",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-4"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-5"
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-6"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我将围绕「注意力复杂度设计」这一核心，按三个可比较的维度（注意力机制设计、复杂度分析、稀疏/分块策略）对三篇论文分别检索，确保每篇论文在每个维度上都有证据覆盖。\n\n首先，我需要检索三篇论文在**注意力机制设计**上的核心方法：",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_00771102f400",
+        "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+        "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5b5eeecf4c8a",
+        "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+        "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_f33df402c407",
+        "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+        "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机… → 10 块",
+    "payload": {
+     "paper_id": "p_00771102f400",
+     "query": "滑动窗口注意力 稀疏注意力 局部窗口 全局注意力 机制设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制… → 10 块",
+    "payload": {
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "稀疏注意力 随机注意力 全局注意力 窗口注意力 机制设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计 → 10 块",
+    "payload": {
+     "paper_id": "p_f33df402c407",
+     "query": "局部敏感哈希 LSH 注意力 分块 注意力机制 设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_00771102f400",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-5"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_f33df402c407",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-6"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 60 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · compare 组保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 6,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 875
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 3 篇 · 命中 4/6 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 6
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "对比合成 · 11 条论断 · L1-L4 校验完成 · 维度表已下发",
+    "payload": {
+     "mode": "generative",
+     "claims": 11,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 81.8,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 3 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 3,
+    "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+    "paper_id": "p_00771102f400",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.0749,
+     0.4891,
+     0.1879
+    ],
+    "chunk_id": "c_24d71404e33e",
+    "block_ids": [
+     "b28",
+     "b29",
+     "b30",
+     "b31",
+     "b32",
+     "b33",
+     "b34",
+     "b35"
+    ],
+    "kind": "summary"
+   },
+   "E2": {
+    "page": 35,
+    "section_path": "E.3 Relationship to Contemporary Work",
+    "paper_id": "p_5b5eeecf4c8a",
+    "paper_label": "P2",
+    "bbox": [
+     0.1748,
+     0.6578,
+     0.8252,
+     0.7412
+    ],
+    "chunk_id": "c_6b43e85c1092",
+    "block_ids": [
+     "b327"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 3,
+    "section_path": "2 BigBird Architecture",
+    "paper_id": "p_5b5eeecf4c8a",
+    "paper_label": "P2",
+    "bbox": [
+     0.1732,
+     0.0758,
+     0.8219,
+     0.2096
+    ],
+    "chunk_id": "c_0981426aa85b",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1"
+   },
+   "E4": {
+    "page": 31,
+    "section_path": "D Implementation details",
+    "paper_id": "p_5b5eeecf4c8a",
+    "paper_label": "P2",
+    "bbox": [
+     0.232,
+     0.6667,
+     0.7712,
+     0.8611
+    ],
+    "chunk_id": "c_02bcb3f16b5b",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f7"
+   },
+   "E5": {
+    "page": 3,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "P1",
+    "bbox": [
+     0.1496,
+     0.0725,
+     0.8672,
+     0.1784
+    ],
+    "chunk_id": "c_0ec194a15552",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2"
+   },
+   "E6": {
+    "page": 2,
+    "section_path": "2 Locality-sensitive Hashing Attention",
+    "paper_id": "p_f33df402c407",
+    "paper_label": "P3",
+    "bbox": [
+     0.1732,
+     0.4646,
+     0.8252,
+     0.548
+    ],
+    "chunk_id": "c_2ff00a3f9d14",
+    "block_ids": [
+     "b23",
+     "b24",
+     "b25",
+     "b26"
+    ],
+    "kind": "detail"
+   },
+   "E7": {
+    "page": 9,
+    "section_path": "7\nLongformer-Encoder-Decoder (LED)",
+    "paper_id": "p_00771102f400",
+    "paper_label": "P1",
+    "bbox": [
+     0.5143,
+     0.1034,
+     0.8857,
+     0.2782
+    ],
+    "chunk_id": "c_8c948f05e744",
+    "block_ids": [
+     "b84"
+    ],
+    "kind": "detail"
+   },
+   "E8": {
+    "page": 7,
+    "section_path": "5 Experiments",
+    "paper_id": "p_f33df402c407",
+    "paper_label": "P3",
+    "bbox": [
+     0.1748,
+     0.7639,
+     0.8235,
+     0.8194
+    ],
+    "chunk_id": "c_9848a21df82f",
+    "block_ids": [
+     "b66",
+     "b67",
+     "b68",
+     "b69",
+     "b70",
+     "b71",
+     "b72",
+     "b73"
+    ],
+    "kind": "summary"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_00771102f400",
+    "p_5b5eeecf4c8a",
+    "p_f33df402c407"
+   ],
+   "rows": [
+    {
+     "dimension": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "cells": [
+      {
+       "paper_id": "p_00771102f400",
+       "found": false,
+       "reason": "weak_match"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "found": true,
+       "chunk_id": "c_0981426aa85b",
+       "page": 3,
+       "section_path": "2 BigBird Architecture",
+       "quote": "[图 1 · p2 · §2 BigBird Architecture] Figure 1: Building blocks of the attention mechanism used in BIGBIRD. White color indicates absence\nof attention. (a) random attention withr = 2, (b) sliding windo",
+       "block_ids": [],
+       "bbox": [
+        0.1732,
+        0.0758,
+        0.8219,
+        0.2096
+       ],
+       "score": 0.032787,
+       "eid": "E3"
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "found": false,
+       "reason": "weak_match"
+      }
+     ]
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_00771102f400",
+       "found": true,
+       "chunk_id": "c_8c948f05e744",
+       "page": 9,
+       "section_path": "7\nLongformer-Encoder-Decoder (LED)",
+       "quote": "s from the\nBART, and follow BART’s exact architecture in\nterms of number of layers and hidden sizes.\nThe\nonly difference is that to process longer inputs,\nwe extend position embedding to 16K tokens (u",
+       "block_ids": [
+        "b84"
+       ],
+       "bbox": [
+        0.5143,
+        0.1034,
+        0.8857,
+        0.2782
+       ],
+       "score": 0.029199,
+       "eid": "E7"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "found": true,
+       "chunk_id": "c_6b43e85c1092",
+       "page": 35,
+       "section_path": "E.3 Relationship to Contemporary Work",
+       "quote": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently b",
+       "block_ids": [
+        "b327"
+       ],
+       "bbox": [
+        0.1748,
+        0.6578,
+        0.8252,
+        0.7412
+       ],
+       "score": 0.032787,
+       "eid": "E2"
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "found": true,
+       "chunk_id": "c_9848a21df82f",
+       "page": 7,
+       "section_path": "5 Experiments",
+       "quote": "[章节概览] 5 Experiments（pp.6-7）：In this section we present experimental results demonstrating the techniques described above. We\nanalyze the techniques one-by-one to make clear which combinations have im",
+       "block_ids": [
+        "b66",
+        "b67",
+        "b68",
+        "b69",
+        "b70",
+        "b71",
+        "b72",
+        "b73"
+       ],
+       "bbox": [
+        0.1748,
+        0.7639,
+        0.8235,
+        0.8194
+       ],
+       "score": 0.031754,
+       "eid": "E8"
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_00771102f400": "Longformer: The Long-Document Transformer",
+    "p_5b5eeecf4c8a": "Big Bird: Transformers for Longer Sequences",
+    "p_f33df402c407": "REFORMER: THE EFFICIENT TRANSFORMER"
+   }
+  },
+  "thread_id": "781e2217ef334abf91e1cae650f0a74e:1",
+  "conversation_id": "781e2217ef334abf91e1cae650f0a74e"
+ },
+ "elapsed_s": 81.8
+}

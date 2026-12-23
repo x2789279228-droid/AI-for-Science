@@ -1,0 +1,132 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m2026-12-24 07:18:28.954[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:18:29.629[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:18:52.896[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:18:53.522[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:19:07.901[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:19:08.567[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:19:21.022[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:19:21.654[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:20:54.267[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:20:55.033[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:21:25.565[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:21:26.183[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:21:26.825[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:22:06.517[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:22:07.333[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-24 07:22:08.082[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:23:12.807[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:23:13.492[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:24:05.991[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:24:06.771[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:24:37.600[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:24:38.192[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:25:09.631[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:25:10.230[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:25:56.786[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:25:57.389[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:26:07.094[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:26:07.686[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:26:08.552[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:26:28.003[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:26:28.588[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:26:29.190[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:27:17.728[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:27:18.283[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:27:26.939[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:27:27.547[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-24 07:27:28.269[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:27:55.620[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:27:56.237[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 6/6 条（P4）[0m
+[32m2026-12-24 07:27:57.234[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:29:01.036[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:29:01.759[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+[32m2026-12-24 07:29:02.614[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:29:58.039[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:29:58.689[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+[32m2026-12-24 07:29:59.637[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:31:38.818[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:31:39.483[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 4/4 条（P4）[0m
+[32m2026-12-24 07:31:40.553[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:32:57.923[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:32:58.534[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:34:16.831[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:34:17.451[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:37:18.206[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:37:18.793[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:39:06.522[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:39:15.227[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:39:22.696[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:39:32.810[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:39:35.811[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:39:36.179[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:39:43.550[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:39:52.147[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:40:02.365[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:40:05.366[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:40:10.751[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:40:10.751[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-24 07:40:10.756[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:40:19.269[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:40:25.912[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:40:29.558[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:RemoteProtocolError: Server disconnected without sending a response.[0m
+[32m2026-12-24 07:40:32.563[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:41:55.761[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:41:59.779[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:42:03.638[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:42:08.700[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:42:11.701[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:42:12.161[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:42:17.278[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:42:18.190[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 07:43:51.626[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:43:56.684[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:44:02.758[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:44:09.891[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:44:12.894[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:44:13.248[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:44:18.308[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:44:24.389[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:45:00.642[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:45:03.643[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:45:09.010[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:45:09.011[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-24 07:45:09.015[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:45:19.093[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:45:28.753[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:45:34.212[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 07:45:37.213[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-24 07:45:53.500[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-24 07:45:54.609[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 4/4 条（P4）[0m
+[32m2026-12-24 07:45:55.900[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[1/28] t01 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 27.1s
+[2/28] t02 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 15.0s
+[3/28] t03 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 13.1s
+[4/28] t04 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 93.2s
+[5/28] t05 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 29.5s
+[6/28] t06 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 39.9s
+[7/28] t07 · calls=2 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 69.1s
+[8/28] t08 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 53.2s
+[9/28] t09 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 31.6s
+[10/28] t10 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 32.0s
+[11/28] t11 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=abstain:None · 47.1s
+[12/28] t12 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=abstain:True · 9.0s
+[13/28] t13 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=abstain:True · 20.8s
+[14/28] t14 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 51.2s
+[15/28] t15 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 0/0 · recover=abstain:True · 6.8s
+[16/28] t16 · calls=2 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 26.0s
+[17/28] t17 · calls=9 (meta 2) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 67.4s
+[18/28] t18 · calls=6 (meta 2) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 53.5s
+[19/28] t19 · calls=9 (meta 2) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 102.7s
+[20/28] t20 · calls=10 (meta 3) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 81.8s
+[21/28] t21 · calls=8 (meta 0) · seen=['citation_graph', 'graph_dynamics', 'graph_metrics', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 78.7s
+[22/28] t22 · calls=8 (meta 0) · seen=['citation_graph', 'graph_dynamics', 'graph_metrics', 'kb_search'] · F1行: hits 1/1 · recover=-:None · 181.6s
+[23/28] t23 · calls=9 (meta 0) · seen=['citation_graph', 'graph_dynamics', 'graph_metrics', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 84.3s
+[24/28] t24 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 0/1 · recover=-:None · 211.5s
+[25/28] t25 · calls=5 (meta 0) · seen=['chart_spec_builder', 'extract_table'] · F1行: hits 2/2 · recover=-:None · 3.4s
+[26/28] t26 · calls=6 (meta 1) · seen=['arxiv_search', 'get_meta', 'kb_search'] · F1行: hits 1/1 · recover=fallback:True · 66.9s
+[27/28] t27 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 0/1 · recover=fallback:True · 146.0s
+[28/28] t28 · calls=4 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 43.1s
+任务 28 · tool P=0.75 R=0.941 F1=0.835 · first-tool=0.857 · unnecessary=0.25 · forbidden=0 · recovery=0.833 · calls p50=1 p95=9 · 耗时 p50=51.2s p95=181.6s
+已写出 ..\docs\acceptance\v4-trace-20261224\eval_trace.json + ..\docs\acceptance\v4-trace-20261224\traces/

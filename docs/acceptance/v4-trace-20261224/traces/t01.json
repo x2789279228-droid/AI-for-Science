@@ -1,0 +1,2158 @@
+{
+ "task": "t01",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "训练 GPU 显卡 数量 块数 hardware training",
+      "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_7nlhivm7qigdtfh2g034xm4d",
+      "decision": "model",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我将检索《Attention Is All You Need》论文中关于训练所用 GPU 的信息。",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "训练 GPU 显卡 数量 块数 hardware training",
+       "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "训练 GPU 显卡 数量 块数 hardware training",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "训练 GPU 显卡 数量 块数 hardware training"
+    }
+   ],
+   "source": "model",
+   "thought": "我将检索《Attention Is All You Need》论文中关于训练所用 GPU 的信息。"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "训练 GPU 显卡 数量 块数 hardware training",
+    "top_k": 10,
+    "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？"
+   },
+   "decision": "model",
+   "call_id": "call_7nlhivm7qigdtfh2g034xm4d"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "训练 GPU 显卡 数量 块数 hardware t… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "训练 GPU 显卡 数量 块数 hardware training",
+    "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "训练 GPU 显卡 数量 块数 hardware training → 10 块",
+   "refs": [
+    "c_837a66c582c4",
+    "c_5050fb999594",
+    "c_b1fbd094cabb",
+    "c_071132d5dbb7",
+    "c_da3172c70854",
+    "c_f40de0722870",
+    "c_283a511e65e6",
+    "c_91f5d53592b9",
+    "c_fcfaed0d639e",
+    "c_2bfb7dac0504"
+   ],
+   "elapsed_ms": 22,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 515
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_837a66c582c4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Hardware and Schedule",
+     "score": 13.9678,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.9871,
+     "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. We\ntrained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the\nbottom line",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 0.3673,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.9851,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_283a511e65e6",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 0.3918,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.9761,
+     "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the tra",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_5050fb999594",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Machine Translation",
+     "score": 7.7591,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.401,
+     "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature. We estimate the number of floating point operations used to tr",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_fcfaed0d639e",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 3.9357,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0614,
+     "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these model",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_da3172c70854",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 4.8018,
+     "rrf": 0.015385,
+     "kind": "summary",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0586,
+     "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_b1fbd094cabb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 4.2769,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0177,
+     "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_f40de0722870",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Optimizer",
+     "score": 3.6952,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0167,
+     "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of training, according to the formula:\nl r a t e = d _ { \\mathrm { m o d e l } } ^ { - 0 . 5 } \\cdot \\mathrm { m i n } ( s t e p _ { - } n u m ^ {",
+     "page": 7
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "显示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "台"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "机器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "搭载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "型号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "小时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "天"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设备"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设备"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "交叉"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一种"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "型号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缺口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "开展"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "所"
+  },
+  {
+   "kind": "delta",
+   "text": "使用"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "delta",
+   "text": " P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "依托"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "单"
+  },
+  {
+   "kind": "delta",
+   "text": "台"
+  },
+  {
+   "kind": "delta",
+   "text": "机器"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "搭载"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "型号"
+  },
+  {
+   "kind": "delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "中的"
+  },
+  {
+   "kind": "delta",
+   "text": "基础"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "两类"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "任务"
+  },
+  {
+   "kind": "delta",
+   "text": "均"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "配置"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "机器"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "完成"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "基础"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "总"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "时长"
+  },
+  {
+   "kind": "delta",
+   "text": "约"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "小时"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "总"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "时长"
+  },
+  {
+   "kind": "delta",
+   "text": "约"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "天"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 3484ms · L2本地 94ms · L3 0ms · L2重抽∥L4 3750ms · 锚点 30ms",
+   "payload": {
+    "claims": 3484,
+    "l2_local": 94,
+    "l3": 0,
+    "l2_llm": 3750,
+    "l4": 3750,
+    "anchors": 30
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 5 条论断 · L1-L4 校验完成",
+   "payload": {
+    "mode": "generative",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_837a66c582c4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Hardware and Schedule",
+     "score": 13.9678,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.9871,
+     "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. We\ntrained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the\nbottom line",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 0.3673,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.9851,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_283a511e65e6",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 0.3918,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.9761,
+     "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the tra",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_5050fb999594",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Machine Translation",
+     "score": 7.7591,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.401,
+     "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature. We estimate the number of floating point operations used to tr",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_fcfaed0d639e",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 3.9357,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0614,
+     "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these model",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_da3172c70854",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 4.8018,
+     "rrf": 0.015385,
+     "kind": "summary",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0586,
+     "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_b1fbd094cabb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 4.2769,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0177,
+     "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_f40de0722870",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Optimizer",
+     "score": 3.6952,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "aspects": [
+      "Attention 论文的模型训练用了什么 GPU、多少块？"
+     ],
+     "rerank": 0.0167,
+     "text": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied the learning\nrate over the course of training, according to the formula:\nl r a t e = d _ { \\mathrm { m o d e l } } ^ { - 0 . 5 } \\cdot \\mathrm { m i n } ( s t e p _ { - } n u m ^ {",
+     "page": 7
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "该论文开展模型训练所使用的GPU为NVIDIA P100，训练依托的单台机器共搭载8块该型号GPU[E1]。论文中的基础模型、大模型两类训练任务均在该配置的机器上完成：基础模型总训练时长约12小时[E2]，大模型总训练时长约3.5天[E3]。",
+  "claims": [
+   {
+    "text": "该论文开展模型训练所使用的GPU为NVIDIA P100",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 7,
+      "section_path": "Hardware and Schedule",
+      "chunk_id": "c_837a66c582c4",
+      "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+      "block_id": "b73",
+      "block_bbox": [
+       0.1732,
+       0.6111,
+       0.8252,
+       0.6818
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 2,
+      "section_path": "Introduction",
+      "chunk_id": "c_91f5d53592b9",
+      "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. ... can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "block_id": "b17",
+      "block_bbox": [
+       0.1748,
+       0.3775,
+       0.8252,
+       0.4331
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     0.865
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.865,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "训练依托的单台机器共搭载8块NVIDIA P100型号GPU",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 7,
+      "section_path": "Hardware and Schedule",
+      "chunk_id": "c_837a66c582c4",
+      "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+      "block_id": "b73",
+      "block_bbox": [
+       0.1732,
+       0.6111,
+       0.8252,
+       0.6818
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 2,
+      "section_path": "Introduction",
+      "chunk_id": "c_91f5d53592b9",
+      "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "block_id": "b17",
+      "block_bbox": [
+       0.1748,
+       0.3775,
+       0.8252,
+       0.4331
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "论文中的基础模型、大模型两类训练任务均在搭载8块NVIDIA P100 GPU的单台机器上完成",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 7,
+      "section_path": "Hardware and Schedule",
+      "chunk_id": "c_837a66c582c4",
+      "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models ... We trained the base models for a total of 100,000 steps or 12 hours. ... The big models were trained for 300,000 steps (3.5 days).",
+      "block_id": "b73",
+      "block_bbox": [
+       0.1732,
+       0.6111,
+       0.8252,
+       0.6818
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.988
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.988,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "基础模型总训练时长约12小时",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 7,
+      "section_path": "Hardware and Schedule",
+      "chunk_id": "c_837a66c582c4",
+      "quote": "We trained the base models for a total of 100,000 steps or 12 hours.",
+      "block_id": "b73",
+      "block_bbox": [
+       0.1732,
+       0.6111,
+       0.8252,
+       0.6818
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 2,
+      "section_path": "Introduction",
+      "chunk_id": "c_91f5d53592b9",
+      "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "block_id": "b17",
+      "block_bbox": [
+       0.1748,
+       0.3775,
+       0.8252,
+       0.4331
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "大模型总训练时长约3.5天",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 7,
+      "section_path": "Hardware and Schedule",
+      "chunk_id": "c_837a66c582c4",
+      "quote": "The big models were trained for 300,000 steps (3.5 days).",
+      "block_id": "b73",
+      "block_bbox": [
+       0.1732,
+       0.6111,
+       0.8252,
+       0.6818
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_283a511e65e6",
+      "quote": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the",
+      "block_id": "b12",
+      "block_bbox": [
+       0.2337,
+       0.5189,
+       0.7663,
+       0.726
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Attention 论文的模型训练用了什么 GPU、多少块？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "训练 GPU 显卡 数量 块数 hardware training",
+       "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_7nlhivm7qigdtfh2g034xm4d",
+       "decision": "model",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我将检索《Attention Is All You Need》论文中关于训练所用 GPU 的信息。",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d",
+        "query": "训练 GPU 显卡 数量 块数 hardware training",
+        "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "训练 GPU 显卡 数量 块数 hardware t… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "训练 GPU 显卡 数量 块数 hardware training",
+     "aspect": "Attention 论文的模型训练用了什么 GPU、多少块？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 515
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 5 条论断 · L1-L4 校验完成",
+    "payload": {
+     "mode": "generative",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 26.8,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 7,
+    "section_path": "Hardware and Schedule",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.6111,
+     0.8252,
+     0.6818
+    ],
+    "chunk_id": "c_837a66c582c4",
+    "block_ids": [
+     "b73"
+    ],
+    "kind": "detail"
+   },
+   "E2": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_91f5d53592b9",
+    "block_ids": [
+     "b15",
+     "b16",
+     "b17"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1993,
+     0.0896,
+     0.799,
+     0.1427
+    ],
+    "chunk_id": "c_283a511e65e6",
+    "block_ids": [
+     "b12"
+    ],
+    "kind": "detail"
+   },
+   "E4": {
+    "page": 8,
+    "section_path": "Machine Translation",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5253,
+     0.8252,
+     0.6086
+    ],
+    "chunk_id": "c_5050fb999594",
+    "block_ids": [
+     "b86",
+     "b87"
+    ],
+    "kind": "detail"
+   },
+   "E5": {
+    "page": 2,
+    "section_path": "Background",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.6136
+    ],
+    "chunk_id": "c_fcfaed0d639e",
+    "block_ids": [
+     "b19"
+    ],
+    "kind": "detail"
+   },
+   "E6": {
+    "page": 2,
+    "section_path": "Background",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.6136
+    ],
+    "chunk_id": "c_da3172c70854",
+    "block_ids": [
+     "b19",
+     "b20",
+     "b21",
+     "b22"
+    ],
+    "kind": "summary"
+   },
+   "E7": {
+    "page": 7,
+    "section_path": "Training",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.8977,
+     0.5425,
+     0.9129
+    ],
+    "chunk_id": "c_b1fbd094cabb",
+    "block_ids": [
+     "b79",
+     "b80",
+     "b81"
+    ],
+    "kind": "summary"
+   },
+   "E8": {
+    "page": 7,
+    "section_path": "Optimizer",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1716,
+     0.7273,
+     0.8252,
+     0.7563
+    ],
+    "chunk_id": "c_f40de0722870",
+    "block_ids": [
+     "b75",
+     "b76",
+     "b77"
+    ],
+    "kind": "detail"
+   }
+  },
+  "thread_id": "a4390e49886441a48bc3c362f9be0195:1",
+  "conversation_id": "a4390e49886441a48bc3c362f9be0195"
+ },
+ "elapsed_s": 27.1
+}

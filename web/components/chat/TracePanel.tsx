@@ -90,6 +90,18 @@ const DOT_CLS: Record<StepStatus, string> = {
   degraded: "tl-warn", failed: "tl-fail",
 };
 
+/** V4 每轮工具统计：tool_call/tool_result/failure/recover 流的顶部摘要条。 */
+function toolStats(tl: TLEvent[]): { calls: number; failed: number; failures: number; recovers: number } {
+  let calls = 0, failed = 0, failures = 0, recovers = 0;
+  for (const { kind, data } of tl) {
+    if (kind === "tool_call") calls += 1;
+    else if (kind === "tool_result" && !(data as { ok?: boolean }).ok) failed += 1;
+    else if (kind === "failure") failures += 1;
+    else if (kind === "recover") recovers += 1;
+  }
+  return { calls, failed, failures, recovers };
+}
+
 export default function TracePanel({ tl, busy, final, onEvidence }: {
   tl: TLEvent[];
   busy: boolean;
@@ -98,6 +110,7 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
   onEvidence?: (eid: string, a: Anchor) => void;
 }) {
   const rows = useMemo(() => buildRows(tl), [tl]);
+  const stats = useMemo(() => toolStats(tl), [tl]);
   const [openSteps, setOpenSteps] = useState<Set<string>>(new Set());
   const bodyRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"run" | "ev" | "claims">("run");
@@ -138,6 +151,14 @@ export default function TracePanel({ tl, busy, final, onEvidence }: {
         </button>
       </div>
       <div className="trace-body" ref={bodyRef} style={{ display: tab === "run" ? undefined : "none" }}>
+        {stats.calls > 0 && (
+          <p className="kv tl-stats" title="本轮工具调用统计（V4 轨迹评测口径）">
+            工具调用 <span className="num">{stats.calls}</span>
+            {stats.failed > 0 && <> · 失败 <span className="num">{stats.failed}</span></>}
+            {stats.failures > 0 && <> · 失败分类 <span className="num">{stats.failures}</span></>}
+            {stats.recovers > 0 && <> · 恢复 <span className="num">{stats.recovers}</span></>}
+          </p>
+        )}
         {rows.length === 0 && (
           <p className="kv">等待首次提问 · 提问后这里逐步点亮</p>
         )}

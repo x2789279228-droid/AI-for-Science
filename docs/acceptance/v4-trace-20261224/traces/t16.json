@@ -1,0 +1,2150 @@
+{
+ "task": "t16",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 2 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_ddce4827d16b",
+      "query": "偏置项 残差分支 位置 bias residual branch",
+      "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_lpod58pg9eheh1yp3u6677ij",
+      "decision": "model",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_ddce4827d16b",
+      "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+      "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_8icu8jmo18j3fntxjma9uxgf",
+      "decision": "model",
+      "step_id": "s1-2"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_ddce4827d16b",
+       "query": "偏置项 残差分支 位置 bias residual branch",
+       "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_ddce4827d16b",
+       "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+       "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "偏置项 残差分支 位置 bias residual branch",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "paper_id": "p_ddce4827d16b",
+     "query": "偏置项 残差分支 位置 bias residual branch"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "paper_id": "p_ddce4827d16b",
+     "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift"
+    }
+   ],
+   "source": "model",
+   "thought": ""
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_ddce4827d16b",
+    "query": "偏置项 残差分支 位置 bias residual branch",
+    "top_k": 10,
+    "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+   },
+   "decision": "model",
+   "call_id": "call_lpod58pg9eheh1yp3u6677ij"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_ddce4827d16b",
+    "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+    "top_k": 10,
+    "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+   },
+   "decision": "model",
+   "call_id": "call_8icu8jmo18j3fntxjma9uxgf"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "LayerNorm 后 残差连接 加法 偏置 平移 … → 10 块",
+   "payload": {
+    "paper_id": "p_ddce4827d16b",
+    "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+    "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 7,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "LayerNorm 后 残差连接 加法 偏置 平移 shift → 10 块",
+   "refs": [
+    "c_89f3e0eeffbf",
+    "c_fc0221974936",
+    "c_3d033431f732",
+    "c_f4c1e8eca5b4",
+    "c_8c0b7d7c1a3b",
+    "c_fda5efee9c7c",
+    "c_09fb08b2c836",
+    "c_e3defec5943b",
+    "c_bdf57434050d",
+    "c_7b9d6f7d66f8"
+   ],
+   "elapsed_ms": 73,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 7,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "偏置项 残差分支 位置 bias residual … → 10 块",
+   "payload": {
+    "paper_id": "p_ddce4827d16b",
+    "query": "偏置项 残差分支 位置 bias residual branch",
+    "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "偏置项 残差分支 位置 bias residual branch → 10 块",
+   "refs": [
+    "c_89f3e0eeffbf",
+    "c_fc0221974936",
+    "c_fda5efee9c7c",
+    "c_e3defec5943b",
+    "c_09fb08b2c836",
+    "c_8c0b7d7c1a3b",
+    "c_3d033431f732",
+    "c_e0096462a6ac",
+    "c_fdf025d539de",
+    "c_bdf57434050d"
+   ],
+   "elapsed_ms": 73,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 2,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 641
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 17,
+   "dense_count": 20,
+   "hits": [
+    {
+     "chunk_id": "c_e0096462a6ac",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "5. Conclusion and Future Work",
+     "score": 7.8081,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0733,
+     "text": "rely on the\nlearning rate warm-up stage and can be trained much faster\nthan the Post-LN Transformer.\nIn this paper, we study why the learning rate warm-up stage\nis important in training the Transformer and show that the\nlocation of layer normalization matters. We show that in the\noriginal Transforme",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_fda5efee9c7c",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 7.02,
+     "rrf": 0.029031,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0072,
+     "text": "nnection and layer normalization Besides\nthe two sub-layers described above, the residual connection\nand layer normalization are also key components to the\nTransformer. For any vectorv, the layer normalization is\ncomputed as La\\begin{array} { r } { \\operatorname { y e r N o r m } ( v ) = \\gamma \\fra",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_3d033431f732",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "2. Related work",
+     "score": 3.8656,
+     "rrf": 0.028624,
+     "kind": "figure",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0065,
+     "text": "[图 1 · p1 · §2. Related work] Figure 1. (a) Post-LN Transformer layer; (b) Pre-LN Transformer\nlayer.\n图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_8c0b7d7c1a3b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 5.8299,
+     "rrf": 0.028485,
+     "kind": "summary",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0045,
+     "text": "[章节概览] 3. Optimization for the Transformer（pp.2-3）：The Transformer architecture usually consists of stacked\nTransformer layers (Vaswani et al., 2017; Devlin et al.,\n2018), each of which takes a sequence of vectors as input\nand outputs a new sequence of vectors with the same shape.\nA Transformer laye",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_89f3e0eeffbf",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 9.7814,
+     "rrf": 0.030478,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0039,
+     "text": "=\nMulti-head( x _ { i } , [ x _ { 1 } , \\ldots , x _ { n } ],[ x _ { 1 } , \\ldots , x _ { n } ] ,).\nPosition-wise FFN sub-layer In addition to the self-\nattention sub-layer, each Transformer layer contains a fully\nconnected network, which is applied to each position sep-\narately and identically. Thi",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_fc0221974936",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 7.1814,
+     "rrf": 0.030018,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0017,
+     "text": "thbf { J } _ { L N } ( x _ { j , n } ^ { p e c , 3 } ) } \\end{array} \\right) \\ ( 6 3 ) } \\end{array}\n\\begin{array} { r l r } { \\frac { \\partial x _ { j } ^ { p r e , 3 } } { \\partial x _ { j } ^ { p r e } } = \\left( \\begin{array} { c c c } { I } \\\\ & { \\ddots } \\\\ & & { I } \\end{array} \\right) + \\le",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_09fb08b2c836",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 7.6854,
+     "rrf": 0.028372,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0015,
+     "text": "} ^ { d } ( v _ { k } - \\mu ) ^ { 2 } } \\end{array}. Scale\\gamma\nand bias vector\\betaare parameters.\nDifferent orders of the sub-layers, residual connection and\nlayer normalization in a Transformer layer lead to variants\nof Transformer architectures. One of the original and most\npopularly used archi",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_e3defec5943b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 6.9275,
+     "rrf": 0.028446,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0002,
+     "text": "} } { \\partial x _ { j } ^ { p r e } } .\nThe Jacobian matrices of the Pre-LN Transformer layers\nare:\n\\begin{array} { r l } & { \\frac { \\partial x _ { j + 1 } ^ { p e c } } { \\partial x _ { j } ^ { p e c , 3 } } = \\left( \\begin{array} { l l l } { I } & & \\\\ & { \\ddots } & \\\\ & & { I } \\end{array} \\ri",
+     "page": 15
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "放置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "残"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分支"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "什么"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "位置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "没有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "放置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "残"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分支"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建议"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "告知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "又"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Layer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Norm"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "位置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "残"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分支"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "放置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "位置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "工作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "没有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "告知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "放置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建议"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "换"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关键词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "章节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建议"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "换"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关键词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "章节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建议"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "【"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "找到"
+  },
+  {
+   "kind": "delta",
+   "text": "依据"
+  },
+  {
+   "kind": "delta",
+   "text": "】"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "片段"
+  },
+  {
+   "kind": "delta",
+   "text": "无法"
+  },
+  {
+   "kind": "delta",
+   "text": "回答"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "问题"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "建议"
+  },
+  {
+   "kind": "delta",
+   "text": "更换"
+  },
+  {
+   "kind": "delta",
+   "text": "检索"
+  },
+  {
+   "kind": "delta",
+   "text": "关键词"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "如"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "残"
+  },
+  {
+   "kind": "delta",
+   "text": "差"
+  },
+  {
+   "kind": "delta",
+   "text": "分支"
+  },
+  {
+   "kind": "delta",
+   "text": "偏"
+  },
+  {
+   "kind": "delta",
+   "text": "置"
+  },
+  {
+   "kind": "delta",
+   "text": "位置"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "bias"
+  },
+  {
+   "kind": "delta",
+   "text": " placement"
+  },
+  {
+   "kind": "delta",
+   "text": " in"
+  },
+  {
+   "kind": "delta",
+   "text": " residual"
+  },
+  {
+   "kind": "delta",
+   "text": " branch"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "或"
+  },
+  {
+   "kind": "delta",
+   "text": "指定"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "delta",
+   "text": "残"
+  },
+  {
+   "kind": "delta",
+   "text": "差"
+  },
+  {
+   "kind": "delta",
+   "text": "结构"
+  },
+  {
+   "kind": "delta",
+   "text": "偏"
+  },
+  {
+   "kind": "delta",
+   "text": "置"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "章节"
+  },
+  {
+   "kind": "delta",
+   "text": "内容"
+  },
+  {
+   "kind": "delta",
+   "text": "进行"
+  },
+  {
+   "kind": "delta",
+   "text": "查询"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "证据不足拒答 · 已附最近证据供人工判断",
+   "payload": {
+    "mode": "refusal",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 17,
+   "dense_count": 20,
+   "hits": [
+    {
+     "chunk_id": "c_e0096462a6ac",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "5. Conclusion and Future Work",
+     "score": 7.8081,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0733,
+     "text": "rely on the\nlearning rate warm-up stage and can be trained much faster\nthan the Post-LN Transformer.\nIn this paper, we study why the learning rate warm-up stage\nis important in training the Transformer and show that the\nlocation of layer normalization matters. We show that in the\noriginal Transforme",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_fda5efee9c7c",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 7.02,
+     "rrf": 0.029031,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0072,
+     "text": "nnection and layer normalization Besides\nthe two sub-layers described above, the residual connection\nand layer normalization are also key components to the\nTransformer. For any vectorv, the layer normalization is\ncomputed as La\\begin{array} { r } { \\operatorname { y e r N o r m } ( v ) = \\gamma \\fra",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_3d033431f732",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "2. Related work",
+     "score": 3.8656,
+     "rrf": 0.028624,
+     "kind": "figure",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0065,
+     "text": "[图 1 · p1 · §2. Related work] Figure 1. (a) Post-LN Transformer layer; (b) Pre-LN Transformer\nlayer.\n图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_8c0b7d7c1a3b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 5.8299,
+     "rrf": 0.028485,
+     "kind": "summary",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0045,
+     "text": "[章节概览] 3. Optimization for the Transformer（pp.2-3）：The Transformer architecture usually consists of stacked\nTransformer layers (Vaswani et al., 2017; Devlin et al.,\n2018), each of which takes a sequence of vectors as input\nand outputs a new sequence of vectors with the same shape.\nA Transformer laye",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_89f3e0eeffbf",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 9.7814,
+     "rrf": 0.030478,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0039,
+     "text": "=\nMulti-head( x _ { i } , [ x _ { 1 } , \\ldots , x _ { n } ],[ x _ { 1 } , \\ldots , x _ { n } ] ,).\nPosition-wise FFN sub-layer In addition to the self-\nattention sub-layer, each Transformer layer contains a fully\nconnected network, which is applied to each position sep-\narately and identically. Thi",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_fc0221974936",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 7.1814,
+     "rrf": 0.030018,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0017,
+     "text": "thbf { J } _ { L N } ( x _ { j , n } ^ { p e c , 3 } ) } \\end{array} \\right) \\ ( 6 3 ) } \\end{array}\n\\begin{array} { r l r } { \\frac { \\partial x _ { j } ^ { p r e , 3 } } { \\partial x _ { j } ^ { p r e } } = \\left( \\begin{array} { c c c } { I } \\\\ & { \\ddots } \\\\ & & { I } \\end{array} \\right) + \\le",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_09fb08b2c836",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 7.6854,
+     "rrf": 0.028372,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0015,
+     "text": "} ^ { d } ( v _ { k } - \\mu ) ^ { 2 } } \\end{array}. Scale\\gamma\nand bias vector\\betaare parameters.\nDifferent orders of the sub-layers, residual connection and\nlayer normalization in a Transformer layer lead to variants\nof Transformer architectures. One of the original and most\npopularly used archi",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_e3defec5943b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 6.9275,
+     "rrf": 0.028446,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": 0.0002,
+     "text": "} } { \\partial x _ { j } ^ { p r e } } .\nThe Jacobian matrices of the Pre-LN Transformer layers\nare:\n\\begin{array} { r l } & { \\frac { \\partial x _ { j + 1 } ^ { p e c } } { \\partial x _ { j } ^ { p e c , 3 } } = \\left( \\begin{array} { l l l } { I } & & \\\\ & { \\ddots } & \\\\ & & { I } \\end{array} \\ri",
+     "page": 15
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "【未找到依据】检索到的片段无法回答该问题。建议更换检索关键词（如“残差分支偏置位置”“bias placement in residual branch”），或指定对应论文中涉及残差结构偏置设计的章节内容进行查询。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p8 · §5. Conclusion and Future Work · rely on the\nlearning rate warm-up stage and can be trained much faster\nthan the Post-LN Transformer.\nIn this paper, we study why the learnin…\n> 2. [E2] p3 · §3. Optimization for the Transformer · nnection and layer normalization Besides\nthe two sub-layers described above, the residual connection\nand layer normalization are also key co…\n> 3. [E3] p2 · §2. Related work · [图 1 · p1 · §2. Related work] Figure 1. (a) Post-LN Transformer layer; (b) Pre-LN Transformer\nlayer.\n图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：…",
+  "claims": [],
+  "mode": "refusal",
+  "guardrails": [
+   "no_citation_found"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 2 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_ddce4827d16b",
+       "query": "偏置项 残差分支 位置 bias residual branch",
+       "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_lpod58pg9eheh1yp3u6677ij",
+       "decision": "model",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_ddce4827d16b",
+       "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+       "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_8icu8jmo18j3fntxjma9uxgf",
+       "decision": "model",
+       "step_id": "s1-2"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_ddce4827d16b",
+        "query": "偏置项 残差分支 位置 bias residual branch",
+        "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_ddce4827d16b",
+        "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+        "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "偏置项 残差分支 位置 bias residual … → 10 块",
+    "payload": {
+     "paper_id": "p_ddce4827d16b",
+     "query": "偏置项 残差分支 位置 bias residual branch",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "LayerNorm 后 残差连接 加法 偏置 平移 … → 10 块",
+    "payload": {
+     "paper_id": "p_ddce4827d16b",
+     "query": "LayerNorm 后 残差连接 加法 偏置 平移 shift",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 7,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 2,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 641
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "证据不足拒答 · 已附最近证据供人工判断",
+    "payload": {
+     "mode": "refusal",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 26.0,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 8,
+    "section_path": "5. Conclusion and Future Work",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.7702,
+     0.4739,
+     0.9053
+    ],
+    "chunk_id": "c_e0096462a6ac",
+    "block_ids": [
+     "b93",
+     "b95"
+    ],
+    "kind": "detail"
+   },
+   "E2": {
+    "page": 3,
+    "section_path": "3. Optimization for the Transformer",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0899,
+     0.1338,
+     0.4739,
+     0.298
+    ],
+    "chunk_id": "c_fda5efee9c7c",
+    "block_ids": [
+     "b29",
+     "b30"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 2,
+    "section_path": "2. Related work",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.1552,
+     0.0846,
+     0.4052,
+     0.3194
+    ],
+    "chunk_id": "c_3d033431f732",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1"
+   },
+   "E4": {
+    "page": 3,
+    "section_path": "3. Optimization for the Transformer",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0899,
+     0.1338,
+     0.4739,
+     0.298
+    ],
+    "chunk_id": "c_8c0b7d7c1a3b",
+    "block_ids": [
+     "b22",
+     "b23",
+     "b24",
+     "b25",
+     "b26",
+     "b27",
+     "b28",
+     "b29"
+    ],
+    "kind": "summary"
+   },
+   "E5": {
+    "page": 3,
+    "section_path": "3. Optimization for the Transformer",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0899,
+     0.1338,
+     0.4739,
+     0.298
+    ],
+    "chunk_id": "c_89f3e0eeffbf",
+    "block_ids": [
+     "b25",
+     "b26",
+     "b27",
+     "b28",
+     "b29"
+    ],
+    "kind": "detail"
+   },
+   "E6": {
+    "page": 15,
+    "section_path": "F. Extension to other layers",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3447,
+     0.4755,
+     0.4205
+    ],
+    "chunk_id": "c_fc0221974936",
+    "block_ids": [
+     "b262",
+     "b263"
+    ],
+    "kind": "detail"
+   },
+   "E7": {
+    "page": 3,
+    "section_path": "3. Optimization for the Transformer",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0899,
+     0.1338,
+     0.4739,
+     0.298
+    ],
+    "chunk_id": "c_09fb08b2c836",
+    "block_ids": [
+     "b30",
+     "b31"
+    ],
+    "kind": "detail"
+   },
+   "E8": {
+    "page": 15,
+    "section_path": "F. Extension to other layers",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3447,
+     0.4755,
+     0.4205
+    ],
+    "chunk_id": "c_e3defec5943b",
+    "block_ids": [
+     "b261",
+     "b262"
+    ],
+    "kind": "detail"
+   }
+  },
+  "thread_id": "7ad8b65c20644e7d841036e7f577fb88:1",
+  "conversation_id": "7ad8b65c20644e7d841036e7f577fb88"
+ },
+ "elapsed_s": 26.0
+}

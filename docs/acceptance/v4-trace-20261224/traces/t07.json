@@ -1,0 +1,6584 @@
+{
+ "task": "t07",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 2 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+      "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_eqtb6eji2ou1w1j8d01rii8q",
+      "decision": "model",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+      "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_0lr5bl5pb5akcdg0nlec6wq1",
+      "decision": "model",
+      "step_id": "s1-2"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+       "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+       "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "paper_id": "p_fc5094c7c36b",
+     "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "paper_id": "p_fc5094c7c36b",
+     "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播"
+    }
+   ],
+   "source": "model",
+   "thought": ""
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+    "top_k": 10,
+    "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+   },
+   "decision": "model",
+   "call_id": "call_eqtb6eji2ou1w1j8d01rii8q"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+    "top_k": 10,
+    "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+   },
+   "decision": "model",
+   "call_id": "call_0lr5bl5pb5akcdg0nlec6wq1"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "column parallel row parall… → 10 块",
+   "payload": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+    "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播 → 10 块",
+   "refs": [
+    "c_a0deb4c37359",
+    "c_45f0a57b6315",
+    "c_f50e56f2954f",
+    "c_3ff189134d85",
+    "c_f0873c2fac45",
+    "c_5a026e54f507",
+    "c_7a38367e87c0",
+    "c_ac57dee8de02",
+    "c_e0dab94f24b5",
+    "c_a35b2ed3a01e"
+   ],
+   "elapsed_ms": 67,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "单层 Transformer 前向 all-redu… → 10 块",
+   "payload": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+    "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward → 10 块",
+   "refs": [
+    "c_45f0a57b6315",
+    "c_3ff189134d85",
+    "c_0ff1032c47b0",
+    "c_018601d5e4ae",
+    "c_a0deb4c37359",
+    "c_f0873c2fac45",
+    "c_4707160bba5c",
+    "c_f50e56f2954f",
+    "c_7a38367e87c0",
+    "c_daf33ec1b4d1"
+   ],
+   "elapsed_ms": 98,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 2,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 594
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 20,
+   "dense_count": 20,
+   "hits": [
+    {
+     "chunk_id": "c_7a38367e87c0",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 0.6205,
+     "rrf": 0.02748,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9962,
+     "text": "er layer\nusing only two all-reduces in the forward path and two in\nthe backward path (see Figure 4).\nThe transformer language model has an output embedding\nwith the dimension of hidden-size( H )times vocabulary-\nsize( v ). Since the vocabulary size is on the order of tens\nof thousands of tokens for ",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_018601d5e4ae",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 13.426,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9961,
+     "text": "s groups of two GEMMs, eliminates a synchronization\npoint in between, and results in better scaling.\nThis enables\nus to perform all GEMMs in a simple transformer layer\nusing only two all-reduces in the forward path and two in\nthe backward path (see Figure 4).",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_a0deb4c37359",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 19.7599,
+     "rrf": 0.029469,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9879,
+     "text": "{ 2 } ] = [ \\operatorname { G e L U } ( X A _ { 1 } ) , \\operatorname { G e L U } ( X A _ { 2 } ) ]\nThis is advantageous as it removes a synchronization point.\nHence, we partition the first GEMM in this column parallel\nfashion and split the second GEMM along its rows so it takes\nthe output of the Ge",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 28.8984,
+     "rrf": 0.030282,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9585,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_4707160bba5c",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 14.2891,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.6699,
+     "text": "[章节概览] 4. Setup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. For the\noutput embedding, one approach is to perform the parallel\nGEMM[ Y _ { 1 } , Y _ { 2 } ] = [ X E _ { 1 } , X E _ { 2 } ]to obtain the logits, add an\nall-gatherY",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 30.8389,
+     "rrf": 0.029643,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.6143,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_0ff1032c47b0",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 20.3125,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.3039,
+     "text": "with only a few lines of\ncode. As an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient):\nall_reduce(gradient)\nreturn gradient\nCode 1. Implementation offoperator.gis similar tofwith\nidentity in the",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_a35b2ed3a01e",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "B. Model Parallel Supplementary Material",
+     "score": 26.0049,
+     "rrf": 0.0125,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.2713,
+     "text": ", each of the all-reduce operations takes place\nwith one of the GPUs from each model parallel group.\nTechniques that utilize random number generation, such\nas dropout, are a staple of modern deep learning training.\nTransformers have dropout layers outside the model parallel\nregions before residual c",
+     "page": 11
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "几次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "架构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "简单"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "反向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " pass"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " "
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "产生"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分别"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ML"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "得出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "讨论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "形成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "链"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能够"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "得出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排除"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本身"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ML"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "g"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "g"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "充分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通信"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "选用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "修正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "疑似"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "截断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "链"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "足以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本身"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "选用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "非"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "足以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "得出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "归属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "归属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "足够"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剔除"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "选用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "截断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "板块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依托"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "片段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "印证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "板块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "措辞"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "转述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "零散"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "板块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "便"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "执行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "影响"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ML"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "g"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "事实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必须"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "context"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "假设"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "印证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "词汇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "at"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ron"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "all"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-re"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "duce"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "操作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "根据"
+  },
+  {
+   "kind": "delta",
+   "text": "文档"
+  },
+  {
+   "kind": "delta",
+   "text": "记载"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "所"
+  },
+  {
+   "kind": "delta",
+   "text": "描述"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "单层"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "需要"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "文档"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "表述"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "简单"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "G"
+  },
+  {
+   "kind": "delta",
+   "text": "EM"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "执行"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "需"
+  },
+  {
+   "kind": "delta",
+   "text": "在前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "设置"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "设置"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "图"
+  },
+  {
+   "kind": "delta",
+   "text": "注"
+  },
+  {
+   "kind": "delta",
+   "text": "也"
+  },
+  {
+   "kind": "delta",
+   "text": "佐证"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "单个"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "过程"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "总"
+  },
+  {
+   "kind": "delta",
+   "text": "共有"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "通信"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "表述"
+  },
+  {
+   "kind": "delta",
+   "text": "一致"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "其中"
+  },
+  {
+   "kind": "delta",
+   "text": "ML"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "模块"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "过程"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "次"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "g"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "根据"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "定义"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "g"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "功能"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "恒"
+  },
+  {
+   "kind": "delta",
+   "text": "等"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "f"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "功能"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "恒"
+  },
+  {
+   "kind": "delta",
+   "text": "等"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "反向"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "向"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "all"
+  },
+  {
+   "kind": "delta",
+   "text": "-re"
+  },
+  {
+   "kind": "delta",
+   "text": "duce"
+  },
+  {
+   "kind": "delta",
+   "text": "操作"
+  },
+  {
+   "kind": "delta",
+   "text": "均"
+  },
+  {
+   "kind": "delta",
+   "text": "由"
+  },
+  {
+   "kind": "delta",
+   "text": "g"
+  },
+  {
+   "kind": "delta",
+   "text": "算子"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "delta",
+   "text": "###"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "未能"
+  },
+  {
+   "kind": "delta",
+   "text": "回答"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "部分"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "文档"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "说明"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "并行"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "是否"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "Meg"
+  },
+  {
+   "kind": "delta",
+   "text": "at"
+  },
+  {
+   "kind": "delta",
+   "text": "ron"
+  },
+  {
+   "kind": "delta",
+   "text": "-L"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 3467ms · L2本地 16ms · L3 0ms · L2重抽∥L4 2108ms · 锚点 46ms",
+   "payload": {
+    "claims": 3467,
+    "l2_local": 16,
+    "l3": 0,
+    "l2_llm": 2108,
+    "l4": 2108,
+    "anchors": 46
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 6 条论断 · L1-L4 校验完成 · 1 条需核对 · 2 条无支撑",
+   "payload": {
+    "mode": "generative",
+    "claims": 6,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 20,
+   "dense_count": 20,
+   "hits": [
+    {
+     "chunk_id": "c_7a38367e87c0",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 0.6205,
+     "rrf": 0.02748,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9962,
+     "text": "er layer\nusing only two all-reduces in the forward path and two in\nthe backward path (see Figure 4).\nThe transformer language model has an output embedding\nwith the dimension of hidden-size( H )times vocabulary-\nsize( v ). Since the vocabulary size is on the order of tens\nof thousands of tokens for ",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_018601d5e4ae",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 13.426,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9961,
+     "text": "s groups of two GEMMs, eliminates a synchronization\npoint in between, and results in better scaling.\nThis enables\nus to perform all GEMMs in a simple transformer layer\nusing only two all-reduces in the forward path and two in\nthe backward path (see Figure 4).",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_a0deb4c37359",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 19.7599,
+     "rrf": 0.029469,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9879,
+     "text": "{ 2 } ] = [ \\operatorname { G e L U } ( X A _ { 1 } ) , \\operatorname { G e L U } ( X A _ { 2 } ) ]\nThis is advantageous as it removes a synchronization point.\nHence, we partition the first GEMM in this column parallel\nfashion and split the second GEMM along its rows so it takes\nthe output of the Ge",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 28.8984,
+     "rrf": 0.030282,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.9585,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_4707160bba5c",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 14.2891,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.6699,
+     "text": "[章节概览] 4. Setup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. For the\noutput embedding, one approach is to perform the parallel\nGEMM[ Y _ { 1 } , Y _ { 2 } ] = [ X E _ { 1 } , X E _ { 2 } ]to obtain the logits, add an\nall-gatherY",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 30.8389,
+     "rrf": 0.029643,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.6143,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_0ff1032c47b0",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 20.3125,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.3039,
+     "text": "with only a few lines of\ncode. As an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient):\nall_reduce(gradient)\nreturn gradient\nCode 1. Implementation offoperator.gis similar tofwith\nidentity in the",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_a35b2ed3a01e",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "B. Model Parallel Supplementary Material",
+     "score": 26.0049,
+     "rrf": 0.0125,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": 0.2713,
+     "text": ", each of the all-reduce operations takes place\nwith one of the GPUs from each model parallel group.\nTechniques that utilize random number generation, such\nas dropout, are a staple of modern deep learning training.\nTransformers have dropout layers outside the model parallel\nregions before residual c",
+     "page": 11
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "根据文档记载，所描述的模型并行单层Transformer的前向路径共需要2次all-reduce操作：\n1. 文档明确表述，在简单模型并行Transformer层中，所有GEMM操作的执行仅需在前向路径设置2次all-reduce，反向路径设置2次all-reduce[E1][E2]；\n2. 对应图注也佐证，单个模型并行Transformer层的前向与反向过程中总共有4次通信操作，与前向2次、反向2次的表述一致[E4]；\n3. 其中MLP模块的前向过程仅涉及1次all-reduce（g算子）[E3]；根据算子实现定义，g算子的前向功能为all-reduce、反向为恒等，f算子的前向功能为恒等、反向为all-reduce[E7]，前向路径的all-reduce操作均由g算子实现。\n\n### 未能回答的部分\n1. 文档未明确说明：上述模型并行Transformer实现是否为Megatron-LM的对应实现。",
+  "claims": [
+   {
+    "text": "简单模型并行Transformer层的所有GEMM操作，在前向路径仅需2次all-reduce，反向路径仅需2次all-reduce。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_7a38367e87c0",
+      "quote": "er layer\nusing only two all-reduces in the forward path and two in\nthe backward path (see Figure 4).",
+      "block_id": "b45",
+      "block_bbox": [
+       0.5016,
+       0.4596,
+       0.8856,
+       0.7323
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_018601d5e4ae",
+      "quote": "This enables us to perform all GEMMs in a simple transformer layer using only two all-reduces in the forward path and two in the backward path (see Figure 4).",
+      "block_id": "b45",
+      "block_bbox": [
+       0.5016,
+       0.4596,
+       0.8856,
+       0.7323
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "单个模型并行Transformer层的前向与反向过程中总共有4次通信操作，与前向2次、反向2次的表述一致。",
+    "status": "needs_check",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 5,
+      "section_path": "4. Setup",
+      "chunk_id": "c_45f0a57b6315",
+      "quote": "There are 4 total communication operations in the forward and backward pass of a single model parallel transformer layer.",
+      "block_id": "b49",
+      "block_bbox": [
+       0.0899,
+       0.7854,
+       0.4739,
+       0.9053
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "unverified_numbers": [
+     "2"
+    ],
+    "semantic_status": "yes"
+   },
+   {
+    "text": "MLP模块的前向过程仅涉及1次all-reduce（g算子）。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_a0deb4c37359",
+      "quote": "This approach splits both GEMMs in the MLP block across GPUs and requires only a single all-reduce operation in the forward pass( g operator) and a single all-reduce in the backward pass( f operator).",
+      "block_id": "b42",
+      "block_bbox": [
+       0.0882,
+       0.5631,
+       0.4739,
+       0.774
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "g算子的前向功能为all-reduce、反向为恒等，f算子的前向功能为恒等、反向为all-reduce。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E7",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_0ff1032c47b0",
+      "quote": "class f(torch.autograd.Function): def forward(ctx, x): return x def backward(ctx, gradient): all_reduce(gradient) ... g is similar to f with identity in the backward and all-reduce in the forward functions."
+     }
+    ],
+    "quote_coverages": [
+     0.994
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.994,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "前向路径的all-reduce操作均由g算子实现。",
+    "status": "unsupported",
+    "support": [
+     {
+      "eid": "E7",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_0ff1032c47b0",
+      "quote": "g is similar to f with identity in the backward and all-reduce in the forward functions.",
+      "block_id": "b44",
+      "block_bbox": [
+       0.0882,
+       0.8662,
+       0.4428,
+       0.9053
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "no"
+   },
+   {
+    "text": "文档未明确说明上述模型并行Transformer实现是否为Megatron-LM的对应实现。",
+    "status": "unsupported",
+    "support": []
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "number_not_in_evidence:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 2 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+       "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_eqtb6eji2ou1w1j8d01rii8q",
+       "decision": "model",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+       "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_0lr5bl5pb5akcdg0nlec6wq1",
+       "decision": "model",
+       "step_id": "s1-2"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_fc5094c7c36b",
+        "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+        "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_fc5094c7c36b",
+        "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+        "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "单层 Transformer 前向 all-redu… → 10 块",
+    "payload": {
+     "paper_id": "p_fc5094c7c36b",
+     "query": "单层 Transformer 前向 all-reduce 次数 张量并行 forward backward",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "column parallel row parall… → 10 块",
+    "payload": {
+     "paper_id": "p_fc5094c7c36b",
+     "query": "column parallel row parallel linear 列并行 行并行 归约 通信 前向传播",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 2,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 594
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 6 条论断 · L1-L4 校验完成 · 1 条需核对 · 2 条无支撑",
+    "payload": {
+     "mode": "generative",
+     "claims": 6,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 69.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_7a38367e87c0",
+    "block_ids": [
+     "b45",
+     "b46"
+    ],
+    "kind": "detail"
+   },
+   "E2": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_018601d5e4ae",
+    "block_ids": [
+     "b45"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_a0deb4c37359",
+    "block_ids": [
+     "b41",
+     "b42"
+    ],
+    "kind": "detail"
+   },
+   "E4": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.1029,
+     0.0922,
+     0.451,
+     0.2172
+    ],
+    "chunk_id": "c_45f0a57b6315",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4"
+   },
+   "E5": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3333,
+     0.4739,
+     0.5429
+    ],
+    "chunk_id": "c_4707160bba5c",
+    "block_ids": [
+     "b47",
+     "b48",
+     "b49",
+     "b51",
+     "b53",
+     "b54",
+     "b56",
+     "b57"
+    ],
+    "kind": "summary"
+   },
+   "E6": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.5278,
+     0.0821,
+     0.8562,
+     0.375
+    ],
+    "chunk_id": "c_3ff189134d85",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3"
+   },
+   "E7": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_0ff1032c47b0",
+    "block_ids": [
+     "b42",
+     "b43",
+     "b44"
+    ],
+    "kind": "detail"
+   },
+   "E8": {
+    "page": 11,
+    "section_path": "B. Model Parallel Supplementary Material",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.7298,
+     0.4739,
+     0.774
+    ],
+    "chunk_id": "c_a35b2ed3a01e",
+    "block_ids": [
+     "b143",
+     "b145"
+    ],
+    "kind": "detail"
+   }
+  },
+  "thread_id": "93758d064f1e4ce68f6d80e3d0661093:1",
+  "conversation_id": "93758d064f1e4ce68f6d80e3d0661093"
+ },
+ "elapsed_s": 69.1
+}

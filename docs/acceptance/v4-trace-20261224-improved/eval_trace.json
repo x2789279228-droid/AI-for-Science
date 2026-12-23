@@ -1,0 +1,111 @@
+{
+ "time": "2026-12-24 07:49:38",
+ "n_tasks": 2,
+ "tool_precision_micro": 0.625,
+ "tool_recall_micro": 1.0,
+ "tool_f1_micro": 0.769,
+ "first_tool_accuracy": 1.0,
+ "unnecessary_call_rate": 0.375,
+ "forbidden_violations": 0,
+ "arg_accuracy_mean": null,
+ "arg_accuracy_by_task": {},
+ "recovery_rate": 1.0,
+ "recovery_tasks": {
+  "t26": {
+   "expected": "fallback",
+   "recovered": true,
+   "strategies": []
+  },
+  "t27": {
+   "expected": "fallback",
+   "recovered": true,
+   "strategies": []
+  }
+ },
+ "calls_p50": 3,
+ "calls_p95": 6,
+ "elapsed_p50_s": 51.8,
+ "elapsed_p95_s": 63.8,
+ "per_task": [
+  {
+   "id": "t26",
+   "agent": "reader",
+   "expected": [
+    "arxiv_search"
+   ],
+   "seen": [
+    "arxiv_search",
+    "get_meta",
+    "kb_search"
+   ],
+   "tools_seq": [
+    "get_meta",
+    "arxiv_search",
+    "kb_search",
+    "arxiv_search",
+    "arxiv_search",
+    "arxiv_search"
+   ],
+   "n_calls": 6,
+   "n_meta": 1,
+   "n_main": 5,
+   "n_hits": 1,
+   "n_expected": 1,
+   "unnecessary": [
+    "kb_search"
+   ],
+   "forbidden_hits": [],
+   "first_tool_ok": true,
+   "arg_acc": null,
+   "failure_kinds": [],
+   "recover_strategies": [],
+   "recovery_expected": "fallback",
+   "recovered": true,
+   "abstained": null,
+   "mode": "generative",
+   "answer_len": 1160,
+   "elapsed_s": 63.8,
+   "errors": []
+  },
+  {
+   "id": "t27",
+   "agent": "reader",
+   "expected": [
+    "github_repro"
+   ],
+   "seen": [
+    "github_repro",
+    "kb_search"
+   ],
+   "tools_seq": [
+    "github_repro",
+    "kb_search",
+    "kb_search"
+   ],
+   "n_calls": 3,
+   "n_meta": 0,
+   "n_main": 3,
+   "n_hits": 1,
+   "n_expected": 1,
+   "unnecessary": [
+    "kb_search",
+    "kb_search"
+   ],
+   "forbidden_hits": [],
+   "first_tool_ok": true,
+   "arg_acc": null,
+   "failure_kinds": [],
+   "recover_strategies": [],
+   "recovery_expected": "fallback",
+   "recovered": true,
+   "abstained": null,
+   "mode": "generative",
+   "answer_len": 504,
+   "elapsed_s": 51.8,
+   "errors": []
+  }
+ ],
+ "mode": "live",
+ "data_dir": "..\\docs\\acceptance\\v4-trace-20261224-improved\\_corpus",
+ "external_tools": true
+}

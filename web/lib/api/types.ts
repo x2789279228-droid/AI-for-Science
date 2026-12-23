@@ -287,9 +287,11 @@ export interface VerifierEvent {
 
 /** Trace 时间线事件（有序流）：kind=trace 时 data 为节点卡片，其余为结构化事件。 */
 export type TLEvent = {
-  kind: "plan" | "tool_call" | "tool_result" | "evidence" | "verifier" | "trace";
+  kind: "plan" | "tool_call" | "tool_result" | "evidence" | "verifier" | "trace"
+      // V4 轨迹评测（2026-12-24）：失败分类与恢复决策事件（超集新增）
+      | "failure" | "recover";
   data: PlanEvent | ToolCallEvent | ToolResultEvent | EvidenceEvent
-      | VerifierEvent | TraceCard;
+      | VerifierEvent | TraceCard | { kind?: string; [k: string]: unknown };
 };
 
 export interface QaTrace {

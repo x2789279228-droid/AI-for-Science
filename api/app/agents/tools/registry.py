@@ -180,7 +180,11 @@ TOOLS: dict[str, ToolSpec] = {spec.name: spec for spec in [
             paper_id=_str("论文 id"),
             wait_s=_int("最长等待秒数", default=90, minimum=0, maximum=300))),
     ToolSpec(
-        name="github_repro", desc="GitHub 仓库搜索 + 复现性分（stars/活跃度/许可证加权）",
+        # V4 改进周期（单变量，2026-12-24 基线 t27）：原描述未触发「用户问代码仓库/
+        # 官方实现」时的工具选择——模型倾向 kb_search。描述显式声明使用时机与分工。
+        name="github_repro",
+        desc="GitHub 仓库搜索 + 复现性分（stars/活跃度/许可证加权）。"
+             "用户问「官方实现/代码仓库/开源地址/GitHub」时必须用本工具（库内 kb_search 查不到仓库）",
         params={"title": "str"},
         allowed_agents={"reader", "explore"}, fn=_github_repro,
         returns='{"ok","repos":[{repo,stars,pushed_at,license,repro_score}],"source"}',

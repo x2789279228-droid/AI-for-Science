@@ -1,0 +1,7450 @@
+{
+ "task": "t17",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 2 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 6 步 · 2 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+      "aspect": "对比这两篇论文的模型层数与参数量",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_tb40e2kg8rfpbh7h8mvn6jdy",
+      "decision": "model",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+      "aspect": "对比这两篇论文的模型层数与参数量",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_vuqebw5os5loksg6e74ia6uv",
+      "decision": "model",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+      "aspect": "对比这两篇论文的模型层数与参数量",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_7vhsczjzg7t2htay67q4h22e",
+      "decision": "model",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+      "aspect": "对比这两篇论文的模型层数与参数量",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_w3mrimhnhcu0lxrkmnz2zv1l",
+      "decision": "model",
+      "step_id": "s1-4"
+     },
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "self-attention encoder decoder positional encoding training objective",
+      "aspect": "key methodological differences between the two papers",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_hdanvaopzbc5amtt46hre4j5",
+      "decision": "model",
+      "step_id": "s1-5"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+      "aspect": "key methodological differences between the two papers",
+      "top_k": 8,
+      "tool": "kb_search",
+      "call_id": "call_c8vcwg02d3batqd4r7m454xi",
+      "decision": "model",
+      "step_id": "s1-6"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我将从模型层数、参数量和方法差异三个维度对两篇论文进行对比检索，现在并行执行这些检索。",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "self-attention encoder decoder positional encoding training objective",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 8
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 8
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "模型层数 编码器层数 L 12层 24层 堆叠",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "模型层数 编码器层数 L 12层 24层 堆叠"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "参数量 parameters 模型大小 65M 百万 维度 d_model"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size"
+    },
+    {
+     "step_id": "s1-5",
+     "title": "self-attention encoder decoder positional encoding training objective",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "self-attention encoder decoder positional encoding training objective"
+    },
+    {
+     "step_id": "s1-6",
+     "title": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning"
+    }
+   ],
+   "source": "model",
+   "thought": "我将从模型层数、参数量和方法差异三个维度对两篇论文进行对比检索，现在并行执行这些检索。"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+    "top_k": 8,
+    "aspect": "对比这两篇论文的模型层数与参数量"
+   },
+   "decision": "model",
+   "call_id": "call_tb40e2kg8rfpbh7h8mvn6jdy"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+    "top_k": 8,
+    "aspect": "对比这两篇论文的模型层数与参数量"
+   },
+   "decision": "model",
+   "call_id": "call_vuqebw5os5loksg6e74ia6uv"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+    "top_k": 8,
+    "aspect": "对比这两篇论文的模型层数与参数量"
+   },
+   "decision": "model",
+   "call_id": "call_7vhsczjzg7t2htay67q4h22e"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+    "top_k": 8,
+    "aspect": "对比这两篇论文的模型层数与参数量"
+   },
+   "decision": "model",
+   "call_id": "call_w3mrimhnhcu0lxrkmnz2zv1l"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-5",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "self-attention encoder decoder positional encoding training objective",
+    "top_k": 8,
+    "aspect": "key methodological differences between the two papers"
+   },
+   "decision": "model",
+   "call_id": "call_hdanvaopzbc5amtt46hre4j5"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-6",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+    "top_k": 8,
+    "aspect": "key methodological differences between the two papers"
+   },
+   "decision": "model",
+   "call_id": "call_c8vcwg02d3batqd4r7m454xi"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层 → 8 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+    "aspect": "对比这两篇论文的模型层数与参数量",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense",
+     "table_rescue"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层 → 8 块",
+   "refs": [
+    "c_4b0fab3d319b",
+    "c_63e18acb13cc",
+    "c_812c5a1ebaf5",
+    "c_fa762326cf22",
+    "c_5fff15985019",
+    "c_e1c9d7895407",
+    "c_c6a4ababaaad",
+    "c_4e67f81e13de"
+   ],
+   "elapsed_ms": 64,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense",
+     "table_rescue"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "self-attention encoder dec… → 8 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "self-attention encoder decoder positional encoding training objective",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-5"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-5",
+   "ok": true,
+   "summary": "self-attention encoder decoder positional encoding training objective → 8 块",
+   "refs": [
+    "c_c6a4ababaaad",
+    "c_812c5a1ebaf5",
+    "c_5fff15985019",
+    "c_76d977671a36",
+    "c_7a6631ca8a32",
+    "c_2bfb7dac0504",
+    "c_19dee68cb492",
+    "c_7ac5263ca847"
+   ],
+   "elapsed_ms": 66,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "参数量 parameters 模型大小 65M 百万… → 8 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+    "aspect": "对比这两篇论文的模型层数与参数量",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "参数量 parameters 模型大小 65M 百万 维度 d_model → 8 块",
+   "refs": [
+    "c_4e67f81e13de",
+    "c_fa4ce0b76122",
+    "c_e1c9d7895407",
+    "c_f40de0722870",
+    "c_40193e98ba5f",
+    "c_8deb4de82a4f",
+    "c_38365fb28d41",
+    "c_08736cc51826"
+   ],
+   "elapsed_ms": 74,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "参数量 parameters 模型大小 110M 3… → 8 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+    "aspect": "对比这两篇论文的模型层数与参数量",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "参数量 parameters 模型大小 110M 340M 百万 hidden size → 8 块",
+   "refs": [
+    "c_143f895c794e",
+    "c_7525c4d57aad",
+    "c_85a331e6694a",
+    "c_dd4f641cbd9b",
+    "c_1d980e288f16",
+    "c_d400a3b016e1",
+    "c_07c45b3b7e20",
+    "c_ce62e43efed2"
+   ],
+   "elapsed_ms": 86,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "模型层数 编码器层数 L 12层 24层 堆叠 → 8 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+    "aspect": "对比这两篇论文的模型层数与参数量",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "模型层数 编码器层数 L 12层 24层 堆叠 → 8 块",
+   "refs": [
+    "c_143f895c794e",
+    "c_7525c4d57aad",
+    "c_3c7f01a5d900",
+    "c_08c40da7fa5d",
+    "c_1d980e288f16",
+    "c_65000d7f116d",
+    "c_dd4f641cbd9b",
+    "c_c8463e83f63d"
+   ],
+   "elapsed_ms": 99,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "masked language model bidi… → 8 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8,
+    "step_id": "s1-6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-6",
+   "ok": true,
+   "summary": "masked language model bidirectional pre-training next sentence prediction fine-tuning → 8 块",
+   "refs": [
+    "c_dfa47b76c005",
+    "c_615320550e5c",
+    "c_d75b56f495ec",
+    "c_04901bbe1e59",
+    "c_a041004eaf03",
+    "c_158d9f9b1a22",
+    "c_e8805e5b7eea",
+    "c_b80a23c3e474"
+   ],
+   "elapsed_ms": 98,
+   "payload": {
+    "hits": 8,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 8,
+    "dense": 8
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 48 路原始 → 8 块证据 · 通道 bm25+dense+table_rescue · rerank 已精排 · compare 组保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense",
+     "table_rescue"
+    ],
+    "branch_count": 6,
+    "reranked": true,
+    "rerank_mode": "auto",
+    "rerank_skipped": "",
+    "rerank_ms": 889
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense",
+    "table_rescue"
+   ],
+   "bm25_count": 48,
+   "dense_count": 48,
+   "hits": [
+    {
+     "chunk_id": "c_dd4f641cbd9b",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+     "score": 0.4904,
+     "rrf": 0.028814,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.996,
+     "text": "r readers to\nVaswani et al. (2017) as well as excellent guides\nsuch as “The Annotated Transformer.”2\nIn this work, we denote the number of layers\n(i.e., Transformer blocks) asL, the hidden size as\nH, and the number of self-attention heads asA.3\nWe primarily report results on two model sizes:\nBERTBAS",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_7525c4d57aad",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.5021,
+     "rrf": 0.030415,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.9896,
+     "text": "relative to the existing literature. For example, the largest Transformer explored in\nVaswani et al.\n(2017) is\\mathrm { L } { = } 6,_ { \\mathrm { H } = 1 0 2 4 },_ { \\mathrm { A } = 1 6 }\nwith 100M parameters for the encoder, and the\nlargest Transformer we have found in the literature\nis\\mathrm { L ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_143f895c794e",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "6\nConclusion",
+     "score": 10.5934,
+     "rrf": 0.081305,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [],
+     "rerank": 0.8059,
+     "text": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training data. · §6\nConclusion]\n上文：ep bidirectional architec-\ntures, allowing the same pre-trained model to s",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_4e67f81e13de",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 1.5,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": null,
+     "rerank": 0.7922,
+     "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newstest2013. Liste · §English Constituency Parsing]\n上文：ent set, all other parameters\nremained unchanged f",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_1d980e288f16",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.4922,
+     "rrf": 0.029083,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.3702,
+     "text": "werful\nthan a deep bidirectional model, since it can use\nboth left and right context at every layer.\nIn this section, we explore the effect of model size\non fine-tuning task accuracy. We trained a number\nof BERT models with a differing number of layers,\nhidden units, and attention heads, while other",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_3c7f01a5d900",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 7.4564,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.1744,
+     "text": "Attention is all\nyou need. In Advances in Neural Information Pro-\ncessing Systems, pages 6000–6010.\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and\ncomposing robust features with denoising autoen-\ncoders. In Proceedings of the 25th international\nconf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_c6a4ababaaad",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Applications of Attention in our Model",
+     "score": 17.4456,
+     "rrf": 0.032266,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nand the memory keys and values come from the output of the encoder. This allows every\nposition in the decoder to attend over all positions in ",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_dfa47b76c005",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "3.1\nPre-training BERT",
+     "score": 24.4379,
+     "rrf": 0.031746,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "the original token with\ncross entropy loss. We compare variations of this\nprocedure in Appendix C.2.\nTask #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answering (QA) and Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between ",
+     "page": 4
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_dd4f641cbd9b', 'paper_id': 'p_eb4a1c1f12c6', 'text': 'r readers",
+    "paper_ids": "['p_5e84333e8e1d', 'p_eb4a1c1f12c6']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 2 篇 · 命中 4/4 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 4
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_5e84333e8e1d",
+     "p_eb4a1c1f12c6"
+    ],
+    "rows": [
+     {
+      "dimension": "对比这两篇论文的模型层数与参数量",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_4e67f81e13de",
+        "page": 9,
+        "section_path": "English Constituency Parsing",
+        "quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
+        "block_ids": [
+         "t3"
+        ],
+        "bbox": [
+         0.1716,
+         0.1616,
+         0.8333,
+         0.4861
+        ],
+        "score": 1.5,
+        "eid": "E4"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_143f895c794e",
+        "page": 9,
+        "section_path": "6\nConclusion",
+        "quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+        "block_ids": [
+         "t6"
+        ],
+        "bbox": [
+         0.1395,
+         0.7146,
+         0.4689,
+         0.8335
+        ],
+        "score": 0.081305,
+        "eid": "E3"
+       }
+      ],
+      "conflict": true
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_c6a4ababaaad",
+        "page": 5,
+        "section_path": "Applications of Attention in our Model",
+        "quote": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nand the memory keys and values come from t",
+        "block_ids": [
+         "b46",
+         "b47"
+        ],
+        "bbox": [
+         0.1732,
+         0.375,
+         0.6095,
+         0.3902
+        ],
+        "score": 0.032266,
+        "eid": "E7"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_dfa47b76c005",
+        "page": 4,
+        "section_path": "3.1\nPre-training BERT",
+        "quote": "the original token with\ncross entropy loss. We compare variations of this\nprocedure in Appendix C.2.\nTask #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answerin",
+        "block_ids": [
+         "b41",
+         "b42"
+        ],
+        "bbox": [
+         0.1193,
+         0.5945,
+         0.4874,
+         0.6908
+        ],
+        "score": 0.031746,
+        "eid": "E8"
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_5e84333e8e1d": "Attention Is All You Need",
+     "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding"
+    }
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": ":"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Pre"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-training"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " of"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Deep"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Bid"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "irectional"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Transformers"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " for"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Language"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Understanding"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "附上"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-base"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "头"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "亿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "头"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "亿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "另有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "达"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-base"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更多"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "消融"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定位"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最高"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "每条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "事实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "添加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确保"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "早"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明显"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "报告"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最高"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最高"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "达"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "双侧"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "裁决"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "清晰"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最高"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对错"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "裁决"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推导"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "披露"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必须"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " "
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推导"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "架构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "探索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "另有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "达"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-base"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "消融"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梯度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完毕"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "超过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "双侧"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "裁决"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最高"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "偏差"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "消融"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "###"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "层数"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "对比"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": " Is"
+  },
+  {
+   "kind": "delta",
+   "text": " All"
+  },
+  {
+   "kind": "delta",
+   "text": " You"
+  },
+  {
+   "kind": "delta",
+   "text": " Need"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "报告"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "基础"
+  },
+  {
+   "kind": "delta",
+   "text": "翻译"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "层数"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "开展"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "变体"
+  },
+  {
+   "kind": "delta",
+   "text": "探索"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "记录"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "变体"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "分布"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "-"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "区间"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "探索"
+  },
+  {
+   "kind": "delta",
+   "text": "内容"
+  },
+  {
+   "kind": "delta",
+   "text": "包含"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "层数"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "数"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "等"
+  },
+  {
+   "kind": "delta",
+   "text": "超"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "调整"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "根据"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": ":"
+  },
+  {
+   "kind": "delta",
+   "text": " Pre"
+  },
+  {
+   "kind": "delta",
+   "text": "-training"
+  },
+  {
+   "kind": "delta",
+   "text": " of"
+  },
+  {
+   "kind": "delta",
+   "text": " Deep"
+  },
+  {
+   "kind": "delta",
+   "text": " Bid"
+  },
+  {
+   "kind": "delta",
+   "text": "irectional"
+  },
+  {
+   "kind": "delta",
+   "text": " Transformers"
+  },
+  {
+   "kind": "delta",
+   "text": " for"
+  },
+  {
+   "kind": "delta",
+   "text": " Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Understanding"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "记录"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "V"
+  },
+  {
+   "kind": "delta",
+   "text": "as"
+  },
+  {
+   "kind": "delta",
+   "text": "w"
+  },
+  {
+   "kind": "delta",
+   "text": "ani"
+  },
+  {
+   "kind": "delta",
+   "text": " et"
+  },
+  {
+   "kind": "delta",
+   "text": " al"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "探索"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "最大"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "配置"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "个"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "delta",
+   "text": "部分"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "即"
+  },
+  {
+   "kind": "delta",
+   "text": "达"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": ":"
+  },
+  {
+   "kind": "delta",
+   "text": " Pre"
+  },
+  {
+   "kind": "delta",
+   "text": "-training"
+  },
+  {
+   "kind": "delta",
+   "text": " of"
+  },
+  {
+   "kind": "delta",
+   "text": " Deep"
+  },
+  {
+   "kind": "delta",
+   "text": " Bid"
+  },
+  {
+   "kind": "delta",
+   "text": "irectional"
+  },
+  {
+   "kind": "delta",
+   "text": " Transformers"
+  },
+  {
+   "kind": "delta",
+   "text": " for"
+  },
+  {
+   "kind": "delta",
+   "text": " Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Understanding"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "提出"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "两款"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "预"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "_BASE"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "个"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "总"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "_L"
+  },
+  {
+   "kind": "delta",
+   "text": "ARGE"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "个"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "总"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "开展"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "消融"
+  },
+  {
+   "kind": "delta",
+   "text": "实验"
+  },
+  {
+   "kind": "delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "层数"
+  },
+  {
+   "kind": "delta",
+   "text": "梯度"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "随"
+  },
+  {
+   "kind": "delta",
+   "text": "层数"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "数"
+  },
+  {
+   "kind": "delta",
+   "text": "提升"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "下游"
+  },
+  {
+   "kind": "delta",
+   "text": "任务"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "准确率"
+  },
+  {
+   "kind": "delta",
+   "text": "同步"
+  },
+  {
+   "kind": "delta",
+   "text": "上升"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "定位"
+  },
+  {
+   "kind": "delta",
+   "text": "差异"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "双侧"
+  },
+  {
+   "kind": "delta",
+   "text": "并列"
+  },
+  {
+   "kind": "delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "   "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "指出"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "提出"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "_L"
+  },
+  {
+   "kind": "delta",
+   "text": "ARGE"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "超过"
+  },
+  {
+   "kind": "delta",
+   "text": "当时"
+  },
+  {
+   "kind": "delta",
+   "text": "文献"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "已"
+  },
+  {
+   "kind": "delta",
+   "text": "有的"
+  },
+  {
+   "kind": "delta",
+   "text": "最大"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "来自"
+  },
+  {
+   "kind": "delta",
+   "text": "Al"
+  },
+  {
+   "kind": "delta",
+   "text": "-R"
+  },
+  {
+   "kind": "delta",
+   "text": "f"
+  },
+  {
+   "kind": "delta",
+   "text": "ou"
+  },
+  {
+   "kind": "delta",
+   "text": " et"
+  },
+  {
+   "kind": "delta",
+   "text": " al"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "也"
+  },
+  {
+   "kind": "delta",
+   "text": "超过"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "V"
+  },
+  {
+   "kind": "delta",
+   "text": "as"
+  },
+  {
+   "kind": "delta",
+   "text": "w"
+  },
+  {
+   "kind": "delta",
+   "text": "ani"
+  },
+  {
+   "kind": "delta",
+   "text": " et"
+  },
+  {
+   "kind": "delta",
+   "text": " al"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "提出"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "最大"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "   "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " 的"
+  },
+  {
+   "kind": "delta",
+   "text": "证据"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "delta",
+   "text": "〈"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "对比"
+  },
+  {
+   "kind": "delta",
+   "text": "〉"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "报告"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "变体"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "最高"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "达到"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "提出"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "量级"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 9453ms · L2本地 62ms · L3 0ms · L2重抽∥L4 5467ms · 锚点 32ms",
+   "payload": {
+    "claims": 9453,
+    "l2_local": 62,
+    "l3": 0,
+    "l2_llm": 5467,
+    "l4": 5467,
+    "anchors": 32
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "对比合成 · 12 条论断 · L1-L4 校验完成 · 1 条无支撑 · 维度表已下发",
+   "payload": {
+    "mode": "generative",
+    "claims": 12,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense",
+    "table_rescue"
+   ],
+   "bm25_count": 48,
+   "dense_count": 48,
+   "hits": [
+    {
+     "chunk_id": "c_dd4f641cbd9b",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+     "score": 0.4904,
+     "rrf": 0.028814,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.996,
+     "text": "r readers to\nVaswani et al. (2017) as well as excellent guides\nsuch as “The Annotated Transformer.”2\nIn this work, we denote the number of layers\n(i.e., Transformer blocks) asL, the hidden size as\nH, and the number of self-attention heads asA.3\nWe primarily report results on two model sizes:\nBERTBAS",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_7525c4d57aad",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.5021,
+     "rrf": 0.030415,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.9896,
+     "text": "relative to the existing literature. For example, the largest Transformer explored in\nVaswani et al.\n(2017) is\\mathrm { L } { = } 6,_ { \\mathrm { H } = 1 0 2 4 },_ { \\mathrm { A } = 1 6 }\nwith 100M parameters for the encoder, and the\nlargest Transformer we have found in the literature\nis\\mathrm { L ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_143f895c794e",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "6\nConclusion",
+     "score": 10.5934,
+     "rrf": 0.081305,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [],
+     "rerank": 0.8059,
+     "text": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training data. · §6\nConclusion]\n上文：ep bidirectional architec-\ntures, allowing the same pre-trained model to s",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_4e67f81e13de",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 1.5,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": null,
+     "rerank": 0.7922,
+     "text": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newstest2013. Liste · §English Constituency Parsing]\n上文：ent set, all other parameters\nremained unchanged f",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_1d980e288f16",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.4922,
+     "rrf": 0.029083,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.3702,
+     "text": "werful\nthan a deep bidirectional model, since it can use\nboth left and right context at every layer.\nIn this section, we explore the effect of model size\non fine-tuning task accuracy. We trained a number\nof BERT models with a differing number of layers,\nhidden units, and attention heads, while other",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_3c7f01a5d900",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 7.4564,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": 0.1744,
+     "text": "Attention is all\nyou need. In Advances in Neural Information Pro-\ncessing Systems, pages 6000–6010.\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and\ncomposing robust features with denoising autoen-\ncoders. In Proceedings of the 25th international\nconf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_c6a4ababaaad",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Applications of Attention in our Model",
+     "score": 17.4456,
+     "rrf": 0.032266,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nand the memory keys and values come from the output of the encoder. This allows every\nposition in the decoder to attend over all positions in ",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_dfa47b76c005",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "3.1\nPre-training BERT",
+     "score": 24.4379,
+     "rrf": 0.031746,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "the original token with\ncross entropy loss. We compare variations of this\nprocedure in Appendix C.2.\nTask #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answering (QA) and Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between ",
+     "page": 4
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "### 模型层数与参数量维度对比\n1.  [P2（《Attention Is All You Need》）] 报告的基础翻译Transformer模型层数为6层，对应参数量65M；其开展的Transformer架构变体探索中，所有记录的变体参数量分布在23.7M-80M区间，探索内容包含对层数、注意力头数、隐藏维度等超参的调整[E4]。根据[P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）]的引用记录，P2（Vaswani et al. 2017）探索的最大Transformer配置为6层、隐藏维度1024、16个注意力头，仅编码器部分参数量即达100M[E2]。\n2.  [P1（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 提出的两款核心预训练模型规模为：BERT_BASE为12层、隐藏维度768、12个注意力头，总参数量110M；BERT_LARGE为24层、隐藏维度1024、16个注意力头，总参数量340M[E1]。其开展的模型规模消融实验覆盖3层、6层、12层、24层的层数梯度，随层数、隐藏维度、注意力头数提升，模型在下游任务的准确率同步上升[E3]。\n3.  规模定位差异（双侧并列呈现）：\n    - [P1] 明确指出其提出的BERT_LARGE（340M参数）规模超过当时文献中已有的最大Transformer（235M参数，来自Al-Rfou et al. 2018），也超过P2（Vaswani et al. 2017）提出的最大100M参数编码器规模的Transformer[E2]。\n    - [P2] 的证据未涉及〈与BERT模型的规模对比〉，其报告的所有Transformer变体参数量最高为80M，未达到P1提出的BERT模型规模量级[E4]。",
+  "claims": [
+   {
+    "text": "P2报告的基础翻译Transformer模型层数为6层，对应参数量65M。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_4e67f81e13de",
+      "quote": "base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65"
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "P2开展的Transformer架构变体探索中，所有记录的变体参数量分布在23.7M-80M区间。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_4e67f81e13de",
+      "quote": "|  | dmodel N | dff | h | dk | dv | Pdrop | ∈1s | train | PPL (dev) | BLEU (dev) | params ×106 |  |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n|  | dmodel N | dff | h | dk | dv | Pdrop | ∈1s | train | PPL (dev) | BLEU (dev) | params ×106 | steps |\n| base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65 |\n| (A) |  |  | 1 | 512 | 512 |  |  |  | 5.29 |  | 24.9 |  |\n| (A) |  |  |  | 4 | 128 | 128 |  |  |  | 5.00 | 25.5 |  |\n| (A) |  |  | 16 32 | 32 16 | 32 16 |  |  |  | 4.91 5.01 | 25.8 25.4 |  |  |\n| (B) |  |  |  |  | 16 32 |  |  |  |  | 5.16 5.01 | 25.1 25.4 | 58 |\n| (C) | 248 |  |  |  |  |  |  |  | 6.11 |  | 23.7 | 60 36 50 |\n| (C) |  |  |  |  |  |  |  |  |  | 5.19 4.88 | 25.3 25.5 | 80 |\n| (C) |  | 256 |  |  | 32 | 32 |  |  |  | 5.75 | 24.5 | 28 |\n| (C) |  | 1024 |  |  | 128 | 128 |  | "
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "P2的Transformer架构变体探索内容包含对层数、注意力头数、隐藏维度等超参的调整。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_4e67f81e13de",
+      "quote": "Variations on the Transformer architecture. Unlisted values are identical to those of the base model."
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "根据P1的引用记录，P2探索的最大Transformer配置为6层、隐藏维度1024、16个注意力头，仅编码器部分参数量即达100M。",
+    "status": "unsupported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "5.2\nEffect of Model Size",
+      "chunk_id": "c_7525c4d57aad",
+      "quote": "the largest Transformer explored in Vaswani et al. (2017) is L=6, H=1024, A=16 with 100M parameters for the encoder",
+      "block_id": "b87",
+      "block_bbox": [
+       0.5143,
+       0.4257,
+       0.8824,
+       0.7313
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "no"
+   },
+   {
+    "text": "P1提出的BERT_BASE为12层、隐藏维度768、12个注意力头，总参数量110M。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 2,
+      "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+      "chunk_id": "c_dd4f641cbd9b",
+      "quote": "BERTBASE (L=12, H=768, A=12, Total Parameters=110M)",
+      "block_id": "b32",
+      "block_bbox": [
+       0.5143,
+       0.6243,
+       0.8824,
+       0.736
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.93
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.93,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "P1提出的BERT_LARGE为24层、隐藏维度1024、16个注意力头，总参数量340M。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 2,
+      "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+      "chunk_id": "c_dd4f641cbd9b",
+      "quote": "BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M)",
+      "block_id": "b32",
+      "block_bbox": [
+       0.5143,
+       0.6243,
+       0.8824,
+       0.736
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.978
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.978,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "P1开展的模型规模消融实验覆盖3层、6层、12层、24层的层数梯度。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 9,
+      "section_path": "6\nConclusion",
+      "chunk_id": "c_143f895c794e",
+      "quote": "| #L | #H #A LM (ppl) | MNLI-m MRPC | SST-2 | | 3 | 768 12 | 77.9 | 79.8 88.4 | | 6 | 768 3 | 80.6 | 82.2 90.7 | | 6 | 768 12 | 81.9 | 84.8 91.3 | | 12 | 768 12 3.99 | 84.4 | 86.7 92.9 | | 12 1024 | 16 3.54 | 85.7 | 86.9 93.3 | | 24 1024 | 16 3.23 | 86.6 | 87.8 93.7 |"
+     }
+    ],
+    "quote_coverages": [
+     0.995
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.995,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "P1的消融实验显示，随层数、隐藏维度、注意力头数提升，模型在下游任务的准确率同步上升。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 9,
+      "section_path": "6\nConclusion",
+      "chunk_id": "c_143f895c794e",
+      "quote": "| 3 | 768 12 | 77.9 | 79.8 88.4 | | 6 | 768 3 | 80.6 | 82.2 90.7 | | 6 | 768 12 | 81.9 | 84.8 91.3 | | 12 | 768 12 3.99 | 84.4 | 86.7 92.9 | | 12 1024 | 16 3.54 | 85.7 | 86.9 93.3 | | 24 1024 | 16 3.23 | 86.6 | 87.8 93.7 |"
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "P1明确指出其提出的BERT_LARGE（340M参数）规模超过当时文献中已有的最大Transformer（235M参数，来自Al-Rfou et al. 2018）。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "5.2\nEffect of Model Size",
+      "chunk_id": "c_7525c4d57aad",
+      "quote": "the largest Transformer we have found in the literature is L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE contains 340M parameters.",
+      "block_id": "b87",
+      "block_bbox": [
+       0.5143,
+       0.4257,
+       0.8824,
+       0.7313
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "P1明确指出其提出的BERT_LARGE规模超过P2提出的最大100M参数编码器规模的Transformer。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "5.2\nEffect of Model Size",
+      "chunk_id": "c_7525c4d57aad",
+      "quote": "the largest Transformer explored in Vaswani et al. (2017) is L=6, H=1024, A=16 with 100M parameters for the encoder... By contrast, BERTBASE contains 110M parameters and BERTLARGE contains 340M parameters.",
+      "block_id": "b87",
+      "block_bbox": [
+       0.5143,
+       0.4257,
+       0.8824,
+       0.7313
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.994
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.994,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "P2的证据未涉及与BERT模型的规模对比。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_4e67f81e13de",
+      "quote": "Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newstest2013."
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "P2报告的所有Transformer变体参数量最高为80M，未达到P1提出的BERT模型规模量级。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_4e67f81e13de",
+      "quote": "| (C) |  |  |  |  |  |  |  |  |  | 5.19 4.88 | 25.3 25.5 | 80 |"
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "compare_conflict:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比这两篇论文的模型层数与参数量"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 2 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 2
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 6 步 · 2 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_tb40e2kg8rfpbh7h8mvn6jdy",
+       "decision": "model",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_vuqebw5os5loksg6e74ia6uv",
+       "decision": "model",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_7vhsczjzg7t2htay67q4h22e",
+       "decision": "model",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_w3mrimhnhcu0lxrkmnz2zv1l",
+       "decision": "model",
+       "step_id": "s1-4"
+      },
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "self-attention encoder decoder positional encoding training objective",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_hdanvaopzbc5amtt46hre4j5",
+       "decision": "model",
+       "step_id": "s1-5"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 8,
+       "tool": "kb_search",
+       "call_id": "call_c8vcwg02d3batqd4r7m454xi",
+       "decision": "model",
+       "step_id": "s1-6"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我将从模型层数、参数量和方法差异三个维度对两篇论文进行对比检索，现在并行执行这些检索。",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d",
+        "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+        "aspect": "对比这两篇论文的模型层数与参数量",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_eb4a1c1f12c6",
+        "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+        "aspect": "对比这两篇论文的模型层数与参数量",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d",
+        "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+        "aspect": "对比这两篇论文的模型层数与参数量",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_eb4a1c1f12c6",
+        "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+        "aspect": "对比这两篇论文的模型层数与参数量",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d",
+        "query": "self-attention encoder decoder positional encoding training objective",
+        "aspect": "key methodological differences between the two papers",
+        "top_k": 8
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_eb4a1c1f12c6",
+        "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+        "aspect": "key methodological differences between the two papers",
+        "top_k": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层 → 8 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "模型层数 编码器层数 解码器层数 Nx 堆叠 6层",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense",
+      "table_rescue"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "模型层数 编码器层数 L 12层 24层 堆叠 → 8 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "模型层数 编码器层数 L 12层 24层 堆叠",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "参数量 parameters 模型大小 65M 百万… → 8 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "参数量 parameters 模型大小 65M 百万 维度 d_model",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "参数量 parameters 模型大小 110M 3… → 8 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "参数量 parameters 模型大小 110M 340M 百万 hidden size",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "self-attention encoder dec… → 8 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "self-attention encoder decoder positional encoding training objective",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-5"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "masked language model bidi… → 8 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "masked language model bidirectional pre-training next sentence prediction fine-tuning",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 8,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 8,
+     "dense": 8,
+     "step_id": "s1-6"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 48 路原始 → 8 块证据 · 通道 bm25+dense+table_rescue · rerank 已精排 · compare 组保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense",
+      "table_rescue"
+     ],
+     "branch_count": 6,
+     "reranked": true,
+     "rerank_mode": "auto",
+     "rerank_skipped": "",
+     "rerank_ms": 889
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 2 篇 · 命中 4/4 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 4
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "对比合成 · 12 条论断 · L1-L4 校验完成 · 1 条无支撑 · 维度表已下发",
+    "payload": {
+     "mode": "generative",
+     "claims": 12,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 67.4,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 2 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 2,
+    "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.6861,
+     0.4874,
+     0.9096
+    ],
+    "chunk_id": "c_dd4f641cbd9b",
+    "block_ids": [
+     "b31",
+     "b32",
+     "b33"
+    ],
+    "kind": "detail"
+   },
+   "E2": {
+    "page": 8,
+    "section_path": "5.2\nEffect of Model Size",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.3662,
+     0.4874,
+     0.4459
+    ],
+    "chunk_id": "c_7525c4d57aad",
+    "block_ids": [
+     "b87"
+    ],
+    "kind": "detail"
+   },
+   "E3": {
+    "page": 9,
+    "section_path": "6\nConclusion",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1395,
+     0.7146,
+     0.4689,
+     0.8335
+    ],
+    "chunk_id": "c_143f895c794e",
+    "block_ids": [
+     "t6"
+    ],
+    "kind": "table"
+   },
+   "E4": {
+    "page": 9,
+    "section_path": "English Constituency Parsing",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P2",
+    "bbox": [
+     0.1716,
+     0.1616,
+     0.8333,
+     0.4861
+    ],
+    "chunk_id": "c_4e67f81e13de",
+    "block_ids": [
+     "t3"
+    ],
+    "kind": "table"
+   },
+   "E5": {
+    "page": 8,
+    "section_path": "5.2\nEffect of Model Size",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.3662,
+     0.4874,
+     0.4459
+    ],
+    "chunk_id": "c_1d980e288f16",
+    "block_ids": [
+     "b84",
+     "b86"
+    ],
+    "kind": "detail"
+   },
+   "E6": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.1011,
+     0.4874,
+     0.1653
+    ],
+    "chunk_id": "c_3c7f01a5d900",
+    "block_ids": [
+     "b144",
+     "b145",
+     "b146",
+     "b147"
+    ],
+    "kind": "detail"
+   },
+   "E7": {
+    "page": 5,
+    "section_path": "Applications of Attention in our Model",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P2",
+    "bbox": [
+     0.1732,
+     0.375,
+     0.6095,
+     0.3902
+    ],
+    "chunk_id": "c_c6a4ababaaad",
+    "block_ids": [
+     "b46",
+     "b47"
+    ],
+    "kind": "detail"
+   },
+   "E8": {
+    "page": 4,
+    "section_path": "3.1\nPre-training BERT",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.5945,
+     0.4874,
+     0.6908
+    ],
+    "chunk_id": "c_dfa47b76c005",
+    "block_ids": [
+     "b41",
+     "b42"
+    ],
+    "kind": "detail"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6"
+   ],
+   "rows": [
+    {
+     "dimension": "对比这两篇论文的模型层数与参数量",
+     "cells": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "found": true,
+       "chunk_id": "c_4e67f81e13de",
+       "page": 9,
+       "section_path": "English Constituency Parsing",
+       "quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
+       "block_ids": [
+        "t3"
+       ],
+       "bbox": [
+        0.1716,
+        0.1616,
+        0.8333,
+        0.4861
+       ],
+       "score": 1.5,
+       "eid": "E4"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_143f895c794e",
+       "page": 9,
+       "section_path": "6\nConclusion",
+       "quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+       "block_ids": [
+        "t6"
+       ],
+       "bbox": [
+        0.1395,
+        0.7146,
+        0.4689,
+        0.8335
+       ],
+       "score": 0.081305,
+       "eid": "E3"
+      }
+     ],
+     "conflict": true
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "found": true,
+       "chunk_id": "c_c6a4ababaaad",
+       "page": 5,
+       "section_path": "Applications of Attention in our Model",
+       "quote": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nand the memory keys and values come from t",
+       "block_ids": [
+        "b46",
+        "b47"
+       ],
+       "bbox": [
+        0.1732,
+        0.375,
+        0.6095,
+        0.3902
+       ],
+       "score": 0.032266,
+       "eid": "E7"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_dfa47b76c005",
+       "page": 4,
+       "section_path": "3.1\nPre-training BERT",
+       "quote": "the original token with\ncross entropy loss. We compare variations of this\nprocedure in Appendix C.2.\nTask #2: Next Sentence Prediction (NSP)\nMany important downstream tasks such as Ques-\ntion Answerin",
+       "block_ids": [
+        "b41",
+        "b42"
+       ],
+       "bbox": [
+        0.1193,
+        0.5945,
+        0.4874,
+        0.6908
+       ],
+       "score": 0.031746,
+       "eid": "E8"
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_5e84333e8e1d": "Attention Is All You Need",
+    "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding"
+   }
+  },
+  "memory_anchors": {
+   "M1": {
+    "memory_id": "me_067d287d6639",
+    "kind": "finding",
+    "status": "active",
+    "conversation_id": "fbf5f69ff4e14b7f9e4aa377f1d9a20e",
+    "turn": 1,
+    "thread_id": "fbf5f69ff4e14b7f9e4aa377f1d9a20e:1",
+    "content": "BERT-Base（即BERT_BASE）的总参数量为110M。",
+    "ts": 1798067949.2966015
+   }
+  },
+  "thread_id": "5e715d45ebcd42d39ac2aa826fb95b92:1",
+  "conversation_id": "5e715d45ebcd42d39ac2aa826fb95b92"
+ },
+ "elapsed_s": 67.4
+}
