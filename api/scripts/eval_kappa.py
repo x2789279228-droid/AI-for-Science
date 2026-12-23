@@ -149,6 +149,32 @@ def judge_pairs_from(rows: list[dict], pre: dict[str, str]) -> list[tuple[str, s
     return out
 
 
+def cross_family_pairs(a2: dict[str, str], pre: dict[str, str]) -> list[tuple[str, str, str]]:
+    """第二标注源（annotator2.json，模型标注）vs 独立判卷的跨家族对拍。
+
+    这是「模型 vs 模型」一致性测量（如实标注，不冒充人工、不构成激活依据）：
+    判卷器换模型家族正是 eval-spec §3 的方向要求——GLM 标注 vs doubao 判卷
+    度量的是判定稳定性，不是对现实的准确率。判卷侧 None（无参考不预标）跳过。"""
+    out: list[tuple[str, str, str]] = []
+    for i in sorted(set(a2) & set(pre)):
+        if not pre[i]:
+            continue
+        out.append((i, a2[i], pre[i]))
+    return out
+
+
+def load_annotator2(calib: Path) -> tuple[dict[str, str], dict]:
+    """读 annotator2.json（第二标注源）。缺失/空 → ({}, {})。"""
+    p = calib / "annotator2.json"
+    if not p.exists():
+        return {}, {}
+    data = json.loads(p.read_text(encoding="utf-8"))
+    a2 = {r["id"]: r["label"] for r in data.get("annotations", []) if r.get("label")}
+    meta = {k: data.get(k) for k in ("annotator", "model", "label_source",
+                                     "annotated_at", "note") if data.get(k)}
+    return a2, meta
+
+
 def prevalence(pairs: list[tuple[str, str]]) -> dict:
     """标签分布（V5：κ 对 prevalence 敏感，负例太少必然退化——分布必须入册）。"""
     n = len(pairs)
@@ -219,6 +245,19 @@ def main() -> int:
     rep_ans_judge = kappa_report(judge_pairs_answer, {"correct", "partial"}, meta) \
         if judge_pairs_answer else {"n": 0}
 
+    # ---- 跨家族一致性：annotator2（模型标注，如实非人工） vs 独立判卷 ----
+    a2, a2_meta = load_annotator2(calib)
+    rep_claim_cross = rep_ans_cross = {"n": 0}
+    if a2 and pre:
+        cf = cross_family_pairs(a2, pre)
+        cf_claim = [(CLAIM_MAP.get(t, t), CLAIM_MAP.get(j, j))
+                    for rid, t, j in cf if rid.startswith("c")]
+        cf_ans = [(t, j) for rid, t, j in cf if not rid.startswith("c")]
+        rep_claim_cross = kappa_report(cf_claim, {"supported", "partial"}, meta) \
+            if cf_claim else {"n": 0}
+        rep_ans_cross = kappa_report(cf_ans, {"correct", "partial"}, meta) \
+            if cf_ans else {"n": 0}
+
     # ---- 判卷器进门禁的激活建议（方案 0.4 验收线）----
     kj = rep_claim_judge.get("kappa_3class")
     ci = rep_claim_judge.get("ci95_3class") or [None, None]
@@ -252,6 +291,10 @@ def main() -> int:
     if n_prelabel_rows and meta["n_human"] == 0:
         notes.append(f"本轮标注行全部来自模型预标（{n_prelabel_rows} 条）——"
                      "「判卷 vs 标注」两组 n=0 是防伪剔除后的如实结果，不是缺数据。")
+    if a2:
+        notes.append("跨家族一致性（annotator2 模型标注 vs 独立判卷）如实标注为"
+                      "「模型 vs 模型」：度量判定稳定性，不构成对现实的准确率，"
+                      "不作为激活依据——门禁仍以人工标注为前提。")
     out = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         **meta,
@@ -260,10 +303,13 @@ def main() -> int:
         "prompt_version": pre_meta.get("prompt_version") or "（未记录）",
         "prompt_versions": pre_meta.get("prompt_versions") or [],
         "answer_ref_coverage": pre_meta.get("answer_ref_coverage"),
+        "annotator2": {**a2_meta, "n": len(a2)} if a2 else None,
         "degenerate": degenerate,
         "claim_pipeline_vs_labels": rep_claim_pipe,
         "claim_judge_vs_labels": rep_claim_judge,
         "answer_judge_vs_labels": rep_ans_judge,
+        "claim_judge_vs_annotator2": rep_claim_cross,
+        "answer_judge_vs_annotator2": rep_ans_cross,
         "activation": activation,
         "notes": notes,
     }
@@ -274,6 +320,10 @@ def main() -> int:
           f"CI={rep_claim_pipe.get('ci95_3class')}")
     print(f"[论断] κ(判卷,标注)={kj} CI={ci}")
     print(f"[回答] κ(判卷,标注)={rep_ans_judge.get('kappa_3class')}（不设线）")
+    if a2:
+        print(f"[跨家族] κ(判卷,{a2_meta.get('annotator', 'annotator2')})="
+              f"{rep_claim_cross.get('kappa_3class')} CI={rep_claim_cross.get('ci95_3class')}"
+              f" n={rep_claim_cross.get('n')}（模型 vs 模型，不构成激活依据）")
     for msg in degenerate:
         print(f"[degenerate] {msg}")
     print(f"activation: {activation}")

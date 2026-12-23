@@ -103,3 +103,16 @@ def test_kappa_report_has_prevalence():
     assert "prevalence" in rep
     assert rep["prevalence"]["truth"]["supported"] == 15
     assert rep["prevalence"]["truth"]["partial"] == 5
+
+
+def test_cross_family_pairs():
+    """跨家族对拍：取 annotator2 与判卷交集，逐 id 对齐（排序稳定）。"""
+    a2 = {"c001": "supported", "c002": "unsupported", "a001": "correct"}
+    pre = {"c001": "supported", "c002": "partial", "c003": "unsupported", "a001": "partial"}
+    pairs = ek.cross_family_pairs(a2, pre)
+    assert pairs == [("a001", "correct", "partial"), ("c001", "supported", "supported"),
+                     ("c002", "unsupported", "partial")]
+
+
+def test_load_annotator2_missing(tmp_path):
+    assert ek.load_annotator2(tmp_path) == ({}, {})

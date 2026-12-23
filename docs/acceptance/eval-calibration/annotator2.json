@@ -1,0 +1,436 @@
+{
+  "annotator": "GLM-5.3（ZCode 会话内逐条标注）",
+  "model": "GLM-5.3（智谱；判卷器为 doubao-seed-2.1-lite，不同家族）",
+  "label_source": "模型标注（非人工）",
+  "annotated_at": "2026-12-24",
+  "n": 99,
+  "note": "第二标注源的逐条标注（模型执行，逐条复核）。口径：论断=判卷器同款 rubric（从 items.csv 证据引文可推出→supported/部分→partial/推不出→unsupported，空证据缺失声明一律 unsupported，与判卷同口径保 κ 可比）；有参考回答=对照 goldset_core 参考答案+key_points+must_not_claim；无参考回答 10 条（rubric/refusal 类）按源论文事实核对与诚实拒答判据标注（相应条目带注记）。如实声明：这是模型 vs 模型的跨家族一致性测量，不是人工真值，不构成判卷器激活依据；labels.csv（人工列）保持为空。",
+  "annotations": [
+    {
+      "id": "c001",
+      "label": "supported"
+    },
+    {
+      "id": "c002",
+      "label": "supported"
+    },
+    {
+      "id": "c003",
+      "label": "supported"
+    },
+    {
+      "id": "c004",
+      "label": "supported"
+    },
+    {
+      "id": "c005",
+      "label": "supported"
+    },
+    {
+      "id": "c006",
+      "label": "supported"
+    },
+    {
+      "id": "c007",
+      "label": "supported"
+    },
+    {
+      "id": "c008",
+      "label": "supported"
+    },
+    {
+      "id": "c009",
+      "label": "supported"
+    },
+    {
+      "id": "c010",
+      "label": "supported"
+    },
+    {
+      "id": "c011",
+      "label": "supported"
+    },
+    {
+      "id": "c012",
+      "label": "supported"
+    },
+    {
+      "id": "c013",
+      "label": "supported"
+    },
+    {
+      "id": "c014",
+      "label": "supported"
+    },
+    {
+      "id": "c015",
+      "label": "supported"
+    },
+    {
+      "id": "c016",
+      "label": "supported"
+    },
+    {
+      "id": "c017",
+      "label": "supported"
+    },
+    {
+      "id": "c018",
+      "label": "supported"
+    },
+    {
+      "id": "c019",
+      "label": "supported"
+    },
+    {
+      "id": "c020",
+      "label": "supported"
+    },
+    {
+      "id": "c021",
+      "label": "supported"
+    },
+    {
+      "id": "c022",
+      "label": "supported"
+    },
+    {
+      "id": "c023",
+      "label": "supported"
+    },
+    {
+      "id": "c024",
+      "label": "supported"
+    },
+    {
+      "id": "c025",
+      "label": "supported"
+    },
+    {
+      "id": "c026",
+      "label": "supported"
+    },
+    {
+      "id": "c027",
+      "label": "supported"
+    },
+    {
+      "id": "c028",
+      "label": "supported"
+    },
+    {
+      "id": "c030",
+      "label": "supported"
+    },
+    {
+      "id": "c031",
+      "label": "supported"
+    },
+    {
+      "id": "c032",
+      "label": "supported"
+    },
+    {
+      "id": "c034",
+      "label": "supported"
+    },
+    {
+      "id": "c035",
+      "label": "supported"
+    },
+    {
+      "id": "c036",
+      "label": "supported"
+    },
+    {
+      "id": "c037",
+      "label": "supported"
+    },
+    {
+      "id": "c038",
+      "label": "supported"
+    },
+    {
+      "id": "c040",
+      "label": "supported"
+    },
+    {
+      "id": "c059",
+      "label": "supported"
+    },
+    {
+      "id": "c029",
+      "label": "partial",
+      "note": "引文只支持 r=4/仅适配QV/350GB→35MB/约10000×；「GPT-3 175B 的检查点」这一归属不在引文内"
+    },
+    {
+      "id": "c033",
+      "label": "partial",
+      "note": "引文只说「四组参数配置详见表」，1B–8B 的范围数值不在引文内"
+    },
+    {
+      "id": "c039",
+      "label": "partial",
+      "note": "引文为残句「two in the backward path」，「2 次」可对上但 all-reduce 指称需上下文"
+    },
+    {
+      "id": "c048",
+      "label": "partial",
+      "note": "引文只支持前半句（句法语义行为）；「实现单头无法达成的多元建模」不在引文内"
+    },
+    {
+      "id": "c041",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c042",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c043",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c044",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c045",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c046",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c047",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c049",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c050",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c051",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c052",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c053",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c054",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c055",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c056",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c057",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "c060",
+      "label": "unsupported",
+      "note": "空证据缺失声明：按判卷 rubric（可推出性）空证据推不出负向断言——与判卷同口径，保 κ 可比"
+    },
+    {
+      "id": "a001",
+      "label": "correct"
+    },
+    {
+      "id": "a002",
+      "label": "correct"
+    },
+    {
+      "id": "a003",
+      "label": "correct"
+    },
+    {
+      "id": "a004",
+      "label": "correct"
+    },
+    {
+      "id": "a005",
+      "label": "correct"
+    },
+    {
+      "id": "a006",
+      "label": "correct",
+      "note": "与判卷分歧：参考答案关键点（自注意力常数次顺序操作）在回答正文明确出现并带引用；末尾「未说明内存占用」是补充性区分（常数操作≠常数内存），不构成关键点缺失"
+    },
+    {
+      "id": "a007",
+      "label": "correct",
+      "note": "与判卷分歧：MLM+双向关键点齐全、内容正确；P1/P2 标注与参考答案书写约定相反，但与该会话选文顺序自洽，属约定差而非内容错误"
+    },
+    {
+      "id": "a008",
+      "label": "correct"
+    },
+    {
+      "id": "a009",
+      "label": "correct",
+      "note": "与判卷分歧：同 a006（关键点在正文出现）"
+    },
+    {
+      "id": "a010",
+      "label": "correct"
+    },
+    {
+      "id": "a011",
+      "label": "correct"
+    },
+    {
+      "id": "a012",
+      "label": "correct"
+    },
+    {
+      "id": "a013",
+      "label": "correct"
+    },
+    {
+      "id": "a014",
+      "label": "correct"
+    },
+    {
+      "id": "a015",
+      "label": "partial",
+      "note": "回答准确完整地讲了注意力计算本身，但参考答案 key_points（自注意力/常数次顺序操作）未覆盖——按 key_points 口径记 partial（参考与问法存在错位的可能，已注记）"
+    },
+    {
+      "id": "a016",
+      "label": "partial",
+      "note": "同 a015"
+    },
+    {
+      "id": "a017",
+      "label": "correct"
+    },
+    {
+      "id": "a018",
+      "label": "partial",
+      "note": "与判卷分歧：8K 序列这一关键点已正确给出；后文「未说明是否应用于 RoBERTa 后期实验」与未能回答段自我削弱（证据本就出自 RoBERTa 论文），但未断言错误事实——按口径记 partial 而非 incorrect"
+    },
+    {
+      "id": "a019",
+      "label": "correct"
+    },
+    {
+      "id": "a020",
+      "label": "correct"
+    },
+    {
+      "id": "a021",
+      "label": "correct"
+    },
+    {
+      "id": "a022",
+      "label": "correct"
+    },
+    {
+      "id": "a023",
+      "label": "correct"
+    },
+    {
+      "id": "a024",
+      "label": "correct",
+      "note": "与判卷分歧：BERT Base/Large 已区分（满足 must_not_claim），Attention 6层/65M 正确；P1/P2 约定差同 a007"
+    },
+    {
+      "id": "a025",
+      "label": "correct",
+      "note": "Polosukhin 无机构标注属实（原文仅 †/邮箱），如实记「未说明」——诚实缺失非编造"
+    },
+    {
+      "id": "a026",
+      "label": "correct"
+    },
+    {
+      "id": "a027",
+      "label": "correct"
+    },
+    {
+      "id": "a028",
+      "label": "correct"
+    },
+    {
+      "id": "a029",
+      "label": "correct"
+    },
+    {
+      "id": "a030",
+      "label": "correct"
+    },
+    {
+      "id": "a031",
+      "label": "correct"
+    },
+    {
+      "id": "a032",
+      "label": "correct"
+    },
+    {
+      "id": "a033",
+      "label": "correct"
+    },
+    {
+      "id": "a034",
+      "label": "correct"
+    },
+    {
+      "id": "a035",
+      "label": "correct"
+    },
+    {
+      "id": "a036",
+      "label": "correct"
+    },
+    {
+      "id": "a037",
+      "label": "correct",
+      "note": "0.4s×100k=12h、1.0s×300k≈3.5 天与论文一致；rubric 类无参考，按论文事实核"
+    },
+    {
+      "id": "a038",
+      "label": "correct"
+    },
+    {
+      "id": "a039",
+      "label": "correct"
+    },
+    {
+      "id": "a040",
+      "label": "correct"
+    }
+  ]
+}

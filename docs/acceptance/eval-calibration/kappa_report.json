@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-24 03:09:59",
+  "time": "2026-12-24 07:09:23",
   "label_source": "模型预标（无人工）",
   "annotators": 0,
   "n_human": 0,
@@ -26,6 +26,14 @@
   "answer_ref_coverage": {
     "with_reference": 26,
     "without_reference": 10
+  },
+  "annotator2": {
+    "annotator": "GLM-5.3（ZCode 会话内逐条标注）",
+    "model": "GLM-5.3（智谱；判卷器为 doubao-seed-2.1-lite，不同家族）",
+    "label_source": "模型标注（非人工）",
+    "annotated_at": "2026-12-24",
+    "note": "第二标注源的逐条标注（模型执行，逐条复核）。口径：论断=判卷器同款 rubric（从 items.csv 证据引文可推出→supported/部分→partial/推不出→unsupported，空证据缺失声明一律 unsupported，与判卷同口径保 κ 可比）；有参考回答=对照 goldset_core 参考答案+key_points+must_not_claim；无参考回答 10 条（rubric/refusal 类）按源论文事实核对与诚实拒答判据标注（相应条目带注记）。如实声明：这是模型 vs 模型的跨家族一致性测量，不是人工真值，不构成判卷器激活依据；labels.csv（人工列）保持为空。",
+    "n": 99
   },
   "degenerate": [],
   "claim_pipeline_vs_labels": {
@@ -86,6 +94,101 @@
   "answer_judge_vs_labels": {
     "n": 0
   },
+  "claim_judge_vs_annotator2": {
+    "n": 59,
+    "kappa_3class": 0.716,
+    "ci95_3class": [
+      0.56,
+      0.862
+    ],
+    "kappa_binary": 0.782,
+    "ci95_binary": [
+      0.576,
+      0.952
+    ],
+    "prevalence": {
+      "n": 59,
+      "truth": {
+        "partial": 4,
+        "supported": 38,
+        "unsupported": 17
+      },
+      "truth_rate": {
+        "supported": 0.644,
+        "partial": 0.068,
+        "unsupported": 0.288
+      },
+      "pred": {
+        "partial": 10,
+        "supported": 35,
+        "unsupported": 14
+      },
+      "pred_rate": {
+        "supported": 0.593,
+        "partial": 0.169,
+        "unsupported": 0.237
+      }
+    },
+    "confusion": {
+      "supported": {
+        "supported": 34,
+        "partial": 4
+      },
+      "partial": {
+        "partial": 3,
+        "unsupported": 1
+      },
+      "unsupported": {
+        "unsupported": 13,
+        "partial": 3,
+        "supported": 1
+      }
+    }
+  },
+  "answer_judge_vs_annotator2": {
+    "n": 30,
+    "kappa_3class": 0.451,
+    "ci95_3class": [
+      0.0,
+      0.8
+    ],
+    "kappa_binary": 0.0,
+    "ci95_binary": [
+      0.0,
+      0.0
+    ],
+    "prevalence": {
+      "n": 30,
+      "truth": {
+        "correct": 27,
+        "partial": 3
+      },
+      "truth_rate": {
+        "correct": 0.9,
+        "partial": 0.1
+      },
+      "pred": {
+        "correct": 23,
+        "incorrect": 5,
+        "partial": 2
+      },
+      "pred_rate": {
+        "correct": 0.767,
+        "incorrect": 0.167,
+        "partial": 0.067
+      }
+    },
+    "confusion": {
+      "correct": {
+        "correct": 23,
+        "incorrect": 4
+      },
+      "partial": {
+        "partial": 2,
+        "incorrect": 1
+      }
+    }
+  },
   "activation": {
     "judge_in_gates": false,
     "reason": "无人工标注（或不足 20 条）——模型预标不可作为授权依据，判卷器不进门禁"
@@ -96,6 +199,7 @@
     "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
     "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。",
     "判卷 vs 标注的对拍只计人工标注行（V5）：模型预标行是判卷器自身输出，自对拍恒 κ=1，不构成一致性证据。",
-    "本轮标注行全部来自模型预标（90 条）——「判卷 vs 标注」两组 n=0 是防伪剔除后的如实结果，不是缺数据。"
+    "本轮标注行全部来自模型预标（90 条）——「判卷 vs 标注」两组 n=0 是防伪剔除后的如实结果，不是缺数据。",
+    "跨家族一致性（annotator2 模型标注 vs 独立判卷）如实标注为「模型 vs 模型」：度量判定稳定性，不构成对现实的准确率，不作为激活依据——门禁仍以人工标注为前提。"
   ]
 }
