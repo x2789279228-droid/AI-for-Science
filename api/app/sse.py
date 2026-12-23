@@ -67,6 +67,107 @@ def spawn(target, args=(), kwargs=None) -> None:
     threading.Thread(target=target, args=args, kwargs=kwargs or {}, daemon=True).start()
 
 
+# ---- P9 归因动作2：chat/resume worker 有界并发闸（p95 保护） ----
+#
+# 满闸时先在**请求线程**里等 `chat_queue_wait_s` 秒抢名额（不占 worker 名额、SSE 未开始），
+# 仍抢不到 → 返回 False，路由层据此发 429 + Retry-After。名额在 worker 线程 finally 释放。
+# limit<=0 = 关闭闸门（spawn_unbounded 回退旧行为）。闸状态单例按 (limit, wait) 缓存，
+# settings 变更后自动重建——避免热更新残留旧信号量计数。
+
+class ChatGate:
+    def __init__(self, limit: int, wait_s: float) -> None:
+        self.limit = limit
+        self.wait_s = wait_s
+        self._sem = threading.Semaphore(limit)
+        self._lock = threading.Lock()
+        self._inflight = 0
+        self._rejected = 0
+
+    def try_spawn(self, target, args=(), kwargs=None) -> bool:
+        """抢名额（带排队）→ 成功启动 worker 返回 True；超时返回 False（调用方发 429）。"""
+        if not self._sem.acquire(timeout=self.wait_s):
+            with self._lock:
+                self._rejected += 1
+            return False
+        kw = kwargs or {}
+        with self._lock:
+            self._inflight += 1
+
+        def _run() -> None:
+            try:
+                target(*args, **kw)
+            finally:
+                with self._lock:
+                    self._inflight -= 1
+                self._sem.release()
+
+        threading.Thread(target=_run, daemon=True).start()
+        return True
+
+    def status(self) -> dict:
+        with self._lock:
+            return {"limit": self.limit, "inflight": self._inflight,
+                    "queued_wait_s": self.wait_s, "rejected": self._rejected}
+
+
+_gate: ChatGate | None = None
+_gate_key: tuple[int, float] | None = None
+_gate_lock = threading.Lock()
+
+
+def _current_gate() -> ChatGate | None:
+    """按当前 settings 取/建闸；limit<=0 返回 None（不限流）。"""
+    from .config import settings
+    limit = int(settings.chat_worker_limit or 0)
+    if limit <= 0:
+        return None
+    key = (limit, float(settings.chat_queue_wait_s))
+    global _gate, _gate_key
+    if _gate_key == key and _gate is not None:
+        return _gate
+    with _gate_lock:
+        if _gate_key != key or _gate is None:
+            _gate = ChatGate(limit, key[1])
+            _gate_key = key
+    return _gate
+
+
+def spawn_chat(target, args=(), kwargs=None) -> bool:
+    """受闸的 chat/resume worker 启动：返回 False 表示满闸排队超时，路由应回 429。
+    闸门关闭（limit<=0）时退化为无界 spawn 并返回 True（旧行为）。"""
+    gate = _current_gate()
+    if gate is None:
+        spawn(target, args, kwargs)
+        return True
+    return gate.try_spawn(target, args, kwargs)
+
+
+def chat_gate_status() -> dict:
+    """观测面（/health）：闸门关闭时 limit=0。"""
+    gate = _current_gate()
+    return gate.status() if gate else {"limit": 0, "inflight": 0,
+                                       "queued_wait_s": 0, "rejected": 0}
+
+
+def reset_chat_gate() -> None:
+    """测试钩子：强制按当前 settings 重建闸（清 inflight/rejected 计数）。"""
+    global _gate, _gate_key
+    with _gate_lock:
+        _gate, _gate_key = None, None
+
+
+def saturated_response():
+    """P9 动作2：worker 满闸且排队超时 → 429 + Retry-After（SSE 未开始，直接 JSON）。"""
+    from fastapi.responses import JSONResponse
+
+    from .config import settings
+    return JSONResponse(
+        status_code=429,
+        headers={"Retry-After": str(max(1, int(settings.chat_retry_after_s or 2)))},
+        content={"detail": "问答并发已满，请稍后重试", "kind": "chat_saturated",
+                 "retry_after_s": int(settings.chat_retry_after_s or 2)})
+
+
 def sse_response(q: queue.Queue, *, timeout_s: int, on_timeout: str = "error",
                  timeout_message: str = "", stop: threading.Event | None = None,
                  json_dumps=json.dumps) -> StreamingResponse:

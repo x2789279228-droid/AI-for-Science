@@ -37,7 +37,19 @@ import { AGENT_LABEL, AGENT_OPTIONS, lsGet, lsRemove, lsSet, secName } from "@/c
 import { turnFromRecord, splitUnanswered, type Turn } from "@/features/chat/stream-acc";
 import { useChatStream } from "@/features/chat/useChatStream";
 
-const THINK_KEY = "meridian_think_enabled";
+// P2：思考档位持久化。新键存 auto/off/deep；旧布尔键 meridian_think_enabled 一次性迁移
+// （true→deep、false→off，不改变老用户显式选择），无历史值时默认 auto。
+const THINK_KEY = "meridian_think_effort";
+const THINK_KEY_LEGACY = "meridian_think_enabled";
+const THINK_EFFORTS = ["auto", "off", "deep"] as const;
+export type ThinkEffort = typeof THINK_EFFORTS[number];
+function loadThinkEffort(): ThinkEffort {
+  const v = lsGet(THINK_KEY);
+  if (v && (THINK_EFFORTS as readonly string[]).includes(v)) return v as ThinkEffort;
+  const legacy = lsGet(THINK_KEY_LEGACY);   // 旧布尔迁移（幂等：读到即回写新键）
+  if (legacy != null) return legacy === "1" ? "deep" : "off";
+  return "auto";
+}
 /** 在途轮次（后端还在生成）的回源轮询间隔与上限：超过上限仍无终态 → 标为中断，不再空等。 */
 const RUNNING_POLL_MS = 1500;
 const RUNNING_POLL_MAX_MS = 10 * 60 * 1000;
@@ -57,7 +69,7 @@ export default function ChatScreen() {
   // ChatGLM 模式：会话侧栏 + per-request 深度思考开关
   const [conversations, setConversations] = useState<ConversationInfo[]>([]);
   const [activeConvId, setActiveConvId] = useState("");
-  const [thinkEnabled, setThinkEnabled] = useState(true);
+  const [thinkEffort, setThinkEffort] = useState<ThinkEffort>("auto");
   const island = useIsland();
   const { docMode, setDocMode, modeReady } = useShell();
   const isGeneral = docMode === "general";
@@ -90,7 +102,7 @@ export default function ChatScreen() {
   // ---- 流式状态机（合帧/平滑/ask/resume/停止）：R11 外迁 features/chat/useChatStream ----
   const { turns, setTurns, busy, ask, resumeTurn, stopGeneration, pendingChars } =
     useChatStream({
-      selected, agent, docMode: docModeParam, thinkEnabled,
+      selected, agent, docMode: docModeParam, thinkEffort,
       conversationId, onGuardrail: setCapHint, onMemoryBrief: setMemBrief,
       refreshConversations,
     });
@@ -153,8 +165,7 @@ export default function ChatScreen() {
     if (legacy && !lsGet(convKeyFor("paper"))) lsSet(convKeyFor("paper"), legacy);
     lsRemove("meridian_conversation_id");
     refreshConversations();
-    const savedThink = lsGet(THINK_KEY);
-    if (savedThink != null) setThinkEnabled(savedThink === "1");
+    setThinkEffort(loadThinkEffort());
     setTraceOpen(lsGet("meridian:trace-open") === "1");
     const savedConv = lsGet(convKeyFor(docModeParam)) ?? "";
     setActiveConvId(savedConv);
@@ -399,11 +410,9 @@ export default function ChatScreen() {
     void ask(q, replaceIndex);
   };
 
-  const flipThink = () => {
-    setThinkEnabled((v) => {
-      lsSet(THINK_KEY, v ? "0" : "1");
-      return !v;
-    });
+  const chooseThinkEffort = (v: ThinkEffort) => {
+    setThinkEffort(v);
+    lsSet(THINK_KEY, v);
   };
 
   // ---- 会话管理 ----
@@ -470,7 +479,7 @@ export default function ChatScreen() {
       disabled={loadingConv}
       canSend={hasParsed}
       textareaRef={taRef}
-      thinkEnabled={thinkEnabled} onFlipThink={flipThink}
+      thinkEffort={thinkEffort} onThinkEffort={chooseThinkEffort}
       scopeTitle={scopeTitle}
       scopeLabel={selected.size > 0
         ? (isGeneral ? `已选 ${selected.size} 份` : `已选 ${selected.size} 篇`)
@@ -607,6 +616,9 @@ export default function ChatScreen() {
                         const nMissing = tail ? (tail.match(/未明确说明/g) || []).length : 0;
                         return (
                         <div className="answer-card">
+                          {turn.cacheNote && (
+                            <p className="cache-note" data-testid="cache-note">⚡ {turn.cacheNote}</p>
+                          )}
                           <MarkdownWithCitations
                             text={main}
                             anchors={anchors}

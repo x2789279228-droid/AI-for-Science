@@ -7,6 +7,7 @@ import time
 import httpx
 import numpy as np
 
+from ... import db
 from ...config import settings
 from ...log import logger
 from .. import indexing as _pkg
@@ -80,6 +81,113 @@ def _backend_mode() -> str:
     return "api" if settings.embedding_api_key else ("local" if settings.dense_enabled else "off")
 
 
+# ---------- 引擎拆分（四通道检索：文本引擎 vs 视觉引擎） ----------
+
+def embedding_engine(kind: str = "text") -> tuple[str, str, str] | None:
+    """嵌入引擎三元组 (base_url, api_key, model)。
+
+    kind="vision"（通道 4 的图像向量与视觉查询向量）逐项回退到文本引擎配置——未单独
+    配置视觉引擎时与文本引擎同一端点、同一模型，旧的单引擎配置行为逐字节不变。
+    """
+    if kind == "vision":
+        base = settings.vision_embedding_base_url or settings.embedding_base_url
+        key = settings.vision_embedding_api_key or settings.embedding_api_key
+        model = settings.vision_embedding_model or settings.embedding_model
+    else:
+        base, key, model = (settings.embedding_base_url, settings.embedding_api_key,
+                            settings.embedding_model)
+    return (base.rstrip("/"), key, model) if base else None
+
+
+def vision_available() -> bool:
+    """视觉引擎是否可用（图像向量只能走 API 多模态端点；本地后端无图像模型）。"""
+    eng = embedding_engine("vision")
+    return bool(eng and eng[1] and settings.embedding_backend != "off")
+
+
+def engines_differ() -> bool:
+    """文本引擎与视觉引擎是否不同源（不同源时两个向量空间不可混用）。"""
+    t, v = embedding_engine("text"), embedding_engine("vision")
+    return bool(t and v and (t[0], t[2]) != (v[0], v[2]))
+
+
+# ---------- 向量引擎账本（embed_ledger） ----------
+# 每篇论文每一列的向量由哪个模型产出。换引擎时按篇判定是否需要重嵌——dense 的维度检查
+# 挡不住「同维不同模型」（两个 1024 维模型的空间毫无关系，静默混用比缺席更糟）。
+CHUNK_VEC_COLS = ("vec", "vec_ctx", "vec_ctx_llm")
+
+
+def record_ledger(paper_id: str, cols: tuple[str, ...] | None = None,
+                  model: str = "") -> dict:
+    """把论文各列向量的引擎型号写入 embed_ledger（幂等 upsert）；返回 {col: (model, dim, n)}。"""
+    model = model or settings.embedding_model
+    cols = cols or (*CHUNK_VEC_COLS, "paper_vec")
+    out: dict = {}
+    with db.tx() as c:
+        for col in cols:
+            if col == "paper_vec":
+                r = c.execute("SELECT LENGTH(paper_vec) d FROM papers WHERE id=?",
+                              (paper_id,)).fetchone()
+                n, d = (1, r["d"] if r else 0) if (r and r["d"]) else (0, 0)
+            else:
+                r = c.execute(f"SELECT COUNT(*) n, MAX(LENGTH({col})) d FROM chunks "
+                              f"WHERE paper_id=? AND {col} IS NOT NULL", (paper_id,)).fetchone()
+                n, d = (r["n"], r["d"]) if r else (0, 0)
+            dim = (d // 4) if d else 0
+            c.execute(
+                "INSERT INTO embed_ledger(paper_id,col,model,dim,n,built_at) VALUES(?,?,?,?,?,?) "
+                "ON CONFLICT(paper_id,col) DO UPDATE SET model=excluded.model, dim=excluded.dim, "
+                "n=excluded.n, built_at=excluded.built_at",
+                (paper_id, col, model, dim, n, time.time()))
+            out[col] = (model, dim, n)
+    return out
+
+
+def ledger_model(paper_id: str, col: str = "vec") -> str | None:
+    """该论文该列向量的引擎型号；无账本行（拆分前入库的旧论文）返回 None → 按维度兼容。"""
+    rows = db.query("SELECT model FROM embed_ledger WHERE paper_id=? AND col=?", (paper_id, col))
+    return rows[0]["model"] if rows else None
+
+
+# 探针得到的「型号 → 维度」（账本里还没有该型号的记录时用；进程内缓存）
+_ENGINE_DIM_PROBED: dict[str, int] = {}
+
+
+def engine_dim(probe: bool = False) -> int | None:
+    """当前文本引擎的向量维度：账本里有同型号记录就直接取；没有时 probe=True 才嵌一条短探针
+    （1 次调用）。只有 CLI 类调用方可以 probe——健康 / 状态类路径不得打嵌入端点，拿到 None
+    就当不知道。"""
+    model = settings.embedding_model
+    rows = db.query("SELECT dim FROM embed_ledger WHERE model=? AND dim>0 LIMIT 1", (model,))
+    if rows:
+        return int(rows[0]["dim"])
+    if not probe or settings.embedding_backend == "off":
+        return None
+    if model not in _ENGINE_DIM_PROBED:
+        v = _embed_texts(["dimension probe"])
+        if v and v[0]:
+            _ENGINE_DIM_PROBED[model] = len(v[0])
+    return _ENGINE_DIM_PROBED.get(model)
+
+
+def engine_status() -> dict:
+    """全库向量与当前文本引擎的一致性：ok / stale（需重嵌）/ unknown（无账本行）。"""
+    model = settings.embedding_model
+    rows = db.query(
+        "SELECT p.id, (SELECT model FROM embed_ledger l WHERE l.paper_id=p.id AND l.col='vec') AS m "
+        "FROM papers p WHERE p.status='active'")
+    out = {"model": model, "ok": 0, "stale": 0, "unknown": 0, "stale_papers": []}
+    for r in rows:
+        if not r["m"]:
+            out["unknown"] += 1
+        elif r["m"] == model:
+            out["ok"] += 1
+        else:
+            out["stale"] += 1
+            out["stale_papers"].append(r["id"])
+    return out
+
+
 def last_embed_error() -> str:
     """最近一次嵌入失败原因（进程内诊断）。以访问器取代跨模块读全局——
     `indexing._EMBED_LAST_ERROR` 此前未被导出，pipeline 直取触发 AttributeError
@@ -88,8 +196,11 @@ def last_embed_error() -> str:
     return globals().get("_EMBED_LAST_ERROR") or ""
 
 
-def _embed_texts(texts: list[str]) -> list[list[float]] | None:
+def _embed_texts(texts: list[str], kind: str = "text") -> list[list[float]] | None:
     """按后端编码文本；结果与 texts 逐位对齐，失败批的位为 None（逐批降级）。
+
+    kind="vision"（视觉通道的查询向量）：用视觉引擎编码文本——图像向量与查询向量必须同源
+    才可比；未单独配置视觉引擎时与文本引擎同一端点（逐字节同旧行为）。
 
     返回 None 仅表示「整体不可用」（后端 off / 无 key / 本地模型故障）；API 单批
     三次重试仍败只丢该批——此前任一批失败即整篇返回 None，大文档批量入库时
@@ -100,7 +211,9 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
     """
     global _EMBED_LAST_ERROR
     mode = _pkg._backend_mode()
-    logger.info(f"embed 启动 mode={mode} n={len(texts)} model={settings.embedding_model}", module="embed")
+    eng = embedding_engine(kind)
+    logger.info(f"embed 启动 mode={mode} n={len(texts)} model={eng[2] if eng else settings.embedding_model}",
+                module="embed")
     if mode == "local":
         try:
             model = _local_model()
@@ -108,10 +221,13 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
         except Exception as e:  # noqa: BLE001 —— 本地模型故障降级记录
             _EMBED_LAST_ERROR = f"local:{type(e).__name__}: {e}"
             return None
-    if mode == "api" and settings.embedding_api_key:
+    if mode == "api" and eng and eng[1]:
         out: list[list[float] | None] = []
-        for i in range(0, len(texts), 8):
-            batch = texts[i:i + 8]
+        # P10#3：批大小配置化（默认 8 与既往一致；EMBED_BATCH_SIZE 可调，供应商上限
+        # 不同——方舟 10、OpenAI 兼容端点通常更大）
+        bs = max(1, int(settings.embed_batch_size or 8))
+        for i in range(0, len(texts), bs):
+            batch = texts[i:i + bs]
             ok = False
             # Round6：429 专用长退避 2/6/15s——分钟级令牌桶窗口内短退避（旧 2/4/6s
             # 合计 ~12s）三连撞墙，dense 整轮缺席致 zh 检索崩（round5 eval 0.4 实证）
@@ -119,14 +235,14 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
             for attempt in range(3):
                 try:
                     resp = httpx.post(
-                        f"{settings.embedding_base_url.rstrip('/')}/embeddings",
-                        headers={"Authorization": f"Bearer {settings.embedding_api_key}"},
-                        json={"model": settings.embedding_model, "input": batch},
+                        f"{eng[0]}/embeddings",
+                        headers={"Authorization": f"Bearer {eng[1]}"},
+                        json={"model": eng[2], "input": batch},
                         timeout=120,
                     )
                     if resp.status_code == 429:  # 限流：退避后重试
-                        _EMBED_LAST_ERROR = f"api:429 rate_limited (batch {i // 8})"
-                        logger.warning(f"embed 限流退避 batch {i // 8} attempt {attempt}: {_EMBED_LAST_ERROR}", module="embed")
+                        _EMBED_LAST_ERROR = f"api:429 rate_limited (batch {i // bs})"
+                        logger.warning(f"embed 限流退避 batch {i // bs} attempt {attempt}: {_EMBED_LAST_ERROR}", module="embed")
                         time.sleep(_BACKOFF_429[min(attempt, len(_BACKOFF_429) - 1)])
                         continue
                     resp.raise_for_status()
@@ -136,11 +252,11 @@ def _embed_texts(texts: list[str]) -> list[list[float]] | None:
                     break
                 except Exception as e:  # noqa: BLE001 —— 网络异常退避重试
                     _EMBED_LAST_ERROR = f"api:{type(e).__name__}: {e}"[:200]
-                    logger.warning(f"embed 异常退避 batch {i // 8} attempt {attempt}: {_EMBED_LAST_ERROR}", module="embed")
+                    logger.warning(f"embed 异常退避 batch {i // bs} attempt {attempt}: {_EMBED_LAST_ERROR}", module="embed")
                     time.sleep(1.0 * (attempt + 1))
             if not ok:
                 out.extend(None for _ in batch)   # 逐批降级：洞位对齐，缺的走 backfill_embeddings 补
-                logger.warning(f"embed batch {i // 8} 三次重试仍败 → 该批 {len(batch)} 条无向量",
+                logger.warning(f"embed batch {i // bs} 三次重试仍败 → 该批 {len(batch)} 条无向量",
                                module="embed")
             time.sleep(0.3)  # 批间隔，避开连发限流
         return out

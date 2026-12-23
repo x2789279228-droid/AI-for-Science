@@ -1,5 +1,5 @@
 {
- "n_endpoints": 77,
+ "n_endpoints": 79,
  "route_order": [
   {
    "methods": [
@@ -460,6 +460,26 @@
     }
    ],
    "path": "/api/graph/sky"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_kg",
+     "path": "/api/kg"
+    }
+   ],
+   "path": "/api/kg"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_kg_entity",
+     "path": "/api/kg/entity/{entity_id}"
+    }
+   ],
+   "path": "/api/kg/entity/{entity_id}"
   },
   {
    "methods": [

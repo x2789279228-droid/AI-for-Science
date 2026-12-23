@@ -114,6 +114,8 @@ export interface IdeaItem {
   successors: string[]; cited_count: number;
   status: string; reason: string;
   evidence: { paper_id: string; page: number; text: string }[];
+  /** 图谱动态化：想法命中的爆发主题（所属主题是否正在升温）；无命中则无此字段 */
+  topic_burst?: { term: string; start: number; end: number; level: number; still_active: boolean; weight: number };
 }
 export interface IdeasHandlers {
   status?: (d: { stage: string; note: string }) => void;

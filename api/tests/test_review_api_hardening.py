@@ -272,6 +272,11 @@ def test_health_ping_single_flight_short_timeout_no_audit(monkeypatch):
     probing = threading.Event()
 
     def slow_chat(msgs, **kw):
+        # 只拦/计健康探测：前序用例可能泄漏后台元数据抽取线程（module=meta_extract 等）
+        # 在本用例窗口内经全局 llm.chat stub 落进来。非探测调用直接放行（不 gate、不计数），
+        # 隔离无关旁路调用对「并发只打一次 ping」断言的污染。
+        if kw.get("module") != "health_ping":
+            return {"text": "pong"}
         calls.append(kw)
         probing.set()
         gate.wait(5)

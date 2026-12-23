@@ -29,6 +29,7 @@ from .impls import (
     _extract_table,
     _get_meta,
     _github_repro,
+    _graph_dynamics,
     _graph_metrics,
     _kb_search,
     _memory_save,
@@ -122,6 +123,16 @@ TOOLS: dict[str, ToolSpec] = {spec.name: spec for spec in [
         input_schema=_schema(
             ("graph",),
             graph=_obj("citation_graph 返回的引用图 {nodes, edges}"))),
+    ToolSpec(
+        name="graph_dynamics",
+        desc="引用图动态分析：按年份累计快照追踪社区演化（诞生 / 加入 / 分裂 / 并入 / 解散）、"
+             "主路径分析给出研究谱系主线（知识流：被引 → 引用）、主题词爆发检测"
+             "（Kleinberg，语料 = 所选论文的参考文献标题）。问及领域如何演进、研究脉络、"
+             "近期热点时调用",
+        params={"paper_ids": "list[str]"},
+        allowed_agents={"graph"}, fn=_graph_dynamics,
+        returns='{"status","evolution","lineage","bursts","caveats"}',
+        input_schema=_schema(("paper_ids",), paper_ids=_arr("建图范围的论文 id 列表"))),
     ToolSpec(
         name="extract_table", desc="读取 Document IR 中的表格清单（页码/表头/行）",
         params={"paper_id": "str"},
@@ -239,7 +250,8 @@ def assert_allowed(agent: str, tool: str) -> None:
 # 自主选择的门槛是「只读 + 模型自己能构造入参」：有副作用的下载/解析/写记忆、入参是
 # 上一步产物的链式工具（graph_metrics 吃 graph、align_dimension 吃证据池）、viz 专用
 # 管线工具都不在其中——它们仍由节点按代码调度。
-AUTONOMOUS_TOOLS: frozenset[str] = frozenset({"kb_search", "get_meta", "citation_graph"})
+AUTONOMOUS_TOOLS: frozenset[str] = frozenset({"kb_search", "get_meta", "citation_graph",
+                                              "graph_dynamics"})
 # 外部 API（arXiv / GitHub）：SCHOLAR_REACT_EXTERNAL=1 才向模型开放（结果经 tool_notes 进回答）
 EXTERNAL_TOOLS: frozenset[str] = frozenset({"arxiv_search", "github_repro"})
 
@@ -247,7 +259,7 @@ EXTERNAL_TOOLS: frozenset[str] = frozenset({"arxiv_search", "github_repro"})
 def openai_tools(agent: str | None = None, *, external: bool = False) -> list[dict[str, Any]]:
     """注册表 → OpenAI `tools` 协议：[{"type":"function","function":{name,description,parameters}}]。
 
-    agent=None：全部注册工具（协议面完整，14 个全覆盖）。
+    agent=None：全部注册工具（协议面完整，15 个全覆盖）。
     给 agent：只返回该 Agent 可自主调用的工具——白名单 ∩ 双模式 ∩（只读集合，external=True
     时再加外部 API 集合）。模型只看得到自己有权调的工具，越权调用在源头就不会发生；
     真要发生（模型幻觉出不存在的工具），call_tool 的 assert_allowed 仍会拒绝。

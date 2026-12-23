@@ -1,5 +1,5 @@
 {
- "n_paths": 67,
+ "n_paths": 69,
  "paths": {
   "/api/annotations": [
    "get",
@@ -93,6 +93,12 @@
   ],
   "/api/jobs/{job_id}/cancel": [
    "post"
+  ],
+  "/api/kg": [
+   "get"
+  ],
+  "/api/kg/entity/{entity_id}": [
+   "get"
   ],
   "/api/memory/brief": [
    "post"

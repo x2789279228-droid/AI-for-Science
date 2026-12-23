@@ -37,7 +37,7 @@ GENERAL_INTENTS: set[str] = {"qa_single", "qa_compare", "summarize", "viz", "chi
 GENERAL_FORCED_AGENTS = {"auto", "reader", "compare", "viz"}
 # 普通模式禁用工具（assert_allowed 硬兜底，防 forced_agent/图外路径绕过）
 GENERAL_DISABLED_TOOLS = {"arxiv_search", "paper_download", "citation_graph",
-                          "graph_metrics", "github_repro"}
+                          "graph_dynamics", "graph_metrics", "github_repro"}
 
 
 class Intent(TypedDict, total=False):
@@ -75,6 +75,7 @@ class AgentState(TypedDict, total=False):
     paper_ids: list[str]
     doc_mode: str                                             # paper（学术）| general（普通文档）
     thinking: bool                                            # 深度思考开关（UI per-request；进 checkpoint，续跑保留）
+    thinking_effort: str                                      # P2 四态 auto/off/low/deep（进 checkpoint）；空=旧前端仅传 bool（true→deep / false→off）
     use_memory: bool                                          # 模块七：记忆时间线注入开关（默认 True）
     fast_path: bool                                           # TTFT 快路径：跳过 Router/Planner 前置 LLM
     # 路由 / 规划
@@ -129,6 +130,9 @@ class ExecutorState(TypedDict, total=False):
     plan: Plan
     retries: int
     agent: str                                                # 发起调用的 Agent（call_tool 白名单用）
+    thinking: bool                                            # P2：透传给 fuse（重排通道路由；此前被 schema 过滤恒 True）
+    thinking_effort: str                                      # P2 四态档位（空=fuse 内按 thinking bool 迁移推导）
+    paper_ids: list[str]                                      # P2：auto 分档信号（多篇 → low）
     raw_hits: Annotated[list[dict[str, Any]], operator.add]
     branch_stats: Annotated[list[dict[str, Any]], operator.add]
     evidence: list[dict[str, Any]]

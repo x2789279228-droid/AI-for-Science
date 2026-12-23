@@ -1,0 +1,271 @@
+{
+  "time": "2026-12-23 14:53:03",
+  "mode": "deterministic(LLM off, embedding off, answer_cache off)",
+  "method": "TestClient in-process (同 bench P9#5 口径告警：≠ uvicorn)",
+  "A_serial": {
+    "latency_ms": [
+      1374,
+      905
+    ],
+    "buckets": [
+      {
+        "bucket": "run_stream.total",
+        "calls": 2,
+        "sum_ms": 2172.0,
+        "per_req_ms": 1086.0,
+        "avg_call_ms": 1085.8,
+        "max_call_ms": 1294.9
+      },
+      {
+        "bucket": "retrieval.hybrid_search",
+        "calls": 2,
+        "sum_ms": 61.0,
+        "per_req_ms": 31.0,
+        "avg_call_ms": 30.6,
+        "max_call_ms": 33.5
+      },
+      {
+        "bucket": "prepare_chat.total",
+        "calls": 2,
+        "sum_ms": 52.0,
+        "per_req_ms": 26.0,
+        "avg_call_ms": 25.8,
+        "max_call_ms": 37.5
+      },
+      {
+        "bucket": "db_write_tx_hold",
+        "calls": 12,
+        "sum_ms": 45.0,
+        "per_req_ms": 22.0,
+        "avg_call_ms": 3.7,
+        "max_call_ms": 7.3
+      },
+      {
+        "bucket": "checkpointer.put_writes",
+        "calls": 22,
+        "sum_ms": 43.0,
+        "per_req_ms": 22.0,
+        "avg_call_ms": 2.0,
+        "max_call_ms": 31.8
+      },
+      {
+        "bucket": "checkpointer.put",
+        "calls": 26,
+        "sum_ms": 15.0,
+        "per_req_ms": 7.0,
+        "avg_call_ms": 0.6,
+        "max_call_ms": 3.1
+      },
+      {
+        "bucket": "trace_store.append_trace",
+        "calls": 2,
+        "sum_ms": 10.0,
+        "per_req_ms": 5.0,
+        "avg_call_ms": 4.9,
+        "max_call_ms": 5.0
+      },
+      {
+        "bucket": "db_write_lock_wait",
+        "calls": 12,
+        "sum_ms": 0.0,
+        "per_req_ms": 0.0,
+        "avg_call_ms": 0.0,
+        "max_call_ms": 0.0
+      }
+    ]
+  },
+  "B_concurrent": {
+    "n": 3,
+    "wall_s": 0.9,
+    "p50_ms": 938,
+    "p95_ms": 938,
+    "errors": 0,
+    "buckets": [
+      {
+        "bucket": "run_stream.total",
+        "calls": 3,
+        "sum_ms": 2516.0,
+        "per_req_ms": 839.0,
+        "avg_call_ms": 838.8,
+        "max_call_ms": 892.9
+      },
+      {
+        "bucket": "db_write_tx_hold",
+        "calls": 15,
+        "sum_ms": 144.0,
+        "per_req_ms": 48.0,
+        "avg_call_ms": 9.6,
+        "max_call_ms": 35.3
+      },
+      {
+        "bucket": "retrieval.hybrid_search",
+        "calls": 3,
+        "sum_ms": 131.0,
+        "per_req_ms": 44.0,
+        "avg_call_ms": 43.6,
+        "max_call_ms": 51.6
+      },
+      {
+        "bucket": "prepare_chat.total",
+        "calls": 3,
+        "sum_ms": 108.0,
+        "per_req_ms": 36.0,
+        "avg_call_ms": 36.0,
+        "max_call_ms": 53.9
+      },
+      {
+        "bucket": "trace_store.append_trace",
+        "calls": 3,
+        "sum_ms": 50.0,
+        "per_req_ms": 17.0,
+        "avg_call_ms": 16.8,
+        "max_call_ms": 29.5
+      },
+      {
+        "bucket": "db_write_lock_wait",
+        "calls": 15,
+        "sum_ms": 42.0,
+        "per_req_ms": 14.0,
+        "avg_call_ms": 2.8,
+        "max_call_ms": 13.7
+      },
+      {
+        "bucket": "checkpointer.put_writes",
+        "calls": 33,
+        "sum_ms": 42.0,
+        "per_req_ms": 14.0,
+        "avg_call_ms": 1.3,
+        "max_call_ms": 17.6
+      },
+      {
+        "bucket": "checkpointer.put",
+        "calls": 39,
+        "sum_ms": 24.0,
+        "per_req_ms": 8.0,
+        "avg_call_ms": 0.6,
+        "max_call_ms": 4.5
+      }
+    ]
+  },
+  "C_implicit_scope": {
+    "latency_ms": [
+      1420
+    ],
+    "buckets": [
+      {
+        "bucket": "run_stream.total",
+        "calls": 1,
+        "sum_ms": 1244.0,
+        "per_req_ms": 1244.0,
+        "avg_call_ms": 1244.1,
+        "max_call_ms": 1244.1
+      },
+      {
+        "bucket": "retrieval.hybrid_search",
+        "calls": 2,
+        "sum_ms": 203.0,
+        "per_req_ms": 203.0,
+        "avg_call_ms": 101.7,
+        "max_call_ms": 131.7
+      },
+      {
+        "bucket": "checkpointer.put_writes",
+        "calls": 11,
+        "sum_ms": 166.0,
+        "per_req_ms": 166.0,
+        "avg_call_ms": 15.1,
+        "max_call_ms": 67.3
+      },
+      {
+        "bucket": "prepare_chat.total",
+        "calls": 1,
+        "sum_ms": 154.0,
+        "per_req_ms": 154.0,
+        "avg_call_ms": 153.8,
+        "max_call_ms": 153.8
+      },
+      {
+        "bucket": "checkpointer.put",
+        "calls": 13,
+        "sum_ms": 147.0,
+        "per_req_ms": 147.0,
+        "avg_call_ms": 11.3,
+        "max_call_ms": 92.3
+      },
+      {
+        "bucket": "probe_doc_scope",
+        "calls": 1,
+        "sum_ms": 132.0,
+        "per_req_ms": 132.0,
+        "avg_call_ms": 131.9,
+        "max_call_ms": 131.9
+      },
+      {
+        "bucket": "db_write_tx_hold",
+        "calls": 5,
+        "sum_ms": 24.0,
+        "per_req_ms": 24.0,
+        "avg_call_ms": 4.9,
+        "max_call_ms": 7.7
+      },
+      {
+        "bucket": "trace_store.append_trace",
+        "calls": 1,
+        "sum_ms": 5.0,
+        "per_req_ms": 5.0,
+        "avg_call_ms": 4.7,
+        "max_call_ms": 4.7
+      },
+      {
+        "bucket": "db_write_lock_wait",
+        "calls": 5,
+        "sum_ms": 0.0,
+        "per_req_ms": 0.0,
+        "avg_call_ms": 0.0,
+        "max_call_ms": 0.0
+      }
+    ]
+  },
+  "D_cprofile_top": [
+    "         81075 function calls (80262 primitive calls) in 0.715 seconds",
+    "",
+    "   Ordered by: cumulative time",
+    "   List reduced from 1137 to 28 due to restriction <28>",
+    "",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        8    0.000    0.000    1.723    0.215 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1117(join)",
+    "    21/14    0.001    0.000    1.258    0.090 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\main.py:2744(stream)",
+    "        2    0.000    0.000    1.244    0.622 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_loop.py:1928(__exit__)",
+    "      4/2    0.000    0.000    1.216    0.608 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\contextlib.py:567(__exit__)",
+    "        2    0.000    0.000    1.216    0.608 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_executor.py:101(__exit__)",
+    "        4    0.000    0.000    1.210    0.302 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langchain_core\\runnables\\config.py:659(get_executor_for_config)",
+    "        2    0.000    0.000    1.210    0.605 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\_base.py:646(__exit__)",
+    "        2    0.000    0.000    1.204    0.602 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\thread.py:220(shutdown)",
+    "        8    0.000    0.000    1.202    0.150 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1155(_wait_for_tstate_lock)",
+    "        1    0.000    0.000    0.698    0.698 D:\\传智杯\\scholar-agent\\api\\app\\agents\\runner.py:151(_flush_checkpoints)",
+    "   280/50    0.098    0.000    0.680    0.014 {method 'acquire' of '_thread.lock' objects}",
+    "      3/1    0.000    0.000    0.656    0.656 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\main.py:3923(invoke)",
+    "      9/2    0.000    0.000    0.644    0.322 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1018(_bootstrap)",
+    "      9/2    0.000    0.000    0.642    0.321 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1058(_bootstrap_inner)",
+    "      8/1    0.000    0.000    0.641    0.641 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1001(run)",
+    "      8/1    0.000    0.000    0.640    0.640 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\thread.py:70(_worker)",
+    "     18/2    0.001    0.000    0.640    0.320 {method 'get' of '_queue.SimpleQueue' objects}",
+    "    22/14    0.000    0.000    0.637    0.046 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_runner.py:173(tick)",
+    "     11/7    0.000    0.000    0.634    0.091 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_retry.py:593(run_with_retry)",
+    "      9/6    0.000    0.000    0.633    0.106 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\_internal\\_runnable.py:768(invoke)",
+    "    28/16    0.000    0.000    0.632    0.040 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\_internal\\_runnable.py:406(invoke)",
+    "    39/27    0.000    0.000    0.630    0.023 {method 'run' of '_contextvars.Context' objects}",
+    "        1    0.000    0.000    0.591    0.591 D:\\传智杯\\scholar-agent\\api\\app\\agents\\graph.py:136(executor_node)",
+    "        1    0.000    0.000    0.518    0.518 D:\\传智杯\\scholar-agent\\api\\app\\agents\\nodes\\fuse.py:19(fuse_node)"
+  ],
+  "gate": {
+    "enabled": true,
+    "p50_ms": 938,
+    "gate_p50_ms": 2500,
+    "ckpt_per_req_ms": 22,
+    "gate_ckpt_ms": 600,
+    "errors": 0,
+    "breaches": [],
+    "pass": true
+  }
+}

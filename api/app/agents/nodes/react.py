@@ -22,6 +22,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from ...config import settings
 from ...llm import client as llm
 from ..events import _emit_event
 from ..tools import (
@@ -139,8 +140,12 @@ class Decision:
 
 def _decide(messages: list[dict], tools: list[dict], *, temperature: float,
             audit_prompt: str, prompt_version: str, max_tokens: int) -> Decision:
+    # 修复一轮#2（性能优化修复一轮.txt）：P1 只覆盖了 json_mode，tools 路径此前既无
+    # json_mode 也不带 thinking——默认配置（本机 .env 掩盖）下 doubao planner 每次决策都
+    # 按供应商默认思考跑。REACT_THINKING=enabled 可回退（若 plan 质量测试证明推理有收益）。
     res = llm.chat(messages, tools=tools, temperature=temperature, max_tokens=max_tokens,
-                   module="planner", audit_prompt=audit_prompt, prompt_version=prompt_version)
+                   module="planner", audit_prompt=audit_prompt, prompt_version=prompt_version,
+                   thinking=(settings.react_thinking or "disabled"))
     calls = parse_tool_calls(res.get("tool_calls"))
     content = (res.get("text") or "").strip()
     # 只在「明确 4xx 且没有任何 tool_calls」时判不支持——测试桩/业务失败不会被误缓存
@@ -187,6 +192,8 @@ def _system_prompt(tools: list[dict], *, zh_mode: bool, is_compare: bool, max_ca
         hints.append("需要论文标题、年份、版本等元信息时调用 get_meta。")
     if "citation_graph" in names:
         hints.append("需要论文之间的引用关系时调用 citation_graph。")
+    if "graph_dynamics" in names:
+        hints.append("问及领域演进脉络、研究谱系、社区变化或近年热点主题时调用 graph_dynamics。")
     if names & EXTERNAL_TOOLS:
         hints.append(_EXTERNAL_RULE)
     if is_compare:
@@ -294,6 +301,16 @@ def compact_result(name: str, data: Any) -> Any:
         return {"nodes": len(data.get("nodes") or []), "edges": len(data.get("edges") or []),
                 "external_count": data.get("external_count"),
                 "titles": [n.get("title") for n in (data.get("nodes") or [])[:8]]}
+    if name == "graph_dynamics":
+        # 引用图动态分析：只回喂主线 / 最近的结构性事件 / 爆发词，逐年映射与序列不进复盘上下文
+        lin, evo, bur = data.get("lineage") or {}, data.get("evolution") or {}, data.get("bursts") or {}
+        return {"status": data.get("status"),
+                "paths": [" → ".join(p.get("labels") or []) for p in (lin.get("paths") or [])[:2]],
+                "events": [f"{e.get('year')} {e.get('type')} 社区 {e.get('thread')}"
+                          for e in (evo.get("events") or [])[-6:]],
+                "bursts": [f"{it.get('term')} {it.get('start')}-{it.get('end')}"
+                           for it in (bur.get("items") or [])[:6]],
+                "caveats": data.get("caveats")}
     if name == "arxiv_search":
         return {"ok": data.get("ok"), "source": data.get("source"),
                 "entries": [{k: e.get(k) for k in ("arxiv_id", "title", "published", "abstract")}

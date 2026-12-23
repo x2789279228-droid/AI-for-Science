@@ -1,0 +1,56 @@
+{
+  "time": "2026-12-23 17:01:13",
+  "db": "D:\\传智杯\\scholar-agent\\data\\scholar.db",
+  "qa_logs_rows": 38449,
+  "coverage": [
+    "2026-11-07",
+    "2026-12-23"
+  ],
+  "gate": "方针 P7 验收：后台 LLM 调用相对 11-29 下降 ≥80%",
+  "modules": {
+    "briefing": {
+      "total_all_time": 7931,
+      "baseline_day_local": 706,
+      "baseline_day_utc": 1202,
+      "peak_day_local": "2026-11-30",
+      "peak_day_count": 1231,
+      "last_seen": "2026-12-19",
+      "recent_days": {
+        "2026-12-19": 5
+      },
+      "recent_total": 5
+    },
+    "health_ping": {
+      "total_all_time": 5476,
+      "baseline_day_local": 365,
+      "baseline_day_utc": 366,
+      "peak_day_local": "2026-11-15",
+      "peak_day_count": 858,
+      "last_seen": "2026-12-06",
+      "recent_days": {},
+      "recent_total": 0
+    }
+  },
+  "baseline_reference_note": "方针引用 11-29 briefing=2,023；本库 date(ts,localtime)=706、date(ts,UTC)=1202——原始数字出自当时的审计页口径（跨 UTC 日界聚合），以本库 peak 日为准对照，结论方向一致。",
+  "nov_window": {
+    "bg_window_total": 13407,
+    "qa_window_total": 3713,
+    "bg_per_qa": 3.61
+  },
+  "recent_window": {
+    "from": "2026-12-17",
+    "bg_recent_total": 5,
+    "qa_recent_total": 96,
+    "days_with_rows": [
+      "2026-12-19"
+    ]
+  },
+  "conclusion": {
+    "health_ping_audit_rows_zeroed": true,
+    "health_ping_caveat": "audit=False 使 qa_logs 自 12-06 起不再出现 health_ping 行；该行数归零 ≠ 调用归零，调用观测改走 llm.probe 内存计数",
+    "health_ping_last_seen": "2026-12-06",
+    "briefing_recent_total": 5,
+    "briefing_sample_caveat": "近窗 briefing 样本量小（n=recent_total，且仅在个别日期有行），降幅结论以峰值日口径为主、窗口天数见days_with_rows",
+    "briefing_drop_vs_peak_daily": 0.9994
+  }
+}

@@ -1,10 +1,14 @@
 """Executor 融合节点（R5 自 nodes.py 逐字迁出）：RRF 融合 + 证据包组装。"""
 from __future__ import annotations
 
+import time
+
+from ...config import settings
 from ...rag import indexing
 from ...rag.answering import (
     hit_summary,
 )
+from .. import thinking as thinking_mod
 from ..events import _emit, _emit_event
 from ..state import (
     AgentState,
@@ -15,6 +19,9 @@ from ..state import (
 def fuse_node(state: AgentState, config=None) -> dict:
     results = state.get("raw_hits", [])
     guardrails: list[str] = []
+    _mode = (settings.rerank_mode or "auto").strip().lower()
+    _skip = ""
+    _rerank_ms = 0
     # compare 判定用 plan.mode——fuse 在 Executor 子图内，其 state schema（ExecutorState）
     # 不含 intent（父图字段被子图 schema 过滤），读 intent 恒 None → compare 保底永不触发
     is_compare = (state.get("plan", {}) or {}).get("mode") == "compare" \
@@ -66,18 +73,34 @@ def fuse_node(state: AgentState, config=None) -> dict:
             fused = merged[:20]
             if is_compare:
                 rest = [h for h in rest if h.get("chunk_id") not in seen_cids]
-        # 四层防御①最后一环：bge-reranker 全局精排（每问 1 次调用），失败降级回融合排序
+        # 四层防御①最后一环：重排精排（每问 1 次调用），失败降级回融合排序。
+        # P8（性能优化方针 12-23）rerank_mode 条件化：
+        #   off  = 一律不重排（12-23 矩阵：不重排 recall@8 0.8837 > bge 0.8023）；
+        #   auto = 默认——候选数 ≤ 目标 top_k(8) 时跳过（重排只改顺序不改召回，
+        #          纯花 460–835ms）；其余照常重排；
+        #   on   = 恒重排（旧行为）。
+        # 通道随思考档路由（2026-12-23 重排 A/B）：deep = Qwen3-Reranker-8B（MRR 优先），
+        # auto/low/off = bge 快通道（失败兜底 Pro 档，路由在 rerank_hits 内部）。
+        # 修复：thinking 此前不在 ExecutorState schema，fuse 恒读到默认 True → 永远走
+        # 思考档模型；现由父图透传、resolve_effort 统一解析（P2 同一决策源）。
+        _skip = ("开关关闭" if _mode == "off" else
+                 f"候选 {len(fused)}≤top_k" if _mode == "auto" and len(fused) <= 8 else "")
         _pool = list(fused)   # 重排池快照（时序「窗内回捞」候选来源）
         fused_final: list[dict] | None = None
-        if indexing.rerank_available():
-            fused_final = indexing.rerank_hits(state.get("question", ""), fused, top_k=8)
+        if not _skip and indexing.rerank_available():
+            _t_rr = time.monotonic()
+            fused_final = indexing.rerank_hits(
+                state.get("question", ""), fused, top_k=8,
+                thinking=thinking_mod.resolve_effort(state) == "deep")
+            _rerank_ms = int((time.monotonic() - _t_rr) * 1000)
             if fused_final is None:
                 guardrails.append("rerank_degraded")
-        else:
-            fused_final = None
         if fused_final:
             fused = fused_final
             rerank_note = "rerank 已精排"
+        elif _skip:
+            fused = fused[:8]
+            rerank_note = f"rerank 跳过（mode={_mode}）· {_skip}"
         else:
             fused = fused[:8]
             rerank_note = "rerank 降级/未配置 → 融合排序截断"
@@ -112,7 +135,10 @@ def fuse_node(state: AgentState, config=None) -> dict:
     card = trace_card("executor_fuse", "证据融合",
                       f"RRF · {len(results)} 路原始 → {len(fused)} 块证据 · 通道 {'+'.join(channels) or 'bm25'} · {rerank_note}",
                       {"channels": channels, "branch_count": len(state.get("branch_stats", [])),
-                       "reranked": bool(fused and fused[0].get("rerank") is not None)})
+                       "reranked": bool(fused and fused[0].get("rerank") is not None),
+                       # P8 观测面：跳过原因/开关/实耗进 trace（健康页聚合作为后续验收项）
+                       "rerank_mode": _mode, "rerank_skipped": _skip,
+                       **({"rerank_ms": _rerank_ms} if _rerank_ms else {})})
     _emit(config, card)
     _emit_event(config, "evidence", {
         "channels": channels,

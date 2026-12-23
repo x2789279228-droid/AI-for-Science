@@ -178,6 +178,7 @@ _ARXIV_RE = re.compile(r"arXiv:(\d{4}\.\d{4,5})", re.IGNORECASE)
 # 函数体逐字迁出，行为不变）。旧私有名保留为别名——graph_routes/insights/scripts
 # 的导入面契约不变。
 from ...citation_graph import _reference_rows_by_paper  # noqa: F401 —— test_freshness_newer 经 tools 引用
+from ...citation_graph import citation_graph as _citation_graph
 
 
 def _pagerank_py(nodes: list[dict], edges: list[dict], alpha: float = 0.85,
@@ -258,6 +259,27 @@ def _graph_metrics(graph: dict) -> dict:
         "betweenness": round(bet.get(pid, 0.0), 4),
     } for pid, score in ranked]
     return {"backend": backend, "nodes": out, "edge_count": len(edges)}
+
+
+def _graph_dynamics(paper_ids: list[str], graph: dict | None = None) -> dict:
+    """引用图动态分析：社区演化（累计快照 + 血缘匹配）/ 研究谱系（主路径）/ 主题爆发检测。
+
+    只读：references / papers 元数据 + 纯计算（insights.dynamics）。graph 可传入已建好的
+    引用图省一次建图；年份口径同 enrich（common._year_info：arXiv 编号 → pub_year → 入库年视为未知）。
+    惰性导入 insights：insights 依赖 tools，模块级反向导入会成环。"""
+    from ..insights import common as _ins_common
+    from ..insights import dynamics as _ins_dyn
+
+    graph = graph or _citation_graph(paper_ids)
+    pids = [n["id"] for n in graph.get("nodes", []) if n.get("id")]
+    years: dict[str, int | None] = {}
+    for i in range(0, len(pids), 400):
+        chunk = pids[i:i + 400]
+        ph = ",".join("?" * len(chunk))
+        for p in db.query("SELECT id,title,arxiv_id,created_at,pub_year FROM papers "
+                          f"WHERE id IN ({ph})", tuple(chunk)):
+            years[p["id"]] = _ins_common._year_info(dict(p))[0]
+    return _ins_dyn.compute(graph, years, None, paper_ids)
 
 
 # ---- 表格工具（Viz Agent：声明式 chart_spec，禁止代码执行） ----

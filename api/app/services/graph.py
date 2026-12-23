@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from .. import cache, db
 from ..agents.insights import citations as _cite_mod
-from ..agents.insights import classify_citations, enrich
+from ..agents.insights import classify_citations, dynamics, enrich
 from ..agents.tools import _citation_graph
 
 # 图谱重计算（建图+Louvain+LLM分类）5min TTL
@@ -67,4 +67,16 @@ def build_graph(ids: list[str], weighted: bool) -> dict:
                   for n in g.get("nodes", [])}
     for _e in g.get("edges", []):
         _e["year"] = _node_year.get(_e.get("source"))
+    # 图谱动态化（纯加法）：社区演化 / 研究谱系（主路径）/ 主题爆发。年份与社区号沿用 enrich
+    # 的口径（末快照 = enrich 划分 → 时间机拖回末年时颜色与默认视图一致）；结果随 graph_cache
+    # 缓存，新增 / 删除论文经 data_revision 自动失效。子分析各自降级，不拖垮图谱主载荷。
+    try:
+        g["dynamics"] = dynamics.compute(
+            graph,
+            {n.get("paper_id"): n.get("year") for n in g.get("nodes", [])},
+            {n.get("paper_id"): n.get("community", 0) for n in g.get("nodes", [])},
+            list(ids))
+    except Exception as e:  # noqa: BLE001 —— 动态分析只是增强，失败不影响图本身
+        g["dynamics"] = {"status": "error", "error": type(e).__name__,
+                         "evolution": None, "lineage": None, "bursts": None, "caveats": []}
     return g

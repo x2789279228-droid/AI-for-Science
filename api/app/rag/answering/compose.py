@@ -29,14 +29,19 @@ def build_writer_messages(question: str, outline: dict, hits: list[dict],
 
 
 def build_graph_messages(metrics: dict, question: str, hits: list[dict],
-                         language: str = "") -> list[dict]:
-    """Graph Agent 专属消息：真实计算的图谱指标 + 证据池。"""
+                         language: str = "", dynamics_text: str = "") -> list[dict]:
+    """Graph Agent 专属消息：真实计算的图谱指标 + 证据池。
+
+    dynamics_text（图谱动态化）：社区演化 / 研究谱系 / 主题爆发的中文数据块，由调用方
+    （agents 层）渲染后传入——rag 不反向依赖 agents.insights；为空时消息与旧版逐字节一致。"""
     context, _ = _pkg.format_context(hits) if hits else ("（无补充证据片段）", {})
     metrics_txt = json.dumps(metrics, ensure_ascii=False)
+    block = f"\n\n<graph_dynamics>\n{dynamics_text}\n</graph_dynamics>" if dynamics_text else ""
     system, _ = _resolve("graph", "system_graph", SYSTEM_QA_GRAPH)
     return [{"role": "system", "content": _with_language(system, language)},
             {"role": "user", "content":
-                f"<graph_metrics>\n{metrics_txt}\n</graph_metrics>\n\n<context>\n{context}\n</context>"
+                f"<graph_metrics>\n{metrics_txt}\n</graph_metrics>{block}\n\n"
+                f"<context>\n{context}\n</context>"
                 f"\n\n问题：{question}"}]
 
 

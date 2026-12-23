@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
-from ...config import settings
 from ...llm import client as llm
 from ...llm import prompts
 from ...log import logger
@@ -31,7 +31,9 @@ from ...rag.answering import (
 from ...rag.timewindow import PubWindow, freshness_for
 from ...rag.verify import verify_claims
 from .. import cancel as cancel_mod
+from .. import thinking as thinking_mod
 from ..events import _emit, _emit_event, _queue
+from ..insights import dynamics
 from ..state import (
     AGENT_LABEL,
     MAX_RECOVER,
@@ -78,6 +80,10 @@ def responder_node(state: AgentState, config=None) -> dict:
     guardrails: list[str] = []
     is_compare = agent == "compare"
     is_general = state.get("doc_mode") == "general"
+    # P2（性能优化方针 12-23）：思考四档 auto/off/low/deep，统一经 agents.thinking 解析
+    # （auto 按题面分档；旧 bool 迁移 true→deep / false→off；含全局熔断 llm_qa_thinking）。
+    effort = thinking_mod.resolve_effort(state)
+    thinking_on = effort in ("low", "deep")
     refusal_chitchat = REFUSAL_CHITCHAT_GENERAL if is_general else REFUSAL_CHITCHAT
     no_evidence = NO_EVIDENCE_GENERAL if is_general else NO_EVIDENCE
     # 分级作答（v2.3.0）：子问题清单 + 证据缺失面（qa 路径消费；compare/writer/graph 自有覆盖机制）
@@ -138,6 +144,7 @@ def responder_node(state: AgentState, config=None) -> dict:
         guardrails.extend(tw_guards)
         card = trace_card("responder", "生成回答", summary,
                           {"mode": mode, "claims": len(claims), "agent": agent,
+                           "thinking_effort": effort,   # P2：档位入 trace，回放/审计可归因
                            **({"partial_missing": partial_missing} if partial_missing else {})})
         _emit(config, card)
         out: dict = {"answer": answer, "claims": claims, "mode": mode,
@@ -239,6 +246,10 @@ def responder_node(state: AgentState, config=None) -> dict:
             lines.append(f"{i}. {t.get('title', t.get('paper_id', ''))} — "
                          f"PageRank {t.get('pagerank', 0)} · 被引 {t.get('in_degree', 0)} · "
                          f"引出 {t.get('out_degree', 0)}")
+        # 图谱动态化：研究谱系 / 社区演化 / 主题爆发同样是计算结果（非生成内容），有则附上
+        dyn_lines = dynamics.dynamics_text(gd.get("dynamics"), gd.get("titles") or {})
+        if dyn_lines:
+            lines += ["", dyn_lines]
         return finish("\n".join(lines), [], "extractive",
                       f"图谱指标摘要 · backend {metrics.get('backend', 'none')}")
 
@@ -287,8 +298,12 @@ def responder_node(state: AgentState, config=None) -> dict:
         _emit_event(config, "artifact", {"kind": "outline", "outline": outline})
         messages = build_writer_messages(question, outline, hits, language=language)
     elif agent == "graph":
-        messages = build_graph_messages(state.get("graph_data", {}).get("metrics", {}),
-                                        question, hits, language=language)
+        gd = state.get("graph_data", {})
+        # 图谱动态化数据块（社区演化 / 研究谱系 / 主题爆发）：计算结果而非库内证据，
+        # 有则注入 <graph_dynamics>，没有时消息与旧版一致
+        messages = build_graph_messages(
+            gd.get("metrics", {}), question, hits, language=language,
+            dynamics_text=dynamics.dynamics_text(gd.get("dynamics"), gd.get("titles") or {}))
     else:
         # ReAct 外部工具：模型自主调用 arXiv/GitHub 的结果经 <tool_notes> 注入（非库内证据，
         # 不可标 [E#]）；没有外部结果时为空串，消息与旧版一致
@@ -305,11 +320,10 @@ def responder_node(state: AgentState, config=None) -> dict:
         # recover 注入的纠错反馈：上一轮答案 + 具体违规点，定向修复而非盲重试
         messages += [{"role": "assistant", "content": prev_answer},
                      {"role": "user", "content": retry_prompt}]
-    # 深度思考（ChatGLM 模式）：仅 responder 流式启用——UI per-request 开关（state.thinking，
-    # 进 checkpoint 续跑保留）+ 全局熔断（settings.llm_qa_thinking）。思考 token 预算与正文
-    # 共用 max_tokens（Ark 口径）：实测 4000 会被长推理吃满（2071 字推理 → 正文仅 124 字被
-    # length 掐断 → 残句触发 partial_refusal_trimmed 裁成空答案），故上调 12000。
-    thinking_on = bool(state.get("thinking", True)) and settings.llm_qa_thinking
+    # 深度思考（ChatGLM 模式）：仅 responder 流式启用——档位 effort 已在节点顶部按 P2
+    # 四态解析（含全局熔断）。思考 token 预算与正文共用 max_tokens（Ark 口径）：实测
+    # 4000 会被长推理吃满（2071 字推理 → 正文仅 124 字被 length 掐断 → 残句触发
+    # partial_refusal_trimmed 裁成空答案），故启用思考时上调 12000。
     tid = ((config or {}).get("configurable") or {}).get("thread_id") or ""
     on_reason = (lambda t: q.put(("reasoning_delta", {"text": t}))) if q is not None else None
     # 用户停止：下沉到 stream_chat 逐 SSE 行检查——思维链阶段（无正文 piece）也即时生效
@@ -322,6 +336,8 @@ def responder_node(state: AgentState, config=None) -> dict:
         for piece in llm.stream_chat(messages, max_tokens=12000 if thinking_on else 1500,
                                      module=pv_module, audit_prompt=question,
                                      prompt_version=prompt_version, thinking=thinking_on,
+                                     reasoning_effort="low" if effort == "low" else "",
+                                     audit_note=f"effort:{effort}",
                                      on_reasoning=on_reason, should_stop=should_stop,
                                      on_close=stream_close.update):
             streamed = True
@@ -419,17 +435,31 @@ def responder_node(state: AgentState, config=None) -> dict:
         guardrails.append("format_accept_with_warning")
         answer += "\n\n> ⚠️ 该回答未通过引用后验校验（无有效证据编号锚点），请人工核对原文。"
 
+    _t_claims = time.monotonic()
     claims, eid_map_claims = llm_claims(answer, hits)
+    claims_ms = int((time.monotonic() - _t_claims) * 1000)
     # 四层防御④：L2 引文子串 / L3 数值实体 / L4 语义 judge（L1 已在 validate_citations 完成）
-    claims, verify_guards = verify_claims(claims, eid_map_claims)
+    # P3：verify_claims 重排 + timings 出各段毫秒；本段此前是 trace 黑箱，现补齐分阶段计时
+    _verify_timings: dict = {}
+    claims, verify_guards = verify_claims(claims, eid_map_claims, timings=_verify_timings)
     guardrails += verify_guards
 
     # 细粒度锚点（P0）：support 的 quote 定位回原句 DocIR 块（block_id/block_bbox）；
     # 失败不阻断——support 保持 chunk 级 E# 锚点（诚实回退）
+    _t_anchor = time.monotonic()
     try:
         refine_support_blocks(claims, hits)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"support 块级锚点精化失败: {type(e).__name__}: {e}", module="responder")
+    _verify_timings["claims"] = claims_ms
+    _verify_timings["anchors"] = int((time.monotonic() - _t_anchor) * 1000)
+    _vt = _verify_timings
+    _emit(config, trace_card(
+        "verify", "校验链分阶段计时",
+        f"claims {_vt.get('claims', 0)}ms · L2本地 {_vt.get('l2_local', 0)}ms · "
+        f"L3 {_vt.get('l3', 0)}ms · L2重抽∥L4 {_vt.get('l2_llm', 0)}ms · "
+        f"锚点 {_vt.get('anchors', 0)}ms",
+        dict(_vt)))
 
     # Round6 口径细分（修复「40 条 unsupported 混口径」）：有 E# 引用但块级锚点
     # 缺失的论断标 claim_kind=inference（LLM 归纳性陈述，引用层可信、块级未定位）；

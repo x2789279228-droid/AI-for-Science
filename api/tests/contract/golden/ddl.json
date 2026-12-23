@@ -7,6 +7,12 @@
    "type": "index"
   },
   {
+   "name": "idx_answer_cache_created",
+   "sql": "CREATE INDEX idx_answer_cache_created ON answer_cache(created_at)",
+   "tbl_name": "answer_cache",
+   "type": "index"
+  },
+  {
    "name": "idx_chunks_paper",
    "sql": "CREATE INDEX idx_chunks_paper ON chunks(paper_id, seq)",
    "tbl_name": "chunks",
@@ -31,6 +37,12 @@
    "type": "index"
   },
   {
+   "name": "idx_graph_adj_src",
+   "sql": "CREATE INDEX idx_graph_adj_src ON graph_adj(src, kind)",
+   "tbl_name": "graph_adj",
+   "type": "index"
+  },
+  {
    "name": "idx_jobs_created",
    "sql": "CREATE INDEX idx_jobs_created ON jobs(created_at)",
    "tbl_name": "jobs",
@@ -40,6 +52,42 @@
    "name": "idx_jobs_kind_paper",
    "sql": "CREATE INDEX idx_jobs_kind_paper ON jobs(kind, paper_id, created_at)",
    "tbl_name": "jobs",
+   "type": "index"
+  },
+  {
+   "name": "idx_kg_edges_dst",
+   "sql": "CREATE INDEX idx_kg_edges_dst ON kg_edges(dst)",
+   "tbl_name": "kg_edges",
+   "type": "index"
+  },
+  {
+   "name": "idx_kg_edges_src",
+   "sql": "CREATE INDEX idx_kg_edges_src ON kg_edges(src)",
+   "tbl_name": "kg_edges",
+   "type": "index"
+  },
+  {
+   "name": "idx_kg_entities_type",
+   "sql": "CREATE INDEX idx_kg_entities_type ON kg_entities(type)",
+   "tbl_name": "kg_entities",
+   "type": "index"
+  },
+  {
+   "name": "idx_kg_mentions_chunk",
+   "sql": "CREATE INDEX idx_kg_mentions_chunk ON kg_mentions(chunk_id)",
+   "tbl_name": "kg_mentions",
+   "type": "index"
+  },
+  {
+   "name": "idx_kg_mentions_paper",
+   "sql": "CREATE INDEX idx_kg_mentions_paper ON kg_mentions(entity_id, paper_id)",
+   "tbl_name": "kg_mentions",
+   "type": "index"
+  },
+  {
+   "name": "idx_media_vecs_paper",
+   "sql": "CREATE INDEX idx_media_vecs_paper ON media_vecs(paper_id, model)",
+   "tbl_name": "media_vecs",
    "type": "index"
   },
   {
@@ -100,6 +148,12 @@
    "name": "annotations",
    "sql": "CREATE TABLE annotations (\n  id TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL DEFAULT '',\n  paper_id TEXT NOT NULL,\n  block_id TEXT DEFAULT '',\n  page INTEGER DEFAULT 1,\n  quote TEXT DEFAULT '',\n  note TEXT DEFAULT '',\n  bbox_json TEXT DEFAULT '[]',\n  created_at REAL NOT NULL\n)",
    "tbl_name": "annotations",
+   "type": "table"
+  },
+  {
+   "name": "answer_cache",
+   "sql": "CREATE TABLE answer_cache (\n  key             TEXT PRIMARY KEY,\n  question        TEXT NOT NULL,              -- 归一化后的问题（展示/调试用，非键本体）\n  paper_ids_json  TEXT NOT NULL,              -- sorted list\n  doc_mode        TEXT NOT NULL,\n  thinking_effort TEXT NOT NULL,\n  model           TEXT NOT NULL,\n  prompt_version  TEXT NOT NULL,\n  data_revision   INTEGER NOT NULL,\n  memory_revision INTEGER NOT NULL,\n  answer          TEXT NOT NULL,\n  claims_json     TEXT DEFAULT '[]',\n  guardrails_json TEXT DEFAULT '[]',\n  mode            TEXT DEFAULT '',            -- generative | extractive | refusal\n  anchors_json    TEXT DEFAULT '{}',          -- E# → 溯源锚点（缓存回放用）\n  trace_json      TEXT DEFAULT '[]',          -- 收尾 trace 卡片（可空）\n  created_at      REAL NOT NULL,\n  hits            INTEGER DEFAULT 0           -- 命中计数（演示可观测）\n)",
+   "tbl_name": "answer_cache",
    "type": "table"
   },
   {
@@ -241,6 +295,12 @@
    "type": "table"
   },
   {
+   "name": "embed_ledger",
+   "sql": "CREATE TABLE embed_ledger (\n  paper_id  TEXT NOT NULL,\n  col       TEXT NOT NULL,            -- vec | vec_ctx | vec_ctx_llm | paper_vec\n  model     TEXT NOT NULL,            -- 产出该列向量的嵌入模型名\n  dim       INTEGER DEFAULT 0,        -- 向量维度（float32 LE，字节数/4）\n  n         INTEGER DEFAULT 0,        -- 该列非空向量数\n  built_at  REAL NOT NULL,\n  PRIMARY KEY(paper_id, col)\n)",
+   "tbl_name": "embed_ledger",
+   "type": "table"
+  },
+  {
    "name": "entities",
    "sql": "CREATE TABLE entities (\n  id             TEXT PRIMARY KEY,\n  user_id        TEXT DEFAULT 'local',\n  canonical_name TEXT NOT NULL,\n  aliases_json   TEXT DEFAULT '[]',       -- 小写别名集（含 canonical 的小写形式）\n  type           TEXT DEFAULT '',\n  created_at     REAL NOT NULL,\n  UNIQUE(user_id, canonical_name)\n)",
    "tbl_name": "entities",
@@ -265,9 +325,57 @@
    "type": "table"
   },
   {
+   "name": "graph_adj",
+   "sql": "CREATE TABLE graph_adj (\n  src           TEXT NOT NULL,               -- 论文 id\n  dst           TEXT NOT NULL,\n  kind          TEXT NOT NULL,\n  weight        REAL DEFAULT 1,\n  evidence_json TEXT DEFAULT '{}',\n  PRIMARY KEY(src, dst, kind)\n)",
+   "tbl_name": "graph_adj",
+   "type": "table"
+  },
+  {
+   "name": "health_snapshots",
+   "sql": "CREATE TABLE health_snapshots (\n  date TEXT PRIMARY KEY,                    -- YYYY-MM-DD（本地时区）\n  ts REAL NOT NULL,                         -- 最近一次写入时刻\n  total REAL,                               -- 当日总分（样本不足 / 置灰为 NULL）\n  runtime_total REAL,\n  coverage REAL,                            -- 观测到的权重占比\n  scores_json TEXT DEFAULT '{}',            -- {维度: {value, n, state}}\n  alerts_json TEXT DEFAULT '[]',            -- [{key, level, detail}]\n  insufficient INTEGER DEFAULT 0,\n  greyed INTEGER DEFAULT 0,\n  git_head TEXT DEFAULT ''\n)",
+   "tbl_name": "health_snapshots",
+   "type": "table"
+  },
+  {
    "name": "jobs",
    "sql": "CREATE TABLE jobs (\n  id         TEXT PRIMARY KEY,\n  paper_id   TEXT DEFAULT '',\n  kind       TEXT NOT NULL,\n  status     TEXT NOT NULL DEFAULT 'queued',  -- queued|running|error\n  progress   REAL DEFAULT 0,\n  message    TEXT DEFAULT '',\n  payload    TEXT DEFAULT '{}',\n  created_at REAL NOT NULL,\n  updated_at REAL NOT NULL\n)",
    "tbl_name": "jobs",
+   "type": "table"
+  },
+  {
+   "name": "kg_communities",
+   "sql": "CREATE TABLE kg_communities (\n  sig             TEXT NOT NULL,\n  community_id    INTEGER NOT NULL,\n  member_json     TEXT DEFAULT '[]',         -- 实体 id 列表\n  label           TEXT DEFAULT '',           -- top 实体名（规则，立即可用）\n  member_count    INTEGER DEFAULT 0,\n  paper_ids_json  TEXT DEFAULT '[]',\n  year_span_json  TEXT DEFAULT '[]',\n  summary         TEXT DEFAULT '',           -- LLM 综述（[E#] 强制引用）\n  claims_json     TEXT DEFAULT '[]',         -- ClaimTrace\n  anchors_json    TEXT DEFAULT '{}',\n  guardrails_json TEXT DEFAULT '[]',\n  summary_status  TEXT NOT NULL DEFAULT 'pending',  -- pending | done | unavailable | failed\n  model           TEXT DEFAULT '',\n  prompt_version  TEXT DEFAULT '',\n  updated_at      REAL NOT NULL,\n  PRIMARY KEY(sig, community_id)\n)",
+   "tbl_name": "kg_communities",
+   "type": "table"
+  },
+  {
+   "name": "kg_edges",
+   "sql": "CREATE TABLE kg_edges (\n  src           TEXT NOT NULL,               -- 共现边 src < dst；类型化关系 src → dst\n  dst           TEXT NOT NULL,\n  relation      TEXT NOT NULL DEFAULT 'cooccur',  -- cooccur | uses | evaluated_on | compares | proposes | improves | instance_of\n  weight        REAL DEFAULT 1,              -- 共现块数 / 关系强度\n  evidence_json TEXT DEFAULT '[]',           -- 最多 3 条 {chunk_id, paper_id, page}\n  source        TEXT NOT NULL DEFAULT 'rule',\n  PRIMARY KEY(src, dst, relation)\n)",
+   "tbl_name": "kg_edges",
+   "type": "table"
+  },
+  {
+   "name": "kg_entities",
+   "sql": "CREATE TABLE kg_entities (\n  id            TEXT PRIMARY KEY,            -- kge_ + 归一键 sha1 前 16 位（稳定、重建幂等）\n  name          TEXT NOT NULL,\n  type          TEXT NOT NULL,               -- method | dataset | task | metric | model | other\n  aliases_json  TEXT DEFAULT '[]',\n  description   TEXT DEFAULT '',             -- LLM 一句话描述；空 = 未生成\n  source        TEXT NOT NULL DEFAULT 'seed',  -- seed | rule | llm\n  paper_count   INTEGER DEFAULT 0,           -- 提及论文数（df）\n  mention_count INTEGER DEFAULT 0,\n  degree        REAL DEFAULT 0,              -- 加权度（关联边权之和；可视化节点大小）\n  community     INTEGER DEFAULT -1           -- 实体社区 id；-1 = 未划分\n)",
+   "tbl_name": "kg_entities",
+   "type": "table"
+  },
+  {
+   "name": "kg_mentions",
+   "sql": "CREATE TABLE kg_mentions (\n  entity_id  TEXT NOT NULL,\n  chunk_id   TEXT NOT NULL,\n  paper_id   TEXT NOT NULL,\n  page       INTEGER,\n  n          INTEGER DEFAULT 1,              -- 该块内出现次数\n  PRIMARY KEY(entity_id, chunk_id)\n)",
+   "tbl_name": "kg_mentions",
+   "type": "table"
+  },
+  {
+   "name": "kg_papers",
+   "sql": "CREATE TABLE kg_papers (\n  paper_id       TEXT PRIMARY KEY,\n  card_sig       TEXT DEFAULT '',\n  n_entities     INTEGER DEFAULT 0,\n  n_mentions     INTEGER DEFAULT 0,\n  llm_status     TEXT NOT NULL DEFAULT 'off',  -- off | done | unavailable | error\n  llm_json       TEXT DEFAULT '',            -- 校验后的二档输出（entities + relations）\n  model          TEXT DEFAULT '',\n  prompt_version TEXT DEFAULT '',\n  built_at       REAL NOT NULL\n)",
+   "tbl_name": "kg_papers",
+   "type": "table"
+  },
+  {
+   "name": "media_vecs",
+   "sql": "CREATE TABLE media_vecs (\n  chunk_id   TEXT PRIMARY KEY,\n  paper_id   TEXT NOT NULL,\n  modality   TEXT NOT NULL,            -- figure | table | formula\n  model      TEXT NOT NULL,            -- 视觉引擎型号\n  vec        BLOB,                     -- float32 LE\n  img_sig    TEXT DEFAULT '',          -- 图像内容签名（sha1 前 16 位）\n  created_at REAL NOT NULL\n)",
+   "tbl_name": "media_vecs",
    "type": "table"
   },
   {
@@ -280,6 +388,12 @@
    "name": "memory_events",
    "sql": "CREATE TABLE memory_events (\n  id             TEXT PRIMARY KEY,\n  user_id        TEXT DEFAULT 'local',\n  conversation_id TEXT DEFAULT '',\n  turn           INTEGER DEFAULT 0,\n  thread_id      TEXT DEFAULT '',\n  ts             REAL NOT NULL,           -- 事件发生时间（UTC epoch；API 层输出 ISO 8601）\n  kind           TEXT NOT NULL,           -- hypothesis | experiment_result | finding | decision | preference | topic\n  content        TEXT NOT NULL,\n  subject        TEXT DEFAULT '',\n  entities_json  TEXT DEFAULT '[]',\n  t_valid_from   REAL,                    -- 事实有效窗（NULL=开区间）\n  t_valid_to     REAL,\n  status         TEXT NOT NULL DEFAULT 'active',  -- hypothesis 走 FSM（store.HYPOTHESIS_TRANSITIONS）；其余 active|superseded\n  confidence     REAL DEFAULT 0.0,\n  verdict_source TEXT DEFAULT '',         -- judge | evidence | manual | ''（未判定）\n  importance     INTEGER DEFAULT 5,       -- LLM 1-10 分\n  access_count   INTEGER DEFAULT 0,\n  last_access    REAL DEFAULT 0,\n  strength       REAL DEFAULT 0.5,        -- FadeMem v(t)，初值=importance/10（清单 §2.3）\n  layer          TEXT DEFAULT 'LML',      -- LML（β=0.8 慢衰减）| SML（β=1.2 快衰减），P1 worker 迁移\n  vec            BLOB,                    -- float32 LE（复用 indexing 管线，R3 起写入）\n  source         TEXT NOT NULL DEFAULT 'rule',  -- llm | rule | manual | agent\n  meta_json      TEXT DEFAULT '{}'        -- FSM 转移历史 transitions[] / E# 映射 / corrected_from\n)",
    "tbl_name": "memory_events",
+   "type": "table"
+  },
+  {
+   "name": "meta",
+   "sql": "CREATE TABLE meta (\n  key   TEXT PRIMARY KEY,\n  value TEXT NOT NULL,\n  ts    REAL NOT NULL DEFAULT 0\n)",
+   "tbl_name": "meta",
    "type": "table"
   },
   {

@@ -10,7 +10,8 @@ import { consumeSSE } from "./sse";
 /** POST SSE 流式问答。conversationId 可选：断点续跑按会话归属，缺省由后端生成。
  * agent 为 UI 强制指定的 Agent（auto/reader/…），最高路由优先级，缺省 auto。
  * docMode：paper（学术文献）| general（普通文档）——决定后端工具/意图白名单。
- * thinking：深度思考（ChatGLM 模式）开关，responder 流式 reasoning_delta。
+ * thinking：旧布尔开关（保留兼容）；P2 新增 thinkingEffort ∈ auto/off/low/deep，
+ * 缺省 auto（后端按题面分档）。旧布尔由后端迁移推导（true→deep / false→off）。
  * signal：卸载/取消时中断下载（useChatStream 按 run 传入）。 */
 export async function streamChat(
   question: string,
@@ -20,7 +21,8 @@ export async function streamChat(
   agent: string = "auto",
   docMode: "paper" | "general" = "paper",
   thinking: boolean = true,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  thinkingEffort: string = "auto"
 ): Promise<void> {
   const resp = await fetch(`${API}/api/chat`, {
     method: "POST",
@@ -32,6 +34,7 @@ export async function streamChat(
       agent,
       doc_mode: docMode,
       thinking,
+      thinking_effort: thinkingEffort,
     }),
     signal,
   });

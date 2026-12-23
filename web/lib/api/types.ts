@@ -90,6 +90,8 @@ export interface FinalEvent {
   // 时序生态（第 2 步）：有窗问题才下发
   time_window?: TimeWindowInfo;   // 时间窗 + 本轮论文窗内/窗外/未知清单
   time_check?: { outside: string[]; undated: string[] };   // 引用后验（E# 级）
+  // P6：答案级缓存命中的回放轮（0 次 LLM；伴随 cache_hit 事件）
+  cached?: boolean;
 }
 
 /** final.time_window：解析出的发表时间窗与论文清单。 */
@@ -165,6 +167,7 @@ export interface GraphNode {
   time_rank?: number | null;
   year_source?: "arxiv" | "pub_year" | "created" | "unknown";   // 时序生态（第 3 步）：created=入库年，时间语义按未知
   role_reason?: string;   // 模块五 P1：角色判定解释（年份/分位/跨社区比）
+  label?: string;         // 图谱页实体图模式（GraphRAG）：画布标签直出——实体名不走标题缩写规则；引用图节点没有该字段
 }
 
 export interface GraphData {
@@ -317,4 +320,6 @@ export interface SSEHandlers {
   reasoningDelta?: (t: string) => void;
   // 模块七：开场研究简报（meta 后直发；{empty:true} 前端不渲染卡片）
   memoryBrief?: (d: MemoryBriefEvent) => void;
+  // P6：答案级缓存命中（final 前直发，0 次 LLM；前端渲染「缓存答案」徽标）
+  cacheHit?: (d: { age_s?: number; data_revision?: number }) => void;
 }

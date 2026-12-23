@@ -90,3 +90,9 @@ api/s12_*/
 api/s2*_check_*/
 api/smoke_*/
 api/torchinductor_*/
+
+# 副本验证的数据目录（DB 副本体积大，只保留结论 json 在 git 外）
+docs/acceptance/**/p10_replica/*.db*
+docs/acceptance/**/p10_replica/uploads/
+docs/acceptance/**/p10_replica/docir/
+docs/acceptance/**/_isolated*/

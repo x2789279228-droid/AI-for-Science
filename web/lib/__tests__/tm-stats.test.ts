@@ -10,8 +10,8 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import type { FullGraph, GraphNode, GraphSky, SkyRef } from "@/lib/api";
-import { computeWindowStats, paperEffectiveYear, refEffectiveYear, starVisible } from "../tm-stats.ts";
+import type { FullGraph, GraphDynamics, GraphNode, GraphSky, SkyRef } from "@/lib/api";
+import { computeWindowStats, paperEffectiveYear, refEffectiveYear, snapshotCommunities, starVisible } from "../tm-stats.ts";
 
 const node = (paper_id: string, year: number | null, year_source?: string): GraphNode =>
   ({ paper_id, title: paper_id, pagerank: 0.01, in_degree: 0, out_degree: 0, betweenness: 0,
@@ -72,4 +72,45 @@ test("computeWindowStats：论文星与背景星同一可见性规则", () => {
 
   // 复检高2 的回归形态：窗口不含入库年份（2026）时，入库年论文仍必须计入可见
   assert.equal(mid.papersVisible, 2, "入库年论文不因窗口不含其年份而消失");
+});
+
+// ---- 图谱动态化：时间机上界年份 → 当时快照的社区归属 ----
+const evoOf = (status = "ok"): GraphDynamics => ({
+  status: "ok", sub_status: { evolution: status, lineage: "ok", bursts: "ok" },
+  evolution: {
+    status, years: [2019, 2022], isolated: 0, n_insufficient: 0, caveat: "",
+    snapshots: [
+      { year: 2019, nodes: 2, edges: 1, insufficient: false, modularity: null, communities: { a: 0, b: 0 } },
+      { year: 2021, nodes: 4, edges: 3, insufficient: false, modularity: 0.4, communities: { a: 0, b: 1, c: 1, d: 2 } },
+      { year: 2022, nodes: 3, edges: 2, insufficient: false, modularity: 0.5, communities: { a: 0, b: 1, c: 1 } },
+    ],
+    threads: [
+      { id: 0, first_year: 2019, last_year: 2022, peak: 1, size: 1, sizes: [[2019, 1]], members: ["a"],
+        final_community: 0, color_index: 0, terms: [] },
+      { id: 1, first_year: 2021, last_year: 2022, peak: 2, size: 2, sizes: [[2021, 2]], members: ["b", "c"],
+        final_community: 3, color_index: 3, terms: [] },
+      { id: 2, first_year: 2021, last_year: 2021, peak: 1, size: 1, sizes: [[2021, 1]], members: ["d"],
+        final_community: null, color_index: 7, terms: [] },
+    ],
+    events: [], trends: {},
+  },
+  lineage: null, bursts: null, caveats: [],
+});
+
+test("snapshotCommunities：取 ≤ 上界年份的最近快照，值 = 演化线 color_index（活线 = 最终社区号）", () => {
+  const snap = snapshotCommunities(evoOf(), 2020);
+  assert.deepEqual([...snap!], [["a", 0], ["b", 0]], "2020 → 2019 快照：a、b 同社区");
+  assert.deepEqual([...snapshotCommunities(evoOf(), 2021)!], [["a", 0], ["b", 3], ["c", 3], ["d", 7]],
+    "2021 快照：b、c 属最终社区 3 的演化线；d 属次年中途解散的分支（色号避开社区号）");
+});
+
+test("snapshotCommunities：上界 ≥ 末快照年 / 默认区间 / 无演化 / 演化非 ok / 无快照 → null（沿用 enrich 社区号）", () => {
+  assert.equal(snapshotCommunities(evoOf(), 2022), null, "拖回末年：与默认视图逐点一致");
+  assert.equal(snapshotCommunities(evoOf(), null), null, "默认区间 [null,null]");
+  assert.equal(snapshotCommunities(undefined, 2020), null, "旧载荷没有 dynamics 块");
+  assert.equal(snapshotCommunities(evoOf("no_edges"), 2020), null, "演化不可用");
+  assert.equal(snapshotCommunities(evoOf(), 2010), null, "早于首个快照");
+  const empty = evoOf();
+  empty.evolution!.snapshots = [];
+  assert.equal(snapshotCommunities(empty, 2020), null, "无快照");
 });

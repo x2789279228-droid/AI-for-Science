@@ -1,0 +1,832 @@
+{
+  "version": "draft-0.1",
+  "note": "多篇实体题草案（图通道 / 篇级先验评测用）。reviewed_by 为空 = 未经人工复核，不进正式 gates。",
+  "questions": [
+    {
+      "id": "kg_nsp_bert_roberta",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "BERT 与 RoBERTa 在下一句预测（next sentence prediction）上的取舍有何不同？",
+      "papers": [
+        "p_eb4a1c1f12c6",
+        "p_62cbcc27247e"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b11",
+            "b12"
+          ],
+          "quote": "ctional Transformer. In addi- tion to the masked language model, we also use a “next sentence prediction” task that jointly pre- trains text-pair representations. The contributions of our paper are as follows: • We demonstrate the importanc"
+        },
+        {
+          "paper": "p_62cbcc27247e",
+          "block_ids": [
+            "b20",
+            "b21",
+            "b22",
+            "b23"
+          ],
+          "quote": "During pretraining, BERT uses two objectives: masked language modeling and next sentence pre- diction. Masked Language Model (MLM) A random sample of the tokens in the input sequence is selected and replaced with the special token [ M A S K"
+        }
+      ],
+      "found_papers": [
+        "bert",
+        "roberta"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_pretrain_albert_electra",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "ALBERT 与 ELECTRA 的预训练目标各是什么？",
+      "papers": [
+        "p_cc0c091c450b",
+        "p_1027fe244980"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_cc0c091c450b",
+          "block_ids": [
+            "b14",
+            "b15"
+          ],
+          "quote": "improve the performance of ALBERT, we also introduce a self-supervised loss for sentence-order prediction (SOP). SOP primary focuses on inter-sentence coherence and is designed to address the ineffectiveness (Yang et al., 2019; Liu et al., "
+        },
+        {
+          "paper": "p_1027fe244980",
+          "block_ids": [
+            "b9",
+            "b10"
+          ],
+          "quote": "k only learns from15 \\%of the tokens per example. As an alternative, we propose replaced token detection, a pre-training task in which the model learns to distinguish real input tokens from plausible but synthetically generated replacements"
+        }
+      ],
+      "found_papers": [
+        "albert",
+        "electra"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_longdoc_attention_longformer_bigbird",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "Longformer 与 BigBird 分别用什么注意力机制处理长序列？",
+      "papers": [
+        "p_00771102f400",
+        "p_5b5eeecf4c8a"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_00771102f400",
+          "block_ids": [
+            "b2",
+            "b4"
+          ],
+          "quote": " self-attention and combines a local windowed attention with a task moti- vated global attention. Following prior work on long-sequence transformers, we evaluate Longformer on character-level language mod- eling and achieve state-of-the-art"
+        },
+        {
+          "paper": "p_5b5eeecf4c8a",
+          "block_ids": [
+            "b9"
+          ],
+          "quote": "of a fully quadratic self-attention scheme using fewer inner-products? Do these sparse attention mechanisms preserve the expressivity and flexibility of the original network?"
+        }
+      ],
+      "found_papers": [
+        "longformer",
+        "bigbird"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_gpt3_roberta_adaptation",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "GPT-3 的 in-context learning 与 RoBERTa 的微调方式有何本质区别？",
+      "papers": [
+        "p_9387136178c3",
+        "p_62cbcc27247e"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_9387136178c3",
+          "block_ids": [
+            "b33",
+            "b34"
+          ],
+          "quote": "ent work[ \\mathrm { R W C ^ { + } } 1 9 ] attempts to do this via what we call “in-context learning”, using the text input of a pretrained language model as a form of task specification: the model is conditioned on a natural language instru"
+        },
+        {
+          "paper": "p_62cbcc27247e",
+          "block_ids": [
+            "b11"
+          ],
+          "quote": "ith all other recently published methods. We release our model, pretraining and fine-tuning code imple- mented in PyTorch (Paszke et al., 2017)."
+        }
+      ],
+      "found_papers": [
+        "gpt3",
+        "roberta"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_lora_gpt3_optimizer",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "LoRA 相比 GPT-3 的全量微调，在优化器状态上能节省多少？",
+      "papers": [
+        "p_4b97031c9294",
+        "p_9387136178c3"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_4b97031c9294",
+          "block_ids": [
+            "b11",
+            "b12"
+          ],
+          "quote": "t and lowers the hardware barrier to entry by up to 3 times when using adaptive optimizers since we do not need to calculate the gradients or maintain the optimizer states for most parameters. Instead, we only optimize the injected, much sm"
+        },
+        {
+          "paper": "p_9387136178c3",
+          "block_ids": [
+            "b28",
+            "b29"
+          ],
+          "quote": "ectly fine-tuned, entirely removing the need for task-specific architectures [RNSS18, DCLT18, HR18]. This last paradigm has led to substantial progress on many challenging NLP tasks such as reading comprehension, question answering, textual"
+        }
+      ],
+      "found_papers": [
+        "lora",
+        "gpt3"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_deberta_bert_attention",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "DeBERTa 相比 BERT 在注意力机制上做了哪些改进？",
+      "papers": [
+        "p_e8177ae1ece9",
+        "p_eb4a1c1f12c6"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_e8177ae1ece9",
+          "block_ids": [
+            "b6",
+            "b7"
+          ],
+          "quote": "w Transformer-based neural language model DeBERTa (Decoding- enhanced BERT with disentangled attention), which improves previous state-of-the-art PLMs using two novel techniques: a disentangled attention mechanism, and an enhanced mask deco"
+        },
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b31",
+            "b32",
+            "b33"
+          ],
+          "quote": "rs (i.e., Transformer blocks) asL, the hidden size as H, and the number of self-attention heads asA.3 We primarily report results on two model sizes: BERTBASE_ { \\mathrm { L } = 1 2 },_ { \\mathrm { H } = 7 6 8 },_ { \\mathrm { A } = 1 2 }, T"
+        }
+      ],
+      "found_papers": [
+        "deberta",
+        "bert"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_xlnet_bart_pretraining",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "XLNet 与 BART 的预训练目标分别是什么？",
+      "papers": [
+        "p_cc1c5d1b12b0",
+        "p_07f89969ed4f"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_cc1c5d1b12b0",
+          "block_ids": [
+            "b28",
+            "b29"
+          ],
+          "quote": "ding their weaknesses. Borrowing ideas from orderless NADE [32], we propose the permutation language modeling objective that not only retains the benefits of AR models but also allows models to capture bidirectional contexts. Specifically, "
+        },
+        {
+          "paper": "p_07f89969ed4f",
+          "block_ids": [
+            "b18",
+            "b20",
+            "b22"
+          ],
+          "quote": "ntly strong perfor- mance across the full range of tasks we consider. BART is a denoising autoencoder that maps a corrupted document to the original document it was derived from. It is implemented as a sequence-to-sequence model with a bidi"
+        }
+      ],
+      "found_papers": [
+        "xlnet",
+        "bart"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_megatron_bert_scale",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "Megatron-LM 与 BERT-Base 的模型规模差多少？",
+      "papers": [
+        "p_fc5094c7c36b",
+        "p_eb4a1c1f12c6"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_fc5094c7c36b",
+          "block_ids": [
+            "b71"
+          ],
+          "quote": "9.27 for the 8.3B model. We report the zero-shot evaluation of the trained models on the LAMBADA and WikiText103 datasets in Table 3. For more details on evaluation method- ology, see Appendix E. We observe the trend that increasing model s"
+        },
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b26",
+            "b28",
+            "b29"
+          ],
+          "quote": "sks. For fine- tuning, the BERT model is first initialized with the pre-trained parameters, and all of the param- eters are fine-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate fine-tuned models, even"
+        }
+      ],
+      "found_papers": [
+        "megatron",
+        "bert"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_vit_transformer_image",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "ViT 如何把 Transformer 从 NLP 迁移到图像识别？",
+      "papers": [
+        "p_57eb7647effa"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_57eb7647effa",
+          "block_ids": [
+            "b10",
+            "b11",
+            "b12"
+          ],
+          "quote": "ver, the picture changes if the models are trained on larger datasets (14M-300M images). We find that large scale training trumps inductive bias. Our Vision Transformer (ViT) attains excellent results when pre-trained at sufficient scale an"
+        }
+      ],
+      "found_papers": [
+        "vit"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_reformer_longformer_memory",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "Reformer 和 Longformer 分别靠什么把注意力的内存开销降下来？",
+      "papers": [
+        "p_f33df402c407",
+        "p_00771102f400"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_f33df402c407",
+          "block_ids": [
+            "b8",
+            "b9",
+            "b10",
+            "b11"
+          ],
+          "quote": "une these models on single machines? The above estimate includes only per-layer memory and input activations cost and does not take into account the following major sources of memory use in the Transformer. • Memory in a model withNlayers i"
+        },
+        {
+          "paper": "p_00771102f400",
+          "block_ids": [
+            "b2",
+            "b4"
+          ],
+          "quote": "limitation, we introduce the Longformer with an attention mechanism that scales linearly with sequence length, making it easy to process documents of thousands of tokens or longer. Longformer’s attention mechanism is a drop-in replacement f"
+        }
+      ],
+      "found_papers": [
+        "reformer",
+        "longformer"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_scaling_gpt3_params",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "GPT-3 的参数规模与 scaling laws 的结论如何对应？",
+      "papers": [
+        "p_9387136178c3",
+        "p_2c98718315d1"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_9387136178c3",
+          "block_ids": [
+            "b43",
+            "b44",
+            "b45"
+          ],
+          "quote": "l the above, we also train a series of smaller models (ranging from 125 million parameters to 13 billion parameters) in order to compare their performance to GPT-3 in the zero, one and few-shot settings. Broadly, for most tasks we find rela"
+        },
+        {
+          "paper": "p_2c98718315d1",
+          "block_ids": [
+            "b3",
+            "b5",
+            "b6",
+            "b7"
+          ],
+          "quote": "tudy empirical scaling laws for language model performance on the cross-entropy loss. The loss scales as a power-law with model size, dataset size, and the amount of compute used for training, with some trends spanning more than seven order"
+        }
+      ],
+      "found_papers": [
+        "gpt3",
+        "scaling"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_flash_longformer_attention",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "FlashAttention 与 Longformer 在注意力计算上的加速思路有何不同？",
+      "papers": [
+        "p_94db928f9476",
+        "p_00771102f400"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_94db928f9476",
+          "block_ids": [
+            "b10",
+            "b11"
+          ],
+          "quote": "ep learning such as PyTorch and Tensorflow do not allow fine-grained control of memory access. We propose FlashAttention, a new attention algorithm that computes exact attention with far fewer memory accesses. Our main goal is to avoid read"
+        },
+        {
+          "paper": "p_00771102f400",
+          "block_ids": [
+            "b2",
+            "b4"
+          ],
+          "quote": "limitation, we introduce the Longformer with an attention mechanism that scales linearly with sequence length, making it easy to process documents of thousands of tokens or longer. Longformer’s attention mechanism is a drop-in replacement f"
+        }
+      ],
+      "found_papers": [
+        "flash",
+        "longformer"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_t5_bart_texttotext",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "T5 与 BART 都用 text-to-text 框架，二者的预训练任务有何不同？",
+      "papers": [
+        "p_726220983df7",
+        "p_07f89969ed4f"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_726220983df7",
+          "block_ids": [
+            "b19",
+            "b21"
+          ],
+          "quote": " we evaluate on. We also introduce our approach for treating every problem as a text-to-text task and describe our “Colossal Clean Crawled Corpus” (C4), the Common Crawl-based data set we created as a source of unlabeled text data. We refer"
+        },
+        {
+          "paper": "p_07f89969ed4f",
+          "block_ids": [
+            "b18",
+            "b20",
+            "b22"
+          ],
+          "quote": "ntly strong perfor- mance across the full range of tasks we consider. BART is a denoising autoencoder that maps a corrupted document to the original document it was derived from. It is implemented as a sequence-to-sequence model with a bidi"
+        }
+      ],
+      "found_papers": [
+        "t5",
+        "bart"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_electra_gan_discriminator",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "ELECTRA 为什么被比作 GAN？它的判别器替换了 BERT 的什么模块？",
+      "papers": [
+        "p_1027fe244980",
+        "p_eb4a1c1f12c6"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_1027fe244980",
+          "block_ids": [
+            "b9",
+            "b10"
+          ],
+          "quote": "t when being fine-tuned on downstream tasks. We then pre-train the network as a discriminator that predicts for every token whether it is an original or a replacement. In contrast, MLM trains the network as a generator that predicts the ori"
+        },
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b11",
+            "b12",
+            "b13",
+            "b14"
+          ],
+          "quote": "sed only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the representation to fuse the left and the right context, which allows us to pre- train a deep bidirectional Transformer. In addi- tion"
+        }
+      ],
+      "found_papers": [
+        "electra",
+        "bert"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_albert_bert_sharing",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "ALBERT 相比 BERT-Base 在参数共享上做了什么改变？",
+      "papers": [
+        "p_cc0c091c450b",
+        "p_eb4a1c1f12c6"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_cc0c091c450b",
+          "block_ids": [
+            "b13",
+            "b14"
+          ],
+          "quote": "easing the parameter size of the vocabulary embeddings. The second technique is cross-layer parameter sharing. This technique prevents the parameter from growing with the depth of the network. Both techniques significantly reduce the number"
+        },
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b26",
+            "b28",
+            "b29"
+          ],
+          "quote": "sks. For fine- tuning, the BERT model is first initialized with the pre-trained parameters, and all of the param- eters are fine-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate fine-tuned models, even"
+        }
+      ],
+      "found_papers": [
+        "albert",
+        "bert"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_gpt3_bert_direction",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "GPT-3 与 BERT 的语言模型方向性有什么不同？",
+      "papers": [
+        "p_9387136178c3",
+        "p_eb4a1c1f12c6"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_9387136178c3",
+          "block_ids": [
+            "b36",
+            "b37"
+          ],
+          "quote": "ale. In this paper, we test this hypothesis by training a 175 billion parameter autoregressive language model, which we call GPT-3, and measuring its in-context learning abilities. Specifically, we evaluate GPT-3 on over two dozen NLP datas"
+        },
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b11",
+            "b12",
+            "b13",
+            "b14"
+          ],
+          "quote": "on to fuse the left and the right context, which allows us to pre- train a deep bidirectional Transformer. In addi- tion to the masked language model, we also use a “next se"
+        }
+      ],
+      "found_papers": [
+        "gpt3",
+        "bert"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_vit_imagenet_resnet",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "ViT 与 ResNet 在 ImageNet 上的对比结果如何？",
+      "papers": [
+        "p_57eb7647effa"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_57eb7647effa",
+          "block_ids": [
+            "b10",
+            "b11",
+            "b12"
+          ],
+          "quote": "ultiple image recognition benchmarks. In particular, the best model reaches the accuracy of8 8 . 5 5 \\%on ImageNet,9 0 . 7 2 \\%on ImageNet-ReaL,9 4 . 5 5 \\%on CIFAR-100, and7 7 . 6 3 \\%on the VTAB suite of 19 tasks."
+        }
+      ],
+      "found_papers": [
+        "vit"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_lora_gpt3_175b",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "LoRA 在 GPT-3 175B 上可训练参数的占比是多少？",
+      "papers": [
+        "p_4b97031c9294"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_4b97031c9294",
+          "block_ids": [
+            "b9",
+            "b10"
+          ],
+          "quote": "while keeping the pre-trained weights frozen, as shown in Figure 1. Using GPT-3 175B as an example, we show that a very low rank (i.e.,rin Figure 1 can be one or two) suffices even when the full rank (i.e.,d) is as high as 12,288, making Lo"
+        }
+      ],
+      "found_papers": [
+        "lora"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_bigbird_reformer_complexity",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "BigBird 与 Reformer 处理长上下文的计算复杂度有何差异？",
+      "papers": [
+        "p_5b5eeecf4c8a",
+        "p_f33df402c407"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_5b5eeecf4c8a",
+          "block_ids": [
+            "b9",
+            "b10"
+          ],
+          "quote": ". We systematically develop BIGBIRD, an attention mechanism whose complexity is linear in the number of tokens (Sec. 2). We take inspiration from graph sparsification methods and understand where the proof for expressiveness of Transformers"
+        },
+        {
+          "paper": "p_f33df402c407",
+          "block_ids": [
+            "b71",
+            "b72"
+          ],
+          "quote": "ht matrices throughout the model. Results are shown in Table 4. We do not apply LSH attention in this setting because examples are single sentences, and sentences tend to be relatively short. Our typical LSH attention configuration uses chu"
+        }
+      ],
+      "found_papers": [
+        "bigbird",
+        "reformer"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_t5_adafactor_bert_adam",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "T5 用的 Adafactor 与 BERT 用的 Adam 优化器有什么区别？",
+      "papers": [
+        "p_726220983df7",
+        "p_eb4a1c1f12c6"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_726220983df7",
+          "block_ids": [
+            "b68",
+            "b69",
+            "b70"
+          ],
+          "quote": " (Williams and Zipser, 1989) and a cross-entropy loss. For optimization, we use AdaFactor (Shazeer and Stern, 2018). At test time, we use greedy decoding (i.e. choosing the highest-probability logit at every timestep). We pre-train each mod"
+        },
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b176",
+            "b177",
+            "b178"
+          ],
+          "quote": "teps, which is approximately 40 epochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4,\\beta _ { 1 } = 0 . 9, \\beta _ { 2 } ~ = ~ 0 . 9 9 9, L2 weight decay of 0.01, learning rate warmup over the first 10,000 steps,"
+        }
+      ],
+      "found_papers": [
+        "t5",
+        "bert"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    },
+    {
+      "id": "kg_bert_roberta_masked_lm",
+      "category": "kg_multi",
+      "lang": "zh",
+      "question": "BERT 与 RoBERTa 的掩码语言建模在训练数据上的主要差异是什么？",
+      "papers": [
+        "p_eb4a1c1f12c6",
+        "p_62cbcc27247e"
+      ],
+      "expect": {
+        "kind": "answer",
+        "reference_answer": ""
+      },
+      "evidence": [
+        {
+          "paper": "p_eb4a1c1f12c6",
+          "block_ids": [
+            "b43",
+            "b44"
+          ],
+          "quote": "ws the existing literature on language model pre-training. For the pre-training corpus we use the BooksCorpus (800M words) (Zhu et al., 2015) and English Wikipedia (2,500M words). For Wikipedia we extract only the text passages and ignore l"
+        },
+        {
+          "paper": "p_62cbcc27247e",
+          "block_ids": [
+            "b11"
+          ],
+          "quote": "lternatives that lead to better downstream task performance; (2) We use a novel dataset, CC- NEWS, and confirm that using more data for pre- training further improves performance on down- stream tasks; (3) Our training improvements show tha"
+        }
+      ],
+      "found_papers": [
+        "bert",
+        "roberta"
+      ],
+      "authored_by": "script(四通道检索-GraphRAG 改造)",
+      "reviewed_by": "",
+      "reviewed_at": null,
+      "review_note": "草案：引文逐字取自块文本，但题目与证据未经人工复核——复核时请补 reference_answer 并核对每条引文。"
+    }
+  ]
+}

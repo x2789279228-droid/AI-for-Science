@@ -1,0 +1,291 @@
+{
+  "time": "2026-12-22",
+  "candidate": "Qwen/Qwen3-Embedding-8B (4096 维)",
+  "baseline": "doubao-embedding-vision (2048 维)",
+  "retrieval": {
+    "ark": {
+      "n": 86,
+      "recall_at5": 0.86,
+      "strict_recall_at5": 0.86,
+      "mrr_at5": 0.662,
+      "p50_ms": 15.3,
+      "p95_ms": 42.0
+    },
+    "qwen": {
+      "n": 86,
+      "recall_at5": 0.814,
+      "strict_recall_at5": 0.814,
+      "mrr_at5": 0.632,
+      "p50_ms": 17.6,
+      "p95_ms": 46.8
+    },
+    "paired": {
+      "wins": 8,
+      "losses": 17,
+      "ties": 61,
+      "sign_test_p": 0.1078
+    },
+    "checks": {
+      "recall_ge_base-0.01": false,
+      "strict_ge_base-0.01": false,
+      "mrr_ge_base-0.02": false
+    },
+    "adopt": false,
+    "wins": [
+      [
+        "cmp_nsp",
+        0,
+        4
+      ],
+      [
+        "fig_udl_gen",
+        2,
+        1
+      ],
+      [
+        "par_preln_warmup",
+        5,
+        4
+      ],
+      [
+        "sh_deberta_attention",
+        5,
+        2
+      ],
+      [
+        "sh_en_warmup",
+        2,
+        1
+      ],
+      [
+        "sh_megatron_parallel",
+        3,
+        2
+      ],
+      [
+        "sh_new_roberta_bsz",
+        2,
+        1
+      ],
+      [
+        "tb_bert_sst2",
+        2,
+        1
+      ]
+    ],
+    "losses": [
+      [
+        "cmp_sparse_attn",
+        2,
+        5
+      ],
+      [
+        "fig_electra1",
+        2,
+        3
+      ],
+      [
+        "fm_electra_minimax",
+        5,
+        0
+      ],
+      [
+        "mh_attn_mask",
+        2,
+        5
+      ],
+      [
+        "mh_electra_eff",
+        3,
+        4
+      ],
+      [
+        "mh_gpt3_icl",
+        4,
+        5
+      ],
+      [
+        "mh_longformer_arch",
+        1,
+        3
+      ],
+      [
+        "par_gpu",
+        4,
+        5
+      ],
+      [
+        "par_megatron_bert",
+        5,
+        0
+      ],
+      [
+        "sh_deberta_two",
+        3,
+        4
+      ],
+      [
+        "sh_en_const",
+        1,
+        2
+      ],
+      [
+        "sh_t5_adafactor",
+        5,
+        0
+      ],
+      [
+        "sh_xlnet_backbone",
+        1,
+        4
+      ],
+      [
+        "sh_xlnet_plm",
+        3,
+        0
+      ],
+      [
+        "sh_zh_layers",
+        1,
+        2
+      ],
+      [
+        "tb_roberta_8k",
+        1,
+        4
+      ],
+      [
+        "tb_scaling_nc",
+        5,
+        0
+      ]
+    ],
+    "by_category_ark": {
+      "compare": {
+        "n": 3,
+        "recall_at5": 0.667,
+        "strict_recall_at5": 0.667,
+        "mrr_at5": 0.5
+      },
+      "figure": {
+        "n": 16,
+        "recall_at5": 0.938,
+        "strict_recall_at5": 0.938,
+        "mrr_at5": 0.833
+      },
+      "figure_trap": {
+        "n": 4,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 1.0
+      },
+      "formula": {
+        "n": 8,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.838
+      },
+      "multi_hop": {
+        "n": 8,
+        "recall_at5": 0.875,
+        "strict_recall_at5": 0.875,
+        "mrr_at5": 0.635
+      },
+      "paraphrase": {
+        "n": 11,
+        "recall_at5": 0.727,
+        "strict_recall_at5": 0.727,
+        "mrr_at5": 0.423
+      },
+      "single_hop": {
+        "n": 30,
+        "recall_at5": 0.8,
+        "strict_recall_at5": 0.8,
+        "mrr_at5": 0.583
+      },
+      "table": {
+        "n": 6,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.7
+      }
+    },
+    "by_category_qwen": {
+      "compare": {
+        "n": 3,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.483
+      },
+      "figure": {
+        "n": 16,
+        "recall_at5": 0.938,
+        "strict_recall_at5": 0.938,
+        "mrr_at5": 0.854
+      },
+      "figure_trap": {
+        "n": 4,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 1.0
+      },
+      "formula": {
+        "n": 8,
+        "recall_at5": 0.875,
+        "strict_recall_at5": 0.875,
+        "mrr_at5": 0.812
+      },
+      "multi_hop": {
+        "n": 8,
+        "recall_at5": 0.875,
+        "strict_recall_at5": 0.875,
+        "mrr_at5": 0.498
+      },
+      "paraphrase": {
+        "n": 11,
+        "recall_at5": 0.636,
+        "strict_recall_at5": 0.636,
+        "mrr_at5": 0.405
+      },
+      "single_hop": {
+        "n": 30,
+        "recall_at5": 0.733,
+        "strict_recall_at5": 0.733,
+        "mrr_at5": 0.553
+      },
+      "table": {
+        "n": 6,
+        "recall_at5": 0.833,
+        "strict_recall_at5": 0.833,
+        "mrr_at5": 0.625
+      }
+    }
+  },
+  "rerank_shaped": {
+    "ark_pool_recall8": 0.8837,
+    "qwen_pool_recall8": 0.8953,
+    "ark_recall8": 0.7326,
+    "qwen_recall8": 0.7093,
+    "ark_mrr8": 0.4074,
+    "qwen_mrr8": 0.4107,
+    "paired": {
+      "n": 86,
+      "wins": 14,
+      "losses": 13,
+      "ties": 59,
+      "sign_test_p": 1.0,
+      "rr_diff_mean": 0.0033,
+      "rr_diff_ci95": [
+        -0.0356,
+        0.0423
+      ],
+      "significant": false,
+      "note": "差异不显著（p ≥ 0.05）"
+    },
+    "checks": {
+      "recall8_ge_base-0.01": false,
+      "mrr8_ge_base-0.02": true
+    },
+    "adopt": false
+  }
+}

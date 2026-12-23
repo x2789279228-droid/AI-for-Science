@@ -29,7 +29,7 @@ const opts = (over: Partial<ChatStreamOpts> = {}): ChatStreamOpts => ({
   selected: new Set<string>(),
   agent: "auto",
   docMode: "paper",
-  thinkEnabled: false,
+  thinkEffort: "off",
   conversationId: () => "conv_test",
   onGuardrail: vi.fn(),
   onMemoryBrief: vi.fn(),

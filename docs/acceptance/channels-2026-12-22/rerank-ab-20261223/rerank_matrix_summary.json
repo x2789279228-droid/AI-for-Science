@@ -1,0 +1,116 @@
+{
+  "axes": {
+    "ark": {
+      "control_no_rerank": {
+        "recall@8": 0.8837,
+        "recall@5": 0.8256,
+        "recall@1": 0.5581,
+        "mrr@8": 0.6771
+      },
+      "rows": {
+        "zhipu": {
+          "metrics": {
+            "recall@8": 0.7093,
+            "recall@5": 0.5814,
+            "recall@1": 0.2674,
+            "mrr@8": 0.3812
+          },
+          "degraded": 0,
+          "p50_ms": 424.3,
+          "p95_ms": 491.4
+        },
+        "bge": {
+          "metrics": {
+            "recall@8": 0.8023,
+            "recall@5": 0.7442,
+            "recall@1": 0.5233,
+            "mrr@8": 0.6176
+          },
+          "degraded": 0,
+          "p50_ms": 459.1,
+          "p95_ms": 589.1
+        },
+        "probge": {
+          "metrics": {
+            "recall@8": 0.8023,
+            "recall@5": 0.7442,
+            "recall@1": 0.5233,
+            "mrr@8": 0.6176
+          },
+          "degraded": 0,
+          "p50_ms": 470.8,
+          "p95_ms": 620.8
+        },
+        "qwen8": {
+          "metrics": {
+            "recall@8": 0.8721,
+            "recall@5": 0.814,
+            "recall@1": 0.6047,
+            "mrr@8": 0.6951
+          },
+          "degraded": 0,
+          "p50_ms": 835.5,
+          "p95_ms": 1030.8
+        }
+      },
+      "n": 86,
+      "pool_file": "D:\\传智杯\\_rr_trial\\pool_ark.json"
+    },
+    "bge": {
+      "control_no_rerank": {
+        "recall@8": 0.8256,
+        "recall@5": 0.7907,
+        "recall@1": 0.5698,
+        "mrr@8": 0.6602
+      },
+      "rows": {
+        "zhipu": {
+          "metrics": {
+            "recall@8": 0.6744,
+            "recall@5": 0.5465,
+            "recall@1": 0.2558,
+            "mrr@8": 0.3652
+          },
+          "degraded": 0,
+          "p50_ms": 447.0,
+          "p95_ms": 522.7
+        },
+        "bge": {
+          "metrics": {
+            "recall@8": 0.7907,
+            "recall@5": 0.7442,
+            "recall@1": 0.5116,
+            "mrr@8": 0.6087
+          },
+          "degraded": 0,
+          "p50_ms": 462.5,
+          "p95_ms": 567.4
+        },
+        "probge": {
+          "metrics": {
+            "recall@8": 0.7907,
+            "recall@5": 0.7442,
+            "recall@1": 0.5,
+            "mrr@8": 0.6048
+          },
+          "degraded": 0,
+          "p50_ms": 443.8,
+          "p95_ms": 596.0
+        },
+        "qwen8": {
+          "metrics": {
+            "recall@8": 0.8256,
+            "recall@5": 0.7674,
+            "recall@1": 0.593,
+            "mrr@8": 0.6705
+          },
+          "degraded": 0,
+          "p50_ms": 876.9,
+          "p95_ms": 1450.4
+        }
+      },
+      "n": 86,
+      "pool_file": "D:\\传智杯\\_rr_trial\\pool_bge.json"
+    }
+  }
+}

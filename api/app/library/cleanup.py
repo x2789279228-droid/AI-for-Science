@@ -9,6 +9,7 @@ from .. import cache, db
 from ..config import DATA_DIR
 from ..docir import load_docir
 from ..log import logger
+from ..rag.kg import build as kg_build
 
 # 论文的文件级派生物（与解析/导出模块的落盘位置同口径）：PyMuPDF 裁图 data/figures、
 # 译文导出件 data/exports（即 export.pdf_export.EXPORT_DIR）、MinerU 输出 data/parsing
@@ -16,10 +17,13 @@ _FIGURES_DIR = DATA_DIR / "figures"
 _EXPORTS_DIR = DATA_DIR / "exports"
 _PARSING_DIR = DATA_DIR / "parsing"
 
-# 带 paper_id 列的派生表（全部清；annotations 由注释路由懒建，库内可能不存在 → 删前探测）
+# 带 paper_id 列的派生表（全部清；annotations 由注释路由懒建，库内可能不存在 → 删前探测）。
+# kg_mentions / kg_papers / embed_ledger / media_vecs 按篇即时清；实体 / 边 / 社区是全库共享的
+# 派生，删除后由 _schedule_kg_build 全量重算（秒级），不留已删论文的节点。
 _DERIVED_TABLES = ("chunks", "chunks_fts", "chunks_fts_ctx", "chunks_fts_ctx_llm", "references",
                    "translations", "figure_descs", "formula_reads", "chunk_contexts",
-                   "citation_intents", "translation_exports", "annotations")
+                   "citation_intents", "translation_exports", "annotations",
+                   "kg_mentions", "kg_papers", "embed_ledger", "media_vecs")
 
 
 def _has_table(c, name: str) -> bool:
@@ -103,6 +107,14 @@ def remove_paper_files(paper_id: str, docir: dict | None = None, *paths: str) ->
         _unlink(path)
 
 
+def _schedule_kg_build() -> None:
+    """删除后后台重算实体图（实体 / 边 / 社区是全库共享的派生，按篇删不干净）。"""
+    try:
+        kg_build.schedule()
+    except Exception as e:  # noqa: BLE001 —— 图缺了按空图降级，删除本身已成功
+        logger.warning(f"实体图重算排队失败（论文已删除）: {e}", module="kg")
+
+
 def delete_paper(paper_id: str) -> dict:
     """硬删除（CRUD）：文件 + DocIR + 全部派生表（chunks/三张 FTS/引用/译文/图描述/公式读法/
     上下文句/引用意图/划线/导出审计）+ 双向 alert + 相关 diff + jobs + 版本链指针；
@@ -119,10 +131,13 @@ def delete_paper(paper_id: str) -> dict:
                   (paper_id, paper_id))
         c.execute("DELETE FROM version_diffs WHERE base_id=? OR target_id=?",
                   (paper_id, paper_id))
+        if _has_table(c, "graph_adj"):   # 文献关系邻接（引用 / 共引 / 共享实体 / 同社区）
+            c.execute("DELETE FROM graph_adj WHERE src=? OR dst=?", (paper_id, paper_id))
         c.execute("DELETE FROM jobs WHERE paper_id=?", (paper_id,))
         c.execute("UPDATE papers SET supersedes='' WHERE supersedes=?", (paper_id,))
         c.execute("UPDATE papers SET superseded_by='' WHERE superseded_by=?", (paper_id,))
         c.execute("DELETE FROM papers WHERE id=?", (paper_id,))
     remove_paper_files(paper_id, docir, paper["file_path"], paper["docir_path"])
     cache.bump_revision()   # 级联删除 → 列表/详情/图谱缓存失效
+    _schedule_kg_build()
     return {"deleted": paper_id, "title": paper["title"]}

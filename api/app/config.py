@@ -31,9 +31,72 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.1
     # 火山方舟 doubao-seed 系列默认开思考；QA 场景置 1 关闭（thinking={"type":"disabled"}）
     llm_thinking_disabled: bool = False
+    # 修复一轮#3（性能优化修复一轮.txt）：thinking/reasoning_effort 字段的下发能力。
+    # auto（默认）= doubao/volcano/ark/custom 端点下发（既往行为），deepseek/minimax 已知
+    # 不接受该字段的供应商跳过；on/off 强制。未知供应商按 auto 下发（兼容端点通常忽略
+    # 不认识的字段；400 时可用 off 快速排除该变量）。
+    llm_thinking_supported: str = "auto"
+    # 修复一轮#2：ReAct/tool-calling planner 决策调用同样默认关思考——P1 只覆盖了
+    # json_mode，tools 路径没有 json_mode 也没有 thinking 参数，默认配置（本机 .env
+    # 掩盖）下新部署会按供应商默认思考跑，planner 每轮多 1.5–2s。置 enabled 可回退
+    # （若 plan 质量测试显示推理确有收益）。
+    react_thinking: str = "disabled"
     # ChatGLM 式深度思考：仅 responder 流式调用启用（reasoning_content 经 SSE reasoning_delta
     # 下发）。置 0 全局熔断——无论前端每请求开关状态如何一律直出（结构化调用始终关闭思考）。
     llm_qa_thinking: bool = True
+
+    # P6（性能优化方针 12-23）：答案级缓存。同键（归一化问题+选文+模式+思考档+模型+
+    # 提示词版本+data_revision+memory_revision）重复问答 0 次 LLM；置 0 整体关闭。
+    answer_cache_enabled: bool = True
+    answer_cache_ttl_s: int = 86400        # 单条答案最长复用时长（默认 24h）
+    answer_cache_max_rows: int = 2000      # 表行数上限（写入时按 created_at 最旧先淘汰）
+    # P9 归因后第一优先动作：checkpoint 写异步化（专用 writer 线程 + WAL synchronous=NORMAL；
+    # 10 并发下 put/put_writes 串行化写通道占 1.5s/请求）。置 0 回退同步写。
+    checkpoint_async_writes: bool = True
+    # P4#2：fan_out 前按 steps 查询批量预热查询向量（命中 _query_vector 缓存，
+    # 每路 retrieve 不再各自串行调嵌入 API）。嵌入后端 off/失败时自动降级为无操作。
+    query_prefetch_enabled: bool = True
+    # P4#3：范围外确定性短路（你好/算术/写诗类 → 直接 chitchat 拒答，不检索不思考）。
+    # 默认关——方针要求先用金标验证误判率再改默认（误杀短问题比省几秒贵得多）。
+    oos_shortcircuit_enabled: bool = False
+    # P4#1：中文快路径（短中文单跳题规则直判 qa_single，跳过 Router/Planner LLM）。
+    # 已由 `scripts/eval_zh_fastpath.py` 对 goldset_core.json（112 题）离线校验：收紧
+    # 多子句（≥2 问号）后**危险误判率 0/112**（复杂题被误判单跳），达到方针门禁 →
+    # 启用默认开。置 0 可回退（中文题全走 Router LLM 旧行为）。
+    zh_fastpath_enabled: bool = True
+    # P7#2（性能优化方针 12-23）：简报预热从固定 600s 全量改事件驱动——新论文入库/
+    # 新记忆写入触发 schedule_warm（防抖合并），worker 轮只按 fallback_ticks 低频兜底。
+    # 默认关（既往每轮全量预热行为逐字不变）；开的前提是接线点覆盖全触发源 + 兜底防陈旧。
+    memory_event_warm_enabled: bool = False
+    memory_warm_debounce_s: float = 1.0     # 触发合并窗（一次问答连写多条事件只热一次）
+    memory_warm_cooldown_s: int = 120       # 同 key 两次真实预热的最小间隔
+    memory_warm_fallback_ticks: int = 6     # 事件模式下每 N 轮仍做一次全量兜底扫描
+    # P10#1（性能优化方针 12-23）：稳定 chunk key——c_ + sha1(paper_id + sorted(block_ids)
+    # + text_hash)，同输入重索引 id 不漂（增量 upsert/锚点复用的前提，方针②）。
+    # 默认关（既往 uuid 行为逐字不变）。方针风险条：迁移必须先在库副本上验证锚点不漂，
+    # 过线后才开——本仓 25 篇小库无 541 页副本基线，编码先行、默认留关。
+    stable_chunk_keys_enabled: bool = False
+    # P10#3：三列嵌入（text/text_index/llm_text）跨列去重——相同文本只嵌一次再映射回
+    # 各列（嵌入对同文本输出同向量，结果等价、请求数按重复率下降；none 档三列同文，
+    # 收益最大）。默认关（既往逐列独立调用不变，回归口径零影响）。
+    embed_dedup_enabled: bool = False
+    embed_batch_size: int = 8            # API 后端单批条数（方舟上限 10，默认维持既往 8）
+    # P10#4：论文级并行索引（方针：并行度放论文级 2–4 篇，**不放 chunk 级**；每篇的
+    # chunks+三张 FTS 影子行仍在其 index_chunks 单写事务内完成——删插原子性不变）。
+    # 默认关 = 串行逐篇，与既往逐字一致。
+    paper_parallel_index_enabled: bool = False
+    paper_parallel_workers: int = 2      # 论文级并发度（钳制 1–4，方针上限）
+    # P9 归因动作2（p95 保护闸）：chat/resume worker 有界并发。超上限的请求先在请求线程
+    # 里短暂排队（不占 worker 名额），排队超时返回 429 + Retry-After。依据：TestClient/
+    # uvicorn 同进程下无上限 daemon 线程会把内存与 GIL 争用放大成雪崩。默认 8；置 0 =
+    # 关闭闸门（回到无界 daemon 线程的旧行为）。
+    chat_worker_limit: int = 8
+    chat_queue_wait_s: float = 1.5      # 满闸后最长排队秒数（0 = 不排队直接 429）
+    chat_retry_after_s: int = 2         # 429 的 Retry-After 建议秒数
+    # P9 归因动作3（prepare_chat 去排队）：probe_doc_scope 探查与隐式全库清单的进程内
+    # 短缓存（键含 data_revision，重新解析/增删文档自动失效）。归因实测 probe=160ms 挡在
+    # SSE 之前、并发 prepare_chat 24→254ms。置 0 = 关闭缓存回到每请求重探。
+    probe_cache_ttl_s: int = 60
 
     # Embedding / Rerank
     embedding_api_key: str = ""
@@ -43,10 +106,40 @@ class Settings(BaseSettings):
     rerank_api_key: str = ""
     rerank_base_url: str = "https://api.siliconflow.cn/v1"
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    # 重排多通道路由（2026-12-23 重排 A/B 采纳后的用户决定；docs/acceptance/channels-2026-12-22/rerank-ab-20261223/）：
+    # 非深度思考 = 快通道 rerank_model（免费档），失败兜底 rerank_fallback_model（Pro 档，同底模更稳）；
+    # 深度思考问答 = rerank_thinking_model（Qwen3-Reranker-8B，质量最优但慢 ~2×，深度思考链路可接受）。
+    # 两个字段留空 = 单模型旧行为（fallback/thinking 路由不生效）。
+    rerank_fallback_model: str = ""
+    rerank_thinking_model: str = ""
     # 重排输入侧开关（docs/检索层小改-方案.md §三.3；默认=旧版行为，A/B 证实有效才打开）
     rerank_doc_context: bool = False   # 重排输入每块前加「论文标题 › 章节路径」
     rerank_doc_chars: int = 1200       # 重排输入截断字符数
+    # P8（性能优化方针 12-23）：重排条件化闸门。auto（默认）= 融合候选 ≤ 目标 top_k(8)
+    # 时跳过重排（只改顺序不改召回，纯花 460–835ms）；on = 恒重排（旧行为）；
+    # off = 一律不重排（12-23 矩阵：不重排 recall@8 0.8837 > bge 0.8023）。
+    rerank_mode: str = "auto"
     summary_rrf_weight: float = 1.0    # kind=summary 章节概览块融合后乘权（1.0=不加权）
+    # 四通道检索（稀疏 · 稠密 · 图 · 视觉）：视觉引擎独立配置——多模态图像向量与视觉查询
+    # 向量走这一组；三项留空 = 逐项回退到上面的文本引擎三项（旧的单引擎配置行为不变）
+    vision_embedding_base_url: str = ""
+    vision_embedding_api_key: str = ""
+    vision_embedding_model: str = ""
+    # 视觉通道（通道 4）：默认关——A/B 过预注册判定线才改默认
+    # （docs/四通道检索与GraphRAG-改造清单.md）
+    visual_channel_enabled: bool = False
+    visual_channel_weight: float = 0.5
+    visual_scope: str = "figure,table"   # 参与视觉索引的块类型：figure | table | formula
+    # 实体图（GraphRAG 层 2）：二档 LLM 抽取（每篇 1 次调用，按卡片签名缓存）；关 = 纯规则词表
+    kg_llm_extract: bool = True
+    # 图通道（通道 3）块级：查询 → 实体链接 → 实体提及块；默认关（同上，A/B 过线才改默认）
+    kg_search_enabled: bool = False
+    kg_channel_weight: float = 0.5
+    # 图通道篇级：种子论文沿文献关系扩展出的论文先验，接入隐式全库的范围收窄；默认关
+    kg_paper_prior_enabled: bool = False
+    kg_edge_kinds: str = "entity,cites,cocites,shares_entities,same_community"
+    # 稀疏通道的学习型稀疏子路——预留位：嵌入端点返回词权重时再实现；当前置 1 无效果（通道 1 维持 BM25）
+    sparse_nn_enabled: bool = False
 
     # 多模态兜底
     dashscope_api_key: str = ""
@@ -84,6 +177,12 @@ class Settings(BaseSettings):
 
     # 运行时
     daily_llm_limit: int = 2000
+    # P7#4（性能优化方针 12-23）：后台类调用的**分模块**每日预算 + 告警（全局闸 daily_llm_limit
+    # 之外的细粒度防护——11-29 曾出现 briefing 单日 2,023 次高于问答调用）。格式
+    # "module=limit,…"，未列出的模块不受细粒度限制；置空串关闭。超限：拒绝该模块调用 +
+    # 当日记一次 logger 告警，/health 的 llm.budget.bg 暴露 used/limit。
+    # 默认 health_ping=600（端点黑洞时 30s 一轮的探测封顶）、briefing=400（预热判卷）。
+    bg_llm_budget: str = "health_ping=600,briefing=400"
     api_port: int = 8000
     # L4 语义支持 judge（verify.py）：批量一次调用判 claim 能否被证据推出；0 关闭
     semantic_judge: bool = True

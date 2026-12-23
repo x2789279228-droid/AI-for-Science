@@ -1,0 +1,94 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/传智杯/scholar-agent/web[39m
+
+ [32m✓[39m features/graph/__tests__/use-graph-data.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-block-jump.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m features/copilot/__tests__/use-copilot.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-ref-nav.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m features/library/__tests__/use-library.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 115[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/use-chat-stream.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-pane-sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-graph-canvas.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-time-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/use-graph-insights.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-full-text-search.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32m✓[39m features/discover/__tests__/use-discover.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 187[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-selection-annotate.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 285[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reader-translate.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 565[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-docir.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 945[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reading-pos.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-reader-shortcuts.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/use-confirm-dialog.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/kgProject.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m lib/__tests__/canvas-palette.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m lib/__tests__/health-trend.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m lib/__tests__/sse.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+[90mstderr[2m | features/graph/__tests__/use-kg-data.test.ts[2m > [22m[2museKgData 实体图数据域[2m > [22m[2m激活后按所选论文拉载荷并投影；未选论文 = 全库（不带参数）
+[22m[39mWarning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\传智杯\scholar-agent\web\node_modules\.pnpm\@testing-library+react@16.3_36c895ba98c9458c7e0e5cad659e6ae5\node_modules\@testing-library\react\dist\pure.js:337:5)
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\传智杯\scholar-agent\web\node_modules\.pnpm\@testing-library+react@16.3_36c895ba98c9458c7e0e5cad659e6ae5\node_modules\@testing-library\react\dist\pure.js:337:5)
+
+[90mstderr[2m | features/graph/__tests__/use-kg-data.test.ts[2m > [22m[2museKgData 实体图数据域[2m > [22m[2m同一论文集合切走再切回不清屏；集合变化 → 清载荷与选中实体后重拉
+[22m[39mWarning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\传智杯\scholar-agent\web\node_modules\.pnpm\@testing-library+react@16.3_36c895ba98c9458c7e0e5cad659e6ae5\node_modules\@testing-library\react\dist\pure.js:337:5)
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\传智杯\scholar-agent\web\node_modules\.pnpm\@testing-library+react@16.3_36c895ba98c9458c7e0e5cad659e6ae5\node_modules\@testing-library\react\dist\pure.js:337:5)
+
+ [32m✓[39m features/graph/__tests__/use-kg-data.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/stream-acc.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m lib/__tests__/storage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m lib/__tests__/tm-stats.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m features/reader/__tests__/pure.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m lib/__tests__/api-surface.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/dynamics.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m features/chat/__tests__/chat-history.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m features/graph/__tests__/node-label.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m components/chat/__tests__/chat-shared.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m32 passed[39m[22m[90m (32)[39m
+[2m      Tests [22m [1m[32m234 passed[39m[22m[90m (234)[39m
+[2m   Start at [22m 19:51:31
+[2m   Duration [22m 7.04s[2m (environment 77%, setup 16%, tests 5%, worker 1%, import 1%, transform 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 32 times[39m[2m · 56.39s total, 77% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+vitest exit=0

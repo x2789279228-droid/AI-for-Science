@@ -6,12 +6,18 @@ from ...llm import client as llm
 from ...llm.prompts import resolve as _resolve
 from ...rag.answering import validate_citations
 from ...rag.indexing import hybrid_search
+from ...rag.kg import communities as _kg_communities
 from ...rag.verify import verify_claims
 from ..tools import _citation_graph
-from . import common
+from . import common, dynamics
 
 # 原 insights.py 1043 行常量（区段切分线前，归属 survey）
 _SURVEY_SECTIONS = ["背景与问题", "时间线与演进", "方法族（社区）", "基石与边缘", "开放问题"]
+# 图谱动态化数据块只注入这两节：时间线 / 方法族需要真实的演化事实，其余节只看证据
+_DYNAMICS_SECTIONS = ("时间线与演进", "方法族（社区）")
+# 实体社区（GraphRAG 层 3，按实体共现划分）的计算事实只进「方法族」：只给标签 / 规模 / 论文数 /
+# 年份这类算得出来的事实——LLM 生成的社区摘要正文不进综述 prompt
+_KG_FACTS_SECTION = "方法族（社区）"
 from .future import llm_claims_safe
 
 
@@ -42,7 +48,8 @@ def survey(paper_ids: list[str], *, progress=None) -> dict:
     LLM 不可用 → 结构化骨架 + 图谱客观数据如实交付（不冒充综述正文）。"""
     if len(paper_ids) < 2:
         return {"error": "survey_needs_2_papers"}
-    graph = common.enrich(_citation_graph(paper_ids))
+    raw = _citation_graph(paper_ids)
+    graph = common.enrich(raw)
     nodes = graph.get("nodes", [])
     communities = graph.get("communities", [])
     years = sorted({n.get("year") for n in nodes if n.get("year")})
@@ -55,6 +62,22 @@ def survey(paper_ids: list[str], *, progress=None) -> dict:
              "external_count": graph.get("external_count", 0)}
     hits, pack = _evidence_pack(paper_ids)
     titles = pack["titles"]
+    # 图谱动态化：社区演化 / 研究谱系 / 主题爆发（计算结果，非文献证据）——
+    # 「时间线与演进」「方法族」两节据此写，而不是让模型凭年份跨度臆测演进
+    def pid(n: dict) -> str:
+        return n.get("paper_id") or n.get("id")     # enrich 产物 / 原料图的节点键
+    graph_titles = {pid(n): n.get("title", "") for n in nodes}
+    dyn = dynamics.compute(raw, {pid(n): n.get("year") for n in nodes},
+                           {pid(n): n.get("community", 0) for n in nodes}, list(paper_ids))
+    dyn_text = dynamics.dynamics_text(dyn, graph_titles)
+    # 实体社区（GraphRAG 层 3）：与所选论文有交集的社区的计算事实，只进「方法族」小节
+    kg_comms = _kg_communities.scoped_communities(paper_ids)
+    kg_facts = _kg_communities.facts_text(kg_comms)
+    stats["entity_communities"] = len(kg_comms)
+
+    def kg_block_for(name: str) -> str:
+        return f"\n\n<entity_communities>\n{kg_facts}\n</entity_communities>" \
+            if kg_facts and name == _KG_FACTS_SECTION else ""
 
     community_note = "；".join(
         f"社区{c['id']}（{c['size']} 篇）" for c in communities[:6]) or "单社区"
@@ -71,8 +94,15 @@ def survey(paper_ids: list[str], *, progress=None) -> dict:
     sections: list[dict] = []
     guardrails_all: list[str] = []
     if not llm.available():
-        skeleton = [f"## {name}\n\n{brief}\n\n（LLM 不可用：以上为图谱客观数据，综述正文待生成）"
-                    for name, brief in section_briefs.items()]
+        # 骨架同样附上计算得到的动态数据（客观结果，不冒充综述正文）
+        def brief(name: str) -> str:
+            extra = f"\n\n{dyn_text}" if dyn_text and name in _DYNAMICS_SECTIONS else ""
+            if kg_facts and name == _KG_FACTS_SECTION:
+                extra += f"\n\n{kg_facts}"
+            return section_briefs[name] + extra
+
+        skeleton = [f"## {name}\n\n{brief(name)}\n\n（LLM 不可用：以上为图谱客观数据，综述正文待生成）"
+                    for name in _SURVEY_SECTIONS]
         return {"sections": [{"title": n, "content": c, "claims": [], "anchors": {}}
                              for n, c in zip(_SURVEY_SECTIONS, skeleton)],
                 "stats": stats, "guardrails": ["llm_unavailable_skeleton"],
@@ -83,11 +113,13 @@ def survey(paper_ids: list[str], *, progress=None) -> dict:
             progress(name)
         system, pv = _resolve("insights", "system_survey",
                               "你是领域综述作者。只写证据支撑的事实，每论断带 [E#] 引用。")
+        dyn_block = (f"\n\n<dynamics>\n{dyn_text}\n</dynamics>"
+                     if dyn_text and name in _DYNAMICS_SECTIONS else "")
         res = llm.chat(
             [{"role": "system", "content": system},
              {"role": "user", "content":
                  f"综述小节：{name}\n小节要点：{section_briefs[name]}\n\n"
-                 f"<evidence>\n{pack['context'][:6000]}\n</evidence>\n"
+                 f"<evidence>\n{pack['context'][:6000]}\n</evidence>{dyn_block}{kg_block_for(name)}\n"
                  f"请写出该小节内容。"}],
             temperature=0.2, max_tokens=700, module="survey",
             audit_prompt=f"survey:{name}", prompt_version=pv)

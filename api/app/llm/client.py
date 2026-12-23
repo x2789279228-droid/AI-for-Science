@@ -13,12 +13,37 @@ import time
 from collections.abc import Callable, Generator
 from typing import Any
 
-import httpx
+import httpx as _httpx
 
-from .. import db
+from .. import db, httppool
 from ..config import settings
 
 log = logging.getLogger("meridian.llm")
+
+
+class _PoolHttp:
+    """P5：把 chat/stream_chat 的传输层从「每次新建连接」切到进程级共享 `httpx.Client`。
+
+    保持模块内 `httpx.post` / `httpx.stream` 的调用与 monkeypatch 面完全不变——本类的
+    `post`/`stream` 委托共享池，其余属性（Timeout / HTTPStatusError / TimeoutException /
+    TransportError 等）透传真实 httpx 模块。既拿到 keep-alive 复用（省 0.5–2s/轮远程 TLS
+    握手），又不动一处既有测试。
+    """
+
+    def __init__(self, real) -> None:
+        self._real = real
+
+    def post(self, url, **kw):
+        return httppool.get().post(url, **kw)
+
+    def stream(self, method, url, **kw):
+        return httppool.get().stream(method, url, **kw)
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
+
+
+httpx = _PoolHttp(_httpx)
 
 # 连接 / 写 / 取池各自短超时，只有读超时跟随调用方的 timeout：此前传单个浮点数，
 # 连接超时也等于读超时（120~180s）——端点黑洞（防火墙丢包）时每次尝试先在 connect 上
@@ -73,6 +98,68 @@ def daily_usage() -> dict:
                 "used": _daily["count"] if _daily["day"] == time.strftime("%Y-%m-%d") else 0}
 
 
+# ---- P7#4（性能优化方针 12-23）：后台类调用分模块每日预算 + 告警 ----
+#
+# 全局 daily_llm_limit 挡不住「单一后台模块吃光额度」：11-29 briefing 单日 2,023 次高于
+# 问答调用量。这里按 module 细分配额（BG_LLM_BUDGET="health_ping=600,briefing=400"）：
+# 超限后该模块当日直接拒绝，并当日记一次告警——正是方针第 4 条要的「预算 + 告警」。
+# 与全局闸同口径：单进程、本地日期分桶，重启清零（防失控闸，不是计费系统）。
+
+_bg_lock = threading.Lock()
+_bg_daily: dict[str, Any] = {"day": "", "counts": {}, "warned": set()}
+
+
+def _bg_budget_limits() -> dict[str, int]:
+    out: dict[str, int] = {}
+    for part in (settings.bg_llm_budget or "").split(","):
+        mod, sep, num = part.partition("=")
+        if not sep:
+            continue
+        try:
+            lim = int(num)
+        except ValueError:
+            continue
+        if lim > 0:
+            out[mod.strip().lower()] = lim
+    return out
+
+
+def _bg_budget_take(module: str) -> bool:
+    """取一枚该模块当日名额；未配置预算的模块恒放行。超限返回 False 并当日告警一次。"""
+    limits = _bg_budget_limits()
+    mod = (module or "").strip().lower()
+    if mod not in limits:
+        return True
+    day = time.strftime("%Y-%m-%d")
+    with _bg_lock:
+        if _bg_daily["day"] != day:
+            _bg_daily["day"], _bg_daily["counts"], _bg_daily["warned"] = day, {}, set()
+        used = int(_bg_daily["counts"].get(mod, 0))
+        if used >= limits[mod]:
+            if mod not in _bg_daily["warned"]:
+                _bg_daily["warned"].add(mod)
+                log.warning(f"[P7 告警] LLM 后台模块 {mod} 当日预算用尽（{used}/{limits[mod]}），"
+                            f"今日其余调用将被拒绝（BG_LLM_BUDGET 可调）")
+            return False
+        _bg_daily["counts"][mod] = used + 1
+        return True
+
+
+def bg_usage() -> dict:
+    """分模块预算占用（/api/health 展示 + 回归断言用）。"""
+    limits = _bg_budget_limits()
+    day = time.strftime("%Y-%m-%d")
+    with _bg_lock:
+        counts = dict(_bg_daily["counts"]) if _bg_daily["day"] == day else {}
+    return {"limits": limits, "used": {m: counts.get(m, 0) for m in limits}}
+
+
+def reset_bg_budget() -> None:
+    """测试/运维钩子：清空当日计数与告警位。"""
+    with _bg_lock:
+        _bg_daily["day"], _bg_daily["counts"], _bg_daily["warned"] = "", {}, set()
+
+
 class LLMResult(dict):
     @property
     def ok(self) -> bool:
@@ -87,6 +174,23 @@ class LLMResult(dict):
 
 def _endpoint() -> tuple[str, str, str] | None:
     return settings.llm_endpoint
+
+
+# 修复一轮#3（性能优化修复一轮.txt）：thinking/reasoning_effort 是火山方舟 doubao-seed 的
+# 方言字段，README 声明支持的 DeepSeek/MiniMax 等兼容端点未必接受（轻则忽略、重则 400）。
+# LLM_THINKING_SUPPORTED=auto（默认）：已知不接受的供应商跳过，doubao/custom 维持下发；
+# on/off 强制。被跳过时供应商按自身默认行为（这些模型本就没有默认思考问题）。
+_THINKING_UNSUPPORTED_PROVIDERS = {"deepseek", "minimax"}
+
+
+def _thinking_field_supported() -> bool:
+    v = (settings.llm_thinking_supported or "auto").strip().lower()
+    if v in ("1", "true", "on", "yes"):
+        return True
+    if v in ("0", "false", "off", "no"):
+        return False
+    return (settings.llm_provider or "").strip().lower() \
+        not in _THINKING_UNSUPPORTED_PROVIDERS
 
 
 def chat(messages: list[dict], model: str = "", temperature: float | None = None,
@@ -118,6 +222,13 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
             _audit_safe(module=module, question=audit_prompt[:200], prompt=audit_prompt,
                         guardrail="daily_llm_limit_exceeded", prompt_version=prompt_version)
         return LLMResult(text="", error="daily_llm_limit_exceeded")
+    # P7#4：分模块每日预算（BG_LLM_BUDGET）。探测虽 audit=False 仍计入各自模块名额——
+    # 封顶的正是「端点黑洞时每 30s 一轮」的探测风暴本身。未配置该模块则恒放行。
+    if not _bg_budget_take(module):
+        if audit:
+            _audit_safe(module=module, question=audit_prompt[:200], prompt=audit_prompt,
+                        guardrail=f"bg_budget_exceeded:{module}", prompt_version=prompt_version)
+        return LLMResult(text="", error=f"bg_budget_exceeded:{module}")
     base_url, api_key, default_model = ep
     model = model or default_model
     payload: dict[str, Any] = {
@@ -129,13 +240,23 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
-    if thinking == "disabled":
-        payload["thinking"] = {"type": "disabled"}
-    elif thinking == "enabled":
-        payload["thinking"] = {"type": "enabled"}
-    elif thinking is None and settings.llm_thinking_disabled:
-        # 火山方舟 doubao-seed 系列：关闭默认思考模式（其他兼容端点忽略/需容忍该字段）
-        payload["thinking"] = {"type": "disabled"}
+    # P1（性能优化方针 12-23）：结构化调用默认关思考。json_mode 的判卷/抽取/路由
+    # 类任务实测带思考 2.5s vs 关闭 0.8s，每轮 3–5 次结构化调用省 3–8s。
+    # 优先级：显式 thinking > json_mode 强制 disabled > 全局开关；需要推理的结构化
+    # 任务（个别规划/判定）由调用方显式传 thinking="enabled" 放行，不一刀切。
+    if _thinking_field_supported():   # 修复一轮#3：供应商能力门（见 _thinking_field_supported）
+        if thinking == "disabled":
+            payload["thinking"] = {"type": "disabled"}
+        elif thinking == "enabled":
+            payload["thinking"] = {"type": "enabled"}
+        elif json_mode:
+            payload["thinking"] = {"type": "disabled"}
+        elif settings.llm_thinking_disabled:
+            # 火山方舟 doubao-seed 系列：关闭默认思考模式（其他兼容端点忽略/需容忍该字段）
+            payload["thinking"] = {"type": "disabled"}
+    # 仅结构化强制关思考这一情形入审计标记（P1 验收口径），其余沿用既有 guardrail 不动
+    _thinking_tag = ("off_structured"
+                     if (json_mode and thinking is None and _thinking_field_supported()) else "")
     if tools:
         # Function Calling：tool_choice 缺省即 auto（各兼容端点支持面最大的取值）
         payload["tools"] = tools
@@ -166,7 +287,10 @@ def chat(messages: list[dict], model: str = "", temperature: float | None = None
                             prompt_tokens=usage.get("prompt_tokens", 0),
                             completion_tokens=usage.get("completion_tokens", 0),
                             latency_ms=int((time.time() - t0) * 1000),
-                            guardrail=f"llm_retry:{retried}" if retried else "",
+                            guardrail=", ".join(x for x in (
+                                f"llm_retry:{retried}" if retried else "",
+                                f"thinking={_thinking_tag}" if _thinking_tag else "",
+                            ) if x),   # P1：off_structured 标记入审计，qa_logs 可直接聚合确认收益
                             prompt_version=prompt_version)
             return LLMResult(text=text, model=model,
                              prompt_tokens=usage.get("prompt_tokens", 0),
@@ -241,6 +365,7 @@ def chat_json_validated(messages: list[dict], model_cls: Any, *, retries: int = 
 def stream_chat(messages: list[dict], model: str = "", temperature: float | None = None,
                 max_tokens: int = 2048, module: str = "", audit_prompt: str = "",
                 prompt_version: str = "", thinking: bool = False,
+                reasoning_effort: str = "", audit_note: str = "",
                 on_reasoning: Callable[[str], None] | None = None,
                 should_stop: Callable[[], bool] | None = None,
                 on_close: Callable[[dict], None] | None = None) -> Generator[str, None, None]:
@@ -248,9 +373,13 @@ def stream_chat(messages: list[dict], model: str = "", temperature: float | None
 
     传入 module 时在流结束（finally）落一条 qa_logs 审计（guardrail=stream），
     让主问答路径的 prompt 版本号也可审计——此前流式路径不落审计，是审计盲区。
-    thinking=True 显式启用深度思考（火山方舟 doubao-seed：payload thinking={"type":"enabled"}），
-    思维链经 delta.reasoning_content 返回、由 on_reasoning 回调逐段交付调用方（不进正文流）；
-    thinking=False 维持既有行为（尊重 llm_thinking_disabled 全局关闭）。content 产出完全不变。
+    thinking=True 显式启用深度思考（火山方舟 doubao-seed：payload thinking={"type":"enabled"}）；
+    思维链经 delta.reasoning_content 返回、由 on_reasoning 回调逐段交付调用方（不进正文流）。
+    P2 修复（性能优化方针 12-23）：thinking=False 时**显式写** {"type":"disabled"}——
+    旧实现只有全局 llm_thinking_disabled=True 才写，默认配置下用户关掉「深度思考」
+    并不等于真关掉，模型仍按供应商默认思考（单跳首字 25.8s 的主因之一）。
+    reasoning_effort："low" 等档位随 enabled 下发（供应商不识别则忽略）；空=不带。
+    audit_note：附加进审计 guardrail 的标记（如 effort=auto→low），供 qa_logs 归因。
     should_stop：逐 SSE 行检查的协作取消（用户停止生成）——思维链与正文阶段都即时生效，
     命中即提前断流（已产出部分保留，finally 审计照常）。
     on_close：流收尾回调，finally 恒调一次 on_close({"done": bool, "reason": str})——
@@ -280,13 +409,19 @@ def stream_chat(messages: list[dict], model: str = "", temperature: float | None
                "temperature": settings.llm_temperature if temperature is None else temperature,
                "max_tokens": max_tokens,
                "stream_options": {"include_usage": True}}   # 末块带 usage；不支持的端点忽略
-    if thinking:
-        payload["thinking"] = {"type": "enabled"}
-    elif settings.llm_thinking_disabled:
-        payload["thinking"] = {"type": "disabled"}
+    if _thinking_field_supported():   # 修复一轮#3：能力门——不支持的供应商整段跳过
+        if thinking:
+            payload["thinking"] = {"type": "enabled"}
+            if reasoning_effort:
+                payload["reasoning_effort"] = reasoning_effort
+        else:
+            # P2 修复：关闭思考必须显式下发 disabled——不写字段时 doubao-seed 系列
+            # 按供应商默认继续思考，全局开关掩盖下本机看不出，默认配置部署必翻车。
+            payload["thinking"] = {"type": "disabled"}
     t0 = time.time()
     parts: list[str] = []
     reasoning_chars = 0
+    ttft_ms = 0   # P2 验收口径：首个正文 delta 的到达时间（含思维链等待）
     usage: dict = {}
     stream_done = False
     stop_reason = "eof"   # 服务端断流/行耗尽且未见 [DONE] → 截断（on_close 如实上报）
@@ -318,6 +453,8 @@ def stream_chat(messages: list[dict], model: str = "", temperature: float | None
                             on_reasoning(rpiece)
                     piece = delta.get("content")
                     if piece:
+                        if ttft_ms == 0:
+                            ttft_ms = int((time.time() - t0) * 1000)
                         parts.append(piece)
                         yield piece
                 except Exception:  # noqa: BLE001, S112 —— 单块解析失败跳过，流不中断
@@ -337,7 +474,11 @@ def stream_chat(messages: list[dict], model: str = "", temperature: float | None
                             prompt_tokens=int(usage.get("prompt_tokens") or 0),
                             completion_tokens=int(usage.get("completion_tokens") or 0),
                             latency_ms=int((time.time() - t0) * 1000),
-                            guardrail=f"stream{f'(+R{reasoning_chars})' if reasoning_chars else ''}",
+                            guardrail=",".join(x for x in (
+                                f"stream(+R{reasoning_chars})" if reasoning_chars else "stream",
+                                f"ttft:{ttft_ms}ms" if ttft_ms else "",   # P2 验收：首字延迟入审计
+                                audit_note,                               # 如 effort=auto→low
+                            ) if x),
                             prompt_version=prompt_version)
             except Exception:  # noqa: BLE001, S110 —— 审计失败不影响已产出的流
                 pass
@@ -367,7 +508,9 @@ def available(force: bool = False) -> bool:
     """LLM 端点是否真正可用（真实 ping；成功 TTL 300s / 失败 TTL 30s + 探测前重试）。
 
     探测本身不落 qa_logs（audit=False）：每次一行、只有 1 个 token，真实库里已占审计表
-    约 1/6，还把 /api/metrics 的「LLM 调用次数」与 /audit 的版本分布一起污染。"""
+    约 1/6，还把 /api/metrics 的「LLM 调用次数」与 /audit 的版本分布一起污染。
+    修复一轮#5：qa_logs 里 health_ping 0 行只证明**审计关闭**、不证明**没有调用**——
+    真实调用量由本模块内存计数（probe_usage()），/api/health 的 llm.probe 透出。"""
     if not _endpoint():
         return False
     if not force and _ping_fresh(time.time()):
@@ -378,6 +521,8 @@ def available(force: bool = False) -> bool:
             return _ping_cache["ok"]
         ok = False
         for attempt in range(_PING_RETRIES + 1):
+            with _probe_lock:
+                _probe_stats["calls"] += 1
             res = chat([{"role": "user", "content": "ping"}], max_tokens=1, module="health_ping",
                        timeout=_PING_TIMEOUT, audit=False)
             ok = bool(res.get("text") or not res.get("error"))
@@ -385,9 +530,81 @@ def available(force: bool = False) -> bool:
                 break
             if attempt < _PING_RETRIES:
                 time.sleep(0.5)
+        with _probe_lock:
+            _probe_stats["last_ok"] = ok
+            _probe_stats["last_ts"] = time.time()
+            if not ok:
+                _probe_stats["fails"] += 1
         _ping_cache["ts"] = time.time()
         _ping_cache["ok"] = ok
         return ok
+
+
+# 修复一轮#5：health_ping 真实调用量的进程内观测（audit=False 后 qa_logs 不再可见）
+_probe_lock = threading.Lock()
+_probe_stats: dict[str, Any] = {"calls": 0, "fails": 0, "last_ok": None, "last_ts": 0.0}
+
+
+def probe_usage() -> dict:
+    with _probe_lock:
+        return dict(_probe_stats)
+
+
+def reset_probe_usage() -> None:
+    with _probe_lock:
+        _probe_stats.update(calls=0, fails=0, last_ok=None, last_ts=0.0)
+
+
+# ---- P7（性能优化方针 12-23）· 只读端点读缓存 + 后台刷新 ----
+#
+# /api/health 被前端侧栏每 6s 轮询。available() 虽有 TTL+单飞，但缓存过期的瞬间每个轮询
+# 请求都会同步等一次探测（最坏 3 次重试 × 8s）——黑洞端点下健康接口自身变成阻塞源。
+# available_cached() 承诺「永不挡请求」：立即返回当前缓存判定，过期时把刷新甩给后台
+# 单飞线程，本轮如实标注 stale（旧值），下一轮轮询自然拿到新值。
+
+_refresh_lock = threading.Lock()
+_refresh_active = False
+
+
+def _refresh_bg() -> None:
+    """后台单飞探测：同一时刻至多一个刷新线程（daemon，进程退出不受影响）。"""
+    global _refresh_active
+    with _refresh_lock:
+        if _refresh_active:
+            return
+        _refresh_active = True
+
+    def _run() -> None:
+        global _refresh_active
+        try:
+            available(force=True)
+        except Exception:  # noqa: BLE001, S110 —— 刷新失败下一轮再来
+            pass
+        finally:
+            with _refresh_lock:
+                _refresh_active = False
+
+    threading.Thread(target=_run, daemon=True, name="llm-avail-refresh").start()
+
+
+def available_cached() -> dict:
+    """读缓存的可用性判定（P7）：立即返回，绝不在请求线程里探测。
+
+    - 端点未配置：恒 unavailable（无探测可刷）；
+    - 缓存新鲜：返回缓存值 stale=False；
+    - 过期/冷启动：返回旧值（无旧值则 available=False）+ stale=True，并踢一次后台刷新。
+    """
+    if not _endpoint():
+        return {"available": False, "probed": False, "age_s": None, "stale": False}
+    now = time.time()
+    probed = _ping_cache["ts"] > 0
+    fresh = probed and _ping_fresh(now)
+    if not fresh:
+        _refresh_bg()
+    return {"available": bool(_ping_cache["ok"]) if probed else False,
+            "probed": probed,
+            "age_s": round(now - _ping_cache["ts"], 1) if probed else None,
+            "stale": not fresh}
 
 
 def parse_json(text: str) -> dict | None:

@@ -9,7 +9,7 @@
  * - UI 前置动作（清空输入框/收起范围弹层）留在调用方 onSubmit——原 ask() 开头的
  *   同步 setState 序列分两段后仍同批提交，渲染结果不变；
  * - opts 经 ref 每次渲染同步最新闭包——与原 ask 内联闭包读取 agent/docMode/
- *   thinkEnabled/selected/conversationId 的时机逐点等价；
+ *   thinkEffort/selected/conversationId 的时机逐点等价；
  * - final 后不重置 accRef（idx 保持有效），平滑队列在 final 定稿时清空。
  *
  * 2026-12 审查修复：
@@ -38,7 +38,9 @@ export interface ChatStreamOpts {
   selected: Set<string>;
   agent: string;
   docMode: "paper" | "general";
-  thinkEnabled: boolean;
+  // P2：思考档位（auto/off/low/deep）。thinking 布尔由 effort!=="off" 派生（后端仍以
+  // effort 为准；bool 仅保留旧字段兼容位）。
+  thinkEffort: string;
   conversationId: () => string;
   onGuardrail: (msg: string) => void;         // capHint（选文/截断提示）
   onMemoryBrief: (d: MemoryBriefEvent) => void;
@@ -63,7 +65,7 @@ export function useChatStream(opts: ChatStreamOpts) {
   const activeThreadRef = useRef("");      // 当前在跑的线程（ask 的末轮 / resumeTurn 的任意轮）
   const runAcRef = useRef<AbortController | null>(null);   // 当前在跑流的 AbortController（卸载即断）
   const island = useIsland();
-  // 每次渲染同步最新闭包——ask/resume 进入时读到的 selected/agent/thinkEnabled/
+  // 每次渲染同步最新闭包——ask/resume 进入时读到的 selected/agent/thinkEffort/
   // conversationId 与原内联闭包（当次渲染值）逐点等价。
   const optsRef = useRef<ChatStreamOpts>(opts);
   optsRef.current = opts;
@@ -243,6 +245,13 @@ export function useChatStream(opts: ChatStreamOpts) {
           });
         },
         memoryBrief: (d) => o.onMemoryBrief(d),   // 模块七：开场简报实时刷新（meta 后直发）
+        cacheHit: (d) => setTurns((t) => {       // P6：命中缓存 → 标注「缓存答案（数据版本 X）」
+          const c = [...t]; const i = c.length - 1;
+          if (c[i]) c[i] = { ...c[i],
+            cacheNote: `缓存答案 · 数据版本 ${d.data_revision ?? "?"}`
+              + (d.age_s != null ? ` · ${d.age_s}s 前` : "") };
+          return c;
+        }),
         trace: (card) => {
           if ((card.payload as { mode?: string } | undefined)?.mode === "pending_regen") {
             resetStreamed(accRef.current.idx);
@@ -283,7 +292,8 @@ export function useChatStream(opts: ChatStreamOpts) {
           emitsFinalToast(d, Math.round((performance.now() - t0) / 1000));
           adoptFinal((t) => t.length - 1, d);
         },
-      }, o.conversationId(), o.agent, o.docMode, o.thinkEnabled, ac.signal);
+      }, o.conversationId(), o.agent, o.docMode,
+        o.thinkEffort !== "off", ac.signal, o.thinkEffort);
       if (!gotFinal) {   // 流以 EOF 结束却没有 final：后端重启 / 代理断流
         flushNow();
         setTurns((t) => {

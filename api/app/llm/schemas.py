@@ -212,3 +212,67 @@ class DedupVerdict(BaseModel):
         if isinstance(v, str):
             return v.strip().lower() in ("true", "yes", "1", "是", "同族", "same")
         return bool(v)
+
+
+# ---- GraphRAG 层 2：文献实体图二档抽取（app/prompts/kg.yaml） ----
+
+_KG_TYPES = {"method": "method", "model": "model", "dataset": "dataset", "data": "dataset",
+             "task": "task", "metric": "metric", "other": "other"}
+_KG_RELATIONS = {"uses": "uses", "evaluated_on": "evaluated_on", "evaluated on": "evaluated_on",
+                 "evaluated-on": "evaluated_on", "evaluates_on": "evaluated_on",
+                 "compares": "compares", "compare": "compares", "compared_to": "compares",
+                 "proposes": "proposes", "propose": "proposes", "proposed": "proposes",
+                 "improves": "improves", "improve": "improves", "instance_of": "instance_of",
+                 "instance of": "instance_of", "is_a": "instance_of"}
+
+
+class KGEntity(BaseModel):
+    """文献实体：name 必填且非空；type / aliases 宽松入参（未知类型归 other，别名去重去空）。"""
+    name: str = Field(min_length=1)
+    type: str = "other"
+    aliases: list[str] = Field(default_factory=list)
+    description: str = ""
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _coerce_name(cls, v: object) -> str:
+        s = str(v or "").strip()
+        if not s:
+            raise ValueError("实体 name 不能为空")
+        return s
+
+    @field_validator("type", mode="before")
+    @classmethod
+    def _coerce_type(cls, v: object) -> str:
+        return _KG_TYPES.get(str(v or "").strip().lower(), "other")
+
+    @field_validator("aliases", mode="before")
+    @classmethod
+    def _coerce_aliases(cls, v: object) -> list[str]:
+        if isinstance(v, str):
+            v = [v]
+        if not isinstance(v, list):
+            return []
+        out: list[str] = []
+        for a in v:
+            s = str(a or "").strip()
+            if s and s not in out:
+                out.append(s)
+        return out[:12]
+
+
+class KGRelation(BaseModel):
+    """实体间类型化关系：两端名称必须非空；未知 relation 归 cooccur（调用方按共现处理）。"""
+    source: str = Field(min_length=1)
+    target: str = Field(min_length=1)
+    relation: str = "cooccur"
+
+    @field_validator("relation", mode="before")
+    @classmethod
+    def _coerce_relation(cls, v: object) -> str:
+        return _KG_RELATIONS.get(str(v or "").strip().lower(), "cooccur")
+
+
+class KGExtract(BaseModel):
+    entities: list[KGEntity] = Field(default_factory=list)
+    relations: list[KGRelation] = Field(default_factory=list)

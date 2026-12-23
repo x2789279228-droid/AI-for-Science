@@ -9,14 +9,27 @@
 审查批 #13：连接补 WAL + busy_timeout（与业务库同口径，多进程/并发写不再立刻
 locked）；新增 prune_checkpoints——终态会话的冗余 checkpoint 修剪（由 main 经
 memory worker 的维护钩子周期调用，CHECKPOINT_PRUNE=0 可关）。
+
+P9 归因（2026-12-23，docs/acceptance/p9-2026-12-23/p9_attribution.json）：10 并发下
+put/put_writes 每请求累计 ~1.6s（串行 6×放大，单连接 + 内部锁 + WAL fsync 竞争），
+是并发曲线第一放大器。落地 **AsyncCheckpointSaver**：put/put_writes 入队即返回，
+专用 writer 线程批量出队、用同一连接串行执行父类写体（`synchronous=NORMAL` 下每条
+commit 不再 fsync 等待）；读路径（get_tuple/list/delete_thread）与 run_stream 收尾
+先 flush()，保证 read-your-writes 与断点续跑语义。崩溃最坏丢约一个批量窗口
+（≤30ms）的尾步 checkpoint——续跑从上一条落盘点重放，节点幂等，语义既有。
+`CHECKPOINT_ASYNC_WRITES=0` 可整体回退同步写。
 """
 from __future__ import annotations
 
+import queue
 import sqlite3
+import threading
+import time
+from typing import Any
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from ..config import CHECKPOINT_DB_PATH
+from ..config import CHECKPOINT_DB_PATH, settings
 from ..log import logger
 
 _saver: SqliteSaver | None = None
@@ -24,6 +37,155 @@ _graph = None  # type: ignore[var-annotated]
 
 # chat_threads 终态：不再可能 resume（running|done|failed 之外预留 cancelled 口径）
 _TERMINAL_STATUSES = ("done", "failed", "cancelled")
+
+
+class AsyncCheckpointSaver(SqliteSaver):
+    """写路径异步化（P9 第一优先动作）：调用方线程只入队，writer 线程落库。
+
+    契约与不变量：
+    - 单队列 FIFO：同一轮问答（单线程）内 put/put_writes 的相对顺序 = 入队顺序；
+      不同 thread_id 的交错无所谓（行键不同）。
+    - `put()` 返回值由入队方**同步构造**（父类返回体只依赖入参 config/checkpoint，
+      与落库结果无关——见 langgraph SqliteSaver.put 源码）。
+    - 任何读（get_tuple/list）与进程收尾前先 `flush()`：pending 归零才继续，
+      read-your-writes 成立，断点续跑测试语义不变。
+    - 写异常只在 writer 线程记日志（checkpoint 少一条 = 续跑多退一步，节点幂等），
+      绝不把异常抛回已返回的调用方。
+    """
+
+    _BATCH_MAX = 64          # 单轮最多合并多少条
+    _BATCH_WINDOW_S = 0.03   # 出队合并窗口（无新项 30ms 即落库一批）
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        super().__init__(conn)
+        self._q: queue.Queue = queue.Queue()
+        self._stop = object()          # 哨兵（用对象身份判等）
+        self._pcond = threading.Condition()
+        self._pending = 0
+        self._closed = False
+        self._writer = threading.Thread(target=self._loop, daemon=True,
+                                        name="ckpt-writer")
+        self._writer.start()
+
+    # ---------- 写路径 ----------
+
+    def _enqueue(self, op: str, args: tuple, kwargs: dict) -> None:
+        if self._closed:   # 关停竞态兜底：直接同步写（宁可慢，不可丢）
+            getattr(SqliteSaver, op)(self, *args, **kwargs)
+            return
+        with self._pcond:
+            self._pending += 1
+            self._q.put((op, args, kwargs))
+
+    def put(self, config, checkpoint, metadata, new_versions):
+        self._enqueue("put", (config, checkpoint, metadata, new_versions), {})
+        # 与父类逐字同构的返回体（不触库）
+        return {
+            "configurable": {
+                "thread_id": config["configurable"]["thread_id"],
+                "checkpoint_ns": config["configurable"]["checkpoint_ns"],
+                "checkpoint_id": checkpoint["id"],
+            }
+        }
+
+    def put_writes(self, config, writes, task_id, task_path=""):
+        self._enqueue("put_writes", (config, writes, task_id, task_path), {})
+
+    # ---------- 读路径（先 flush 保 read-your-writes） ----------
+
+    def get_tuple(self, config):
+        self.flush()
+        return super().get_tuple(config)
+
+    def list(self, config, *, filter=None, before=None, limit=None):
+        self.flush()
+        return super().list(config, filter=filter, before=before, limit=limit)
+
+    def delete_thread(self, thread_id: str) -> None:
+        self.flush()
+        super().delete_thread(thread_id)
+
+    # ---------- 批处理循环 / flush / 关停 ----------
+
+    def _loop(self) -> None:
+        while True:
+            batch: list = []
+            item = self._q.get()
+            if item is self._stop:
+                self._finish(extra=batch)
+                return
+            batch.append(item)
+            deadline = time.monotonic() + self._BATCH_WINDOW_S
+            while len(batch) < self._BATCH_MAX:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                try:
+                    nxt = self._q.get(timeout=left)
+                except queue.Empty:
+                    break
+                if nxt is self._stop:
+                    self._finish(extra=batch)
+                    return
+                batch.append(nxt)
+            self._execute(batch)
+
+    def _execute(self, batch: list) -> None:
+        try:
+            for op, args, kwargs in batch:
+                try:
+                    getattr(SqliteSaver, op)(self, *args, **kwargs)
+                except Exception as e:  # noqa: BLE001 —— 单条失败不拖垮整批
+                    logger.warning(f"checkpoint 异步写失败（{op}，续跑将退到上一条落盘点）: "
+                                   f"{type(e).__name__}: {e}", module="checkpoint")
+        finally:
+            with self._pcond:
+                self._pending -= len(batch)
+                if self._pending <= 0:
+                    self._pending = 0
+                    self._pcond.notify_all()
+
+    def _finish(self, *, extra: list) -> None:
+        """关停：把当前批 + 队列剩余全部同步落库，pending 清零后退出线程。
+        （哨兵之后仍可能有 close() 前已入队的写，一条都不能吞。）"""
+        rest = list(extra)
+        while True:
+            try:
+                nxt = self._q.get_nowait()
+            except queue.Empty:
+                break
+            if nxt is not self._stop:
+                rest.append(nxt)
+        for op, args, kwargs in rest:
+            try:
+                getattr(SqliteSaver, op)(self, *args, **kwargs)
+            except Exception:  # noqa: BLE001, S110 —— 关停尽力而为
+                pass
+        with self._pcond:
+            self._pending = 0
+            self._pcond.notify_all()
+
+    def flush(self, timeout: float = 10.0) -> bool:
+        """等待 pending 全部落库。读路径/收尾调用；超时返回 False（不抛——观测语义）。"""
+        deadline = time.monotonic() + timeout
+        with self._pcond:
+            while self._pending > 0:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return False
+                self._pcond.wait(min(left, 0.2))
+            return True
+
+    def close(self) -> None:
+        """关停 writer 线程（lifespan 收尾）；之后写回退同步路径。"""
+        self._closed = True
+        self._q.put(self._stop)
+        self._writer.join(timeout=5.0)
+
+    def stats(self) -> dict[str, Any]:
+        with self._pcond:
+            return {"pending": self._pending, "alive": self._writer.is_alive(),
+                    "closed": self._closed}
 
 
 def get_saver() -> SqliteSaver:
@@ -35,15 +197,34 @@ def get_saver() -> SqliteSaver:
         # 写入频繁，裸连接在多线程下曾随机 locked）
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA busy_timeout=30000")
+        # P9：WAL 下 NORMAL 是官方安全档位（掉电不毁库，进程崩溃丢未提交页由 WAL 重放）；
+        # checkpoint 写高频小事务，FULL 的逐条 fsync 是并发写放大的直接成本
+        conn.execute("PRAGMA synchronous=NORMAL")
         # 临时存储走内存（与业务库同口径）。VACUUM（prune_checkpoints 的收尾）把整库拷进
         # 临时库，页缓存一溢出就要往系统临时目录写文件——环境里的 TMPDIR / TEMP 指向不存在的
         # 路径时（计划任务、bash 启动环境泄漏），生产实例每轮维护都报
         # 「VACUUM 失败 unable to open database file」：修剪删掉的页全留在文件里，
         # checkpoints.db 永远收不回来（日志里持续复现，文件停在 411MB）
         conn.execute("PRAGMA temp_store=MEMORY")
-        _saver = SqliteSaver(conn)
+        if settings.checkpoint_async_writes:
+            _saver = AsyncCheckpointSaver(conn)
+        else:
+            _saver = SqliteSaver(conn)
         _saver.setup()  # 建表（幂等）
     return _saver
+
+
+def close_saver() -> None:
+    """lifespan 关停钩子：flush 并停 writer 线程（幂等；同步 saver 无害）。"""
+    s = _saver
+    if s is None:
+        return
+    if isinstance(s, AsyncCheckpointSaver):
+        try:
+            s.close()
+        except Exception as e:  # noqa: BLE001 —— 关停尽力而为
+            logger.warning(f"checkpoint writer 关停异常: {type(e).__name__}: {e}",
+                           module="checkpoint")
 
 
 def get_graph():

@@ -12,9 +12,16 @@ import uuid
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
+from .. import cache as _cache
 from .. import db, threads_store
 from .. import sse as sse_mod
+from ..config import settings
 from .library import DOC_TYPES
+
+# P9 归因动作3（去排队）：请求前置链的两处进程内短缓存。键都经 rev_key 带上 data_revision
+# ——重新解析/上传/删除文档 bump 版本后自然失效，不会拿旧收窄结果污染新问题。
+_probe_cache = _cache.TTLCache(maxsize=128, ttl=float(settings.probe_cache_ttl_s or 0) or 60.0)
+_ids_cache = _cache.TTLCache(maxsize=8, ttl=float(settings.probe_cache_ttl_s or 0) or 60.0)
 
 
 class ChatBody(BaseModel):
@@ -26,7 +33,17 @@ class ChatBody(BaseModel):
     agent: str = "auto"         # Agent 指定：auto/reader/compare/graph/writer/viz（最高优先级）
     doc_mode: str = "paper"     # 双模式：paper（学术文献）| general（普通文档）——决定工具/意图白名单
     thinking: bool = True       # 深度思考（ChatGLM 模式）：responder 流式 reasoning_delta；全局可熔断
+    # P2（性能优化方针 12-23）：四态自适应思考。auto=按题面分档（简单题 off / 复杂题 low）；
+    # off/low/deep 显式指定；空串=旧前端只传 thinking bool（true→deep、false→off，行为不变）。
+    thinking_effort: str = ""
     use_memory: bool = True     # 模块七：记忆时间线注入 + memory_brief 开场简报开关
+
+    def resolved_thinking_effort(self) -> str:
+        """请求级思考档位的单一事实源（旧 bool 兼容迁移 + 非法值回退）。"""
+        e = (self.thinking_effort or "").strip().lower()
+        if e in ("auto", "off", "low", "deep"):
+            return e
+        return "deep" if self.thinking else "off"
 
 
 # 单次请求的选文 id 数上限：远高于实际参与检索的 8 篇，只为挡住把数万个 id 灌进 IN (...) 的构造请求
@@ -54,8 +71,45 @@ def probe_doc_scope(paper_ids: list[str], question: str,
             counts[pid] = counts.get(pid, 0) + 1
     if len(counts) < 2:
         return None
-    ranked = sorted(counts, key=lambda p: -counts[p])[:keep]
+    # 四通道检索 · 篇级图先验（开关默认关）：命中的论文沿引用 / 共引 / 共享实体 / 同社区互相加分，
+    # 彼此相关的命中论文排到无关命中论文之前——只重排命中的论文，不把零命中的论文拉进范围
+    # （零命中 = 这个问题在它里面检索不到证据）。kg_edge_kinds 里的 "entity" 是块级图通道的
+    # 实体共现，不是文献关系，这里不参与。
+    kinds = tuple(k for k in (s.strip() for s in settings.kg_edge_kinds.split(",")) if k != "entity")
+    if settings.kg_paper_prior_enabled and kinds:
+        ranked = indexing.rank_papers_with_prior(counts, paper_ids, keep, kinds)
+    else:
+        ranked = sorted(counts, key=lambda p: -counts[p])[:keep]
     return ranked if 0 < len(ranked) < len(paper_ids) else None
+
+
+def probe_doc_scope_cached(paper_ids: list[str], question: str) -> list[str] | None:
+    """P9 动作3：probe 结果按 (归一化问题, sorted(paper_ids), data_revision) 短缓存。
+
+    归因实测 probe=160ms 全花在 hybrid_search 同步往返，且演示场景同一问题常被重复提问
+    （P6 关缓存或不同思考档时仍会走到这里）。None（未收窄）同样缓存——负结果复用等价。
+    `PROBE_CACHE_TTL_S=0` 关闭。
+    """
+    if int(settings.probe_cache_ttl_s or 0) <= 0:
+        return probe_doc_scope(paper_ids, question)
+    key = _cache.rev_key("probe", question.strip().lower(), tuple(sorted(paper_ids)))
+    val, _age, _hit = _probe_cache.get_or_build(
+        key, lambda: probe_doc_scope(paper_ids, question))
+    return val
+
+
+def implicit_active_ids(doc_mode: str) -> list[str]:
+    """P9 动作3：隐式全库的 active 清单缓存（同 doc_mode + data_revision 内复用）。"""
+    if int(settings.probe_cache_ttl_s or 0) <= 0:
+        return [r["id"] for r in db.query(
+            "SELECT id FROM papers WHERE status='active' AND COALESCE(doc_type,'paper')=?",
+            (doc_mode,))]
+    val, _age, _hit = _ids_cache.get_or_build(
+        _cache.rev_key("implicit_ids", doc_mode),
+        lambda: [r["id"] for r in db.query(
+            "SELECT id FROM papers WHERE status='active' AND COALESCE(doc_type,'paper')=?",
+            (doc_mode,))])
+    return list(val)
 
 
 def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str], int]:
@@ -97,17 +151,16 @@ def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str],
         if mismatch:
             raise HTTPException(400, "选文同时包含学术文献与普通文档——请按模式分开提问")
     else:
-        # 隐式全库：只取当前模式的 active 文档
-        paper_ids = [r["id"] for r in db.query(
-            "SELECT id FROM papers WHERE status='active' AND COALESCE(doc_type,'paper')=?",
-            (body.doc_mode,))]
+        # 隐式全库：只取当前模式的 active 文档（P9 动作3：清单按 data_revision 短缓存，
+        # 并发尖峰不再每请求全表 SELECT）
+        paper_ids = implicit_active_ids(body.doc_mode)
     paper_ids = body.paper_ids or paper_ids
     if not paper_ids:
         raise HTTPException(400, "文献库为空，请先上传 PDF")
     # v2.3.0 隐式全库自动收窄：无关文档挤占证据预算（显式勾选绝不干预）
     scope_note = ""
     if not body.paper_ids and len(paper_ids) > 3:
-        pruned = probe_doc_scope(paper_ids, question)
+        pruned = probe_doc_scope_cached(paper_ids, question)
         if pruned:
             scope_note = (f"未指定文档：已按问题相关度自动收窄到 {len(pruned)} 篇"
                           f"（全库 {len(paper_ids)} 篇参与探查，可在文献库勾选指定文档）")
@@ -129,6 +182,43 @@ def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str],
         q.put(("guardrail", {"message": paper_cap_note, "kind": "paper_cap"}))
     if scope_note:                                # v2.3.0 范围收窄如实告知（可溯源）
         q.put(("guardrail", {"message": scope_note, "kind": "doc_scope_pruned"}))
+
+    # P6（性能优化方针 12-23）：答案级缓存短路。键在**收窄/截断后的最终 paper_ids** 上计算
+    # （runner 收尾写缓存用同一个 key），命中直接回放 meta → cache_hit → final → done，
+    # 不注册停止、不 spawn worker、0 次 LLM。缓存故障=miss（answer_cache 内部兜底）。
+    from ..answer_cache import lookup as _ac_lookup
+    from ..answer_cache import make_key as _ac_key
+    from ..llm import client as _llm_client
+    _ep = _llm_client._endpoint()
+    _model = _ep[2] if _ep else ""
+    _effort = body.resolved_thinking_effort()
+    cache_key = _ac_key(question, paper_ids, body.doc_mode, _effort, _model, body.use_memory)
+    hit = _ac_lookup(cache_key)
+    if hit is not None:
+        threads_store.finish_thread(thread_id, "done", answer=hit["answer"])
+        meta_ev = ("meta", {"thread_id": thread_id, "conversation_id": conv})
+        hit_ev = ("cache_hit", {"age_s": hit["cache_age_s"],
+                                "data_revision": hit["data_revision"]})
+        final_ev = ("final", {"answer": hit["answer"], "claims": hit["claims"],
+                              "mode": hit["mode"], "guardrails": hit["guardrails"],
+                              "trace": hit["trace"], "elapsed": 0,
+                              "anchors": hit["anchors"],
+                              "cached": True, "resumable": False,
+                              "thread_id": thread_id, "conversation_id": conv})
+        done_ev = ("done", {"temperature": settings.llm_temperature})
+        for ev in (meta_ev, hit_ev, final_ev, done_ev):
+            q.put(ev)
+        # 修复一轮#1 抓到的真缺陷：命中轮此前不落 trace 账本——/api/qa/{thread_id}
+        # 与前端 TracePanel 对缓存轮 404（eval_gold replay_10_10 门禁实测复现：缓存
+        # 命中 11 次、trace 表无行）。与实时轮同序补写回放账，失败不阻断命中短路。
+        try:
+            from .. import trace_store
+            trace_store.append_trace(thread_id, conv, turn, question, "done",
+                                     [meta_ev, hit_ev, final_ev, done_ev])
+        except Exception:  # noqa: BLE001, S110 —— 账本失败降级（回放 404 好于问答失败）
+            pass
+        return q, thread_id, conv, question, paper_ids, turn, cache_key, hit
+
     cancel.register(thread_id)   # 停止生成注册表：POST /chat/{thread_id}/stop 置位
     # meta 先行下发 thread_id：流式期间前端即可发起停止（无需等 final 才知道线程）
     q.put(("meta", {"thread_id": thread_id, "conversation_id": conv}))
@@ -142,4 +232,4 @@ def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str],
         except Exception as e:  # noqa: BLE001 —— 简报失败绝不阻断问答流（降级为无简报）
             logger.warning(f"开场简报构建失败，降级为无简报: {type(e).__name__}: {e}",
                            module="memory")
-    return q, thread_id, conv, question, paper_ids, turn
+    return q, thread_id, conv, question, paper_ids, turn, cache_key, None

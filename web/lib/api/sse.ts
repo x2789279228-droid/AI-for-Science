@@ -41,6 +41,7 @@ export async function consumeSSE(resp: Response, on: SSEHandlers): Promise<void>
         else if (event === "verifier") on.verifier?.(data);
         else if (event === "artifact") on.artifact?.(data);
         else if (event === "memory_brief") on.memoryBrief?.(data);
+        else if (event === "cache_hit") on.cacheHit?.(data);
         else if (event === "done") on.done?.(data);
       }
     }

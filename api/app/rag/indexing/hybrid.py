@@ -237,17 +237,44 @@ def _apply_summary_weight(hits: list[dict], weight: float) -> list[dict]:
     return sorted(scaled, key=lambda h: -float(h.get("rrf") or h.get("score") or 0.0))
 
 
+def _extra_channels(paper_ids: list[str], q: str, top_k: int) -> list[tuple[str, list[dict], float]]:
+    """四通道检索的图 / 视觉通道（开关默认关：全关时返回空 → 融合路径与旧版逐字节一致）。
+    通道无结果（库里没图 / 查询链接不到实体 / 无视觉向量 / 引擎不可用）时如实缺席，不占融合位。"""
+    extra: list[tuple[str, list[dict], float]] = []
+    if settings.kg_search_enabled:
+        kg_hits = _pkg.kg_search(paper_ids, q, top_k)
+        extra.append(("kg", kg_hits, settings.kg_channel_weight))
+    if settings.visual_channel_enabled:
+        vis = _pkg.visual_search(paper_ids, q, top_k)
+        extra.append(("visual", vis, settings.visual_channel_weight))
+    return extra
+
+
 def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
                   rrf_k: int = 60, dense_weight: float = 1.0,
                   summary_weight: float | None = None) -> dict:
     """混合检索入口：BM25 +（可选）Dense → RRF。返回 hits + 诊断信息。
+
+    四通道检索（2026-12-22）：开关 kg_search_enabled / visual_channel_enabled 打开时，图通道（kg）
+    与视觉通道（visual）各自作为独立列表进同一次 RRF（权重 kg_channel_weight /
+    visual_channel_weight）；返回值追加 kg_count / visual_count。开关全关 = 旧版行为逐字节一致。
 
     rrf_k / dense_weight / summary_weight 仅评测扫描用（scripts/eval_rerank_ab.py）；
     缺省与旧版逐序一致，生产调用不传即行为不变。"""
     bm25 = _pkg.fts_search(paper_ids, q, top_k)
     dense = _pkg.dense_search(paper_ids, q, top_k) if settings.dense_enabled else []
     channels = ["bm25"] + (["dense"] if dense else [])
-    if dense:
+    extra = _extra_channels(paper_ids, q, top_k)
+    counts = {f"{name}_count": len(lst) for name, lst, _w in extra}     # 开关打开的通道才带计数
+    extra = [tup for tup in extra if tup[1]]                             # 无结果的通道不占融合位
+    if extra:
+        lists = [("bm25", bm25), ("dense", dense), *((name, lst) for name, lst, _w in extra)]
+        weights = {name: w for name, _lst, w in extra}
+        if dense_weight != 1.0:
+            weights["dense"] = dense_weight
+        hits = rrf_fuse(*lists, k=rrf_k, top_k=top_k, channel_weights=weights)
+        channels += [name for name, _lst, _w in extra]
+    elif dense:
         hits = rrf_fuse(("bm25", bm25), ("dense", dense), k=rrf_k, top_k=top_k,
                         channel_weights={"dense": dense_weight} if dense_weight != 1.0 else None)
     else:
@@ -287,4 +314,5 @@ def hybrid_search(paper_ids: list[str], q: str, top_k: int = 20, *,
         if rescued:
             hits = _rescue_into_top5(hits, rescued, "formula_rescued", top_k)
             channels = sorted(set(channels + ["formula_rescue"]))
-    return {"hits": hits, "channels": channels, "bm25_count": len(bm25), "dense_count": len(dense)}
+    return {"hits": hits, "channels": channels, "bm25_count": len(bm25), "dense_count": len(dense),
+            **counts}

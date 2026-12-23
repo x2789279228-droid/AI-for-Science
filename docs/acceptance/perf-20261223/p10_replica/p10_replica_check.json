@@ -1,0 +1,30 @@
+{
+  "paper": {
+    "id": "p_1264458b503d",
+    "title": "Understanding Deep Learning",
+    "pages": 541
+  },
+  "chunks": 2506,
+  "runs": {
+    "run1_stable_cold": {
+      "s": 2.44,
+      "embed_items": 7518
+    },
+    "run2_stable_incremental": {
+      "s": 0.3,
+      "embed_items": 0,
+      "id_drift": 0,
+      "anchor_detail_drift": 0,
+      "fts_rows_match": true,
+      "fts_queries_identical": true
+    },
+    "run3_legacy_delete_insert": {
+      "s": 2.02,
+      "embed_items": 7518,
+      "ids_replaced_vs_run1": 2506
+    },
+    "run4_stable_rebuild_reproducible": true
+  },
+  "verdict": "PASS",
+  "note": "嵌入为确定性 fake（调用计数即真实嵌入量）；run3 ids 全换 = 旧口径锚点必漂的对照证明；run2 零重嵌 + 映射逐条一致 = 稳定键+增量语义在 541 页副本成立。"
+}

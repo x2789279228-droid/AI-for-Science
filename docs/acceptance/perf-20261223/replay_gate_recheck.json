@@ -1,0 +1,59 @@
+{
+  "time": "2026-12-23 20:26:32",
+  "gate": "replay_10_10",
+  "verdict": "PASS",
+  "rounds": 10,
+  "ok": 10,
+  "detail": [
+    {
+      "round": 1,
+      "status": 200,
+      "events": 15
+    },
+    {
+      "round": 2,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 3,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 4,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 5,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 6,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 7,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 8,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 9,
+      "status": 200,
+      "events": 4
+    },
+    {
+      "round": 10,
+      "status": 200,
+      "events": 4
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 """chunk 索引落库与 FTS 检索（R7 自 indexing.py 逐字迁出）。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
 from ... import cache, db
@@ -53,13 +55,55 @@ def _vec_at(chunks: list[dict], seq: int, col_vecs) -> list[float] | None:
     return _pkg._figure_vec(chunks[seq], v)
 
 
+def _chunk_id(paper_id: str, ch: dict, text: str,
+              taken: set[str] | None = None, seq: int = 0) -> str:
+    """P10#1（性能优化方针 12-23）：chunk 主键生成。
+
+    flag 关（默认）= 既往 `c_+uuid` 逐字不变；flag 开 = **稳定键**
+    `c_ + sha1(paper_id ‖ sorted(block_ids) ‖ sha1(text))[:20]`——同输入重索引 id
+    不漂，这是方针②增量 upsert 与锚点/翻译/批注跨重建复用的前提（方针风险条明示
+    「没有稳定键就做增量，锚点会漂」；开启默认前须在 541 页库副本验证锚点不漂，
+    本仓无该副本基线 → 编码先行、默认留关）。
+
+    同批重复键（真重复块：同 block 集合同文本）以 `#{seq}` 后缀确定性消歧防撞主键；
+    相同输入重跑得到相同消歧结果，不破坏稳定性。
+    """
+    if not settings.stable_chunk_keys_enabled:
+        return db.new_id("c_")
+    blocks = "|".join(sorted(str(b) for b in (ch.get("block_ids") or [])))
+    th = hashlib.sha1((text or "").encode("utf-8")).hexdigest()
+    raw = f"{paper_id}\x00{blocks}\x00{th}"
+    cid = "c_" + hashlib.sha1(raw.encode("utf-8")).hexdigest()[:20]
+    if taken is not None:
+        if cid in taken:
+            cid = f"{cid}#{seq}"
+        taken.add(cid)
+    return cid
+
+
+def _chunk_ids(paper_id: str, chunks: list[dict], seq0: int = 0) -> list[str]:
+    """整表稳定键（与 _insert_rows 完全同序同消歧口径，P10② diff 与插入共用）。"""
+    taken: set[str] = set()
+    return [_chunk_id(paper_id, ch, ch["text"], taken, seq0 + i)
+            for i, ch in enumerate(chunks)]
+
+
 def _insert_rows(c, paper_id: str, chunks: list[dict], texts: list[str],
                  index_texts: list[str], llm_texts: list[str], build_llm: bool,
-                 vecs, vecs_ctx, vecs_ctx_llm, seq0: int = 0) -> None:
-    """chunks 行 + 三张 FTS 影子行落库（index_chunks 全量 / index_chunks_range 页窗共用）。"""
+                 vecs, vecs_ctx, vecs_ctx_llm, seq0: int = 0,
+                 cids: list[str] | None = None, seqs: list[int] | None = None) -> None:
+    """chunks 行 + 三张 FTS 影子行落库（index_chunks 全量 / index_chunks_range 页窗共用）。
+
+    P10②：增量路径传入预计算 `cids`/`seqs`（与 chunks 对齐）；缺省仍按旧口径现场生成
+    （随机 uuid / seq0 连续），flag 关闭时行为逐字不变。"""
+    taken_ids: set[str] = set()
     for i, ch in enumerate(chunks):
-        seq = seq0 + i
-        cid = db.new_id("c_")
+        seq = (seqs[i] if seqs is not None else seq0 + i)
+        # 增量路径传入显式 seqs 时，texts/index_texts/llm_texts 与 chunks 同下标对齐；
+        # 旧路径（seq0 连续）保持 seq - seq0 口径不变
+        j = i if seqs is not None else seq - seq0
+        cid = (cids[i] if cids is not None
+               else _chunk_id(paper_id, ch, ch["text"], taken_ids, seq))
         v0 = _vec_at(chunks, i, vecs)
         v1 = _vec_at(chunks, i, vecs_ctx) if vecs_ctx is not None else None
         v2 = _vec_at(chunks, i, vecs_ctx_llm) if vecs_ctx_llm is not None else None
@@ -73,7 +117,7 @@ def _insert_rows(c, paper_id: str, chunks: list[dict], texts: list[str],
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (cid, paper_id, seq, ch["text"], cjk_bigram(ch["text"]), ch["page"],
              json.dumps(ch["bbox"]), ch["section_path"], json.dumps(ch["block_ids"]),
-             ch["kind"], vec_blob, index_texts[seq - seq0], ch.get("section_hier", ""),
+             ch["kind"], vec_blob, index_texts[j], ch.get("section_hier", ""),
              json.dumps(ch.get("pages") or []), vec_ctx_blob,
              llm_texts[i] if build_llm else "", vec_ctx_llm_blob,
              ch.get("figure_id", ""), int(bool(ch.get("has_formula")))),
@@ -104,6 +148,36 @@ def _embed_segmented(texts: list[str], *, seg: int = 200,
     return out
 
 
+def _embed_columns(texts: list[str], index_texts: list[str], llm_texts: list[str],
+                   build_title: bool, build_llm: bool):
+    """P10#3（性能优化方针 12-23）：三列嵌入跨列去重。flag 关 = 既往逐列独立调用
+    （逐字不变）；flag 开 = text/text_index/llm_text 三列相同文本只嵌一次再映射回各列。
+
+    嵌入是文本的纯函数（同 text 同模型同向量），去重无损；none 档三列大量同文，收益
+    最大。后端整体不可用（`_embed_texts` 返回 None）时三列一致回 None（与旧口径同）。
+    """
+    if not texts:
+        return None, None, None
+    if not settings.embed_dedup_enabled:
+        vecs = _pkg._embed_texts(texts)
+        vecs_ctx = _pkg._embed_texts(index_texts) if build_title else None
+        vecs_ctx_llm = _pkg._embed_texts(llm_texts) if build_llm else None
+        return vecs, vecs_ctx, vecs_ctx_llm
+    cols: list[list[str]] = [texts] + ([index_texts] if build_title else []) \
+        + ([llm_texts] if build_llm else [])
+    uniq = list(dict.fromkeys(x for lst in cols for x in lst if x))
+    if not uniq:
+        return None, None, None
+    res = _pkg._embed_texts(uniq)
+    if res is None:   # 后端不可用：与旧口径一致整体 None（洞由 backfill 补）
+        return None, None, None
+    vmap = dict(zip(uniq, res))
+    vecs = [vmap.get(x) for x in texts]
+    vecs_ctx = [vmap.get(x) for x in index_texts] if build_title else None
+    vecs_ctx_llm = [vmap.get(x) for x in llm_texts] if build_llm else None
+    return vecs, vecs_ctx, vecs_ctx_llm
+
+
 def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) -> int:
     """落库 + 双索引（深挖工程 2.1）。
 
@@ -112,12 +186,23 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
     LLM 上下文句——上下文句从 chunk_contexts 缓存取，缺失则该块不带句）。vec 照旧；
     vec_ctx 在档位不为 none 时一并算出。影子全文表 chunks_fts_ctx 始终与 chunks
     行数一致（验收线），none 档查询读 chunks_fts 不受影响。
+
+    P10②（性能优化方针 12-23）：`STABLE_CHUNK_KEYS_ENABLED=1` 时走**增量 upsert**
+    （按稳定键「不变块保留向量不重嵌 + 变更/新增重嵌 + 消失 key 删除」）；
+    默认关 = 既往「全删全插」逐字不变。
     """
+    if settings.stable_chunk_keys_enabled:
+        return _index_chunks_incremental(paper_id, chunks, with_context)
+    return _index_chunks_full(paper_id, chunks, with_context)
+
+
+def _index_chunks_full(paper_id: str, chunks: list[dict], with_context: bool) -> int:
+    """既往全量口径（flag 关时的行为；增量路径的引擎不一致回退也走这里）。"""
     texts, index_texts, llm_texts, build_title, build_llm = (
         _prepare_texts(paper_id, chunks, with_context))
-    vecs = _pkg._embed_texts(texts) if chunks else None
-    vecs_ctx = _pkg._embed_texts(index_texts) if (chunks and build_title) else None
-    vecs_ctx_llm = _pkg._embed_texts(llm_texts) if (chunks and build_llm) else None
+    vecs, vecs_ctx, vecs_ctx_llm = _embed_columns(
+        texts, index_texts, llm_texts, build_title, build_llm) if chunks \
+        else (None, None, None)
     with db.tx() as c:
         c.execute("DELETE FROM chunks WHERE paper_id=?", (paper_id,))
         c.execute("DELETE FROM chunks_fts WHERE paper_id=?", (paper_id,))
@@ -126,7 +211,101 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
         _insert_rows(c, paper_id, chunks, texts, index_texts, llm_texts, build_llm,
                      vecs, vecs_ctx, vecs_ctx_llm)
     cache.bump_revision()   # 重索引即失效 dense 矩阵缓存（jobs 解析链路末尾另有一 bump）
+    _pkg.record_ledger(paper_id)   # 向量引擎账本：这几列由当前文本引擎产出
     return len(chunks)
+
+
+def _index_chunks_incremental(paper_id: str, chunks: list[dict], with_context: bool) -> int:
+    """P10②：按稳定键增量 upsert（方针：「index_chunks 从全删全插改成按 key upsert +
+    删除消失的 key」）。核心收益：541 页书重索引时未变块**不重嵌**（嵌入是限速大头）、
+    锚点/翻译/批注所依赖的 chunk id 不漂。
+
+    keep 判定 = 稳定键命中且三列检索文本（text/text_index/text_index_llm）全部一致；
+    仅当三者相同才复用 vec（嵌入输入完全一致）。page/bbox/seq 等**元数据**变化不触发
+    重嵌，走轻量 UPDATE 校正。引擎不一致（账本 vec 型号 ≠ 当前配置）→ 整体回退全量
+    重建（跨引擎向量不可比，复用会污染 dense 检索面）。
+    """
+    texts, index_texts, llm_texts, build_title, build_llm = (
+        _prepare_texts(paper_id, chunks, with_context))
+    ids = _chunk_ids(paper_id, chunks)
+
+    # 引擎闸门：账本记录的 vec 引擎与当前配置不同 → 全量重建（复用旧向量会混引擎）
+    lm = _pkg.ledger_model(paper_id, "vec")
+    if lm and lm != settings.embedding_model:
+        return _index_chunks_full(paper_id, chunks, with_context)
+
+    old = {r["id"]: r for r in db.query(
+        "SELECT id, seq, text, text_index, text_index_llm FROM chunks WHERE paper_id=?",
+        (paper_id,))}
+    keep_ids: set[str] = set()
+    for i, cid in enumerate(ids):
+        r = old.get(cid)
+        # 与 _insert_rows 的落库值对齐：text_index 恒写；text_index_llm 非 llm 档存空串
+        if (r is not None and r["text"] == texts[i]
+                and (r["text_index"] or "") == index_texts[i]
+                and (r["text_index_llm"] or "") == (llm_texts[i] if build_llm else "")):
+            keep_ids.add(cid)
+    keep_idx = {ids[i]: i for i in range(len(ids)) if ids[i] in keep_ids}
+    ins_idx = [i for i in range(len(ids)) if ids[i] not in keep_ids]
+    drop_ids = set(old) - keep_ids
+
+    # 仅对 delta 嵌入（P10#3 去重同样适用三列相同文本）
+    def _sub(seq_list: list[str]) -> list[str]:
+        return [seq_list[i] for i in ins_idx]
+    if ins_idx:
+        vecs, vecs_ctx, vecs_ctx_llm = _embed_columns(
+            _sub(texts), _sub(index_texts), _sub(llm_texts), build_title, build_llm)
+    else:
+        vecs = vecs_ctx = vecs_ctx_llm = None
+
+    with db.tx() as c:
+        if drop_ids:
+            qm = ",".join("?" * len(drop_ids))
+            dd = tuple(drop_ids)
+            for tbl in ("chunks_fts", "chunks_fts_ctx", "chunks_fts_ctx_llm"):
+                c.execute(f"DELETE FROM {tbl} WHERE chunk_id IN ({qm})", dd)
+            c.execute(f"DELETE FROM chunks WHERE id IN ({qm})", dd)
+        if ins_idx:
+            _insert_rows(
+                c, paper_id, [chunks[i] for i in ins_idx],
+                _sub(texts), _sub(index_texts), _sub(llm_texts), build_llm,
+                vecs, vecs_ctx, vecs_ctx_llm,
+                cids=[ids[i] for i in ins_idx], seqs=[i for i in ins_idx])
+        # keep 行：不碰 vec/FTS（检索内容未变），只校正 seq 与展示元数据（轻量 UPDATE）
+        for cid, i in keep_idx.items():
+            ch = chunks[i]
+            c.execute(
+                "UPDATE chunks SET seq=?, page=?, bbox_json=?, section_path=?, block_ids=?,"
+                " kind=?, section_hier=?, pages_json=?, figure_id=?, has_formula=? WHERE id=?",
+                (i, ch["page"], json.dumps(ch["bbox"]), ch["section_path"],
+                 json.dumps(ch["block_ids"]), ch["kind"],
+                 ch.get("section_hier", ""), json.dumps(ch.get("pages") or []),
+                 ch.get("figure_id", ""), int(bool(ch.get("has_formula"))), cid))
+    cache.bump_revision()
+    _pkg.record_ledger(paper_id)
+    return len(chunks)
+
+
+def index_papers_parallel(items: list[tuple[str, list[dict]]],
+                          with_context: bool = False) -> dict[str, int]:
+    """P10#4（性能优化方针 12-23）：**论文级**并行索引（flag 默认关 = 串行逐篇，既往
+    逐字一致）。方针口径：并行度只放论文级（PAPER_PARALLEL_WORKERS 钳 1–4），
+    **不放 chunk 级**——每篇的 chunks + 三张 FTS 影子行删插仍由其 `index_chunks`
+    自己的单写事务完成（全局写锁串行化，原子性与每篇事务边界不变）；并行收益点在
+    网络受限的嵌入段（API 批间隔 0.3s 的等待被多篇重叠摊薄）。
+
+    单篇失败原样抛出（与串行语义一致——调用方 jobs 层的失败标记不变）。
+    返回 {paper_id: 落库块数}。
+    """
+    if not settings.paper_parallel_index_enabled or len(items) <= 1:
+        return {pid: index_chunks(pid, ch, with_context) for pid, ch in items}
+    workers = max(1, min(int(settings.paper_parallel_workers or 2), len(items), 4))
+    out: dict[str, int] = {}
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="idxpaper") as pool:
+        futs = {pool.submit(index_chunks, pid, ch, with_context): pid for pid, ch in items}
+        for fu in as_completed(futs):
+            out[futs[fu]] = fu.result()
+    return out
 
 
 def index_chunks_range(paper_id: str, chunks: list[dict], *, page_lo: int,
@@ -172,6 +351,7 @@ def index_chunks_range(paper_id: str, chunks: list[dict], *, page_lo: int,
         _insert_rows(c, paper_id, chunks, texts, index_texts, llm_texts, build_llm,
                      vecs, vecs_ctx, vecs_llm, seq0=max_seq + 1)
     cache.bump_revision()
+    _pkg.record_ledger(paper_id, cols=_pkg.CHUNK_VEC_COLS)
     return len(chunks)
 
 
@@ -239,6 +419,8 @@ def refresh_media_chunks(paper_id: str, docir: dict) -> int:
             c.execute("UPDATE chunks_fts_ctx_llm SET text_cjk=? WHERE chunk_id=?",
                       (cjk_bigram(texts[2]), cid))
             updated += 1
+    if updated:
+        _pkg.record_ledger(paper_id, cols=_pkg.CHUNK_VEC_COLS)
     return updated
 
 

@@ -1,0 +1,631 @@
+{
+  "seed": 42,
+  "n_per_source": 12,
+  "entities": [
+    {
+      "id": "kge_03a0ed1949cfd44f",
+      "name": "Books2",
+      "type": "dataset",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 4,
+      "description": "GPT-3预训练使用的书籍文本数据集。",
+      "aliases": [],
+      "context": " } 2 0 ], two internet-based books corpora (Books1 and Books2) and English-language Wikipedia. Table 2.2 shows",
+      "where": "p_9387136178c3 p8"
+    },
+    {
+      "id": "kge_8218f74255af18b8",
+      "name": "ByteNet",
+      "type": "model",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 4,
+      "description": "基于卷积的序列转导基线模型。",
+      "aliases": [],
+      "context": " forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolut",
+      "where": "p_5e84333e8e1d p2"
+    },
+    {
+      "id": "kge_d5b13ffe215154c8",
+      "name": "CIFAR-10",
+      "type": "dataset",
+      "source": "llm",
+      "paper_count": 2,
+      "mention_count": 16,
+      "description": "包含10类彩色小图像的分类数据集。",
+      "aliases": [],
+      "context": " ViT-H/14 | |---|---|---|---|---|---|---| | ImageNet | CIFAR-10 | 98.13 | 97.77 | 97.86 | 97.94 | | | ImageNet",
+      "where": "p_57eb7647effa p15"
+    },
+    {
+      "id": "kge_629d5578ce942d8f",
+      "name": "CNNs",
+      "type": "model",
+      "source": "llm",
+      "paper_count": 12,
+      "mention_count": 42,
+      "description": "卷积神经网络，传统计算机视觉核心架构。",
+      "aliases": [
+        "Convolutional Neural Networks"
+      ],
+      "context": "ll. There has also been a lot of interest in combining convolutional neural networks (CNNs) with forms of self",
+      "where": "p_57eb7647effa p2"
+    },
+    {
+      "id": "kge_9c9fd017fdcb7afd",
+      "name": "English constituency parsing",
+      "type": "task",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 3,
+      "description": "对英语句子进行成分句法结构分析的任务。",
+      "aliases": [
+        "英语成分句法分析"
+      ],
+      "context": " generalize to other tasks we performed experiments on English constituency parsing. This task presents specif",
+      "where": "p_5e84333e8e1d p9"
+    },
+    {
+      "id": "kge_0d45b38ed6514808",
+      "name": "Top-1 Accuracy",
+      "type": "metric",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 3,
+      "description": "图像分类任务的Top1准确率评价指标。",
+      "aliases": [
+        "Top1准确率"
+      ],
+      "context": "[表格 t5 · 5 · Table 5: Top1 accuracy (in\\%) of Vision Transformer on various datasets when pre-trained on Im- a",
+      "where": "p_57eb7647effa p15"
+    },
+    {
+      "id": "kge_569170be337be111",
+      "name": "TriviaQA",
+      "type": "dataset",
+      "source": "llm",
+      "paper_count": 5,
+      "mention_count": 48,
+      "description": "大规模开放域问答数据集。",
+      "aliases": [
+        "琐事问答数据集"
+      ],
+      "context": "ng et al., 2018, distractor setting).7 For WikiHop and TriviaQA we follow the sim- ple QA model of BERT (Devli",
+      "where": "p_00771102f400 p7"
+    },
+    {
+      "id": "kge_d7ddd868170039fc",
+      "name": "UnifiedQA",
+      "type": "model",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 2,
+      "description": "统一多任务问答模型，作为对比基线。",
+      "aliases": [],
+      "context": "ce of a fine-tuned RoBERTa baseline ( 5 5 . 9 \\% )from UnifiedQA[ \\mathrm { K K S ^ { + } } 2 0 ]. On the “Eas",
+      "where": "p_9387136178c3 p17"
+    },
+    {
+      "id": "kge_b27883b8a355cc93",
+      "name": "VTAB",
+      "type": "dataset",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 20,
+      "description": "视觉任务适应能力综合评估基准。",
+      "aliases": [
+        "VTAB-1k"
+      ],
+      "context": "[表格 t9 · 9 · Table 9: Breakdown of VTAB-1k performance across tasks. · §D.10 VTAB Breakdown] 上文：Table 9 shows ",
+      "where": "p_57eb7647effa p22"
+    },
+    {
+      "id": "kge_3333555b9d6d9ad9",
+      "name": "ViT-B",
+      "type": "model",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 18,
+      "description": "Vision Transformer的基础规模变体。",
+      "aliases": [
+        "ViT-B/16",
+        "ViT-B/32"
+      ],
+      "context": "80.73 | 86.27 | 98.61 | 90.49 | 93.40 | 99.27 | 55 | | ViT-B/16 | 7 | 84.15 | 88.85 | 99.00 | 91.87 | 95.80 | ",
+      "where": "p_57eb7647effa p15"
+    },
+    {
+      "id": "kge_00c75b0f86a91348",
+      "name": "ViT-H",
+      "type": "model",
+      "source": "llm",
+      "paper_count": 1,
+      "mention_count": 10,
+      "description": "Vision Transformer的超大规模变体。",
+      "aliases": [
+        "ViT-H/14"
+      ],
+      "context": "ned at higher resolution: 512 for ViT-L/16 and 518 for ViT-H/14, and also used Polyak & Juditsky (1992) averag",
+      "where": "p_57eb7647effa p4"
+    },
+    {
+      "id": "kge_c6fab01b1cb56791",
+      "name": "WebText",
+      "type": "dataset",
+      "source": "llm",
+      "paper_count": 4,
+      "mention_count": 13,
+      "description": "GPT-3预训练使用的高质量网页文本数据集。",
+      "aliases": [],
+      "context": "ero. We train our models on an extended version of the WebText dataset described in[ \\mathrm { R W C ^ { + } }",
+      "where": "p_2c98718315d1 p6"
+    },
+    {
+      "id": "kge_09d674c6ac6563da",
+      "name": "BiLSTM",
+      "type": "dataset",
+      "source": "rule",
+      "paper_count": 1,
+      "mention_count": 6,
+      "description": "",
+      "aliases": [],
+      "context": "dded a randomly initialized BiLSTM on top. This does significantly improve results on SQuAD, but the results a",
+      "where": "p_eb4a1c1f12c6 p8"
+    },
+    {
+      "id": "kge_3f9211636addf306",
+      "name": "CNNDM",
+      "type": "dataset",
+      "source": "rule",
+      "paper_count": 3,
+      "mention_count": 28,
+      "description": "",
+      "aliases": [],
+      "context": "[表格 t14 · §Putting It All Together] 上文：l., 2019c)c(Zhu et al., 2019)^ d(Liu et al., 2019c)e(Edunov et al., 201",
+      "where": "p_726220983df7 p39"
+    },
+    {
+      "id": "kge_1fd47571bdd1a9ea",
+      "name": "DaViT",
+      "type": "method",
+      "source": "rule",
+      "paper_count": 1,
+      "mention_count": 4,
+      "description": "",
+      "aliases": [],
+      "context": " are discussed in chapter 11. ImageGPT, ViT, SWIN, and DaViT are discussed in chapter 12. Adapted from https:/",
+      "where": "p_1264458b503d p196"
+    },
+    {
+      "id": "kge_374dd14229eabbba",
+      "name": "EnRo",
+      "type": "dataset",
+      "source": "rule",
+      "paper_count": 2,
+      "mention_count": 19,
+      "description": "",
+      "aliases": [],
+      "context": " to French, and English to Romanian as EnDe, EnFr, and EnRo, respectively. For CNN/Daily Mail, we find the per",
+      "where": "p_726220983df7 p13"
+    },
+    {
+      "id": "kge_0a32bc4041817a3c",
+      "name": "LeGresley",
+      "type": "method",
+      "source": "rule",
+      "paper_count": 4,
+      "mention_count": 4,
+      "description": "",
+      "aliases": [],
+      "context": " Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. Megatron-",
+      "where": "p_94db928f9476 p10"
+    },
+    {
+      "id": "kge_0e9637934632334f",
+      "name": "NIST",
+      "type": "metric",
+      "source": "rule",
+      "paper_count": 2,
+      "mention_count": 3,
+      "description": "",
+      "aliases": [],
+      "context": "--| | Model & Method | # Trainable Parameters | BLEU | NIST | MET | ROUGE-L | CIDEr | | GPT-2 M (FT)* | 354.92",
+      "where": "p_4b97031c9294 p7"
+    },
+    {
+      "id": "kge_a966219f48863792",
+      "name": "OpenWebText",
+      "type": "metric",
+      "source": "rule",
+      "paper_count": 2,
+      "mention_count": 3,
+      "description": "",
+      "aliases": [],
+      "context": "ontains legal cases from the | Model implementations | OpenWebText (ppl) | Training time (speedup) | | |---|--",
+      "where": "p_94db928f9476 p8"
+    },
+    {
+      "id": "kge_444551eab83a5c0e",
+      "name": "RAdam",
+      "type": "task",
+      "source": "rule",
+      "paper_count": 2,
+      "mention_count": 5,
+      "description": "",
+      "aliases": [],
+      "context": "be found in the WMT14 En-De task. Third, compared with RAdam, we find that the change of the position of layer",
+      "where": "p_ddce4827d16b p7"
+    },
+    {
+      "id": "kge_b973b36a51022035",
+      "name": "RTE",
+      "type": "dataset",
+      "source": "rule",
+      "paper_count": 12,
+      "mention_count": 57,
+      "description": "",
+      "aliases": [],
+      "context": "valence. The performance is evaluated by the accuracy. RTE The Recognizing Textual Entailment (RTE) datasets c",
+      "where": "p_ddce4827d16b p11"
+    },
+    {
+      "id": "kge_c3d265a06617c9f6",
+      "name": "STILTs",
+      "type": "model",
+      "source": "rule",
+      "paper_count": 3,
+      "mention_count": 3,
+      "description": "",
+      "aliases": [],
+      "context": "bault Fevry, and Samuel R Bowman. Sentence encoders on STILTs: Supplemen- ´ tary training on intermediate labe",
+      "where": "p_1027fe244980 p10"
+    },
+    {
+      "id": "kge_9a0ecb6c0e7a7b70",
+      "name": "TinyBERT",
+      "type": "method",
+      "source": "rule",
+      "paper_count": 3,
+      "mention_count": 7,
+      "description": "",
+      "aliases": [],
+      "context": "but only one for fine-tuning. Recently, models such as TinyBERT (Jiao et al., 2019) and MobileBERT (Sun et al.",
+      "where": "p_1027fe244980 p9"
+    },
+    {
+      "id": "kge_d1784bbf50f367b1",
+      "name": "sizeNand",
+      "type": "method",
+      "source": "rule",
+      "paper_count": 1,
+      "mention_count": 3,
+      "description": "",
+      "aliases": [],
+      "context": "a good description for the loss as a function of model sizeNand training time. First we will explain how to us",
+      "where": "p_2c98718315d1 p12"
+    },
+    {
+      "id": "kge_bf135d1f23a49cd3",
+      "name": "GLUE",
+      "type": "dataset",
+      "source": "seed",
+      "paper_count": 13,
+      "mention_count": 181,
+      "description": "",
+      "aliases": [
+        "general language understanding evaluation",
+        "通用语言理解评测"
+      ],
+      "context": "We evaluate on the General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2019) and Stanford",
+      "where": "p_1027fe244980 p4"
+    },
+    {
+      "id": "kge_3f4ff5d20cf895c9",
+      "name": "ImageNet",
+      "type": "dataset",
+      "source": "seed",
+      "paper_count": 6,
+      "mention_count": 134,
+      "description": "通用图像分类基准数据集。",
+      "aliases": [
+        "图像网",
+        "ILSVRC"
+      ],
+      "context": "er on various datasets when pre-trained on Im- ageNet, ImageNet-21k or JFT300M. These values correspond to Fig",
+      "where": "p_57eb7647effa p15"
+    },
+    {
+      "id": "kge_03b0f06e5e127704",
+      "name": "LSTM",
+      "type": "model",
+      "source": "seed",
+      "paper_count": 6,
+      "mention_count": 28,
+      "description": "",
+      "aliases": [
+        "Long Short-Term Memory",
+        "长短期记忆网络",
+        "LSTMs"
+      ],
+      "context": "e as a function of non-embedding parameter countN. The LSTMs were trained with the same dataset and context le",
+      "where": "p_2c98718315d1 p8"
+    },
+    {
+      "id": "kge_f7245addd404d045",
+      "name": "One Billion Word Benchmark",
+      "type": "dataset",
+      "source": "seed",
+      "paper_count": 1,
+      "mention_count": 1,
+      "description": "",
+      "aliases": [
+        "one billion word",
+        "1 billion words"
+      ],
+      "context": "st, completing a sentence or paragraph, or choosing between possible completions of a piece of text. We calcul",
+      "where": "p_9387136178c3 p11"
+    },
+    {
+      "id": "kge_3ccbb3ae68e7c756",
+      "name": "Performer",
+      "type": "model",
+      "source": "seed",
+      "paper_count": 2,
+      "mention_count": 5,
+      "description": "",
+      "aliases": [],
+      "context": "] | 38.8 | 63.2 | 80.7 | 42.6 | 72.5 | 59.6 | 2.3× | | Performer [12] | 36.8 | 63.6 | 82.2 | 42.1 | 69.9 | 58.",
+      "where": "p_94db928f9476 p8"
+    },
+    {
+      "id": "kge_9ceb515cd8fccc68",
+      "name": "SQuAD",
+      "type": "dataset",
+      "source": "seed",
+      "paper_count": 12,
+      "mention_count": 172,
+      "description": "",
+      "aliases": [
+        "stanford question answering dataset"
+      ],
+      "context": "described by Liu et al. (2019) and Yang et al. (2019). SQuAD SQuAD is an extractive question answering dataset",
+      "where": "p_cc0c091c450b p16"
+    },
+    {
+      "id": "kge_bf55e75fa263cbbc",
+      "name": "T5",
+      "type": "model",
+      "source": "seed",
+      "paper_count": 18,
+      "mention_count": 95,
+      "description": "",
+      "aliases": [
+        "Text-to-Text Transfer Transformer",
+        "Unified Text-to-Text"
+      ],
+      "context": "\\begin{array} { r l } & { \\operatorname* { P r } [ \\| x _ { L , i } ^ { p o s t , 5 } \\| _ { 2 } ^ { 2 } { \\le",
+      "where": "p_ddce4827d16b p14"
+    },
+    {
+      "id": "kge_5b526696c068c77f",
+      "name": "cross-entropy loss",
+      "type": "method",
+      "source": "seed",
+      "paper_count": 11,
+      "mention_count": 42,
+      "description": "",
+      "aliases": [
+        "交叉熵损失",
+        "交叉熵"
+      ],
+      "context": " minimize negative log-likelihood. How- ever, the term cross-entropy loss is also commonplace. In this section",
+      "where": "p_1264458b503d p85"
+    },
+    {
+      "id": "kge_7e8cc5ea2439dcdc",
+      "name": "float16",
+      "type": "other",
+      "source": "seed",
+      "paper_count": 3,
+      "mention_count": 5,
+      "description": "",
+      "aliases": [
+        "fp16",
+        "half precision",
+        "半精度"
+      ],
+      "context": "t a parameter budget of 18M (roughly 35MB if stored in FP16) on GPT-3 175B, which corresponds tor = 8if we ada",
+      "where": "p_4b97031c9294 p10"
+    },
+    {
+      "id": "kge_c7fdf158c558da3d",
+      "name": "pruning",
+      "type": "method",
+      "source": "seed",
+      "paper_count": 3,
+      "mention_count": 18,
+      "description": "",
+      "aliases": [
+        "剪枝"
+      ],
+      "context": "tain the performance of overparameterized ones. 20.5.1 Pruning Pruning trained models reduces their size and h",
+      "where": "p_1264458b503d p429"
+    },
+    {
+      "id": "kge_5c7c6f1f93092d67",
+      "name": "sentence-order prediction",
+      "type": "method",
+      "source": "seed",
+      "paper_count": 2,
+      "mention_count": 24,
+      "description": "",
+      "aliases": [
+        "SOP",
+        "句序预测"
+      ],
+      "context": "5, both over intrinsic (accuracy for the MLM, NSP, and SOP tasks) and downstream tasks. The results on the int",
+      "where": "p_cc0c091c450b p8"
+    },
+    {
+      "id": "kge_9d25af69334bb5ab",
+      "name": "zero-shot learning",
+      "type": "method",
+      "source": "seed",
+      "paper_count": 3,
+      "mention_count": 110,
+      "description": "无任务示例直接完成任务的学习范式。",
+      "aliases": [
+        "zero-shot",
+        "零样本学习",
+        "零样本"
+      ],
+      "context": "Details of Task Phrasing and Specifications] 上文：at for zero-shot learning is^ { 6 6 } \\mathrm { Q }: What is t",
+      "where": "p_9387136178c3 p63"
+    }
+  ],
+  "relations": [
+    {
+      "src": "kge_34b903d70430440c",
+      "dst": "kge_3f4ff5d20cf895c9",
+      "relation": "evaluated_on",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "ViT",
+      "dst_name": "ImageNet",
+      "key": "kge_34b903d70430440c|kge_3f4ff5d20cf895c9|evaluated_on",
+      "evidence": [
+        {
+          "chunk_id": "c_7c92ad40e018",
+          "paper_id": "p_1264458b503d",
+          "page": 196
+        }
+      ]
+    },
+    {
+      "src": "kge_34b903d70430440c",
+      "dst": "kge_22346f96bc50bb24",
+      "relation": "uses",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "ViT",
+      "dst_name": "image classification",
+      "key": "kge_34b903d70430440c|kge_22346f96bc50bb24|uses",
+      "evidence": [
+        {
+          "chunk_id": "c_a1e6c87f7eb2",
+          "paper_id": "p_1264458b503d",
+          "page": 252
+        }
+      ]
+    },
+    {
+      "src": "kge_9236e026cc170bd6",
+      "dst": "kge_cde3cecbd86f2b19",
+      "relation": "instance_of",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "Transformer",
+      "dst_name": "machine translation",
+      "key": "kge_9236e026cc170bd6|kge_cde3cecbd86f2b19|instance_of",
+      "evidence": [
+        {
+          "chunk_id": "c_c14cd484c32e",
+          "paper_id": "p_00771102f400",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "src": "kge_d7c3d7361e20f37b",
+      "dst": "kge_de90823482f74046",
+      "relation": "evaluated_on",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "GPT-3",
+      "dst_name": "QuAC",
+      "key": "kge_d7c3d7361e20f37b|kge_de90823482f74046|evaluated_on",
+      "evidence": [
+        {
+          "chunk_id": "c_7669b71dfa43",
+          "paper_id": "p_9387136178c3",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "src": "kge_9236e026cc170bd6",
+      "dst": "kge_8302b900a6c42774",
+      "relation": "evaluated_on",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "Transformer",
+      "dst_name": "WMT 2014 EN-FR",
+      "key": "kge_9236e026cc170bd6|kge_8302b900a6c42774|evaluated_on",
+      "evidence": [
+        {
+          "chunk_id": "c_7fc8e4e0e78a",
+          "paper_id": "p_5e84333e8e1d",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "src": "kge_d7c3d7361e20f37b",
+      "dst": "kge_a7d1ed017b3c2652",
+      "relation": "uses",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "GPT-3",
+      "dst_name": "in-context learning",
+      "key": "kge_d7c3d7361e20f37b|kge_a7d1ed017b3c2652|uses",
+      "evidence": [
+        {
+          "chunk_id": "c_c31100f6e9b5",
+          "paper_id": "p_1264458b503d",
+          "page": 238
+        }
+      ]
+    },
+    {
+      "src": "kge_715d0e52daaa1b28",
+      "dst": "kge_93a0c3b363fc47f2",
+      "relation": "uses",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "ResNets",
+      "dst_name": "SGD",
+      "key": "kge_715d0e52daaa1b28|kge_93a0c3b363fc47f2|uses",
+      "evidence": [
+        {
+          "chunk_id": "c_6275af9508e7",
+          "paper_id": "p_1264458b503d",
+          "page": 148
+        }
+      ]
+    },
+    {
+      "src": "kge_34b903d70430440c",
+      "dst": "kge_026e996a3a589797",
+      "relation": "compares",
+      "weight": 1.0,
+      "source": "llm",
+      "src_name": "ViT",
+      "dst_name": "BiT",
+      "key": "kge_34b903d70430440c|kge_026e996a3a589797|compares",
+      "evidence": [
+        {
+          "chunk_id": "c_0b2479a57cd1",
+          "paper_id": "p_57eb7647effa",
+          "page": 4
+        }
+      ]
+    }
+  ],
+  "population": {
+    "llm": 27,
+    "rule": 231,
+    "seed": 147
+  },
+  "time": "2026-12-22 18:27:17"
+}

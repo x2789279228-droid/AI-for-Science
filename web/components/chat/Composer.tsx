@@ -9,6 +9,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Paper } from "@/lib/api";
 import { ChevronDown, Library, Send, Spark, Stop } from "@/components/icons";
 
+/** P2 思考档位（UI 三档；后端另有 auto 内部分出的 low 档，不在 UI 直接暴露）。 */
+export type ThinkEffort = "auto" | "off" | "deep";
+const THINK_OPTIONS: { key: ThinkEffort; label: string; title: string }[] = [
+  { key: "auto", label: "自动", title: "自适应思考：简单题直答，复杂题轻量思考（推荐）" },
+  { key: "off", label: "关闭", title: "关闭深度思考：首字最快，不展示思维链" },
+  { key: "deep", label: "深度", title: "深度思考：回答前流式展示模型思维链（较慢）" },
+];
+
 export interface ComposerProps {
   question: string;
   onQuestion: (v: string) => void;
@@ -19,8 +27,9 @@ export interface ComposerProps {
   /** 发送可用性：发送按钮与 Enter 同口径（此前只有按钮受 canSend 约束，Enter 不看）。 */
   canSend: boolean;
   textareaRef: React.RefObject<HTMLTextAreaElement>;
-  thinkEnabled: boolean;
-  onFlipThink: () => void;
+  // P2：深度思考从两态升级为四态选择器（UI 暴露 auto/关/深度三档，low 由 auto 内部分档）。
+  thinkEffort: ThinkEffort;
+  onThinkEffort: (v: ThinkEffort) => void;
   scopeTitle: string;
   scopeLabel: string;
   scopeOpen: boolean;
@@ -86,13 +95,17 @@ export default function Composer(p: ComposerProps) {
           disabled={locked}
         />
         <div className="dock-tools">
-          <button type="button" className={`tgl${p.thinkEnabled ? " on" : ""}`}
-            data-testid="think-switch" aria-pressed={p.thinkEnabled}
-            title="深度思考：回答前先流式展示模型思维链（可随时开关，仅本轮生效）"
-            onClick={p.onFlipThink}>
-            <Spark size={16} />
-            <span>深度思考</span>
-          </button>
+          <div className="think-seg" data-testid="think-switch" role="group"
+            aria-label="思考档位">
+            <Spark size={15} className="think-seg-ico" />
+            {THINK_OPTIONS.map((o) => (
+              <button type="button" key={o.key} className={`think-seg-btn${p.thinkEffort === o.key ? " on" : ""}`}
+                data-testid={`think-${o.key}`} aria-pressed={p.thinkEffort === o.key}
+                title={o.title} onClick={() => p.onThinkEffort(o.key)}>
+                <span>{o.label}</span>
+              </button>
+            ))}
+          </div>
           {p.busy ? (
             <button type="button" className="send-btn stop" data-testid="stop-btn"
               onClick={p.onStop} aria-label="停止生成" title="停止生成">

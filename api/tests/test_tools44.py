@@ -57,9 +57,10 @@ def no_network(monkeypatch):
 # ---------- 白名单矩阵 ----------
 
 def test_tool_registry_13_tools_and_whitelist():
-    # 模块七 P1：+memory_save（agent 受控自写记忆）→ 14 工具
+    # 模块七 P1：+memory_save（agent 受控自写记忆）→ 14 工具；图谱动态化：+graph_dynamics → 15
     assert set(tools.TOOLS) == {
         "kb_search", "get_meta", "align_dimension", "citation_graph", "graph_metrics",
+        "graph_dynamics",
         "extract_table", "chart_spec_builder",
         "arxiv_search", "paper_download", "pdf_parse", "github_repro",
         "python_sandbox", "translate_block",

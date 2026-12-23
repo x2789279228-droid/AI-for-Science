@@ -28,7 +28,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import db, jobs, threads_store
+from . import db, httppool, jobs, threads_store
 from .agents import recovery
 from .agents import tracker as tracker_worker
 from .api_routes.annotation_routes import router as annotation_router
@@ -258,14 +258,42 @@ async def lifespan(_app: FastAPI):
     # 第一个打开图谱的人不再撞上冷构建里的 LLM 批次
     from .agents.insights.citations import schedule_startup_drain
     schedule_startup_drain()
+    # 四通道检索：换过文本嵌入引擎时如实告警——未重嵌的论文 dense 通道缺席（账本按篇判定）。
+    # 只提示不自动重嵌：全库重嵌受嵌入端点配额制约，由 scripts/backfill_embeddings.py --reembed 执行。
+    try:
+        from .rag.indexing import engine_status
+        st = engine_status()
+        if st["stale"]:
+            logger.warning(f"嵌入引擎已是 {st['model']}，但 {st['stale']} 篇论文的向量仍由旧模型产出"
+                           f"（dense 对其缺席）——运行 scripts/backfill_embeddings.py --reembed 重嵌",
+                           module="embed")
+    except Exception as e:  # noqa: BLE001 —— 启动期诊断，失败不影响服务
+        logger.warning(f"嵌入引擎一致性检查失败: {type(e).__name__}: {e}", module="embed")
+    # GraphRAG：库里还没有实体图、或有论文的二档状态是 unavailable / error（LLM 现在可用了）
+    # 时，启动后延迟在后台补建——与引用意图补判同一口径，不占启动路径。
+    from .rag import kg as _kg
+    _kg.build.schedule_startup_build()
+    _kg.summaries.schedule_startup_summaries()   # 有图但社区摘要没补齐（上次 LLM 不可用）→ 补生成
+    # 四通道检索 · 视觉通道：开关打开时启动后延迟在后台补建视觉向量（按裁图签名增量，可中断续跑）
+    if settings.visual_channel_enabled:
+        from .rag.indexing import schedule_backfill as _visual_backfill
+        _visual_backfill(delay=90.0)
     try:
         yield
     finally:
         # 逐项独立保护：finally 只保证「进入这个块」，块内第一步抛错，后面的语句照样被跳过
         # （运行中的解析线程会拖住进程退出）——每一步各自 try，全部跑完再抛出第一个错误
+        from . import answer_cache as _ac
+        from .agents import checkpointer as _ck
         _shutdown(("tracking", tracker_worker.stop_tracking_worker),
                   ("memory", memory_worker.stop_memory_worker),
-                  ("jobs", jobs.stop))
+                  ("jobs", jobs.stop),
+                  # P6/修复一轮#7：未落库的命中计数随关停写回
+                  ("ac_flush_hits", _ac.flush_hits),
+                  # P9：checkpoint writer 线程收尾（flush 剩余批次后停线程）
+                  ("ckpt_writer", _ck.close_saver),
+                  # P5：释放共享 HTTP 连接池（keep-alive 池，关停尽力而为）
+                  ("httppool", httppool.close_shared))
 
 
 def create_app() -> FastAPI:

@@ -3,11 +3,15 @@
 分级流水（在 responder 的 ClaimTrace 之后执行）：
 - L1 存在性：[E#] ∈ 证据包 —— rag/answering.validate_citations 已做（无效剔除 + guardrail）
 - L2 引文子串：claim.quote 归一化后须与被引证据原文高度重合（覆盖率 ≥0.85）；
-  失败逐 support 重抽×2 轮，仍失败标 quote_status=unverified（不占全局重写预算）
+  先做本地程序性对齐（零 API，就地修转述型失配），残余才逐 support LLM 重抽×2 轮，
+  仍失败标 quote_status=unverified（不占全局重写预算）
 - L3 数值/实体：claim 中的数字/型号 token 必须逐字出现在被引证据文本中
   （纯规则、零 LLM 成本）；未命中 → status=needs_check（前端「需核对」黄标）
 - L4 语义支持：批量一次 LLM 调用判每条 claim 能否被证据推出（yes/partial/no）；
   no → unsupported；调用/解析失败 → 规则兜底跳过（不误杀），guardrail=semantic_judge_skipped
+
+P3（性能优化方针 12-23）：verify_claims 重排为「L2 本地对齐 → L3 →（L2 残余重抽 ∥ L4）」，
+把便宜的本地动作前置、无依赖的两次 LLM 调用并行，压缩回答结束到 final 的尾部间隔。
 
 claim 最终三态：supported（绿）/ needs_check（黄，数值或引文待人工核对）/ unsupported（未验证）。
 """
@@ -16,6 +20,8 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 from ..config import settings
 from ..llm import client as llm
@@ -98,59 +104,35 @@ def _support_evidence_text(s: dict, eid_map: dict[int, dict]) -> str:
     return eid_map[idx].get("text", "")
 
 
-def check_quotes(claims: list[dict], eid_map: dict[int, dict]) -> tuple[list[dict], list[str]]:
-    """L2（P0 修订 + Round5 加强）：逐 support 校验——每个 support 的 quote 对**它自己
-    引用的证据**算覆盖率，全部 ≥0.85 才 verified（旧实现只校验 support[0]）。
+def _rescore_claim_quotes(c: dict, eid_map: dict[int, dict]) -> None:
+    """按 support 当前 quote 重算覆盖率与 quote_status（min 覆盖率 ≥0.85 才 verified）。"""
+    covs = c.get("quote_coverages")
+    if covs is None:
+        covs = [round(quote_coverage(s.get("quote", ""), _support_evidence_text(s, eid_map)), 3)
+                for s in c["support"]]
+        c["quote_coverages"] = covs
+    min_cov = min(covs) if covs else 0.0
+    c["quote_status"] = "verified" if covs and min_cov >= QUOTE_COVERAGE_MIN else "unverified"
+    c["quote_coverage"] = round(min_cov, 3)
 
-    Round5 修复两处真实缺陷（round4 实测 quote_unverified 0.17 压线超门禁的来源）：
-    (1) 旧重抽只回填**覆盖率最低的一条** support——多支持 claim 其余不合格引文留存，
-        min 覆盖率仍 <0.85，重抽做了等于没做；
-    (2) 只跑 1 轮。现改为**逐 support 重抽**（键=论断|E#）×2 轮，替换仅在变好时生效。
+
+def _local_align_pass(claims: list[dict], eid_map: dict[int, dict]) -> None:
+    """L2 本地对齐（零 API 成本，P3 提前到最前）：逐 support 初算覆盖率后，对未达标者
+    在证据原文里做连续片段对齐（trim_quote_to_evidence，≥0.90 匹配），引文仍为逐字子串。
+
+    P3（性能优化方针 12-23）核心顺序修正：旧实现「先跑 2 轮 LLM 重抽、最后才 trim」，
+    把便宜的本地对齐放在昂贵调用之后 → 重抽触发率 89%。改成本地对齐先行，能就地修的
+    转述型失配根本不进重抽，残余才交模型。
     """
-    guardrails: list[str] = []
     for c in claims:
         if not c.get("support"):
             continue  # 无出处论断（unsupported）不做 L2 quote 校验
         covs = [round(quote_coverage(s.get("quote", ""), _support_evidence_text(s, eid_map)), 3)
                 for s in c["support"]]
         c["quote_coverages"] = covs
-        min_cov = min(covs) if covs else 0.0
-        c["quote_status"] = "verified" if covs and min_cov >= QUOTE_COVERAGE_MIN else "unverified"
-        c["quote_coverage"] = round(min_cov, 3)
-
-    for _ in range(2):   # Round5：重抽 2 轮（第 2 轮只处理残余，通常为空批）
-        failed = [c for c in claims
-                  if c.get("support") and c.get("quote_status") == "unverified"]
-        if not failed or not llm.available():
-            break
-        re_quotes = _re_extract_quotes(failed, eid_map)
-        applied = False
-        for c in failed:
-            covs = c.get("quote_coverages") or []
-            for k, s in enumerate(c["support"]):
-                key = f"{c['text']}|{s.get('eid', '')}"
-                new_q = re_quotes.get(key) or re_quotes.get(c["text"])   # 兼容旧单键
-                if not new_q:
-                    continue
-                cov = round(quote_coverage(new_q, _support_evidence_text(s, eid_map)), 3)
-                if cov > (covs[k] if k < len(covs) else 0.0):   # 只在变好时替换
-                    s["quote"] = new_q
-                    if k < len(covs):
-                        covs[k] = cov
-                    applied = True
-            min_cov = min(covs) if covs else 0.0
-            c["quote_status"] = "verified" if covs and min_cov >= QUOTE_COVERAGE_MIN else "unverified"
-            c["quote_coverage"] = round(min_cov, 3)
-        if not applied:
-            break
-
-    # Round6 第三层：程序性引文修剪（零 API 成本）——LLM 重抽也修不好的转述型
-    # 失配，在证据原文里找匹配率 ≥0.90 的连续原文片段替换（引文仍为原文逐字子串，
-    # 是矫正不是放宽）；仍失败保持 unverified（诚实回退 chunk 级锚点）。
-    for c in claims:
-        if not c.get("support") or c.get("quote_status") == "verified":
+        _rescore_claim_quotes(c, eid_map)
+        if c["quote_status"] == "verified":
             continue
-        covs = c.get("quote_coverages") or []
         for k, s in enumerate(c["support"]):
             if covs and k < len(covs) and covs[k] >= QUOTE_COVERAGE_MIN:
                 continue
@@ -163,12 +145,73 @@ def check_quotes(claims: list[dict], eid_map: dict[int, dict]) -> tuple[list[dic
                 s["quote"] = trimmed
                 if k < len(covs):
                     covs[k] = cov
-        min_cov = min(covs) if covs else 0.0
-        if covs:
-            c["quote_coverages"] = covs
-            c["quote_status"] = "verified" if min_cov >= QUOTE_COVERAGE_MIN else "unverified"
-            c["quote_coverage"] = round(min_cov, 3)
+        _rescore_claim_quotes(c, eid_map)
 
+
+def _reextract_pass(claims: list[dict], eid_map: dict[int, dict]) -> bool:
+    """L2 残余重抽：本地对齐仍未过的 claim 才走此段（逐 support 重抽键=论断|E#，≤2 轮，
+    替换仅在变好时生效），重抽输出再补一次本地 trim。返回是否真正触发过 LLM 重抽。"""
+    triggered = False
+    for _ in range(2):
+        failed = [c for c in claims
+                  if c.get("support") and c.get("quote_status") == "unverified"]
+        if not failed or not llm.available():
+            break
+        triggered = True
+        re_quotes = _re_extract_quotes(failed, eid_map)
+        applied = False
+        for c in failed:
+            covs = c.get("quote_coverages") or []
+            for k, s in enumerate(c["support"]):
+                key = f"{c['text']}|{s.get('eid', '')}"
+                new_q = re_quotes.get(key) or re_quotes.get(c["text"])   # 兼容旧单键
+                if not new_q:
+                    continue
+                ev_text = _support_evidence_text(s, eid_map)
+                cov = round(quote_coverage(new_q, ev_text), 3)
+                if cov > (covs[k] if k < len(covs) else 0.0):   # 只在变好时替换
+                    s["quote"] = new_q
+                    if k < len(covs):
+                        covs[k] = cov
+                    applied = True
+            _rescore_claim_quotes(c, eid_map)
+        if not applied:
+            break
+    # 重抽产物若仍非逐字子串，最后再本地 trim 一轮（转述型失配的兜底矫正）
+    for c in claims:
+        if not c.get("support") or c.get("quote_status") == "verified":
+            continue
+        covs = c.get("quote_coverages") or []
+        changed = False
+        for k, s in enumerate(c["support"]):
+            if covs and k < len(covs) and covs[k] >= QUOTE_COVERAGE_MIN:
+                continue
+            ev_text = _support_evidence_text(s, eid_map)
+            trimmed = trim_quote_to_evidence(s.get("quote", "") or "", ev_text)
+            if not trimmed:
+                continue
+            cov = round(quote_coverage(trimmed, ev_text), 3)
+            if cov > (covs[k] if k < len(covs) else 0.0):
+                s["quote"] = trimmed
+                if k < len(covs):
+                    covs[k] = cov
+                changed = True
+        if changed:
+            _rescore_claim_quotes(c, eid_map)
+    return triggered
+
+
+def check_quotes(claims: list[dict], eid_map: dict[int, dict]) -> tuple[list[dict], list[str]]:
+    """L2（P0 修订 + Round5 加强 + P3 本地优先）：逐 support 校验——每个 support 的 quote
+    对**它自己引用的证据**算覆盖率，全部 ≥0.85 才 verified。
+
+    顺序（P3）：本地覆盖率+程序性对齐（零 API）先行 → 残余才进 LLM 逐 support 重抽×2 轮
+    → 重抽产物再补一次本地 trim。旧的「先重抽、最后 trim」把便宜动作放在昂贵调用之后，
+    重抽触发率 89%；本序让多数转述型失配就地修好，触发率目标 ≤15%。
+    """
+    _local_align_pass(claims, eid_map)
+    _reextract_pass(claims, eid_map)
+    guardrails: list[str] = []
     n_bad = sum(1 for c in claims if c.get("quote_status") == "unverified")
     if n_bad:
         guardrails.append(f"quote_unverified:{n_bad}")
@@ -343,15 +386,55 @@ def judge_claims(claims: list[dict], eid_map: dict[int, dict]) -> tuple[list[dic
 
 # ---------- 总入口 ----------
 
-def verify_claims(claims: list[dict], eid_map: dict[int, dict]) -> tuple[list[dict], list[str]]:
-    """L2 → L3 → L4 流水；返回 (claims, guardrails)。claims 三态见模块 docstring。"""
+def verify_claims(claims: list[dict], eid_map: dict[int, dict],
+                  timings: dict | None = None) -> tuple[list[dict], list[str]]:
+    """分级流水（P3 重排）：L2 本地对齐 → L3 数值 →（L2 残余重抽 ∥ L4 语义判定）→ 合并。
+    claims 三态见模块 docstring。
+
+    P3（性能优化方针 12-23）：L2 拆「本地对齐」（零 API，先跑，就地修多数转述型失配）
+    与「模型重抽」（仅残余）；重抽与 L4 judge 互不依赖（各写 quote_* 与 status/semantic_*
+    两组不相交字段），用 2 线程并行压缩 answer→final 的尾部间隔。guardrail 顺序固定为
+    quote → number → judge，与线程完成先后无关（审计不乱）。
+    timings（可选 dict）填 l2_local / l2_llm / l3 / l4 各段毫秒，供 responder 分阶段计时。
+    """
     if not claims:
         return claims, []
-    guards: list[str] = []
-    claims, g2 = check_quotes(claims, eid_map)
-    guards += g2
-    claims, g3 = check_numbers(claims, eid_map)
-    guards += g3
-    claims, g4 = judge_claims(claims, eid_map)
-    guards += g4
-    return claims, guards
+    _clock = time.monotonic
+    g2: list[str] = []
+    g3: list[str] = []
+    g4: list[str] = []
+
+    # L2 本地对齐（便宜、零成本，先行）
+    t_local = _clock()
+    _local_align_pass(claims, eid_map)
+    if timings is not None:
+        timings["l2_local"] = int((_clock() - t_local) * 1000)
+
+    # L3 数值/实体（纯规则，无 LLM）——须在 L4 之前跑（judge 读 status）
+    t_num = _clock()
+    _claims, g3 = check_numbers(claims, eid_map)
+    if timings is not None:
+        timings["l3"] = int((_clock() - t_num) * 1000)
+
+    # 残余（本地对齐后仍 unverified）才需 LLM 重抽；有残余 → 与 L4 并行（各不相交字段）
+    has_residual = (llm.available() and any(
+        c.get("support") and c.get("quote_status") == "unverified" for c in claims))
+    t_par = _clock()
+    if has_residual:
+        # 信号量即 max_workers=2：重抽与 judge 各一，瞬时并发翻倍但不失控
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            f_re = ex.submit(_reextract_pass, claims, eid_map)
+            f_j = ex.submit(judge_claims, claims, eid_map)
+            f_re.result()   # 重抽只改 quote_*，结果不额外取；异常在此原样抛出（与旧串行同语义）
+            _claims, g4 = f_j.result()
+    else:
+        _claims, g4 = judge_claims(claims, eid_map)
+    if timings is not None:
+        timings["l2_llm"] = int((_clock() - t_par) * 1000) if has_residual else 0
+        timings["l4"] = int((_clock() - t_par) * 1000)
+
+    # guardrail 定序合并（quote 计数须在重抽之后统计，反映残余重抽的最终效果）
+    n_bad = sum(1 for c in claims if c.get("quote_status") == "unverified")
+    if n_bad:
+        g2.append(f"quote_unverified:{n_bad}")
+    return claims, g2 + g3 + g4

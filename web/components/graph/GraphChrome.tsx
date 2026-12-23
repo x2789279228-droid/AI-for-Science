@@ -2,16 +2,71 @@
 
 /** 图谱工具条 + 信息条 + 批量选择器 + 节点抽屉（R14 自 app/graph/page.tsx 逐字迁出）。 */
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { GitBranch, Info, Maximize, Pin, X } from "@/components/icons";
-import type { FullGraph, GraphNode, GraphSky, Paper } from "@/lib/api";
+import { Fragment, useEffect, useRef } from "react";
+import { Activity, GitBranch, Info, Maximize, Pin, X } from "@/components/icons";
+import type { EvoTrend, FullGraph, GraphNode, GraphSky, LineagePath, Paper } from "@/lib/api";
 import { ROLE_BADGE } from "@/features/graph/graph-constants";
+import type { GraphMode } from "@/features/graph/kgProject";
+import { hasDynamics, trendText } from "@/features/graph/dynamics";
 import { nodeLabel } from "@/features/graph/labels";
+
+/** 「引用图｜实体图」视图切换（GraphRAG 段 6）：两种视图的工具条共用的唯一新增控件；默认引用图。 */
+export function GraphModeSwitch({ mode, onChange }: { mode: GraphMode; onChange: (m: GraphMode) => void }) {
+  return (
+    <div className="gp-mode-switch" role="group" aria-label="图谱视图切换" data-testid="graph-mode-switch">
+      <button className={`mini-btn${mode === "citation" ? " on" : ""}`} data-testid="graph-mode-citation"
+        aria-pressed={mode === "citation"} onClick={() => onChange("citation")}
+        title="论文为节点、引用为边（PageRank · Louvain 社区 · 引用含金量）">引用图</button>
+      <button className={`mini-btn${mode === "kg" ? " on" : ""}`} data-testid="graph-mode-kg"
+        aria-pressed={mode === "kg"} onClick={() => onChange("kg")}
+        title="实体图：方法 / 模型 / 数据集 / 任务 / 指标为节点，共现与类型化关系为边">实体图</button>
+    </div>
+  );
+}
+
+/** 工具条公共段（两种视图同款同序：图谱信息 / 选择论文 / 沉浸全屏 / 导出 PNG·JSON / 视图切换）；
+ *  children = 视图专属控件（引用图：社区下拉 + 生成类动作；实体图：无）。 */
+export function GraphToolbarBase({ immersive, setImmersive, infoOpen, setInfoOpen,
+  showPicker, setShowPicker, pickedIds, mode, onMode, onExportPng, onExportJson,
+  infoTestid, immersiveTestid, infoPopId, children }: {
+  immersive: boolean; setImmersive: (v: boolean) => void;
+  infoOpen: boolean; setInfoOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  showPicker: boolean; setShowPicker: React.Dispatch<React.SetStateAction<boolean>>;
+  pickedIds: string[];
+  mode: GraphMode; onMode: (m: GraphMode) => void;
+  onExportPng: () => void; onExportJson: () => void;
+  infoTestid: string; immersiveTestid: string; infoPopId: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="toolbar gp-toolbar">
+      <button className={`mini-btn${infoOpen ? " on" : ""}`} data-testid={infoTestid}
+        aria-expanded={infoOpen} aria-controls={infoPopId}
+        onClick={() => setInfoOpen((v) => !v)}>
+        <Info size={14} /> 图谱信息
+      </button>
+      <button className={`mini-btn${showPicker ? " on" : ""}`}
+        aria-expanded={showPicker}
+        onClick={() => setShowPicker((v) => !v)}>
+        选择论文（{pickedIds.length || "全部"}）
+      </button>
+      <button className="mini-btn" data-testid={immersiveTestid}
+        title="大屏畅想：隐藏侧边栏，画布占满视口（Esc 退出）"
+        onClick={() => setImmersive(!immersive)}>
+        <Maximize size={14} /> {immersive ? "退出沉浸" : "沉浸全屏"}
+      </button>
+      <button className="mini-btn" onClick={onExportPng}>导出 PNG</button>
+      <button className="mini-btn" onClick={onExportJson}>导出 JSON</button>
+      <GraphModeSwitch mode={mode} onChange={onMode} />
+      {children}
+    </div>
+  );
+}
 
 export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
   showPicker, setShowPicker, pickedIds, commId, setCommId, graph, sky,
   activeIds, onSurvey, surveying, onSummary, summarizing, onIdeas,
-  checks, onChecks, onExportPng, onExportJson }: {
+  checks, onChecks, onDynamics, onExportPng, onExportJson, mode, onMode }: {
   immersive: boolean; setImmersive: (v: boolean) => void;
   infoOpen: boolean; setInfoOpen: React.Dispatch<React.SetStateAction<boolean>>;
   showPicker: boolean; setShowPicker: React.Dispatch<React.SetStateAction<boolean>>;
@@ -23,28 +78,19 @@ export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
   onSummary: () => void; summarizing: boolean;
   onIdeas: () => void;
   checks: unknown[] | null; onChecks: () => void;
+  onDynamics: () => void;
   onExportPng: () => void; onExportJson: () => void;
+  mode: GraphMode; onMode: (m: GraphMode) => void;
 }) {
   return (
     <>
-      <div className="toolbar gp-toolbar">
-        <button className={`mini-btn${infoOpen ? " on" : ""}`} data-testid="graph-info"
-          aria-expanded={infoOpen} aria-controls="graph-info-pop"
-          onClick={() => setInfoOpen((v) => !v)}>
-          <Info size={14} /> 图谱信息
-        </button>
-        <button className={`mini-btn${showPicker ? " on" : ""}`}
-          aria-expanded={showPicker}
-          onClick={() => setShowPicker((v) => !v)}>
-          选择论文（{pickedIds.length || "全部"}）
-        </button>
-        <button className="mini-btn" data-testid="graph-immersive"
-          title="大屏畅想：隐藏侧边栏，画布占满视口（Esc 退出）"
-          onClick={() => setImmersive(!immersive)}>
-          <Maximize size={14} /> {immersive ? "退出沉浸" : "沉浸全屏"}
-        </button>
-        <button className="mini-btn" onClick={onExportPng}>导出 PNG</button>
-        <button className="mini-btn" onClick={onExportJson}>导出 JSON</button>
+      <GraphToolbarBase
+        immersive={immersive} setImmersive={setImmersive}
+        infoOpen={infoOpen} setInfoOpen={setInfoOpen}
+        showPicker={showPicker} setShowPicker={setShowPicker}
+        pickedIds={pickedIds} mode={mode} onMode={onMode}
+        onExportPng={onExportPng} onExportJson={onExportJson}
+        infoTestid="graph-info" immersiveTestid="graph-immersive" infoPopId="graph-info-pop">
         <select className="input input-sm gp-comm-select" value={commId}
           onChange={(e) => setCommId(Number(e.target.value))}>
           {graph.communities.map((c) => (
@@ -62,8 +108,14 @@ export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
           <button className="mini-btn" onClick={onChecks}>
             {checks ? "收起外部核查" : "外部最新进展核查"}
           </button>
+          {hasDynamics(graph.dynamics) && (
+            <button className="mini-btn" data-testid="graph-dynamics-jump" onClick={onDynamics}
+              title="图谱动态分析：社区演化 / 研究谱系 / 主题爆发（画布下方）">
+              <Activity size={13} /> 动态分析
+            </button>
+          )}
         </span>
-      </div>
+      </GraphToolbarBase>
       {infoOpen && (
         <div className="graph-info-pop" data-testid="graph-info-pop" id="graph-info-pop">
           <span className="chip num">{graph.nodes.length} 节点 · {graph.edge_count} 边</span>
@@ -83,7 +135,14 @@ export function GraphToolbar({ immersive, setImmersive, infoOpen, setInfoOpen,
           {graph.insights?.peripheral?.length > 0 && (
             <span className="chip"><GitBranch size={12} />边缘衍生 ×{graph.insights.peripheral.length}</span>
           )}
-          {(() => {
+          {hasDynamics(graph.dynamics) && (
+            <span className="chip" title="图谱动态分析（计算结果）：演化线 / 研究主线 / 爆发主题条数，详见画布下方「动态分析」">
+              <Activity size={12} />
+              {`演化线 ${graph.dynamics.evolution?.threads.length ?? 0} · `
+                + `主线 ${graph.dynamics.lineage?.paths.length ?? 0} · `
+                + `爆发 ${graph.dynamics.bursts?.items.length ?? 0}`}
+            </span>
+          )}          {(() => {
             // 含金量统计兼容：新后端写入 insights；旧响应/缓存挂在响应顶层
             // （web/lib/api 的 FullGraph 尚未声明顶层字段，用局部断言兼容，不改共享类型）
             const legacy = graph as FullGraph & {
@@ -142,7 +201,8 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
   setSelected: (n: GraphNode | null) => void;
   selectedEdges: FullGraph["edges"];
   lineage: { earlier: { id: string; year: number | null; title: string }[];
-             later: { id: string; year: number | null; title: string }[] } | null;
+             later: { id: string; year: number | null; title: string }[];
+             pathsThrough: LineagePath[]; trend: EvoTrend | null } | null;
 }) {
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -188,6 +248,12 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
             )}
             {selected.year && <span className="chip num">{selected.year} 年</span>}
             <span className="chip">社区 {selected.community}</span>
+            {lineage?.trend?.trend && (
+              <span className={`chip ${lineage.trend.trend === "rising" ? "ok" : lineage.trend.trend === "declining" ? "warn" : ""}`}
+                    title={`库内相对名次的变化（0 = 最高）：${lineage.trend.first_year} 年 ${lineage.trend.first_rank} → 现在 ${lineage.trend.last_rank}`}>
+                {trendText(lineage.trend)}
+              </span>
+            )}
             <Link className="chip accent" href={`/reader/${selected.paper_id}`}>打开阅读器 →</Link>
             <Link className="chip" href={`/chat?paper=${selected.paper_id}`}>去问答 →</Link>
           </div>
@@ -226,6 +292,25 @@ export function GraphDrawer({ selected, setSelected, selectedEdges, lineage }: {
                   ))}
                 </p>
               )}
+            </div>
+          )}
+          {/* 图谱动态化：经过该论文的研究主线（主路径分析；知识流：被引 → 引用） */}
+          {lineage && lineage.pathsThrough.length > 0 && (
+            <div className="gp-lineage" data-testid="graph-mainline">
+              <h2>主线谱系</h2>
+              {lineage.pathsThrough.slice(0, 2).map((p) => (
+                <p key={p.id} className="kv gp-lineage-row gp-path">
+                  <b>{p.id}：</b>
+                  {p.papers.map((pid, i) => (
+                    <Fragment key={pid}>
+                      {i > 0 && <span className="gp-path-arrow" aria-hidden="true">→</span>}
+                      <span className={`chip${pid === selected.paper_id ? " accent" : ""}`}>
+                        {nodeLabel(p.labels[i] ?? pid)} {p.years[i] ?? ""}
+                      </span>
+                    </Fragment>
+                  ))}
+                </p>
+              ))}
             </div>
           )}
           <h2>引用明细（实质性引用句）</h2>

@@ -6,13 +6,17 @@
 2) 假设 FSM 复核：proposed → active（出现同主题新证据，verdict_source=evidence）；
    同主题更新假设出现 → 旧 proposed/active 标 superseded（refuted/supported 判定留给
    briefing 显式触发——判定源可控可审计，worker 不代行 judge）；
-3) 简报缓存预热：cached_brief 用户级 + 最近 3 个活跃会话级（judge 回填线程化不阻塞）；
+3) 简报缓存预热：cached_brief 用户级 + 最近 3 个活跃会话级（judge 回填线程化不阻塞）。
+   P7#2（性能优化方针 12-23）：`MEMORY_EVENT_WARM_ENABLED=1` 时改为事件驱动——新论文入库 /
+   新记忆写入 / 会话产生新事件触发 `schedule_warm`（防抖+冷却合并），worker 轮只按
+   `MEMORY_WARM_FALLBACK_TICKS` 低频兜底扫描（防事件遗漏致简报陈旧）。默认关=既往逐字行为。
 4) 数据保鲜（默认关，env 显式开启）：qa_logs 超龄行 / 推荐孤儿反馈清理（_maintenance）。
 """
 from __future__ import annotations
 
 import logging
 import threading
+import time
 
 from ..config import settings
 from ..db import query as db_query
@@ -25,6 +29,69 @@ _thread: threading.Thread | None = None
 
 # 同主题假设判定：内容 bigram 包含度 ≥ 0.35（与 briefing._SIM_THRESHOLD 同族口径）
 _HYP_SIM_THRESHOLD = 0.35
+
+
+# ---- P7#2：事件驱动简报预热（默认关，flag 关时以下全部零副作用） ----
+#
+# 触发源：store.add_event（新记忆写入/抽取落库）、library 解析完成（新论文入库）。
+# schedule_warm 只做「入队 + 防抖 Timer」，真正的 cached_brief 在 daemon Timer 线程跑，
+# 请求路径零阻塞；同 key 冷却窗内的重复触发丢弃（一轮问答结束会连写多条记忆事件）。
+
+_warm_lock = threading.Lock()
+_warm_pending: dict[str, tuple[str, str]] = {}   # key → (user_id, conversation_id)
+_warm_timer: threading.Timer | None = None
+_warm_last: dict[str, float] = {}                # key → 上次真实预热时刻（冷却）
+_tick = 0
+
+
+def schedule_warm(conversation_id: str = "", *, user_id: str = "local") -> bool:
+    """事件触发简报预热排队（flag 关 → 立即 False，无副作用）。返回 True=已排队。"""
+    if not settings.memory_event_warm_enabled:
+        return False
+    key = f"{user_id}|{conversation_id}"
+    cd = float(settings.memory_warm_cooldown_s or 0)
+    with _warm_lock:
+        if cd > 0 and time.time() - _warm_last.get(key, -1e12) < cd:
+            return False
+        _warm_pending[key] = (user_id, conversation_id)
+        global _warm_timer
+        if _warm_timer is not None:
+            _warm_timer.cancel()
+        _warm_timer = threading.Timer(
+            max(0.01, float(settings.memory_warm_debounce_s or 1.0)), _flush_warm)
+        _warm_timer.daemon = True
+        _warm_timer.start()
+    return True
+
+
+def _flush_warm() -> None:
+    global _warm_timer
+    with _warm_lock:
+        items = list(_warm_pending.values())
+        _warm_pending.clear()
+        _warm_timer = None
+    now = time.time()
+    for user_id, cid in items:
+        with _warm_lock:
+            _warm_last[f"{user_id}|{cid}"] = now
+        try:
+            if cid:
+                briefing.cached_brief(conversation_id=cid, user_id=user_id)
+            else:
+                briefing.cached_brief(user_id=user_id)
+        except Exception as e:  # noqa: BLE001 —— 预热失败由兜底扫描补
+            log.warning("事件驱动预热失败（忽略）: %s: %s", type(e).__name__, e)
+
+
+def cancel_pending_warm() -> None:
+    """测试/关停钩子：撤销未刷出的防抖批次与冷却记录。"""
+    global _warm_timer
+    with _warm_lock:
+        _warm_pending.clear()
+        if _warm_timer is not None:
+            _warm_timer.cancel()
+            _warm_timer = None
+        _warm_last.clear()
 
 
 def start_memory_worker() -> bool:
@@ -132,16 +199,29 @@ def _maintenance() -> dict:
 
 
 def run_once(*, user_id: str = "local") -> dict:
-    """单轮巩固（可独立调用，测试与手动触发用）。"""
+    """单轮巩固（可独立调用，测试与手动触发用）。
+
+    P7#2：事件模式开启时（MEMORY_EVENT_WARM_ENABLED=1）预热块只按兜底节奏跑
+    （每 MEMORY_WARM_FALLBACK_TICKS 轮一次全量兜底，防事件遗漏致简报陈旧）；
+    关闭时与既往逐字一致（每轮用户级 + 最近 3 活跃会话预热）。
+    """
+    global _tick
     strengths = drift.recalculate_strengths(user_id=user_id)
     review = _review_hypotheses(user_id=user_id)
-    warmed = 1
-    briefing.cached_brief(user_id=user_id)                 # 用户级
-    rows = db_query("SELECT DISTINCT conversation_id AS c FROM memory_events "
-                    "WHERE user_id=? AND conversation_id!='' "
-                    "ORDER BY rowid DESC LIMIT 3", (user_id,))
-    for r in rows:
-        briefing.cached_brief(conversation_id=r["c"], user_id=user_id)
-        warmed += 1
+    _tick += 1
+    event_mode = bool(settings.memory_event_warm_enabled)
+    fb = int(settings.memory_warm_fallback_ticks or 1)
+    fallback_due = fb <= 1 or _tick % fb == 0
+    warmed = 0
+    if not event_mode or fallback_due:
+        warmed = 1
+        briefing.cached_brief(user_id=user_id)                 # 用户级
+        rows = db_query("SELECT DISTINCT conversation_id AS c FROM memory_events "
+                        "WHERE user_id=? AND conversation_id!='' "
+                        "ORDER BY rowid DESC LIMIT 3", (user_id,))
+        for r in rows:
+            briefing.cached_brief(conversation_id=r["c"], user_id=user_id)
+            warmed += 1
     return {"strengths": strengths, "review": review, "briefs_warmed": warmed,
+            "event_warm": event_mode, "warm_fallback_due": bool(event_mode and fallback_due),
             "maintenance": _maintenance()}

@@ -57,10 +57,58 @@ def _query_vector(q: str) -> list[float] | None:
             ev_done.set()   # 唤醒等待者（失败时等待者读到无缓存→自行重试）
 
 
+def prefetch_query_vectors(queries: list[str]) -> int:
+    """P4#2（性能优化方针 12-23）：fan_out 前批量预热查询向量。
+
+    planner 拿到 steps 后收集全部查询文本、去重、**一次批量** embedding 写入同一 LRU
+    缓存；随后每路 retrieve_task 的 `_query_vector` 直接命中——把「N 路 × 0.7s」的
+    串行 embedding 往返从关键路径挪进一次批量调用。嵌入后端 off / 失败时静默返回 0
+    （各路照旧经 _query_vector 现场取，行为与既往一致）。有意不走 _query_vector 的
+    in-flight 协调：这里要的正是单次批量 HTTP，两径共用同一缓存互不冲突。返回新预热条数。
+    """
+    uniq = [q for q in dict.fromkeys((x or "").strip() for x in queries) if q]
+    if not uniq or not settings.dense_enabled:
+        return 0
+    model = settings.embedding_model
+    with _query_vec_lock:
+        todo = [q for q in uniq if f"{model}::{q}" not in _query_vec_cache]
+    if not todo:
+        return 0
+    try:
+        vecs = _pkg._embed_texts(todo) or []
+    except Exception:  # noqa: BLE001 —— 预热失败只是少个优化，不抛
+        return 0
+    n = 0
+    with _query_vec_lock:
+        for q, v in zip(todo, vecs):
+            if v:
+                key = f"{model}::{q}"
+                _query_vec_cache[key] = v
+                _query_vec_cache.move_to_end(key)
+                n += 1
+        while len(_query_vec_cache) > _QUERY_VEC_MAX:
+            _query_vec_cache.popitem(last=False)
+    if n:
+        logger.info(f"查询向量批量预热 {n}/{len(todo)} 条（P4）", module="retrieval")
+    return n
+
+
 # 按论文缓存的归一化向量矩阵（检索层小改 §三.2：零行为变化的清理）。
 # 键含数据版本——重新解析/重索引 bump 后自然失效；进程外回填（backfill_embeddings.py）
 # 靠 120s TTL 兜底。value=(去向量的行, 归一化 float32 矩阵)；无向量的论文不缓存。
 _DENSE_BLOCK_CACHE: cache.TTLCache = cache.TTLCache(maxsize=64, ttl=120)
+_engine_warned: set[tuple[str, str, str]] = set()
+
+
+def _warn_engine_once(paper_id: str, col: str, ledger: str) -> None:
+    """换引擎告警每 (论文, 列, 旧型号) 只记一次——否则每次查询都刷屏。"""
+    k = (paper_id, col, ledger)
+    if k in _engine_warned:
+        return
+    _engine_warned.add(k)
+    logger.warning(f"dense 跳过论文 {paper_id}：{col} 向量由 {ledger} 产出，当前引擎 "
+                   f"{settings.embedding_model}——待 scripts/backfill_embeddings.py --reembed 重嵌",
+                   module="retrieval")
 
 
 def _paper_dense_block(paper_id: str) -> tuple[list[dict], np.ndarray] | None:
@@ -71,9 +119,20 @@ def _paper_dense_block(paper_id: str) -> tuple[list[dict], np.ndarray] | None:
     hit = _DENSE_BLOCK_CACHE.get(key)
     if hit is not None:
         return hit[0]
-    rows = db.query(f"SELECT id AS chunk_id,paper_id,text,page,bbox_json,section_path,"
-                    f"block_ids,kind,section_hier,pages_json,has_formula,figure_id,{vec_col} AS vec"
-                    f" FROM chunks WHERE paper_id=? AND {vec_col} IS NOT NULL", (paper_id,))
+    # 向量引擎账本以标量子查询随块行一并取出（不多发一次查询——矩阵缓存的查库次数被
+    # test_retrieval_layer 钉死）：该列向量不是当前文本引擎产出 → 整篇跳过（换引擎后待
+    # 重嵌的论文，dense 如实缺席；维度检查挡不住同维不同模型）。无账本行的旧论文按维度兼容。
+    rows = db.query(
+        f"SELECT c.id AS chunk_id, c.paper_id, c.text, c.page, c.bbox_json, c.section_path, "
+        f"c.block_ids, c.kind, c.section_hier, c.pages_json, c.has_formula, c.figure_id, "
+        f"c.{vec_col} AS vec, (SELECT l.model FROM embed_ledger l WHERE l.paper_id=c.paper_id "
+        f"AND l.col='{vec_col}') AS ledger_model "
+        f"FROM chunks c WHERE c.paper_id=? AND c.{vec_col} IS NOT NULL", (paper_id,))
+    if rows:
+        ledger = rows[0]["ledger_model"]
+        if ledger and ledger != settings.embedding_model:
+            _warn_engine_once(paper_id, vec_col, ledger)
+            return None
     if not rows:
         return None
     dim = len(_unpack(rows[0]["vec"]))
@@ -88,6 +147,7 @@ def _paper_dense_block(paper_id: str) -> tuple[list[dict], np.ndarray] | None:
         vecs.append(v)
         row = dict(zip(r.keys(), r))   # sqlite3.Row：keys() 出列名、迭代出值
         row.pop("vec", None)           # 缓存行去掉向量（矩阵已归一化留存）
+        row.pop("ledger_model", None)
         keep.append(row)
     if not keep:
         return None

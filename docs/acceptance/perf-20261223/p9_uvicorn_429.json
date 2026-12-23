@@ -1,0 +1,28 @@
+{
+  "time": "2026-12-23 20:29:41",
+  "form": "uvicorn --workers 1（真 HTTP 回环，真实 LLM）",
+  "mode": "llm_on_429（修复一轮#6）",
+  "paper_id": "p_5e84333e8e1d",
+  "concurrency": 4,
+  "chat_worker_limit": 2,
+  "wall_s": 45.3,
+  "p50_ms": 19946,
+  "p95_ms": 36933,
+  "n_200": 2,
+  "n_429": 2,
+  "errors5xx": 0,
+  "codes": [
+    200,
+    429
+  ],
+  "latencies_ms": [
+    2956,
+    2959,
+    36933,
+    45259
+  ],
+  "expected_200": 2,
+  "expected_429": 2,
+  "note": "unique 问题防缓存短路；429 数=并发超 limit 且排队超 chat_queue_wait_s",
+  "ok": true
+}

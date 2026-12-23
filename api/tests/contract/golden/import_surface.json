@@ -8,6 +8,7 @@
   "app.agents.graph",
   "app.agents.insights",
   "app.agents.nodes",
+  "app.agents.nodes.router",
   "app.agents.runner",
   "app.agents.specialists",
   "app.agents.state",
@@ -66,9 +67,10 @@
   "app.rag.verify",
   "app.rag.version_diff",
   "app.ratelimit",
-  "app.services"
+  "app.services",
+  "app.services.chat"
  ],
- "n_imports": 67,
+ "n_imports": 69,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",

@@ -150,7 +150,12 @@ def executor_node(state: AgentState, config=None) -> dict:
     cfg["configurable"] = {"queue": q} if q is not None else {}
     plan = state.get("plan", {})
     base = {"question": state.get("question", ""), "plan": plan,
-            "retries": state.get("retries", 0), "agent": state.get("agent", "reader")}
+            "retries": state.get("retries", 0), "agent": state.get("agent", "reader"),
+            # P2：思考档位透传进子图 schema（fuse 重排路由用；此前 schema 不含该键、
+            # fuse 读 state.get("thinking", True) 恒为 True——「按思考路由」名存实亡）
+            "thinking": state.get("thinking", True),
+            "thinking_effort": state.get("thinking_effort", ""),
+            "paper_ids": state.get("paper_ids") or []}
     is_model = plan.get("source") == "model"
     t0 = time.monotonic()   # ReAct 时间预算起点（含第 1 轮的工具调用耗时）
     acc: dict = {"evidence": [], "branch_stats": [], "trace": [], "guardrails": [], "failures": []}

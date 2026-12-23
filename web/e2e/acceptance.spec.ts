@@ -436,10 +436,11 @@ test("⑮ 健康中心：运行时 7 子分+工程快照+样本/外部校准明�
   test.setTimeout(120_000);
   await page.goto("/health");
   await expect(page.getByTestId("health-total")).toBeVisible({ timeout: 30_000 });
-  // 总分：样本充足时为 0-100 数字；样本不足时显示 — 并出现提示条
+  // 总分：样本充足时为 0-100 数字；样本不足 / 置灰（非法引用）时显示 — 并出现对应徽章
   const totalText = (await page.locator(".h-total-num").textContent())?.trim();
   if (totalText === "—") {
-    await expect(page.getByTestId("health-insufficient")).toBeVisible();
+    await expect(page.locator(
+      '[data-testid="health-insufficient"], [data-testid="health-greyed"]')).toBeVisible();
   } else {
     expect(Number(totalText)).not.toBeNaN();
   }
@@ -456,6 +457,12 @@ test("⑮ 健康中心：运行时 7 子分+工程快照+样本/外部校准明�
   await expect(page.getByText(/外部校准/).first()).toBeVisible();
   await expect(page.getByTestId("health-detail")).toBeVisible();
   await expect(page.getByText("ClaimTrace 四态分布")).toBeVisible();
+  // 2026-12-22 口径修订：回答覆盖 → 弃权质量（离线）；覆盖率披露；每日快照趋势区恒在
+  await expect(page.getByTestId("health-score-弃权质量")).toBeVisible();
+  await expect(page.getByText(/覆盖率/).first()).toBeVisible();
+  await expect(page.getByTestId("health-trend")).toBeVisible();
+  await expect(page.getByTestId("health-abstention")).toContainText(/弃权质量/);
+  await expect(page.getByText(/取弱者计分|暂无历史快照|近 \d+ 天/).first()).toBeVisible();
   // 工程数字来自 web/lib/evidence.ts（不手写）
   await expect(page.getByText(/pytest \d+\/\d+ ×/)).toBeVisible();
   await expect(page.getByText(/e2e \d+\/\d+/)).toBeVisible();

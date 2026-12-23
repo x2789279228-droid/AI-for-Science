@@ -21,6 +21,7 @@ from ..parsing._types import ParseCancelled
 from ..parsing.router import write_docir
 from ..rag import fingerprint, indexing
 from ..rag.chunking import build_index_chunks
+from ..rag.kg import build as kg_build
 from ..rag.metadata import extract_and_store_metadata
 from ..textutil import split_arxiv as _split_arxiv
 from .cleanup import purge_derived_rows, remove_paper_files
@@ -119,8 +120,20 @@ def _run_figure_desc(job_id: str, paper_id: str) -> None:
         db.update_job(job_id, status="done", progress=1.0,
                       message=f"图描述 +{a}/跳 {s}/无裁图 {n} · 读法 +{ra}/跳 {rs}/弃 {rd}"
                               f" · 定向刷新 {refreshed} 块")
+        _schedule_visual_index(paper_id)
     except Exception as e:  # noqa: BLE001 —— 3.2：失败不影响论文入库，如实标注
         db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
+
+
+def _schedule_visual_index(paper_id: str) -> None:
+    """视觉通道（四通道检索）打开时，图描述作业完成后给本篇建图 / 表 / 公式块的视觉向量。
+    开关默认关：不排任何多模态调用。失败不影响 figure_desc 作业结果。"""
+    if not settings.visual_channel_enabled:
+        return
+    try:
+        indexing.schedule_backfill([paper_id])
+    except Exception as e:  # noqa: BLE001 —— 视觉通道按缺席降级
+        logger.warning(f"视觉向量回填排队失败（不阻塞 figure_desc）: {e}", module="visual")
 
 
 def _run_parse(job_id: str, paper_id: str) -> None:
@@ -263,6 +276,12 @@ def _run_parse(job_id: str, paper_id: str) -> None:
         if docir["meta"].get("parse_empty"):
             empty_note = " · ⚠ 解析产出为空（扫描页识别全部失败，内容缺失已如实标注）"
         cache.bump_revision()   # 解析落库（title/page_count/索引）→ 列表/图谱缓存失效
+        # P7#2：新论文入库是简报证据面的变化源——事件驱动预热（flag 默认关，自判 no-op）
+        try:
+            from ..memory.worker import schedule_warm
+            schedule_warm("")
+        except Exception:  # noqa: BLE001, S110 —— 预热触发失败不影响解析收尾
+            pass
         db.update_job(job_id, status="done", progress=1.0,
                       message=f"完成：{len(chunks)} chunks{vec_note} / refs {len(docir.get('references', []))}"
                               f" · {docir['meta'].get('parse_engine', '')}{long_note}{empty_note}")
@@ -284,6 +303,7 @@ def _run_parse(job_id: str, paper_id: str) -> None:
                 _jobs.submit_index_tail(paper_id, sync_cap or 0, _tail_hi(docir))
             except Exception as e:  # noqa: BLE001 —— 提交失败不影响 parse 结果
                 logger.warning(f"index_tail 作业提交失败（不阻塞 parse）: {e}", module="jobs")
+        _schedule_kg_build()
     except ParseCancelled:
         db.update_job(job_id, status="cancelled", message="解析已取消")
     except Exception as e:  # noqa: BLE001
@@ -358,10 +378,20 @@ def _run_index_tail(job_id: str, paper_id: str, page_lo: int, page_hi: int) -> N
         cache.bump_revision()
         db.update_job(job_id, status="done", progress=1.0,
                       message=f"后段索引完成：p{lo + 1}-{hi_label} 落库 {n} 块（全书检索覆盖）")
+        _schedule_kg_build()   # 长文档的后段正文入库：实体图按全文重算
     except ParseCancelled:
         db.update_job(job_id, status="cancelled", message="后段索引已取消")
     except Exception as e:  # noqa: BLE001
         db.update_job(job_id, status="error", message=f"{type(e).__name__}: {e}")
+
+
+def _schedule_kg_build() -> None:
+    """入库 / 续建完成后后台重建实体图（GraphRAG）。全量重算、当前规模秒级；LLM 二档按
+    论文卡片签名缓存，重算不重调。排队失败不影响入库结果。"""
+    try:
+        kg_build.schedule()
+    except Exception as e:  # noqa: BLE001 —— 图是检索的增强资产，缺了按空图降级
+        logger.warning(f"实体图重建排队失败（不阻塞入库）: {e}", module="kg")
 
 
 # ---------- 论文级签名（语义去重输入） ----------
@@ -428,6 +458,7 @@ def _store_paper_signature(paper_id: str, docir: dict) -> None:
     with db.tx() as c:
         c.execute("UPDATE papers SET paper_vec=?, content_sig=?, family_id=? WHERE id=?",
                   (vec_blob, sig, fam, paper_id))
+    indexing.record_ledger(paper_id, cols=("paper_vec",))   # 去重向量的引擎型号入账本
 
 
 def _index_view(docir: dict, cap: int) -> dict:

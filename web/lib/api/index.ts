@@ -6,8 +6,8 @@
  *
  * 域划分：client 基础设施 / sse 帧解析 / types 协议类型（叶子）/
  * papers 论文与检索 / diff DiffLens / chat 问答与会话 / trace 回放与健康报告 /
- * translate 翻译 / discover 发现与追踪 / graph 图谱 / insights 洞察 /
- * copilot 写作可视化 / memory 记忆。 */
+ * translate 翻译 / discover 发现与追踪 / graph 图谱 / kg 实体图（GraphRAG）/
+ * insights 洞察 / copilot 写作可视化 / memory 记忆。 */
 
 // ---- client：基址与浏览器基础设施 ----
 export {
@@ -147,13 +147,42 @@ export type {
 // ---- graph：全图与星野 ----
 export { fetchGraph, fetchGraphSky } from "./graph";
 export type {
+  BurstItem,
+  EvoEvent,
+  EvoSnapshot,
+  EvoThread,
+  EvoTrend,
   FullGraph,
+  GraphBursts,
   GraphCommunity,
+  GraphDynamics,
   GraphEdgeW,
+  GraphEvolution,
   GraphInsights,
+  GraphLineage,
   GraphSky,
+  LineagePath,
   SkyRef,
 } from "./graph";
+
+// ---- kg：实体图（GraphRAG，四通道检索）——载荷与实体详情，只读 ----
+export { fetchKg, fetchKgEntity } from "./kg";
+export type {
+  KgAnchor,
+  KgCommunity,
+  KgEdge,
+  KgEdgeEvidence,
+  KgEntityChunk,
+  KgEntityDetail,
+  KgEntityPaper,
+  KgEntitySource,
+  KgEntityType,
+  KgNeighbor,
+  KgNode,
+  KgPayload,
+  KgStats,
+  KgSummaryStatus,
+} from "./kg";
 
 // ---- insights：综述/进展核查/社区综述/FutureWork ----
 export {

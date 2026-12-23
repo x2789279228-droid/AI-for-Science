@@ -72,7 +72,13 @@ def resume_chat(thread_id: str):
 
     q: queue_mod.Queue = sse_mod.new_queue()
     cancel.register(thread_id)   # 续跑同样可被停止
-    sse_mod.spawn(runner.resume_stream, args=(thread_id, q))
+    started = sse_mod.spawn_chat(runner.resume_stream, args=(thread_id, q))
+    if not started:
+        # P9 动作2：续跑同样受 chat worker 闸约束。满闸则回滚 claim_resume 置的 running
+        # （改回 failed，可再次恢复），撤销停止注册，返回 429 + Retry-After。
+        cancel.pop(thread_id)
+        threads_store.finish_thread(thread_id, "failed", error="chat_saturated")
+        return sse_mod.saturated_response()
     # R2：SSE 样板统一至 app/sse.py（超时 final+done 兜底逐字节同基线）
     return sse_mod.sse_response(q, timeout_s=300, on_timeout="chat")
 

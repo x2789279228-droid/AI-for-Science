@@ -101,3 +101,41 @@ def _isolate_app_caches():
     revision bump），缓存跨测试存活会把陈旧载荷漏给后续断言。生产无影响。"""
     _cache.clear_all()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _no_background_kg_build(monkeypatch):
+    """实体图后台构建 / 社区摘要后台生成在单测里关闭：入库 / 删除用例都会排队一次重建，后台线程
+    改库并 bump revision，会让缓存类断言随机翻车（启动延迟构建的定时器同理）。构建与摘要本身由
+    test_kg_* 直接调 build_all / summarize_pending；触发器用例自行还原。"""
+    from app.rag import kg as _kg
+    monkeypatch.setattr(_kg.build, "schedule", lambda delay=0.0: True)
+    monkeypatch.setattr(_kg.build, "schedule_startup_build", lambda delay_s=25.0: None)
+    monkeypatch.setattr(_kg.summaries, "schedule", lambda delay=0.0: True)
+    monkeypatch.setattr(_kg.summaries, "schedule_startup_summaries", lambda delay_s=40.0: None)
+    from app.rag import indexing as _indexing
+    monkeypatch.setattr(_indexing.visual, "schedule_backfill", lambda *a, **k: True)
+
+
+@pytest.fixture(autouse=True)
+def _rerank_single_channel(monkeypatch):
+    """重排多通道路由（rerank_fallback_model / rerank_thinking_model）在单测里默认关闭：
+    .env 若配置了兜底/思考模型，会让「失败一次」类用例多出一次兜底调用。路由行为由
+    test_rerank_routing.py 显式设置并还原。"""
+    from app.config import settings as _settings
+    monkeypatch.setattr(_settings, "rerank_fallback_model", "")
+    monkeypatch.setattr(_settings, "rerank_thinking_model", "")
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _chat_gate_off(monkeypatch):
+    """P9 动作2 的 chat worker 闸在单测默认关闭（limit=0 → 无界 spawn，旧行为）：
+    避免跨用例残留的 daemon worker 线程占住名额，把无关用例误判成 429。限流逻辑由
+    test_perf_plan.py 直接构造 ChatGate / monkeypatch spawn_chat 显式覆盖。"""
+    from app import sse as _sse
+    from app.config import settings as _settings
+    monkeypatch.setattr(_settings, "chat_worker_limit", 0)
+    _sse.reset_chat_gate()
+    yield
+    _sse.reset_chat_gate()

@@ -9,7 +9,29 @@
   "llm_reasoning_model",
   "llm_temperature",
   "llm_thinking_disabled",
+  "llm_thinking_supported",
+  "react_thinking",
   "llm_qa_thinking",
+  "answer_cache_enabled",
+  "answer_cache_ttl_s",
+  "answer_cache_max_rows",
+  "checkpoint_async_writes",
+  "query_prefetch_enabled",
+  "oos_shortcircuit_enabled",
+  "zh_fastpath_enabled",
+  "memory_event_warm_enabled",
+  "memory_warm_debounce_s",
+  "memory_warm_cooldown_s",
+  "memory_warm_fallback_ticks",
+  "stable_chunk_keys_enabled",
+  "embed_dedup_enabled",
+  "embed_batch_size",
+  "paper_parallel_index_enabled",
+  "paper_parallel_workers",
+  "chat_worker_limit",
+  "chat_queue_wait_s",
+  "chat_retry_after_s",
+  "probe_cache_ttl_s",
   "embedding_api_key",
   "embedding_base_url",
   "embedding_model",
@@ -17,9 +39,24 @@
   "rerank_api_key",
   "rerank_base_url",
   "rerank_model",
+  "rerank_fallback_model",
+  "rerank_thinking_model",
   "rerank_doc_context",
   "rerank_doc_chars",
+  "rerank_mode",
   "summary_rrf_weight",
+  "vision_embedding_base_url",
+  "vision_embedding_api_key",
+  "vision_embedding_model",
+  "visual_channel_enabled",
+  "visual_channel_weight",
+  "visual_scope",
+  "kg_llm_extract",
+  "kg_search_enabled",
+  "kg_channel_weight",
+  "kg_paper_prior_enabled",
+  "kg_edge_kinds",
+  "sparse_nn_enabled",
   "dashscope_api_key",
   "mineru_enabled",
   "mineru_cmd",
@@ -38,6 +75,7 @@
   "dedup_gray_zone",
   "batch_upload_max",
   "daily_llm_limit",
+  "bg_llm_budget",
   "api_port",
   "semantic_judge",
   "aspect_judge",
@@ -71,6 +109,18 @@
   "trust_proxy"
  ],
  "fields": {
+  "answer_cache_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "answer_cache_max_rows": {
+   "default": 2000,
+   "type": "<class 'int'>"
+  },
+  "answer_cache_ttl_s": {
+   "default": 86400,
+   "type": "<class 'int'>"
+  },
   "api_port": {
    "default": 8000,
    "type": "<class 'int'>"
@@ -82,6 +132,26 @@
   "batch_upload_max": {
    "default": 20,
    "type": "<class 'int'>"
+  },
+  "bg_llm_budget": {
+   "default": "health_ping=600,briefing=400",
+   "type": "<class 'str'>"
+  },
+  "chat_queue_wait_s": {
+   "default": 1.5,
+   "type": "<class 'float'>"
+  },
+  "chat_retry_after_s": {
+   "default": 2,
+   "type": "<class 'int'>"
+  },
+  "chat_worker_limit": {
+   "default": 8,
+   "type": "<class 'int'>"
+  },
+  "checkpoint_async_writes": {
+   "default": true,
+   "type": "<class 'bool'>"
   },
   "checkpoint_prune": {
    "default": true,
@@ -126,6 +196,14 @@
   "deepseek_api_key": {
    "default": "",
    "type": "<class 'str'>"
+  },
+  "embed_batch_size": {
+   "default": 8,
+   "type": "<class 'int'>"
+  },
+  "embed_dedup_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
   },
   "embedding_api_key": {
    "default": "",
@@ -187,6 +265,26 @@
    "default": "",
    "type": "<class 'str'>"
   },
+  "kg_channel_weight": {
+   "default": 0.5,
+   "type": "<class 'float'>"
+  },
+  "kg_edge_kinds": {
+   "default": "entity,cites,cocites,shares_entities,same_community",
+   "type": "<class 'str'>"
+  },
+  "kg_llm_extract": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "kg_paper_prior_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "kg_search_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
   "llm_api_key": {
    "default": "",
    "type": "<class 'str'>"
@@ -219,12 +317,32 @@
    "default": false,
    "type": "<class 'bool'>"
   },
+  "llm_thinking_supported": {
+   "default": "auto",
+   "type": "<class 'str'>"
+  },
   "long_doc_index_pages": {
    "default": 600,
    "type": "<class 'int'>"
   },
   "long_doc_sync_pages": {
    "default": 120,
+   "type": "<class 'int'>"
+  },
+  "memory_event_warm_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "memory_warm_cooldown_s": {
+   "default": 120,
+   "type": "<class 'int'>"
+  },
+  "memory_warm_debounce_s": {
+   "default": 1.0,
+   "type": "<class 'float'>"
+  },
+  "memory_warm_fallback_ticks": {
+   "default": 6,
    "type": "<class 'int'>"
   },
   "memory_worker_interval_s": {
@@ -251,6 +369,22 @@
    "default": "",
    "type": "<class 'str'>"
   },
+  "oos_shortcircuit_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "paper_parallel_index_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "paper_parallel_workers": {
+   "default": 2,
+   "type": "<class 'int'>"
+  },
+  "probe_cache_ttl_s": {
+   "default": 60,
+   "type": "<class 'int'>"
+  },
   "prompt_variant": {
    "default": "default",
    "type": "<class 'str'>"
@@ -263,9 +397,17 @@
    "default": 0,
    "type": "<class 'int'>"
   },
+  "query_prefetch_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
   "rate_limit_per_min": {
    "default": 30,
    "type": "<class 'int'>"
+  },
+  "react_thinking": {
+   "default": "disabled",
+   "type": "<class 'str'>"
   },
   "rerank_api_key": {
    "default": "",
@@ -283,8 +425,20 @@
    "default": false,
    "type": "<class 'bool'>"
   },
+  "rerank_fallback_model": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "rerank_mode": {
+   "default": "auto",
+   "type": "<class 'str'>"
+  },
   "rerank_model": {
    "default": "BAAI/bge-reranker-v2-m3",
+   "type": "<class 'str'>"
+  },
+  "rerank_thinking_model": {
+   "default": "",
    "type": "<class 'str'>"
   },
   "ret_hop_penalty": {
@@ -311,6 +465,14 @@
    "default": true,
    "type": "<class 'bool'>"
   },
+  "sparse_nn_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "stable_chunk_keys_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
   "summary_rrf_weight": {
    "default": 1.0,
    "type": "<class 'float'>"
@@ -331,6 +493,30 @@
    "default": false,
    "type": "<class 'bool'>"
   },
+  "vision_embedding_api_key": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "vision_embedding_base_url": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "vision_embedding_model": {
+   "default": "",
+   "type": "<class 'str'>"
+  },
+  "visual_channel_enabled": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
+  "visual_channel_weight": {
+   "default": 0.5,
+   "type": "<class 'float'>"
+  },
+  "visual_scope": {
+   "default": "figure,table",
+   "type": "<class 'str'>"
+  },
   "vlm_api_key": {
    "default": "",
    "type": "<class 'str'>"
@@ -346,6 +532,10 @@
   "vlm_model": {
    "default": "",
    "type": "<class 'str'>"
+  },
+  "zh_fastpath_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
   }
  }
 }

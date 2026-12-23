@@ -13,17 +13,27 @@ from ...rag.answering import validate_citations
 from ...rag.indexing import hybrid_search
 from ...rag.verify import verify_claims
 from ..tools import _citation_graph
-from . import common
+from . import common, dynamics
 
 # ---------- 社区综述（洞察也抗幻觉） ----------
 
 def community_summary(paper_ids: list[str], community_id: int) -> dict:
     """top3 pagerank 论文 → kb_search 证据 → [E#] 强制引用综述 → L1 后验 + ClaimTrace。"""
-    g = common.enrich(_citation_graph(paper_ids))
+    raw = _citation_graph(paper_ids)
+    g = common.enrich(raw)
     members = [n for n in g["nodes"] if n["community"] == community_id]
     if not members:
         return {"error": f"community_{community_id}_not_found"}
     top3 = [m["paper_id"] for m in sorted(members, key=lambda x: -x["pagerank"])[:3]]
+    # 图谱动态化：本社区的演化线 / 经过它的研究主线 / 成员影响力趋势（计算结果，非文献证据）
+    # ——「奠基期 → 发展期 → 近期」据此落到真实年份，而不是让模型凭空分阶段
+    def pid(n: dict) -> str:
+        return n.get("paper_id") or n.get("id")     # enrich 产物 / 原料图的节点键
+    titles = {pid(n): n.get("title", "") for n in g["nodes"]}
+    dyn = dynamics.compute(raw, {pid(n): n.get("year") for n in g["nodes"]},
+                           {pid(n): n.get("community", 0) for n in g["nodes"]}, list(paper_ids))
+    dyn_text = dynamics.thread_text(dyn, community_id, titles)
+    dyn_block = f"\n\n<dynamics>\n{dyn_text}\n</dynamics>" if dyn_text else ""
 
     hits: list[dict] = []
     for pid in top3:
@@ -44,7 +54,8 @@ def community_summary(paper_ids: list[str], community_id: int) -> dict:
              f"<community>\n论文数 {len(members)}，年份跨度 {years[0] if years else '?'}-"
              f"{years[-1] if years else '?'}，代表作（PageRank top3）："
              f"{[m['title'][:40] for m in sorted(members, key=lambda x: -x['pagerank'])[:3]]}\n"
-             f"</community>\n\n<context>\n{context[:8000]}\n</context>\n\n请写三阶段演进综述。"}],
+             f"</community>{dyn_block}\n\n<context>\n{context[:8000]}\n</context>\n\n"
+             f"请写三阶段演进综述。"}],
         temperature=0.2, max_tokens=800, module="community_summary",
         audit_prompt=f"community {community_id}", prompt_version=pv)
     answer = res.get("text", "")
@@ -316,7 +327,30 @@ def future_works(paper_ids: list[str]) -> dict:
     solved = [x for x in out if x["status"] in ("solved", "partial")]
     opened = sorted([x for x in out if x["status"] == "open"],
                     key=lambda x: x["cited_count"])   # 越没人做越靠前
+    _tag_topic_bursts(opened, paper_ids)
     return {"solved": solved, "open": opened, "total": len(out)}
+
+
+def _tag_topic_bursts(items: list[dict], paper_ids: list[str]) -> None:
+    """「值得做的方向」× 主题爆发：想法文本命中的爆发词 → 标 topic_burst（所属主题是否正在升温）。
+
+    缝隙仍在且所属主题正在爆发的方向更值得优先做。只读；失败静默（标签是锦上添花，
+    不阻塞研究缝隙分析）。"""
+    if not items:
+        return
+    try:
+        corpus = dynamics.load_corpus(paper_ids)
+        missing = (0.0 if not corpus["total_refs"] else
+                   min(1.0, max(0.0, 1 - corpus["with_year_refs"] / corpus["total_refs"])))
+        tags = dynamics.match_bursts([x.get("idea_text", "") for x in items],
+                                     corpus["docs"], missing)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"研究缝隙 × 主题爆发标注失败 → 不加标签: {type(e).__name__}: {e}",
+                       module="insights")
+        return
+    for item, hit in zip(items, tags, strict=True):
+        if hit:
+            item["topic_burst"] = hit
 
 
 # ---------- 模块五 P0-2：整批领域综述 ----------

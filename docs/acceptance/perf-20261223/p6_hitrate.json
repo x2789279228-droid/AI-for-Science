@@ -1,0 +1,22 @@
+{
+  "time": "2026-12-23 17:01:54",
+  "mode": "LLM off（抽取式作答，验证的是缓存链路非模型质量）",
+  "same_question_calls": 13,
+  "cache_hit_events": 12,
+  "miss_events": 1,
+  "different_question_false_hits": 0,
+  "median_ms_hit": 23.7,
+  "median_ms_miss": 1468.2,
+  "answer_cache_stats": {
+    "enabled": true,
+    "entries": 4,
+    "hits": 12,
+    "misses": 4,
+    "errors": 0,
+    "hit_rate": 0.75,
+    "ttl_s": 86400,
+    "max_rows": 2000
+  },
+  "db_rows": 4,
+  "verdict": "PASS"
+}

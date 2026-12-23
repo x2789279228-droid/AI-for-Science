@@ -18,6 +18,8 @@ from ..agents.insights import (
 )
 from ..agents.insights import citations as _cite_mod
 from ..http import etag_json as _etag_json
+from ..rag.kg.litgraph import group_references as _group_refs
+from ..services import kg as _kg_services
 from ..services.graph import build_graph as _build_graph
 from ..services.graph import graph_cache as _graph_cache
 from ..services.graph import parse_paper_ids as _parse_paper_ids
@@ -69,40 +71,18 @@ def _build_sky(ids: list[str], min_cited: int, limit: int) -> dict:
     - n         被多少篇所选论文引用（≥min_cited 才成星）；
     - cited_by  引用它的所选论文 id 列表；
     - 无 title_norm 且无 arXiv id 的条目计入 stats.unresolved，如实返回、不编造节点。
-    """
-    import re as _re
 
+    分组算法在 rag/kg/litgraph.group_references——与图通道的共引边（graph_adj）共用同一份，
+    自此处逐字抽出（test_graph_sky 钉住行为）。"""
     from .. import db
-    from ..rag.citation_match import arxiv_base
 
     ph = ",".join("?" * len(ids))
     rows = db.query(
-        f'SELECT title_norm AS k, title, year, arxiv_id, doi, paper_id '
+        f'SELECT title_norm, title, year, arxiv_id, doi, paper_id '
         f'FROM "references" WHERE paper_id IN ({ph})',
         tuple(ids),
     )
-    total_refs = 0
-    unresolved = 0
-    groups: dict[str, dict] = {}
-    for r in rows:
-        total_refs += 1
-        base = arxiv_base(r["arxiv_id"] or "")
-        tn = (r["k"] or "").strip()
-        key = ("b:" + base) if base else ("t:" + _re.sub(r"\s+", "", tn))
-        if key in ("b:", "t:"):
-            unresolved += 1
-            continue
-        g = groups.setdefault(key, {"norms": [], "titles": [], "years": [],
-                                    "arxiv": "", "doi": "", "cited_by": set(), "n": 0})
-        g["n"] += 1
-        g["cited_by"].add(r["paper_id"] or "")
-        g["norms"].append(tn)
-        g["titles"].append(r["title"] or "")
-        y = int(r["year"] or 0)
-        if y:
-            g["years"].append(y)
-        g["arxiv"] = max(g["arxiv"], r["arxiv_id"] or "")
-        g["doi"] = max(g["doi"], r["doi"] or "")
+    groups, total_refs, unresolved = _group_refs(rows)
     stars: list[dict] = []
     for g in groups.values():
         if g["n"] < min_cited:
@@ -143,6 +123,32 @@ def get_graph_sky(request: Request, paper_ids: str | None = None,
     key = cache.rev_key("graph_sky", tuple(sorted(ids)), min_cited, limit)
     g, age, hit = _graph_cache.get_or_build(key, lambda: _build_sky(ids, min_cited, limit))
     return _etag_json({**g, "cached": hit, "cache_age": round(age, 2)}, request)
+
+
+@router.get("/kg")
+def get_kg(request: Request, paper_ids: str | None = None, top_n: int = 150, type: str = ""):
+    """文献实体图（GraphRAG 层 2 / 层 3）：方法 / 数据集 / 任务 / 指标 / 模型为节点，共现与类型化
+    关系为边，附实体社区与构建统计。
+
+    数据来自后台构建（解析完成 / 启动后延迟构建 / scripts/build_kg.py）；这里只读。
+    paper_ids 为空 = 全库；type 逗号分隔过滤类型；top_n 按加权度取前 N（孤立实体不进载荷）。
+    缓存：300s TTL，键含 paper_ids/top_n/type + data_revision。"""
+    ids = [p.strip() for p in (paper_ids or "").split(",") if p.strip()]
+    types = _kg_services.parse_types(type)
+    top_n = max(1, min(int(top_n), 1000))
+    key = cache.rev_key("kg", tuple(sorted(ids)), top_n, type or "")
+    payload, age, hit = _kg_services.kg_cache.get_or_build(
+        key, lambda: _kg_services.kg_payload(ids or None, top_n, types))
+    return _etag_json({**payload, "cached": hit, "cache_age": round(age, 2)}, request)
+
+
+@router.get("/kg/entity/{entity_id}")
+def get_kg_entity(request: Request, entity_id: str):
+    """实体详情：别名 / 提及论文 / 相邻实体 / 证据块 / 所属社区。不存在 404。"""
+    detail = _kg_services.entity_detail(entity_id)
+    if detail is None:
+        raise HTTPException(404, "实体不存在（或尚未构建实体图）")
+    return _etag_json(detail, request)
 
 
 class SummaryBody(BaseModel):

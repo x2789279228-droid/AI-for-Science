@@ -1,0 +1,285 @@
+{
+  "time": "2026-12-23 13:17:46",
+  "mode": "deterministic(LLM off, embedding off, answer_cache off)",
+  "method": "TestClient in-process (同 bench P9#5 口径告警：≠ uvicorn)",
+  "A_serial": {
+    "latency_ms": [
+      2346,
+      724
+    ],
+    "buckets": [
+      {
+        "bucket": "run_stream.total",
+        "calls": 2,
+        "sum_ms": 2962.0,
+        "per_req_ms": 1481.0,
+        "avg_call_ms": 1481.2,
+        "max_call_ms": 2253.9
+      },
+      {
+        "bucket": "checkpointer.put_writes",
+        "calls": 22,
+        "sum_ms": 282.0,
+        "per_req_ms": 141.0,
+        "avg_call_ms": 12.8,
+        "max_call_ms": 48.3
+      },
+      {
+        "bucket": "retrieval.hybrid_search",
+        "calls": 2,
+        "sum_ms": 280.0,
+        "per_req_ms": 140.0,
+        "avg_call_ms": 139.9,
+        "max_call_ms": 249.5
+      },
+      {
+        "bucket": "checkpointer.put",
+        "calls": 26,
+        "sum_ms": 241.0,
+        "per_req_ms": 121.0,
+        "avg_call_ms": 9.3,
+        "max_call_ms": 42.9
+      },
+      {
+        "bucket": "prepare_chat.total",
+        "calls": 2,
+        "sum_ms": 48.0,
+        "per_req_ms": 24.0,
+        "avg_call_ms": 23.8,
+        "max_call_ms": 37.7
+      },
+      {
+        "bucket": "db_write_tx_hold",
+        "calls": 12,
+        "sum_ms": 37.0,
+        "per_req_ms": 19.0,
+        "avg_call_ms": 3.1,
+        "max_call_ms": 7.2
+      },
+      {
+        "bucket": "trace_store.append_trace",
+        "calls": 2,
+        "sum_ms": 9.0,
+        "per_req_ms": 5.0,
+        "avg_call_ms": 4.5,
+        "max_call_ms": 5.0
+      },
+      {
+        "bucket": "worker_start_delay",
+        "calls": 2,
+        "sum_ms": 1.0,
+        "per_req_ms": 0.0,
+        "avg_call_ms": 0.3,
+        "max_call_ms": 0.3
+      },
+      {
+        "bucket": "db_write_lock_wait",
+        "calls": 12,
+        "sum_ms": 0.0,
+        "per_req_ms": 0.0,
+        "avg_call_ms": 0.0,
+        "max_call_ms": 0.0
+      }
+    ]
+  },
+  "B_concurrent": {
+    "n": 10,
+    "wall_s": 1.6,
+    "p50_ms": 1448,
+    "p95_ms": 1623,
+    "errors": 0,
+    "buckets": [
+      {
+        "bucket": "run_stream.total",
+        "calls": 10,
+        "sum_ms": 10870.0,
+        "per_req_ms": 1087.0,
+        "avg_call_ms": 1087.0,
+        "max_call_ms": 1399.3
+      },
+      {
+        "bucket": "checkpointer.put_writes",
+        "calls": 110,
+        "sum_ms": 7874.0,
+        "per_req_ms": 787.0,
+        "avg_call_ms": 71.6,
+        "max_call_ms": 145.8
+      },
+      {
+        "bucket": "checkpointer.put",
+        "calls": 130,
+        "sum_ms": 7785.0,
+        "per_req_ms": 779.0,
+        "avg_call_ms": 59.9,
+        "max_call_ms": 147.0
+      },
+      {
+        "bucket": "prepare_chat.total",
+        "calls": 10,
+        "sum_ms": 2537.0,
+        "per_req_ms": 254.0,
+        "avg_call_ms": 253.7,
+        "max_call_ms": 363.9
+      },
+      {
+        "bucket": "retrieval.hybrid_search",
+        "calls": 10,
+        "sum_ms": 475.0,
+        "per_req_ms": 48.0,
+        "avg_call_ms": 47.5,
+        "max_call_ms": 61.5
+      },
+      {
+        "bucket": "db_write_tx_hold",
+        "calls": 50,
+        "sum_ms": 382.0,
+        "per_req_ms": 38.0,
+        "avg_call_ms": 7.6,
+        "max_call_ms": 89.1
+      },
+      {
+        "bucket": "db_write_lock_wait",
+        "calls": 50,
+        "sum_ms": 358.0,
+        "per_req_ms": 36.0,
+        "avg_call_ms": 7.2,
+        "max_call_ms": 34.9
+      },
+      {
+        "bucket": "trace_store.append_trace",
+        "calls": 10,
+        "sum_ms": 95.0,
+        "per_req_ms": 10.0,
+        "avg_call_ms": 9.5,
+        "max_call_ms": 20.2
+      },
+      {
+        "bucket": "worker_start_delay",
+        "calls": 10,
+        "sum_ms": 11.0,
+        "per_req_ms": 1.0,
+        "avg_call_ms": 1.1,
+        "max_call_ms": 3.1
+      }
+    ]
+  },
+  "C_implicit_scope": {
+    "latency_ms": [
+      1309
+    ],
+    "buckets": [
+      {
+        "bucket": "run_stream.total",
+        "calls": 1,
+        "sum_ms": 1117.0,
+        "per_req_ms": 1117.0,
+        "avg_call_ms": 1116.6,
+        "max_call_ms": 1116.6
+      },
+      {
+        "bucket": "retrieval.hybrid_search",
+        "calls": 2,
+        "sum_ms": 221.0,
+        "per_req_ms": 221.0,
+        "avg_call_ms": 110.5,
+        "max_call_ms": 159.5
+      },
+      {
+        "bucket": "prepare_chat.total",
+        "calls": 1,
+        "sum_ms": 177.0,
+        "per_req_ms": 177.0,
+        "avg_call_ms": 177.1,
+        "max_call_ms": 177.1
+      },
+      {
+        "bucket": "probe_doc_scope",
+        "calls": 1,
+        "sum_ms": 160.0,
+        "per_req_ms": 160.0,
+        "avg_call_ms": 159.9,
+        "max_call_ms": 159.9
+      },
+      {
+        "bucket": "checkpointer.put",
+        "calls": 13,
+        "sum_ms": 133.0,
+        "per_req_ms": 133.0,
+        "avg_call_ms": 10.2,
+        "max_call_ms": 21.2
+      },
+      {
+        "bucket": "checkpointer.put_writes",
+        "calls": 11,
+        "sum_ms": 113.0,
+        "per_req_ms": 113.0,
+        "avg_call_ms": 10.3,
+        "max_call_ms": 16.0
+      },
+      {
+        "bucket": "db_write_tx_hold",
+        "calls": 5,
+        "sum_ms": 25.0,
+        "per_req_ms": 25.0,
+        "avg_call_ms": 4.9,
+        "max_call_ms": 8.3
+      },
+      {
+        "bucket": "trace_store.append_trace",
+        "calls": 1,
+        "sum_ms": 5.0,
+        "per_req_ms": 5.0,
+        "avg_call_ms": 4.9,
+        "max_call_ms": 4.9
+      },
+      {
+        "bucket": "worker_start_delay",
+        "calls": 1,
+        "sum_ms": 1.0,
+        "per_req_ms": 1.0,
+        "avg_call_ms": 0.6,
+        "max_call_ms": 0.6
+      },
+      {
+        "bucket": "db_write_lock_wait",
+        "calls": 5,
+        "sum_ms": 0.0,
+        "per_req_ms": 0.0,
+        "avg_call_ms": 0.0,
+        "max_call_ms": 0.0
+      }
+    ]
+  },
+  "D_cprofile_top": [
+    "         80504 function calls (79639 primitive calls) in 0.546 seconds",
+    "",
+    "   Ordered by: cumulative time",
+    "   List reduced from 1122 to 28 due to restriction <28>",
+    "",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "       13    0.000    0.000    1.526    0.117 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1117(join)",
+    "       13    0.000    0.000    1.526    0.117 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1155(_wait_for_tstate_lock)",
+    "  251/103    0.001    0.000    1.525    0.015 {method 'acquire' of '_thread.lock' objects}",
+    "    21/14    0.000    0.000    1.008    0.072 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\main.py:2744(stream)",
+    "        2    0.000    0.000    1.000    0.500 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_loop.py:1928(__exit__)",
+    "      4/2    0.000    0.000    0.999    0.500 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\contextlib.py:567(__exit__)",
+    "        2    0.000    0.000    0.999    0.500 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_executor.py:101(__exit__)",
+    "        4    0.000    0.000    0.998    0.250 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langchain_core\\runnables\\config.py:659(get_executor_for_config)",
+    "        2    0.000    0.000    0.998    0.499 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\_base.py:646(__exit__)",
+    "        2    0.000    0.000    0.998    0.499 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\thread.py:220(shutdown)",
+    "      2/1    0.000    0.000    0.533    0.533 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\main.py:3923(invoke)",
+    "     14/2    0.000    0.000    0.530    0.265 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1018(_bootstrap)",
+    "     14/2    0.000    0.000    0.530    0.265 C:\\Users\\Admin\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\threading.py:1058(_bootstrap_inner)",
+    "    22/14    0.000    0.000    0.513    0.037 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_runner.py:173(tick)",
+    "     11/7    0.000    0.000    0.512    0.073 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\pregel\\_retry.py:593(run_with_retry)",
+    "      9/6    0.000    0.000    0.511    0.085 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\_internal\\_runnable.py:768(invoke)",
+    "    28/16    0.000    0.000    0.511    0.032 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\langgraph\\_internal\\_runnable.py:406(invoke)",
+    "    39/27    0.000    0.000    0.509    0.019 {method 'run' of '_contextvars.Context' objects}",
+    "        1    0.000    0.000    0.468    0.468 D:\\传智杯\\scholar-agent\\api\\app\\agents\\graph.py:136(executor_node)",
+    "        1    0.000    0.000    0.379    0.379 D:\\传智杯\\scholar-agent\\api\\app\\agents\\nodes\\fuse.py:19(fuse_node)",
+    "        1    0.000    0.000    0.379    0.379 D:\\传智杯\\scholar-agent\\api\\app\\rag\\indexing\\rerank.py:99(rerank_hits)",
+    "        1    0.000    0.000    0.379    0.379 D:\\传智杯\\scholar-agent\\api\\app\\rag\\indexing\\rerank.py:50(_rerank_call)",
+    "        1    0.002    0.002    0.378    0.378 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\httpx\\_api.py:282(post)",
+    "        1    0.000    0.000    0.376    0.376 D:\\传智杯\\scholar-agent\\api\\.venv\\Lib\\site-packages\\httpx\\_api.py:39(request)"
+  ]
+}

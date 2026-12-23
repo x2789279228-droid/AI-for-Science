@@ -151,7 +151,7 @@ event: done        → {}
 |---|---|---|
 | GET | `/api/audit/prompts?limit=50` | 调用日志（模块/模型/token/耗时/guardrail）+ 系统状态 |
 | GET | `/api/health` | LLM 连通性（真实 ping）/ Dense 开关 / 论文数 |
-| GET | `/api/health-report` | 运行时健康评分卡（只读聚合）：7 个固定权重子分（可靠性/回答可信/回答覆盖/检索/解析/性能/数据卫生）；仅统计最近 7 天本机运行轨迹（排除 kappa_/gold_/bench_/e2e_ 等评测前缀），样本 <30 不出总分；失败 trace/任务进分母、可恢复中断单列（`samples.resumable`）不藏失败、缺测按 0 计不重归一化；最新 eval_gold gates 未全过时总分封顶 0.90（eval-20261115-r1 全过后当前不触发）；返回 n/CI/`missing`/`external` 与逐项公式。Round6-P1 增量：`calibration`（judge-only/pipeline 双 κ + n + bootstrap 95%CI + 「非独立人工标注」口径声明，动态读 scripts/kappa_report.json，无报告如实标「未评测」）、`trend`（近 6 轮金标 recall/hall/anchor）、`retrieval_health`（dense 向量覆盖率——BM25 纯中文零召回，dense 是中文检索唯一通道，<95% 标 unhealthy）、`qa_perf.by_mode`（专业/普通文档延迟分列 p50/p95）。工程快照（pytest/e2e）由前端单独展示，不计分 |
+| GET | `/api/health-report` | 健康评分卡（只读聚合 + 当日快照 upsert；2026-12-22 口径修订）：7 个固定权重子分（可靠性 20 / 回答可信 20 / 弃权质量 10 / 检索 15 / 解析 15 / 性能 10 / 数据卫生 10）；仅统计最近 7 天本机运行轨迹（排除 kappa_/gold_/bench_/e2e_ 等评测前缀），样本 <30 不出总分。**可靠性** = min(问答成功率, 任务成功率)，分单位不混加；失败线程是否「可恢复中断」（`samples.resumable`）以**最后一个** final 的 `resumable` 为准——恢复重试耗尽（`resume_exhausted`）计入失败。**弃权质量 / 检索质量只吃离线金标**（`core_answer.abstain_rule_rates.abstain_ood/abstain_in_corpus` 取弱者，优先核心题库 `recall_at5`），自检 verifier 通过率降为 `scores.retrieval.raw.self_check`；运行时拒答不进任何分母，只披露 `samples.refusals / refusal_rate / answer_rate`。**回答可信** = supported / 判定论断；`semantic_status=unchecked`（L4 缺席）的论断状态不变，占比在 `trace.unchecked_ratio` 披露。**解析** = 页数加权质量 × 解析成功率，质量元数据覆盖率只披露；解析失败不再在数据卫生重复扣。**性能** = SLO 达标率 `0.5·P(整轮≤20s) + 0.5·P(≤60s)`（`qa_perf.slo_ms / attainment`），p50/p95 只作明细。缺测按 0 计不重归一化，`coverage`（观测到的权重占比）/ `q_obs` / `sensitivity`（±5% 权重扰动的最大偏移）如实披露。**金标选择**按文件内 `time` 排序：门禁取最新全量轮次（`profile≠fast` 且 `generative` 非空），检索 / 弃权各取拥有该指标的最新轮次；`offline.validation ∈ full|partial|none`。**封顶取最小值**并逐条列入 `caps`：全量 gates 未全过 0.90 / 只有窄口径轮次 0.90 / 无金标 0.75 / 回答可信 <0.70 → 0.80 / `abstain_in_corpus` <0.80 → 0.85 / unchecked 占比 >0.20 → 0.90；窗口内或金标出现非法引用 → `greyed=true`、不出总分。`alerts` 只标警不改数（回归 / 回答可信低于底线 / 拒答率 >50% / 金标过期 >30 天）。**`history`**（近 30 天 `health_snapshots`，样本不足 / 置灰的日子 total 为空）与 **`change`**（最近一条有总分的快照 vs ≥7 天前最近一条，跌幅 >0.05 标 `regression` 并按 权重×Δ值 归因）。Round6-P1 增量保留：`calibration`（judge-only/pipeline 双 κ + n + bootstrap 95%CI + 「非独立人工标注」口径声明，动态读 scripts/kappa_report.json，无报告如实标「未评测」）、`trend`（近 6 轮金标 recall/hall/anchor + `scope`）、`retrieval_health`（dense 向量覆盖率——BM25 纯中文零召回，dense 是中文检索唯一通道，<95% 标 unhealthy）、`qa_perf.by_mode`（专业/普通文档延迟分列 p50/p95）。工程快照（pytest/e2e）由前端单独展示，不计分 |
 | GET | `/api/metrics` | 运行指标：请求计数（总数/状态码/限流命中/in-flight）+ LLM 聚合（qa_logs：调用数/token/平均时延）+ 任务/翻译计数 + 进程 RSS/CPU |
 
 **Request-ID**：所有响应回写 `X-Request-Id`（透传调用方值或自动生成 12 位 hex），与日志绑定。
@@ -209,6 +209,29 @@ event: done        → {}
   `{n_papers, years:[min,max]|null, newer_cited:[{title,cited_by_newer}]≤3, superseded:[{title}]≤3}`
   ——依据论文年份范围与库内引用边陈述事实，不参与判定、不推进假设状态机
 - `plan` SSE 事件增可选 `time_window`（规划卡时间窗标签）
+
+## 图谱动态化（2026-12-21：社区演化 / 研究谱系 / 主题爆发）
+
+纯增量：无新端点 / 表 / Settings；在 `build_graph` 内计算并随 `graph_cache` 缓存，异常只降级 `dynamics` 块、图谱主载荷不受影响。
+- `GET /api/graph` 新增可选块 `dynamics: {status: ok|partial|error, sub_status, evolution, lineage, bursts, caveats}`——三块都是**计算结果而非文献证据**，各自带 `status` 与 `caveat`，任一失败只降级自己：
+  - `evolution`（累计快照社区演化）：`snapshots[{year,nodes,edges,insufficient,modularity,communities{paper_id→线id}}]`（节点 <5 或边 <3 的年份不跑 Louvain，`insufficient=true`）；`threads[{id,first_year,last_year,peak,size,members,final_community,color_index,terms}]`（相邻快照按 |A∩B|/min ≥0.5 做血缘匹配；活到末年的线 `color_index` = 最终社区号，与节点 `community` 一致）；`events[{year,type: birth|join|split|merge|death,thread,papers,threads,children}]`；`trends{paper_id:{trend: rising|stable|declining|null,first_rank,last_rank,peak_rank}}`（库内 PageRank 相对名次，单快照不判趋势）。
+  - `lineage`（主路径分析；知识流 = 被引→引用，SPNC/SPNP 遍历权重）：`paths[{id,kind: global|local|key_route,papers,hops,weight,weight_norm,years,labels,pivot,root,front,terms}]`、`network{nodes,edges}`（候选主线并集）、`generations`、`front`、`roots`、`max_generation`、`cycles_removed`；库内边 <15 → `status:"sparse"`（只列直接邻居）。
+  - `bursts`（Kleinberg 多阶爆发检测；语料 = 所选论文的参考文献标题去重 + 库内论文标题/摘要，按发表年）：`items[{term,start,end,weight,level 1–3,hits,docs,base,share,series,still_active,related}]`、`timeline[{year,docs,terms}]`（逐年主题词）、`corpus{docs,years,terms}`。
+- 新工具 `graph_dynamics`（第 15 个；`allowed_agents={"graph"}`，入参 `paper_ids`）：Graph Agent 的 `final.graph_data.dynamics` 与 artifact 事件带精简投影，ReAct 的 `compact_result` 同步压缩。
+- `POST /api/graph/survey` 的「时间线与演进」「方法族（社区）」两节、`POST /api/graph/summary`（社区综述）的提示词注入 `<dynamics>` 数据块（有数据才注入）；`POST /api/ideas` 的 open 想法带可选 `topic_burst: {term,start,end,level,still_active,weight}`（命中爆发主题才打标）。
+
+## 实体图 / GraphRAG（2026-12-22，docs/四通道检索与GraphRAG-改造清单.md）
+
+两个**只读**端点；数据来自后台构建（解析完成 / 续建完成 / 启动 drain / `scripts/build_kg.py`），这里不触发任何写操作。缓存 300 s TTL，键含 `data_revision`（入库 / 删除即失效）。检索通道开关（`KG_SEARCH_ENABLED` 等）与这两个端点无关。
+
+- `GET /api/kg?paper_ids=a,b&top_n=150&type=method,model` — 图谱页「实体图」视图的载荷：
+  - `paper_ids` 缺省 = 全库；给了只看这些论文提及的实体。`top_n` 按加权度取前 N（1..1000，默认 150）；`type` 逗号分隔的类型过滤（method|model|dataset|task|metric|other，非法值忽略）。
+  - `nodes[]`：`{id, name, type, aliases[], description, source: seed|rule|llm, paper_count, mention_count, degree, community}`（`community=-1` = 未划分）；没有任何边的实体不进载荷（`stats.isolated_dropped` 计数）。
+  - `edges[]`（≤4000）：`{src, dst, relation: cooccur|uses|evaluated_on|compares|proposes|improves|instance_of, weight, evidence[{chunk_id,paper_id,page}], source}`，`page` 为 1 基。
+  - `communities[]`：`{id, label, member_count, papers, year_span[], summary_status: pending|done|unavailable|failed, summary, anchors{E#→{page,section_path,paper_id,chunk_id?}}, members[]}`——实体社区的 Louvain 划分；`summary` 是带 `[E#]` 强制引用的生成式摘要，`summary_status` 如实（LLM 未配置 = `unavailable`）。
+  - `stats`：`{built, entities, mentions, edges, papers, adjacency{kind→n}, by_source, by_type, llm_status{状态→篇数}, communities, communities_summarized, built_at, entities_total, entities_in_scope, isolated_dropped}`；未构建时 `built=false`、`nodes` / `edges` 为空。
+  - `types[]`：合法类型清单。响应带 `cached` / `cache_age`。
+- `GET /api/kg/entity/{entity_id}` — 实体卡（抽屉）：实体本体字段同 `nodes[]`，另带 `papers[{id,title,pub_year,mentions}]`、`neighbors[]`（相邻实体，附 `relation` / `weight` / `direction`，≤20）、`chunks[]`（证据块 ≤6：`chunk_id, paper_id, page(1 基), section_path, kind, n, block_ids[], text≤240`）、`community_info{community_id,label,summary,summary_status,member_count}|null`。不存在 → 404。
 
 ## Copilot（模块六）
 

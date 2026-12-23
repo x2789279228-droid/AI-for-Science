@@ -4,8 +4,9 @@
  *  区间防抖 / 窗口统计 / 上下界（graph.nodes + sky.refs；入库年不参与边界）/
  *  平面模式过滤（与统计同一口径）/ 谱系派生。 */
 import { useEffect, useMemo, useState } from "react";
-import { FullGraph, GraphNode, GraphSky } from "@/lib/api";
-import { computeWindowStats, paperEffectiveYear, starVisible, type WindowStats } from "@/lib/tm-stats";
+import { FullGraph, GraphNode, GraphSky, LineagePath, EvoTrend } from "@/lib/api";
+import { computeWindowStats, paperEffectiveYear, snapshotCommunities, starVisible, type WindowStats } from "@/lib/tm-stats";
+import { pathsThrough as findPathsThrough } from "./dynamics";
 
 export interface LineageEntry { id: string; year: number | null; title: string }
 
@@ -47,8 +48,14 @@ export function useTimeMachine(
     for (const n of graph.nodes) {
       if (starVisible(paperEffectiveYear(n), tmDebounced)) vis.add(n.paper_id);
     }
+    // 图谱动态化：上界落在过去时，节点按「当时快照的社区」着色——useGraphCanvas 只读 community，
+    // 配色与社区凸包自动跟随，拖动 / 播放时间机即看到社区生长、分裂、并入；默认区间不覆盖
+    const snap = snapshotCommunities(graph.dynamics, tmDebounced[1]);
     return { ...graph,
-      nodes: graph.nodes.filter((n) => vis.has(n.paper_id)),
+      nodes: graph.nodes.filter((n) => vis.has(n.paper_id)).map((n) => {
+        const community = snap?.get(n.paper_id);
+        return community == null ? n : { ...n, community };
+      }),
       edges: graph.edges.filter((e) => vis.has(e.source) && vis.has(e.target)),
     };
   }, [graph, tmDebounced]);
@@ -56,7 +63,8 @@ export function useTimeMachine(
   return { tmRange, setTmRange, tmStats, tmBounds, graph2d };
 }
 
-/** 谱系（抽屉块）：更早的（它引用的）/ 更晚的（引用它的），带年份（edge.year=引用方年份）。 */
+/** 谱系（抽屉块）：更早的（它引用的）/ 更晚的（引用它的），带年份（edge.year=引用方年份）；
+ *  主线谱系（图谱动态化）：经过该节点的主路径 + 该节点的库内影响力趋势。 */
 export function useLineage(graph: FullGraph | null, selected: GraphNode | null) {
   const lineage = useMemo(() => {
     if (!graph || !selected) return null;
@@ -71,7 +79,11 @@ export function useLineage(graph: FullGraph | null, selected: GraphNode | null) 
                      title: meta.get(e.source)?.title ?? e.source }))
       .filter((x) => x.year != null)
       .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
-    return { earlier, later };
+    return {
+      earlier, later,
+      pathsThrough: findPathsThrough(graph.dynamics, selected.paper_id),
+      trend: graph.dynamics?.evolution?.trends?.[selected.paper_id] ?? null,
+    };
   }, [graph, selected]);
   return lineage;
 }

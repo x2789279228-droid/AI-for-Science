@@ -1,13 +1,16 @@
 {
-  "done": 64,
+  "mode": "reembed",
+  "model": "Pro/BAAI/bge-m3",
+  "papers": 20,
+  "vectors": 16509,
   "failed": 0,
-  "still_null": 0,
-  "total_chunks": 3828,
-  "still_null_by_col": {
-    "vec": 0,
-    "vec_ctx": 0,
-    "vec_ctx_llm": 0
+  "paper_vec": 20,
+  "ledger": {
+    "model": "Pro/BAAI/bge-m3",
+    "ok": 20,
+    "stale": 0,
+    "unknown": 0
   },
-  "coverage": 1.0,
-  "time": "2026-12-01 17:46:06"
+  "elapsed_s": 1495.6,
+  "time": "2026-12-23 10:56:03"
 }

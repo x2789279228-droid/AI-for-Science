@@ -1,4 +1,4 @@
-"""Rerank 精排（R7 自 indexing.py 逐字迁出）。"""
+"""Rerank 精排（R7 自 indexing.py 逐字迁出；2026-12-23 起支持快通道/兜底/深度思考通道路由）。"""
 from __future__ import annotations
 
 import httpx
@@ -47,25 +47,10 @@ def build_rerank_docs(hits: list[dict], *, chars: int | None = None,
     return docs
 
 
-def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5.0,
-                model: str | None = None, documents: list[str] | None = None) -> list[dict] | None:
-    """精排：query × 候选块相关性重排。失败返回 None（调用方降级回融合排序）。
-
-    接口：POST {rerank_base_url}/rerank {"model", "query", "top_n", "documents"}
-    → results[{index, relevance_score}]（智谱 BigModel / SiliconFlow / Jina 兼容格式；
-    v2.3.0 起默认端点为智谱 open.bigmodel.cn 的 rerank 模型，实测响应字段同名兼容）。
-
-    model / documents 为可选覆盖（检索层小改 §三.1，A/B 工具逐配置扫描用）；
-    缺省请求体与旧版逐字节一致。
-
-    评审 G3 边界处理：documents 长度与 hits 不一致 → 记日志返回 None（索引映射
-    已失义，静默错位比降级更危险）；缺省路径缺失 text 的命中跳过（空文本块进
-    重排是纯噪声）；成功时复位 _RERANK_LAST_ERROR。"""
+def _rerank_call(query: str, hits: list[dict], top_k: int, timeout: float,
+                 model: str, documents: list[str] | None) -> list[dict] | None:
+    """单次重排调用（模型显式给定）；失败记 _RERANK_LAST_ERROR 并返回 None（调用方决定是否兜底）。"""
     global _RERANK_LAST_ERROR
-    if not hits:
-        return []
-    if not settings.rerank_api_key:
-        return None
     if documents is not None:
         if len(documents) != len(hits):
             logger.warning(f"rerank_hits documents 长度不符（{len(documents)} != "
@@ -84,16 +69,16 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
         resp = httpx.post(
             f"{settings.rerank_base_url.rstrip('/')}/rerank",
             headers={"Authorization": f"Bearer {settings.rerank_api_key}"},
-            json={"model": model or settings.rerank_model, "query": query[:1000],
+            json={"model": model, "query": query[:1000],
                   "top_n": top_k, "documents": docs},
             timeout=timeout,
         )
         resp.raise_for_status()
         results = resp.json().get("results") or []
         _RERANK_LAST_ERROR = ""   # 评审 G3：成功复位（此前失败态会一直挂着）
-    except Exception as e:  # noqa: BLE001 —— rerank 属增强项，失败静默降级
+    except Exception as e:  # noqa: BLE001 —— rerank 属增强项，失败由调用方决定是否兜底
         _RERANK_LAST_ERROR = f"{type(e).__name__}: {e}"[:200]
-        logger.warning(f"rerank 失败 → 降级融合排序: {_RERANK_LAST_ERROR}", module="rerank")
+        logger.warning(f"rerank[{model}] 失败: {_RERANK_LAST_ERROR}", module="rerank")
         return None
     out: list[dict] = []
     for item in results:
@@ -109,3 +94,43 @@ def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5
         if len(out) >= top_k:
             break
     return out or None
+
+
+def rerank_hits(query: str, hits: list[dict], top_k: int = 8, timeout: float = 5.0,
+                model: str | None = None, documents: list[str] | None = None,
+                thinking: bool | None = None) -> list[dict] | None:
+    """精排：query × 候选块相关性重排。失败返回 None（调用方降级回融合排序）。
+
+    接口：POST {rerank_base_url}/rerank {"model", "query", "top_n", "documents"}
+    → results[{index, relevance_score}]（智谱 BigModel / SiliconFlow / Jina 兼容格式）。
+
+    通道路由（2026-12-23 重排 A/B 采纳后的用户决定；两个路由字段留空 = 单模型旧行为）：
+    - thinking=True 且 rerank_thinking_model 非空 → 深度思考通道（Qwen/Qwen3-Reranker-8B），
+      失败不兜底（质量通道无等价替身）→ 降级融合排序；
+    - 否则 rerank_model 快通道（BAAI/bge-reranker-v2-m3 免费档），失败且 rerank_fallback_model
+      非空 → 兜底模型（Pro 档，同底模更稳）再试一次，仍失败 → 降级；
+    - 显式 model（检索层小改 §三.1，A/B 工具逐配置扫描）→ 单次调用，路由不生效，
+      缺省请求体与旧版逐字节一致。
+
+    评审 G3 边界处理：documents 长度与 hits 不一致 → 记日志返回 None（索引映射
+    已失义，静默错位比降级更危险）；缺省路径缺失 text 的命中跳过（空文本块进
+    重排是纯噪声）；成功时复位 _RERANK_LAST_ERROR。"""
+    if not hits:
+        return []
+    if not settings.rerank_api_key:
+        return None
+    if model:   # A/B 工具显式指定：单模型旧行为，路由不生效
+        return _rerank_call(query, hits, top_k, timeout, model, documents)
+    if thinking and settings.rerank_thinking_model:
+        out = _rerank_call(query, hits, top_k, timeout, settings.rerank_thinking_model, documents)
+        if out is None:
+            logger.warning("深度思考重排通道失败且无兜底 → 降级融合排序", module="rerank")
+        return out
+    out = _rerank_call(query, hits, top_k, timeout, settings.rerank_model, documents)
+    fallback = settings.rerank_fallback_model
+    if out is None and fallback and fallback != settings.rerank_model:
+        logger.warning(f"重排快通道 {settings.rerank_model} 失败 → 兜底 {fallback}", module="rerank")
+        out = _rerank_call(query, hits, top_k, timeout, fallback, documents)
+        if out is None:
+            logger.warning("兜底重排也失败 → 降级融合排序", module="rerank")
+    return out

@@ -3,7 +3,7 @@
  * 可见性判定与窗口统计的纯函数——3D（StarMap3D）与平面（G6）共用同一结果，
  * 此前只有 3D 回传统计，平面模式下 tm-stats 恒为 —/—。
  */
-import type { FullGraph, GraphSky } from "@/lib/api";
+import type { FullGraph, GraphDynamics, GraphSky } from "@/lib/api";
 
 export type YearRange = [number | null, number | null];
 
@@ -63,4 +63,22 @@ export function computeWindowStats(
     if (starVisible(refEffectiveYear(r, (id) => eff.get(id) ?? null), range)) refsVisible++;
   }
   return { visible: papersVisible + refsVisible, total, papersVisible, refsVisible };
+}
+
+/**
+ * 图谱动态化：时间机上界年份对应的快照社区归属（paper_id → 演化线色号）。
+ * 拖到过去时节点按「当时的社区」着色，社区随年份生长 / 分裂 / 并入；拖回末年或未拖动
+ * 返回 null（沿用 enrich 的社区号 = 默认视图，与改动前逐点一致）。
+ */
+export function snapshotCommunities(
+  dynamics: GraphDynamics | undefined, year: number | null,
+): Map<string, number> | null {
+  const evo = dynamics?.evolution;
+  const snaps = evo?.snapshots ?? [];
+  if (!evo || evo.status !== "ok" || year == null || !snaps.length) return null;
+  if (year >= snaps[snaps.length - 1].year) return null;
+  const snap = [...snaps].reverse().find((s) => s.year <= year);
+  if (!snap) return null;
+  const colors = new Map((evo.threads ?? []).map((t) => [t.id, t.color_index]));
+  return new Map(Object.entries(snap.communities).map(([pid, tid]) => [pid, colors.get(tid) ?? tid]));
 }

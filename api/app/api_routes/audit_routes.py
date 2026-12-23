@@ -5,7 +5,8 @@ import json
 
 from fastapi import APIRouter, HTTPException
 
-from .. import db, trace_store
+from .. import answer_cache, db, trace_store
+from .. import sse as sse_mod
 from ..config import settings
 from ..llm import client as llm
 from ..llm import prompts as prompts_mod
@@ -27,7 +28,8 @@ def audit_prompts(limit: int = 50):
             "prompt_catalog": catalog,
             "prompt_variant": settings.prompt_variant,
             "llm_configured": bool(llm._endpoint()),
-            "llm_available": llm.available(),
+            # P7：只读端点一律走 available_cached（永不因探测挡请求）
+            "llm_available": llm.available_cached()["available"],
             "dense_enabled": settings.dense_enabled,
             "daily_limit": settings.daily_llm_limit}
 
@@ -36,18 +38,34 @@ def audit_prompts(limit: int = 50):
 def health():
     from ..envcheck import tempdir_ok
     ep = llm._endpoint()
+    # P7（性能优化方针 12-23）第 3 条：读缓存 + 后台刷新，接口立即返回不挡请求。
+    # 前端侧栏每 6s 轮询 /health；旧实现直接 llm.available()——缓存过期的瞬间每个轮询
+    # 都同步等一轮探测（黑洞端点最坏 3×8s），把健康检查自己变成阻塞源。
+    av = llm.available_cached()
     return {"status": "ok", "llm": {"configured": bool(ep),
-                                    "available": llm.available(),
+                                    "available": av["available"],
+                                    "available_age_s": av["age_s"],
+                                    "available_stale": av["stale"],
+                                    # P7#4：全局 + 分模块每日预算占用（告警配套观测面）
+                                    # 修复一轮#5：probe=health_ping 真实调用计数（audit=False
+                                    # 后 qa_logs 不再体现，不能用行数归零推断调用归零）
+                                    "budget": {"daily": llm.daily_usage(),
+                                               "bg": llm.bg_usage(),
+                                               "probe": llm.probe_usage()},
                                     "provider": settings.llm_provider or "auto",
                                     "model": ep[2] if ep else ""},
             "dense": settings.dense_enabled,
             "tempdir": tempdir_ok(),
+            # P6：答案级缓存观测面（enabled/entries/hits/misses/hit_rate）
+            "answer_cache": answer_cache.stats(),
+            # P9 动作2：chat worker 有界并发闸（limit/inflight/rejected；limit=0 表示关闭）
+            "chat_gate": sse_mod.chat_gate_status(),
             "papers": db.query("SELECT COUNT(*) c FROM papers")[0]["c"]}
 
 
 @router.get("/health-report")
 def health_report():
-    """结果健康评分卡（只读聚合；口径与阈值见 docs/api.md）。
+    """结果健康评分卡（只读聚合 + 当日快照 upsert；口径与阈值见 docs/api.md）。
 
     聚合实现在 services/health.py（R4 前为 api_routes/health_report.py，保留
     re-export）；resolve_paper_data 以参数注入且在调用时解析 routes 全局名，
@@ -70,12 +88,15 @@ def qa_recent(limit: int = 3):
     rows = db.query(
         "SELECT thread_id, question, status, updated_at, events_json "
         "FROM trace_events ORDER BY updated_at DESC LIMIT ?", (lim,))
+    # P10 追加式账本：base(events_json) + 未合并行 = 完整事件流
+    extras = trace_store.load_extra_events([r["thread_id"] for r in rows])
     items = []
     for r in rows:
         try:
             events = json.loads(r["events_json"] or "[]")
         except ValueError:
             events = []
+        events.extend(extras.get(r["thread_id"], []))
         # 事件形状 = {"kind": ..., "data": ...}（trace_store 落盘口径）；final 在最后
         final = next((e.get("data") or {} for e in reversed(events)
                       if isinstance(e, dict) and e.get("kind") == "final"), {})

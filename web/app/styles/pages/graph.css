@@ -116,6 +116,31 @@
   color: var(--ink-3);
 }
 
+/* ---------- 实体图模式（GraphRAG 段 6）：视图切换 / 类型筛选行 / 画布提示 / 抽屉可点芯片
+   只用现有令牌；新类名只挂在实体图模式的节点上，引用图模式的样式不命中任何一条。 */
+.gp-mode-switch { display: inline-flex; align-items: center; gap: var(--space-05); }
+/* 类型筛选行：占引用图模式时间机的位置——与 .time-machine 同一套几何 */
+.gp-type-bar {
+  flex: none;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+.gp-type-bar .stat-meta { margin-left: auto; }
+/* 画布居中提示（加载中 / 空结果）：不挡交互 */
+.gp-canvas-hint {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-4); text-align: center; pointer-events: none;
+  font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--ink-3);
+}
+/* 实体抽屉：相邻实体是可点的 chip 按钮 */
+.gp-pick { transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out); }
+.gp-pick:hover { background: var(--hover-4); color: var(--ink); }
+.gp-quote-src { color: var(--link); }
+
 /* ---------- 图例 / 画布角注（画布左下、右下角，中性小字，不挡交互） ---------- */
 .graph-legend {
   position: absolute; left: var(--space-3); bottom: var(--space-25);
@@ -221,3 +246,69 @@
 @media (max-width: 1100px) {
   .gp-tm-row input[type="range"] { width: 110px; }
 }
+
+/* ---------- 动态分析（图谱动态化）：演化线 / 事件时间线 / 主线路径 / 爆发词 ----------
+   只用现有令牌；卡片挂在画布卡之下，默认视图首屏不变。 */
+.gp-chev { transition: transform var(--dur) var(--ease-out); }
+.gp-chev-closed { transform: rotate(-90deg); }
+.gp-dyn-hint { margin-top: var(--space-1); }
+.gp-dyn-caveat { margin-top: var(--space-2); color: var(--ink-3); font-size: var(--text-xs); }
+.gp-path-arrow { color: var(--ink-3); font-size: var(--text-xs); }
+.gp-evo-threads { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.gp-evo-thread {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
+  padding: var(--space-05) var(--space-2);
+  border: 1px solid var(--line-soft); border-radius: var(--radius-full);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--text-xs); line-height: var(--lh-xs);
+  cursor: pointer; transition: border-color var(--dur) var(--ease-out);
+}
+.gp-evo-thread:hover { border-color: var(--line-strong); }
+.gp-evo-thread.on { border-color: var(--accent); box-shadow: var(--ring); }
+.gp-evo-thread b { font-weight: var(--weight-semibold); }
+.gp-evo-dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex: none; }
+.gp-evo-timeline {
+  margin: var(--space-2) 0 0; padding: 0; list-style: none;
+  display: grid; gap: var(--space-05);
+  font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--ink-2);
+}
+.gp-evo-wrap { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.gp-evo-timeline .chip { margin-right: var(--space-1); vertical-align: middle; }
+.gp-paths { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.gp-path-row {
+  border: 1px solid var(--line-soft); border-radius: var(--radius-md);
+  background: var(--surface); transition: border-color var(--dur) var(--ease-out);
+}
+.gp-path-row:hover { border-color: var(--line-strong); }
+.gp-path-row.on { border-color: var(--accent); box-shadow: var(--ring); }
+.gp-path-btn {
+  display: flex; flex-direction: column; gap: var(--space-1); width: 100%;
+  padding: var(--space-2); border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.gp-path-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+.gp-path-chain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.gp-path-row.on .gp-path-chain .chip { border-color: var(--accent); }
+.gp-bar {
+  display: block; height: 4px; border-radius: var(--radius-full);
+  background: var(--line-soft); overflow: hidden;
+}
+.gp-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.gp-bursts {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-2);
+}
+.gp-burst { border: 1px solid var(--line-soft); border-radius: var(--radius-md); padding: var(--space-2); }
+.gp-burst-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1);
+  margin-bottom: var(--space-1); font-size: var(--text-sm);
+}
+.gp-burst-head b { font-weight: var(--weight-semibold); }
+.gp-burst .row-meta { margin-top: var(--space-1); }
+.gp-bursts + .gp-evo-timeline { margin-top: var(--space-2); }
+/* 画布右上角的「取消高亮」（仅动态分析卡有高亮项时出现） */
+.gp-focus-clear { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1; }

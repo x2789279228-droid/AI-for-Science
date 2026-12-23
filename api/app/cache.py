@@ -6,7 +6,9 @@ bump data_revision，所有以 revision 为键的缓存自然失效。
 
 设计约束：
 - TTLCache 线程安全（get/set 加锁），供 FastAPI 请求线程与解析 worker 并发使用
-- revision 是模块级 int（进程内语义）：重启即缓存全空，无需持久化
+- revision 以 meta 表为真相源（P6）：TTLCache 本身仍是进程内存（重启即空），
+  但 data_revision / memory_revision 跨进程持久——答案级缓存 answer_cache 拿它做键维，
+  重启后不会与旧版本行同键脏读
 - 命中信息随载荷返回（cached/cache_age），答辩可展示「二次加载命中缓存」
 """
 from __future__ import annotations
@@ -85,18 +87,82 @@ def clear_all() -> None:
 
 _revision_lock = threading.Lock()
 _revision = 0
+_rev_loaded = False           # P6：进程内值是否已从 meta 装载（懒，避免 import 期触库）
+_mem_rev_lock = threading.Lock()
+_mem_rev = 0
+_mem_rev_loaded = False
+
+
+# P6（性能优化方针 12-23）：revision 持久化到 meta 表。进程内 int 重启即归零，直接拿去
+# 当答案级缓存（answer_cache）的键维必脏读；这里以 meta 为真相源——首次访问装载、bump 写回。
+# 装载/写回失败（表未建、库锁）退回进程内口径：宁可多失效一轮，不可脏读。
+
+
+def _persisted_rev(key: str, fallback: int) -> int:
+    try:
+        from . import db
+        row = db.query("SELECT value FROM meta WHERE key=?", (key,))
+        return int(row[0]["value"]) if row else fallback
+    except Exception:  # noqa: BLE001 —— 元信息不可用不阻断问答
+        return fallback
+
+
+def _write_rev(key: str, value: int) -> None:
+    try:
+        from . import db
+        with db.tx() as c:
+            c.execute("INSERT INTO meta(key,value,ts) VALUES(?,?,?) "
+                      "ON CONFLICT(key) DO UPDATE SET value=excluded.value, ts=excluded.ts",
+                      (key, str(value), db.now()))
+    except Exception:  # noqa: S110, BLE001 —— 持久失败仍保持进程内 bump 生效
+        pass
 
 
 def get_revision() -> int:
+    global _revision, _rev_loaded
+    if not _rev_loaded:
+        with _revision_lock:
+            if not _rev_loaded:
+                _revision = _persisted_rev("data_revision", _revision)
+                _rev_loaded = True
     return _revision
 
 
 def bump_revision() -> int:
-    """数据变更后调用：返回新版本号（只增）。"""
-    global _revision
+    """数据变更后调用：返回新版本号（只增；P6 起持久化到 meta 表）。"""
+    global _revision, _rev_loaded
     with _revision_lock:
+        if not _rev_loaded:   # 先装载再自增，避免重启后从 0 与旧持久行同版本
+            _revision = _persisted_rev("data_revision", _revision)
+            _rev_loaded = True
         _revision += 1
+        _write_rev("data_revision", _revision)
         return _revision
+
+
+# ---- 模块七记忆版本（P6 答案缓存键的又一维：use_memory 轮次必须感知记忆变化） ----
+
+
+def get_memory_revision() -> int:
+    global _mem_rev, _mem_rev_loaded
+    if not _mem_rev_loaded:
+        with _mem_rev_lock:
+            if not _mem_rev_loaded:
+                _mem_rev = _persisted_rev("memory_revision", 0)
+                _mem_rev_loaded = True
+    return _mem_rev
+
+
+def bump_memory_revision() -> int:
+    """记忆事件写入后调用（memory/store.add_event）。"""
+    global _mem_rev, _mem_rev_loaded
+    with _mem_rev_lock:
+        if not _mem_rev_loaded:
+            _mem_rev = _persisted_rev("memory_revision", 0)
+            _mem_rev_loaded = True
+        _mem_rev += 1
+        _write_rev("memory_revision", _mem_rev)
+        return _mem_rev
 
 
 def rev_key(*parts: Hashable) -> tuple:

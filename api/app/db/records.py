@@ -198,6 +198,12 @@ def prune_traces(days: int) -> int:
         if not has:
             return 0
         cur = c.execute("DELETE FROM trace_events WHERE updated_at < ?", (cutoff,))
+        # P10 追加式行表：随主表删除后清孤儿行（表可能尚未建——trace_store 首用才建）
+        has_rows = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                             "AND name='trace_event_rows'").fetchone()
+        if has_rows:
+            c.execute("DELETE FROM trace_event_rows WHERE thread_id NOT IN "
+                      "(SELECT thread_id FROM trace_events)")
         return cur.rowcount
 
 

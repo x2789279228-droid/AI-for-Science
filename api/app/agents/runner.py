@@ -23,7 +23,7 @@ from ..config import settings
 from ..memory.extract import extract_turn
 from ..rag.answering import hit_summary
 from . import cancel as cancel_mod
-from .checkpointer import get_graph
+from .checkpointer import get_graph, get_saver
 from .nodes import graph_path
 from .trace_ledger import _save_trace, _TeeQueue
 
@@ -148,10 +148,23 @@ def _abort_before_invoke(tee: _TeeQueue, thread_id: str, conversation_id: str | 
     tee.put(("done", {}))
 
 
+def _flush_checkpoints(timeout: float = 5.0) -> None:
+    """P9（归因第一动作）：checkpoint 异步写——图收尾（成功/异常/续跑退出）后把 pending
+    全部落库，再走记账。读路径 get_tuple 自带 flush；这里保「本轮结束后断点必在盘上」。
+    flush 自身异常一律吞掉——checkpoint 落后一步只是续跑多重放一步，不致命。"""
+    try:
+        flush = getattr(get_saver(), "flush", None)
+        if callable(flush):
+            flush(timeout=timeout)
+    except Exception:  # noqa: BLE001, S110
+        pass
+
+
 def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
                thread_id: str | None = None, conversation_id: str | None = None,
                turn: int | None = None, forced_agent: str = "auto",
                doc_mode: str = "paper", thinking: bool = True,
+               thinking_effort: str = "", cache_key: str = "",
                use_memory: bool = True) -> None:
     """阻塞执行完整状态图，事件逐条入队；最后一条必为 done。
 
@@ -159,7 +172,9 @@ def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
     向后兼容旧的三位置参数调用。forced_agent 为 UI 强制指定的 Agent（auto/reader/…）。
     doc_mode=paper|general：普通文档模式（graph/writer 改道、意图/提示词/工具白名单收敛）。
     thinking：深度思考开关（responder 流式 reasoning_content → reasoning_delta 事件），
-    进 checkpoint，续跑自动保留。事件流经 _TeeQueue 记账并落盘 trace_events（回放数据源）。
+    进 checkpoint，续跑自动保留。P2：thinking_effort ∈ auto/off/low/deep 为主档位，
+    空串（旧调用方）由 thinking bool 迁移推导（true→deep / false→off）。
+    事件流经 _TeeQueue 记账并落盘 trace_events（回放数据源）。
     """
     if thread_id is None:
         conversation_id = conversation_id or uuid.uuid4().hex
@@ -183,9 +198,12 @@ def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
         final = graph.invoke(
             {"question": question, "paper_ids": paper_ids, "retries": 0,
              "forced_agent": forced_agent, "doc_mode": doc_mode, "thinking": thinking,
+             # P2：四态档位入 checkpoint（旧调用方未传 → 按 thinking bool 迁移推导）
+             "thinking_effort": thinking_effort or ("deep" if thinking else "off"),
              "use_memory": use_memory},
             config)
     except Exception as e:  # noqa: BLE001 —— 图级故障也必须以 done 收尾；断点已落盘可恢复
+        _flush_checkpoints()   # P9：先落尽 pending checkpoint，resume 才拿得到断点
         threads_store.finish_thread(thread_id, "failed", error=f"{type(e).__name__}: {e}")
         tee.put(("final", {"answer": f"[执行失败：{type(e).__name__}: {e}]",
                            "claims": [], "mode": "none",
@@ -204,9 +222,20 @@ def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
     # bookkeeping_error 的 final 再转 done。无异常时事件序列与旧实现逐字节一致。
     marked_done = False
     try:
+        _flush_checkpoints()   # P9：本轮 checkpoint 全部落库再记账/收尾
         cancel_mod.pop(thread_id)
         threads_store.finish_thread(thread_id, "done", answer=final.get("answer", ""))
         marked_done = True
+        # P6（性能优化方针 12-23）：拿到 final、落盘之前写答案缓存（键由 prepare_chat
+        # 计算并透传；store 内部过滤不可缓存轮次：mode=none/空答案/执行失败/用户停止）
+        if cache_key:
+            from ..answer_cache import store as _ac_store
+            from ..llm import client as _llm_client
+            _ep = _llm_client._endpoint()
+            _ac_store(cache_key, final, question=question, paper_ids=paper_ids,
+                      doc_mode=doc_mode,
+                      thinking_effort=thinking_effort or ("deep" if thinking else "off"),
+                      model=(_ep[2] if _ep else ""), use_memory=use_memory)
         _push_success(tee, final, question, t0, thread_id, conversation_id, defer_done=True)
         _save_trace(tee, thread_id, conversation_id, turn, question, "done")
         tee.put(("done", {"temperature": settings.llm_temperature}))
@@ -290,6 +319,7 @@ def resume_stream(thread_id: str, q: queue_mod.Queue) -> None:
                           row["question"])
         final = graph.invoke(None, config)  # None → 从最近 checkpoint 的断点继续
     except Exception as e:  # noqa: BLE001
+        _flush_checkpoints()   # P9：续跑再失败也要把新 checkpoint 落尽（下一轮 resume 可用）
         threads_store.finish_thread(thread_id, "failed", error=f"{type(e).__name__}: {e}")
         attempts = threads_store.get_thread(thread_id)["resume_attempts"]
         tee.put(("final", {"answer": f"[执行失败：{type(e).__name__}: {e}]",
@@ -308,6 +338,7 @@ def resume_stream(thread_id: str, q: queue_mod.Queue) -> None:
     # 收尾序列异常安全（与 run_stream 同口径）：记账故障也必须以 done 收尾
     marked_done = False
     try:
+        _flush_checkpoints()   # P9：本轮 checkpoint 全部落库再记账/收尾
         cancel_mod.pop(thread_id)
         threads_store.finish_thread(thread_id, "done", answer=final.get("answer", ""))
         marked_done = True

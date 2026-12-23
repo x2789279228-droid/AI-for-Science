@@ -136,7 +136,7 @@ def test_fuse_rescues_in_window_from_pool(tw_papers, monkeypatch):
     monkeypatch.setattr(nm.indexing, "rerank_available", lambda: True)
     # 模拟 cross-encoder 只看文本 → 把 2017 旧文全部排进前 8（窗内块全军覆没）
     monkeypatch.setattr(nm.indexing, "rerank_hits",
-                        lambda q, hits, top_k=8:
+                        lambda q, hits, top_k=8, **k:
                         [h for h in hits if h.get("paper_id") == "p17"][:top_k])
     raw = ([{**h, "aspect": "a", "rrf": 0.9 - i * 0.01, "year": 2017, "in_window": False}
             for i, h in enumerate(_hits(8, "p17"))]
@@ -162,7 +162,7 @@ def test_fuse_floor_fills_after_partition(tw_papers, monkeypatch):
 
     monkeypatch.setattr(nm.indexing, "rerank_available", lambda: True)
     monkeypatch.setattr(nm.indexing, "rerank_hits",
-                        lambda q, hits, top_k=8:
+                        lambda q, hits, top_k=8, **k:
                         [h for h in hits if h.get("paper_id") == "p17"][:top_k])
     raw = ([{**h, "aspect": "a", "rrf": 0.9 - i * 0.01, "year": 2017, "in_window": False}
             for i, h in enumerate(_hits(8, "p17"))]

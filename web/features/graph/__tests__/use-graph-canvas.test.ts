@@ -9,7 +9,10 @@
  * 4) Hull 渲染失败 → 销毁半成品实例、去插件重建一次，且不误报「G6 渲染失败」；
  * 5) 容器尺寸经 ResizeObserver 防抖 200ms resize+fitView；<50px 面板动画中间态忽略；
  * 6) graph2d 变化整幅重建（旧实例销毁）；卸载销毁当前生效实例；
- * 7) exportPng 走 toDataURL 触发 PNG 下载，失败回调 notifyError 提示走 JSON 导出。
+ * 7) exportPng 走 toDataURL 触发 PNG 下载，失败回调 notifyError 提示走 JSON 导出；
+ * 8) 图谱动态化高亮：highlight(ids) 经 setElementState 套 focus/dim（集合内节点 focus、
+ *    两端都在集合内的边 focus、其余 dim；null 清除）；graph2d 重建后新实例自动重新套用；
+ *    实例无 setElementState（版本差异）时静默，不报错。
  */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,6 +57,12 @@ class G6Mock {
   fitView(): void { this.fitViewCalls++; }
   resize(w: number, h: number): void { this.resizeCalls.push([w, h]); }
   destroy(): Promise<void> { this.destroyed = true; return Promise.resolve(); }
+  /** 图谱动态化：记录每次 setElementState 的入参（id → 状态；[] = 清除）。 */
+  stateCalls: Array<Record<string, string | string[]>> = [];
+  setElementState(states: Record<string, string | string[]>): Promise<void> {
+    this.stateCalls.push(states);
+    return Promise.resolve();
+  }
   toDataURL(): Promise<string> {
     return this.failDataUrl ? Promise.reject(new Error("toDataURL 失败")) : Promise.resolve(this.dataUrl);
   }
@@ -277,5 +286,63 @@ describe("useGraphCanvas G6 画布域", () => {
     } finally {
       clickSpy.mockRestore();
     }
+  });
+  it("图谱动态化高亮：集合内节点 focus、两端都在集合内的边 focus、其余 dim；null 清除；graph2d 重建后新实例自动重新套用", async () => {
+    const g: FullGraph = {
+      ...cGraph(), edge_count: 2,
+      nodes: [cNode("p_a"), cNode("p_b"), cNode("p_c", { community: 1 })],
+      edges: [
+        { source: "p_a", target: "p_b", weight: 1 },
+        { source: "p_b", target: "p_c", weight: 1 },
+      ],
+    };
+    const h = await mountGraph(g);
+    const inst = g6Instances[0];
+    expect(inst.stateCalls).toEqual([]);                       // 未高亮：不触碰元素状态
+    // 状态样式已登记（dim 隐藏标签；focus 加光晕、描边保持角色色）
+    const nodeSpec = inst.opts.node as { state: Record<string, Record<string, unknown>> };
+    // dim 连标签底色药丸一起隐藏（只隐藏文字会留下空框）
+    expect(nodeSpec.state.dim).toMatchObject({ labelFillOpacity: 0, labelBackgroundOpacity: 0 });
+    expect(nodeSpec.state.focus).toMatchObject({ halo: true });
+    expect(nodeSpec.state.focus).not.toHaveProperty("stroke");
+    expect((inst.opts.edge as { state: Record<string, unknown> }).state).toHaveProperty("dim");
+
+    const host = h.result.current.containerRef.current!;
+    expect(host.getAttribute("data-highlight")).toBeNull();     // 未高亮：不写属性
+    act(() => { h.result.current.highlight(["p_a", "p_b"]); });
+    expect(inst.stateCalls).toEqual([
+      { p_a: "focus", p_b: "focus", p_c: "dim", e0: "focus", e1: "dim" },   // e1 一端在集合外 → dim
+    ]);
+    expect(host.getAttribute("data-highlight")).toBe("2");     // e2e 据此核对画布上的高亮节点数
+    act(() => { h.result.current.highlight(["p_a", "nope"]); });
+    expect(host.getAttribute("data-highlight")).toBe("1");     // 不在画布上的 id 不计数
+    // 时间机拖动 → graph2d 换引用整幅重建 → 渲染就绪后自动套用（无需再点一次）
+    const g2: FullGraph = { ...g, nodes: g.nodes.map((n) => ({ ...n })) };
+    act(() => { h.rerender({ g: g2, t: "light" }); });
+    await flush();
+    expect(g6Instances).toHaveLength(2);
+    // 最新意图（只高亮 p_a）随重建恢复：不在画布上的 "nope" 不进状态表
+    expect(g6Instances[1].stateCalls).toEqual([
+      { p_a: "focus", p_b: "dim", p_c: "dim", e0: "dim", e1: "dim" },
+    ]);
+    // 重建后属性随高亮意图恢复
+    expect(h.result.current.containerRef.current?.getAttribute("data-highlight")).toBe("1");
+    act(() => { h.result.current.highlight(null); });
+    expect(g6Instances[1].stateCalls[1]).toEqual({ p_a: [], p_b: [], p_c: [], e0: [], e1: [] });
+    expect(h.result.current.containerRef.current?.getAttribute("data-highlight")).toBe("0");
+    expect(setErr).not.toHaveBeenCalled();
+  });
+
+  it("高亮运行期失败静默：实例没有 setElementState（版本差异）或调用抛错时不报错、不影响事件绑定", async () => {
+    const h = await mountGraph(cGraph());
+    const inst = g6Instances[0];
+    delete (inst as Partial<G6Mock>).setElementState;
+    act(() => { h.result.current.highlight(["p_a"]); });
+    expect(setErr).not.toHaveBeenCalled();
+    inst.setElementState = () => Promise.reject(new Error("状态不可用"));
+    act(() => { h.result.current.highlight(["p_b"]); });
+    expect(setErr).not.toHaveBeenCalled();
+    act(() => { inst.handlers["node:click"]?.({ target: { id: "p_b" } }); });
+    expect(setSelected).toHaveBeenCalledWith(expect.objectContaining({ paper_id: "p_b" }));
   });
 });

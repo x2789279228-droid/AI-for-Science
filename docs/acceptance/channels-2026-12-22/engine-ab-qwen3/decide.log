@@ -1,0 +1,11 @@
+A 方舟 doubao-embedding-vision : {'recall_at5': 0.86, 'strict_recall_at5': 0.86, 'mrr_at5': 0.662, 'p50_ms': 15.3, 'p95_ms': 42.0}
+B 硅基流动 Pro/BAAI/bge-m3     : {'recall_at5': 0.814, 'strict_recall_at5': 0.814, 'mrr_at5': 0.632, 'p50_ms': 17.6, 'p95_ms': 46.8}
+paired (B vs A)               : {'n': 86, 'wins': 8, 'losses': 17, 'ties': 61, 'sign_test_p': 0.1078, 'rr_diff_mean': -0.0298, 'rr_diff_ci95': [-0.0738, 0.0141], 'significant': False, 'note': '差异不显著（p ≥ 0.05）', 'better_questions': ['cmp_nsp', 'fig_udl_gen', 'par_preln_warmup', 'sh_deberta_attention', 'sh_en_dropout', 'sh_en_warmup', 'sh_megatron_parallel', 'sh_new_roberta_bsz', 'sh_zh_attn', 'tb_bert_sst2'], 'worse_questions': ['cmp_sparse_attn', 'fig_electra1', 'fm_electra_minimax', 'mh_attn_mask', 'mh_electra_eff', 'mh_gpt3_icl', 'mh_longformer_arch', 'par_gpu', 'par_megatron_bert', 'sh_deberta_two', 'sh_en_const', 'sh_t5_adafactor', 'sh_xlnet_backbone', 'sh_xlnet_plm', 'sh_zh_layers', 'tb_roberta_8k', 'tb_scaling_nc']}
+delta B-A: recall -0.046 | strict -0.046 | MRR -0.03
+checks: {'recall_ge_base-0.01': False, 'strict_ge_base-0.01': False, 'mrr_ge_base-0.02': False} | NOT ADOPTED
+--- by category (A → B recall@5 / MRR@5):
+Traceback (most recent call last):
+  File "D:\传智杯\_qwen3_trial\decide.py", line 29, in <module>
+    for cat in sorted(set(a["configs"]["base"]["by_category"]) | set(b["configs"]["base"]["by_category"])):
+                          ~^^^^^^^^^^^
+KeyError: 'configs'

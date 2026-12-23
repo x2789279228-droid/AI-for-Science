@@ -4,6 +4,7 @@
  * 背景：api.ts(1685 行) 拆为 lib/api/ 域包后，`@/lib/api` 经目录解析到桶
  * index.ts。本测试把「拆包前 api.ts 的全部 141 个公开导出名」钉成基线，
  * 逐名核对桶导出——多导出（内部实现泄漏）与少导出（消费方断裂）都算回归。
+ * 基线扩展在此登记：2026-12-22 实体图域 +2 个值（fetchKg / fetchKgEntity）与 14 个类型（Kg*）。
  *
  * 运行：cd web && pnpm test:unit
  */
@@ -39,6 +40,8 @@ const EXPECTED_VALUES = [
   "streamMultiSearch", "trackingApi", "recommendApi",
   // graph
   "fetchGraph", "fetchGraphSky",
+  // kg（实体图 / GraphRAG，四通道检索——2026-12-22 基线扩展：只读两个端点）
+  "fetchKg", "fetchKgEntity",
   // insights
   "streamSurvey", "streamFutureChecks", "streamCommunitySummary", "streamIdeas",
   // copilot
@@ -71,6 +74,10 @@ const EXPECTED_TYPES = [
   "TrackingSub", "TrackedItem", "Recommendation",
   // graph
   "GraphEdgeW", "GraphCommunity", "GraphInsights", "FullGraph", "SkyRef", "GraphSky",
+  // kg（实体图）
+  "KgAnchor", "KgCommunity", "KgEdge", "KgEdgeEvidence", "KgEntityChunk", "KgEntityDetail",
+  "KgEntityPaper", "KgEntitySource", "KgEntityType", "KgNeighbor", "KgNode", "KgPayload",
+  "KgStats", "KgSummaryStatus",
   // insights
   "SurveySection", "SurveyOut", "FutureCheckItem", "SummaryHandlers", "IdeaItem", "IdeasHandlers",
   // copilot

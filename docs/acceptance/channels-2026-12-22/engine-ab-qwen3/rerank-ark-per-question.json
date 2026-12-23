@@ -1,0 +1,898 @@
+{
+  "side": "ark",
+  "engine": "doubao-embedding-vision",
+  "rerank_model": "rerank",
+  "degraded": 0,
+  "per_question": {
+    "sh_en_gpu": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "sh_en_days": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 1
+    },
+    "sh_en_bleu": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 3
+    },
+    "sh_en_const": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "sh_en_adam": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "sh_en_warmup": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 1
+    },
+    "sh_en_embdrop": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "sh_en_layers": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 2
+    },
+    "sh_en_dmodel": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 2
+    },
+    "sh_en_dropout": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 10,
+      "final_rank": 5
+    },
+    "sh_zh_attn": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 9,
+      "final_rank": 0
+    },
+    "sh_zh_gpu": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "sh_zh_bleu": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 6
+    },
+    "sh_zh_layers": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 2
+    },
+    "sh_zh_adam": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "sh_new_bert_params": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 6,
+      "final_rank": 1
+    },
+    "sh_new_roberta_bsz": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 7
+    },
+    "sh_new_gpt3_params": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "sh_new_longformer_pos": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "sh_new_vit_input": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 20,
+      "final_rank": 1
+    },
+    "tb_att_enfr": {
+      "category": "table",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 4
+    },
+    "tb_gpt3_lambada": {
+      "category": "table",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "tb_bert_sst2": {
+      "category": "table",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 8
+    },
+    "tb_roberta_8k": {
+      "category": "table",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "tb_albert_base": {
+      "category": "table",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 8
+    },
+    "tb_scaling_nc": {
+      "category": "table",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 8,
+      "final_rank": 2
+    },
+    "mh_attn_scale": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 3
+    },
+    "mh_attn_mask": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 1
+    },
+    "mh_bert_tasks": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 4
+    },
+    "mh_roberta_changes": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 9,
+      "final_rank": 0
+    },
+    "mh_gpt3_icl": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 5,
+      "final_rank": 4
+    },
+    "mh_electra_eff": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 4
+    },
+    "mh_lora_savings": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 6
+    },
+    "mh_longformer_arch": {
+      "category": "multi_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "cmp_pretrain": {
+      "category": "compare",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 5
+    },
+    "cmp_nsp": {
+      "category": "compare",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 4
+    },
+    "cmp_sparse_attn": {
+      "category": "compare",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 5
+    },
+    "par_gpu": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 4,
+      "final_rank": 8
+    },
+    "par_bleu": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 2
+    },
+    "par_adam": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 1
+    },
+    "par_dmodel": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 0,
+      "final_rank": 0
+    },
+    "par_sched": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 1
+    },
+    "par_layers": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fig_longformer1": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 5
+    },
+    "fig_longformer2": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 4
+    },
+    "fig_longformer3": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "fig_bart2": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 3
+    },
+    "fig_bart3": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fig_electra1": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 0
+    },
+    "fig_electra2": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fig_electra4": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 3
+    },
+    "fig_udl_reg": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 3
+    },
+    "fig_udl_struct": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 1
+    },
+    "fig_udl_gen": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 1
+    },
+    "fig_udl_inpaint": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fig_udl_face": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fig_att_arch": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 7
+    },
+    "fig_vit_arch": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 5
+    },
+    "fig_gpt3_icl": {
+      "category": "figure",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 0,
+      "final_rank": 0
+    },
+    "fm_scaled_dot": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fm_electra_gen": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 3
+    },
+    "fm_electra_disc": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "fm_electra_mim": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 2,
+      "final_rank": 4
+    },
+    "fm_electra_minimax": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 7,
+      "final_rank": 0
+    },
+    "fm_electra_grad": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 7
+    },
+    "fm_scaling_power": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "fm_longformer_att": {
+      "category": "formula",
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "trap_longformer_time": {
+      "category": "figure_trap",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 3
+    },
+    "trap_udl_muscles": {
+      "category": "figure_trap",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "trap_electra_glue": {
+      "category": "figure_trap",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "trap_bart_noise": {
+      "category": "figure_trap",
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 1
+    },
+    "sh_t5_adafactor": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 7,
+      "final_rank": 3
+    },
+    "sh_t5_c4": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 0,
+      "final_rank": 0
+    },
+    "par_t5_c4": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 0,
+      "final_rank": 0
+    },
+    "sh_xlnet_plm": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 1
+    },
+    "sh_xlnet_backbone": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 6
+    },
+    "par_xlnet_backbone": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 0,
+      "final_rank": 0
+    },
+    "sh_preln_warmup": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 0,
+      "final_rank": 0
+    },
+    "sh_preln_removal": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 0
+    },
+    "par_preln_warmup": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 5,
+      "final_rank": 0
+    },
+    "sh_deberta_two": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 0
+    },
+    "sh_deberta_attention": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 1
+    },
+    "par_deberta_vector": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 5
+    },
+    "sh_megatron_scale": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 1,
+      "final_rank": 7
+    },
+    "sh_megatron_parallel": {
+      "category": "single_hop",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 3,
+      "final_rank": 3
+    },
+    "par_megatron_bert": {
+      "category": "paraphrase",
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "rerank_degraded": false,
+      "pool_rank": 6,
+      "final_rank": 7
+    }
+  }
+}

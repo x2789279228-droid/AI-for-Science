@@ -35,7 +35,7 @@ pnpm build && pnpm start     # http://localhost:3000
 
 页面（v3 对话优先）：`/` 对话首页（Kimi 式 hero + 溯源问答，`/chat` 308 落回此处） ·
 `/library` 文献库（上传+进度条+去重预警） · `/reader/{id}` DocIR 阅读器（标题树+结构块） ·
-`/graph` 引用图谱（时间机+综述+研究缝隙） · `/discover` 检索发现 · 更多模块见侧栏「更多」组
+`/graph` 引用图谱（时间机+动态分析+综述+研究缝隙） · `/discover` 检索发现 · 更多模块见侧栏「更多」组
 
 ### 配置
 
@@ -75,16 +75,16 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→Rerank；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
 | 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；双语 IntersectionObserver 防回环同步；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
 | 四 检索追踪推荐 | ✅ | **多源检索**（arXiv Atom + Semantic Scholar + OpenAlex，DOI→arXiv→title_norm 三索引去重）；**参考文献列表下钻**（BibTeX/RIS/纯文本→S2 batch 补全，未解析如实标注）；**引用含金量**（实质/背景/凑数；正文引用支持数字 `[n]`、分组 `[n, m]`、字母键 `[ABC+18]`、author-year 四种样式；默认自动剔除凑数、可逆；附 `coverage` 口径）→ References 面板可逆过滤；**arXiv 追踪**（Sickle OAI-PMH 主通道+Atom 回退、订阅表、后台 worker、last_run 水位线续跑、库内已知标记）；**个性化推荐**（本地库画像打分 local/recency/citation/github/keyword 五分量+可解释理由，👍👇 反馈重加权，X-User-Id 多用户隔离）；`/discover` 四区 UI |
-| 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱 + **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
+| 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱（画布下「动态分析」卡：社区演化 / 研究谱系 / 主题爆发，点主线画布高亮）+ **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
 | 六 写作与可视化 Copilot | ✅ | `/copilot` 四 Tab：**① 无幻觉论文框架**（固定章节 Abstract→…→References；References 白名单=选中论文 references+库内条目按篇配额（每篇≤20/总≤60，每篇保底 5），正文 [R#] 白名单外自动剔除；used<3 时一次补引重试，仍不足如实 `refs_underused`；导出只列被引条目，未引用单列不编号；guardrails 审计）**② CSV 可视化**（≤5MB/10 万行护栏+编码嗅探+公式注入清洗+按行预算截断防烂 JSON；table/line/bar/radar（多维，轴语义修正）/radar3d（3D 透视层叠，如实标注 ECharts 无原生 radar3D）/scatter3d 真 3D 散点；bar 类别>60 时 Top60+其他聚合且图注仍用全量统计；Figure Caption 数字全部可回溯数据集，LLM 润色数字越界自动回退模板）**③ 中→英学术翻译**（复用模块三管线）**④ 拓扑图脚本**（LLM 只产 DiagramSpec→确定性渲染 Mermaid/Graphviz DOT/TikZ + matplotlib sandbox PNG；LLM 不可用时规则图降级 `guardrail=diagram_rule_fallback`；幽灵边剔除+语法校验） |
 | 翻译底座 | ✅ | 占位符保护（公式/代码/[n]）+术语表优先+缓存续译+2 并发限流；SSE；导出审计 translation_exports |
 | 横切生产化（Round4） | ✅ | 重端点 POST 令牌桶限流（30/min/匿名用户，429+Retry-After）· X-Request-Id · `GET /api/metrics`（请求/LLM 聚合/进程资源）· 上传 %PDF- 魔数护栏 · 匿名多用户画像隔离（**非多租户鉴权，如实口径**）· bench 性能基准（数字见下方区块，由 `scripts/bench.py` → `write_evidence.py` 自动渲染） |
 | Prompt 审计 | ✅ | `app/prompts/*.yaml` 版本化（translate 1.1.0 / insights 1.1.0 / copilot 1.0.0 新增）；qa_logs.prompt_version；`/audit` 版本分布 |
 
 <!-- EVIDENCE:BEGIN bench -->
-- 建图（24 篇全库）：**9.6s**（nodes=24，edges=82）
-- 100k CSV：parse **0.52s** / serialize 0.37s（json_valid=True）
-- 10 并发问答（LLM off）：p50 **8367.0ms** / p95 **9020.0ms** / errors=0
+- 建图（24 篇全库）：**12.5s**（nodes=24，edges=81）
+- 100k CSV：parse **0.69s** / serialize 0.54s（json_valid=True）
+- 10 并发问答（LLM off）：p50 **1280.0ms** / p95 **1320.0ms** / errors=0
 - PDF overlay：跳过（该论文无缓存译文（先翻 2-3 页再跑；如实跳过））
 <!-- EVIDENCE:END bench -->
 
@@ -154,12 +154,12 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 - **C2 研究工作台**：首页 = 数据带（运行时取数：篇数 / 库内引用边 / 外部引用追踪 / LLM 状态）+ 最近问答卡（`GET /api/qa/recent` 唯一后端新增）+ 图谱只读缩略卡 + 文献库分区
 - **C3 Chat 演示入口**：空态演示问题卡（按选中论文动态，点击即发送）；claim「证」章 Stamp；E# mono 脉冲；回答 15px/68ch
 - **C4 图谱舞台化**：画布 ≥560px（实测 664）；标签词典零截断；社区 Hull 凸包（双降级路径）；基石「基」章 badges；图例；统计 popover；详情抽屉 340px+去问答
-- **C8 健康中心(/health,导航第 10 项,2026-11-15 重写)**:结果健康评分卡——**7 个固定权重运行时子分**(可靠性 20%/回答可信 20%/回答覆盖 5%/检索质量 15%/解析质量 15%/性能 15%/数据卫生 10%),全部由最近 7 天**本机运行轨迹**计算(排除 kappa_/gold_/bench_/e2e_ 等评测/测试前缀;样本 <30 条不出总分);失败 trace/任务进可靠性分母、拒答/无答案单列回答覆盖,缺失维度按 0 计**不重归一化**;性能用窗口 p50/p95 SLO 而非均值;最新离线金标 gates 未全过时总分**封顶 90**（eval-20261115-r1 全过后当前不触发封顶）;返回 n/Wilson 95%CI/公式/原始计数;judge 双 κ 校准（judge-only 0.856 / pipeline 0.928,n=28,bootstrap 95%CI,构造负类口径如实声明）与金标轮次趋势同页披露。工程快照(pytest/e2e,来自 `web/lib/evidence.ts`,由 `scripts/write_evidence.py` 自动生成)单独展示、**不计入健康分**;另含 ClaimTrace 四态/去重三态/外部校准明细;后端唯一增量 `GET /api/health-report` 只读聚合
+- **C8 健康中心(/health,导航第 10 项,2026-11-15 重写；2026-12-22 口径修订)**:结果健康评分卡——**7 个固定权重子分**(可靠性 20%/回答可信 20%/弃权质量 10%/检索质量 15%/解析质量 15%/性能 10%/数据卫生 10%),由最近 7 天**本机运行轨迹**(排除 kappa_/gold_/bench_/e2e_ 等评测/测试前缀;样本 <30 条不出总分)与最新离线金标计算。运行时口径:可靠性 = min(问答成功率, 任务成功率)——批量导入不稀释问答样本,恢复重试耗尽的失败如实计入;回答可信只看 claims 四态,L4 语义判定缺席(unchecked)的占比单列披露;解析 = 页数加权质量 × 解析成功率(解析失败只扣一次);性能 = 整轮耗时 SLO 达标率(≤20s / ≤60s 各半),p50/p95 只作明细;数据卫生只管去重积压。**拒答不进任何分母**——弃权质量与检索质量只吃离线金标(域外 / 库内不可答拒答率取弱者;核心题库 recall@5),自检(verifier 通过率)只披露不计分。缺失维度按 0 计**不重归一化**,覆盖率 / Q_obs / 权重敏感性同屏披露。**封顶取最小值并逐条列出**:最新**全量**轮次金标未全过 90 / 只有窄口径轮次 90 / 无金标 75 / 回答可信 <0.70 → 80 / 库内不可答拒答率 <0.80 → 85;窗口内或金标出现非法引用 → 置灰不出总分;金标按文件内时间排序(门禁只认全量轮次,`--profile fast` / `--only` 的窄口径轮次不再冒充最新全量)。返回 n/Wilson 95%CI/公式/原始计数/最差样本;judge 双 κ 校准（judge-only 0.856 / pipeline 0.928,n=28,bootstrap 95%CI,构造负类口径如实声明）与金标轮次趋势同页披露;**每日快照**(`health_snapshots`,带 git_head)给出近 30 天趋势线、环比与按维度的回归归因。工程快照(pytest/e2e,来自 `web/lib/evidence.ts`,由 `scripts/write_evidence.py` 自动生成)单独展示、**不计入健康分**;另含 ClaimTrace 四态/去重三态/外部校准明细;后端唯一增量 `GET /api/health-report`(只读聚合 + 当日快照 upsert)
 - **C5/C6 一致性**：阅读器五视图分段控件+⋯菜单；EmptyState 空态规范；Ideas 栏头色块；Discover 示例词点击即搜；/judge 评审导览（8 步路线+工程证据）；Placeholder/排期徽章全下线
 - **门禁（自动生成，详见 `docs/acceptance/latest-verify/`）**：下列数字由 `scripts/write_evidence.py` 渲染（含 TOC 跨页/分组引用/大纲错误态/TextLayer scale/图谱含金量 chip 五条新回归；全部离线可跑，无 LLM 依赖）
 
 <!-- EVIDENCE:BEGIN gates_recent -->
-ruff 0 error · tsc 绿 · build 绿 · pytest **1122 passed** · vitest **202/202** · Playwright e2e **49 条**（pytest 2026-12-19 22:18 · vitest 2026-12-19 22:03 · e2e 2026-12-19 22:03，详见 `docs/acceptance/latest-verify/`）（生成时工作区有未提交改动）
+ruff 0 error · tsc 绿 · build 绿 · pytest **1122 passed** · vitest **202/202** · Playwright e2e **49 条**（pytest 2026-12-19 22:18 · vitest 2026-12-19 22:03 · e2e 2026-12-19 22:03，详见 `docs/acceptance/latest-verify/`）（生成时工作区有未提交改动；源码晚于门禁日志：STALE）
 <!-- EVIDENCE:END gates_recent -->
 - **Round6-P1 检索与校准加固（2026-11-15）**：dense 向量回填脚本（`scripts/backfill_embeddings.py`，实测修复 11/21 篇 vec 全缺的静默损伤——BM25 对纯中文查询零召回，dense 是中文检索唯一通道；健康页披露 `dense_vec_coverage`，当前 100%）；版权/许可样板块降级（检索尾部重排 + compare 格选让位）；`llm.chat` 瞬时故障重试（429/5xx/网络，1s/3s 退避——planner 不再单次 429 即掉规则兜底）；judge 提示词数值/实体严格化 + `semantic_status` 全量记录，构造真值双 κ 校准 **judge-only 0.856 / 全管线 0.928**（n=28，bootstrap 95%CI，健康页披露 + 「非独立人工标注」口径声明；**历史口径 2026-11-15，与现行 n=100 校准不可比**——现行口径见「测试」段：人工标注单值化 κ 退化、判卷器未激活，详见 eval-spec.md §3）；compare 金标评测 3 题并行化（每题耗时入证据）；`qa_logs.doc_mode` 每模式 SLO（健康页延迟分列）；`/api/chat` 空问题 400（不产生假中断轨迹）、可恢复中断与健康失败分列披露
 - **已知边界**：双语同步指示线（§6.2）、统一 Tooltip（§8.1）、快捷键 cheatsheet（§8.3）为可选项未实施；节点标签 canvas 文本不可 DOM 断言（⑬ 由视觉截图人工核）
@@ -217,6 +217,63 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **1122 passed** · vitest **202/2
 `temporal_window_pipeline_acc==1.0`、`temporal_negative_no_window==1.0`、`temporal_in_window_evidence_ratio>=0.8`（含 `SCHOLAR_DISABLE_TIME_WINDOW=1` 改动前基线对照）
 <!-- EVIDENCE:END temporal_gates -->
 
+## 图谱动态化（2026-12-21：社区演化 / 研究谱系 / 主题爆发）
+
+把引用图谱从「一张静态快照」升级为时序动态分析。纯增量：无新端点 / 表 / Settings / 依赖，
+默认视图不变；接口细节见 [`docs/api.md`](docs/api.md)「图谱动态化」。
+
+- **社区演化**：累计快照 + 门槛——每个年份取「≤ 该年的节点 + 诱导边」，节点 <5 或边 <3 的年份
+  不跑 Louvain、只报加入 / 生长（`insufficient` 如实下发）；相邻快照按重叠率做血缘匹配 →
+  诞生 / 加入 / 分裂 / 并入 / 解散事件 + 库内 PageRank 相对名次趋势；活到末年的演化线颜色
+  = 画布社区色，时间机拖到过去时节点按**当时快照的社区**着色
+- **研究谱系**：主路径分析（知识流 = 被引→引用；SPNC/SPNP 遍历权重；全局主线 / 局部主线 /
+  关键路线 + 代际）；库内边 <15 时 `sparse`、只列直接邻居
+- **主题爆发**：Kleinberg 多阶爆发检测，语料 = 参考文献标题（去重）+ 库内论文标题摘要，出
+  爆发词区间 / 等级 / 逐年主题词；当前库实测 1343 条有年份文献（2012–2026）
+- **消费方**：`/api/graph` 的 `dynamics` 块；第 15 个工具 `graph_dynamics`（Graph Agent 的
+  演进 / 谱系 / 爆发论断只许来自 `<graph_dynamics>` 数据块）；领域综述「时间线与演进 /
+  方法族」与社区综述提示词注入 `<dynamics>`；研究缝隙的 open 想法带 `topic_burst` 标签
+- **前端**：画布卡之下新增可收起的「动态分析」卡（演化线 / 事件时间线 / 主线路径 / 爆发词），
+  点演化线或主线在画布上高亮（G6 元素状态，不重建不重排）；节点抽屉新增「主线谱系」与
+  影响力趋势；聊天页零改动
+- **成立条件（如实）**：当前库 24 篇 / 81 条库内引用边——研究谱系（12 篇的主线、12 代）与
+  主题爆发（9 个爆发词）内容充实；社区演化的「分裂 / 并入」只在够大的快照出现（2017 / 2018
+  快照不足，只记加入）。三块都是**计算结果而非文献证据**，提示词、卡片与接口 caveat 均如此标注；
+  库变大后结果自动变详细
+
+## 四通道检索与 GraphRAG（2026-12-22：实体图 / 文献关系 / 实体社区；图与视觉通道默认关）
+
+检索从「BM25 + 稠密」扩成四通道（稀疏 / 稠密 / 图 / 视觉），并补上 GraphRAG 的三层资产。
+**进检索链路的开关都要过预注册判定线才默认打开**；本轮图、视觉两通道都没过线，如实记
+「已实现、默认关」。细节、数字与重采条件见 [`docs/四通道检索与GraphRAG-改造清单.md`](docs/四通道检索与GraphRAG-改造清单.md)，
+接口见 [`docs/api.md`](docs/api.md)「实体图 / GraphRAG」。
+
+- **实体图**（`api/app/rag/kg/`）：一档规则（种子词表 + 模式，确定性）+ 二档 LLM（每篇 1 次调用，
+  按论文卡片签名缓存）；名字 / 别名回到原文做词边界匹配才算数（接地），关系边带证据块。
+  20 篇评测快照：437 个实体（种子 147 / 规则 137 / 模型抽取 153）、7748 条边
+- **文献关系**：引用 / 共引 / 共享实体 / 同社区四类近邻落 `graph_adj`，供论文先验使用
+- **实体社区与摘要**：Louvain 划分；社区摘要走现有抗幻觉链（`[E#]` 强制引用 + claim 校验），
+  落 `kg_communities`，状态如实（LLM 未配置 = `unavailable`）；LLM 句子不进综述 prompt
+- **四通道融合**：`rrf_fuse` 通道列表参数化，图 / 视觉各带开关与权重；开关全关时与原行为
+  逐字节一致。视觉向量独立成表（`media_vecs`）与独立查询向量；文本 / 视觉嵌入引擎配置分开，
+  向量按论文记账（`embed_ledger`），换模型 = 改 `.env` + `backfill_embeddings.py --reembed`
+- **图谱页**：工具条「引用图｜实体图」切换（默认引用图不变）；实体模式 = 类型筛选 + 实体
+  抽屉（别名 / 社区摘要锚点 / 出现论文 / 相邻实体 / 证据块直达阅读器）。画布只画共现骨干
+  （每个实体最强 3 条边的并集 + 类型化关系），全量在 `GET /api/kg` 与 JSON 导出
+- **评测**（86 题金标，隔离副本，4 次运行）：基线 recall@5 0.849 / MRR@5 0.660；加图通道
+  0.814 / 0.596（2–3 题好转、15–22 题回退），加视觉通道 0.826 / 0.594——都不采纳。诊断：
+  实体链接找得到实体，但金标块在该实体的提及块里排 18–131，图票反而稀释了词面 / 语义强票
+- **文本引擎 A/B**：硅基流动 `Pro/BAAI/bge-m3` 与 `Qwen3-Embedding-8B` 先后对照方舟
+  `doubao-embedding-vision`（86 题金标，隔离副本，同场配对）——检索层 recall@5 分别 −0.058 / −0.046，
+  线上口径（重排后）recall@8 分别 −0.023 / −0.023。都不过预注册线，**未切换**；两套配置已验证可用，
+  写在 `.env` 注释里
+- **重排多通道路由**（2026-12-23）：在位的智谱 `rerank` 比不重排还差 −0.174（p<0.001）——它当年是
+  「端点没有备选」的默认值，从未被验证。A/B 后切换为多通道路由：非深度思考问答 = bge-reranker-v2-m3
+  免费档（失败自动兜底 Pro 档），深度思考问答 = Qwen3-Reranker-8B（质量最优，慢 ~2× 思考链路可接受）；
+  `RERANK_FALLBACK_MODEL` / `RERANK_THINKING_MODEL` 留空即回单模型旧行为
+- **稀疏通道**维持 BM25：学习型稀疏子路等嵌入端点返回词权重再做（`SPARSE_NN_ENABLED` 是预留位）；
+  硅基流动的 BGE-M3 接口也只返回稠密向量
+
 ## 证据与可复现（自动生成）
 
 > 页面上所有测试/评测/语料数字不再手写：先跑门禁把日志落到 `docs/acceptance/latest-verify/`，
@@ -232,7 +289,7 @@ cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2
 cd web && pnpm test:unit            # 前端单测（vitest，202 条）
 cd web && pnpm e2e                  # Playwright UI 验收 49 条
 # 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full --out ../docs/acceptance/<round>/
-#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round eval-full-after：18/20 gates（profile full）
+#   门禁 v2（口径见 docs/acceptance/eval-spec.md）——最新 round perf-20261223_full：19/20 gates（profile full）
 #   基线冻结：docs/acceptance/eval-baseline/baseline.json（2026-12-13）
 #   κ 校准：判卷 vs 标注 0.0 / 管线 vs 标注 0.0（n=100，人工；判卷器激活判据见 eval-spec.md §3）
 EVIDENCE:END test_numbers

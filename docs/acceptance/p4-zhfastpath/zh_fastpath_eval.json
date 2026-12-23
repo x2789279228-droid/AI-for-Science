@@ -1,0 +1,12 @@
+{
+  "goldset": "goldset_core.json",
+  "n": 116,
+  "fast": 36,
+  "missed": 34,
+  "covered_by_en": 30,
+  "danger_misjudgment": 0,
+  "danger_rate": 0.0,
+  "single_total": 100,
+  "verdict_pass": true,
+  "danger_items": []
+}

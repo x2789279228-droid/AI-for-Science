@@ -98,9 +98,10 @@ def _search(n: int = 3) -> dict:
 
 # ---- 注册表：ToolSpec → OpenAI tools 协议 ----
 
-def test_openai_tools_wraps_all_14_in_openai_protocol():
+def test_openai_tools_wraps_all_15_in_openai_protocol():
     tools = openai_tools()
-    assert [t["function"]["name"] for t in tools] == list(TOOLS) and len(tools) == 14
+    # 14 工具 + 图谱动态化 graph_dynamics
+    assert [t["function"]["name"] for t in tools] == list(TOOLS) and len(tools) == 15
     json.dumps(tools)   # 协议载荷必须可序列化
     for t in tools:
         assert t["type"] == "function"
@@ -116,7 +117,7 @@ def test_openai_tools_filters_by_agent_whitelist_mode_and_external_switch():
 
     assert names() == ["kb_search", "get_meta"]
     assert names(external=True) == ["kb_search", "get_meta", "arxiv_search", "github_repro"]
-    assert names(agent="graph") == ["kb_search", "get_meta", "citation_graph"]
+    assert names(agent="graph") == ["kb_search", "get_meta", "citation_graph", "graph_dynamics"]
     assert names(agent="compare") == ["kb_search", "get_meta"]
     assert names(agent="writer") == ["kb_search"]
     assert names(agent="viz") == []                       # viz 专用管线工具不向模型开放
@@ -719,7 +720,10 @@ def test_executor_wrapper_rule_plan_keeps_original_shape(monkeypatch):
                                       "agent": "reader", "plan": plan}, config)
     assert set(out) == {"evidence", "branch_stats", "trace", "guardrails", "failures"}
     assert stub.calls == [] and q.events("tool_call") == [] and q.events("plan") == []
-    assert set(seen[0]) == {"question", "plan", "retries", "agent"}
+    # P2/P8：思考档位 + paper_ids 现随 base 透传进子图（fuse 重排路由/跳过分档需要），
+    # 返回键集合仍原样（不回传这些）——子图输入多出的是「只读上下文」而非新的累积键。
+    assert set(seen[0]) == {"question", "plan", "retries", "agent",
+                            "thinking", "thinking_effort", "paper_ids"}
 
 
 # ---- 外部工具结果 → 回答提示词 ----

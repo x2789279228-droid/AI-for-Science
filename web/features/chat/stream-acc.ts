@@ -17,6 +17,7 @@ export interface Turn {
   threadId?: string;   // 断点续跑/停止生成：meta 事件先行下发（无需等 final）
   failed?: boolean;    // 图级执行失败（可恢复）
   running?: boolean;   // 后端仍在生成（重新进入会话时还原出的在途轮次；轮询到终态为止）
+  cacheNote?: string;  // P6：cache_hit 事件文案（如「缓存答案 · 数据版本 12 · 5 小时前」）
   tl: TLEvent[];       // 协议 v1.1：有序时间线事件流（右侧 TracePanel 数据源）
 }
 

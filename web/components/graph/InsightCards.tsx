@@ -140,6 +140,15 @@ export function IdeasCard({ ideas, msg }: {
                   <span className="chip ok">open · 缝隙</span>{" "}
                   {x.idea_text}
                 </div>
+                {/* 图谱动态化：想法命中的爆发主题（参考文献语料的 Kleinberg 检测，计算结果） */}
+                {x.topic_burst && (
+                  <p className="row-meta">
+                    <span className={`chip ${x.topic_burst.still_active ? "warn" : ""}`}
+                      title={`该方向命中的爆发主题「${x.topic_burst.term}」（${x.topic_burst.start}–${x.topic_burst.end}，参考文献语料检测）`}>
+                      {x.topic_burst.still_active ? "主题升温" : "曾爆发"} · {x.topic_burst.term}
+                    </span>
+                  </p>
+                )}
                 <p className="row-meta">
                   来源 {x.source_paper.slice(0, 10)}
                   {x.anchor?.page ? ` p${x.anchor.page}` : ""} ·

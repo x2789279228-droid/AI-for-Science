@@ -390,4 +390,167 @@ CREATE TABLE IF NOT EXISTS annotations (
   bbox_json TEXT DEFAULT '[]',
   created_at REAL NOT NULL
 );
+
+-- 健康中心日快照（2026-12-22）：/api/health-report 生成报告时按日 upsert（date 主键），
+-- 把「此刻健康分」变成时间序列；git_head 把分数变化归因到 commit。样本不足 / 置灰的
+-- 日子也记（total 为空），趋势图画空心点。
+CREATE TABLE IF NOT EXISTS health_snapshots (
+  date TEXT PRIMARY KEY,                    -- YYYY-MM-DD（本地时区）
+  ts REAL NOT NULL,                         -- 最近一次写入时刻
+  total REAL,                               -- 当日总分（样本不足 / 置灰为 NULL）
+  runtime_total REAL,
+  coverage REAL,                            -- 观测到的权重占比
+  scores_json TEXT DEFAULT '{}',            -- {维度: {value, n, state}}
+  alerts_json TEXT DEFAULT '[]',            -- [{key, level, detail}]
+  insufficient INTEGER DEFAULT 0,
+  greyed INTEGER DEFAULT 0,
+  git_head TEXT DEFAULT ''
+);
+
+-- 四通道检索（2026-12-22）：向量引擎账本——每篇每列的向量由哪个嵌入模型产出。换文本引擎
+-- （如切到 BGE）时按篇判定是否需要重嵌：dense 的维度检查挡不住「同维不同模型」。
+-- 由 indexing.record_ledger 在索引落库 / 回填时 upsert；无账本行的旧论文按维度兼容。
+CREATE TABLE IF NOT EXISTS embed_ledger (
+  paper_id  TEXT NOT NULL,
+  col       TEXT NOT NULL,            -- vec | vec_ctx | vec_ctx_llm | paper_vec
+  model     TEXT NOT NULL,            -- 产出该列向量的嵌入模型名
+  dim       INTEGER DEFAULT 0,        -- 向量维度（float32 LE，字节数/4）
+  n         INTEGER DEFAULT 0,        -- 该列非空向量数
+  built_at  REAL NOT NULL,
+  PRIMARY KEY(paper_id, col)
+);
+
+-- GraphRAG 层 2（2026-12-22）：文献实体图。与记忆层 entities（模块七，user_id 作用域）无关——
+-- 这里是文献层：节点 = 方法 / 数据集 / 任务 / 指标 / 模型；kg_mentions 把实体落到 chunk（图检索
+-- 通道的接地：每条图命中都是真实块）；kg_edges 是实体间共现与类型化关系。全是词表 + 块文本的
+-- 派生数据，每次 build 整表重写（当前规模秒级）。
+CREATE TABLE IF NOT EXISTS kg_entities (
+  id            TEXT PRIMARY KEY,            -- kge_ + 归一键 sha1 前 16 位（稳定、重建幂等）
+  name          TEXT NOT NULL,
+  type          TEXT NOT NULL,               -- method | dataset | task | metric | model | other
+  aliases_json  TEXT DEFAULT '[]',
+  description   TEXT DEFAULT '',             -- LLM 一句话描述；空 = 未生成
+  source        TEXT NOT NULL DEFAULT 'seed',  -- seed | rule | llm
+  paper_count   INTEGER DEFAULT 0,           -- 提及论文数（df）
+  mention_count INTEGER DEFAULT 0,
+  degree        REAL DEFAULT 0,              -- 加权度（关联边权之和；可视化节点大小）
+  community     INTEGER DEFAULT -1           -- 实体社区 id；-1 = 未划分
+);
+CREATE INDEX IF NOT EXISTS idx_kg_entities_type ON kg_entities(type);
+
+CREATE TABLE IF NOT EXISTS kg_mentions (
+  entity_id  TEXT NOT NULL,
+  chunk_id   TEXT NOT NULL,
+  paper_id   TEXT NOT NULL,
+  page       INTEGER,
+  n          INTEGER DEFAULT 1,              -- 该块内出现次数
+  PRIMARY KEY(entity_id, chunk_id)
+);
+CREATE INDEX IF NOT EXISTS idx_kg_mentions_chunk ON kg_mentions(chunk_id);
+CREATE INDEX IF NOT EXISTS idx_kg_mentions_paper ON kg_mentions(entity_id, paper_id);
+
+CREATE TABLE IF NOT EXISTS kg_edges (
+  src           TEXT NOT NULL,               -- 共现边 src < dst；类型化关系 src → dst
+  dst           TEXT NOT NULL,
+  relation      TEXT NOT NULL DEFAULT 'cooccur',  -- cooccur | uses | evaluated_on | compares | proposes | improves | instance_of
+  weight        REAL DEFAULT 1,              -- 共现块数 / 关系强度
+  evidence_json TEXT DEFAULT '[]',           -- 最多 3 条 {chunk_id, paper_id, page}
+  source        TEXT NOT NULL DEFAULT 'rule',
+  PRIMARY KEY(src, dst, relation)
+);
+CREATE INDEX IF NOT EXISTS idx_kg_edges_src ON kg_edges(src);
+CREATE INDEX IF NOT EXISTS idx_kg_edges_dst ON kg_edges(dst);
+
+-- 逐论文构建账本：卡片签名（变才重调 LLM）+ 二档结果缓存（同签名零 LLM 调用）
+CREATE TABLE IF NOT EXISTS kg_papers (
+  paper_id       TEXT PRIMARY KEY,
+  card_sig       TEXT DEFAULT '',
+  n_entities     INTEGER DEFAULT 0,
+  n_mentions     INTEGER DEFAULT 0,
+  llm_status     TEXT NOT NULL DEFAULT 'off',  -- off | done | unavailable | error
+  llm_json       TEXT DEFAULT '',            -- 校验后的二档输出（entities + relations）
+  model          TEXT DEFAULT '',
+  prompt_version TEXT DEFAULT '',
+  built_at       REAL NOT NULL
+);
+
+-- 层 3：实体社区 + 摘要（sig = 成员集合签名，成员变了才重算；旧行随重建删除）
+CREATE TABLE IF NOT EXISTS kg_communities (
+  sig             TEXT NOT NULL,
+  community_id    INTEGER NOT NULL,
+  member_json     TEXT DEFAULT '[]',         -- 实体 id 列表
+  label           TEXT DEFAULT '',           -- top 实体名（规则，立即可用）
+  member_count    INTEGER DEFAULT 0,
+  paper_ids_json  TEXT DEFAULT '[]',
+  year_span_json  TEXT DEFAULT '[]',
+  summary         TEXT DEFAULT '',           -- LLM 综述（[E#] 强制引用）
+  claims_json     TEXT DEFAULT '[]',         -- ClaimTrace
+  anchors_json    TEXT DEFAULT '{}',
+  guardrails_json TEXT DEFAULT '[]',
+  summary_status  TEXT NOT NULL DEFAULT 'pending',  -- pending | done | unavailable | failed
+  model           TEXT DEFAULT '',
+  prompt_version  TEXT DEFAULT '',
+  updated_at      REAL NOT NULL,
+  PRIMARY KEY(sig, community_id)
+);
+
+-- 文献关系邻接索引（图通道篇级扩展用）：cites / cocites / shares_entities / same_community
+CREATE TABLE IF NOT EXISTS graph_adj (
+  src           TEXT NOT NULL,               -- 论文 id
+  dst           TEXT NOT NULL,
+  kind          TEXT NOT NULL,
+  weight        REAL DEFAULT 1,
+  evidence_json TEXT DEFAULT '{}',
+  PRIMARY KEY(src, dst, kind)
+);
+CREATE INDEX IF NOT EXISTS idx_graph_adj_src ON graph_adj(src, kind);
+
+-- 四通道检索 · 通道 4（2026-12-22）：视觉向量——图 / 表 / 公式块的图像向量，由**视觉引擎**的多模态端点
+-- 产出，与 chunks.vec（文本引擎）是两个向量空间，故独立成表。model 列记产出引擎：换视觉引擎后
+-- 旧行不参与检索（查询向量只与同模型的行比）。按块 upsert，img_sig（裁图内容签名）没变不重算。
+CREATE TABLE IF NOT EXISTS media_vecs (
+  chunk_id   TEXT PRIMARY KEY,
+  paper_id   TEXT NOT NULL,
+  modality   TEXT NOT NULL,            -- figure | table | formula
+  model      TEXT NOT NULL,            -- 视觉引擎型号
+  vec        BLOB,                     -- float32 LE
+  img_sig    TEXT DEFAULT '',          -- 图像内容签名（sha1 前 16 位）
+  created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_media_vecs_paper ON media_vecs(paper_id, model);
+
+-- P6（性能优化方针 12-23）· 答案级缓存：key = sha256(归一化问题 + sorted(paper_ids) +
+-- doc_mode + thinking_effort + model + prompt_version + data_revision + memory_revision)。
+-- data_revision 取持久化 meta 行（进程内 cache._revision 重启归零，不能直接当持久键）。
+-- 命中在 prepare_chat 短路（0 次 LLM），写发生在 runner 拿到 final 之后；TTL 与行数上限
+-- 由 ANSWER_CACHE_TTL_S / ANSWER_CACHE_MAX_ROWS 控制，prune 在写入时顺带做。
+CREATE TABLE IF NOT EXISTS answer_cache (
+  key             TEXT PRIMARY KEY,
+  question        TEXT NOT NULL,              -- 归一化后的问题（展示/调试用，非键本体）
+  paper_ids_json  TEXT NOT NULL,              -- sorted list
+  doc_mode        TEXT NOT NULL,
+  thinking_effort TEXT NOT NULL,
+  model           TEXT NOT NULL,
+  prompt_version  TEXT NOT NULL,
+  data_revision   INTEGER NOT NULL,
+  memory_revision INTEGER NOT NULL,
+  answer          TEXT NOT NULL,
+  claims_json     TEXT DEFAULT '[]',
+  guardrails_json TEXT DEFAULT '[]',
+  mode            TEXT DEFAULT '',            -- generative | extractive | refusal
+  anchors_json    TEXT DEFAULT '{}',          -- E# → 溯源锚点（缓存回放用）
+  trace_json      TEXT DEFAULT '[]',          -- 收尾 trace 卡片（可空）
+  created_at      REAL NOT NULL,
+  hits            INTEGER DEFAULT 0           -- 命中计数（演示可观测）
+);
+CREATE INDEX IF NOT EXISTS idx_answer_cache_created ON answer_cache(created_at);
+
+-- 持久化键值元信息（P6：data_revision / memory_revision 的跨进程真相源。
+-- 进程内 cache._revision 重启归零；不持久化则重启后新答案会命中旧进程写下的缓存行，
+-- 或反过来旧 revision 的行被当成新数据答案——两者都是脏读）
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  ts    REAL NOT NULL DEFAULT 0
+);
 """

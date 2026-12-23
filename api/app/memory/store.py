@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 
+from .. import cache
 from ..db import new_id, now, query, tx
 
 log = logging.getLogger("meridian.memory")
@@ -129,6 +130,14 @@ def add_event(kind: str, content: str, *, conversation_id: str = "", turn: int =
              t_valid_from, t_valid_to, status, confidence, verdict_source,
              int(importance), int(importance) / 10.0, vec, source,
              json.dumps(meta or {}, ensure_ascii=False)))
+    cache.bump_memory_revision()   # P6：记忆变化 → use_memory 轮次的答案缓存失效
+    # P7#2：事件驱动预热（flag 默认关，schedule_warm 自判）——本轮记忆变化后其会话简报
+    # 由 worker 的 schedule_warm 防抖重算，替代固定 600s 全量。
+    try:
+        from .worker import schedule_warm
+        schedule_warm(conversation_id or "", user_id=user_id)
+    except Exception:  # noqa: BLE001, S110 —— 预热触发失败不影响写入
+        pass
     return get_event(eid)  # type: ignore[return-value]
 
 

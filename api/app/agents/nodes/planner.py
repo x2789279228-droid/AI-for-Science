@@ -13,6 +13,7 @@ import os
 import re
 
 from ... import db
+from ...config import settings
 from ...llm import client as llm
 from ...rag.timewindow import parse_pub_window
 from ..events import _emit, _emit_event
@@ -238,6 +239,15 @@ def planner_node(state: AgentState, config=None) -> dict:
         time_window = parse_pub_window(question)
     if time_window is not None:
         plan["time_window"] = time_window.to_dict()
+    # P4#2（性能优化方针 12-23）：fan_out 前把全部 step 查询一次批量预热进查询向量
+    # 缓存——后续每路 retrieve_task 直接命中，N 路串行 embedding 往返移出关键路径。
+    # 嵌入后端 off/失败自动 no-op（各路照旧现场取向量）。
+    if settings.query_prefetch_enabled:
+        try:
+            from ...rag.indexing.dense import prefetch_query_vectors
+            prefetch_query_vectors([s.get("query", "") for s in steps])
+        except Exception:  # noqa: S110, BLE001 —— 预热是优化不是依赖
+            pass
     tw_label = f" · 时间窗 {time_window.label()}" if time_window else ""
     title = "任务规划" + ("（重规划）" if retries > 0 else "")
     truncated = "fanout_truncated" in guardrails

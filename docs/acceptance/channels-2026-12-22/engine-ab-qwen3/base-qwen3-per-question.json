@@ -1,0 +1,1154 @@
+{
+  "side": "qwen",
+  "engine": "Qwen/Qwen3-Embedding-8B",
+  "per_question": {
+    "sh_en_gpu": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 31.1,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_days": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 3,
+      "rank_strict": 3,
+      "first_hit_rank": 3,
+      "ms": 23.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_bleu": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 23.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_const": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 18.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_adam": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 10.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_warmup": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_embdrop": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 26.8,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_layers": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 18.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_dmodel": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 23.0,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_en_dropout": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 6,
+      "ms": 8.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_zh_attn": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 6,
+      "ms": 6.1,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_zh_gpu": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 7.2,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_zh_bleu": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 8.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_zh_layers": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 3.2,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_zh_adam": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 2.5,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_new_bert_params": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 22.3,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_new_roberta_bsz": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 19.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_new_gpt3_params": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 60.3,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_new_longformer_pos": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 8.0,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_new_vit_input": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 23.8,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "single_hop"
+    },
+    "tb_att_enfr": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 35.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "table"
+    },
+    "tb_gpt3_lambada": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 28.2,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "table"
+    },
+    "tb_bert_sst2": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 33.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "table"
+    },
+    "tb_roberta_8k": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 13.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "table"
+    },
+    "tb_albert_base": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 18.3,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "table"
+    },
+    "tb_scaling_nc": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 45.1,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "table"
+    },
+    "mh_attn_scale": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 9.8,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_attn_mask": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 5,
+      "rank_strict": 5,
+      "first_hit_rank": 5,
+      "ms": 4.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_bert_tasks": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 16.2,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_roberta_changes": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 7,
+      "ms": 9.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_gpt3_icl": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 5,
+      "rank_strict": 5,
+      "first_hit_rank": 5,
+      "ms": 26.5,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_electra_eff": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 22.0,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_lora_savings": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 29.5,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "mh_longformer_arch": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 3,
+      "rank_strict": 3,
+      "first_hit_rank": 3,
+      "ms": 7.8,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "multi_hop"
+    },
+    "cmp_pretrain": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 13.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "compare"
+    },
+    "cmp_nsp": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 13.0,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "compare"
+    },
+    "cmp_sparse_attn": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 5,
+      "rank_strict": 5,
+      "first_hit_rank": 5,
+      "ms": 40.8,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "compare"
+    },
+    "par_gpu": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 5,
+      "rank_strict": 5,
+      "first_hit_rank": 5,
+      "ms": 21.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "par_bleu": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 25.2,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "par_adam": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 8.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "par_dmodel": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 10.4,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "par_sched": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 24.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "par_layers": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 3.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "fig_longformer1": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 18.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_longformer2": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 18.0,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_longformer3": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.2,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_bart2": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 22.5,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_bart3": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.4,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_electra1": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 3,
+      "rank_strict": 3,
+      "first_hit_rank": 3,
+      "ms": 17.9,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_electra2": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 16.1,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_electra4": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_udl_reg": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 47.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_udl_struct": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 3,
+      "rank_strict": 3,
+      "first_hit_rank": 3,
+      "ms": 46.8,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_udl_gen": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 53.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_udl_inpaint": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 45.9,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_udl_face": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 46.3,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_att_arch": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 16.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_vit_arch": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.1,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fig_gpt3_icl": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 25.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure"
+    },
+    "fm_scaled_dot": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 8.1,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_electra_gen": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 11.5,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_electra_disc": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 9.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_electra_mim": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 14.2,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_electra_minimax": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 6,
+      "ms": 8.7,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_electra_grad": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.0,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_scaling_power": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 23.2,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "fm_longformer_att": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 7.9,
+      "channels": [
+        "bm25",
+        "dense",
+        "formula_rescue"
+      ],
+      "category": "formula"
+    },
+    "trap_longformer_time": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 20.6,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure_trap"
+    },
+    "trap_udl_muscles": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 54.1,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure_trap"
+    },
+    "trap_electra_glue": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 15.8,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure_trap"
+    },
+    "trap_bart_noise": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 14.2,
+      "channels": [
+        "bm25",
+        "dense",
+        "figure_rescue"
+      ],
+      "category": "figure_trap"
+    },
+    "sh_t5_adafactor": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 6,
+      "ms": 21.2,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_t5_c4": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 23.3,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "par_t5_c4": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 8.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "sh_xlnet_plm": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 6,
+      "ms": 14.9,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_xlnet_backbone": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 22.8,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "par_xlnet_backbone": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 13.4,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "sh_preln_warmup": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 0,
+      "ms": 27.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_preln_removal": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 30.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "par_preln_warmup": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 15.8,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "sh_deberta_two": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 4,
+      "rank_strict": 4,
+      "first_hit_rank": 4,
+      "ms": 12.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_deberta_attention": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 21.3,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "par_deberta_vector": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 6.6,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    },
+    "sh_megatron_scale": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 1,
+      "rank_strict": 1,
+      "first_hit_rank": 1,
+      "ms": 24.3,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "sh_megatron_parallel": {
+      "hit5": true,
+      "strict5": true,
+      "rank": 2,
+      "rank_strict": 2,
+      "first_hit_rank": 2,
+      "ms": 13.7,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "single_hop"
+    },
+    "par_megatron_bert": {
+      "hit5": false,
+      "strict5": false,
+      "rank": 0,
+      "rank_strict": 0,
+      "first_hit_rank": 10,
+      "ms": 17.4,
+      "channels": [
+        "bm25",
+        "dense"
+      ],
+      "category": "paraphrase"
+    }
+  }
+}
