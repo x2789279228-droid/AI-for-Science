@@ -202,7 +202,7 @@
    "type": "<class 'int'>"
   },
   "embed_dedup_enabled": {
-   "default": false,
+   "default": true,
    "type": "<class 'bool'>"
   },
   "embedding_api_key": {
@@ -470,7 +470,7 @@
    "type": "<class 'bool'>"
   },
   "stable_chunk_keys_enabled": {
-   "default": false,
+   "default": true,
    "type": "<class 'bool'>"
   },
   "summary_rrf_weight": {

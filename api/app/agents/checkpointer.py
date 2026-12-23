@@ -198,8 +198,12 @@ def get_saver() -> SqliteSaver:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA busy_timeout=30000")
         # P9：WAL 下 NORMAL 是官方安全档位（掉电不毁库，进程崩溃丢未提交页由 WAL 重放）；
-        # checkpoint 写高频小事务，FULL 的逐条 fsync 是并发写放大的直接成本
-        conn.execute("PRAGMA synchronous=NORMAL")
+        # checkpoint 写高频小事务，FULL 的逐条 fsync 是并发写放大的直接成本。
+        # 修复二轮#3：此前无条件执行，2×2 A/B 两格都享受 NORMAL——FULL→NORMAL 的差异
+        # 被平均掉，p50 区间必然重叠。现随 checkpoint_async_writes 门控：关 flag = 完整
+        # 旧行为（FULL + 同步写），开 flag = NORMAL + writer 线程，A/B 才是真对照。
+        if settings.checkpoint_async_writes:
+            conn.execute("PRAGMA synchronous=NORMAL")
         # 临时存储走内存（与业务库同口径）。VACUUM（prune_checkpoints 的收尾）把整库拷进
         # 临时库，页缓存一溢出就要往系统临时目录写文件——环境里的 TMPDIR / TEMP 指向不存在的
         # 路径时（计划任务、bash 启动环境泄漏），生产实例每轮维护都报

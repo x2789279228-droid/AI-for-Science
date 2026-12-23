@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-23 17:04:10",
+  "time": "2026-12-23 23:19:14",
   "form": "uvicorn --workers 1（真 HTTP 回环，LLM-off）",
   "mode": "controlled A/B（修复一轮#6）",
   "paper_id": "p_5e84333e8e1d",
@@ -7,49 +7,49 @@
   "rounds": 3,
   "summary": {
     "ckpt_on_gate_on": {
-      "p50_median": 1854,
-      "p50_min": 1752,
-      "p50_max": 2477,
+      "p50_median": 3114,
+      "p50_min": 2166,
+      "p50_max": 3800,
       "rounds": [
-        1854,
-        1752,
-        2477
+        2166,
+        3114,
+        3800
       ],
       "any_429": true,
       "any_5xx": false
     },
     "ckpt_on_gate_off": {
-      "p50_median": 2075,
-      "p50_min": 1967,
-      "p50_max": 3970,
+      "p50_median": 1917,
+      "p50_min": 1699,
+      "p50_max": 2004,
       "rounds": [
-        3970,
-        1967,
-        2075
+        2004,
+        1917,
+        1699
       ],
       "any_429": false,
       "any_5xx": false
     },
     "ckpt_off_gate_on": {
-      "p50_median": 2244,
-      "p50_min": 1746,
-      "p50_max": 2363,
+      "p50_median": 1947,
+      "p50_min": 1791,
+      "p50_max": 2075,
       "rounds": [
-        2244,
-        2363,
-        1746
+        2075,
+        1947,
+        1791
       ],
-      "any_429": true,
+      "any_429": false,
       "any_5xx": false
     },
     "ckpt_off_gate_off": {
-      "p50_median": 1788,
-      "p50_min": 1774,
-      "p50_max": 1828,
+      "p50_median": 1752,
+      "p50_min": 1545,
+      "p50_max": 1901,
       "rounds": [
-        1774,
-        1828,
-        1788
+        1901,
+        1752,
+        1545
       ],
       "any_429": false,
       "any_5xx": false
@@ -63,65 +63,9 @@
           "CHECKPOINT_ASYNC_WRITES": "1",
           "CHAT_WORKER_LIMIT": "8"
         },
-        "wall_s": 2.7,
-        "p50_ms": 1854,
-        "p95_ms": 2530,
-        "codes": [
-          200
-        ],
-        "n_200": 10,
-        "n_429": 0,
-        "errors5xx": 0,
-        "latencies_ms": [
-          1817,
-          1829,
-          1833,
-          1841,
-          1844,
-          1863,
-          1869,
-          1885,
-          2530,
-          2672
-        ]
-      },
-      {
-        "tag": "ckpt_on_gate_on",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "1",
-          "CHAT_WORKER_LIMIT": "8"
-        },
-        "wall_s": 2.5,
-        "p50_ms": 1752,
-        "p95_ms": 2437,
-        "codes": [
-          200
-        ],
-        "n_200": 10,
-        "n_429": 0,
-        "errors5xx": 0,
-        "latencies_ms": [
-          1720,
-          1729,
-          1741,
-          1745,
-          1750,
-          1754,
-          1767,
-          1776,
-          2437,
-          2467
-        ]
-      },
-      {
-        "tag": "ckpt_on_gate_on",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "1",
-          "CHAT_WORKER_LIMIT": "8"
-        },
-        "wall_s": 5.6,
-        "p50_ms": 2477,
-        "p95_ms": 5611,
+        "wall_s": 2.9,
+        "p50_ms": 2166,
+        "p95_ms": 2212,
         "codes": [
           200,
           429
@@ -130,16 +74,74 @@
         "n_429": 1,
         "errors5xx": 0,
         "latencies_ms": [
-          2037,
-          2067,
-          2078,
-          2080,
-          2423,
-          2532,
-          2707,
-          2712,
-          5611,
-          5620
+          2044,
+          2133,
+          2143,
+          2155,
+          2158,
+          2174,
+          2183,
+          2184,
+          2212,
+          2868
+        ]
+      },
+      {
+        "tag": "ckpt_on_gate_on",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "1",
+          "CHAT_WORKER_LIMIT": "8"
+        },
+        "wall_s": 3.6,
+        "p50_ms": 3114,
+        "p95_ms": 3174,
+        "codes": [
+          200,
+          429
+        ],
+        "n_200": 8,
+        "n_429": 2,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1931,
+          1936,
+          3082,
+          3105,
+          3112,
+          3115,
+          3134,
+          3150,
+          3174,
+          3592
+        ]
+      },
+      {
+        "tag": "ckpt_on_gate_on",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "1",
+          "CHAT_WORKER_LIMIT": "8"
+        },
+        "wall_s": 3.8,
+        "p50_ms": 3800,
+        "p95_ms": 3839,
+        "codes": [
+          200,
+          429
+        ],
+        "n_200": 8,
+        "n_429": 2,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1959,
+          2002,
+          3744,
+          3773,
+          3794,
+          3807,
+          3821,
+          3827,
+          3839,
+          3842
         ]
       }
     ],
@@ -150,65 +152,9 @@
           "CHECKPOINT_ASYNC_WRITES": "1",
           "CHAT_WORKER_LIMIT": "0"
         },
-        "wall_s": 4.0,
-        "p50_ms": 3970,
-        "p95_ms": 3997,
-        "codes": [
-          200
-        ],
-        "n_200": 10,
-        "n_429": 0,
-        "errors5xx": 0,
-        "latencies_ms": [
-          3953,
-          3954,
-          3958,
-          3959,
-          3969,
-          3970,
-          3980,
-          3988,
-          3997,
-          4016
-        ]
-      },
-      {
-        "tag": "ckpt_on_gate_off",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "1",
-          "CHAT_WORKER_LIMIT": "0"
-        },
-        "wall_s": 2.0,
-        "p50_ms": 1967,
-        "p95_ms": 1997,
-        "codes": [
-          200
-        ],
-        "n_200": 10,
-        "n_429": 0,
-        "errors5xx": 0,
-        "latencies_ms": [
-          1903,
-          1928,
-          1951,
-          1957,
-          1966,
-          1969,
-          1976,
-          1990,
-          1997,
-          2013
-        ]
-      },
-      {
-        "tag": "ckpt_on_gate_off",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "1",
-          "CHAT_WORKER_LIMIT": "0"
-        },
         "wall_s": 2.1,
-        "p50_ms": 2075,
-        "p95_ms": 2116,
+        "p50_ms": 2004,
+        "p95_ms": 2044,
         "codes": [
           200
         ],
@@ -216,16 +162,72 @@
         "n_429": 0,
         "errors5xx": 0,
         "latencies_ms": [
+          1944,
+          1977,
+          1983,
+          1996,
+          2000,
           2008,
-          2032,
-          2056,
-          2060,
-          2068,
-          2082,
-          2083,
-          2107,
-          2116,
-          2121
+          2010,
+          2036,
+          2044,
+          2062
+        ]
+      },
+      {
+        "tag": "ckpt_on_gate_off",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "1",
+          "CHAT_WORKER_LIMIT": "0"
+        },
+        "wall_s": 2.9,
+        "p50_ms": 1917,
+        "p95_ms": 1967,
+        "codes": [
+          200
+        ],
+        "n_200": 10,
+        "n_429": 0,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1427,
+          1446,
+          1869,
+          1889,
+          1905,
+          1930,
+          1941,
+          1964,
+          1967,
+          2883
+        ]
+      },
+      {
+        "tag": "ckpt_on_gate_off",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "1",
+          "CHAT_WORKER_LIMIT": "0"
+        },
+        "wall_s": 1.9,
+        "p50_ms": 1699,
+        "p95_ms": 1728,
+        "codes": [
+          200
+        ],
+        "n_200": 10,
+        "n_429": 0,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1216,
+          1224,
+          1648,
+          1675,
+          1694,
+          1704,
+          1714,
+          1720,
+          1728,
+          1890
         ]
       }
     ],
@@ -236,67 +238,9 @@
           "CHECKPOINT_ASYNC_WRITES": "0",
           "CHAT_WORKER_LIMIT": "8"
         },
-        "wall_s": 2.3,
-        "p50_ms": 2244,
-        "p95_ms": 2309,
-        "codes": [
-          200,
-          429
-        ],
-        "n_200": 8,
-        "n_429": 2,
-        "errors5xx": 0,
-        "latencies_ms": [
-          2097,
-          2112,
-          2136,
-          2220,
-          2240,
-          2249,
-          2272,
-          2282,
-          2309,
-          2335
-        ]
-      },
-      {
-        "tag": "ckpt_off_gate_on",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "0",
-          "CHAT_WORKER_LIMIT": "8"
-        },
-        "wall_s": 2.4,
-        "p50_ms": 2363,
-        "p95_ms": 2391,
-        "codes": [
-          200,
-          429
-        ],
-        "n_200": 8,
-        "n_429": 2,
-        "errors5xx": 0,
-        "latencies_ms": [
-          1910,
-          1953,
-          2312,
-          2314,
-          2357,
-          2369,
-          2376,
-          2376,
-          2391,
-          2397
-        ]
-      },
-      {
-        "tag": "ckpt_off_gate_on",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "0",
-          "CHAT_WORKER_LIMIT": "8"
-        },
-        "wall_s": 2.4,
-        "p50_ms": 1746,
-        "p95_ms": 2227,
+        "wall_s": 2.6,
+        "p50_ms": 2075,
+        "p95_ms": 2576,
         "codes": [
           200
         ],
@@ -304,16 +248,72 @@
         "n_429": 0,
         "errors5xx": 0,
         "latencies_ms": [
-          1342,
-          1365,
-          1552,
-          1602,
-          1721,
-          1771,
-          2105,
-          2157,
-          2227,
-          2389
+          1746,
+          1888,
+          1907,
+          2051,
+          2069,
+          2080,
+          2107,
+          2112,
+          2576,
+          2641
+        ]
+      },
+      {
+        "tag": "ckpt_off_gate_on",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "0",
+          "CHAT_WORKER_LIMIT": "8"
+        },
+        "wall_s": 2.7,
+        "p50_ms": 1947,
+        "p95_ms": 2639,
+        "codes": [
+          200
+        ],
+        "n_200": 10,
+        "n_429": 0,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1745,
+          1798,
+          1919,
+          1929,
+          1943,
+          1950,
+          2001,
+          2022,
+          2639,
+          2652
+        ]
+      },
+      {
+        "tag": "ckpt_off_gate_on",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "0",
+          "CHAT_WORKER_LIMIT": "8"
+        },
+        "wall_s": 2.3,
+        "p50_ms": 1791,
+        "p95_ms": 2269,
+        "codes": [
+          200
+        ],
+        "n_200": 10,
+        "n_429": 0,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1404,
+          1475,
+          1568,
+          1607,
+          1767,
+          1815,
+          1819,
+          2037,
+          2269,
+          2326
         ]
       }
     ],
@@ -324,9 +324,9 @@
           "CHECKPOINT_ASYNC_WRITES": "0",
           "CHAT_WORKER_LIMIT": "0"
         },
-        "wall_s": 6.3,
-        "p50_ms": 1774,
-        "p95_ms": 2627,
+        "wall_s": 2.0,
+        "p50_ms": 1901,
+        "p95_ms": 1925,
         "codes": [
           200
         ],
@@ -334,16 +334,16 @@
         "n_429": 0,
         "errors5xx": 0,
         "latencies_ms": [
-          1365,
-          1415,
-          1474,
-          1611,
-          1656,
-          1891,
+          1746,
+          1758,
+          1856,
+          1869,
+          1894,
+          1908,
           1911,
-          2305,
-          2627,
-          6292
+          1923,
+          1925,
+          1946
         ]
       },
       {
@@ -352,9 +352,9 @@
           "CHECKPOINT_ASYNC_WRITES": "0",
           "CHAT_WORKER_LIMIT": "0"
         },
-        "wall_s": 2.7,
-        "p50_ms": 1828,
-        "p95_ms": 2164,
+        "wall_s": 1.9,
+        "p50_ms": 1752,
+        "p95_ms": 1821,
         "codes": [
           200
         ],
@@ -362,44 +362,44 @@
         "n_429": 0,
         "errors5xx": 0,
         "latencies_ms": [
-          1354,
-          1568,
-          1597,
-          1733,
-          1775,
-          1880,
-          2027,
-          2153,
-          2164,
-          2733
-        ]
-      },
-      {
-        "tag": "ckpt_off_gate_off",
-        "env": {
-          "CHECKPOINT_ASYNC_WRITES": "0",
-          "CHAT_WORKER_LIMIT": "0"
-        },
-        "wall_s": 3.4,
-        "p50_ms": 1788,
-        "p95_ms": 3355,
-        "codes": [
-          200
-        ],
-        "n_200": 10,
-        "n_429": 0,
-        "errors5xx": 0,
-        "latencies_ms": [
-          1539,
-          1650,
-          1722,
+          1240,
+          1378,
+          1588,
+          1706,
           1748,
-          1777,
-          1799,
-          1807,
-          1831,
-          3355,
-          3364
+          1756,
+          1789,
+          1797,
+          1821,
+          1886
+        ]
+      },
+      {
+        "tag": "ckpt_off_gate_off",
+        "env": {
+          "CHECKPOINT_ASYNC_WRITES": "0",
+          "CHAT_WORKER_LIMIT": "0"
+        },
+        "wall_s": 1.8,
+        "p50_ms": 1545,
+        "p95_ms": 1762,
+        "codes": [
+          200
+        ],
+        "n_200": 10,
+        "n_429": 0,
+        "errors5xx": 0,
+        "latencies_ms": [
+          1332,
+          1339,
+          1420,
+          1432,
+          1541,
+          1549,
+          1570,
+          1579,
+          1762,
+          1784
         ]
       }
     ]

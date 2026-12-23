@@ -209,6 +209,11 @@ def _usage_for(conv: str) -> dict:
 # 0.1 完整存档：每题一条（完整回答/anchors/带状态 claims/LLM 用量/耗时）。
 # 各评测段的 qa_round 问答统一落到这里，main() 写进 report["per_question"]。
 _TRACES: list[dict] = []
+# 修复二轮#2：金标请求此前不带 thinking_effort，ChatBody.thinking 默认 True → 全部按
+# deep 跑——「full eval 19/20」证明的是 deep 模式质量，P2 的 auto/off 主路径没被门禁覆盖。
+# --thinking-effort auto|off|low|deep 注入三处 /api/chat payload（qa/compare/temporal），
+# 报告落 thinking_effort 字段供 deep 基线配对对比；空串=旧行为（bool→deep）。
+_EFFORT = ""
 
 
 def _trace_add(t: dict) -> dict:
@@ -226,11 +231,13 @@ def qa_round(client, paper_id: str, question: str, agent: str = "reader",
     经 qa_logs.run_tag 精确归属，并行题也各归各）。"""
     conv = f"gold_{uuid.uuid4().hex[:8]}"
     final = None
+    retr_ev = None
     t0 = time.time()
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [paper_id],
                              "conversation_id": conv, "agent": agent,
-                             "doc_mode": "paper", "use_memory": False}) as r:
+                             "doc_mode": "paper", "use_memory": False,
+                             "thinking_effort": _EFFORT}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -240,6 +247,8 @@ def qa_round(client, paper_id: str, question: str, agent: str = "reader",
                 d = json.loads(line[6:])
                 if event == "final":
                     final = d
+                elif event == "retrieval":
+                    retr_ev = d
     final = final or {}
     trace = {"tag": tag, "question": question, "paper_id": paper_id,
              "answer": final.get("answer", ""), "answer_len": len(final.get("answer", "") or ""),
@@ -247,6 +256,21 @@ def qa_round(client, paper_id: str, question: str, agent: str = "reader",
              "claims": final.get("claims", []), "guardrails": final.get("guardrails", []),
              "elapsed_s": round(time.time() - t0, 1), "conversation_id": conv,
              **_usage_for(conv)}
+    # 修复二轮#5/#6：检索面与融合卡进 per_question 存档——fastpath/rerank 配对 A/B 的
+    # recall@5 按 retrieval 事件 chunk_id → 库 block_ids 映射复算（SSE 协议零改动）；
+    # P3 verify 分阶段计时卡直出（l2_local/l2_llm/l3/l4/claims/anchors）。
+    if retr_ev:
+        trace["retrieval_hits"] = [
+            {k: h.get(k) for k in ("chunk_id", "paper_id", "score", "rerank")}
+            for h in (retr_ev.get("hits") or [])[:8]]
+    for _c in final.get("trace") or []:
+        _p = _c.get("payload") or {}
+        if _c.get("node") == "executor_fuse" and _p:
+            trace["rerank"] = {k: _p.get(k) for k in
+                               ("rerank_mode", "rerank_skipped", "reranked", "rerank_ms")
+                               if k in _p}
+        elif _c.get("node") == "verify" and _p:
+            trace["verify_timings"] = _p
     return final, conv, _trace_add(trace)
 
 
@@ -691,7 +715,7 @@ def _compare_round(client, att: str, bert: str, question: str) -> tuple[dict, di
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [att, bert],
                              "conversation_id": conv, "agent": "compare",
-                             "use_memory": False}) as r:
+                             "use_memory": False, "thinking_effort": _EFFORT}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -916,7 +940,8 @@ def _temporal_round(client, paper_ids: list[str], question: str) -> tuple[dict, 
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": paper_ids,
                              "conversation_id": conv, "agent": "auto",
-                             "doc_mode": "paper", "use_memory": False}) as r:
+                             "doc_mode": "paper", "use_memory": False,
+                             "thinking_effort": _EFFORT}) as r:
         assert r.status_code == 200, f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -1585,7 +1610,15 @@ def main() -> int:
                     help="时序金标 JSON 路径（scripts/goldset_temporal.json）；"
                          "提供时跑时序门禁：window_pipeline_acc（管线窗逐题全对）/ "
                          "negative_no_window / in_window_evidence_ratio（含改动前基线对照）")
+    ap.add_argument("--thinking-effort", default="", dest="thinking_effort",
+                    choices=["", "auto", "off", "low", "deep"],
+                    help="修复二轮#2：/api/chat 请求注入 thinking_effort（P2 四态）。"
+                         "空串=旧行为（bool 默认 → deep）；auto/off/low 用于 P2 主路径的"
+                         "质量门禁配对对比（deep 基线 = full-20261222 / canonical full 轮）")
     args = ap.parse_args()
+
+    global _EFFORT
+    _EFFORT = args.thinking_effort
 
     profile = resolve_profile(args.skip_llm, args.profile)
     only = {s.strip() for s in args.only.split(",") if s.strip()} or None
@@ -1628,6 +1661,8 @@ def main() -> int:
     report: dict = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "paper_id": paper_id,
                     "isolated": isolated, "profile": profile,
                     **_git_state(),
+                    # 修复二轮#2：本轮思考档（空串=旧行为 bool→deep）；配对对比的口径锚点
+                    "thinking_effort": _EFFORT or "deep(bool默认)",
                     "eval_spec_version": "v2",          # 口径版本（docs/acceptance/eval-spec.md）
                     **({"variant": args.variant} if args.variant else {})}
     # ---- 检索段（fast/full 都跑）：legacy 英文/中文 + 核心题库按类别 ----

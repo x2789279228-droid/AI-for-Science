@@ -1,10 +1,36 @@
 {
   "question": "How many GPUs were the base models trained on?",
-  "answer": "The base models were trained on one machine equipped with 8 NVIDIA P100 GPUs [E1].",
+  "answer": "The base models were trained on 8 NVIDIA P100 GPUs.\nThe paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with the detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) presented immediately after this hardware configuration description [E1]. This is further corroborated by the introduction section's note that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs, a training duration that exactly matches the recorded total training time of the base models [E4].",
   "mode": "generative",
   "claims": [
     {
-      "text": "The base models were trained on one machine equipped with 8 NVIDIA P100 GPUs.",
+      "text": "The base models were trained on 8 NVIDIA P100 GPUs.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_837a66c582c4",
+          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The paper explicitly states that all models developed in the work (including the base models) were trained on a single machine configured with 8 NVIDIA P100 GPUs.",
       "status": "supported",
       "support": [
         {
@@ -27,6 +53,100 @@
       ],
       "quote_status": "verified",
       "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The detailed training parameters of the base models (0.4 seconds per training step, 100,000 total training steps, 12 hours of total training time) were presented immediately after the hardware configuration description.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_837a66c582c4",
+          "quote": "For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The introduction section notes that the Transformer model reached new state-of-the-art translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E4",
+          "page": 2,
+          "section_path": "Introduction",
+          "chunk_id": "c_91f5d53592b9",
+          "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+          "block_id": "b17",
+          "block_bbox": [
+            0.1748,
+            0.3775,
+            0.8252,
+            0.4331
+          ]
+        }
+      ],
+      "quote_coverages": [
+        1.0
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 1.0,
+      "semantic_status": "yes"
+    },
+    {
+      "text": "The twelve-hour training duration mentioned in the introduction exactly matches the recorded total training time of the base models.",
+      "status": "supported",
+      "support": [
+        {
+          "eid": "E1",
+          "page": 7,
+          "section_path": "Hardware and Schedule",
+          "chunk_id": "c_837a66c582c4",
+          "quote": "We\ntrained the base models for a total of 100,000 steps or 12 hours.",
+          "block_id": "b73",
+          "block_bbox": [
+            0.1732,
+            0.6111,
+            0.8252,
+            0.6818
+          ]
+        },
+        {
+          "eid": "E4",
+          "page": 2,
+          "section_path": "Introduction",
+          "chunk_id": "c_91f5d53592b9",
+          "quote": "We trained the base models for a total of 100,000 steps or 12 hours. ... reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+          "block_id": "b17",
+          "block_bbox": [
+            0.1748,
+            0.3775,
+            0.8252,
+            0.4331
+          ],
+          "block_estimated": true
+        }
+      ],
+      "quote_coverages": [
+        1.0,
+        0.872
+      ],
+      "quote_status": "verified",
+      "quote_coverage": 0.872,
       "semantic_status": "yes"
     }
   ],
@@ -176,9 +296,9 @@
   "guardrails": [
     "fast_path_plan"
   ],
-  "elapsed_s": 29.1,
-  "conversation_id": "gold_bbdb85e2",
-  "thread_id": "gold_bbdb85e2:1",
+  "elapsed_s": 26.0,
+  "conversation_id": "gold_9e38256c",
+  "thread_id": "gold_9e38256c:1",
   "model": "doubao-seed-2.1-lite",
   "usage": {
     "prompt_tokens": 1965,

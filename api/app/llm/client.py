@@ -183,14 +183,35 @@ def _endpoint() -> tuple[str, str, str] | None:
 _THINKING_UNSUPPORTED_PROVIDERS = {"deepseek", "minimax"}
 
 
+def _effective_provider() -> str:
+    """修复二轮#4：能力判定用「实际生效」的供应商，不是只看显式配置。
+
+    settings.llm_endpoint 在 provider 为空时按 DEEPSEEK_API_KEY / MINIMAX_API_KEY
+    自动探测端点——只配 key 不配 LLM_PROVIDER 的用户实际打的是 deepseek/minimax，
+    此前仅凭 llm_provider 字符串判定会把 thinking 方言误下发给它们（测试 test_fx3
+    的 _payload_for("") 恰好把这个缺口固化成了预期行为）。现从解析出的 base_url
+    host 反推；显式 provider 仍最优先（用户声明 custom 打 deepseek 兼容网关时尊重声明）。"""
+    explicit = (settings.llm_provider or "").strip().lower()
+    if explicit:
+        return explicit
+    ep = _endpoint()
+    host = (ep[0] if ep else "").lower()
+    if "deepseek" in host:
+        return "deepseek"
+    if "minimax" in host:
+        return "minimax"
+    if "volces.com" in host or "/ark" in host:
+        return "doubao"
+    return "custom"
+
+
 def _thinking_field_supported() -> bool:
     v = (settings.llm_thinking_supported or "auto").strip().lower()
     if v in ("1", "true", "on", "yes"):
         return True
     if v in ("0", "false", "off", "no"):
         return False
-    return (settings.llm_provider or "").strip().lower() \
-        not in _THINKING_UNSUPPORTED_PROVIDERS
+    return _effective_provider() not in _THINKING_UNSUPPORTED_PROVIDERS
 
 
 def chat(messages: list[dict], model: str = "", temperature: float | None = None,

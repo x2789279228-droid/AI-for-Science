@@ -47,6 +47,8 @@ def test_async_put_return_shape_and_read_your_writes(tmp_path, monkeypatch):
         assert tup is not None and tup.checkpoint["id"] == "cp-0001"
         assert saver.flush(timeout=2.0) is True
         assert saver.stats()["pending"] == 0
+        # 修复二轮#3：async 档连接必须带 NORMAL（PRAGMA 随 flag 门控的另一半）
+        assert int(saver.conn.execute("PRAGMA synchronous").fetchone()[0]) == 1
     finally:
         saver.close()
 
@@ -128,7 +130,9 @@ def test_close_drains_pending_then_stops(tmp_path, monkeypatch):
 
 
 def test_sync_fallback_and_pragma(tmp_path, monkeypatch):
-    """checkpoint_async_writes=0 回退父类同步实现；连接为 WAL + synchronous=NORMAL。"""
+    """checkpoint_async_writes=0 回退父类同步实现；连接为 WAL，sync 档不执行 NORMAL——
+    保持 sqlite 默认 FULL（修复二轮#3：A/B 两格不再共享 NORMAL 收益，FULL→NORMAL
+    的差异才是 async 档对照的一部分）。"""
     saver, db_file = _mk_saver(tmp_path, monkeypatch, async_writes=False)
     assert not isinstance(saver, ck.AsyncCheckpointSaver)
     cfg = _cfg("t_sync")
@@ -138,7 +142,7 @@ def test_sync_fallback_and_pragma(tmp_path, monkeypatch):
     assert con.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
     con.close()
     # synchronous 是连接级 PRAGMA：断言 saver 实际使用的连接，而非新开观察者连接
-    assert int(saver.conn.execute("PRAGMA synchronous").fetchone()[0]) == 1   # NORMAL
+    assert int(saver.conn.execute("PRAGMA synchronous").fetchone()[0]) == 2   # FULL（默认）
 
 
 def test_delete_thread_flushes_first(tmp_path, monkeypatch):

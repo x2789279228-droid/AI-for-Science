@@ -1,0 +1,146 @@
+{
+  "time": "2026-12-23 21:43:54",
+  "goldset_n": 86,
+  "pool": 16,
+  "overall": {
+    "off": {
+      "n": 86,
+      "recall_at5": 0.849,
+      "strict_recall_at5": 0.849,
+      "mrr_at5": 0.689
+    },
+    "auto": {
+      "n": 86,
+      "recall_at5": 0.802,
+      "strict_recall_at5": 0.802,
+      "mrr_at5": 0.671
+    }
+  },
+  "by_category": {
+    "compare": {
+      "off": {
+        "n": 3,
+        "recall_at5": 0.667,
+        "strict_recall_at5": 0.667,
+        "mrr_at5": 0.667
+      },
+      "auto": {
+        "n": 3,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.333
+      }
+    },
+    "figure": {
+      "off": {
+        "n": 16,
+        "recall_at5": 0.938,
+        "strict_recall_at5": 0.938,
+        "mrr_at5": 0.795
+      },
+      "auto": {
+        "n": 16,
+        "recall_at5": 0.875,
+        "strict_recall_at5": 0.875,
+        "mrr_at5": 0.875
+      }
+    },
+    "figure_trap": {
+      "off": {
+        "n": 4,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 1.0
+      },
+      "auto": {
+        "n": 4,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.875
+      }
+    },
+    "formula": {
+      "off": {
+        "n": 8,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.817
+      },
+      "auto": {
+        "n": 8,
+        "recall_at5": 0.75,
+        "strict_recall_at5": 0.75,
+        "mrr_at5": 0.539
+      }
+    },
+    "multi_hop": {
+      "off": {
+        "n": 8,
+        "recall_at5": 1.0,
+        "strict_recall_at5": 1.0,
+        "mrr_at5": 0.844
+      },
+      "auto": {
+        "n": 8,
+        "recall_at5": 0.75,
+        "strict_recall_at5": 0.75,
+        "mrr_at5": 0.578
+      }
+    },
+    "paraphrase": {
+      "off": {
+        "n": 11,
+        "recall_at5": 0.727,
+        "strict_recall_at5": 0.727,
+        "mrr_at5": 0.455
+      },
+      "auto": {
+        "n": 11,
+        "recall_at5": 0.636,
+        "strict_recall_at5": 0.636,
+        "mrr_at5": 0.557
+      }
+    },
+    "single_hop": {
+      "off": {
+        "n": 30,
+        "recall_at5": 0.767,
+        "strict_recall_at5": 0.767,
+        "mrr_at5": 0.586
+      },
+      "auto": {
+        "n": 30,
+        "recall_at5": 0.8,
+        "strict_recall_at5": 0.8,
+        "mrr_at5": 0.708
+      }
+    },
+    "table": {
+      "off": {
+        "n": 6,
+        "recall_at5": 0.833,
+        "strict_recall_at5": 0.833,
+        "mrr_at5": 0.774
+      },
+      "auto": {
+        "n": 6,
+        "recall_at5": 0.833,
+        "strict_recall_at5": 0.833,
+        "mrr_at5": 0.478
+      }
+    }
+  },
+  "pairwise": {
+    "auto_better_rank": 22,
+    "auto_worse_rank": 22,
+    "unchanged_or_both_miss": 42,
+    "rerank_ms_p50": 437.0
+  },
+  "auto_skip_rate_emulated": 0.0,
+  "candidates": {
+    "p50": 16,
+    "min": 16,
+    "max": 16
+  },
+  "note": "off=候选截断前8；auto=候选>8 时 bge 精排（与 fuse auto 语义逐字一致，降级同截断）。金标侧配对，同池无漂移；eval 检索层不走 fuse，故须本脚本隔离测量。"
+}

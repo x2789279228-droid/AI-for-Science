@@ -1472,6 +1472,39 @@ def test_fx3_thinking_capability_gate_per_provider(monkeypatch):
     assert "thinking" not in _payload_for("doubao", override="off")
 
 
+def test_fx2r_provider_inferred_from_endpoint_key(monkeypatch):
+    """修复二轮#4：llm_endpoint 的 auto 探测会按 DEEPSEEK_API_KEY 自动选 deepseek 端点；
+    能力判定必须跟随「实际生效的端点」——空 provider + 只配 deepseek key 时不得下发
+    thinking 方言（旧实现只看 llm_provider 字符串，把这个缺口固化成了预期行为）。"""
+    captured: dict = {}
+
+    def fake_post(url, **kw):
+        captured["payload"] = kw.get("json") or {}
+        return _CapResp()
+
+    # 不 monkeypatch llm_client._endpoint：走真实 settings.llm_endpoint 解析链，
+    # 复现「只配 DEEPSEEK_API_KEY、不配 LLM_PROVIDER」的部署形态。
+    monkeypatch.setattr(settings, "llm_provider", "")
+    monkeypatch.setattr(settings, "deepseek_api_key", "sk-test-only")
+    monkeypatch.setattr(settings, "minimax_api_key", "")
+    monkeypatch.setattr(settings, "llm_base_url", "")
+    monkeypatch.setattr(settings, "llm_api_key", "")
+    monkeypatch.setattr(settings, "llm_thinking_supported", "auto")
+    monkeypatch.setattr(settings, "llm_thinking_disabled", False)
+    monkeypatch.setattr(llm_client.db, "log_qa", lambda **kw: None)
+    monkeypatch.setattr(llm_client.httpx, "post", fake_post)
+    assert llm_client._effective_provider() == "deepseek"          # host 反推生效
+    llm_client.chat([{"role": "user", "content": "x"}], json_mode=True, module="t")
+    assert "thinking" not in captured["payload"]
+    # custom 端点（base_url 非 deepseek host）维持下发
+    monkeypatch.setattr(settings, "deepseek_api_key", "")
+    monkeypatch.setattr(settings, "llm_base_url", "https://ark.cn-beijing.volces.com/api/v3")
+    monkeypatch.setattr(settings, "llm_api_key", "k")
+    assert llm_client._effective_provider() == "doubao"
+    llm_client.chat([{"role": "user", "content": "x"}], json_mode=True, module="t")
+    assert captured["payload"].get("thinking") == {"type": "disabled"}
+
+
 def test_fx3_stream_gate_skips_reasoning_effort_for_unsupported(monkeypatch):
     """修复#3：不支持 thinking 方言的供应商同时跳过 reasoning_effort（同族字段）。"""
     holder: dict = {}

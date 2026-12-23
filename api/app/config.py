@@ -73,17 +73,24 @@ class Settings(BaseSettings):
     memory_warm_fallback_ticks: int = 6     # 事件模式下每 N 轮仍做一次全量兜底扫描
     # P10#1（性能优化方针 12-23）：稳定 chunk key——c_ + sha1(paper_id + sorted(block_ids)
     # + text_hash)，同输入重索引 id 不漂（增量 upsert/锚点复用的前提，方针②）。
-    # 默认关（既往 uuid 行为逐字不变）。方针风险条：迁移必须先在库副本上验证锚点不漂，
-    # 过线后才开——本仓 25 篇小库无 541 页副本基线，编码先行、默认留关。
-    stable_chunk_keys_enabled: bool = False
+    # **默认开（修复二轮#7 产品决策）**：541 页真实库副本验证锚点不漂、增量 8.1×/零重嵌
+    # （p10_replica_check.json PASS：run2 id/锚点明细 0 漂移、FTS 一致；run3 旧口径对照
+    # 2506 id 全换；run4 同输入同键可复现）。迁移面核查：翻译/批注锚定 block_id（DocIR
+    # 层，重索引不变），chunk_id 引用仅 kg_mentions（KG 管线重建时再生）——存量论文首次
+    # 重索引会一次性从 uuid 换到稳定键（run3 实测 2506 id 全换），此后恒定；置 0 回退
+    # 既往 uuid 全删全插行为。
+    stable_chunk_keys_enabled: bool = True
     # P10#3：三列嵌入（text/text_index/llm_text）跨列去重——相同文本只嵌一次再映射回
     # 各列（嵌入对同文本输出同向量，结果等价、请求数按重复率下降；none 档三列同文，
-    # 收益最大）。默认关（既往逐列独立调用不变，回归口径零影响）。
-    embed_dedup_enabled: bool = False
+    # 收益最大）。**默认开（修复二轮#7，与稳定键同批）**：确定性等价变换，p102 单测
+    # 钉住语义；与稳定键组合下增量重索引嵌入 0 条（副本 run2 实测）。置 0 回退逐列独立调用。
+    embed_dedup_enabled: bool = True
     embed_batch_size: int = 8            # API 后端单批条数（方舟上限 10，默认维持既往 8）
     # P10#4：论文级并行索引（方针：并行度放论文级 2–4 篇，**不放 chunk 级**；每篇的
     # chunks+三张 FTS 影子行仍在其 index_chunks 单写事务内完成——删插原子性不变）。
-    # 默认关 = 串行逐篇，与既往逐字一致。
+    # 默认关 = 串行逐篇，与既往逐字一致。修复二轮#7 决策：维持默认关——并行会瞬时放大
+    # 嵌入 API 并发（429 风险，与 P3 同类顾虑），且 541 页副本只验证了稳定键/增量路径；
+    # 批量入库场景手动开启即可（PAPER_PARALLEL_INDEX_ENABLED=1）。
     paper_parallel_index_enabled: bool = False
     paper_parallel_workers: int = 2      # 论文级并发度（钳制 1–4，方针上限）
     # P9 归因动作2（p95 保护闸）：chat/resume worker 有界并发。超上限的请求先在请求线程
