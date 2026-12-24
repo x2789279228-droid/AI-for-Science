@@ -30,6 +30,7 @@ from ...rag.answering import (
 )
 from ...rag.sufficiency import assess_sufficiency, detect_conflicts
 from ...rag.timewindow import PubWindow, freshness_for
+from ...rag.verify import figure_readout_guard
 from ...verification import bus as verification_bus
 from .. import cancel as cancel_mod
 from .. import thinking as thinking_mod
@@ -506,6 +507,9 @@ def responder_node(state: AgentState, config=None) -> dict:
     # V3（纵向拓展方针）：冲突检测（确定性规则，复用 V2 rule_relation——同主体同指标
     # 数值不一致；改述数值相同不误报）+ 结构化充分性报告（复用 planner aspects 覆盖面）。
     # LLM 语义冲突档未启用（source 如实标 rule）；final 超集新增 conflicts/sufficiency 字段。
+    # V7 读数护栏：VLM 读数未经佐证不得进入答案（纯规则，零 LLM；命中降 needs_check）
+    claims, readout_guards = figure_readout_guard(answer, claims, eid_map_claims)
+    guardrails += readout_guards
     conflicts = detect_conflicts(claims)
     if conflicts:
         guardrails.append(f"answer_conflict:{len(conflicts)}")

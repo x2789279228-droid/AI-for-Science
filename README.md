@@ -109,6 +109,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **论断图谱（V2）** | 问答 claims 沉淀可查询图（claims/claim_evidence/claim_edges/claim_aliases；确定性 ID、否定句不合并、embedding≥0.90 近似合并走 alias 账本可追溯；规则口径 contradicts/replicates）；`GET /api/claims/{id}` / `/api/claims` / `/api/claims/conflicts` 只读；**不进检索通道**（实体图四次 A/B 不过线教训）；开关 `CLAIMS_GRAPH`（默认开） |
 | **充分性与冲突（V3）** | `assess_sufficiency`（planner aspects 覆盖面→SufficiencyReport，单跳恒充分不造假不充分）+ `detect_conflicts`（回答内 claims 数值冲突，复用 V2 规则关系，source=rule 如实标，LLM 语义档未启用）；final 超集 `conflicts`/`sufficiency`；qa.yaml 2.6.0 规则 3.5（证据间冲突并列双方+各自 [E#]，不得静默取一边，新旧差异不算冲突）；前端「文献不一致 ×n / 充分性 partial」徽标 |
 | **可验证写作（V6）** | 提纲确认制：`writing_plan`（LLM 视角+子问题→证据池去重，status=planned 不起草）→ `POST /writing/{id}/draft`（[E#] 生成→V1 总线 llm_claims/verify_claims→未支持句定向改写 1-2 轮，只动未支持句）→ 跨节重复/冲突只标记不合并；`/resume` 断点续跑（已完成节字节不变+0 次 LLM）；writing_drafts 迁移 status/steps/claims/coverage；旧一次性框架路径原样保留 |
+| **多模态证据（V7）** | 表格 cell 级引文修正（剥 `[表格 t…]` 合成前缀——compare_cell_quote 败因口径；quote=原行文本逐字）+ cell_row/cell_col/cell_text 溯源（表头列定位，回退如实标 cell_anchor_fallback）+ L2 按 cell 文本校验 + 读数护栏 `figure_readout_guard`（VLM 读数未经佐证不得进入答案，命中降 needs_check，纯规则零 LLM）；**不做视觉检索**（四次 A/B 不过线教训） |
 | **ClaimTrace 四态** | 已验证（绿）/ 需核对（黄：数值或引文待人工核对）/ 未验证（红）/ 缺失声明 absent（诚实负向，不计失败）；`final.anchors` 携带 E#→块级锚点，前端点击弹 PDF 对应页 + bbox 红框高亮 |
 | **拒答策略** | 查无依据明确拒答并附「最接近的 3 条证据」；寒暄/范围外拒答；无 LLM 抽取式降级（停用词过滤防噪声命中） |
 | **页码口径** | SSE 对外统一 1 基人读页码；DB/DocIR 内部 0 基 |

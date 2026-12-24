@@ -15,6 +15,7 @@
   "app.agents.specialists",
   "app.agents.state",
   "app.agents.tools",
+  "app.agents.tools.impls",
   "app.agents.tools.registry",
   "app.api_routes",
   "app.api_routes.annotation_routes",
@@ -79,7 +80,7 @@
   "app.verification",
   "app.verification.manifest"
  ],
- "n_imports": 78,
+ "n_imports": 79,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",

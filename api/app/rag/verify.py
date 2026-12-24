@@ -96,12 +96,23 @@ def extract_claims_numbers(claim_text: str) -> list[str]:
 # ---------- L2 引文子串 ----------
 
 def _support_evidence_text(s: dict, eid_map: dict[int, dict]) -> str:
-    """单个 support 引用的证据文本（按 s.eid 精确对位——quote 必须来自它引用的那条）。"""
+    """单个 support 引用的证据文本（按 s.eid 精确对位——quote 必须来自它引用的那条）。
+
+    V7：表格 chunk 的文本带合成前缀（[表格 t…]/上文：行），quote 若来自表体则
+    覆盖率会被前缀稀释——剥离后再算覆盖；support 自带 cell_text（compare 格级）
+    时优先按 cell 文本校验（cell 级 L2）。"""
     eid = str(s.get("eid", ""))
     idx = int(eid[1:]) if eid[1:].isdigit() else None
     if idx is None or idx not in eid_map:
         return ""
-    return eid_map[idx].get("text", "")
+    cell_text = str(s.get("cell_text") or "")
+    if cell_text:
+        return cell_text
+    text = eid_map[idx].get("text", "")
+    if text.lstrip().startswith("[表格"):
+        from ..parsing.tables import strip_table_prefix
+        return strip_table_prefix(text)
+    return text
 
 
 def _rescore_claim_quotes(c: dict, eid_map: dict[int, dict]) -> None:
@@ -438,3 +449,47 @@ def verify_claims(claims: list[dict], eid_map: dict[int, dict],
     if n_bad:
         g2.append(f"quote_unverified:{n_bad}")
     return claims, g2 + g3 + g4
+
+
+# ---------- V7 · 读数护栏（程序化，零 LLM） ----------
+
+_READOUT_MARK = "图说明（模型生成）："
+
+
+def figure_readout_guard(answer: str, claims: list[dict],
+                         eid_map: dict[int, dict]) -> tuple[list[dict], list[str]]:
+    """VLM 读数防洗白（深挖 3.1(3) 的程序化补强）：figure 块的「图说明（模型生成）」
+    是模型读数、未经人工核对——读数里的数字**不得经引用进入答案**，除非图注/正文
+    或其他被引证据里有同样的数。
+
+    判定：答案数字 ∩ 被引图块读数数字 − （被引图块图注/正文部分 ∪ 其他被引块文本）
+    → 未佐证读数；命中则 guardrail=readout_guardrail:n 并把含该数的 claim 降为
+    needs_check（黄标，状态机不越级）。命中 0 → 无 guardrail（无冲突路径零开销）。"""
+    guardrails: list[str] = []
+    readout_nums: set[str] = set()
+    corpus_nums: set[str] = set()
+    for h in (eid_map or {}).values():
+        text = str(h.get("text") or "")
+        idx = text.find(_READOUT_MARK)
+        if idx < 0:
+            corpus_nums |= set(_NUM_RE.findall(text.replace(",", "")))
+            continue
+        head, readout = text[:idx], text[idx + len(_READOUT_MARK):]
+        corpus_nums |= set(_NUM_RE.findall(head.replace(",", "")))
+        readout_nums |= set(_NUM_RE.findall(readout.replace(",", "")))
+    if not readout_nums:
+        return claims, guardrails
+    answer_nums = set(_NUM_RE.findall(str(answer or "").replace(",", "")))
+    suspicious = (answer_nums & readout_nums) - corpus_nums
+    if not suspicious:
+        return claims, guardrails
+    n = 0
+    for c in claims:
+        nums = set(_NUM_RE.findall(str(c.get("text") or "").replace(",", "")))
+        if nums & suspicious and c.get("status") == "supported":
+            c["status"] = "needs_check"
+            c["unverified_readout"] = sorted(nums & suspicious)
+            n += 1
+    if n:
+        guardrails.append(f"readout_guardrail:{n}")
+    return claims, guardrails

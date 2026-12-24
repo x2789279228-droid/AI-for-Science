@@ -128,6 +128,10 @@ def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
             a["kind"] = h["kind"]
         if h.get("figure_id"):
             a["figure_id"] = h["figure_id"]
+        # V7 cell 级溯源：compare 表格格的 cell_row/cell_col/cell_text 随锚点下发
+        for k in ("cell_row", "cell_col", "cell_text", "cell_anchor_fallback"):
+            if h.get(k) is not None:
+                a[k] = h[k]
         if h.get("year"):
             a["year"] = h["year"]
             a["in_window"] = h.get("in_window")

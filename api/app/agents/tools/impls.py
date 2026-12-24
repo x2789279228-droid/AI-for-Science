@@ -145,19 +145,41 @@ def _align_dimension(evidence: list[dict], paper_ids: list[str]) -> dict:
             reason = ""
             if found and _weak_match(h.get("text") or "", terms):
                 found, reason = False, "weak_match"
+            cell_extra: dict = {}
+            if found and h is not None:
+                raw_text = h.get("text") or ""
+                quote = raw_text[:200]
+                # V7 cell 引文修正：表格 chunk 的 quote 带合成前缀（[表格 t…]/上文：）
+                # 是 compare_cell_quote 门禁的败因——剥前缀 + 特征词匹配表头列取
+                # 原行文本（逐字），cell_row/cell_col 落锚点；失败回退表体并如实标
+                # cell_anchor_fallback（不假装精确）。
+                if raw_text.lstrip().startswith("[表格"):
+                    from ...parsing.tables import find_cell, parse_md_table, strip_table_prefix
+                    body = strip_table_prefix(raw_text)
+                    t_head, t_rows = parse_md_table(body)   # 勿覆写外层 rows（遮蔽 bug）
+                    loc = find_cell(t_head, t_rows, terms)
+                    if loc:
+                        ri, ci, cell_text, row_text = loc
+                        quote = row_text[:200]
+                        cell_extra.update({"cell_row": ri, "cell_col": ci,
+                                           "cell_text": cell_text})
+                    else:
+                        quote = body[:200]
+                        cell_extra["cell_anchor_fallback"] = True
+                cell_extra.update({
+                    "chunk_id": h.get("chunk_id", ""),
+                    "page": (h.get("page") or 0) + 1,  # SSE 对外 1 基人读页码
+                    "section_path": h.get("section_path", ""),
+                    "quote": quote,
+                    "block_ids": h.get("block_ids") or [],  # 证据溯源到 DocIR 块（金标 cell 校验用）
+                    "bbox": h.get("bbox") or [],
+                    "score": h.get("rrf") or h.get("score") or 0,
+                })
             cells.append({
                 "paper_id": pid,
                 "found": found,
                 **({"reason": reason} if reason else {}),
-                **({} if not found or h is None else {
-                    "chunk_id": h.get("chunk_id", ""),
-                    "page": (h.get("page") or 0) + 1,  # SSE 对外 1 基人读页码
-                    "section_path": h.get("section_path", ""),
-                    "quote": (h.get("text") or "")[:200],
-                    "block_ids": h.get("block_ids") or [],  # 证据溯源到 DocIR 块（金标 cell 校验用）
-                    "bbox": h.get("bbox") or [],
-                    "score": h.get("rrf") or h.get("score") or 0,
-                }),
+                **cell_extra,
             })
         rows.append({"dimension": a, "cells": cells})
     for row in rows:   # 冲突启发（纯规则，只打标不裁决——裁决权在用户）

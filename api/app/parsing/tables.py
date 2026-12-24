@@ -106,3 +106,46 @@ def html_table_to_rows(html: str) -> tuple[list[str], list[list[str]]]:
     width = max(len(r) for r in p.grid)
     grid = [r + [""] * (width - len(r)) for r in p.grid]
     return grid[0], grid[1:]
+
+
+# ---------- V7（纵向拓展方针）· cell 级溯源 ----------
+
+_TABLE_HEAD_RE = re.compile(r"^\[表格 [^\]]*\]\s*$")
+_PREV_LINE_RE = re.compile(r"^上文：.*$")
+
+
+def strip_table_prefix(text: str) -> str:
+    """剥除表格 chunk 的合成前缀（`[表格 t…]` 头与「上文：…」行）→ 纯表格 markdown。
+
+    compare 格引文的 `compare_cell_quote` 门禁败因：quote 带合成前缀而覆盖目标
+    是原表文本——修正引文与测量口径，不放宽门禁（V7 注意事项）。"""
+    lines = [l for l in str(text or "").splitlines()
+             if l.strip() and not _TABLE_HEAD_RE.match(l.strip())
+             and not _PREV_LINE_RE.match(l.strip())]
+    return "\n".join(lines)
+
+
+def find_cell(headers: list[str], rows: list[list[str]],
+              terms: list[str]) -> tuple[int, int, str, str] | None:
+    """表头列定位（V7 cell 级溯源）：特征词匹配**表头**列 → 命中列里第一个有值的
+    数据行。返回 (row_idx, col_idx, cell_text, row_text)——row_idx 0 基不含表头；
+    row_text 为原行「a | b」文本（quote 用：逐字子串，覆盖口径稳）；表头无命中时
+    退数据行任意 cell 匹配；仍无命中返回 None（调用方回退表体 quote 并标
+    cell_anchor_fallback，不假装精确）。"""
+    norm = [t.lower() for t in (terms or []) if t]
+    if not norm or not headers or not rows:
+        return None
+    hl = [str(h or "").lower() for h in headers]
+    matched_cols = [ci for ci, h in enumerate(hl) if any(t in h for t in norm)]
+    if matched_cols:
+        for ri, row in enumerate(rows):
+            for ci in matched_cols:
+                cell = str(row[ci]) if ci < len(row) else ""
+                if cell.strip():
+                    return ri, ci, cell, " | ".join(str(c) for c in row)
+    for ri, row in enumerate(rows):
+        for ci, cell in enumerate(row):
+            cl = str(cell or "").lower()
+            if cl and any(t in cl for t in norm):
+                return ri, ci, str(cell), " | ".join(str(c) for c in row)
+    return None

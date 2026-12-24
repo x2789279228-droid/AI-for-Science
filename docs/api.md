@@ -262,6 +262,12 @@ event: done        → {}
 - `POST /api/copilot/writing/{draft_id}/draft` — 确认后起草（SSE：status 分节进度 → final；每节 [E#] 生成 → V1 总线校验 → 未支持句定向改写 1-2 轮；coverage 每节 supported/unsupported/needs_check 计数；跨节重复/冲突只标记 guardrail cross_section_marks）。
 - `POST /api/copilot/writing/{draft_id}/resume` — 断点续跑（已完成节字节不变、0 次 LLM；计划存 steps 列可跨轮恢复）。旧 `POST /api/copilot/writing` 一次性框架路径原样保留。
 
+## 多模态证据校验（V7，2026-12-24，docs/acceptance/v7-multimodal-20261224/）
+
+- compare_table 格级字段超集：表格格 quote 改为**原表行文本**（剥 `[表格 t…]` 合成前缀），新增 `cell_row`/`cell_col`/`cell_text` 溯源；表头无命中回退表体并标 `cell_anchor_fallback`。
+- final.anchors 表格锚点透传 cell 字段（前端 cell 高亮数据面就位）。
+- final.guardrails 新增 `readout_guardrail:n`：图说明（VLM 读数）中的数字未经图注/正文佐证进入答案时触发，相关论断降 needs_check（`unverified_readout` 字段）。纯规则零 LLM；**不做视觉检索**。
+
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
 **接口增量（全部为旧结构超集，旧调用方不改）**
