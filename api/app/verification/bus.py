@@ -59,7 +59,27 @@ def seal_artifact(res: VerificationResult, *, text: str,
     res.artifact_id = artifact_id
     if record:
         with_record(artifact_id, res, thread_id=thread_id)
+        persist_claims(res, thread_id=thread_id, paper_ids=paper_ids or [],
+                       artifact_id=artifact_id)
     return artifact_id
+
+
+def persist_claims(res: VerificationResult, *, thread_id: str,
+                   paper_ids: list[str], artifact_id: str) -> None:
+    """V2 hook：answer 产物校验完成后把 claims 沉淀进图谱（开关关/失败静默——
+    图谱挂了不能把回答带崩）。只接 answer 且有 thread_id 的真实回答（评测跑批
+    与骨架类产物不入图，V2 注意事项）；EDGAR 式只读，不影响检索通道。"""
+    try:
+        from ..config import settings
+        if not (settings.claims_graph and res.artifact_type == "answer"
+                and thread_id):
+            return
+        from ..rag.claims.store import upsert_claims
+        upsert_claims(res.claims, thread_id=thread_id, paper_ids=paper_ids,
+                      artifact_id=artifact_id)
+    except Exception as e:  # noqa: BLE001 —— 沉淀失败只少一行图数据，不阻断交付
+        from ..log import logger
+        logger.debug(f"claims 图谱沉淀跳过: {type(e).__name__}: {e}", module="claims")
 
 
 def with_record(artifact_id: str, res: VerificationResult,

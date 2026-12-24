@@ -1,5 +1,5 @@
 {
- "n_paths": 70,
+ "n_paths": 73,
  "paths": {
   "/api/annotations": [
    "get",
@@ -22,6 +22,15 @@
   ],
   "/api/chat/{thread_id}/stop": [
    "post"
+  ],
+  "/api/claims": [
+   "get"
+  ],
+  "/api/claims/conflicts": [
+   "get"
+  ],
+  "/api/claims/{claim_id}": [
+   "get"
   ],
   "/api/conversations": [
    "get"

@@ -83,6 +83,7 @@
   "eval_judge_thinking",
   "eval_judge_model",
   "verification_manifest",
+  "claims_graph",
   "citation_match_mode",
   "chunk_context_mode",
   "figure_vector_mode",
@@ -165,6 +166,10 @@
   "citation_match_mode": {
    "default": "fuzzy",
    "type": "<class 'str'>"
+  },
+  "claims_graph": {
+   "default": true,
+   "type": "<class 'bool'>"
   },
   "daily_llm_limit": {
    "default": 2000,

@@ -62,6 +62,9 @@
   "app.rag.chunking.context",
   "app.rag.citation_match",
   "app.rag.cjk",
+  "app.rag.claims.extract",
+  "app.rag.claims.relations",
+  "app.rag.claims.store",
   "app.rag.discovery",
   "app.rag.indexing",
   "app.rag.media_desc",
@@ -75,7 +78,7 @@
   "app.verification",
   "app.verification.manifest"
  ],
- "n_imports": 74,
+ "n_imports": 77,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",

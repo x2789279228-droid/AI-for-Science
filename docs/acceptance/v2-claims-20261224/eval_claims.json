@@ -1,0 +1,20 @@
+{
+ "time": "2026-12-24 07:58:52",
+ "n_goldset": 59,
+ "label_source": "模型标注（GLM-5.3）+ 独立判卷（doubao）双评——非人工真值，如实登记",
+ "polarity_absence_ok": [
+  13,
+  13
+ ],
+ "id_stable": true,
+ "negation_split": true,
+ "rule_probe_ok": [
+  2,
+  3
+ ],
+ "known_gaps": [
+  "方案核心验收「抽取 P/R≥0.85/0.80（100 条）」需答案→人工论断集标注轮，未做——现金标为 V5 双评 entailment 种子（59 条，模型标注非人工），如实登记。",
+  "近似去重 embedding 口径的金标校准（去重精度≥0.95）待 embedding 档启用后跑。",
+  "关系 macro-F1≥0.70 需 LLM 关系分类档（当前 rule-only，extends/supports 不产出）。"
+ ]
+}

@@ -96,3 +96,10 @@ docs/acceptance/**/p10_replica/*.db*
 docs/acceptance/**/p10_replica/uploads/
 docs/acceptance/**/p10_replica/docir/
 docs/acceptance/**/_isolated*/
+
+# V4 轨迹评测的语料隔离副本（运行产物，不入库；eval_trace.py 跨轮复用）
+docs/acceptance/*/_corpus/
+api/sbx_*/
+api/smoke_*/
+api/s[0-9b][0-9a-z]*/
+api/tmp*/

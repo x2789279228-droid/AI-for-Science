@@ -31,6 +31,42 @@
    "type": "index"
   },
   {
+   "name": "idx_claim_edges_dst",
+   "sql": "CREATE INDEX idx_claim_edges_dst ON claim_edges(dst_claim_id)",
+   "tbl_name": "claim_edges",
+   "type": "index"
+  },
+  {
+   "name": "idx_claim_edges_src",
+   "sql": "CREATE INDEX idx_claim_edges_src ON claim_edges(src_claim_id)",
+   "tbl_name": "claim_edges",
+   "type": "index"
+  },
+  {
+   "name": "idx_claim_evidence_chunk",
+   "sql": "CREATE INDEX idx_claim_evidence_chunk ON claim_evidence(chunk_id)",
+   "tbl_name": "claim_evidence",
+   "type": "index"
+  },
+  {
+   "name": "idx_claim_evidence_claim",
+   "sql": "CREATE INDEX idx_claim_evidence_claim ON claim_evidence(claim_id)",
+   "tbl_name": "claim_evidence",
+   "type": "index"
+  },
+  {
+   "name": "idx_claims_hash",
+   "sql": "CREATE INDEX idx_claims_hash ON claims(text_hash)",
+   "tbl_name": "claims",
+   "type": "index"
+  },
+  {
+   "name": "idx_claims_paper",
+   "sql": "CREATE INDEX idx_claims_paper ON claims(paper_id, last_seen)",
+   "tbl_name": "claims",
+   "type": "index"
+  },
+  {
    "name": "idx_dedup_existing",
    "sql": "CREATE INDEX idx_dedup_existing ON dedup_alerts(existing_paper_id, status)",
    "tbl_name": "dedup_alerts",
@@ -298,6 +334,30 @@
    "name": "citation_intents",
    "sql": "CREATE TABLE citation_intents (\n  id             INTEGER PRIMARY KEY AUTOINCREMENT,\n  paper_id       TEXT NOT NULL,\n  idx            INTEGER NOT NULL,\n  prompt_version TEXT NOT NULL DEFAULT '',\n  intent         TEXT NOT NULL DEFAULT 'perfunctory',\n  created_at     REAL NOT NULL,\n  UNIQUE(paper_id, idx, prompt_version)\n)",
    "tbl_name": "citation_intents",
+   "type": "table"
+  },
+  {
+   "name": "claim_aliases",
+   "sql": "CREATE TABLE claim_aliases (\n  alias_hash TEXT PRIMARY KEY,            -- 被合并变体的 sha256(text_norm+scope)\n  claim_id   TEXT NOT NULL,\n  method     TEXT DEFAULT 'exact',        -- exact/near0.90\n  created_at REAL NOT NULL\n)",
+   "tbl_name": "claim_aliases",
+   "type": "table"
+  },
+  {
+   "name": "claim_edges",
+   "sql": "CREATE TABLE claim_edges (\n  id             INTEGER PRIMARY KEY AUTOINCREMENT,\n  src_claim_id   TEXT NOT NULL,\n  dst_claim_id   TEXT NOT NULL,\n  relation       TEXT NOT NULL,           -- supports/contradicts/extends/replicates\n  confidence     REAL DEFAULT 0,\n  relation_source TEXT DEFAULT 'rule',    -- rule/llm（LLM 失败走规则，如实标）\n  evidence_json  TEXT DEFAULT '{}',\n  created_at     REAL NOT NULL,\n  UNIQUE(src_claim_id, dst_claim_id, relation)\n)",
+   "tbl_name": "claim_edges",
+   "type": "table"
+  },
+  {
+   "name": "claim_evidence",
+   "sql": "CREATE TABLE claim_evidence (\n  id           INTEGER PRIMARY KEY AUTOINCREMENT,\n  claim_id     TEXT NOT NULL,\n  chunk_id     TEXT NOT NULL,             -- 稳定块引用（E# 是会话内编号，不落库）\n  paper_id     TEXT DEFAULT '',\n  page         INTEGER,\n  quote        TEXT DEFAULT '',\n  quote_sha256 TEXT DEFAULT '',\n  status       TEXT DEFAULT '',           -- supported/needs_check/unsupported/absent\n  artifact_id  TEXT DEFAULT '',\n  seen_at      REAL NOT NULL\n)",
+   "tbl_name": "claim_evidence",
+   "type": "table"
+  },
+  {
+   "name": "claims",
+   "sql": "CREATE TABLE claims (\n  id             TEXT PRIMARY KEY,         -- clm_<12hex>（确定性：text_norm+scope 哈希）\n  text_norm      TEXT NOT NULL,            -- 归一化原文（空白/全角归一）\n  text_hash      TEXT NOT NULL,\n  scope          TEXT DEFAULT '',          -- paper/experiment/dataset（抽取期缺省空）\n  polarity       TEXT DEFAULT 'positive',  -- positive/negative/qualified（否定句绝不并入正句）\n  paper_id       TEXT DEFAULT '',          -- 首证据归属\n  first_seen     REAL NOT NULL,\n  last_seen      REAL NOT NULL,\n  support_count  INTEGER DEFAULT 0,\n  conflict_count INTEGER DEFAULT 0,\n  artifact_id    TEXT DEFAULT '',\n  thread_id      TEXT DEFAULT ''\n)",
+   "tbl_name": "claims",
    "type": "table"
   },
   {

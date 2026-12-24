@@ -1,5 +1,5 @@
 {
- "n_endpoints": 80,
+ "n_endpoints": 83,
  "route_order": [
   {
    "methods": [
@@ -750,6 +750,36 @@
     }
    ],
    "path": "/api/artifacts/{artifact_id}/manifest"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "conflicts",
+     "path": "/api/claims/conflicts"
+    }
+   ],
+   "path": "/api/claims/conflicts"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "list_all",
+     "path": "/api/claims"
+    }
+   ],
+   "path": "/api/claims"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_claim",
+     "path": "/api/claims/{claim_id}"
+    }
+   ],
+   "path": "/api/claims/{claim_id}"
   }
  ]
 }

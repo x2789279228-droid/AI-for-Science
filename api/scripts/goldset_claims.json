@@ -1,0 +1,539 @@
+{
+ "version": "1",
+ "label_source": "模型标注（GLM-5.3）+ 独立判卷（doubao）双评——非人工真值，如实登记",
+ "n": 59,
+ "note": "V2 抽取/去重评测的种子金标： entailment 三类标（来自 V5 校准集 59 条论断）。方案验收线「100 条抽取 P/R」的完整抽取金标（答案→人工论断集）需专门标注轮，见 SUMMARY 已知缺口。",
+ "items": [
+  {
+   "id": "c001",
+   "claim": "The base models were trained on 8 NVIDIA P100 GPUs.",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c002",
+   "claim": "对应表3底行配置的大Transformer模型单步训练耗时为1.0秒",
+   "evidence_quote": "For our big models,(described on the bottom line of table 3), step time was 1.0 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c003",
+   "claim": "The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task.",
+   "evidence_quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c004",
+   "claim": "自注意力层连接所有位置仅需常数数量的顺序执行操作，相比循环层需要O(n)的顺序操作。",
+   "evidence_quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c005",
+   "claim": "The Adam optimizer was used.",
+   "evidence_quote": "We used the Adam optimizer [20].",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c006",
+   "claim": "训练过程中学习率随训练进度动态调整，遵循的计算公式为：$lrate = d_{\\mathrm{model}}^{-0.5} \\cdot \\min(step\\_num^{-0.5}, step\\_num \\cdot warmup\\_steps^{-1.5})$。",
+   "evidence_quote": "We varied the learning rate over the course of training, according to the formula: l r a t e = d _ { \\mathrm { m o d e l } } ^ { - 0 . 5 } \\cdot \\mathrm { m i n } ( s t e p _ { - } n u m ^ { - 0 . 5 } , s t e p _ { - } n u m \\cdot w a r m u p _ { - } s t e p s ^ { - 1 . 5 } )",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c007",
+   "claim": "应用在嵌入和位置编码上的dropout是训练阶段残差Dropout（Residual Dropout）正则化策略的组成部分。",
+   "evidence_quote": "We employ three types of regularization during training: Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the positional encodings in both the encoder and decoder stacks.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c008",
+   "claim": "编码器由N=6个相同的层堆叠构成",
+   "evidence_quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c009",
+   "claim": "该模型的维度d_model取值为512。",
+   "evidence_quote": "The dimensionality of input and output isd _ { \\mathrm { m o d e l } } = 5 1 2, and the inner-layer has dimensionality d _ { f f } = 2 0 4 8.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c010",
+   "claim": "文献明确指出dropout对避免过拟合非常有帮助。",
+   "evidence_quote": "bigger models are better, and dropout is very helpful in avoiding over-fitting.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c011",
+   "claim": "注意力函数可描述为将查询与一组键值对映射为输出，其中查询、键、值、输出均为向量",
+   "evidence_quote": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c012",
+   "claim": "开展模型训练共使用8块GPU",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c013",
+   "claim": "在WMT 2014英德翻译任务上，基础版Transformer（base model）的BLEU分数为27.3。",
+   "evidence_quote": "| Transformer (base model) | 27.3 | 38.1 | 3.3 ·1018 |  |",
+   "gold_label": "supported",
+   "judge_label": "partial",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c014",
+   "claim": "编码器由N=6个相同的层堆叠构成",
+   "evidence_quote": "Encoder: The encoder is composed of a stack ofN = 6identical layers.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c015",
+   "claim": "研究中使用的优化器为Adam优化器。",
+   "evidence_quote": "We used the Adam optimizer [20]",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "gen"
+  },
+  {
+   "id": "c016",
+   "claim": "The base models were trained on 8 NVIDIA P100 GPUs.",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "replay"
+  },
+  {
+   "id": "c017",
+   "claim": "The base models were trained on 8 NVIDIA P100 GPUs.",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "replay"
+  },
+  {
+   "id": "c018",
+   "claim": "The base models were trained on 8 NVIDIA P100 GPUs.",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "replay"
+  },
+  {
+   "id": "c019",
+   "claim": "The base models were trained on 8 NVIDIA P100 GPUs.",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "replay"
+  },
+  {
+   "id": "c020",
+   "claim": "The base models were trained on 8 NVIDIA P100 GPUs.",
+   "evidence_quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "supported",
+   "tag": "replay"
+  },
+  {
+   "id": "c021",
+   "claim": "BERT的第二类预训练目标为下一句预测（NSP），即构造50%真实相邻、50%随机拼接的句子对，让模型判断两个句子是否为相邻关系。",
+   "evidence_quote": "and 50% of the time it is a random sentence from the corpus (labeled as NotNext). As we show in Figure 1, C is used for next sentence prediction (NSP).",
+   "gold_label": "supported",
+   "judge_label": "partial",
+   "pipeline_status": "needs_check",
+   "tag": "compare"
+  },
+  {
+   "id": "c022",
+   "claim": "论文实际配置中设置8个并行注意力头，每个头的维度为d_k = d_v = d_model/h = 64。",
+   "evidence_quote": "In this work we employ h := 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model/h = 64.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "rubric"
+  },
+  {
+   "id": "c023",
+   "claim": "BERT的掩码语言模型任务仅对每批次中15%的token做预测，相比标准语言模型训练需要更多预训练步骤。",
+   "evidence_quote": "Compared to standard langauge model training, the masked LM only make predictions on 15% of tokens in each batch, which suggests that more pre-training steps may be required for the model",
+   "gold_label": "supported",
+   "judge_label": "partial",
+   "pipeline_status": "needs_check",
+   "tag": "compare"
+  },
+  {
+   "id": "c024",
+   "claim": "BERT-Base（文中记为BERTBASE）的总参数量为110M",
+   "evidence_quote": "BERTBASE contains 110M parameters；BERTBASE_{L=12}, H=768, A=12, Total Parameters=110M",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c025",
+   "claim": "被该研究正式称为GPT-3的模型参数量为1750亿（175 billion）参数。",
+   "evidence_quote": "we train GPT-3, an autoregressive language model with 175 billion parameters",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c026",
+   "claim": "GPT-3在LAMBADA任务上的零样本准确率正文提及为76%",
+   "evidence_quote": "in a zero-shot setting GPT-3 achieves76 \\%on LAMBADA, a gain of 8 \\%over the previous state of the art.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c027",
+   "claim": "构造NSP预训练样本时，50%的样本中句子B是紧跟句子A的真实下一句，标注为IsNext。",
+   "evidence_quote": "50% of the time B is the actual next sentence that follows A (labeled as IsNext)",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c028",
+   "claim": "MLM的网络每个样本仅从15%的token中学习。",
+   "evidence_quote": "cur a substan-\ntial compute cost because the network only learns from15 \\%of the tokens per example.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c030",
+   "claim": "当在ImageNet-21k或JFT-300M数据集上完成预训练后，ViT在多个图像识别基准上达到或超过当时的最优水平，最优模型在ImageNet上准确率达88.55%，ImageNet-ReaL上达90.72%，CIFAR-100上达94.55%，19任务组成的VTAB套件上达77.63%。",
+   "evidence_quote": "When pre-trained on the public ImageNet-21k dataset or the in-house JFT-300M dataset, ViT approaches or beats state of the art on multiple image recognition benchmarks. In particular, the best model reaches the accuracy of 88.55% on ImageNet, 90.72% on ImageNet-ReaL, 94.55% on CIFAR-100, and 77.63% on the VTAB suite of 19 tasks.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c031",
+   "claim": "图3.8展示SuperGLUE任务中，GPT-3在零样本、单样本、32样本少样本三种上下文学习设置下，得分随模型参数量增长的变化趋势，同时标注了多类参考基准线。",
+   "evidence_quote": "折线图展示不同参数量下，零样本、单样本、32样本少样本的SuperGLUE得分变化，标注了人类、微调SOTA、BERT系列及随机猜测的参考基准线。",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c032",
+   "claim": "UDL 图 1.9 的图注中说明，人脸大约包含 42 块肌肉。",
+   "evidence_quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c034",
+   "claim": "并行方案实现单个Transformer层的前向路径仅需2次all-reduce通信。",
+   "evidence_quote": "This enables us to perform all GEMMs in a simple transformer layer using only two all-reduces in the forward path",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c035",
+   "claim": "该研究中涉及的BERT模型最大参数规模为3.9B（39亿）参数。",
+   "evidence_quote": "BERT (studied up to 3.9B parameters) models.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c036",
+   "claim": "该研究训练了1750亿参数的自回归语言模型并将其命名为GPT-3，用于测试上下文学习能力随模型规模缩放的表现。",
+   "evidence_quote": "we test this hypothesis by training a 175 billion parameter autoregressive language model, which we call GPT-3, and measuring its in-context learning abilities",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c037",
+   "claim": "构造NSP预训练样本时，50%的样本中句子B是语料中的随机句子，标注为NotNext。",
+   "evidence_quote": "50% of the time it is a random sentence from the corpus (labeled as NotNext)",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c038",
+   "claim": "为测试实现的可扩展性，研究采用的80亿参数的模型需要8路模型并行",
+   "evidence_quote": "the 8 billion parameter model requires 8-way model parallelism (8 GPUs).",
+   "gold_label": "supported",
+   "judge_label": "partial",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c040",
+   "claim": "3.9B参数规模的BERT模型训练150万迭代步时仍处于训练状态。",
+   "evidence_quote": "the 3.9B model is trained for 1.5 million iterations and is still training.",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c059",
+   "claim": "embedding size为128的ALBERT-base配置中，同时共享注意力层与FFN层的模型参数量为64M。",
+   "evidence_quote": "ALBERT base E=128 shared-attention shared-FFN 64M",
+   "gold_label": "supported",
+   "judge_label": "supported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c029",
+   "claim": "当取秩r=4、仅适配查询和值投影矩阵时，GPT-3 175B的模型检查点大小从350GB降至35MB，缩减约10000倍。",
+   "evidence_quote": "With r = 4 and only the query and value projection matrices being adapted, the checkpoint size is reduced by roughly 10,000× (from 350GB to 35MB)",
+   "gold_label": "partial",
+   "judge_label": "partial",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c033",
+   "claim": "为测试实现的可扩展性，研究采用的GPT-2配置参数范围为10亿到80亿",
+   "evidence_quote": "To test the scalability of our implementation, we consider\nGPT-2 models with four sets of parameters detailed in Table",
+   "gold_label": "partial",
+   "judge_label": "unsupported",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c039",
+   "claim": "并行方案实现单个Transformer层的反向路径仅需2次all-reduce通信。",
+   "evidence_quote": "two in the backward path",
+   "gold_label": "partial",
+   "judge_label": "partial",
+   "pipeline_status": "needs_check",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c048",
+   "claim": "不少注意力头表现出与句子句法、语义结构相关的行为，能够实现单头注意力无法达成的多元建模效果。",
+   "evidence_quote": "many appear to exhibit behavior related to the syntactic and semantic structure of the sentences.",
+   "gold_label": "partial",
+   "judge_label": "partial",
+   "pipeline_status": "unsupported",
+   "tag": "rubric"
+  },
+  {
+   "id": "c041",
+   "claim": "文档未明确说明面向WMT 2014英法翻译任务的大Transformer模型的具体训练时长",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "gen"
+  },
+  {
+   "id": "c042",
+   "claim": "文档仅提及自注意力层的计算特性，未进一步说明该特性对应的内存占用情况。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "gen"
+  },
+  {
+   "id": "c043",
+   "claim": "文档未明确说明不同下游任务（如英语句法分析任务）下的学习率调度是否与上述基础调度存在差异，以及对应任务下的学习率调度具体参数设置。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "partial",
+   "pipeline_status": "unsupported",
+   "tag": "gen"
+  },
+  {
+   "id": "c044",
+   "claim": "文档未明确说明该应用于嵌入与位置编码之和上的dropout除上述提及的应用范围、两类模型的对应dropout率之外的其他属性，包括其独立实现细节、其他模型配置下的对应dropout率取值、该dropout对模型性能的独立影响等。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "gen"
+  },
+  {
+   "id": "c045",
+   "claim": "文档未明确说明注意力计算过程中是否包含掩码操作及对应的计算规则",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "partial",
+   "pipeline_status": "unsupported",
+   "tag": "gen"
+  },
+  {
+   "id": "c046",
+   "claim": "《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》的证据未涉及WMT 2014英德翻译任务上的BLEU分数。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "supported",
+   "pipeline_status": "absent",
+   "tag": "compare"
+  },
+  {
+   "id": "c047",
+   "claim": "Attention Is All You Need的证据未涉及双向上下文表示设计的相关内容。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "absent",
+   "tag": "compare"
+  },
+  {
+   "id": "c049",
+   "claim": "现有文档未明确说明few-shot/in-context learning在模型内部的具体实现机制。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "partial",
+   "pipeline_status": "unsupported",
+   "tag": "rubric"
+  },
+  {
+   "id": "c050",
+   "claim": "文档未明确说明面向WMT 2014英法翻译任务的大Transformer模型的具体训练时长",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c051",
+   "claim": "文档仅提及自注意力层的计算特性，未进一步说明该特性对应的内存占用情况。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c052",
+   "claim": "文档未明确说明不同下游任务（如英语句法分析任务）下的学习率调度是否与上述基础调度存在差异，以及对应任务下的学习率调度具体参数设置。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c053",
+   "claim": "文档未明确说明该应用于嵌入与位置编码之和上的dropout除上述提及的应用范围、两类模型的对应dropout率之外的其他属性，包括其独立实现细节、其他模型配置下的对应dropout率取值、该dropout对模型性能的独立影响等。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c054",
+   "claim": "文档未明确说明注意力计算过程中是否包含掩码操作及对应的计算规则",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c055",
+   "claim": "文档仅提及该表述，未进一步说明该批大小设置是否应用于RoBERTa的后期实验训练。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c056",
+   "claim": "文档未明确说明前置class token与添加位置嵌入两项预处理操作的先后执行顺序。",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c057",
+   "claim": "文档仅提及两处大Transformer模型英译法BLEU分数表述，未进一步说明二者存在差异的原因",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  },
+  {
+   "id": "c060",
+   "claim": "文档未明确说明除已提及的大$d_k$下性能弱于加性注意力、softmax梯度极小的现象外，不缩放点积注意力还会产生的其他后果",
+   "evidence_quote": "",
+   "gold_label": "unsupported",
+   "judge_label": "unsupported",
+   "pipeline_status": "unsupported",
+   "tag": "core_answer"
+  }
+ ]
+}

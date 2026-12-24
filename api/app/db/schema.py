@@ -574,4 +574,61 @@ CREATE TABLE IF NOT EXISTS artifacts (
 );
 CREATE INDEX IF NOT EXISTS idx_artifacts_thread ON artifacts(thread_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_artifacts_type ON artifacts(type, created_at);
+-- V2（纵向拓展方针）· 论断级证据图谱：每次回答的 claims 沉淀成可查询图。
+-- 只做展示/审计/冲突分析，**不进检索通道**（实体图通道四次 A/B 不过线的教训）。
+-- 稳定 ID：id = clm_<sha1(text_norm+scope)[:12]>；近似合并（改述）走 claim_aliases 可追溯。
+-- 旧版本结论不自动覆盖新版本：无 valid_to 物理删除，冲突由 claim_edges 显式表达。
+CREATE TABLE IF NOT EXISTS claims (
+  id             TEXT PRIMARY KEY,         -- clm_<12hex>（确定性：text_norm+scope 哈希）
+  text_norm      TEXT NOT NULL,            -- 归一化原文（空白/全角归一）
+  text_hash      TEXT NOT NULL,
+  scope          TEXT DEFAULT '',          -- paper/experiment/dataset（抽取期缺省空）
+  polarity       TEXT DEFAULT 'positive',  -- positive/negative/qualified（否定句绝不并入正句）
+  paper_id       TEXT DEFAULT '',          -- 首证据归属
+  first_seen     REAL NOT NULL,
+  last_seen      REAL NOT NULL,
+  support_count  INTEGER DEFAULT 0,
+  conflict_count INTEGER DEFAULT 0,
+  artifact_id    TEXT DEFAULT '',
+  thread_id      TEXT DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_claims_paper ON claims(paper_id, last_seen);
+CREATE INDEX IF NOT EXISTS idx_claims_hash ON claims(text_hash);
+
+CREATE TABLE IF NOT EXISTS claim_evidence (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  claim_id     TEXT NOT NULL,
+  chunk_id     TEXT NOT NULL,             -- 稳定块引用（E# 是会话内编号，不落库）
+  paper_id     TEXT DEFAULT '',
+  page         INTEGER,
+  quote        TEXT DEFAULT '',
+  quote_sha256 TEXT DEFAULT '',
+  status       TEXT DEFAULT '',           -- supported/needs_check/unsupported/absent
+  artifact_id  TEXT DEFAULT '',
+  seen_at      REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_claim_evidence_claim ON claim_evidence(claim_id);
+CREATE INDEX IF NOT EXISTS idx_claim_evidence_chunk ON claim_evidence(chunk_id);
+
+CREATE TABLE IF NOT EXISTS claim_edges (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  src_claim_id   TEXT NOT NULL,
+  dst_claim_id   TEXT NOT NULL,
+  relation       TEXT NOT NULL,           -- supports/contradicts/extends/replicates
+  confidence     REAL DEFAULT 0,
+  relation_source TEXT DEFAULT 'rule',    -- rule/llm（LLM 失败走规则，如实标）
+  evidence_json  TEXT DEFAULT '{}',
+  created_at     REAL NOT NULL,
+  UNIQUE(src_claim_id, dst_claim_id, relation)
+);
+CREATE INDEX IF NOT EXISTS idx_claim_edges_src ON claim_edges(src_claim_id);
+CREATE INDEX IF NOT EXISTS idx_claim_edges_dst ON claim_edges(dst_claim_id);
+
+-- 近似合并账本（改述→同节点的可追溯记录；去重精度金标校准后才启用 embedding 口径）
+CREATE TABLE IF NOT EXISTS claim_aliases (
+  alias_hash TEXT PRIMARY KEY,            -- 被合并变体的 sha256(text_norm+scope)
+  claim_id   TEXT NOT NULL,
+  method     TEXT DEFAULT 'exact',        -- exact/near0.90
+  created_at REAL NOT NULL
+);
 """

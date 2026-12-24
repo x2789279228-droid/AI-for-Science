@@ -242,6 +242,13 @@ event: done        → {}
 - `POST /api/copilot/diagram` — `{description}` DiagramSpec→Mermaid/DOT/TikZ 源码 + matplotlib PNG + 各格式语法校验；LLM 不可用/解析失败时走确定性规则图（`guardrail=diagram_rule_fallback`），不再 503
 - `POST /api/copilot/translate` — `{text}` 或 `{paper_id, scope}` 中→英学术翻译
 
+## 论断图谱（V2，2026-12-24，docs/acceptance/v2-claims-20261224/）
+
+- `GET /api/claims/{claim_id}` — 论断节点详情（论断 + 证据链[稳定 chunk_id] + contradicts/replicates 边 + 近似合并 alias 账本）；404 语义。
+- `GET /api/claims?paper_id=&q=&limit=` — 论断清单（last_seen 倒序）。
+- `GET /api/claims/conflicts?limit=` — 冲突面（规则口径，relation_source=rule 如实标）。
+- 沉淀：answer 产物校验完成后经 V1 总线 hook 入图（`CLAIMS_GRAPH` 默认开；评测跑批与骨架产物不入图）。**图谱只做展示/审计/冲突分析，不进检索通道**。
+
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
 **接口增量（全部为旧结构超集，旧调用方不改）**

@@ -204,6 +204,9 @@ class Settings(BaseSettings):
     # V1（纵向拓展方针）：校验总线证据清单开关。关=旧行为逐字节复现（不写
     # artifacts 行、final 不带 artifact_id）；校验流水本身不受开关影响。
     verification_manifest: bool = True
+    # V2（纵向拓展方针）：论断图谱沉淀开关。answer 产物校验完成后把 claims 写入
+    # claims/claim_evidence/claim_edges（只做展示/审计/冲突，不进检索）；关=零写入。
+    claims_graph: bool = True
     # 深挖工程 1a.3：参考文献连边消歧档位（legacy=旧规则 / strict=基id+归一标题 /
     # fuzzy=strict+唯一最优相似度）；默认 fuzzy，legacy 可回退复现旧边集
     citation_match_mode: str = "fuzzy"
