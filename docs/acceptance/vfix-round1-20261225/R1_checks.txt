@@ -1,0 +1,26 @@
+R1 静态与单测（2026-12-25 07:4x，worktree 分支 fix/vertical-round1-20261225）
+
+1) ruff:  ./.venv/Scripts/python.exe -X utf8 -m ruff check app scripts tests
+   → All checks passed!
+
+2) tsc:   cd web && ./node_modules/.bin/tsc --noEmit
+   → exit 0 (TSC_OK)
+
+3) 全量 pytest: ./.venv/Scripts/python.exe -X utf8 -m pytest -q
+   → 1 failed, 1484 passed, 4 skipped, 1 warning in 318.77s (0:05:18)
+   唯一失败: tests/test_verify_goldset.py::test_goldset_real_passes
+   原因: 该用例只读 worktree 根 data-real/docir（当前 worktree 未带 data-real 语料副本，
+   报 "papers 选择器不可解析" 237 条），属环境夹具缺失，不是本轮改动回归。
+   在主干仓库有 data-real 时可过；本轮 R4 子集真跑未执行（见 HANDOFF 未完成与原因）。
+
+4) 阶段 1 相关定向单测: tests/test_claims_graph.py tests/test_claims_writepath.py
+   tests/test_verification_bus.py tests/test_sufficiency.py tests/test_memory_conflict.py
+   tests/test_conflict_switches.py tests/test_eval_run_wiring.py tests/test_table_cell_anchor.py
+   tests/test_translate.py tests/test_translate_fidelity.py tests/test_copilot.py
+   tests/test_copilot_verify.py tests/test_writing_resume.py
+   → 138 passed (1 warning: fitz deprecation)
+
+5) 契约金样再生: GOLDEN_REGEN=1 ... pytest tests/contract -q → 25 passed
+   变更: config.json 增加 answer_conflict_detect / memory_conflict_detect /
+   translation_fidelity_check 三个开关字段；import_surface.json 增加 responder 测试导入面
+   app.agents.nodes.responder 与字符串引用 app.rag.sufficiency.detect_conflicts。
