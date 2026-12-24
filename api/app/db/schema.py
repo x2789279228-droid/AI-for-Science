@@ -631,4 +631,16 @@ CREATE TABLE IF NOT EXISTS claim_aliases (
   method     TEXT DEFAULT 'exact',        -- exact/near0.90
   created_at REAL NOT NULL
 );
+
+-- 论断向量（性能收口 2026-12-24）：近似去重的 embedding 每条论断只算一次。
+-- 此前每条新 claim 都把同论文池（≤400 条）整池重嵌——回答关键路径上的嵌入量
+-- K×(池子+2)/回答、随池子线性增长（phase-d 全量轮实测：14 个回答池子到 66、单回答
+-- 重嵌 72 个批次并打爆嵌入配额）。model 列按引擎型号隔离（同 embed_ledger 口径）：
+-- 换模型不混用不同向量空间。存量无向量行首次触达时补嵌一次。
+CREATE TABLE IF NOT EXISTS claim_vectors (
+  claim_id  TEXT NOT NULL,                -- = claims.id
+  model     TEXT NOT NULL,                -- 产出该向量的引擎型号
+  vec       BLOB NOT NULL,                -- float32 小端（同 chunks.vec 打包口径）
+  PRIMARY KEY (claim_id, model)
+);
 """

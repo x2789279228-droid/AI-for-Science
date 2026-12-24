@@ -436,7 +436,7 @@
    "type": "<class 'str'>"
   },
   "rerank_mode": {
-   "default": "auto",
+   "default": "deep",
    "type": "<class 'str'>"
   },
   "rerank_model": {

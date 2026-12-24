@@ -355,6 +355,72 @@ def test_p8_on_always_reranks_and_off_never(monkeypatch):
     assert called == [], "mode=off 一律不重排"
 
 
+def _p8_stub_indexing(called: list):
+    """fuse 依赖的 indexing 桩：只记录 rerank_hits 是否被调、走哪个通道。"""
+    class _Idx:
+        @staticmethod
+        def rrf_fuse(*a, **k):
+            return []
+
+        @staticmethod
+        def rerank_available():
+            return True
+
+        @staticmethod
+        def rerank_hits(q, hits, top_k=8, thinking=False):
+            called.append(thinking)
+            return hits[:top_k]
+
+        @staticmethod
+        def rank_papers_with_prior(*a, **k):
+            return []   # pragma: no cover
+
+    return _Idx
+
+
+def test_p8_gate_decision_table():
+    """闸门纯函数的决策表：默认 deep 档只在「深度思考 + 配了深度通道」时重排。"""
+    from app.agents.nodes.fuse import _rerank_skip
+
+    assert _rerank_skip("off", "deep", 20, True) == "开关关闭"
+    assert _rerank_skip("deep", "off", 20, True) == "非深度思考（effort=off）"
+    assert _rerank_skip("deep", "low", 20, True) == "非深度思考（effort=low）"
+    assert _rerank_skip("deep", "deep", 20, False), "只配了 bge（无深度通道）→ 不重排"
+    assert _rerank_skip("deep", "deep", 20, True) == ""
+    assert _rerank_skip("deep", "off", 3, True), "deep 档不看候选数"
+    # 首版 auto 语义原样保留（opt-in）：候选 ≤ top_k 跳过，> top_k 照常重排
+    assert _rerank_skip("auto", "off", 8, True) == "候选 8≤top_k"
+    assert _rerank_skip("auto", "off", 9, True) == ""
+    assert _rerank_skip("on", "off", 5, False) == ""
+
+
+def test_p8_default_deep_skips_bge_for_non_deep_thinking(monkeypatch):
+    """默认档下非深度思考不再调 bge（对不重排两次独立配对为负）；深度思考仍走思考通道
+    （2026-12-23 重排 A/B 后的用户决定不变）；只配了 bge 的部署 deep 档也不重排。"""
+    from app.agents.nodes import fuse as F
+
+    called: list = []
+    monkeypatch.setattr(F, "indexing", _p8_stub_indexing(called))
+    monkeypatch.setattr(settings, "rerank_thinking_model", "Qwen/Qwen3-Reranker-8B")
+    # 验证的是代码里的声明默认值，不受运行环境 RERANK_MODE 覆盖的影响
+    default_mode = type(settings).model_fields["rerank_mode"].default
+    assert default_mode == "deep"
+    monkeypatch.setattr(settings, "rerank_mode", default_mode)
+
+    state = _fuse_state(20, "single")          # thinking_effort=off，候选 20 > 8
+    F.fuse_node(state, config=None)
+    assert called == [], "非深度思考不重排"
+
+    called.clear()
+    F.fuse_node({**state, "thinking_effort": "deep"}, config=None)
+    assert called == [True], "深度思考走思考通道（thinking=True）"
+
+    called.clear()
+    monkeypatch.setattr(settings, "rerank_thinking_model", "")
+    F.fuse_node({**state, "thinking_effort": "deep"}, config=None)
+    assert called == [], "只配了 bge（无深度通道）→ deep 档也不重排"
+
+
 # ---------- P6：答案级缓存 ----------
 
 def _purge(*keys: str) -> None:

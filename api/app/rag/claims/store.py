@@ -7,12 +7,20 @@
   证据挂到 canonical 节点（同一 claim 换三种问法 → 1 节点 + 3 条 evidence）。
 关系：新节点与同论文池既有节点做规则判定（数量上限控成本），contradicts 回写
 conflict_count。
+
+向量只算一次（性能收口 2026-12-24）：近似比对的 embedding 落 claim_vectors，按引擎
+型号隔离。此前每条未命中精确别名的 claim 都把同论文池（≤400 条）整池重嵌——嵌入量
+K×(池子+2)/回答、随池子线性增长，且这段在回答关键路径上（responder 在 final 之前
+同步 seal）；phase-d 全量轮实测 14 个回答池子到 66、单回答重嵌 72 个批次并打爆嵌入
+配额。现在：新节点向量随节点同事务落库；池向量每次 upsert 每篇论文取一次，存量无
+向量行首次触达时补嵌一次。
 """
 from __future__ import annotations
 
 import json
 import time
 
+from ...config import settings
 from ...db import query, tx
 from .extract import claim_id_for, normalize_claim_text, polarity_of, text_similarity
 from .relations import rule_relation
@@ -20,6 +28,7 @@ from .relations import rule_relation
 _NEAR_SIM = 0.90          # 近似合并阈值（方案：embedding 0.90；difflib 兜底同阈）
 _LEN_FILTER = 0.35        # 长度差超 35% 直接不比（控成本）
 _RELATION_POOL = 50       # 新节点最多与同论文池既有节点做关系判定
+_NEAR_POOL = 400          # 近似比对的同论文池上限（既往口径不变）
 
 
 def _embed_texts_safe(texts: list[str]) -> list[list[float]] | None:
@@ -67,6 +76,8 @@ def upsert_claims(claims: list[dict], *, thread_id: str = "",
     embs: list[list[float] | None] = (_embed_texts_safe(norms)
                                       if norms else None) or [None] * len(norms)
     emb_by_norm = dict(zip(norms, embs))
+    # 同论文池每批只加载一次（含已存向量），批内新节点即时并入——不再逐 claim 重嵌整池
+    pools: dict[str, list[list]] = {}
     out: list[str] = []
     for c in claims:
         text = str(c.get("text") or "").strip()
@@ -80,44 +91,81 @@ def upsert_claims(claims: list[dict], *, thread_id: str = "",
         support = (c.get("support") or [{}])[0]
         chunk_id = str(support.get("chunk_id") or support.get("eid") or "")
         sup_paper = str(support.get("paper_id") or (pids[0] if pids else ""))
-        canonical = _resolve_canonical(cid, norm, pol, sup_paper or None,
-                                       emb_by_norm.get(norm))
-        _upsert_one(canonical, cid, norm, pol, scope, sup_paper, chunk_id,
-                    support, c, thread_id, artifact_id, ts, pids)
+        emb = emb_by_norm.get(norm)
+        canonical = _resolve_canonical(cid, norm, pol, sup_paper or None, emb, pools)
+        is_new = _upsert_one(canonical, cid, norm, pol, scope, sup_paper, chunk_id,
+                             support, c, thread_id, artifact_id, ts, pids, emb=emb)
+        if is_new:
+            # 批内后续 claim 也要与它比对：同一回答里的改述必须能合并
+            _near_pool(pools, sup_paper or None).append([canonical, norm, emb])
         out.append(canonical)
     return out
 
 
+def _near_pool(pools: dict[str, list[list]], paper_id: str | None) -> list[list]:
+    """本次 upsert 内按论文记忆的近似比对池：[claim_id, text_norm, vec|None]。
+    首次触达时取已存向量（claim_vectors，同引擎型号）；存量行没有向量的补嵌一次。"""
+    if paper_id is None:
+        return []
+    if paper_id not in pools:
+        pool = [[str(r["id"]), str(r["text_norm"] or ""), None]
+                for r in query("SELECT id, text_norm FROM claims WHERE paper_id = ?"
+                               " LIMIT ?", (paper_id, _NEAR_POOL))]
+        if pool:
+            _load_pool_vectors(pool)
+        pools[paper_id] = pool
+    return pools[paper_id]
+
+
+def _load_pool_vectors(pool: list[list]) -> None:
+    """池向量：先用 claim_vectors 里同引擎型号的已存向量；缺的一次性补嵌并落库。
+    引擎不可用（补嵌返回 None）→ 向量留空 → 该行比对走 difflib 兜底。"""
+    from ..indexing import pack_vec, unpack_vec
+    model = settings.embedding_model
+    ids = [p[0] for p in pool]
+    stored = {str(r["claim_id"]): unpack_vec(r["vec"]).tolist() for r in query(
+        "SELECT claim_id, vec FROM claim_vectors WHERE model = ? AND claim_id IN "
+        f"({','.join('?' * len(ids))})", (model, *ids))}
+    missing = [p for p in pool if p[0] not in stored]
+    if missing:
+        vecs = _embed_texts_safe([p[1] for p in missing]) or [None] * len(missing)
+        rows = [(p[0], model, pack_vec(v)) for p, v in zip(missing, vecs) if v]
+        if rows:
+            with tx() as conn:
+                conn.executemany("INSERT OR REPLACE INTO claim_vectors(claim_id, model, vec)"
+                                 " VALUES (?,?,?)", rows)
+        for p, v in zip(missing, vecs):
+            if v:
+                stored[p[0]] = v
+    for p in pool:
+        p[2] = stored.get(p[0])
+
+
 def _resolve_canonical(cid: str, norm: str, pol: str,
-                       paper_id: str | None, emb: list[float] | None) -> str:
-    """exact id 未命中时的近似合并查询：alias 账本 → 同论文池 near 匹配 → 新节点。"""
+                       paper_id: str | None, emb: list[float] | None,
+                       pools: dict[str, list[list]]) -> str:
+    """exact id 未命中时的近似合并查询：alias 账本 → 同论文池 near 匹配 → 新节点。
+    池内向量取自已存的 claim_vectors（见 _near_pool），本函数不发嵌入请求。"""
     hit = query("SELECT claim_id FROM claim_aliases WHERE alias_hash = ?", (cid,))
     if hit:
         return str(dict(hit[0])["claim_id"])
-    if paper_id is not None:
-        pool = query("SELECT id, text_norm FROM claims WHERE paper_id = ? LIMIT 400",
-                     (paper_id,))
-        texts = [str(dict(r)["text_norm"] or "") for r in pool]
-        embs = _embed_texts_safe([norm] + texts) if (texts and emb is not None) else None
-        for i, r in enumerate(pool):
-            row = dict(r)
-            other = str(row["text_norm"] or "")
-            if abs(len(other) - len(norm)) / max(1, max(len(other), len(norm))) > _LEN_FILTER:
-                continue
-            e_other = (embs[i + 1] if embs is not None and i + 1 < len(embs) else None)
-            if _near_similarity(other, norm, e_other, emb) >= _NEAR_SIM:
-                with tx() as conn:
-                    conn.execute("INSERT OR IGNORE INTO claim_aliases(alias_hash, claim_id,"
-                                 " method, created_at) VALUES (?,?,?,?)",
-                                 (cid, row["id"], "near0.90", time.time()))
-                return str(row["id"])
+    for cid_other, other, e_other in _near_pool(pools, paper_id):
+        if abs(len(other) - len(norm)) / max(1, max(len(other), len(norm))) > _LEN_FILTER:
+            continue
+        if _near_similarity(other, norm, e_other, emb) >= _NEAR_SIM:
+            with tx() as conn:
+                conn.execute("INSERT OR IGNORE INTO claim_aliases(alias_hash, claim_id,"
+                             " method, created_at) VALUES (?,?,?,?)",
+                             (cid, cid_other, "near0.90", time.time()))
+            return str(cid_other)
     return cid
 
 
 def _upsert_one(canonical: str, cid: str, norm: str, pol: str, scope: str,
                 sup_paper: str, chunk_id: str, support: dict, claim: dict,
                 thread_id: str, artifact_id: str, ts: float,
-                paper_ids: list[str]) -> None:
+                paper_ids: list[str], emb: list[float] | None = None) -> bool:
+    """落一个节点 + 一条 evidence；返回该节点是否为本次新建。"""
     status = str(claim.get("status") or "")
     is_new = not query("SELECT id FROM claims WHERE id = ?", (canonical,))
     with tx() as conn:
@@ -141,8 +189,14 @@ def _upsert_one(canonical: str, cid: str, norm: str, pol: str, scope: str,
             " quote_sha256, status, artifact_id, seen_at) VALUES (?,?,?,?,?,?,?,?,?)",
             (canonical, chunk_id, sup_paper, support.get("page"),
              str(support.get("quote") or ""), "", status, artifact_id or "", ts))
+        if is_new and emb:
+            # 向量与节点同一事务落库：此后近似比对直接取已存向量，不再重嵌
+            from ..indexing import pack_vec
+            conn.execute("INSERT OR REPLACE INTO claim_vectors(claim_id, model, vec)"
+                         " VALUES (?,?,?)", (canonical, settings.embedding_model, pack_vec(emb)))
     if is_new and paper_ids:
         _relate_new_claim(canonical, norm, sup_paper, ts)
+    return is_new
 
 
 def _relate_new_claim(canonical: str, norm: str, paper_id: str, ts: float) -> None:

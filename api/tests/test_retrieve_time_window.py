@@ -133,6 +133,9 @@ def test_fuse_rescues_in_window_from_pool(tw_papers, monkeypatch):
     窗外块只保留剩余名额（评审 C5 行为测试——划分真正起作用的地方）。"""
     import app.agents.nodes as nm
 
+    # 划分逻辑作用在**重排后**的前 8：显式 on 让重排桩生效——不依赖 rerank_mode 默认档，
+    # 也不依赖环境 .env 里是否配了 RERANK_THINKING_MODEL
+    monkeypatch.setattr(nm.indexing.settings, "rerank_mode", "on")
     monkeypatch.setattr(nm.indexing, "rerank_available", lambda: True)
     # 模拟 cross-encoder 只看文本 → 把 2017 旧文全部排进前 8（窗内块全军覆没）
     monkeypatch.setattr(nm.indexing, "rerank_hits",
@@ -160,6 +163,7 @@ def test_fuse_floor_fills_after_partition(tw_papers, monkeypatch):
     """每面保底补位在划分之后执行：缺失面的最优块补在证据包尾部（评审 C5）。"""
     import app.agents.nodes as nm
 
+    monkeypatch.setattr(nm.indexing.settings, "rerank_mode", "on")   # 同上：显式让重排桩生效
     monkeypatch.setattr(nm.indexing, "rerank_available", lambda: True)
     monkeypatch.setattr(nm.indexing, "rerank_hits",
                         lambda q, hits, top_k=8, **k:

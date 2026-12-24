@@ -355,6 +355,12 @@
    "type": "table"
   },
   {
+   "name": "claim_vectors",
+   "sql": "CREATE TABLE claim_vectors (\n  claim_id  TEXT NOT NULL,                -- = claims.id\n  model     TEXT NOT NULL,                -- 产出该向量的引擎型号\n  vec       BLOB NOT NULL,                -- float32 小端（同 chunks.vec 打包口径）\n  PRIMARY KEY (claim_id, model)\n)",
+   "tbl_name": "claim_vectors",
+   "type": "table"
+  },
+  {
    "name": "claims",
    "sql": "CREATE TABLE claims (\n  id             TEXT PRIMARY KEY,         -- clm_<12hex>（确定性：text_norm+scope 哈希）\n  text_norm      TEXT NOT NULL,            -- 归一化原文（空白/全角归一）\n  text_hash      TEXT NOT NULL,\n  scope          TEXT DEFAULT '',          -- paper/experiment/dataset（抽取期缺省空）\n  polarity       TEXT DEFAULT 'positive',  -- positive/negative/qualified（否定句绝不并入正句）\n  paper_id       TEXT DEFAULT '',          -- 首证据归属\n  first_seen     REAL NOT NULL,\n  last_seen      REAL NOT NULL,\n  support_count  INTEGER DEFAULT 0,\n  conflict_count INTEGER DEFAULT 0,\n  artifact_id    TEXT DEFAULT '',\n  thread_id      TEXT DEFAULT ''\n)",
    "tbl_name": "claims",

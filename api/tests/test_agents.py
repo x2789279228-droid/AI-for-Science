@@ -764,6 +764,9 @@ def test_rerank_degrade_on_api_failure(monkeypatch, indexed_paper):
                 "channels": ["bm25"], "bm25_count": top_k, "dense_count": 0}
 
     monkeypatch.setattr(nodes_mod.indexing, "hybrid_search", stub_search)
+    # 降级路径与闸门无关：显式 on——不依赖 rerank_mode 默认档，也不依赖环境 .env 里
+    # 是否配了 RERANK_THINKING_MODEL（干净环境/CI 里默认 deep 档会跳过重排）
+    monkeypatch.setattr(nodes_mod.indexing.settings, "rerank_mode", "on")
     upd = nodes_mod.fuse_node(
         {"question": "q", "raw_hits": [{"aspect": "a", "paper_id": "p", "chunk_id": f"c{i}",
                                         "text": f"t{i}", "score": 1.0, "page": 0} for i in range(12)]})

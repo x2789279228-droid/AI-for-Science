@@ -122,10 +122,13 @@ class Settings(BaseSettings):
     # 重排输入侧开关（docs/检索层小改-方案.md §三.3；默认=旧版行为，A/B 证实有效才打开）
     rerank_doc_context: bool = False   # 重排输入每块前加「论文标题 › 章节路径」
     rerank_doc_chars: int = 1200       # 重排输入截断字符数
-    # P8（性能优化方针 12-23）：重排条件化闸门。auto（默认）= 融合候选 ≤ 目标 top_k(8)
-    # 时跳过重排（只改顺序不改召回，纯花 460–835ms）；on = 恒重排（旧行为）；
-    # off = 一律不重排（12-23 矩阵：不重排 recall@8 0.8837 > bge 0.8023）。
-    rerank_mode: str = "auto"
+    # P8（性能优化方针 12-23）：重排条件化闸门（语义见 fuse._rerank_skip）。
+    # deep（默认，性能收口 2026-12-24）= 只在深度思考且配了 rerank_thinking_model 时重排；
+    #   非深度思考不重排——bge 对不重排两次独立同池配对同向为负（12-23 矩阵 recall@8
+    #   0.8023 vs 0.8837；12-24 recall@5 0.802 vs 0.849、MRR 0.671 vs 0.689，p50 437ms）。
+    # auto = 融合候选 ≤ 目标 top_k(8) 时跳过（首版闸门，实测跳过率 0，保留为 opt-in）；
+    # on = 恒重排（旧行为）；off = 一律不重排。
+    rerank_mode: str = "deep"
     summary_rrf_weight: float = 1.0    # kind=summary 章节概览块融合后乘权（1.0=不加权）
     # 四通道检索（稀疏 · 稠密 · 图 · 视觉）：视觉引擎独立配置——多模态图像向量与视觉查询
     # 向量走这一组；三项留空 = 逐项回退到上面的文本引擎三项（旧的单引擎配置行为不变）

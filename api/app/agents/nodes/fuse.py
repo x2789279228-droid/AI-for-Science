@@ -15,11 +15,32 @@ from ..state import (
     trace_card,
 )
 
+RERANK_TOP_K = 8   # 重排目标 top_k（auto 档「候选数 ≤ top_k 跳过」的口径）
+
+
+def _rerank_skip(mode: str, effort: str, n_cands: int, deep_channel: bool) -> str:
+    """重排闸门：返回跳过原因（空串 = 重排）。纯函数——档位语义可直接按决策表测。
+
+    - off  = 一律不重排；
+    - deep = 默认档（性能收口 2026-12-24）：只在深度思考且配了 rerank_thinking_model
+             （Qwen3-8B 通道）时重排；非深度思考不重排，只配了 bge 的部署也不重排；
+    - auto = 候选数 ≤ top_k 时跳过，其余照常重排（12-23 的 P8 首版闸门，保留为 opt-in）；
+    - on / 其它 = 恒重排（旧行为）。"""
+    if mode == "off":
+        return "开关关闭"
+    if mode == "deep":
+        if effort != "deep":
+            return f"非深度思考（effort={effort}）"
+        return "" if deep_channel else "未配置深度思考重排通道"
+    if mode == "auto" and n_cands <= RERANK_TOP_K:
+        return f"候选 {n_cands}≤top_k"
+    return ""
+
 
 def fuse_node(state: AgentState, config=None) -> dict:
     results = state.get("raw_hits", [])
     guardrails: list[str] = []
-    _mode = (settings.rerank_mode or "auto").strip().lower()
+    _mode = (settings.rerank_mode or "deep").strip().lower()
     _skip = ""
     _rerank_ms = 0
     # compare 判定用 plan.mode——fuse 在 Executor 子图内，其 state schema（ExecutorState）
@@ -74,24 +95,27 @@ def fuse_node(state: AgentState, config=None) -> dict:
             if is_compare:
                 rest = [h for h in rest if h.get("chunk_id") not in seen_cids]
         # 四层防御①最后一环：重排精排（每问 1 次调用），失败降级回融合排序。
-        # P8（性能优化方针 12-23）rerank_mode 条件化：
-        #   off  = 一律不重排（12-23 矩阵：不重排 recall@8 0.8837 > bge 0.8023）；
-        #   auto = 默认——候选数 ≤ 目标 top_k(8) 时跳过（重排只改顺序不改召回，
-        #          纯花 460–835ms）；其余照常重排；
-        #   on   = 恒重排（旧行为）。
+        # P8（性能优化方针 12-23）rerank_mode 条件化，闸门语义见 _rerank_skip。
+        # 默认档改 deep（性能收口 2026-12-24）：auto 档在 12-24 同池配对 A/B 里从未跳过
+        # （候选 p50 16 > 8），等于「非深度思考也走 bge」——而 bge 对不重排两次独立测量
+        # 同向为负（recall@5 0.802 vs 0.849、MRR 0.671 vs 0.689，p50 437ms；12-23 矩阵
+        # recall@8 0.8023 vs 0.8837）。Qwen3-8B 深度通道是 2026-12-23 重排 A/B 后的用户
+        # 决定（MRR 优先：recall@5 −0.012、recall@1 +0.047、MRR@8 +0.018），deep 档下
+        # 行为不变。
         # 通道随思考档路由（2026-12-23 重排 A/B）：deep = Qwen3-Reranker-8B（MRR 优先），
         # auto/low/off = bge 快通道（失败兜底 Pro 档，路由在 rerank_hits 内部）。
         # 修复：thinking 此前不在 ExecutorState schema，fuse 恒读到默认 True → 永远走
         # 思考档模型；现由父图透传、resolve_effort 统一解析（P2 同一决策源）。
-        _skip = ("开关关闭" if _mode == "off" else
-                 f"候选 {len(fused)}≤top_k" if _mode == "auto" and len(fused) <= 8 else "")
+        _effort = thinking_mod.resolve_effort(state)
+        _skip = _rerank_skip(_mode, _effort, len(fused),
+                             deep_channel=bool(settings.rerank_thinking_model))
         _pool = list(fused)   # 重排池快照（时序「窗内回捞」候选来源）
         fused_final: list[dict] | None = None
         if not _skip and indexing.rerank_available():
             _t_rr = time.monotonic()
             fused_final = indexing.rerank_hits(
                 state.get("question", ""), fused, top_k=8,
-                thinking=thinking_mod.resolve_effort(state) == "deep")
+                thinking=_effort == "deep")
             _rerank_ms = int((time.monotonic() - _t_rr) * 1000)
             if fused_final is None:
                 guardrails.append("rerank_degraded")

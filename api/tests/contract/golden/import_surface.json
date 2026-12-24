@@ -9,6 +9,7 @@
   "app.agents.graph",
   "app.agents.insights",
   "app.agents.nodes",
+  "app.agents.nodes.fuse",
   "app.agents.nodes.recover",
   "app.agents.nodes.router",
   "app.agents.runner",
@@ -69,6 +70,7 @@
   "app.rag.claims.store",
   "app.rag.discovery",
   "app.rag.indexing",
+  "app.rag.indexing.embeddings",
   "app.rag.media_desc",
   "app.rag.metadata",
   "app.rag.sufficiency",
@@ -80,9 +82,10 @@
   "app.services.chat",
   "app.translate",
   "app.verification",
-  "app.verification.manifest"
+  "app.verification.manifest",
+  "app.verification.models"
  ],
- "n_imports": 81,
+ "n_imports": 84,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",
