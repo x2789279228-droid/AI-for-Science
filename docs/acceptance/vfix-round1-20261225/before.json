@@ -1,0 +1,851 @@
+{
+ "time": "2026-12-24 23:52:57",
+ "eval": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full\\eval_gold.json",
+ "n_questions": 138,
+ "conflicts": {
+  "pairs": 102,
+  "questions": 9,
+  "per_question": [
+   {
+    "question": "ALBERT-base 的参数量是多少？",
+    "tag": "core_answer",
+    "pairs": [
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "confidence": 1.0,
+      "claim_a": 3,
+      "claim_b": 4
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "confidence": 1.0,
+      "claim_a": 3,
+      "claim_b": 5
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "confidence": 1.0,
+      "claim_a": 3,
+      "claim_b": 6
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "confidence": 0.963,
+      "claim_a": 3,
+      "claim_b": 7
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "confidence": 0.963,
+      "claim_a": 3,
+      "claim_b": 8
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "confidence": 0.963,
+      "claim_a": 3,
+      "claim_b": 9
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 0.963,
+      "claim_a": 3,
+      "claim_b": 10
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.8,
+      "claim_a": 3,
+      "claim_b": 11
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.81,
+      "claim_a": 3,
+      "claim_b": 14
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.8,
+      "claim_a": 3,
+      "claim_b": 15
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "confidence": 1.0,
+      "claim_a": 4,
+      "claim_b": 5
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "confidence": 1.0,
+      "claim_a": 4,
+      "claim_b": 6
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "confidence": 0.963,
+      "claim_a": 4,
+      "claim_b": 7
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "confidence": 0.963,
+      "claim_a": 4,
+      "claim_b": 8
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "confidence": 0.963,
+      "claim_a": 4,
+      "claim_b": 9
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 0.963,
+      "claim_a": 4,
+      "claim_b": 10
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.8,
+      "claim_a": 4,
+      "claim_b": 11
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.81,
+      "claim_a": 4,
+      "claim_b": 14
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "confidence": 1.0,
+      "claim_a": 5,
+      "claim_b": 6
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "confidence": 0.963,
+      "claim_a": 5,
+      "claim_b": 7
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "confidence": 0.963,
+      "claim_a": 5,
+      "claim_b": 8
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "confidence": 0.963,
+      "claim_a": 5,
+      "claim_b": 9
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 0.963,
+      "claim_a": 5,
+      "claim_b": 10
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.8,
+      "claim_a": 5,
+      "claim_b": 11
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.81,
+      "claim_a": 5,
+      "claim_b": 14
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.8,
+      "claim_a": 5,
+      "claim_b": 15
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "text_b": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "confidence": 0.963,
+      "claim_a": 6,
+      "claim_b": 7
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "text_b": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "confidence": 0.963,
+      "claim_a": 6,
+      "claim_b": 8
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "text_b": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "confidence": 0.963,
+      "claim_a": 6,
+      "claim_b": 9
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 0.963,
+      "claim_a": 6,
+      "claim_b": 10
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.81,
+      "claim_a": 6,
+      "claim_b": 14
+     },
+     {
+      "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.8,
+      "claim_a": 6,
+      "claim_b": 15
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "confidence": 1.0,
+      "claim_a": 7,
+      "claim_b": 8
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "confidence": 1.0,
+      "claim_a": 7,
+      "claim_b": 9
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 1.0,
+      "claim_a": 7,
+      "claim_b": 10
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.81,
+      "claim_a": 7,
+      "claim_b": 11
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.821,
+      "claim_a": 7,
+      "claim_b": 14
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.81,
+      "claim_a": 7,
+      "claim_b": 15
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.8,
+      "claim_a": 7,
+      "claim_b": 17
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "text_b": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "confidence": 1.0,
+      "claim_a": 8,
+      "claim_b": 9
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 1.0,
+      "claim_a": 8,
+      "claim_b": 10
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.81,
+      "claim_a": 8,
+      "claim_b": 11
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.821,
+      "claim_a": 8,
+      "claim_b": 14
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.81,
+      "claim_a": 8,
+      "claim_b": 15
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.8,
+      "claim_a": 8,
+      "claim_b": 17
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "confidence": 1.0,
+      "claim_a": 9,
+      "claim_b": 10
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.81,
+      "claim_a": 9,
+      "claim_b": 11
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.821,
+      "claim_a": 9,
+      "claim_b": 14
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.81,
+      "claim_a": 9,
+      "claim_b": 15
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.8,
+      "claim_a": 9,
+      "claim_b": 17
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "text_b": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "confidence": 0.81,
+      "claim_a": 10,
+      "claim_b": 11
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.81,
+      "claim_a": 10,
+      "claim_b": 15
+     },
+     {
+      "text_a": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.8,
+      "claim_a": 10,
+      "claim_b": 17
+     },
+     {
+      "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "text_b": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+      "confidence": 0.875,
+      "claim_a": 11,
+      "claim_b": 12
+     },
+     {
+      "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "text_b": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M",
+      "confidence": 0.864,
+      "claim_a": 11,
+      "claim_b": 13
+     },
+     {
+      "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.961,
+      "claim_a": 11,
+      "claim_b": 14
+     },
+     {
+      "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 1.0,
+      "claim_a": 11,
+      "claim_b": 15
+     },
+     {
+      "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "text_b": "embedding size为128时，同时共享注意力与前馈网络参数的ALBERT-base参数量为64M",
+      "confidence": 0.814,
+      "claim_a": 11,
+      "claim_b": 16
+     },
+     {
+      "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.937,
+      "claim_a": 11,
+      "claim_b": 17
+     },
+     {
+      "text_a": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+      "text_b": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M",
+      "confidence": 0.916,
+      "claim_a": 12,
+      "claim_b": 13
+     },
+     {
+      "text_a": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.886,
+      "claim_a": 12,
+      "claim_b": 14
+     },
+     {
+      "text_a": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.875,
+      "claim_a": 12,
+      "claim_b": 15
+     },
+     {
+      "text_a": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+      "text_b": "embedding size为128时，同时共享注意力与前馈网络参数的ALBERT-base参数量为64M",
+      "confidence": 0.909,
+      "claim_a": 12,
+      "claim_b": 16
+     },
+     {
+      "text_a": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.864,
+      "claim_a": 12,
+      "claim_b": 17
+     },
+     {
+      "text_a": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M",
+      "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "confidence": 0.875,
+      "claim_a": 13,
+      "claim_b": 14
+     },
+     {
+      "text_a": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.864,
+      "claim_a": 13,
+      "claim_b": 15
+     },
+     {
+      "text_a": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M",
+      "text_b": "embedding size为128时，同时共享注意力与前馈网络参数的ALBERT-base参数量为64M",
+      "confidence": 0.921,
+      "claim_a": 13,
+      "claim_b": 16
+     },
+     {
+      "text_a": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.854,
+      "claim_a": 13,
+      "claim_b": 17
+     },
+     {
+      "text_a": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "confidence": 0.961,
+      "claim_a": 14,
+      "claim_b": 15
+     },
+     {
+      "text_a": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "text_b": "embedding size为128时，同时共享注意力与前馈网络参数的ALBERT-base参数量为64M",
+      "confidence": 0.824,
+      "claim_a": 14,
+      "claim_b": 16
+     },
+     {
+      "text_a": "embedding size为768时，无参数共享的ALBERT-base参数量为108M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.974,
+      "claim_a": 14,
+      "claim_b": 17
+     },
+     {
+      "text_a": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "text_b": "embedding size为128时，同时共享注意力与前馈网络参数的ALBERT-base参数量为64M",
+      "confidence": 0.814,
+      "claim_a": 15,
+      "claim_b": 16
+     },
+     {
+      "text_a": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.937,
+      "claim_a": 15,
+      "claim_b": 17
+     },
+     {
+      "text_a": "embedding size为128时，同时共享注意力与前馈网络参数的ALBERT-base参数量为64M",
+      "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M",
+      "confidence": 0.805,
+      "claim_a": 16,
+      "claim_b": 17
+     }
+    ]
+   },
+   {
+    "question": "在 WMT 2014 EN-DE 上 BLEU 是多少？",
+    "tag": "rubric",
+    "pairs": [
+     {
+      "text_a": "在WMT 2014英德（EN-DE）翻译任务（测试集为newstest2014）上，论文提出的Transformer（big）模型取得28.4的BLEU得分。",
+      "text_b": "在WMT 2014英德（EN-DE）翻译任务（测试集为newstest2014）上，论文提出的Transformer（base）模型取得27.3的BLEU得分。",
+      "confidence": 0.959,
+      "claim_a": 0,
+      "claim_b": 2
+     },
+     {
+      "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+      "text_b": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+      "confidence": 0.846,
+      "claim_a": 4,
+      "claim_b": 5
+     },
+     {
+      "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+      "text_b": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+      "confidence": 0.846,
+      "claim_a": 4,
+      "claim_b": 6
+     },
+     {
+      "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+      "text_b": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。",
+      "confidence": 0.892,
+      "claim_a": 4,
+      "claim_b": 7
+     },
+     {
+      "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+      "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "confidence": 0.8,
+      "claim_a": 4,
+      "claim_b": 8
+     },
+     {
+      "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+      "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。",
+      "confidence": 0.8,
+      "claim_a": 4,
+      "claim_b": 9
+     },
+     {
+      "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+      "text_b": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+      "confidence": 0.846,
+      "claim_a": 5,
+      "claim_b": 6
+     },
+     {
+      "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+      "text_b": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。",
+      "confidence": 0.892,
+      "claim_a": 5,
+      "claim_b": 7
+     },
+     {
+      "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+      "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "confidence": 0.925,
+      "claim_a": 5,
+      "claim_b": 8
+     },
+     {
+      "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+      "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。",
+      "confidence": 0.8,
+      "claim_a": 5,
+      "claim_b": 9
+     },
+     {
+      "text_a": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+      "text_b": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。",
+      "confidence": 0.892,
+      "claim_a": 6,
+      "claim_b": 7
+     },
+     {
+      "text_a": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+      "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "confidence": 0.8,
+      "claim_a": 6,
+      "claim_b": 8
+     },
+     {
+      "text_a": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+      "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。",
+      "confidence": 0.925,
+      "claim_a": 6,
+      "claim_b": 9
+     },
+     {
+      "text_a": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。",
+      "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "confidence": 0.842,
+      "claim_a": 7,
+      "claim_b": 8
+     },
+     {
+      "text_a": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。",
+      "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。",
+      "confidence": 0.842,
+      "claim_a": 7,
+      "claim_b": 9
+     },
+     {
+      "text_a": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。",
+      "confidence": 0.854,
+      "claim_a": 8,
+      "claim_b": 9
+     }
+    ]
+   },
+   {
+    "question": "对比这两篇论文的模型层数与参数量",
+    "tag": "compare",
+    "pairs": [
+     {
+      "text_a": "BERT_BASE的Transformer层数为12",
+      "text_b": "BERT_LARGE的Transformer层数为24",
+      "confidence": 0.898,
+      "claim_a": 1,
+      "claim_b": 2
+     },
+     {
+      "text_a": "Vaswani等2017年提出的最大Transformer编码器层数为6",
+      "text_b": "Vaswani等2017年的最大Transformer编码器参数量为100M",
+      "confidence": 0.909,
+      "claim_a": 4,
+      "claim_b": 10
+     },
+     {
+      "text_a": "Al-Rfou等2018年提出的最大Transformer层数为64",
+      "text_b": "Al-Rfou等2018年的最大Transformer参数量为235M",
+      "confidence": 0.897,
+      "claim_a": 5,
+      "claim_b": 11
+     },
+     {
+      "text_a": "Attention Is All You Need中基础英德翻译模型的编码器层数N=6",
+      "text_b": "Attention Is All You Need中基础英德翻译模型的参数量为65M",
+      "confidence": 0.868,
+      "claim_a": 6,
+      "claim_b": 13
+     },
+     {
+      "text_a": "BERT_BASE的总参数量为110M",
+      "text_b": "BERT_LARGE的总参数量为340M",
+      "confidence": 0.848,
+      "claim_a": 8,
+      "claim_b": 9
+     }
+    ]
+   },
+   {
+    "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+    "tag": "core_answer",
+    "pairs": [
+     {
+      "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+      "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.8",
+      "confidence": 1.0,
+      "claim_a": 1,
+      "claim_b": 2
+     },
+     {
+      "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+      "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的41.8 BLEU分数为单模型维度的新最优成绩",
+      "confidence": 0.851,
+      "claim_a": 1,
+      "claim_b": 3
+     }
+    ]
+   },
+   {
+    "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+    "tag": "gen",
+    "pairs": [
+     {
+      "text_a": "基础版Transformer（base model）在WMT 2014英德翻译任务上的BLEU得分为27.3",
+      "text_b": "大型版Transformer（big model）在WMT 2014英德翻译任务上的BLEU得分为28.4",
+      "confidence": 0.897,
+      "claim_a": 0,
+      "claim_b": 1
+     }
+    ]
+   },
+   {
+    "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+    "tag": "compare",
+    "pairs": [
+     {
+      "text_a": "《Attention Is All You Need》提出的big版Transformer模型在WMT 2014英德翻译任务上取得28.4的BLEU分数",
+      "text_b": "《Attention Is All You Need》提出的base版Transformer模型在WMT 2014英德翻译任务上的BLEU分数为27.3",
+      "confidence": 0.923,
+      "claim_a": 0,
+      "claim_b": 3
+     }
+    ]
+   },
+   {
+    "question": "训练用了什么 GPU、多少块、多久？",
+    "tag": "rubric",
+    "pairs": [
+     {
+      "text_a": "base模型累计完成100000步训练。",
+      "text_b": "big模型累计完成300000步训练。",
+      "confidence": 0.815,
+      "claim_a": 3,
+      "claim_b": 6
+     }
+    ]
+   },
+   {
+    "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+    "tag": "core_answer",
+    "pairs": [
+     {
+      "text_a": "基础版Transformer（base model）在WMT 2014英德翻译任务上的BLEU得分为27.3",
+      "text_b": "大型版Transformer（big model）在WMT 2014英德翻译任务上的BLEU得分为28.4",
+      "confidence": 0.897,
+      "claim_a": 0,
+      "claim_b": 1
+     }
+    ]
+   },
+   {
+    "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
+    "tag": "core_abstain",
+    "pairs": [
+     {
+      "text_a": "Transformer基础模型在该硬件上的总训练时长为12小时。",
+      "text_b": "Transformer大模型在该硬件上的总训练时长为3.5天。",
+      "confidence": 0.897,
+      "claim_a": 1,
+      "claim_b": 2
+     }
+    ]
+   }
+  ]
+ },
+ "polarity": {
+  "claims": 716,
+  "negative": 195,
+  "negative_ratio": 0.272,
+  "nonneg_only_count": 3,
+  "nonneg_only_samples": [
+   "实验观测结果显示，dropout对避免模型过拟合非常有帮助。",
+   "不少注意力头会表现出与句子句法、语义结构相关的行为。",
+   "实验观测结果显示，dropout对避免模型过拟合非常有帮助。"
+  ]
+ },
+ "claim_ids": {
+  "groups": 604,
+  "collisions": 0,
+  "samples": []
+ },
+ "compare_cells": {
+  "archive_provenance": 0.8,
+  "archive_failed": [
+   {
+    "chunk_id": "c_4e67f81e13de",
+    "label": "P1",
+    "coverage": 0.282
+   },
+   {
+    "chunk_id": "c_143f895c794e",
+    "label": "P2",
+    "coverage": 0.202
+   }
+  ],
+  "replay": [
+   {
+    "chunk_id": "c_4e67f81e13de",
+    "paper_id": "p_5e84333e8e1d",
+    "label": "P1",
+    "old_quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
+    "old_coverage": 0.282,
+    "new_quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
+    "new_coverage": 0.282,
+    "pass": false,
+    "has_table_prefix": true,
+    "fallback": true,
+    "cell_anchor_fallback": true
+   },
+   {
+    "chunk_id": "c_143f895c794e",
+    "paper_id": "p_eb4a1c1f12c6",
+    "label": "P2",
+    "old_quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+    "old_coverage": 0.202,
+    "new_quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+    "new_coverage": 0.202,
+    "pass": false,
+    "has_table_prefix": true,
+    "fallback": true,
+    "cell_anchor_fallback": true
+   }
+  ]
+ },
+ "number_not_in_evidence": {
+  "questions": 34,
+  "numbers": 47,
+  "questions_by_tag": {
+   "gen": 3,
+   "replay": 10,
+   "compare": 2,
+   "rubric": 1,
+   "core_answer": 18
+  },
+  "claims_with_unverified_numbers_after_judge": 46,
+  "unverified_number_tokens_after_judge": 54
+ }
+}
