@@ -84,6 +84,8 @@
   "eval_judge_model",
   "verification_manifest",
   "claims_graph",
+  "answer_conflict_detect",
+  "memory_conflict_detect",
   "citation_match_mode",
   "chunk_context_mode",
   "figure_vector_mode",
@@ -122,6 +124,10 @@
   "answer_cache_ttl_s": {
    "default": 86400,
    "type": "<class 'int'>"
+  },
+  "answer_conflict_detect": {
+   "default": true,
+   "type": "<class 'bool'>"
   },
   "api_port": {
    "default": 8000,
@@ -334,6 +340,10 @@
   "long_doc_sync_pages": {
    "default": 120,
    "type": "<class 'int'>"
+  },
+  "memory_conflict_detect": {
+   "default": false,
+   "type": "<class 'bool'>"
   },
   "memory_event_warm_enabled": {
    "default": false,

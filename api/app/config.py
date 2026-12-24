@@ -210,6 +210,12 @@ class Settings(BaseSettings):
     # V2（纵向拓展方针）：论断图谱沉淀开关。answer 产物校验完成后把 claims 写入
     # claims/claim_evidence/claim_edges（只做展示/审计/冲突，不进检索）；关=零写入。
     claims_graph: bool = True
+    # V3 回答内冲突检测（F1 修复一轮）：保守规则（模板相同 + 单数值位不同）；关=不调
+    # detect_conflicts、无对应 guardrail、final 无 conflicts 字段。
+    answer_conflict_detect: bool = True
+    # V8 记忆×论文冲突检测（F1/G4）：本轮默认关（记忆文本措辞自由，模板完全相同几乎不
+    # 触发；G4 金标过线才改默认）——关=不调 detect_memory_conflicts、无 guardrail/字段。
+    memory_conflict_detect: bool = False
     # 深挖工程 1a.3：参考文献连边消歧档位（legacy=旧规则 / strict=基id+归一标题 /
     # fuzzy=strict+唯一最优相似度）；默认 fuzzy，legacy 可回退复现旧边集
     citation_match_mode: str = "fuzzy"

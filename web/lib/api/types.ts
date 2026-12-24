@@ -92,7 +92,7 @@ export interface FinalEvent {
   time_check?: { outside: string[]; undated: string[] };   // 引用后验（E# 级）
   // V1 校验总线：本轮回答的证据清单 id（GET /api/artifacts/{id}/manifest 导出 .evidence.json）
   artifact_id?: string;
-  // V3 冲突并列：证据间数值/结论不一致（规则口径 source=rule；双方论断与证据定位）
+  // V3 数值不一致：同主体同指标同模板、单数值位不同（规则口径 source=rule；并列呈现待核对）
   conflicts?: {
     claim_a: number; claim_b: number;
     text_a: string; text_b: string;

@@ -11,6 +11,7 @@
   "app.agents.nodes",
   "app.agents.nodes.fuse",
   "app.agents.nodes.recover",
+  "app.agents.nodes.responder",
   "app.agents.nodes.router",
   "app.agents.runner",
   "app.agents.specialists",
@@ -85,8 +86,8 @@
   "app.verification.manifest",
   "app.verification.models"
  ],
- "n_imports": 84,
- "n_string_refs": 20,
+ "n_imports": 85,
+ "n_string_refs": 21,
  "string_refs": [
   "app.agents.graph:build_graph",
   "app.agents.insights.common",
@@ -106,6 +107,7 @@
   "app.rag.indexing.refresh_media_chunks",
   "app.rag.media_desc.ensure_figure_descs",
   "app.rag.media_desc.ensure_formula_reads",
+  "app.rag.sufficiency.detect_conflicts",
   "app.rag.version_diff.load_docir_for",
   "app.ratelimit.time.monotonic"
  ]

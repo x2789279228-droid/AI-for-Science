@@ -4,7 +4,7 @@
 事项）：检出冲突时并列 `[M#]` 与 `[E#]` 并给时间戳，裁决权在用户/人工。
 
 detect_memory_conflicts：确定性规则——记忆事件内容 vs 论文论断复用 V2
-rule_relation（同主体同指标数值不一致 → contradicts）；事件 origin（user/literature）
+rule_relation（保守版：模板完全相同 + 单数值位不一致 → contradicts）；事件 origin（user/literature）
 如实随冲突入册（「用户决定 vs 论文结论」的区分依据）；LLM 语义冲突档未启用
 （source 如实标 rule）；改述/数值相同不误报（replicates 不是冲突）。
 
@@ -36,10 +36,9 @@ def detect_memory_conflicts(memory_events: list[dict],
         return conflicts
     for ev, c in combinations_bucket(evs, cls):
         mem_text = _label_strip(str(ev.get("content") or ""))
-        # 记忆域阈值放宽（0.70）：记录性措辞噪声大——同主体门控与「数值不同」条件
-        # 不变，改述（数值相同）不会误报（V8 验收：改述误报 ≤1 由该条件结构性保证）
-        rel = rule_relation(mem_text, str(c.get("text") or ""),
-                            sim_conflict=0.70, sim_replicate=0.90)
+        # F1 修复一轮：V8 的 0.70 阈值撤回，回到默认口径（保守版模板相同 + 单数值位不同；
+        # sim_conflict 已不参与 contradicts）。
+        rel = rule_relation(mem_text, str(c.get("text") or ""))
         if rel is None or rel.get("relation") != "contradicts":
             continue
         s = (c.get("support") or [{}])[0]

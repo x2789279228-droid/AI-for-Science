@@ -47,13 +47,14 @@ def test_claim_id_deterministic():
 
 def test_rule_relation_conflict_and_replicate():
     a = "模型在 ImageNet 上达到 88.55% 的准确率"
-    b = "模型在 ImageNet 上达到 90.10% 的准确率"   # 数值不一致
-    c = "模型在 ImageNet 上达到 88.55% 的准确率"   # 数值一致（改述也归 replicate）
+    b = "模型在 ImageNet 上达到 90.10% 的准确率"   # 同模板单数值位不同
+    c = "模型在 ImageNet 上达到 88.55% 准确率"     # 改述（数值相同、模板不同、sim≥0.9）
     rel_ab = rule_relation(a, b)
     rel_ac = rule_relation(a, c)
     assert rel_ab is not None and rel_ab["relation"] == "contradicts"
     assert rel_ab["relation_source"] == "rule"
     assert rel_ac is not None and rel_ac["relation"] == "replicates"
+    assert rule_relation(a, a) is None, "同一条论断不产出关系"
 
 
 def test_rule_relation_unrelated_is_none():
@@ -187,3 +188,54 @@ def test_claim_id_for_raw_text_polarity():
     b = claim_id_for(normalize_claim_text("dropout prevents overfitting"),
                      raw_text="dropout prevents overfitting")
     assert a != b
+
+
+# ---- F1 保守冲突规则（模板相同 + 单数值位不同）----
+
+def test_conservative_conflict_rejections():
+    pairs = [
+        # base/big、BERT_BASE/LARGE、ByteNet/GNMT：不同主体
+        ("Transformer base 的参数量为 65M", "Transformer big 的参数量为 213M"),
+        ("BERT base 的参数量为 110M", "BERT large 的参数量为 340M"),
+        ("ByteNet 在 EN-DE 上达到 23.75 BLEU", "GNMT 在 EN-DE 上达到 24.6 BLEU"),
+        # 同主体不同条件（embedding 维度也变）
+        ("embedding 64 得到 10M", "embedding 128 得到 12M"),
+        # 数值等价（百分号换算）
+        ("模型达到 88.55% 准确率", "模型达到 0.8855 准确率"),
+        # 改了措辞（模板不同）→ 不产 contradicts
+        ("模型在 ImageNet 上达到 88.55% 的准确率", "模型在 ImageNet 上的准确率为 90.10%"),
+        # 极性不同
+        ("该方法降低误差 5%", "该方法未降低误差 8%"),
+        # 版本/型号差异（数字紧贴字母留在模板）
+        ("GPT-3 有 175B 参数", "GPT-4 有 175B 参数"),
+        # 同模板数值全等 → 同一条论断
+        ("BERT base 的参数量为 110M", "BERT base 的参数量为 110M"),
+    ]
+    for a, b in pairs:
+        rel = rule_relation(a, b)
+        assert not (rel and rel["relation"] == "contradicts"), (a, b, rel)
+
+
+def test_conservative_conflict_accepts_same_template_single_number():
+    rel = rule_relation("BERT base 的参数量为 110M", "BERT base 的参数量为 220M")
+    assert rel is not None and rel["relation"] == "contradicts"
+    assert rel["relation_source"] == "rule"
+    rel2 = rule_relation("方法 A 在 ImageNet 上准确率为 82%",
+                         "方法 A 在 ImageNet 上准确率为 88.55%")
+    assert rel2 is not None and rel2["relation"] == "contradicts"
+
+
+def test_conservative_conflict_multiple_number_diff_is_condition():
+    rel = rule_relation("模型在 batch 32 上训练 10 天", "模型在 batch 64 上训练 20 天")
+    assert rel is None, "两个数值位不同 = 条件不同，不判矛盾"
+
+
+def test_conservative_conflict_paraphrase_same_number_replicates():
+    a = "模型在 ImageNet 上达到 88.55% 的准确率"
+    b = "模型在 ImageNet 上达到 88.55% 准确率"
+    rel = rule_relation(a, b)
+    assert rel is not None and rel["relation"] == "replicates"
+    # sim_conflict 参数保留但不再开启旧宽松口径：改述模板不同 → 不判 contradicts
+    rel_old = rule_relation("模型在 ImageNet 上的准确率为 10%",
+                            "模型在 ImageNet 上准确率达到 20%", sim_conflict=0.70)
+    assert not (rel_old and rel_old["relation"] == "contradicts")

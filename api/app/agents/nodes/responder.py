@@ -513,12 +513,12 @@ def responder_node(state: AgentState, config=None) -> dict:
     # V7 读数护栏：VLM 读数未经佐证不得进入答案（纯规则，零 LLM；命中降 needs_check）
     claims, readout_guards = figure_readout_guard(answer, claims, eid_map_claims)
     guardrails += readout_guards
-    conflicts = detect_conflicts(claims)
+    conflicts = detect_conflicts(claims) if settings.answer_conflict_detect else []
     # V8 记忆冲突治理：时间线记忆 vs 论文论断的确定性冲突——并列 [M#]/[E#] 与
     # 时间戳，裁决权在用户（不静默取一边）。build_memory_block 只注入本人陈述
-    # （origin=user），时间戳随锚点携带。
+    # （origin=user），时间戳随锚点携带。F1：开关默认关（关 = 不调检测/无 guardrail/无字段）。
     memory_conflicts: list = []
-    if m_anchors:
+    if m_anchors and settings.memory_conflict_detect:
         memory_ev = [{"id": a.get("memory_id"), "content": a.get("content"),
                       "origin": "user", "t_valid_from": a.get("ts"), "ts": a.get("ts")}
                      for a in m_anchors.values()]

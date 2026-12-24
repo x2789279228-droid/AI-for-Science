@@ -128,7 +128,7 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
         <span className="badge warn" title={`证据间数值/结论不一致（规则口径，非裁决）：\n${
           final.conflicts!.map((c) => `· ${c.text_a} [${c.evidence_a?.eid ?? ""}]\n  vs ${c.text_b} [${c.evidence_b?.eid ?? ""}]`).join("\n")
         }\n规则口径 source=${final.conflicts![0].source ?? "rule"}，不作孰对孰错裁决`}>
-          <AlertCircle size={12} />文献不一致 ×{final.conflicts!.length}（并列呈现，未取一边）
+          <AlertCircle size={12} />数值不一致 ×{final.conflicts!.length}（并列呈现，待核对）
         </span>
       )}
       {(final.memory_conflicts?.length ?? 0) > 0 && (

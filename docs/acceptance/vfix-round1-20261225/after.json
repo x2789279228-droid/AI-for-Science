@@ -1,0 +1,92 @@
+{
+ "time": "2026-12-25 00:16:38",
+ "eval": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full\\eval_gold.json",
+ "n_questions": 138,
+ "conflicts": {
+  "pairs": 1,
+  "questions": 1,
+  "per_question": [
+   {
+    "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+    "tag": "core_answer",
+    "pairs": [
+     {
+      "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+      "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.8",
+      "confidence": 1.0,
+      "claim_a": 1,
+      "claim_b": 2
+     }
+    ]
+   }
+  ]
+ },
+ "polarity": {
+  "claims": 716,
+  "negative": 176,
+  "negative_ratio": 0.246,
+  "nonneg_only_count": 0,
+  "nonneg_only_samples": []
+ },
+ "claim_ids": {
+  "groups": 604,
+  "collisions": 0,
+  "samples": []
+ },
+ "compare_cells": {
+  "archive_provenance": 0.8,
+  "archive_failed": [
+   {
+    "chunk_id": "c_4e67f81e13de",
+    "label": "P1",
+    "coverage": 0.282
+   },
+   {
+    "chunk_id": "c_143f895c794e",
+    "label": "P2",
+    "coverage": 0.202
+   }
+  ],
+  "replay": [
+   {
+    "chunk_id": "c_4e67f81e13de",
+    "paper_id": "p_5e84333e8e1d",
+    "label": "P1",
+    "old_quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
+    "old_coverage": 0.282,
+    "new_quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
+    "new_coverage": 0.282,
+    "pass": false,
+    "has_table_prefix": true,
+    "fallback": true,
+    "cell_anchor_fallback": true
+   },
+   {
+    "chunk_id": "c_143f895c794e",
+    "paper_id": "p_eb4a1c1f12c6",
+    "label": "P2",
+    "old_quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+    "old_coverage": 0.202,
+    "new_quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
+    "new_coverage": 0.202,
+    "pass": false,
+    "has_table_prefix": true,
+    "fallback": true,
+    "cell_anchor_fallback": true
+   }
+  ]
+ },
+ "number_not_in_evidence": {
+  "questions": 34,
+  "numbers": 47,
+  "questions_by_tag": {
+   "gen": 3,
+   "replay": 10,
+   "compare": 2,
+   "rubric": 1,
+   "core_answer": 18
+  },
+  "claims_with_unverified_numbers_after_judge": 46,
+  "unverified_number_tokens_after_judge": 54
+ }
+}
