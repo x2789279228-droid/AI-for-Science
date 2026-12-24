@@ -5,7 +5,7 @@
 **结论：到停止线（06:30）为止，阶段 0（离线基线）与阶段 1（五项修复 F1–F5）已完成并逐项本地提交；阶段 2（G1–G5 金标）、阶段 3（S1–S7 横向补齐）与阶段 4 的 LLM 真跑（R3/R4）未做，如实登记为未完成。** 分支 `fix/vertical-round1-20261225`，基于 `perf/round1-20261223`（59c75958）；未合并、未 push、未 rebase 主线。
 
 - 分支：`fix/vertical-round1-20261225`
-- 提交范围：`f5be3912..HEAD`（12 个本地提交：阶段 0/1 各一项一提交带测试，末尾两个为本交接文件补充）
+- 提交范围：`f5be3912..HEAD`（阶段 0/1 各一项一提交带测试；完整清单见 `git log --oneline perf/round1-20261223..HEAD`，末尾若干提交为本交接文件的补充订正）
   - `f5be3912` 基线脚本 `eval_vfix_replay.py` + `before.json`
   - `a46004b4` F5 第 1/2 小点：数值归一（小数点/百分号保留）+ 极性边界与非否定词掩码
   - `2e210fa8` F1：冲突规则保守版 + `answer_conflict_detect`/`memory_conflict_detect` 开关 + 前端中性文案
@@ -15,9 +15,7 @@
   - `2d4add60` F4：V6 定向改写句级定位（不追加标记）+ 节级落库 + 起草租约 409 + 每节 seal `writing_section`
   - `ae7c048d` `after.json`（修后离线重放）
   - `e1cda791` `SUMMARY.md` 脚本渲染 + `R1_checks.txt`
-  - `cd82cbaf` 本交接文件 `HANDOFF.md`
-  - `bf29088c` 本交接文件补全（提交范围 / 临时目录说明）
-  - `fd8af2ab` 本交接文件提交数订正
+  - `cd82cbaf` 起的末尾若干提交：本交接文件 `HANDOFF.md` 及其订正（`git log --oneline -- docs/acceptance/vfix-round1-20261225/HANDOFF.md` 可列全）
 
 ## 2. 修前 / 修后对照（只引用 before.json、after.json）
 
