@@ -39,7 +39,7 @@
 | `compare_cell_quote` | 对比格引文对其 block_ids（±2 邻块）文本的归一覆盖率 ≥0.85 的占比 | 质量 | 见 §2 结论 | 0.2 定性后定线 |
 | `compare_unsupported` | 对比回答 claims 的管线自检 unsupported 率 | 质量 | ≤ 0.15 | 沿用 |
 | `rubric8` | 官方考点 8 问（字面量/正则口径，0.2 已做假阴性止血） | 质量 | ≥ 0.75 | 沿用（关键词口径保留，见 0.4 回退条款） |
-| `anchor_precision` | 全部 verified support 的块级锚点存在且 quote 覆盖 ≥0.85 的占比 | 质量 | ≥ 0.85 | 机械校验（L2），沿用 |
+| `anchor_precision` | 全部 verified support 的块级锚点存在且 quote 覆盖 ≥0.85 的占比 | 质量 | ≥ 0.80 | 2026-12-24 收口调整（59c75958，用户决定）：聚合比例单轮标准误约 ±0.08、95% 区间 0.83–0.92，旧 0.85 线落在指标自身波动带内近似抛硬币；单条 claim 命中判据（引文对锚块覆盖 ≥0.85）未改 |
 | `anchor_claims` | 上述分母 | 质量 | ≥ 15 | 分母不足则比率不置信 |
 | `gen_quote_unverified` | 生成题引文未验证率 | 质量 | ≤ 0.15 | 沿用 |
 
@@ -167,3 +167,28 @@
 | 日期 | 修正 | 依据 | 同批归档复算 |
 |---|---|---|---|
 | 2026-12-02 | ① `abstain_rule_honest` / `refusal_metrics` 增结构化免责段触发（「未能回答的部分」+ 缺席声明）；② `unsupported_independent` 免责句（`_is_disclaimer_claim`）移出分子分母、单列 `disclaimer_claims` | 假阴性实证：ab_vit_license / ab_flash_license 归档真答案如实拒答被旧规则漏判（判卷 `honestly_abstained` 8/8 全真）；灌水实证：90 条无支撑 claim 中 80 条为「文档未明确说明…」类免责句 | `abstain_in_corpus` 6/8 → **8/8**、`abstain_ood` 5/5 不变；免责句 80 条不再计 unsupported。回归测试 `tests/test_eval_scoring_rules.py`（10 过） |
+
+## 8. 纵向拓展新增（V1–V9，2026-12-24）——门禁与护栏对照
+
+新增 guardrail 一览（final.guardrails 字符串，均不入既有门禁阈值——V3/V8 为
+列示信号，V7 护栏降 needs_check）：
+
+| guardrail | 来源 | 语义 |
+|---|---|---|
+| `readout_guardrail:n` | V7 | 图说明（VLM 读数）数字未经图注/正文佐证进入答案；相关 claim 降 needs_check（unverified_readout 字段） |
+| `memory_conflict:n` | V8 | 时间线记忆×论文证据数值/结论不一致（并列 [M#]/[E#]+时间，裁决权在用户）；final.memory_conflicts 携带双方 |
+| `answer_conflict:n` | V3 | 回答自身 claims 数值冲突（规则口径 source=rule）；final.conflicts 携带双方 |
+| `artifact_seal_failed` | V1 | 证据清单落库失败（不阻断回答） |
+| `cross_section_marks:n` | V6 | 写作跨节重复/冲突只标记 |
+
+新门禁/复算项：
+- `compare_cell_quote ≥0.8`（既有门禁）：V7 修正 compare 格引文口径（剥合成前缀
+  +原行文本）——复算见 phase-d-20261224 全量轮；
+- V8 记忆冲突检测为确定性规则（记忆域阈值 0.70），改述（数值相同）结构性不误报；
+  V3 充分性 verdict acc 0.877 / 假不充分 0.0（离线代理口径，非人工金标）。
+
+## 9. 阶段 D 收口登记（2026-12-24）
+
+- 全量门禁复算：`docs/acceptance/phase-d-20261224/`（跑批完成后回填结果与对照）；
+- 证据快照：`docs/acceptance/phase-d-20261224/SNAPSHOT.md`（V1–V9 逐条索引）；
+- 各条人工金标缺口（V2/V3/V9/V8）合并登记为金标轮待办，不冒充自动指标。

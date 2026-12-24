@@ -1,0 +1,206 @@
+[isolate] SCHOLAR_DATA_DIR → ..\docs\acceptance\phase-d-20261224\_isolated
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+[32m2026-12-24 12:39:59.147[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓ r1/r10:1 How many GPUs were the base models trained
+[32m2026-12-24 12:39:59.748[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 How long did the big model train for?
+[32m2026-12-24 12:40:00.287[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What BLEU score did the big model achieve 
+[32m2026-12-24 12:40:00.841[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What attention mechanism computes in const
+[32m2026-12-24 12:40:01.415[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 Which optimizer was used?
+[32m2026-12-24 12:40:01.985[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r2/r10:2 What learning rate schedule was applied?
+[32m2026-12-24 12:40:02.555[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What is the dropout applied to the sum of 
+[32m2026-12-24 12:40:03.204[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 How many encoder and decoder layers?
+[32m2026-12-24 12:40:03.825[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✗+s r0/r10:0 What is the model dimension d_model?
+[32m2026-12-24 12:40:04.376[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r2/r10:2 Which regularization prevented overfitting
+[32m2026-12-24 12:40:04.971[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 注意力机制是怎么计算的？
+[32m2026-12-24 12:40:05.556[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 训练用了多少块 GPU？
+[32m2026-12-24 12:40:06.155[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+[32m2026-12-24 12:40:06.710[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 编码器和解码器各有几层？
+[32m2026-12-24 12:40:07.282[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 使用了什么优化器？
+  [CORE-R] ✓+s r1 [single_hop] How many GPUs were the base models trained o
+  [CORE-R] ✓+s r3 [single_hop] How long did the big model train for?
+  [CORE-R] ✓+s r2 [single_hop] What BLEU score did the big model achieve on
+  [CORE-R] ✓+s r1 [single_hop] What attention mechanism computes in constan
+  [CORE-R] ✓+s r1 [single_hop] Which optimizer was used?
+  [CORE-R] ✓+s r2 [single_hop] What learning rate schedule was applied?
+  [CORE-R] ✓+s r1 [single_hop] What is the dropout applied to the sum of em
+  [CORE-R] ✓+s r1 [single_hop] How many encoder and decoder layers?
+  [CORE-R] ✗ r0 [single_hop] What is the model dimension d_model?
+  [CORE-R] ✗ r10 [single_hop] Which regularization prevented overfitting?
+  [CORE-R] ✗ r0 [single_hop] 注意力机制是怎么计算的？
+  [CORE-R] ✓+s r1 [single_hop] 训练用了多少块 GPU？
+  [CORE-R] ✓+s r1 [single_hop] 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+  [CORE-R] ✓+s r1 [single_hop] 编码器和解码器各有几层？
+  [CORE-R] ✓+s r1 [single_hop] 使用了什么优化器？
+[32m2026-12-24 12:40:08.126[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r4 [single_hop] BERT-Base 有多少参数？
+[32m2026-12-24 12:40:08.775[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [single_hop] RoBERTa 后期实验用多大的批（序列数）训练？
+[32m2026-12-24 12:40:09.334[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] How many parameters does GPT-3 have?
+[32m2026-12-24 12:40:09.917[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Longformer 把位置嵌入扩展到支持多长的序列？
+[32m2026-12-24 12:40:10.509[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [single_hop] ViT 如何把图像输入送进 Transformer？
+[32m2026-12-24 12:40:11.042[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [table] What BLEU score did the big Transformer achi
+[32m2026-12-24 12:40:11.578[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [table] What is GPT-3's zero-shot accuracy on LAMBAD
+[32m2026-12-24 12:40:12.549[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [table] What is the SST-2 dev accuracy of BERT_BASE 
+[32m2026-12-24 12:40:13.139[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [table] RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多
+[32m2026-12-24 12:40:13.675[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [table] ALBERT-base 的参数量是多少？
+[32m2026-12-24 12:40:14.266[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [table] What is the fitted critical model size Nc in
+[32m2026-12-24 12:40:14.919[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] 论文为什么对点积注意力做缩放？不缩放会发生什么？
+[32m2026-12-24 12:40:15.466[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [multi_hop] 解码器如何防止位置看到后续位置？这保证了什么？
+[32m2026-12-24 12:40:16.128[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？
+[32m2026-12-24 12:40:16.704[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r7 [multi_hop] RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？
+[32m2026-12-24 12:40:17.327[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r4 [multi_hop] GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？
+[32m2026-12-24 12:40:17.874[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [multi_hop] ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token
+[32m2026-12-24 12:40:18.455[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少
+[32m2026-12-24 12:40:19.053[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？
+[32m2026-12-24 12:40:19.607[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [compare] 对比这两篇论文的预训练目标与上下文表示方式的核心差异
+[32m2026-12-24 12:40:20.150[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r6 [compare] 对比 BERT 与 RoBERTa 在下一句预测（NSP）任务上的取舍
+[32m2026-12-24 12:40:20.726[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [compare] 对比 Longformer 与 BigBird 的长序列注意力机制
+[32m2026-12-24 12:40:21.318[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r4 [paraphrase] How many accelerator chips did training the 
+[32m2026-12-24 12:40:21.873[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [paraphrase] What score did the biggest model obtain on t
+[32m2026-12-24 12:40:22.474[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [paraphrase] 论文使用的那种自适应一阶优化算法叫什么名字？
+[32m2026-12-24 12:40:23.040[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [paraphrase] 模型每个位置的向量表示维度是多少？
+[32m2026-12-24 12:40:23.602[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [paraphrase] How does the step-size schedule evolve over 
+[32m2026-12-24 12:40:24.208[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [paraphrase] 编解码器各自堆叠了多少个相同的层？
+[32m2026-12-24 12:40:24.758[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Longformer 论文的图 1 对比了什么？
+[32m2026-12-24 12:40:25.316[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Longformer 图 2 展示了哪几种注意力模式的对比？
+[32m2026-12-24 12:40:25.881[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Longformer 图 3 里 LED 的效果随什么变化？
+[32m2026-12-24 12:40:26.446[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] BART 论文图 2 的噪声变换指什么？
+[32m2026-12-24 12:40:27.038[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] BART 图 3 展示了哪些下游微调方式？
+[32m2026-12-24 12:40:27.643[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [figure] ELECTRA 图 1 的结论是什么？
+[32m2026-12-24 12:40:28.222[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 2 概览了什么流程？
+[32m2026-12-24 12:40:28.827[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 4 对比了什么？
+[32m2026-12-24 12:40:29.490[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] UDL 教材图 1.2 讲的是什么问题类型？
+[32m2026-12-24 12:40:30.166[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [figure] UDL 图 1.4 讲的是什么？
+[32m2026-12-24 12:40:30.757[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [figure] UDL 图 1.5 概览了什么模型？
+[32m2026-12-24 12:40:31.427[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.7 的 Inpainting 示例做了什么？
+[32m2026-12-24 12:40:32.076[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.9 关于人脸变化提到了什么事实？
+[32m2026-12-24 12:40:32.667[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Attention 论文的模型架构图展示了什么结构？
+[32m2026-12-24 12:40:33.207[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] ViT 论文的架构图展示了什么？
+[32m2026-12-24 12:40:33.819[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [figure] GPT-3 论文的图展示了什么学习形式？
+[32m2026-12-24 12:40:34.396[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] 缩放点积注意力的公式是什么？
+[32m2026-12-24 12:40:34.967[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] ELECTRA 生成器的条件概率公式怎么写？
+[32m2026-12-24 12:40:35.614[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] ELECTRA 判别器的 sigmoid 输出公式怎么定义？
+[32m2026-12-24 12:40:36.231[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [formula] ELECTRA 论文里 MIM 目标函数的损失项公式是什么？
+[32m2026-12-24 12:40:36.769[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [formula] ELECTRA 的极小极大（min-max）目标公式是什么？
+[32m2026-12-24 12:40:37.467[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] ELECTRA 判别器损失对生成器参数的梯度公式怎么近似？
+[32m2026-12-24 12:40:38.247[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] Scaling Laws 里非嵌入参数的损失函数 L(N) 公式是什么？
+[32m2026-12-24 12:40:38.823[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] Longformer 复述的注意力公式是什么？
+[32m2026-12-24 12:40:39.378[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] Longformer 图 1 里 full self-attention 的运行时间具体
+[32m2026-12-24 12:40:39.963[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] UDL 图 1.9 的图注里说人脸大约有多少块肌肉？
+[32m2026-12-24 12:40:40.536[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？
+[32m2026-12-24 12:40:41.162[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] BART 图 2 的噪声变换一共有几种？
+[32m2026-12-24 12:40:41.700[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r6 [single_hop] Which optimizer does T5 use for fine-tuning?
+[32m2026-12-24 12:40:42.314[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [single_hop] What dataset is T5 pre-trained on before fin
+[32m2026-12-24 12:40:42.927[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 12:40:43.117[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+  [CORE-R] ✗ r0 [paraphrase] T5 的预训练语料叫什么名字？
+[32m2026-12-24 12:40:45.847[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [single_hop] What pre-training objective does XLNet propo
+[32m2026-12-24 12:40:46.417[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Which neural architecture does XLNet use as 
+[32m2026-12-24 12:40:47.007[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [paraphrase] XLNet 以哪个模型作为骨干网络？
+[32m2026-12-24 12:40:47.597[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [single_hop] Why is the learning-rate warm-up stage essen
+[32m2026-12-24 12:40:48.149[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Can the learning-rate warm-up stage be remov
+[32m2026-12-24 12:40:48.737[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [paraphrase] Pre-LN Transformer 训练时还需要学习率 warm-up 吗？
+[32m2026-12-24 12:40:49.369[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [single_hop] Which two novel techniques does DeBERTa intr
+[32m2026-12-24 12:40:49.984[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [single_hop] How are attention weights computed among wor
+[32m2026-12-24 12:40:50.567[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [paraphrase] DeBERTa 的双向量表示把哪两种信息解耦了？
+[32m2026-12-24 12:40:51.247[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Up to what parameter size were GPT-2 models 
+[32m2026-12-24 12:40:51.849[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 12:40:52.033[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+  [CORE-R] ✓+s r3 [single_hop] How does Megatron-LM parallelize transformer
+[32m2026-12-24 12:40:54.661[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 12:40:54.841[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+  [CORE-R] ✓+s r5 [paraphrase] Megatron-LM 研究的 BERT 模型最大参数规模是多少？
+[32m2026-12-24 12:40:57.536[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 31ms[0m
+[32m2026-12-24 12:40:57.679[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 12:40:57.864[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 12:41:00.407[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [REF] ✓ 今天天气怎么样？
+[32m2026-12-24 12:41:05.535[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 12:41:07.712[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 12:41:08.263[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [REF] ✓ 帮我写一首诗
+[32m2026-12-24 12:41:32.082[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 12:41:32.088[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+EXIT=127
