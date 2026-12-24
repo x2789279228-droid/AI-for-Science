@@ -369,3 +369,108 @@ def test_list_payload_carries_latest_parse_job(client, _clean):
     assert row["last_job"] == {"id": j2, "status": "error", "progress": 0.4,
                                "message": "RuntimeError: boom"}, \
         "未解析论文须带最近一次解析任务的状态与原因（刷新/重进页面后可见）"
+
+
+# ---------- 解析收尾不得覆盖用户改的标题（20261224 e2e ㊺ 实证） ----------
+
+_EXTRACTED = "Attention Is All You Need"   # 解析抽取出的标题（DocIR meta.title）
+_USER = "E2E 改名后的标题"
+
+
+def _uploaded(pid: str, filename: str = "e2e-mini-paper.pdf") -> None:
+    """按 upload_pdf 的口径造首次解析的行：标题取自文件名，meta_json 记 orig_filename。"""
+    from app.library.upload import title_from_filename
+
+    _paper(pid, title=title_from_filename(filename))
+    with db.tx() as c:
+        c.execute("UPDATE papers SET meta_json=? WHERE id=?",
+                  (json.dumps({"orig_filename": filename}, ensure_ascii=False), pid))
+
+
+def _title(pid: str) -> str:
+    return db.query("SELECT title FROM papers WHERE id=?", (pid,))[0]["title"]
+
+
+def _titles(pid: str) -> tuple[str, str]:
+    """(papers.title, DocIR meta.title)——两者在收尾后必须一致。"""
+    docir = json.loads((DOCIR_DIR / f"{pid}.json").read_text(encoding="utf-8"))
+    return _title(pid), docir["meta"]["title"]
+
+
+def _parse_with_extracted_title(monkeypatch, during_parse=None) -> None:
+    """解析桩：交出标题为 _EXTRACTED 的 DocIR；during_parse 在「解析进行中」被调用。"""
+    docir = _docir({"b1": "text one", "b2": "text two"})
+    docir["meta"]["title"] = _EXTRACTED
+
+    def parse(pdf_path, progress=None, paper_id="", cancel_check=None):
+        if during_parse:
+            during_parse()
+        return docir
+
+    monkeypatch.setattr(jobs, "parse_document", parse)
+
+
+def test_parse_finalize_sets_extracted_title(monkeypatch, _stub_pipeline, _clean):
+    """对照：没人改名 → 收尾照旧用抽取标题替换文件名标题。"""
+    pid = _pid()
+    _clean.append(pid)
+    _uploaded(pid)
+    job = db.create_job("parse", paper_id=pid)
+    _parse_with_extracted_title(monkeypatch)
+    jobs._run_parse(job, pid)
+    assert db.get_job(job)["status"] == "done", db.get_job(job)["message"]
+    assert _titles(pid) == (_EXTRACTED, _EXTRACTED)
+
+
+def test_rename_during_parse_is_kept(client, monkeypatch, _stub_pipeline, _clean):
+    """解析进行中改名：收尾不得用抽取标题冲掉它；DocIR meta.title 与族键同步为用户标题。"""
+    from app.rag import fingerprint
+
+    pid = _pid()
+    _clean.append(pid)
+    _uploaded(pid)
+    job = db.create_job("parse", paper_id=pid)
+
+    def rename() -> None:
+        r = client.patch(f"/api/papers/{pid}", json={"title": _USER})
+        assert r.status_code == 200, r.text
+
+    _parse_with_extracted_title(monkeypatch, during_parse=rename)
+    jobs._run_parse(job, pid)
+    assert db.get_job(job)["status"] == "done", db.get_job(job)["message"]
+    assert _titles(pid) == (_USER, _USER), "解析收尾把用户改的标题冲回了抽取标题"
+    # 无 arXiv 号的论文族键取自标题：须按最终（用户）标题算，与改名路由同口径
+    assert _fam(pid) == fingerprint.family_id("", _USER) != fingerprint.family_id("", _EXTRACTED)
+
+
+def test_rename_while_queued_is_kept(client, monkeypatch, _stub_pipeline, _clean):
+    """排队期间改名（任务还没开工）同样保留：批量上传后逐个改名是常见操作。"""
+    pid = _pid()
+    _clean.append(pid)
+    _uploaded(pid)
+    job = db.create_job("parse", paper_id=pid)
+    r = client.patch(f"/api/papers/{pid}", json={"title": _USER})     # 上传后、开工前
+    assert r.status_code == 200, r.text
+    _parse_with_extracted_title(monkeypatch)
+    jobs._run_parse(job, pid)
+    assert db.get_job(job)["status"] == "done", db.get_job(job)["message"]
+    assert _titles(pid) == (_USER, _USER)
+
+
+def test_reparse_title_baseline_is_job_start(monkeypatch, _stub_pipeline, _clean):
+    """重新解析的基线是开工时的标题：没人改名仍用新抽取结果替换；解析中改了名则保留。"""
+    old = "Fixlib Pipeline Paper"                 # 上一次解析写入的标题
+    for renamed, want in ((False, _EXTRACTED), (True, _USER)):
+        pid = _pid()
+        _clean.append(pid)
+        _paper(pid, title=old, docir_path=str(DOCIR_DIR / f"{pid}.json"))
+
+        def rename(pid: str = pid) -> None:
+            with db.tx() as c:
+                c.execute("UPDATE papers SET title=? WHERE id=?", (_USER, pid))
+
+        _parse_with_extracted_title(monkeypatch, during_parse=rename if renamed else None)
+        job = db.create_job("parse", paper_id=pid)
+        jobs._run_parse(job, pid)
+        assert db.get_job(job)["status"] == "done", db.get_job(job)["message"]
+        assert _titles(pid) == (want, want), "重新解析：未改名用新抽取结果，解析中改名保留"

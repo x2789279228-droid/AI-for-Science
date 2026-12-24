@@ -17,7 +17,7 @@ os.environ["DASHSCOPE_API_KEY"] = ""
 os.environ["MINERU_ENABLED"] = "off"       # 密闭环境固定走 PyMuPDF 主路，确定性断言
 os.environ["EMBEDDING_BACKEND"] = "off"
 
-from app.parsing import pipeline, quality
+from app.parsing import mineru_engine, pipeline, quality
 from app.parsing.mineru_engine import middle_to_docir
 from app.parsing.router import parse_document, probe_pdf, route
 from app.parsing.tables import html_table_to_rows, parse_md_table
@@ -103,6 +103,44 @@ def test_parse_document_scanned_honest_fallback(scanned_pdf):
     assert len(m["scanned_pages"]) == 3
     assert m.get("scanned_note") and "OCR" in m["scanned_note"]
     assert m["quality"]["scanned_ratio"] == 1.0
+
+
+# ---------- MinerU 零产出 → PyMuPDF 兜底（rc=0 但块全空，不抛异常） ----------
+
+def _stub_mineru(monkeypatch, pdf: Path, middle: dict) -> None:
+    """MinerU「可用」，且对任何输入都按给定 middle.json 交出 DocIR。"""
+    monkeypatch.setattr(mineru_engine, "available", lambda: True)
+    monkeypatch.setattr(mineru_engine, "parse", lambda *a, **k: middle_to_docir(middle, pdf))
+
+
+def test_mineru_zero_output_falls_back_to_pymupdf(vector_pdf, monkeypatch):
+    """零产出视同引擎失败：PyMuPDF 兜底出真内容，引擎与原因如实标注。"""
+    _stub_mineru(monkeypatch, vector_pdf, {"pdf_info": []})   # 2.5.4 整页丢块的真实形态
+    msgs: list[str] = []
+    docir = parse_document(vector_pdf, progress=lambda f, msg: msgs.append(msg))
+    m = docir["meta"]
+    assert m["parse_engine"] == "pymupdf" and m["fallback_reason"] == "mineru:empty"
+    assert docir["blocks"] and "parse_empty" not in m
+    assert any("零产出" in msg for msg in msgs)
+
+
+def test_mineru_zero_output_scanned_keeps_labels(scanned_pdf, monkeypatch):
+    """扫描件通道同样兜底：scanned/scanned_pages 标注照旧；兜底后仍无文本产出 → parse_empty
+    （PyMuPDF 只裁得出整页图，按既有口径图不计产出）。"""
+    _stub_mineru(monkeypatch, scanned_pdf, {"pdf_info": []})
+    docir = parse_document(scanned_pdf)
+    m = docir["meta"]
+    assert m["parse_engine"] == "pymupdf" and m["fallback_reason"] == "mineru:empty"
+    assert m["scanned"] is True and len(m["scanned_pages"]) == 3
+    assert m["parse_empty"] is True
+
+
+def test_mineru_nonempty_output_not_replaced(vector_pdf, monkeypatch):
+    """对照：MinerU 有产出就原样采用，不触发兜底。"""
+    _stub_mineru(monkeypatch, vector_pdf, _fake_middle())
+    docir = parse_document(vector_pdf)
+    assert docir["meta"]["parse_engine"] == "mineru" and docir["blocks"]
+    assert "fallback_reason" not in docir["meta"]
 
 
 def test_parse_document_long_streaming(long_pdf):

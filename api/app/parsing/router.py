@@ -5,7 +5,7 @@
   平均字符 >300 且图片占比 <0.6 → 原生通道（MinerU 开启则 MinerU，否则 PyMuPDF 快速路径）
   平均字符 <100 或图片占比 >0.6 → 扫描件通道（MinerU OCR / Qwen-VL 逐页 / 诚实标注兜底）
   100~300 灰区              → PyMuPDF 主路 + 无文本层页逐页 VLM 救援
-  任何引擎异常              → PyMuPDF 兜底（保证不空）
+  任何引擎异常              → PyMuPDF 兜底（保证不空；MinerU 零产出视同异常）
 
 parse_document() 是 jobs._run_parse 的唯一入口；DocIR schema 与既有下游完全兼容，
 meta 仅新增字段（parse_engine/parse_quality/scanned/long_doc/quality）。
@@ -161,12 +161,38 @@ def parse_document(pdf_path: str | Path, progress: ProgressCb | None = None,
     return docir
 
 
+def _has_content(docir: dict) -> bool:
+    return bool(docir["blocks"] or docir["tables"] or docir["figures"])
+
+
+def _mineru_or_fallback(pdf_path: Path, progress: ProgressCb,
+                        cancel_check: CancelCheck | None) -> dict:
+    """MinerU 主路；零产出（rc=0 但 blocks/tables/figures 全空）视同引擎失败 → PyMuPDF 兜底。
+
+    MinerU 2.5.4 对部分小 PDF：版面检测与 OCR 都有结果，后处理却把块整页丢弃，
+    middle.json 的 preproc_blocks 为空——不抛异常，parse_document 的 except 兜底接不到，
+    空 DocIR 就此交给下游，论文以 0 chunks 入库（20261224 e2e 夹具 mini.pdf 四次复现）。
+    兜底后仍无文本产出（如扫描件无文本层，PyMuPDF 只裁得出整页图）→ meta.parse_empty
+    如实标注，口径同 vlm_engine / longdoc：无文本块且无表即算空，图不计产出。
+    """
+    docir = mineru_engine.parse(pdf_path, progress=progress, cancel_check=cancel_check)
+    if _has_content(docir):
+        docir["meta"]["parse_engine"] = "mineru"
+        return docir
+    if progress:
+        progress(0.5, "MinerU 零产出 → PyMuPDF 兜底")
+    docir = pipeline.parse_pdf(pdf_path, progress=progress, cancel_check=cancel_check)
+    docir["meta"]["parse_engine"] = "pymupdf"
+    docir["meta"]["fallback_reason"] = "mineru:empty"
+    if not docir["blocks"] and not docir["tables"]:
+        docir["meta"]["parse_empty"] = True
+    return docir
+
+
 def _parse_native_or_gray(pdf_path: Path, probe: dict, decision: dict,
                           progress: ProgressCb, cancel_check: CancelCheck | None) -> dict:
     if decision["engine"] == "mineru":
-        docir = mineru_engine.parse(pdf_path, progress=progress, cancel_check=cancel_check)
-        docir["meta"]["parse_engine"] = "mineru"
-        return docir
+        return _mineru_or_fallback(pdf_path, progress, cancel_check)
     docir = pipeline.parse_pdf(pdf_path, progress=progress, cancel_check=cancel_check)
     docir["meta"]["parse_engine"] = "pymupdf"
     if decision["mode"] == "gray" and vlm_engine.available():
@@ -180,8 +206,7 @@ def _parse_native_or_gray(pdf_path: Path, probe: dict, decision: dict,
 def _parse_scanned(pdf_path: Path, probe: dict, progress: ProgressCb,
                    cancel_check: CancelCheck | None) -> dict:
     if mineru_engine.available():
-        docir = mineru_engine.parse(pdf_path, progress=progress, cancel_check=cancel_check)
-        docir["meta"]["parse_engine"] = "mineru"
+        docir = _mineru_or_fallback(pdf_path, progress, cancel_check)
         docir["meta"]["scanned_pages"] = list(range(probe["page_count"]))
         return docir
     if vlm_engine.available():

@@ -25,6 +25,7 @@ from ..rag.kg import build as kg_build
 from ..rag.metadata import extract_and_store_metadata
 from ..textutil import split_arxiv as _split_arxiv
 from .cleanup import purge_derived_rows, remove_paper_files
+from .upload import title_from_filename
 from .versions import _hit_cancel, _version_from_name
 
 
@@ -136,6 +137,30 @@ def _schedule_visual_index(paper_id: str) -> None:
         logger.warning(f"视觉向量回填排队失败（不阻塞 figure_desc）: {e}", module="visual")
 
 
+def _renamed_title(c, paper: dict, paper_id: str) -> str:
+    """解析期间用户改过名 → 返回用户标题，否则空串（收尾据此决定写哪个标题）。
+
+    基线取开工时读到的行（不随解析期间 meta_json 的改写而变）：
+    - 首次解析（尚无 docir_path）：入库时的文件名标题——排队期间的改名同样算数
+      （批量上传后逐个改名是常见操作，排队却可长达数十分钟）；
+    - 重新解析：开工时的标题——上一次的抽取结果允许被新结果替换。
+    须在写事务内调用并紧跟标题 UPDATE：读—判—写之间容不下另一次改名。
+    """
+    row = c.execute("SELECT title FROM papers WHERE id=?", (paper_id,)).fetchone()
+    if row is None:
+        return ""
+    cur = (row["title"] or "").strip()
+    if paper["docir_path"]:
+        base = (paper["title"] or "").strip()
+    else:
+        try:
+            meta = json.loads(paper["meta_json"] or "{}")
+        except ValueError:
+            meta = {}
+        base = title_from_filename(str((meta or {}).get("orig_filename", "")))
+    return cur if cur and cur != base else ""
+
+
 def _run_parse(job_id: str, paper_id: str) -> None:
     # 开工前先看取消：排队期间已请求取消的任务直接落 cancelled（下一行 running 会覆盖 cancel_requested）
     if _hit_cancel(job_id, "排队"):
@@ -242,13 +267,16 @@ def _run_parse(job_id: str, paper_id: str) -> None:
                            r.get("venue", ""), r.get("title_norm", "")))
 
         with db.tx() as c:
+            # 用户在解析期间改过名 → 标题以用户为准，抽取标题不覆盖
+            # （20261224 实证：上传后立刻改名，这里无条件 UPDATE 把它冲回抽取标题）
+            user_title = _renamed_title(c, paper, paper_id)
+            title = user_title or docir["meta"].get("title", "")
             if is_general:
                 # 普通文档：无 arXiv/版本治理——只写标题/页数/DocIR 路径，
                 # 显式清空 arxiv_id（首页正则误抓的编号不落入学术字段）
                 c.execute("UPDATE papers SET title=?, arxiv_id='', version='',"
                           " page_count=?, docir_path=? WHERE id=?",
-                          (docir["meta"].get("title", ""),
-                           docir["meta"].get("page_count", 0),
+                          (title, docir["meta"].get("page_count", 0),
                            str(DOCIR_DIR / f"{paper_id}.json"), paper_id))
             else:
                 # arxiv_id 存基础 id（剥离 vN）；版本号单独入 version 列（去重文案/版本演进用）
@@ -258,9 +286,22 @@ def _run_parse(job_id: str, paper_id: str) -> None:
                                        .get("orig_filename", ""))
                 c.execute("UPDATE papers SET title=?, arxiv_id=?, version=?, page_count=?, docir_path=?"
                           " WHERE id=?",
-                          (docir["meta"].get("title", ""), base_arxiv, ver,
+                          (title, base_arxiv, ver,
                            docir["meta"].get("page_count", 0),
                            str(DOCIR_DIR / f"{paper_id}.json"), paper_id))
+                if user_title:
+                    # 无 arXiv 号的论文族键取自标题：与改名路由同口径对齐
+                    c.execute("UPDATE papers SET family_id=? WHERE id=?",
+                              (fingerprint.family_id(base_arxiv, user_title), paper_id))
+        if user_title:
+            # 改名当时同步进 DocIR 的标题已被上面两次 write_docir 冲回抽取标题 → 回填；
+            # 其余同族成员的键按本篇标题算出来的，随族重建对齐（同 services.rename_paper）
+            docir["meta"]["title"] = user_title
+            write_docir(paper_id, docir)
+            if not is_general:
+                _jobs.rebuild_families()
+            logger.info(f"job {job_id}：解析期间已改名，收尾保留用户标题「{user_title[:40]}」",
+                        module="job")
 
         # 内容级去重先于置 done（官方用例 3.1：done 的瞬间 dedup_alert 必须已在；
         # P0-2 根因之二——旧顺序先 done 后去重，前端拿到 done 时预警尚不存在）

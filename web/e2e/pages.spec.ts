@@ -69,8 +69,11 @@ test("㊺ /library：上传 → 行出现 → 重命名 → 彻底删除", async
     Array<{ id: string; title?: string }>;
   const added = after.find((p) => !before.some((b) => b.id === p.id))!;
   // 行定位锚标题文本（上传即入列显示「解析中…」，不等解析终态——
-  // 开发机 MINERU=auto 走真 MinerU，解析时长不受本测试控制）。行根 = .row-item
-  const rowScope = page.locator(".row-item", { hasText: "e2e-mini-paper" }).last();
+  // 开发机 MINERU=auto 走真 MinerU，解析时长不受本测试控制）。行根 = .row-item。
+  // 锚同时认旧/新标题：保存一旦生效行文本即换新，只认旧标题的锚会落空
+  const NEW_TITLE = "E2E 改名后的标题";
+  const rowAnchor = /e2e-mini-paper|E2E 改名后的标题/;
+  const rowScope = page.locator(".row-item", { hasText: rowAnchor }).last();
   await expect(rowScope).toBeVisible({ timeout: 30_000 });
   // 行内重命名（解析未完成也可改）。进入重命名态后行内标题文本被 input 取代
   // （hasText 锚失效）——输入框有全局唯一 aria-label，直接用之。
@@ -78,28 +81,32 @@ test("㊺ /library：上传 → 行出现 → 重命名 → 彻底删除", async
   // PATCH 400）——重试环兜底（20261219 实证：繁忙队列下首次保存丢失）。
   let renamed = false;
   for (let attempt = 0; attempt < 3 && !renamed; attempt++) {
-    const rowNow = page.locator(".row-item", { hasText: "e2e-mini-paper" }).last();
+    const rowNow = page.locator(".row-item", { hasText: rowAnchor }).last();
     await rowNow.getByRole("button", { name: "重命名" }).click();
     const edit = page.getByLabel("修改标题");
     await expect(edit).toBeVisible({ timeout: 10_000 });
-    await edit.fill("E2E 改名后的标题");
+    await edit.fill(NEW_TITLE);
     await page
       .getByRole("button", { name: "保存" })
       .click({ timeout: 5_000 })
       .catch(() => {});
-    renamed = await page
-      .getByText("E2E 改名后的标题")
-      .first()
-      .isVisible({ timeout: 8_000 })
-      .catch(() => false);
+    // 保存是非乐观更新（PATCH 成功 → refresh 回来才回显）。isVisible 不等待：直接读
+    // 会把已生效的改名判成未生效，重试环再按旧标题找行就一直等到用例超时
+    // （20261224 实证：PATCH 200 后 isVisible 立刻读到 false）→ 以接口为准等标题落库
+    renamed = await expect.poll(async () => {
+      const j = (await (await page.request.get(`${API}/api/papers`)).json()).papers as
+        Array<{ id: string; title?: string }>;
+      return (j.find((p) => p.id === added.id)?.title ?? "").trim();
+    }, { timeout: 15_000 }).toBe(NEW_TITLE).then(() => true, () => false);
   }
   expect(renamed, "重命名三次尝试均未生效（UI 竞态超出重试预算）").toBe(true);
+  // 回显：refresh 回来后行按新标题出现（改名后行文本已变——按新标题重锚行）
+  const renamedRow = page.locator(".row-item", { hasText: NEW_TITLE }).last();
+  await expect(renamedRow).toBeVisible({ timeout: 15_000 });
   // 彻底删除（硬删，级联清文件/索引/任务）：确认对话框 → 标题离场 + API 404。
-  // 改名后行文本已变——按新标题重锚行
-  const renamedRow = page.locator(".row-item", { hasText: "E2E 改名后的标题" }).last();
   await renamedRow.getByRole("button", { name: "删除" }).click();
   await page.getByRole("button", { name: "彻底删除" }).click();
-  await expect(page.getByText("E2E 改名后的标题").first()).toBeHidden({ timeout: 15_000 });
+  await expect(page.getByText(NEW_TITLE).first()).toBeHidden({ timeout: 15_000 });
   await expect.poll(async () =>
     (await page.request.get(`${API}/api/papers/${added.id}`)).status(),
   { timeout: 15_000 }).toBe(404);

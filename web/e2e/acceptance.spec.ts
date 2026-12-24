@@ -666,9 +666,13 @@ test("㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层", 
   await page.goto("/chat");
   const card = page.getByTestId("memory-brief-card");
   await expect(card).toBeVisible({ timeout: 45_000 });   // 简报卡含 LLM 生成，时延抖动给足窗口
-  await card.getByTestId("memory-evidence-chip").filter({ hasText: "推翻" }).first().click();
+  // chip 文本 = 证据原文前 26 字：按种子里的实验结果原文定位。此前按「推翻」二字过滤，
+  // 而种子里并没有这两个字——只有库里另有含「推翻」的相关事件时才碰巧成立，
+  // 空库 / data-real 副本（记忆事件 0 条）必红（20261224 实证）
+  const evidence = "对抗攻击实验显示端到端种子模型 H 的精度大幅下降";
+  await card.getByTestId("memory-evidence-chip").filter({ hasText: evidence }).first().click();
   await expect(page.getByTestId("memory-loc-content")).toBeVisible();
-  await expect(page.getByTestId("memory-loc-content")).toContainText("推翻");
+  await expect(page.getByTestId("memory-loc-content")).toContainText(evidence);
   await expect(page.getByTestId("memory-open-conv")).toBeVisible();
 });
 

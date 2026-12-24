@@ -1,7 +1,7 @@
 """V2 · claim 落库：verify 产物 claims → 图谱节点/证据/关系（幂等 upsert）。
 
-只持久化真实回答（bus 侧 gate artifact_type=answer 且 thread_id 非空，评测跑批
-带 run_tag 的走独立开关）；去重两级：
+只持久化真实回答（bus 侧 gate：claims_graph 开关开、artifact_type=answer 且
+thread_id 非空——不区分评测跑批与生产，run_tag 不参与判定）；去重两级：
 - exact：id = sha1(text_norm|scope|polarity) 同 id 直接加 evidence；
 - near：同极性 + 长度过滤 + difflib ≥0.90 → claim_aliases 记账（method=near0.90），
   证据挂到 canonical 节点（同一 claim 换三种问法 → 1 节点 + 3 条 evidence）。
