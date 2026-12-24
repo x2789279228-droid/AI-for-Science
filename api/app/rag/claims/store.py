@@ -87,7 +87,7 @@ def upsert_claims(claims: list[dict], *, thread_id: str = "",
         norm = normalize_claim_text(text)
         pol = polarity_of(text)
         scope = _scope_of(c)
-        cid = claim_id_for(norm, scope, pol)
+        cid = claim_id_for(norm, scope, pol, raw_text=text)
         support = (c.get("support") or [{}])[0]
         chunk_id = str(support.get("chunk_id") or support.get("eid") or "")
         sup_paper = str(support.get("paper_id") or (pids[0] if pids else ""))

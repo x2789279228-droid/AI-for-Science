@@ -149,3 +149,41 @@ def test_conflicts_route_not_shadowed(fresh_db):
     r = client.get("/api/claims/conflicts")
     assert r.status_code == 200, f"/conflicts 被 /{{claim_id}} 吃掉：{r.status_code}"
     assert "conflicts" in r.json() and len(r.json()["conflicts"]) == 1
+
+
+# ---- F5 数值归一 + 极性边界（修前失败：5.0 与 50 同 ID；非常/未来判 negative）----
+
+def test_number_decimal_and_percent_preserved_in_id():
+    assert claim_id_for("BLEU 得分为 5.0") != claim_id_for("BLEU 得分为 50")
+    assert normalize_claim_text("BLEU 得分为 5.0") != normalize_claim_text("BLEU 得分为 50")
+    assert normalize_claim_text("准确率 88.55%") != normalize_claim_text("准确率 88.55")
+    assert normalize_claim_text("学习率 0.9，") == "学习率0.9"
+
+
+def test_polarity_non_negation_words_positive():
+    for t in ("该方法非常有效", "未来工作值得关注", "无论数据集大小都适用"):
+        assert polarity_of(t) == "positive", t
+
+
+def test_polarity_english_negation_boundaries():
+    for t in ("This method does not use recurrence.", "No significant difference was found.",
+              "The model isn't robust.", "Without extra data the result holds."):
+        assert polarity_of(t) == "negative", t
+    assert polarity_of("The model knows nothing about the note") == "positive"
+
+
+def test_canonical_number_equivalents():
+    from app.rag.claims.extract import canonical_number
+    assert canonical_number("5.0") == canonical_number("5")
+    assert canonical_number("1,000") == canonical_number("1000")
+    assert canonical_number("88.55%") == canonical_number("0.8855")
+    assert canonical_number("110M") == canonical_number("110000000")
+    assert canonical_number("0.50") == canonical_number("0.5")
+
+
+def test_claim_id_for_raw_text_polarity():
+    a = claim_id_for(normalize_claim_text("dropout does not prevent overfitting"),
+                     raw_text="dropout does not prevent overfitting")
+    b = claim_id_for(normalize_claim_text("dropout prevents overfitting"),
+                     raw_text="dropout prevents overfitting")
+    assert a != b
