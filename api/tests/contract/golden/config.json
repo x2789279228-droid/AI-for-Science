@@ -86,6 +86,7 @@
   "claims_graph",
   "answer_conflict_detect",
   "memory_conflict_detect",
+  "translation_fidelity_check",
   "citation_match_mode",
   "chunk_context_mode",
   "figure_vector_mode",
@@ -504,6 +505,10 @@
   "tracking_max_items": {
    "default": 30,
    "type": "<class 'int'>"
+  },
+  "translation_fidelity_check": {
+   "default": true,
+   "type": "<class 'bool'>"
   },
   "trust_proxy": {
    "default": false,

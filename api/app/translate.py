@@ -212,9 +212,11 @@ def _store(paper_id: str, block_id: str, lang: str, text: str, hash_: str, ok: b
             "fidelity_ok=excluded.fidelity_ok, alignment_json=excluded.alignment_json, "
             "created_at=excluded.created_at",
             (paper_id, block_id, lang, text, hash_, 1 if ok else 0,
-             _json.dumps((fidelity or {}).get("warnings", []), ensure_ascii=False),
+             (None if fidelity is None else
+              _json.dumps(fidelity.get("warnings", []), ensure_ascii=False)),
              None if fidelity is None else (1 if fidelity.get("fidelity_ok") else 0),
-             _json.dumps(alignment or {}, ensure_ascii=False), time.time()))
+             None if alignment is None else
+             _json.dumps(alignment, ensure_ascii=False), time.time()))
 
 
 # ---------- DocIR 读取 ----------
@@ -324,10 +326,17 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
                 with _translate_lock:
                     stats["format_bad"] += 1
             # V9 保真检查（纯规则零 LLM，≤20ms/块）：警告不阻断交付（format_ok 口径不动）
-            fidelity = check_fidelity(text, restored, terms)
-            alignment = align_sentences(text, restored)
-            _store(paper_id, bid, key, restored, src_hash(text), ok,
-                   fidelity=fidelity, alignment=alignment)
+            # F3：translation_fidelity_check 关 = 不算、不写三列（fidelity_json/fidelity_ok/
+            # alignment_json 保持 NULL——旧行口径）。
+            from .config import settings as _settings
+            if _settings.translation_fidelity_check:
+                fidelity = check_fidelity(text, restored, terms)
+                alignment = align_sentences(text, restored)
+                _store(paper_id, bid, key, restored, src_hash(text), ok,
+                       fidelity=fidelity, alignment=alignment)
+            else:
+                _store(paper_id, bid, key, restored, src_hash(text), ok,
+                       fidelity=None, alignment=None)
             with _translate_lock:
                 stats["done"] += 1
                 done, ok_flag = stats["done"], ok
@@ -387,32 +396,88 @@ def translate_selection(text: str, context: str = "", *, target_lang: str = "zh"
     return {"translation": out, "term_hit": terms[0] if terms else None, "ok": True}
 
 
+def _translation_row_view(r) -> dict:
+    """缓存行 → 读侧字典。F3：fidelity_ok/fidelity_json 暴露；旧行（NULL）保持 null。"""
+    import json as _json
+    view = {"text": r["text"], "format_ok": bool(r["format_ok"])}
+    row_keys = r.keys()
+    fid_ok = r["fidelity_ok"] if "fidelity_ok" in row_keys else None
+    fid_json = r["fidelity_json"] if "fidelity_json" in row_keys else None
+    view["fidelity_ok"] = None if fid_ok is None else bool(fid_ok)
+    if fid_json:
+        try:
+            view["fidelity_warnings"] = _json.loads(fid_json)
+        except (ValueError, TypeError):
+            view["fidelity_warnings"] = None
+    else:
+        view["fidelity_warnings"] = None
+    return view
+
+
 def cached_translations(paper_id: str, lang: str = "zh", mode: str = "academic") -> dict[str, dict]:
     """缓存译文读取：复合键行优先，zh|academic 无命中时回退 legacy "zh" 行（旧数据
     兼容）；两者都存在时复合键覆盖（同一块以新键重译过则以新译文为准）。"""
     key = cache_key(lang, mode)
     out: dict[str, dict] = {}
+    cols = "block_id, text, format_ok, fidelity_ok, fidelity_json"
     if key == "zh|academic":
         for r in db.query(
-                "SELECT block_id, text, format_ok FROM translations WHERE paper_id=? AND lang=?",
+                f"SELECT {cols} FROM translations WHERE paper_id=? AND lang=?",
                 (paper_id, "zh")):
-            out[r["block_id"]] = {"text": r["text"], "format_ok": bool(r["format_ok"])}
+            out[r["block_id"]] = _translation_row_view(r)
     for r in db.query(
-            "SELECT block_id, text, format_ok FROM translations WHERE paper_id=? AND lang=?",
+            f"SELECT {cols} FROM translations WHERE paper_id=? AND lang=?",
             (paper_id, key)):
-        out[r["block_id"]] = {"text": r["text"], "format_ok": bool(r["format_ok"])}
+        out[r["block_id"]] = _translation_row_view(r)
     return out
 
 
 # ---------- V9（纵向拓展方针）· 译文保真与句级对齐（纯规则，零 LLM，≤20ms/块） ----------
 
 _NUM = re.compile(r"\d+(?:\.\d+)?%?")
-_NEG_ZH = re.compile(r"不|未|无|非|没有|无法|并非|不是")
+# F3：中英两套否定标记在**任一侧**文本里都检测（此前源只数中文、译只数英文 → 英→中
+# 生产方向永不触发；中→英方向「非常/未来/无论」被误当否定）。按出现性判，不比词频。
+_NEG_ZH = re.compile(r"不|未|无|非|没有|无法|并非|不是|毫无|未能|不要|不能|不会")
 _NEG_EN = re.compile(r"\b(?:not|no|never|without|cannot|can't|doesn't|don't|didn't|"
-                     r"isn't|aren't|wasn't|weren't|nor|neither|absent|lack)\b", re.IGNORECASE)
-_ENTITY = re.compile(r"\b(?:arXiv:\d{4}\.\d{4,5}|10\.\d{4,}/[^\s]+|"
-                     r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9.]+)+|\d+(?:\.\d+)?\s*(?:k|K|M|B|b)\b)")
+                     r"isn't|aren't|wasn't|weren't|nor|neither|absent|lack|unable)\b",
+                     re.IGNORECASE)
+# 常见含否定字的非否定词：判否定前掩掉（F3 边界）。
+_NON_NEG_ZH = ("非常", "未来", "无论", "除非", "不断", "不仅", "不久", "不少",
+               "无非", "无比")
+
+
+def _has_negation(text: str) -> bool:
+    """任一侧文本是否出现否定（中英两套标记，出现性；中文先掩常见非否定词）。"""
+    t = str(text or "")
+    for w in _NON_NEG_ZH:
+        t = t.replace(w, "□")
+    return bool(_NEG_ZH.search(t) or _NEG_EN.search(t))
+
+
+# 实体：既有 arXiv id / DOI / 带连字符名 / 量级数字（strong，丢失 high）+ F3 普通大写
+# token（全大写 ≥2 字母，或句首之外的首字母大写词——ImageNet/BERT 这类常见名此前漏检，
+# 丢失 medium：译文可能合法意译机构名）。
+_ENTITY_STRONG = re.compile(
+    r"\b(?:arXiv:\d{4}\.\d{4,5}|10\.\d{4,}/[^\s]+|"
+    r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9.]+)+|\d+(?:\.\d+)?\s*(?:k|K|M|B|b)\b)")
+_ENTITY_ALLCAP = re.compile(r"\b[A-Z]{2,}[A-Za-z0-9]*\b")
+_ENTITY_CAP_WORD = re.compile(r"\b[A-Z][a-z]+(?:[A-Z][a-z]+)*\b")
 _CITE = re.compile(r"\[\d+\]")
+
+
+def _entities(text: str) -> tuple[set[str], set[str]]:
+    """返回 (strong_entities, plain_entities)。"""
+    s = str(text or "")
+    strong = set(_ENTITY_STRONG.findall(s))
+    plain = set(_ENTITY_ALLCAP.findall(s))
+    for m in _ENTITY_CAP_WORD.finditer(s):
+        before = s[:m.start()].rstrip()
+        if not before or before[-1] in ".!?。！？":
+            plain.discard(m.group(0))
+            continue
+        plain.add(m.group(0))
+    return strong, plain
+
 
 _SEV_HIGH, _SEV_MED = "high", "medium"
 
@@ -440,16 +505,21 @@ def check_fidelity(src: str, dst: str, terms: list[dict] | None = None) -> dict:
         for num, n in sorted(extra.items()):
             warnings.append({"code": "number_extra", "detail": f"{num}（译新增 {n} 次）",
                              "severity": _SEV_MED})
-    neg_src = len(_NEG_ZH.findall(s))
-    neg_dst = len(_NEG_EN.findall(d))
-    if neg_src > neg_dst:
-        warnings.append({"code": "negation_drop",
-                         "detail": f"源否定 {neg_src} 处 / 译 {neg_dst} 处",
+    # F3：否定按出现性（两侧各自同时用中英两套标记；中文掩非否定词）
+    neg_src, neg_dst = _has_negation(s), _has_negation(d)
+    if neg_src and not neg_dst:
+        warnings.append({"code": "negation_drop", "detail": "源有否定 / 译无否定",
                          "severity": _SEV_HIGH})
-    ent_src = set(_ENTITY.findall(s)) - set(_ENTITY.findall(d))
-    if ent_src:
-        for e in sorted(ent_src):
-            warnings.append({"code": "entity_missing", "detail": e, "severity": _SEV_HIGH})
+    elif neg_dst and not neg_src:
+        warnings.append({"code": "negation_extra", "detail": "译有否定 / 源无否定",
+                         "severity": _SEV_MED})
+    strong_s, plain_s = _entities(s)
+    strong_d, plain_d = _entities(d)
+    for e in sorted(strong_s - strong_d):
+        warnings.append({"code": "entity_missing", "detail": e, "severity": _SEV_HIGH})
+    for e in sorted((plain_s - plain_d) - strong_s):
+        warnings.append({"code": "entity_missing", "detail": e,
+                         "severity": _SEV_MED})
     if len(_CITE.findall(s)) != len(_CITE.findall(d)):
         warnings.append({"code": "citation_count",
                          "detail": f"引用标记 源{len(_CITE.findall(s))} / 译{len(_CITE.findall(d))}",
