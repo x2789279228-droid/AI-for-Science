@@ -46,6 +46,34 @@ def _aspect_terms(aspect: str) -> list[str]:
     return re.findall(r"[A-Za-z][A-Za-z0-9_\-]{2,}|\d+(?:\.\d+)?", aspect or "")
 
 
+# F2（修复一轮）：V7 cell 特征词需覆盖中文维度——`_aspect_terms` 只取拉丁/数字 token，
+# 中文维度恒为空（永远走回退 quote=body[:200]）。此表只供 find_cell 用，不改 _aspect_terms
+# （_weak_match 依赖它，改会改变 found 判定与既有门禁）。
+_CELL_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
+    (("层数", "层数/深度", "深度"), ["layers", "#l", "layer"]),
+    (("参数量", "参数", "参数量/规模"), ["params", "parameters", "param"]),
+    (("时长", "时间", "训练时长", "训练时间"), ["hours", "days", "steps", "time"]),
+    (("数据集", "语料", "语料库"), ["dataset", "corpus", "data"]),
+    (("准确率", "精度", "准确度"), ["accuracy", "acc"]),
+    (("显卡", "硬件", "设备", "GPU"), ["gpu", "tpu", "device"]),
+    (("模型尺寸", "维度", "模型维度", "尺寸"), ["size", "d_model", "dimension"]),
+    (("dropout", "丢弃率", "辍学率"), ["pdrop", "dropout"]),
+    (("bleu", "BLEU"), ["bleu"]),
+]
+
+
+def _cell_terms(aspect: str) -> list[str]:
+    """find_cell 专用特征词：_aspect_terms 结果 + 中文维度同义词表（去重保序）。"""
+    terms = list(_aspect_terms(aspect))
+    low = str(aspect or "").lower()
+    for zh_keys, en_terms in _CELL_SYNONYMS:
+        if any(k.lower() in low for k in zh_keys):
+            for t in en_terms:
+                if t not in terms:
+                    terms.append(t)
+    return terms
+
+
 def _weak_match(hit_text: str, terms: list[str]) -> bool:
     """弱命中：维度含可判别拉丁特征词，但证据**全文**一处都不含 → 该命中大概率是
     dense 泛相似召回（非该维度的真实证据）。quote 只截 200 字符不够判，用全文判。
@@ -157,7 +185,7 @@ def _align_dimension(evidence: list[dict], paper_ids: list[str]) -> dict:
                     from ...parsing.tables import find_cell, parse_md_table, strip_table_prefix
                     body = strip_table_prefix(raw_text)
                     t_head, t_rows = parse_md_table(body)   # 勿覆写外层 rows（遮蔽 bug）
-                    loc = find_cell(t_head, t_rows, terms)
+                    loc = find_cell(t_head, t_rows, _cell_terms(a))
                     if loc:
                         ri, ci, cell_text, row_text = loc
                         quote = row_text[:200]

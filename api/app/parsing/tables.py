@@ -110,19 +110,38 @@ def html_table_to_rows(html: str) -> tuple[list[str], list[list[str]]]:
 
 # ---------- V7（纵向拓展方针）· cell 级溯源 ----------
 
-_TABLE_HEAD_RE = re.compile(r"^\[表格 [^\]]*\]\s*$")
-_PREV_LINE_RE = re.compile(r"^上文：.*$")
-
 
 def strip_table_prefix(text: str) -> str:
-    """剥除表格 chunk 的合成前缀（`[表格 t…]` 头与「上文：…」行）→ 纯表格 markdown。
+    r"""剥除表格 chunk 的合成前缀（`[表格 t…]` 头与「上文：…」块）→ 纯表格 markdown。
 
-    compare 格引文的 `compare_cell_quote` 门禁败因：quote 带合成前缀而覆盖目标
-    是原表文本——修正引文与测量口径，不放宽门禁（V7 注意事项）。"""
-    lines = [l for l in str(text or "").splitlines()
-             if l.strip() and not _TABLE_HEAD_RE.match(l.strip())
-             and not _PREV_LINE_RE.match(l.strip())]
-    return "\n".join(lines)
+    F2 修复一轮：真实表头从 PDF 抽出常带换行（`[表格 …\n…]` 跨多行），旧的逐行
+    `^\[表格 [^\]]*\]\s*$` 一行都匹配不上，前缀原样留在 quote 里。新口径：
+    - 正文从第一行以 `|` 或 `上文：` 开头的行开始；此前为头部区域；
+    - 首行以 `[表格` 开头时，在头部区域里找**最后一个含 `]` 的行**，删到该行为止；
+      没有任何一行含 `]` 就删掉全部头部行；
+    - 再删掉所有以 `上文：` 开头的行。
+    单行表头行为与旧实现一致；`[表格` 前导空白由 lstrip 兼容。"""
+    lines = str(text or "").splitlines()
+    start = len(lines)
+    for i, ln in enumerate(lines):
+        stripped = ln.lstrip()
+        if stripped.startswith(("|", "上文：")):
+            start = i
+            break
+    header = lines[:start]
+    body = lines[start:]
+    if header and header[0].lstrip().startswith("[表格"):
+        last_close = None
+        for i, ln in enumerate(header):
+            if "]" in ln:
+                last_close = i
+        if last_close is not None:
+            body = header[last_close + 1:] + body
+        else:
+            body = header[len(header):] + body
+    out = [l for l in body
+           if l.strip() and not l.lstrip().startswith("上文：")]
+    return "\n".join(out)
 
 
 def find_cell(headers: list[str], rows: list[list[str]],

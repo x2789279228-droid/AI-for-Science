@@ -108,3 +108,81 @@ def test_readout_guard_corroborated_by_caption():
     out, guards = figure_readout_guard(answer, claims, em)
     assert guards == []
     assert out[0]["status"] == "supported"
+
+
+# ---- F2（修复一轮）：跨行表头剥离 + 中文维度特征词 + verify 共用 ----
+
+# 真实形态：表头从 PDF 抽出跨多行，[表格 头跨行，] 在第二行
+MULTILINE_TABLE = (
+    "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted\n"
+    "values are identical to those of the base model · §7 Conclusion]\n"
+    "上文：we compared the model on WMT 2014\n"
+    "|  | dmodel N | dff | h | params ×106 | BLEU (dev) |\n"
+    "|---|---|---|---|---|---|\n"
+    "| base | 6 | 512 | 8 | 65 | 27.3 |\n"
+    "| big | 6 | 1024 | 16 | 213 | 28.4 |\n"
+)
+
+
+def test_strip_multiline_table_header_and_prev_lines():
+    body = strip_table_prefix(MULTILINE_TABLE)
+    assert "[表格" not in body and "Table 3:" not in body
+    assert "上文：" not in body
+    assert body.startswith("|  | dmodel N |")
+
+
+def test_strip_header_without_closing_bracket_removes_all_header():
+    broken = ("[表格 t9 · 2 · Caption without close bracket\n"
+              "| A | B |\n"
+              "|---|---|\n"
+              "| 1 | 2 |\n")
+    body = strip_table_prefix(broken)
+    assert "[表格" not in body and "Caption" not in body
+    assert body.startswith("| A | B |")
+
+
+def test_cell_terms_chinese_dimension_matches_table_header():
+    from app.agents.tools.impls import _aspect_terms, _cell_terms
+    terms = _cell_terms("参数量")
+    assert any(t in ("params", "parameters", "param") for t in terms), terms
+    headers, rows = parse_md_table(strip_table_prefix(MULTILINE_TABLE))
+    loc = find_cell(headers, rows, terms)
+    assert loc is not None
+    ri, ci, cell, row_text = loc
+    assert ci == 4 and cell == "65" and ri == 0
+    assert row_text.startswith("base | 6") and "65" in row_text
+    # _aspect_terms 本身不动（_weak_match 服务；中文维度仍为空）
+    assert _aspect_terms("参数量") == []
+
+
+def test_align_dimension_multiline_table_quote_clean():
+    ev = [{"aspect": "参数量", "paper_id": "p1", "kind": "table",
+           "text": MULTILINE_TABLE, "chunk_id": "c_ml", "page": 5,
+           "section_path": "Exp", "block_ids": ["t3"], "bbox": [], "score": 1.0}]
+    out = _align_dimension(ev, ["p1"])
+    cell = out["rows"][0]["cells"][0]
+    assert cell["found"] is True
+    assert "[表格" not in cell["quote"] and "上文" not in cell["quote"]
+    assert cell["quote"].startswith("base | 6") and "65" in cell["quote"]
+    assert cell.get("cell_anchor_fallback") is not True
+
+
+def test_support_evidence_text_strips_multiline_table_prefix():
+    from app.rag.verify import _support_evidence_text, quote_coverage
+    eid_map = {1: {"text": MULTILINE_TABLE, "page": 4, "chunk_id": "c_ml"}}
+    s = {"eid": "E1", "quote": "| base | 6 | 512 | 8 | 65 | 27.3 |"}
+    txt = _support_evidence_text(s, eid_map)
+    assert "[表格" not in txt and "上文：" not in txt
+    assert txt.startswith("|  | dmodel N |")
+    assert quote_coverage(s["quote"], txt) >= 0.85
+
+
+def test_align_dimension_fallback_quote_has_no_prefix():
+    """中文维度未命中 -> 回退 body[:200]，body 已无前缀（F2 验收）。"""
+    ev = [{"aspect": "训练时长", "paper_id": "p1", "kind": "table",
+           "text": MULTILINE_TABLE, "chunk_id": "c_ml", "page": 5,
+           "section_path": "Exp", "block_ids": ["t3"], "bbox": [], "score": 1.0}]
+    out = _align_dimension(ev, ["p1"])
+    cell = out["rows"][0]["cells"][0]
+    assert cell.get("cell_anchor_fallback") is True
+    assert "[表格" not in cell["quote"] and "上文" not in cell["quote"]

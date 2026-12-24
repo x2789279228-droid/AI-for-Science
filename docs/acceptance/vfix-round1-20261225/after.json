@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25 00:16:38",
+ "time": "2026-12-25 00:26:31",
  "eval": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full\\eval_gold.json",
  "n_questions": 138,
  "conflicts": {
@@ -54,12 +54,14 @@
     "label": "P1",
     "old_quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
     "old_coverage": 0.282,
-    "new_quote": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newste",
-    "new_coverage": 0.282,
-    "pass": false,
-    "has_table_prefix": true,
-    "fallback": true,
-    "cell_anchor_fallback": true
+    "new_quote": " | dmodel N | dff | h | dk | dv | Pdrop | ∈1s | train | PPL (dev) | BLEU (dev) | params ×106 | steps",
+    "new_coverage": 1.0,
+    "pass": true,
+    "has_table_prefix": false,
+    "fallback": false,
+    "cell_row": 0,
+    "cell_col": 11,
+    "cell_text": "params ×106"
    },
    {
     "chunk_id": "c_143f895c794e",
@@ -67,12 +69,14 @@
     "label": "P2",
     "old_quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
     "old_coverage": 0.202,
-    "new_quote": "[表格 t6 · 6 · Table 6: Ablation over BERT model size. #L=the\nnumber of layers;\\# \\mathrm { H } =hidden size; #A=number of at-\ntention heads. “LM (ppl)” is the masked LM perplexity\nof held-out training ",
-    "new_coverage": 0.202,
-    "pass": false,
-    "has_table_prefix": true,
-    "fallback": true,
-    "cell_anchor_fallback": true
+    "new_quote": "# | #H #A LM (ppl) | MNLI-m MRPC | SST-2",
+    "new_coverage": 1.0,
+    "pass": true,
+    "has_table_prefix": false,
+    "fallback": false,
+    "cell_row": 0,
+    "cell_col": 0,
+    "cell_text": "#"
    }
   ]
  },
