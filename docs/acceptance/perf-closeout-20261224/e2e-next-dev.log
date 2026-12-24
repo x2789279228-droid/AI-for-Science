@@ -1,0 +1,115 @@
+  ▲ Next.js 14.2.15
+  - Local:        http://localhost:3005
+
+ ✓ Starting...
+ ✓ Ready in 1939ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.6s (1411 modules)
+ GET / 200 in 3822ms
+ GET / 200 in 43ms
+ GET / 200 in 56ms
+ ○ Compiling /reader/[id] ...
+ ✓ Compiled /reader/[id] in 769ms (1363 modules)
+ GET /reader/p_1264458b503d?page=80 200 in 1118ms
+ GET /reader/p_94db928f9476 200 in 73ms
+ ○ Compiling /copilot ...
+ ✓ Compiled /copilot in 9.4s (6081 modules)
+ GET /copilot 200 in 10315ms
+ ○ Compiling /discover ...
+ ✓ Compiled /discover in 953ms (6089 modules)
+ GET /discover 200 in 1061ms
+ ○ Compiling /graph ...
+ ✓ Compiled /graph in 4.2s (8669 modules)
+ GET /graph 200 in 4308ms
+ GET /reader/p_1264458b503d?page=80 200 in 89ms
+ GET /reader/p_1264458b503d?page=80 200 in 62ms
+ GET /discover 200 in 31ms
+ GET /reader/p_1264458b503d?page=80 200 in 45ms
+ GET /copilot 200 in 61ms
+ GET / 200 in 92ms
+ ○ Compiling /chat ...
+ ✓ Compiled /chat in 776ms (8678 modules)
+ GET /chat 307 in 946ms
+ GET / 200 in 106ms
+ GET /graph 200 in 65ms
+ ○ Compiling /judge ...
+ ✓ Compiled /judge in 731ms (8686 modules)
+ GET /judge 200 in 817ms
+ ○ Compiling /health ...
+ ✓ Compiled /health in 800ms (8696 modules)
+ GET /health 200 in 918ms
+ GET /reader/p_94db928f9476?page=1 200 in 82ms
+ GET /reader/p_94db928f9476?page=1 200 in 73ms
+ GET /reader/p_94db928f9476 200 in 63ms
+ GET /reader/p_94db928f9476 200 in 79ms
+ GET /graph 200 in 64ms
+ GET /chat 307 in 102ms
+ GET / 200 in 61ms
+ GET / 200 in 50ms
+ GET / 200 in 69ms
+ GET /chat 307 in 100ms
+ GET / 200 in 47ms
+ GET / 200 in 61ms
+ GET /chat?paper=abc123 307 in 95ms
+ GET /?paper=abc123 200 in 64ms
+ ○ Compiling /library ...
+ ✓ Compiled /library in 906ms (8706 modules)
+ GET /library 200 in 1001ms
+ GET / 200 in 47ms
+ GET /chat 307 in 83ms
+ GET / 200 in 79ms
+ GET / 200 in 83ms
+ GET /chat 307 in 81ms
+ GET / 200 in 63ms
+ GET / 200 in 68ms
+ ○ Compiling /ideas ...
+ ✓ Compiled /ideas in 678ms (8708 modules)
+ GET /ideas 307 in 810ms
+ ○ Compiling /audit ...
+ ✓ Compiled /audit in 778ms (8714 modules)
+ GET /audit 200 in 868ms
+ GET /copilot 200 in 72ms
+ GET /library 200 in 79ms
+ ○ Compiling /diff/[id] ...
+ ✓ Compiled /diff/[id] in 1059ms (6337 modules)
+ GET /diff/p_f74389646605 200 in 1358ms
+ GET /library 200 in 91ms
+ GET /reader/p_e2e_does_not_exist 200 in 89ms
+ GET /discover 200 in 70ms
+ GET / 200 in 115ms
+ GET /library 200 in 51ms
+ GET /graph 200 in 83ms
+ GET /discover 200 in 58ms
+ ○ Compiling /health ...
+ ✓ Compiled /health in 815ms (2007 modules)
+ GET /health 200 in 923ms
+ GET /reader/p_1264458b503d 200 in 89ms
+ GET /graph 200 in 57ms
+ GET /graph 200 in 54ms
+ GET / 200 in 107ms
+ GET / 200 in 60ms
+ GET / 200 in 77ms
+ GET / 200 in 64ms
+ GET / 200 in 80ms
+ GET / 200 in 84ms
+ GET / 200 in 63ms
+ GET /graph 200 in 51ms
+ ○ Compiling /memory ...
+ ✓ Compiled /memory in 675ms (6354 modules)
+ GET /memory 200 in 744ms
+ ○ Compiling /copilot ...
+ ✓ Compiled /copilot in 1216ms (4371 modules)
+ GET /copilot 200 in 1306ms
+ GET / 200 in 118ms
+ GET / 200 in 61ms
+ GET /memory 200 in 43ms
+ ○ Compiling /chat ...
+ ✓ Compiled /chat in 898ms (2005 modules)
+ GET /chat 307 in 1057ms
+ GET / 200 in 126ms
+ GET /chat 307 in 115ms
+ GET / 200 in 47ms
+ GET /library 200 in 59ms
+ GET / 200 in 71ms
+ GET / 200 in 72ms
+ GET /library 200 in 53ms

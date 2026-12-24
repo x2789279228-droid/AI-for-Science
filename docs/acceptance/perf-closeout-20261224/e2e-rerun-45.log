@@ -1,0 +1,39 @@
+
+Running 1 test using 1 worker
+
+  x  1 e2e\pages.spec.ts:41:1 › ㊺ /library：上传 → 行出现 → 重命名 → 彻底删除 (8.0m)
+
+
+  1) e2e\pages.spec.ts:41:1 › ㊺ /library：上传 → 行出现 → 重命名 → 彻底删除 ─────────────────────────────────────
+
+    Test timeout of 480000ms exceeded.
+
+    Error: locator.click: Test timeout of 480000ms exceeded.
+    Call log:
+      - waiting for locator('.row-item').filter({ hasText: 'e2e-mini-paper' }).last().getByRole('button', { name: '重命名' })
+
+
+      80 |   for (let attempt = 0; attempt < 3 && !renamed; attempt++) {
+      81 |     const rowNow = page.locator(".row-item", { hasText: "e2e-mini-paper" }).last();
+    > 82 |     await rowNow.getByRole("button", { name: "重命名" }).click();
+         |                                                       ^
+      83 |     const edit = page.getByLabel("修改标题");
+      84 |     await expect(edit).toBeVisible({ timeout: 10_000 });
+      85 |     await edit.fill("E2E 改名后的标题");
+        at D:\传智杯\scholar-agent-perf-closeout\web\e2e\pages.spec.ts:82:55
+
+    Error Context: test-results\pages-㊺-library：上传-→-行出现-→-重命名-→-彻底删除\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pages-㊺-library：上传-→-行出现-→-重命名-→-彻底删除\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pages-㊺-library：上传-→-行出现-→-重命名-→-彻底删除\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: e2e\pages.spec.ts (8.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    e2e\pages.spec.ts:41:1 › ㊺ /library：上传 → 行出现 → 重命名 → 彻底删除 ──────────────────────────────────────
+exit=1

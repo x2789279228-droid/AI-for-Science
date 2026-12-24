@@ -1,0 +1,184 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m12:39:16[0m | [33m[1mWARNING[0m | [36menvcheck[0m | [33m[1mtempfile 退回当前目录（D:\传智杯\scholar-agent-perf-closeout\api）——TMPDIR/TEMP 指向了Python 无法解析的路径（如 Git Bash 的 /tmp），临时文件会写进仓库[0m
+[32m12:39:16[0m | [1mINFO   [0m | [36mtracking[0m | [1marXiv 追踪 worker 已启动（间隔 21600s）[0m
+[32m12:39:16[0m | [1mINFO   [0m | [36mmemory[0m | [1m记忆巩固 worker 已启动（间隔 600s）[0m
+[32m12:39:23[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:39:39[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:39:44[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:39:50[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:39:54[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:39:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:01[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:04[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:05[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:07[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:12[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:14[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: GET http://export.arxiv.org/api/query?search_query=all%3Atransformer+attention&start=0&max_results=8&sortBy=submittedDate&sortOrder=descending "HTTP/1.1 301 Moved Permanently"[0m
+[32m12:40:14[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:14[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: GET https://api.semanticscholar.org/graph/v1/paper/search?query=transformer+attention&limit=8&fields=title%2Cauthors%2Cyear%2Cvenue%2CcitationCount%2CexternalIds%2Cabstract%2CopenAccessPdf "HTTP/1.1 429 "[0m
+[32m12:40:15[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:15[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: GET https://export.arxiv.org/api/query?search_query=all%3Atransformer+attention&start=0&max_results=8&sortBy=submittedDate&sortOrder=descending "HTTP/1.1 429 Unknown Error"[0m
+[32m12:40:15[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: GET https://api.openalex.org/works?search=transformer+attention&per-page=8&mailto=scholar-agent%40example.org "HTTP/1.1 200 OK"[0m
+[32m12:40:17[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:17[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: GET https://api.semanticscholar.org/graph/v1/paper/search?query=transformer+attention&limit=8&fields=title%2Cauthors%2Cyear%2Cvenue%2CcitationCount%2CexternalIds%2Cabstract%2CopenAccessPdf "HTTP/1.1 429 "[0m
+[32m12:40:18[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:19[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:22[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:23[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:26[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:26[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount "HTTP/1.1 429 "[0m
+[32m12:40:26[0m | [33m[1mWARNING[0m | [36minsights[0m | [33m[1mS2 外部被引查询失败 → 纯库内信号: HTTPStatusError: Client error '429 ' for url 'https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429[0m
+[32m12:40:28[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:32[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:34[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:37[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:37[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:38[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:40[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:43[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:43[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:40:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:40:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:40:44[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:47[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:47[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:48[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:49[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:40:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:40:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:40:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:40:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:40:52[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount "HTTP/1.1 429 "[0m
+[32m12:40:52[0m | [33m[1mWARNING[0m | [36minsights[0m | [33m[1mS2 外部被引查询失败 → 纯库内信号: HTTPStatusError: Client error '429 ' for url 'https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429[0m
+[32m12:40:57[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:57[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:40:57[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:40:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:41:00[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:41:03[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 429 Too Many Requests"[0m
+[32m12:41:05[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:05[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:09[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:10[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:14[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:19[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:39[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:44[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:45[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:46[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:46[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:46[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:46[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:47[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:47[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:47[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:47[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:49[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:49[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:49[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:49[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:49[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:50[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:51[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:52[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:41:53[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:41:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:42:03[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:42:23[0m | [1mINFO   [0m | [36membed[0m | [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m12:42:23[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/embeddings "HTTP/1.1 200 OK"[0m
+[32m12:42:30[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:42:41[0m | [1mINFO   [0m | [36mkg[0m | [1m实体图重建完成：{'papers': 25, 'chunks': 4839, 'entities': 525, 'by_source': {'seed': 146, 'llm': 235, 'rule': 144}, 'by_type': {'method': 155, 'model': 104, 'task': 52, 'dataset': 117, 'other': 53, 'metric': 44}, 'mentions': 11705, 'edges': 8569, 'typed_edges': 322, 'rule_candidates': 251, 'llm_entities': 366, 'ungrounded_dropped': 22, 'adjacency': {'cites': 81, 'cocites': 165, 'shares_entities': 54, 'same_community': 101}, 'paper_communities': 5, 'paper_modularity': 0.1366, 'paper_communities_insufficient': False, 'communities': 11, 'modularity': 0.3594, 'communities_insufficient': False, 'llm': {'done': 25}, 'elapsed_s': 17.26, 'built_at': 1798087344.0791981, 'summaries_kept': 11}[0m
+[32m12:44:27[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:49:19[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:49:19[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:49:19[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:49:19[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m巩固 worker 一轮完成: {'strengths': {'updated': 85, 'promoted': 0, 'demoted': 0, 'kept': 85, 'skipped': 49}, 'review': {'promoted_to_active': 0, 'superseded': 0}, 'briefs_warmed': 4, 'event_warm': False, 'warm_fallback_due': False, 'maintenance': {'checkpoints': {'threads_scanned': 200, 'threads_pruned': 0, 'checkpoints_deleted': 0, 'writes_deleted': 0, 'vacuumed': False, 'offset': 200}}}[0m
+[32m12:49:20[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:49:20[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:49:33[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:50:16[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount "HTTP/1.1 429 "[0m
+[32m12:50:16[0m | [33m[1mWARNING[0m | [36minsights[0m | [33m[1mS2 外部被引查询失败 → 纯库内信号: HTTPStatusError: Client error '429 ' for url 'https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429[0m
+[32m12:50:20[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount "HTTP/1.1 429 "[0m
+[32m12:50:20[0m | [33m[1mWARNING[0m | [36minsights[0m | [33m[1mS2 外部被引查询失败 → 纯库内信号: HTTPStatusError: Client error '429 ' for url 'https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429[0m
+[32m12:50:28[0m | [1mINFO   [0m | [36mkg[0m | [1m实体图重建完成：{'papers': 25, 'chunks': 4839, 'entities': 525, 'by_source': {'seed': 146, 'llm': 235, 'rule': 144}, 'by_type': {'method': 155, 'model': 104, 'task': 52, 'dataset': 117, 'other': 53, 'metric': 44}, 'mentions': 11705, 'edges': 8569, 'typed_edges': 322, 'rule_candidates': 251, 'llm_entities': 366, 'ungrounded_dropped': 22, 'adjacency': {'cites': 81, 'cocites': 165, 'shares_entities': 54, 'same_community': 101}, 'paper_communities': 5, 'paper_modularity': 0.1366, 'paper_communities_insufficient': False, 'communities': 11, 'modularity': 0.3594, 'communities_insufficient': False, 'llm': {'done': 25}, 'elapsed_s': 29.42, 'built_at': 1798087799.4580524, 'summaries_kept': 11}[0m
+[32m12:50:33[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:50:35[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount "HTTP/1.1 429 "[0m
+[32m12:50:35[0m | [33m[1mWARNING[0m | [36minsights[0m | [33m[1mS2 外部被引查询失败 → 纯库内信号: HTTPStatusError: Client error '429 ' for url 'https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds%2CcitationCount'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429[0m
+[32m12:50:37[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:50:41[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:50:45[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:50:50[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:50:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:50:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:50:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:50:50[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:50:58[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:02[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:08[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:12[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:16[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:21[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:27[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:36[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:51:40[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:59:23[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m12:59:23[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:59:24[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m12:59:24[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:59:24[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m巩固 worker 一轮完成: {'strengths': {'updated': 85, 'promoted': 0, 'demoted': 0, 'kept': 85, 'skipped': 56}, 'review': {'promoted_to_active': 0, 'superseded': 0}, 'briefs_warmed': 4, 'event_warm': False, 'warm_fallback_due': False, 'maintenance': {'checkpoints': {'threads_scanned': 200, 'threads_pruned': 0, 'checkpoints_deleted': 0, 'writes_deleted': 0, 'vacuumed': False, 'offset': 400}}}[0m
+[32m12:59:24[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m12:59:24[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m13:09:28[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→refuted（guardrail：合法转移表拒绝）[0m
+[32m13:09:28[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m13:09:29[0m | [1mINFO   [0m | [36mhttpx[0m | [1mHTTP Request: POST https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions "HTTP/1.1 200 OK"[0m
+[32m13:09:29[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m13:09:29[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m巩固 worker 一轮完成: {'strengths': {'updated': 85, 'promoted': 0, 'demoted': 0, 'kept': 85, 'skipped': 54}, 'review': {'promoted_to_active': 0, 'superseded': 0}, 'briefs_warmed': 4, 'event_warm': False, 'warm_fallback_due': False, 'maintenance': {'checkpoints': {'threads_scanned': 200, 'threads_pruned': 0, 'checkpoints_deleted': 0, 'writes_deleted': 0, 'vacuumed': False, 'offset': 600}}}[0m
+[32m13:09:29[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m
+[32m13:09:29[0m | [1mINFO   [0m | [36mmeridian.memory[0m | [1m简报 FSM 转移跳过（非法/已终态）: 非法状态转移 supported→supported（guardrail：合法转移表拒绝）[0m

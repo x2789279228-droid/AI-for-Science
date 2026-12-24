@@ -1,0 +1,222 @@
+{
+  "time": "2026-12-24 13:57:20",
+  "batch_size": 8,
+  "log": {
+    "log": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full_run.log",
+    "log_mtime": "2026-12-24 13:55:29",
+    "first_ts": "2026-12-24 12:59:45",
+    "last_ts": "2026-12-24 13:55:29",
+    "rate_limit_backoff_lines": 0,
+    "batch_failed_lines": 0,
+    "chat_posts": 105,
+    "embed_calls_total": 200,
+    "embed_texts_total": 609,
+    "retrieval_stage": {
+      "calls": 91,
+      "texts": 91
+    },
+    "generative_stage": {
+      "calls": 109,
+      "texts": 518,
+      "http_batches": 65,
+      "max_n": 18,
+      "last_n": 1,
+      "call_sizes": [
+        3,
+        5,
+        3,
+        6,
+        6,
+        8,
+        3,
+        6,
+        11,
+        18,
+        4,
+        5,
+        2,
+        6,
+        4,
+        5,
+        4,
+        5,
+        4,
+        14,
+        1,
+        9,
+        1,
+        2,
+        1,
+        5,
+        1,
+        13,
+        1,
+        6,
+        1,
+        1,
+        5,
+        16,
+        1,
+        16,
+        1,
+        1,
+        12,
+        8,
+        4,
+        2,
+        7,
+        9,
+        4,
+        1,
+        1,
+        10,
+        14,
+        2,
+        2,
+        5,
+        2,
+        5,
+        2,
+        9,
+        2,
+        9,
+        2,
+        12,
+        2,
+        5,
+        2,
+        17,
+        2,
+        14,
+        3,
+        10,
+        1,
+        7,
+        1,
+        1,
+        1,
+        5,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        1,
+        6,
+        1,
+        1,
+        1,
+        6,
+        1,
+        3,
+        1,
+        2,
+        1,
+        8,
+        2,
+        12,
+        2,
+        4,
+        1,
+        10,
+        1,
+        11,
+        1,
+        2,
+        1,
+        8,
+        2,
+        9,
+        1,
+        9,
+        1
+      ]
+    }
+  },
+  "db": {
+    "db": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full\\_isolated\\scholar.db",
+    "artifacts": 62,
+    "artifacts_by_type": [
+      [
+        "answer",
+        62
+      ]
+    ],
+    "artifacts_span": [
+      "13:02:03",
+      "13:55:25"
+    ],
+    "claims_total": 409,
+    "claims_by_paper": [
+      [
+        "p_5e84333e8e1d",
+        189
+      ],
+      [
+        "p_00771102f400",
+        41
+      ],
+      [
+        "p_9387136178c3",
+        40
+      ],
+      [
+        "p_62cbcc27247e",
+        29
+      ],
+      [
+        "p_1027fe244980",
+        24
+      ],
+      [
+        "p_07f89969ed4f",
+        21
+      ],
+      [
+        "p_4b97031c9294",
+        17
+      ],
+      [
+        "p_57eb7647effa",
+        16
+      ],
+      [
+        "p_eb4a1c1f12c6",
+        11
+      ],
+      [
+        "p_1264458b503d",
+        9
+      ],
+      [
+        "p_94db928f9476",
+        5
+      ],
+      [
+        "p_cc0c091c450b",
+        5
+      ],
+      [
+        "p_2c98718315d1",
+        2
+      ]
+    ],
+    "claim_evidence": 443,
+    "claim_aliases_by_method": [
+      [
+        "near0.90",
+        34
+      ]
+    ],
+    "claim_edges": 17,
+    "has_claim_vectors_table": true
+  },
+  "derived": {
+    "answers": 62,
+    "http_batches_per_answer": 1.0,
+    "embed_texts_per_answer": 8.4,
+    "pool_size_at_capture": 409,
+    "note": "生成阶段嵌入量按 answer 产物数摊平；last_n ≈ 池子规模+1（整池重嵌的签名：尺寸随池子逐条增长）。快照时刻运行可能仍在进行，数字随时间变化。"
+  }
+}

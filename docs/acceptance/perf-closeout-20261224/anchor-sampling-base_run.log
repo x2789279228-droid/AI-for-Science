@@ -1,0 +1,936 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m2026-12-24 16:14:25.794[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 31ms[0m
+[32m2026-12-24 16:14:25.973[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:14:26.905[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:15:14.451[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:15:15.476[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:15:16.461[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:15:17.401[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:15:18.524[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-24 16:15:18.533[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:15:19.336[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:16:00.548[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:03.488[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:04.581[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:06.342[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:07.646[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:09.064[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:12.075[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:14.326[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=11 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:16.864[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=12 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:19.301[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=12 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:21.769[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 16:16:21.776[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:22.533[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:16:46.377[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:47.390[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=13 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:50.606[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=14 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:53.336[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 16:16:53.346[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:16:54.490[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:17:47.859[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:17:48.973[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=15 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:17:51.983[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:17:55.018[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=17 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:17:58.200[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=18 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:18:01.010[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=19 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:18:04.141[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=20 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:18:06.891[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=21 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:18:10.011[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=22 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:18:10.778[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:18:13.433[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:18:21.927[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:18:24.417[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:18:32.058[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:18:34.690[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:18:41.772[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 16:18:41.780[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:18:42.796[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:19:14.470[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:19:15.407[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=23 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:19:18.907[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=24 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:19:22.091[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=25 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:19:25.355[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:19:27.894[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:19:35.965[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=25 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:19:36.665[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:19:39.309[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:19:46.951[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:19:49.999[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:19:57.463[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:20:00.138[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:20:07.921[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=26 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:20:08.462[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:20:11.105[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:20:18.619[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:20:21.173[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:20:28.758[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:20:31.329[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:20:39.546[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=27 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:20:39.932[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:20:42.692[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:20:50.647[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:20:53.116[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:21:00.837[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:21:03.284[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:21:11.312[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=28 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:21:12.095[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:21:14.709[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:21:22.339[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:21:25.114[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:21:33.215[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:21:35.762[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:21:43.882[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=29 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:21:44.557[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:21:47.409[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:21:55.223[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:21:57.842[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:22:05.941[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:22:08.468[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:22:16.097[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:22:19.876[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 16:22:19.884[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:22:20.709[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:23:14.393[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:23:15.210[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=30 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:23:19.336[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=31 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:23:23.658[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=32 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:23:28.012[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=33 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:23:29.353[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:23:31.831[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:23:39.292[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:23:41.973[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:23:49.611[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:23:52.475[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:24:00.412[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=34 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:24:00.925[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:24:03.618[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:24:11.419[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:24:14.118[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:24:22.149[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:24:24.926[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:24:32.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:24:34.912[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:24:42.790[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=35 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:24:43.822[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:24:46.585[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:24:54.368[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:24:57.000[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:25:04.761[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:25:07.212[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:25:16.498[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:25:23.529[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 3 attempt 1: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 16:25:35.557[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 3 attempt 2: api:ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-24 16:25:38.558[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:25:41.508[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 4 attempt 0: api:RemoteProtocolError: peer closed connection without sending complete message body (received 12288 bytes, expected 17774)[0m
+[32m2026-12-24 16:25:43.596[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 16:25:43.605[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:25:44.462[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:26:57.598[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:26:59.763[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=35 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:27:05.344[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=36 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:27:11.766[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=37 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:27:17.656[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=38 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:27:20.987[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:27:23.615[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:27:31.460[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:27:34.172[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:27:42.820[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=39 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:27:43.333[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:27:45.842[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:27:53.691[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:27:56.240[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:28:04.436[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:28:06.973[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:28:14.935[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:28:17.984[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:28:26.338[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:28:29.191[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:28:36.247[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=40 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:28:36.830[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:28:39.422[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:28:46.943[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:28:49.541[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:28:57.233[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:28:59.896[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:29:07.711[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:29:10.228[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:29:17.983[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:29:20.651[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:29:27.711[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=41 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:29:28.490[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:29:31.065[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:29:39.010[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:29:41.644[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:29:49.379[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:29:51.927[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:29:59.595[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:30:02.200[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:30:10.038[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:30:12.660[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:30:21.116[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=42 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:30:21.934[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:30:24.648[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:30:32.529[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:30:35.193[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:30:42.547[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:30:45.095[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:31:04.117[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=43 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:31:04.734[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:31:07.806[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:31:15.542[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:31:18.047[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:31:25.678[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:31:28.151[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:31:35.703[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:31:38.373[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:31:46.087[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:31:48.796[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:31:57.017[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 16:31:57.022[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:31:58.282[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:32:12.680[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:32:14.042[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=44 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:32:18.348[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:32:21.001[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:32:29.189[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:32:31.771[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:32:39.730[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=45 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:32:40.389[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:32:42.837[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:32:50.455[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:32:52.970[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:33:01.116[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:33:03.686[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:33:11.633[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:33:14.061[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:33:22.313[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:33:25.382[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:33:34.285[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 16:33:34.293[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:33:35.259[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:34:09.346[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:34:10.302[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=45 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:34:18.706[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=46 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:34:22.990[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:34:25.634[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:34:33.551[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:34:36.257[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:34:44.151[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:34:46.871[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:34:53.798[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=47 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:34:54.503[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:34:57.369[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:35:05.338[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:35:07.933[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:35:16.131[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:35:18.898[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:35:26.851[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:35:29.348[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:35:37.480[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:35:40.028[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:35:48.131[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:35:50.685[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:35:57.951[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=48 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:35:58.712[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:36:01.558[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:36:12.912[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:36:15.649[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:36:23.497[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:36:26.989[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:36:35.153[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:36:37.752[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:36:45.315[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:36:47.939[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:36:55.090[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=49 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:36:55.756[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:36:58.503[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:37:06.474[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:37:09.324[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:37:17.060[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:37:19.615[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:37:27.470[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:37:30.179[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:37:38.840[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:37:41.458[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:37:49.789[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:37:52.434[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:38:00.714[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=50 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:38:01.350[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:38:03.980[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:38:11.949[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:38:14.682[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:38:22.824[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:38:25.682[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:38:33.985[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:38:36.589[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:38:44.717[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:38:47.303[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:38:55.265[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:38:57.915[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:39:06.665[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 16:39:06.671[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:39:07.730[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:40:06.499[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:40:08.802[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=51 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:40:19.062[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=52 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:40:28.064[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=53 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:40:32.703[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:40:35.374[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:40:43.221[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:40:45.932[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:40:53.978[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:40:56.570[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:41:05.135[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=54 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:41:05.888[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:41:08.612[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:41:16.645[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:41:19.076[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:41:26.966[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:41:29.768[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:41:37.741[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:41:40.341[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:41:48.760[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:41:51.324[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:41:59.598[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:42:02.281[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:42:10.206[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:42:13.952[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=55 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:42:14.558[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:42:17.118[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:42:24.843[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:42:27.506[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:42:34.834[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:42:37.422[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:42:45.588[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:42:48.452[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:42:56.073[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:42:58.709[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:43:06.564[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:43:09.269[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:43:17.014[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:43:19.924[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:43:26.796[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=56 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:43:27.494[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:43:30.384[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:43:39.230[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:43:41.808[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:43:49.693[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:43:52.159[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:44:00.827[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:44:03.838[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:44:11.344[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:44:14.316[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:44:22.109[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:44:24.673[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:44:32.751[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:44:35.747[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:44:43.405[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=57 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:44:43.984[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:44:56.956[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:44:59.645[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:45:06.660[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-24 16:45:06.673[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:45:08.235[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:45:08.340[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:45:11.005[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:45:11.308[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:45:20.581[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:45:23.174[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:45:31.943[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:45:34.975[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:45:43.110[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:45:45.856[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:45:51.128[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=14 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:45:52.422[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:45:53.046[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:45:55.765[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:46:02.937[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=57 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:46:03.522[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:46:06.061[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:46:07.423[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:46:08.699[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=58 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:46:09.715[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:46:12.546[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:46:12.582[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:46:21.002[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:46:23.875[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:46:27.583[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:46:30.413[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:46:30.478[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:46:33.553[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:46:41.430[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:46:44.204[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:46:45.478[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:46:46.964[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:46:49.754[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:46:50.917[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:46:57.295[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:46:59.779[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:47:05.919[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:47:06.874[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:47:07.352[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:47:09.754[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:47:10.084[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:47:17.370[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:47:23.371[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:47:26.073[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:47:32.372[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:47:33.363[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:47:33.564[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:47:36.174[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:47:36.673[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=59 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:47:37.191[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:47:39.971[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:47:42.856[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:47:46.654[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:47:57.857[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:48:00.283[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=60 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:48:01.655[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:48:02.410[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:48:03.114[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:48:04.972[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:48:05.561[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:48:12.072[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:48:12.623[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:48:15.337[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:48:23.215[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:48:25.781[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:48:27.074[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:48:28.196[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:48:31.188[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:48:32.502[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:48:40.126[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:48:42.954[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:48:47.503[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:48:49.624[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:48:49.686[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:48:52.247[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:49:00.863[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:49:03.447[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:49:04.686[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:49:05.980[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:49:08.689[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:49:10.017[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:49:16.729[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:49:19.381[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:49:25.018[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:49:26.593[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=61 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:49:27.138[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:49:27.273[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:49:29.793[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:49:30.001[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:49:36.496[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:49:51.497[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:49:58.762[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:50:01.444[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:50:10.452[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:50:13.048[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:50:21.657[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=63 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:50:22.280[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:50:24.830[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:50:32.698[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:50:35.377[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:50:43.430[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:50:46.062[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:50:51.309[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-24 16:50:51.315[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:50:52.447[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:50:54.619[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:50:57.145[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:51:09.627[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:51:12.516[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:51:20.893[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:51:23.216[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:51:23.540[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:51:23.899[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:51:27.025[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=63 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:51:28.249[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:51:30.462[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:51:30.784[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:51:39.326[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:51:42.106[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:51:45.463[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:51:46.902[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=64 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:51:47.522[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:51:48.894[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:51:50.235[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:51:58.916[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:52:01.885[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:52:03.896[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:52:04.881[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:52:07.476[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:52:08.356[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:52:15.270[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:52:17.827[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:52:23.357[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:52:24.742[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:52:25.828[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:52:28.406[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:52:36.380[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:52:39.035[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:52:39.743[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:52:40.570[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:52:43.275[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:52:45.682[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:52:49.953[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:53:00.683[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:53:04.568[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=65 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:53:04.954[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:53:05.227[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:53:05.721[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:53:07.649[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:53:08.209[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:53:14.844[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:53:15.649[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:53:18.366[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:53:26.245[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:53:29.011[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:53:29.845[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:53:30.519[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:53:33.388[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:53:35.704[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:53:39.970[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:53:50.704[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:53:54.104[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:53:54.971[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:53:55.917[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:53:56.592[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:53:58.375[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:54:04.658[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:54:05.487[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:54:07.356[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:54:15.856[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:54:18.932[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:54:20.488[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 7 条无向量[0m
+[32m2026-12-24 16:54:20.803[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=66 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:54:21.845[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:54:24.688[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:54:25.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:54:32.507[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:54:35.177[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:54:40.513[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:54:41.724[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=67 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:54:42.155[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:54:43.043[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:54:44.698[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:54:45.760[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:54:52.603[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:54:53.228[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:54:55.346[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:55:03.858[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:55:06.491[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:55:08.230[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:55:10.492[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:55:13.299[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:55:13.592[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:55:24.751[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:55:27.427[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:55:28.593[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:55:29.626[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:55:32.282[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:55:34.315[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:55:40.431[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:55:44.213[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:55:49.315[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:55:50.836[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:55:51.696[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:55:54.370[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:56:02.635[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=68 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:56:04.132[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:56:05.837[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:56:06.792[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:56:06.869[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:56:09.466[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:56:13.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:56:16.460[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:56:23.347[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 16:56:23.353[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:56:24.351[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 16:56:28.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:56:31.461[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:56:32.411[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:56:33.330[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:56:35.114[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:56:35.783[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:56:42.499[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:56:42.964[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:56:45.644[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:56:53.299[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:56:54.689[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:56:55.598[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:56:55.865[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:56:57.500[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:56:58.133[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:56:58.454[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:57:01.335[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:57:02.608[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:57:07.288[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=68 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:57:07.825[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:57:08.201[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:57:10.780[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:57:17.608[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 3 条无向量[0m
+[32m2026-12-24 16:57:17.925[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=69 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:57:19.466[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:57:19.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:57:22.826[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:57:23.711[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:57:25.001[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:57:25.003[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:57:27.590[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:57:30.302[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:57:31.772[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:57:34.241[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:57:45.303[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:57:46.774[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:57:47.882[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:57:48.916[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:57:49.242[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:57:50.256[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:57:50.388[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:57:51.758[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:57:53.043[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:57:59.704[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:58:00.523[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:58:00.524[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:58:04.171[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:58:12.403[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:58:14.705[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:58:14.944[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:58:15.526[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:58:15.646[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:58:16.336[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:58:18.289[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:58:18.863[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:58:21.672[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:58:24.864[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 16:58:25.428[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:58:36.673[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:58:39.625[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:58:39.865[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:58:40.429[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 4 条无向量[0m
+[32m2026-12-24 16:58:40.739[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=70 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:58:41.042[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:58:41.179[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:58:42.267[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:58:43.498[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:58:43.575[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:58:49.898[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:58:49.953[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:58:50.148[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:58:52.941[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=71 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:58:53.523[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:58:56.102[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 16:59:03.476[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:04.954[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:05.149[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:05.847[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:59:05.849[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:05.849[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:08.280[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:08.460[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:59:12.280[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:14.911[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:59:14.984[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:27.281[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:29.912[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:29.985[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:30.905[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:59:30.907[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:59:31.667[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:59:33.489[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:59:33.506[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 16:59:34.328[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:59:40.179[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 16:59:40.975[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 16:59:41.087[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:59:43.612[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 16:59:50.726[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=72 model=doubao-embedding-vision[0m
+[32m2026-12-24 16:59:52.415[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:54.871[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 16:59:55.180[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:55.976[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 16:59:56.193[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:59:56.854[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 16:59:58.924[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 16:59:59.365[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:00:01.730[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:00:05.645[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:00:05.992[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:00:16.731[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:00:20.646[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:00:20.993[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:00:21.444[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:00:21.509[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:00:21.961[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:00:23.958[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:00:24.055[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:00:24.546[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:00:30.677[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:00:31.014[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:00:31.661[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:00:34.172[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:00:43.058[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:00:45.677[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:00:45.744[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:00:46.016[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:00:46.481[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:00:46.626[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:00:49.061[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:00:49.232[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:00:52.314[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:00:55.683[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:00:55.750[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:01:07.315[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:01:08.944[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=73 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:01:10.684[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 7 条无向量[0m
+[32m2026-12-24 17:01:10.752[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:01:11.007[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=74 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:01:11.590[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:01:11.837[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:01:12.011[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:01:14.252[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:01:14.408[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:01:14.408[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:01:21.041[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:01:21.041[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:01:21.118[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:01:36.044[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:01:36.044[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:01:36.119[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:01:39.009[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:01:39.201[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:01:41.082[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:01:41.593[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:01:41.721[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:01:43.709[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:01:48.289[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:01:49.896[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:01:50.396[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:01:52.466[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:01:54.876[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-24 17:01:54.883[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:01:56.155[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 17:02:01.329[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:02:03.290[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:02:04.546[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:02:04.999[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:02:05.397[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 6 条无向量[0m
+[32m2026-12-24 17:02:07.430[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:02:13.077[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:02:14.220[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:02:15.906[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:02:16.353[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:02:18.961[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=75 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:02:21.551[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:02:22.744[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:02:24.479[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:02:29.221[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:02:31.197[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:02:31.271[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:02:34.119[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:02:37.745[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:02:40.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:02:40.966[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:02:43.124[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:02:46.271[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:02:49.659[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:02:50.560[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:02:53.406[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:02:55.966[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:02:56.838[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:02:59.486[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:02:59.963[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:03:04.660[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:03:06.381[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:03:06.500[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 0: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:03:09.890[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=75 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:03:10.914[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:03:14.965[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:03:17.220[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:03:17.322[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:03:20.187[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:03:20.190[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:03:21.383[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:03:22.771[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=76 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:03:23.567[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:03:27.075[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:03:27.776[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:03:28.308[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:03:35.226[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:03:37.952[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:03:42.777[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:03:43.309[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:03:44.182[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:03:44.561[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:03:44.783[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:03:46.805[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:03:47.388[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:03:54.095[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:03:54.782[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:03:57.628[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:03:59.562[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:04:00.527[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:04:03.259[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:04:04.073[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:04:09.096[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:04:10.017[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:04:10.851[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:04:12.591[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:04:13.411[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:04:19.074[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:04:20.077[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:04:20.137[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:04:20.290[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:04:23.033[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:04:24.305[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:04:30.721[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:04:30.801[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:04:33.346[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:04:35.138[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:04:36.172[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:04:38.719[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:04:40.014[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:04:45.801[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:04:46.391[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:04:46.457[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:04:48.937[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:04:49.076[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:04:55.015[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:04:56.099[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:04:56.908[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:04:57.384[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 0: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:04:59.587[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:04:59.874[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 1: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:05:07.044[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=77 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:05:07.295[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:05:08.737[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:05:09.907[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:05:11.100[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:05:11.395[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:05:12.335[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:05:15.068[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:05:16.535[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:05:18.120[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:05:21.879[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:05:31.536[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:05:33.121[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:05:34.628[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=78 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:05:35.157[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:05:35.347[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:05:36.890[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:05:37.984[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:05:37.986[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:05:38.895[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:05:41.454[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:05:44.598[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:05:45.736[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 2: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:05:48.019[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:05:59.600[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:00.738[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 2 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:02.975[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:06:03.021[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:03.380[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:06:04.028[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:06:05.480[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:06:05.903[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:06:06.568[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:06:12.797[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:06:13.306[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:06:13.493[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:06:16.001[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:06:23.902[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:06:26.639[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:06:27.799[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:28.494[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:29.126[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 0: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:06:29.248[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 0: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:06:32.350[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 1: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:06:32.351[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 1: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:06:33.171[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 2: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:06:39.203[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 4 attempt 2: api:429 rate_limited (batch 4)[0m
+[32m2026-12-24 17:06:39.282[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=79 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:06:39.773[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:06:42.850[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:06:48.173[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 6 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:49.288[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:06:50.075[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:06:52.772[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:06:54.204[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 4 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:06:55.118[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:06:57.669[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:06:59.390[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:07:04.289[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:07:05.184[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:07:05.314[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 0: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:07:07.934[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:07:07.936[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 6 attempt 1: api:429 rate_limited (batch 6)[0m
+[32m2026-12-24 17:07:14.391[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:07:14.907[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 2: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:07:15.412[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 0: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:07:15.968[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 0: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:07:16.518[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 17:07:16.524[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:07:17.287[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-24 17:07:18.014[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 1: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:07:18.541[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 1: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:07:25.220[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 7 attempt 2: api:429 rate_limited (batch 7)[0m
+[32m2026-12-24 17:07:29.909[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 1 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:07:31.871[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 0: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:07:34.358[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 1: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:07:36.405[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:07:37.225[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:07:40.104[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:07:40.221[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 7 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:07:41.070[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 0: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:07:41.948[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 3 attempt 2: api:429 rate_limited (batch 3)[0m
+[32m2026-12-24 17:07:43.739[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 1: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:07:46.853[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:07:50.485[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 8 attempt 2: api:429 rate_limited (batch 8)[0m
+[32m2026-12-24 17:07:56.950[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 3 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:07:59.649[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 0: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:08:01.854[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 6 条无向量[0m
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+  [GEN] generative · claims=4 · 52.7s · How many GPUs were the base models train
+  [GEN] generative · claims=9 · 63.3s · How long did the big model train for?
+  [GEN] generative · claims=2 · 31.6s · What BLEU score did the big model achiev
+  [GEN] generative · claims=8 · 108.4s · What attention mechanism computes in con
+  [GEN] generative · claims=8 · 218.1s · Which optimizer was used?
+  [GEN] generative · claims=6 · 203.7s · What learning rate schedule was applied?
+  [GEN] generative · claims=9 · 373.4s · What is the dropout applied to the sum o
+  [GEN] generative · claims=2 · 97.3s · How many encoder and decoder layers?
+  [GEN] generative · claims=6 · 332.4s · What is the model dimension d_model?
+  [GEN] none · claims=0 · 360.0s · Which regularization prevented overfitti
+  [GEN] none · claims=0 · 344.6s · 注意力机制是怎么计算的？
+  [GEN] none · claims=0 · 332.0s · 训练用了多少块 GPU？
+  [GEN] none · claims=0 · 331.5s · 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+  [GEN] none · claims=0 · 321.7s · 编码器和解码器各有几层？
+  [GEN] generative · claims=6 · 45.7s · 使用了什么优化器？
+[PASS 1/3] anchor_precision=0.95 · n=58 · supported=0.8 · halluc=0.17 · 3216.5s
+[32m2026-12-24 17:08:02.256[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-24 17:08:03.432[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 1: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:08:05.487[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 8 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:08:06.274[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 0: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:08:08.912[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 1: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:08:10.125[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 5 attempt 2: api:429 rate_limited (batch 5)[0m
+[32m2026-12-24 17:08:25.127[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 5 三次重试仍败 → 该批 8 条无向量[0m
+[32m2026-12-24 17:08:29.728[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 0: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:08:32.354[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 1: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:08:32.907[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:08:33.484[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:08:36.091[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:08:39.123[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 9 attempt 2: api:429 rate_limited (batch 9)[0m
+[32m2026-12-24 17:08:43.175[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=86 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:08:44.083[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:08:46.979[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:08:54.124[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 9 三次重试仍败 → 该批 7 条无向量[0m
+[32m2026-12-24 17:08:54.433[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=87 model=doubao-embedding-vision[0m
+[32m2026-12-24 17:08:54.862[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 0: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:08:55.001[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 0: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:08:57.320[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 1 attempt 1: api:429 rate_limited (batch 1)[0m
+[32m2026-12-24 17:08:57.589[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 1: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:09:04.123[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 0 attempt 2: api:429 rate_limited (batch 0)[0m
+[32m2026-12-24 17:09:04.884[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 0: api:429 rate_limited (batch 2)[0m
+[32m2026-12-24 17:09:07.487[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 限流退避 batch 2 attempt 1: api:429 rate_limited (batch 2)[0m
+exit=1

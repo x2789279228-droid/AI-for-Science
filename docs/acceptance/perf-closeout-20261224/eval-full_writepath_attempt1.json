@@ -1,0 +1,105 @@
+{
+  "time": "2026-12-24 13:34:05",
+  "batch_size": 8,
+  "log": {
+    "log": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full_run_attempt1_judge_import_failed.log",
+    "log_mtime": "2026-12-24 12:58:09",
+    "first_ts": "2026-12-24 12:39:53",
+    "last_ts": "2026-12-24 12:58:08",
+    "rate_limit_backoff_lines": 2,
+    "batch_failed_lines": 0,
+    "chat_posts": 42,
+    "embed_calls_total": 127,
+    "embed_texts_total": 267,
+    "retrieval_stage": {
+      "calls": 91,
+      "texts": 91
+    },
+    "generative_stage": {
+      "calls": 36,
+      "texts": 176,
+      "http_batches": 22,
+      "max_n": 14,
+      "last_n": 14,
+      "call_sizes": [
+        5,
+        3,
+        2,
+        9,
+        6,
+        6,
+        2,
+        6,
+        8,
+        13,
+        5,
+        5,
+        2,
+        6,
+        5,
+        4,
+        3,
+        6,
+        7,
+        8,
+        1,
+        9,
+        1,
+        1,
+        1,
+        7,
+        1,
+        5,
+        1,
+        8,
+        1,
+        1,
+        5,
+        8,
+        1,
+        14
+      ]
+    }
+  },
+  "db": {
+    "db": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full_attempt1_judge_import_failed\\_isolated\\scholar.db",
+    "artifacts": 25,
+    "artifacts_by_type": [
+      [
+        "answer",
+        25
+      ]
+    ],
+    "artifacts_span": [
+      "12:42:43",
+      "12:58:06"
+    ],
+    "claims_total": 137,
+    "claims_by_paper": [
+      [
+        "p_5e84333e8e1d",
+        123
+      ],
+      [
+        "p_9387136178c3",
+        14
+      ]
+    ],
+    "claim_evidence": 152,
+    "claim_aliases_by_method": [
+      [
+        "near0.90",
+        15
+      ]
+    ],
+    "claim_edges": 2,
+    "has_claim_vectors_table": true
+  },
+  "derived": {
+    "answers": 25,
+    "http_batches_per_answer": 0.9,
+    "embed_texts_per_answer": 7.0,
+    "pool_size_at_capture": 137,
+    "note": "生成阶段嵌入量按 answer 产物数摊平；last_n ≈ 池子规模+1（整池重嵌的签名：尺寸随池子逐条增长）。快照时刻运行可能仍在进行，数字随时间变化。"
+  }
+}

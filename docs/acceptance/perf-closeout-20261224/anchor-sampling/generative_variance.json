@@ -1,0 +1,148 @@
+{
+  "time": "2026-12-24 16:13:08",
+  "git_head": "e5deb7c6",
+  "paper_id": "p_5e84333e8e1d",
+  "answer_cache": "off",
+  "passes": [
+    {
+      "pass": 1,
+      "anchor_precision": 0.84,
+      "anchor_claims": 86,
+      "supported_ratio": 0.88,
+      "hallucination_rate": 0.09,
+      "quote_unverified_rate": 0.0,
+      "best_anchors_ok": true,
+      "claims": {
+        "total": 85,
+        "supported": 75,
+        "needs_check": 2,
+        "unsupported": 8
+      },
+      "elapsed_s": 705.8,
+      "failed_anchor_sample": [
+        {
+          "q": "What BLEU score did the big mo",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "Which optimizer was used?",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "What learning rate schedule wa",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "What is the dropout applied to",
+          "block_id": "b80",
+          "block_span": false,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "pass": 2,
+      "anchor_precision": 0.86,
+      "anchor_claims": 88,
+      "supported_ratio": 0.89,
+      "hallucination_rate": 0.11,
+      "quote_unverified_rate": 0.04,
+      "best_anchors_ok": true,
+      "claims": {
+        "total": 84,
+        "supported": 75,
+        "needs_check": 0,
+        "unsupported": 9
+      },
+      "elapsed_s": 648.4,
+      "failed_anchor_sample": [
+        {
+          "q": "How many GPUs were the base mo",
+          "block_id": "b17",
+          "block_span": false,
+          "pass": false
+        },
+        {
+          "q": "What BLEU score did the big mo",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "What attention mechanism compu",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "Which optimizer was used?",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "What learning rate schedule wa",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        }
+      ]
+    },
+    {
+      "pass": 3,
+      "anchor_precision": 0.92,
+      "anchor_claims": 88,
+      "supported_ratio": 0.87,
+      "hallucination_rate": 0.08,
+      "quote_unverified_rate": 0.05,
+      "best_anchors_ok": true,
+      "claims": {
+        "total": 83,
+        "supported": 72,
+        "needs_check": 4,
+        "unsupported": 7
+      },
+      "elapsed_s": 834.4,
+      "failed_anchor_sample": [
+        {
+          "q": "How many GPUs were the base mo",
+          "block_id": "b17",
+          "block_span": false,
+          "pass": false
+        },
+        {
+          "q": "What BLEU score did the big mo",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        },
+        {
+          "q": "Which optimizer was used?",
+          "block_id": null,
+          "pass": false,
+          "reason": "no_block_anchor"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "n": 3,
+    "values": [
+      0.84,
+      0.86,
+      0.92
+    ],
+    "threshold": 0.85,
+    "mean": 0.873,
+    "stdev": 0.042,
+    "min": 0.84,
+    "max": 0.92,
+    "ge_threshold": 2
+  }
+}
