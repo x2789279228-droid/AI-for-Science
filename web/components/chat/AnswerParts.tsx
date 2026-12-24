@@ -131,6 +131,13 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
           <AlertCircle size={12} />文献不一致 ×{final.conflicts!.length}（并列呈现，未取一边）
         </span>
       )}
+      {(final.memory_conflicts?.length ?? 0) > 0 && (
+        <span className="badge warn" title={`记忆与论文证据不一致（并列呈现，未取一边，裁决权在用户）：\n${
+          final.memory_conflicts!.map((c) => `· [${c.memory_id ?? "M"}] ${c.memory_text ?? ""}（${c.memory_origin ?? "user"}）\n  vs ${c.claim_text ?? ""} [${c.evidence?.eid ?? ""}]`).join("\n")
+        }`}>
+          <AlertCircle size={12} />记忆与论文不一致 ×{final.memory_conflicts!.length}
+        </span>
+      )}
       {final.sufficiency && final.sufficiency.verdict === "partial" && (
         <span className="badge" title={`子问题覆盖面：\n已覆盖：${final.sufficiency.covered.join("、") || "（无）"}\n缺失：${final.sufficiency.missing.join("、") || "（无）"}`}>
           充分性 partial · 覆盖 {final.sufficiency.covered.length}/

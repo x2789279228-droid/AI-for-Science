@@ -143,6 +143,7 @@ def responder_node(state: AgentState, config=None) -> dict:
     artifact_id = ""   # V1：证据清单 id（生成路径 seal 后赋值；闭包读取须先初始化）
     conflicts: list = []        # V3：冲突并列（生成路径 claims 后检测；闭包读取须先初始化）
     sufficiency: dict = {}      # V3：结构化充分性（同上）
+    memory_conflicts: list = []  # V8：记忆×论文冲突（同上）
 
     def finish(answer: str, claims: list[dict], mode: str, summary: str,
                partial_missing: list[str] | None = None) -> dict:
@@ -161,6 +162,8 @@ def responder_node(state: AgentState, config=None) -> dict:
             out["artifact_id"] = artifact_id   # V1：final 超集字段（旧字段全保留）
         if conflicts:
             out["conflicts"] = conflicts       # V3：冲突并列（双方论断+证据定位）
+        if memory_conflicts:
+            out["memory_conflicts"] = memory_conflicts   # V8：记忆×论文冲突并列
         if sufficiency and not sufficiency.get("single_hop"):
             out["sufficiency"] = sufficiency   # V3：多跳题的结构化覆盖面（单跳不发）
         if m_anchors:
@@ -511,6 +514,18 @@ def responder_node(state: AgentState, config=None) -> dict:
     claims, readout_guards = figure_readout_guard(answer, claims, eid_map_claims)
     guardrails += readout_guards
     conflicts = detect_conflicts(claims)
+    # V8 记忆冲突治理：时间线记忆 vs 论文论断的确定性冲突——并列 [M#]/[E#] 与
+    # 时间戳，裁决权在用户（不静默取一边）。build_memory_block 只注入本人陈述
+    # （origin=user），时间戳随锚点携带。
+    memory_conflicts: list = []
+    if m_anchors:
+        memory_ev = [{"id": a.get("memory_id"), "content": a.get("content"),
+                      "origin": "user", "t_valid_from": a.get("ts"), "ts": a.get("ts")}
+                     for a in m_anchors.values()]
+        from ...memory.conflict import detect_memory_conflicts
+        memory_conflicts = detect_memory_conflicts(memory_ev, claims)
+        if memory_conflicts:
+            guardrails.append(f"memory_conflict:{len(memory_conflicts)}")
     if conflicts:
         guardrails.append(f"answer_conflict:{len(conflicts)}")
     sufficiency = assess_sufficiency(question, plan_aspects, hits,

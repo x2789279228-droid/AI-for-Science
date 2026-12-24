@@ -536,7 +536,7 @@
   },
   {
    "name": "translations",
-   "sql": "CREATE TABLE translations (\n  id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  paper_id   TEXT NOT NULL,\n  block_id   TEXT NOT NULL,\n  lang       TEXT NOT NULL DEFAULT 'zh',\n  text       TEXT NOT NULL,\n  src_hash   TEXT NOT NULL,\n  format_ok  INTEGER NOT NULL DEFAULT 1,   -- 占位符校验通过=1；被翻译/丢失=0（前端灰提示）\n  created_at REAL NOT NULL,\n  UNIQUE(paper_id, block_id, lang)\n)",
+   "sql": "CREATE TABLE translations (\n  id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  paper_id   TEXT NOT NULL,\n  block_id   TEXT NOT NULL,\n  lang       TEXT NOT NULL DEFAULT 'zh',\n  text       TEXT NOT NULL,\n  src_hash   TEXT NOT NULL,\n  format_ok  INTEGER NOT NULL DEFAULT 1,   -- 占位符校验通过=1；被翻译/丢失=0（前端灰提示）\n  created_at REAL NOT NULL, fidelity_json TEXT, fidelity_ok INTEGER, alignment_json TEXT,\n  UNIQUE(paper_id, block_id, lang)\n)",
    "tbl_name": "translations",
    "type": "table"
   },

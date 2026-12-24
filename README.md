@@ -110,6 +110,8 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **充分性与冲突（V3）** | `assess_sufficiency`（planner aspects 覆盖面→SufficiencyReport，单跳恒充分不造假不充分）+ `detect_conflicts`（回答内 claims 数值冲突，复用 V2 规则关系，source=rule 如实标，LLM 语义档未启用）；final 超集 `conflicts`/`sufficiency`；qa.yaml 2.6.0 规则 3.5（证据间冲突并列双方+各自 [E#]，不得静默取一边，新旧差异不算冲突）；前端「文献不一致 ×n / 充分性 partial」徽标 |
 | **可验证写作（V6）** | 提纲确认制：`writing_plan`（LLM 视角+子问题→证据池去重，status=planned 不起草）→ `POST /writing/{id}/draft`（[E#] 生成→V1 总线 llm_claims/verify_claims→未支持句定向改写 1-2 轮，只动未支持句）→ 跨节重复/冲突只标记不合并；`/resume` 断点续跑（已完成节字节不变+0 次 LLM）；writing_drafts 迁移 status/steps/claims/coverage；旧一次性框架路径原样保留 |
 | **多模态证据（V7）** | 表格 cell 级引文修正（剥 `[表格 t…]` 合成前缀——compare_cell_quote 败因口径；quote=原行文本逐字）+ cell_row/cell_col/cell_text 溯源（表头列定位，回退如实标 cell_anchor_fallback）+ L2 按 cell 文本校验 + 读数护栏 `figure_readout_guard`（VLM 读数未经佐证不得进入答案，命中降 needs_check，纯规则零 LLM）；**不做视觉检索**（四次 A/B 不过线教训） |
+| **译文保真（V9）** | `check_fidelity`（数字多重集/否定出现性/实体集合/引用计数/术语覆盖 → warnings+fidelity_ok，纯规则零 LLM ≤20ms/块，引用标记数字排除；**不阻断交付**，format_ok 口径不动）+ `align_sentences`（句级对齐不强行 1:1，多余句落 unmatched）+ `check_term_consistency`（术语覆盖率）；translations 迁移 fidelity_json/fidelity_ok/alignment_json |
+| **记忆冲突（V8）** | `detect_memory_conflicts`（时间线记忆×论文论断确定性冲突：同主体 4-gram 粗筛+V2 规则关系（记忆域阈值 0.70），M#/E# 定位+时间戳+origin 如实入册；改述同数值结构性不误报）；final 超集 `memory_conflicts` + 徽标「记忆与论文不一致 ×n」；qa.yaml 2.7.0 记忆例外条款追加冲突并列规则——**裁决权在用户，不静默取一边**；LLM 语义档未启用 |
 | **ClaimTrace 四态** | 已验证（绿）/ 需核对（黄：数值或引文待人工核对）/ 未验证（红）/ 缺失声明 absent（诚实负向，不计失败）；`final.anchors` 携带 E#→块级锚点，前端点击弹 PDF 对应页 + bbox 红框高亮 |
 | **拒答策略** | 查无依据明确拒答并附「最接近的 3 条证据」；寒暄/范围外拒答；无 LLM 抽取式降级（停用词过滤防噪声命中） |
 | **页码口径** | SSE 对外统一 1 基人读页码；DB/DocIR 内部 0 基 |

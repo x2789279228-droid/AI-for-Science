@@ -43,6 +43,7 @@
   "app.main",
   "app.memory",
   "app.memory.briefing",
+  "app.memory.conflict",
   "app.memory.extract",
   "app.memory.retrieve",
   "app.memory.store",
@@ -77,10 +78,11 @@
   "app.ratelimit",
   "app.services",
   "app.services.chat",
+  "app.translate",
   "app.verification",
   "app.verification.manifest"
  ],
- "n_imports": 79,
+ "n_imports": 81,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",

@@ -15,6 +15,7 @@ import json
 import re
 import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from . import db
@@ -198,14 +199,22 @@ def _cached(paper_id: str, block_id: str, lang: str, hash_: str,
     return None
 
 
-def _store(paper_id: str, block_id: str, lang: str, text: str, hash_: str, ok: bool) -> None:
+def _store(paper_id: str, block_id: str, lang: str, text: str, hash_: str, ok: bool,
+           fidelity: dict | None = None, alignment: dict | None = None) -> None:
+    import json as _json
     with _translate_lock, db.tx() as c:
         c.execute(
-            "INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,created_at) "
-            "VALUES(?,?,?,?,?,?,?) ON CONFLICT(paper_id,block_id,lang) "
+            "INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
+            "fidelity_json,fidelity_ok,alignment_json,created_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(paper_id,block_id,lang) "
             "DO UPDATE SET text=excluded.text, src_hash=excluded.src_hash, "
-            "format_ok=excluded.format_ok, created_at=excluded.created_at",
-            (paper_id, block_id, lang, text, hash_, 1 if ok else 0, time.time()))
+            "format_ok=excluded.format_ok, fidelity_json=excluded.fidelity_json, "
+            "fidelity_ok=excluded.fidelity_ok, alignment_json=excluded.alignment_json, "
+            "created_at=excluded.created_at",
+            (paper_id, block_id, lang, text, hash_, 1 if ok else 0,
+             _json.dumps((fidelity or {}).get("warnings", []), ensure_ascii=False),
+             None if fidelity is None else (1 if fidelity.get("fidelity_ok") else 0),
+             _json.dumps(alignment or {}, ensure_ascii=False), time.time()))
 
 
 # ---------- DocIR 读取 ----------
@@ -314,7 +323,11 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
                 restored, ok = text, False   # 占位符被翻译/丢失 → 回退原文，绝不交付烂译文
                 with _translate_lock:
                     stats["format_bad"] += 1
-            _store(paper_id, bid, key, restored, src_hash(text), ok)
+            # V9 保真检查（纯规则零 LLM，≤20ms/块）：警告不阻断交付（format_ok 口径不动）
+            fidelity = check_fidelity(text, restored, terms)
+            alignment = align_sentences(text, restored)
+            _store(paper_id, bid, key, restored, src_hash(text), ok,
+                   fidelity=fidelity, alignment=alignment)
             with _translate_lock:
                 stats["done"] += 1
                 done, ok_flag = stats["done"], ok
@@ -389,3 +402,115 @@ def cached_translations(paper_id: str, lang: str = "zh", mode: str = "academic")
             (paper_id, key)):
         out[r["block_id"]] = {"text": r["text"], "format_ok": bool(r["format_ok"])}
     return out
+
+
+# ---------- V9（纵向拓展方针）· 译文保真与句级对齐（纯规则，零 LLM，≤20ms/块） ----------
+
+_NUM = re.compile(r"\d+(?:\.\d+)?%?")
+_NEG_ZH = re.compile(r"不|未|无|非|没有|无法|并非|不是")
+_NEG_EN = re.compile(r"\b(?:not|no|never|without|cannot|can't|doesn't|don't|didn't|"
+                     r"isn't|aren't|wasn't|weren't|nor|neither|absent|lack)\b", re.IGNORECASE)
+_ENTITY = re.compile(r"\b(?:arXiv:\d{4}\.\d{4,5}|10\.\d{4,}/[^\s]+|"
+                     r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9.]+)+|\d+(?:\.\d+)?\s*(?:k|K|M|B|b)\b)")
+_CITE = re.compile(r"\[\d+\]")
+
+_SEV_HIGH, _SEV_MED = "high", "medium"
+
+
+def check_fidelity(src: str, dst: str, terms: list[dict] | None = None) -> dict:
+    """译文保真检查（V9 步骤 1）：数字多重集 / 否定出现性 / 实体集合 / 引用计数 /
+    术语覆盖 → {warnings:[{code,detail,severity}], fidelity_ok}。
+
+    fidelity_ok = 无 high 级警告（数字丢失/实体丢失/否定丢失）；**不阻断交付**
+    （format_ok 仍只管占位符），警告落 fidelity_json 供阅读器「待核对」标注。"""
+    warnings: list[dict] = []
+    s, d = str(src or ""), str(dst or "")
+    # 引用标记里的数字不参与数字比对（方案：比对前排除占位符/引用；引用计数单独查）
+    _strip_cites = lambda txt: _CITE.sub(" ", txt)
+    _count = lambda txt: Counter(_NUM.findall(_strip_cites(txt).replace(",", "").translate(
+        str.maketrans("０１２３４５６７８９", "0123456789"))))
+    sn, dn = _count(s), _count(d)
+    missing = sn - dn
+    if missing:
+        for num, n in sorted(missing.items()):
+            warnings.append({"code": "number_missing", "detail": f"{num}（源出现 {n} 次）",
+                             "severity": _SEV_HIGH})
+    extra = dn - sn
+    if extra:
+        for num, n in sorted(extra.items()):
+            warnings.append({"code": "number_extra", "detail": f"{num}（译新增 {n} 次）",
+                             "severity": _SEV_MED})
+    neg_src = len(_NEG_ZH.findall(s))
+    neg_dst = len(_NEG_EN.findall(d))
+    if neg_src > neg_dst:
+        warnings.append({"code": "negation_drop",
+                         "detail": f"源否定 {neg_src} 处 / 译 {neg_dst} 处",
+                         "severity": _SEV_HIGH})
+    ent_src = set(_ENTITY.findall(s)) - set(_ENTITY.findall(d))
+    if ent_src:
+        for e in sorted(ent_src):
+            warnings.append({"code": "entity_missing", "detail": e, "severity": _SEV_HIGH})
+    if len(_CITE.findall(s)) != len(_CITE.findall(d)):
+        warnings.append({"code": "citation_count",
+                         "detail": f"引用标记 源{len(_CITE.findall(s))} / 译{len(_CITE.findall(d))}",
+                         "severity": _SEV_MED})
+    for t in terms or []:
+        term, tr = str(t.get("term") or ""), str(t.get("translation") or "")
+        if term and tr and _term_pattern(term).search(s) and tr not in d:
+            warnings.append({"code": "term_missing", "detail": f"{term} → {tr}",
+                             "severity": _SEV_MED})
+    return {"warnings": warnings,
+            "fidelity_ok": not any(w["severity"] == _SEV_HIGH for w in warnings)}
+
+
+def align_sentences(src: str, dst: str) -> dict:
+    """句级对齐（V9 步骤 2）：标点切分 + 顺序贪心，不强行 1:1。
+
+    pairs = [{src, dst, confidence}]（confidence 由长度比与数量差联合给）；
+    src/dst 多出的句各自落 unmatched_src/unmatched_dst（阅读器人工纠正的依据）。"""
+    def _split(text: str) -> list[str]:
+        parts = re.split(r"(?<=[。！？])\s*|(?<=[.!?])\s+(?=[A-Z\u4e00-\u9fff])",
+                         str(text or ""))
+        return [p.strip() for p in parts if p and p.strip()]
+
+    a, b = _split(src), _split(dst)
+    pairs: list[dict] = []
+    n = min(len(a), len(b))
+    for i in range(n):
+        la, lb = len(a[i]), len(b[i])
+        ratio = min(la, lb) / max(1, max(la, lb))
+        count_pen = 1.0 if len(a) == len(b) else 0.7
+        pairs.append({"src": a[i], "dst": b[i],
+                      "confidence": round(min(1.0, ratio * count_pen), 2)})
+    return {"pairs": pairs, "unmatched_src": a[n:], "unmatched_dst": b[n:],
+            "n_src": len(a), "n_dst": len(b)}
+
+
+def check_term_consistency(paper_id: str, lang: str = "zh") -> dict:
+    """术语一致性扫描（V9 步骤 3）：该论文全部译文中，术语表命中的源术语是否
+    按译法出现。报覆盖率与缺失清单（缺术语 ≠ 错误，报覆盖率不报失败）。"""
+    docir = load_blocks(paper_id)
+    blocks: list[dict] = []
+    covered = 0
+    details: list[dict] = []
+    rows = db.query("SELECT block_id, text FROM translations WHERE paper_id=? AND lang=?",
+                    (paper_id, lang))
+    for r in rows:
+        bid = str(r["block_id"] or "")
+        src = _block_text(docir, bid)
+        if not src:
+            continue
+        terms = hit_terms(src)
+        dst = str(r["text"] or "")
+        missing = [t for t in terms
+                   if str(t.get("translation") or "") and
+                   str(t["translation"]) not in dst]
+        blocks.append({"block_id": bid, "terms": len(terms),
+                       "missing": [t["term"] for t in missing]})
+        covered += 1 if not missing else 0
+        details.extend({"block_id": bid, "term": t["term"],
+                        "translation": t["translation"]} for t in missing)
+    n = len(blocks)
+    return {"paper_id": paper_id, "lang": lang, "blocks": n,
+            "coverage": round(covered / n, 3) if n else None,
+            "missing_details": details[:50]}

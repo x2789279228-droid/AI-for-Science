@@ -268,6 +268,18 @@ event: done        → {}
 - final.anchors 表格锚点透传 cell 字段（前端 cell 高亮数据面就位）。
 - final.guardrails 新增 `readout_guardrail:n`：图说明（VLM 读数）中的数字未经图注/正文佐证进入答案时触发，相关论断降 needs_check（`unverified_readout` 字段）。纯规则零 LLM；**不做视觉检索**。
 
+## 译文保真（V9，2026-12-24，docs/acceptance/v9-translation-20261224/）
+
+- 翻译流水内嵌保真检查（纯规则零 LLM ≤20ms/块）：数字多重集/否定出现性/实体集合/引用计数/术语覆盖 → warnings + fidelity_ok；**警告不阻断交付**（format_ok 仍只管占位符）；引用标记 `[n]` 数字排除在数字比对外（引用计数单独查）。
+- translations 表迁移 +fidelity_json/fidelity_ok/alignment_json（幂等；旧行 NULL=未测）。
+- 句级对齐 `align_sentences`（顺序贪心不强行 1:1，unmatched_src/dst + confidence）与 `check_term_consistency`（术语覆盖率，缺术语≠错误）供阅读器「待核对」标注。
+
+## 记忆冲突治理（V8，2026-12-24，docs/acceptance/v8-memory-conflict-20261224/）
+
+- final 事件超集新增 `memory_conflicts`：时间线记忆×论文论断的确定性冲突对（双方文本+M#/E#+chunk_id/page 定位+事件时间戳+origin）；guardrail `memory_conflict:n`。
+- 检测为确定性规则（同主体粗筛 + V2 rule_relation 记忆域阈值 0.70）；LLM 语义档未启用。前端「记忆与论文不一致 ×n」徽标并列双方。
+- qa.yaml 2.7.0：记忆例外条款追加「不一致时并列 [M#]/[E#] 与时间，不得静默取一边，裁决权在用户」。
+
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
 **接口增量（全部为旧结构超集，旧调用方不改）**

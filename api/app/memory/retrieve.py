@@ -352,7 +352,7 @@ def build_memory_block(query: str, *, doc_mode: str = "paper", user_id: str = "l
             "以下是该用户本人的历史研究记忆（按时间线，[M#] 编号）。"
             "当用户问题涉及其历史研究（过去的假设/实验/决定/偏好及其现状）时，"
             "**应以本时间线为回答依据并引用对应 [M#]**——这是合法的回答来源，"
-            "不属编造；论文内容仍只以 [E#] 证据为准，两者不得混用：\n" + "\n".join(lines))
+            "不属编造；论文内容仍只以 [E#] 证据为准，两者不得混用。记忆与证据对同一对象给出不一致数值/结论时，必须并列呈现双方（[M#] 与 [E#] 各自引用）并给出记忆的时间，不得静默取一边，裁决权在用户：\n" + "\n".join(lines))
         return block, anchors, gate
     except Exception as e:  # noqa: BLE001 —— 记忆注入失败不影响回答
         import logging

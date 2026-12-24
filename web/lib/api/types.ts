@@ -100,6 +100,13 @@ export interface FinalEvent {
     evidence_b?: { eid?: string; chunk_id?: string; page?: number };
     confidence?: number; source?: string;
   }[];
+  // V8 记忆冲突：时间线记忆 × 论文证据不一致（并列 [M#]/[E#] 与时间，裁决权在用户）
+  memory_conflicts?: {
+    memory_id?: string; memory_text?: string; memory_origin?: string;
+    memory_time?: number; claim_index?: number; claim_text?: string;
+    evidence?: { eid?: string; chunk_id?: string; page?: number };
+    relation?: string; confidence?: number; source?: string;
+  }[];
   // V3 结构化充分性：多跳题覆盖面（单跳题不下发）
   sufficiency?: {
     verdict: "sufficient" | "partial" | "insufficient";

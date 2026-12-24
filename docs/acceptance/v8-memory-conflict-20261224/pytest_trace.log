@@ -1,0 +1,38 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+.............................ssss....................................... [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+..................................F
+================================== FAILURES ===================================
+___________________ test_p0_6_writer_final_contains_outline ___________________
+tests\test_p0_regressions.py:228: in test_p0_6_writer_final_contains_outline
+    assert final.get("outline"), "final 必须携带 outline（前端 OutlineView 数据源，P0-6）"
+E   AssertionError: final 必须携带 outline（前端 OutlineView 数据源，P0-6）
+E   assert None
+E    +  where None = <built-in method get of dict object at 0x00000218B0D04E00>('outline')
+E    +    where <built-in method get of dict object at 0x00000218B0D04E00> = {'answer': "[执行失败：ModuleNotFoundError: No module named 'app.agents.memory']", 'claims': [], 'mode': 'none', 'guardrails': ['graph_error:ModuleNotFoundError'], ...}.get
+---------------------------- Captured stderr call -----------------------------
+10:18:02 | INFO    | embed | embed 启动 mode=off n=8 model=doubao-embedding-vision
+10:18:02 | INFO    | httpx2 | HTTP Request: POST http://testserver/api/chat "HTTP/1.1 200 OK"
+10:18:02 | INFO    | embed | embed 启动 mode=off n=1 model=doubao-embedding-vision
+10:18:02 | INFO    | embed | embed 启动 mode=off n=1 model=doubao-embedding-vision
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:634 Using proactor: IocpProactor
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/chat "HTTP/1.1 200 OK"
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fitz\__init__.py:17
+  D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p0_regressions.py::test_p0_6_writer_final_contains_outline
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 822 passed, 4 skipped, 1 warning in 373.80s (0:06:13)

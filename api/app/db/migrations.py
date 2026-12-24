@@ -280,3 +280,15 @@ def _migrate_writing_drafts_v6(conn: sqlite3.Connection) -> None:
                        ("updated_at", "REAL")):
         if cols and name not in cols:
             conn.execute(f"ALTER TABLE writing_drafts ADD COLUMN {name} {decl}")
+
+
+def _migrate_translations_v9(conn: sqlite3.Connection) -> None:
+    """V9（纵向拓展方针）：translations 加保真列——fidelity_json（警告清单）、
+    fidelity_ok（无 high 级警告；与 format_ok 正交，占位符口径不动）、
+    alignment_json（句级对齐）。幂等 ALTER，旧行 NULL=未测（如实口径）。"""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(translations)")]
+    for name, decl in (("fidelity_json", "TEXT"),
+                       ("fidelity_ok", "INTEGER"),
+                       ("alignment_json", "TEXT")):
+        if cols and name not in cols:
+            conn.execute(f"ALTER TABLE translations ADD COLUMN {name} {decl}")
