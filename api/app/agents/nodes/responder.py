@@ -502,7 +502,8 @@ def responder_node(state: AgentState, config=None) -> dict:
                 artifact, text=answer, eid_map=eid_map_claims, thread_id=tid,
                 paper_ids=[p for p in state.get("paper_ids", []) if p],
                 model=(llm._endpoint() or ("", "", ""))[2],
-                prompt_version=prompt_version)
+                prompt_version=prompt_version,
+                eval_run=bool(state.get("eval_run", False)))
         except Exception as e:  # noqa: BLE001 —— 清单失败不吞回答
             logger.warning(f"证据清单落库失败: {type(e).__name__}: {e}", module="verify")
             guardrails.append("artifact_seal_failed")

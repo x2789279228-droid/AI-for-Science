@@ -79,7 +79,7 @@ def _chat_once(client, q: str, pid: str, conv: str):
     final, retr_ev = None, None
     with client.stream("POST", "/api/chat",
                        json={"question": q, "paper_ids": [pid], "conversation_id": conv,
-                             "agent": "reader", "doc_mode": "paper", "use_memory": False}) as r:
+                             "agent": "reader", "doc_mode": "paper", "use_memory": False, "eval_run": True}) as r:
         assert r.status_code == 200, f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():

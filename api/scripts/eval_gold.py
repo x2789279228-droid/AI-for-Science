@@ -245,6 +245,7 @@ def qa_round(client, paper_id: str, question: str, agent: str = "reader",
                        json={"question": question, "paper_ids": [paper_id],
                              "conversation_id": conv, "agent": agent,
                              "doc_mode": "paper", "use_memory": False,
+                             "eval_run": True,
                              "thinking_effort": _EFFORT}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
@@ -723,7 +724,8 @@ def _compare_round(client, att: str, bert: str, question: str) -> tuple[dict, di
     with client.stream("POST", "/api/chat",
                        json={"question": question, "paper_ids": [att, bert],
                              "conversation_id": conv, "agent": "compare",
-                             "use_memory": False, "thinking_effort": _EFFORT}) as r:
+                             "use_memory": False, "eval_run": True,
+                             "thinking_effort": _EFFORT}) as r:
         assert r.status_code == 200, getattr(r, "request", None) and f"HTTP {r.status_code}"
         event = ""
         for line in r.iter_lines():
@@ -949,6 +951,7 @@ def _temporal_round(client, paper_ids: list[str], question: str) -> tuple[dict, 
                        json={"question": question, "paper_ids": paper_ids,
                              "conversation_id": conv, "agent": "auto",
                              "doc_mode": "paper", "use_memory": False,
+                             "eval_run": True,
                              "thinking_effort": _EFFORT}) as r:
         assert r.status_code == 200, f"HTTP {r.status_code}"
         event = ""

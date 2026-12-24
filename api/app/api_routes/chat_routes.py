@@ -26,6 +26,7 @@ def chat(body: ChatBody):
                 # P2：四态档位（auto/off/low/deep）；旧前端不传时由 bool 迁移推导
                 "thinking_effort": body.resolved_thinking_effort(),
                 "use_memory": body.use_memory,
+                "eval_run": body.eval_run,
                 "cache_key": cache_key})
     if not started:
         # 满闸回退：撤销本请求的线程登记与停止注册（不留下永远不跑的 running 线程）

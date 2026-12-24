@@ -40,7 +40,8 @@ def chat_once(base_url: str, paper_id: str, question: str, conversation_id: str,
             json={"question": question, "paper_ids": [paper_id],
                   "conversation_id": conversation_id,
                   "agent": "auto", "doc_mode": "paper",
-                  "thinking": False, "use_memory": use_memory}) as resp:
+                  "thinking": False, "use_memory": use_memory,
+                  "eval_run": True}) as resp:
             event = ""
             for line in resp.iter_lines():
                 if line.startswith("event: "):

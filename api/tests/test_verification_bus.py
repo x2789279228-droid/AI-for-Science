@@ -116,3 +116,32 @@ def test_seal_deterministic_manifest(fresh_db, _stub_llm):
                                model="m", prompt_version="1")
     m2 = json.dumps(res2.manifest, sort_keys=True, ensure_ascii=False)
     assert m1 == m2
+
+
+# ---- F5：eval_run 跑批不入图 + claims_graph 关档 ----
+
+def test_persist_claims_eval_run_skips_claims_but_keeps_artifacts(fresh_db, _stub_llm):
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                              model="m", prompt_version="1")
+    aid = bus.seal_artifact(res, text="答案", eid_map=res.eid_map, thread_id="t_eval",
+                            eval_run=True)
+    from app import db
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 0, "eval_run 不入 claims 图"
+    assert db.query("SELECT COUNT(*) n FROM artifacts")[0]["n"] == 1, "artifacts 照写"
+    assert db.query("SELECT id FROM artifacts")[0]["id"] == aid
+    # 默认 eval_run=False 行为不变
+    res2 = bus.verify_artifact("answer", "答案2", HITS, paper_ids=["p1"],
+                               model="m", prompt_version="1")
+    bus.seal_artifact(res2, text="答案2", eid_map=res2.eid_map, thread_id="t_prod")
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] >= 1
+
+
+def test_claims_graph_off_zero_write(fresh_db, _stub_llm, monkeypatch):
+    from app import db
+    from app.config import settings
+    monkeypatch.setattr(settings, "claims_graph", False)
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+                              model="m", prompt_version="1")
+    bus.seal_artifact(res, text="答案", eid_map=res.eid_map, thread_id="t_off")
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 0
+    assert db.query("SELECT COUNT(*) n FROM artifacts")[0]["n"] == 1

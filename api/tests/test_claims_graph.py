@@ -239,3 +239,45 @@ def test_conservative_conflict_paraphrase_same_number_replicates():
     rel_old = rule_relation("模型在 ImageNet 上的准确率为 10%",
                             "模型在 ImageNet 上准确率达到 20%", sim_conflict=0.70)
     assert not (rel_old and rel_old["relation"] == "contradicts")
+
+
+# ---- F5 近似合并极性门控：否定句绝不合并 ----
+
+def test_near_merge_polarity_gate(fresh_db, monkeypatch):
+    """向量桩返回完全相同的向量：正反两句必须 2 个节点；同极性改述仍合并。
+
+    变异检查：删掉 store 的 `if pol_other != pol: continue` → 本测试变红。"""
+    import app.rag.claims.store as st
+    monkeypatch.setattr(st, "_embed_texts_safe",
+                        lambda texts: [[1.0, 0.0] for _ in texts])
+    sup = [{"eid": "E1", "chunk_id": "c1", "paper_id": "p_bert"}]
+
+    def cl(text: str) -> dict:
+        return {"text": text, "status": "supported", "support": sup}
+
+    ids = st.upsert_claims([
+        cl("该方法降低了误差"),
+        cl("该方法未降低误差"),
+        cl("该方法降低了误差数值"),
+    ], thread_id="t1", paper_ids=["p_bert"], artifact_id="a1")
+    from app import db
+    n = db.query("SELECT COUNT(*) n FROM claims")[0]["n"]
+    assert n == 2, f"正反两句必须 2 个节点（同极性改述合并），实得 {n}"
+    assert ids[0] != ids[1], "否定句绝不合并"
+    assert ids[0] == ids[2], "同极性改述仍合并"
+
+
+def test_near_pool_batch_polarity_gate(fresh_db, monkeypatch):
+    """批内（同一 upsert 内）新节点也带极性：同批正反不合并。"""
+    import app.rag.claims.store as st
+    monkeypatch.setattr(st, "_embed_texts_safe",
+                        lambda texts: [[1.0, 0.0] for _ in texts])
+    sup = [{"eid": "E1", "chunk_id": "c1", "paper_id": "p_bert"}]
+    ids = st.upsert_claims([
+        {"text": "The model uses recurrence", "status": "supported", "support": sup},
+        {"text": "The model does not use recurrence", "status": "supported",
+         "support": sup},
+    ], thread_id="t1", paper_ids=["p_bert"], artifact_id="a1")
+    assert ids[0] != ids[1], "英文否定（does not）也不得与肯定句合并"
+    from app import db
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 2

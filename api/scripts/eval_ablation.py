@@ -123,7 +123,7 @@ def generative_metrics(client: TestClient, pid: str, n: int = 5) -> dict:
         buf = b""
         with client.stream("POST", "/api/chat", json={
                 "question": q, "paper_ids": [pid], "conversation_id": conv,
-                "agent": "reader", "doc_mode": "paper"}) as r:
+                "agent": "reader", "doc_mode": "paper", "eval_run": True}) as r:
             for chunk in r.iter_bytes():
                 buf += chunk
                 sep = b"\n\n"

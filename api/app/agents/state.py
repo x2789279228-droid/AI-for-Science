@@ -77,6 +77,7 @@ class AgentState(TypedDict, total=False):
     thinking: bool                                            # 深度思考开关（UI per-request；进 checkpoint，续跑保留）
     thinking_effort: str                                      # P2 四态 auto/off/low/deep（进 checkpoint）；空=旧前端仅传 bool（true→deep / false→off）
     use_memory: bool                                          # 模块七：记忆时间线注入开关（默认 True）
+    eval_run: bool                                            # F5：评测/跑批标记（不入 claims 图谱；artifacts 照写）
     fast_path: bool                                           # TTFT 快路径：跳过 Router/Planner 前置 LLM
     # 路由 / 规划
     intent: Intent

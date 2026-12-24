@@ -74,7 +74,7 @@ def one_round(client: TestClient, pid: str) -> dict:
         sep = b"\n\n"
         with client.stream("POST", "/api/chat", json={
                 "question": q, "paper_ids": [pid], "conversation_id": conv,
-                "agent": "reader", "doc_mode": "paper"}) as r:
+                "agent": "reader", "doc_mode": "paper", "eval_run": True}) as r:
             for chunk in r.iter_bytes():
                 buf += chunk
                 while sep in buf:

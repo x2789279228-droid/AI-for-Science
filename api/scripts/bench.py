@@ -73,7 +73,7 @@ def _chat_once(client, paper_id: str, i: int) -> tuple[float, int]:
         with client.stream("POST", "/api/chat",
                            json={"question": "What is the model dimension d_model?",
                                  "paper_ids": [paper_id], "agent": "reader",
-                                 "conversation_id": f"bench_{i}"}) as r:
+                                 "conversation_id": f"bench_{i}", "eval_run": True}) as r:
             code = r.status_code
             for _ in r.iter_lines():
                 pass

@@ -165,7 +165,7 @@ def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
                turn: int | None = None, forced_agent: str = "auto",
                doc_mode: str = "paper", thinking: bool = True,
                thinking_effort: str = "", cache_key: str = "",
-               use_memory: bool = True) -> None:
+               use_memory: bool = True, eval_run: bool = False) -> None:
     """阻塞执行完整状态图，事件逐条入队；最后一条必为 done。
 
     thread_id/conversation_id/turn 缺省时自动生成（conversation_id → next_turn 推导），
@@ -200,7 +200,7 @@ def run_stream(question: str, paper_ids: list[str], q: queue_mod.Queue, *,
              "forced_agent": forced_agent, "doc_mode": doc_mode, "thinking": thinking,
              # P2：四态档位入 checkpoint（旧调用方未传 → 按 thinking bool 迁移推导）
              "thinking_effort": thinking_effort or ("deep" if thinking else "off"),
-             "use_memory": use_memory},
+             "use_memory": use_memory, "eval_run": eval_run},
             config)
     except Exception as e:  # noqa: BLE001 —— 图级故障也必须以 done 收尾；断点已落盘可恢复
         _flush_checkpoints()   # P9：先落尽 pending checkpoint，resume 才拿得到断点

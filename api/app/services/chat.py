@@ -37,6 +37,7 @@ class ChatBody(BaseModel):
     # off/low/deep 显式指定；空串=旧前端只传 thinking bool（true→deep、false→off，行为不变）。
     thinking_effort: str = ""
     use_memory: bool = True     # 模块七：记忆时间线注入 + memory_brief 开场简报开关
+    eval_run: bool = False      # F5：评测/跑批请求（不入 claims 图谱；artifacts 照写）
 
     def resolved_thinking_effort(self) -> str:
         """请求级思考档位的单一事实源（旧 bool 兼容迁移 + 非法值回退）。"""

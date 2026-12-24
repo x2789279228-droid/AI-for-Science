@@ -96,15 +96,16 @@ def upsert_claims(claims: list[dict], *, thread_id: str = "",
         is_new = _upsert_one(canonical, cid, norm, pol, scope, sup_paper, chunk_id,
                              support, c, thread_id, artifact_id, ts, pids, emb=emb)
         if is_new:
-            # 批内后续 claim 也要与它比对：同一回答里的改述必须能合并
-            _near_pool(pools, sup_paper or None).append([canonical, norm, emb])
+            # 批内后续 claim 也要与它比对：同一回答里的改述必须能合并（带极性：F5 门控）
+            _near_pool(pools, sup_paper or None).append([canonical, norm, emb, pol])
         out.append(canonical)
     return out
 
 
 def _near_pool(pools: dict[str, list[list]], paper_id: str | None) -> list[list]:
-    """本次 upsert 内按论文记忆的近似比对池：[claim_id, text_norm, vec|None]。
-    首次触达时取已存向量（claim_vectors，同引擎型号）；存量行没有向量的补嵌一次。"""
+    """本次 upsert 内按论文记忆的近似比对池：[claim_id, text_norm, vec|None, polarity]。
+    首次触达时取已存向量（claim_vectors，同引擎型号）；存量行没有向量的补嵌一次。
+    F5：极性随池携带——近似合并前先比极性（否定句绝不合并）。"""
     if paper_id is None:
         return []
     if paper_id not in pools:
@@ -112,8 +113,9 @@ def _near_pool(pools: dict[str, list[list]], paper_id: str | None) -> list[list]
         # 那批（行序），后来者从不参与近似比对，对它们的改述静默长成重复节点。改为与
         # _relate_new_claim 同口径取最近的（idx_claims_paper 覆盖 paper_id + last_seen，
         # 不引入排序）。上限保持 400：逐对比对是纯 Python 余弦，这段仍在回答关键路径上。
-        pool = [[str(r["id"]), str(r["text_norm"] or ""), None]
-                for r in query("SELECT id, text_norm FROM claims WHERE paper_id = ?"
+        pool = [[str(r["id"]), str(r["text_norm"] or ""), None,
+                 str(r["polarity"] or "positive")]
+                for r in query("SELECT id, text_norm, polarity FROM claims WHERE paper_id = ?"
                                " ORDER BY last_seen DESC LIMIT ?", (paper_id, _NEAR_POOL))]
         if pool:
             _load_pool_vectors(pool)
@@ -149,11 +151,14 @@ def _resolve_canonical(cid: str, norm: str, pol: str,
                        paper_id: str | None, emb: list[float] | None,
                        pools: dict[str, list[list]]) -> str:
     """exact id 未命中时的近似合并查询：alias 账本 → 同论文池 near 匹配 → 新节点。
-    池内向量取自已存的 claim_vectors（见 _near_pool），本函数不发嵌入请求。"""
+    池内向量取自已存的 claim_vectors（见 _near_pool），本函数不发嵌入请求。
+    F5：极性不同的池项直接跳过——否定句绝不合并（硬性要求）；同极性改述照旧合并。"""
     hit = query("SELECT claim_id FROM claim_aliases WHERE alias_hash = ?", (cid,))
     if hit:
         return str(dict(hit[0])["claim_id"])
-    for cid_other, other, e_other in _near_pool(pools, paper_id):
+    for cid_other, other, e_other, pol_other in _near_pool(pools, paper_id):
+        if pol_other != pol:
+            continue   # 极性不同绝不合并（即便向量余弦 ≥0.90）
         if abs(len(other) - len(norm)) / max(1, max(len(other), len(norm))) > _LEN_FILTER:
             continue
         if _near_similarity(other, norm, e_other, emb) >= _NEAR_SIM:

@@ -67,7 +67,7 @@ def main() -> int:
         events: list[str] = []
         with client.stream("POST", "/api/chat",
                            json={"question": q, "paper_ids": [pid], "agent": "reader",
-                                 "conversation_id": conv}) as r:
+                                 "conversation_id": conv, "eval_run": True}) as r:
             for line in r.iter_lines():
                 if line.startswith("event: "):
                     events.append(line[7:].strip())

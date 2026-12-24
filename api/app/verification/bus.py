@@ -45,7 +45,7 @@ def seal_artifact(res: VerificationResult, *, text: str,
                   eid_map: dict[int, dict] | None = None, thread_id: str = "",
                   paper_ids: list[str] | None = None, model: str = "",
                   prompt_version: str = "", extra: dict | None = None,
-                  record: bool = True) -> str:
+                  record: bool = True, eval_run: bool = False) -> str:
     """构建 manifest 并落库（record=False 只构建不写——评测/重放路径用）。
 
     返回 artifact_id（art_ 前缀）；manifest 确定性构建（无时间戳），
@@ -60,17 +60,21 @@ def seal_artifact(res: VerificationResult, *, text: str,
     if record:
         with_record(artifact_id, res, thread_id=thread_id)
         persist_claims(res, thread_id=thread_id, paper_ids=paper_ids or [],
-                       artifact_id=artifact_id)
+                       artifact_id=artifact_id, eval_run=eval_run)
     return artifact_id
 
 
 def persist_claims(res: VerificationResult, *, thread_id: str,
-                   paper_ids: list[str], artifact_id: str) -> None:
+                   paper_ids: list[str], artifact_id: str,
+                   eval_run: bool = False) -> None:
     """V2 hook：answer 产物校验完成后把 claims 沉淀进图谱（开关关/失败静默——
-    图谱挂了不能把回答带崩）。只接 answer 且有 thread_id 的真实回答（评测跑批
-    与骨架类产物不入图，V2 注意事项）；EDGAR 式只读，不影响检索通道。"""
+    图谱挂了不能把回答带崩）。只接 answer 且有 thread_id 的真实回答（F5：评测跑批
+    以显式 eval_run=True 标出，不入图——不靠 thread_id 前缀判断）；EDGAR 式只读，
+    不影响检索通道。"""
     try:
         from ..config import settings
+        if eval_run:
+            return
         if not (settings.claims_graph and res.artifact_type == "answer"
                 and thread_id):
             return

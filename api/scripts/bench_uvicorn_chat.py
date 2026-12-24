@@ -82,7 +82,8 @@ def _one(base: str, pid: str, i: int, question: str | None = None) -> tuple[floa
         with httpx.stream("POST", f"{base}/api/chat", timeout=120.0,
                           json={"question": question or "What is the model dimension d_model?",
                                 "paper_ids": [pid], "agent": "reader",
-                                "conversation_id": f"p9uv_{i}_{int(t0)}"}) as r:
+                                "conversation_id": f"p9uv_{i}_{int(t0)}",
+                                "eval_run": True}) as r:
             code = r.status_code
             for _ in r.iter_lines():
                 pass
