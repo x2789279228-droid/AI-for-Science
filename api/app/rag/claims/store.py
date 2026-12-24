@@ -28,7 +28,7 @@ from .relations import rule_relation
 _NEAR_SIM = 0.90          # 近似合并阈值（方案：embedding 0.90；difflib 兜底同阈）
 _LEN_FILTER = 0.35        # 长度差超 35% 直接不比（控成本）
 _RELATION_POOL = 50       # 新节点最多与同论文池既有节点做关系判定
-_NEAR_POOL = 400          # 近似比对的同论文池上限（既往口径不变）
+_NEAR_POOL = 400          # 近似比对的同论文池上限：取最近见到的 400 条（上限沿用既往口径）
 
 
 def _embed_texts_safe(texts: list[str]) -> list[list[float]] | None:
@@ -108,9 +108,13 @@ def _near_pool(pools: dict[str, list[list]], paper_id: str | None) -> list[list]
     if paper_id is None:
         return []
     if paper_id not in pools:
+        # ORDER BY last_seen DESC：此前无排序，同论文 claims 超过上限时取到的是最早入库的
+        # 那批（行序），后来者从不参与近似比对，对它们的改述静默长成重复节点。改为与
+        # _relate_new_claim 同口径取最近的（idx_claims_paper 覆盖 paper_id + last_seen，
+        # 不引入排序）。上限保持 400：逐对比对是纯 Python 余弦，这段仍在回答关键路径上。
         pool = [[str(r["id"]), str(r["text_norm"] or ""), None]
                 for r in query("SELECT id, text_norm FROM claims WHERE paper_id = ?"
-                               " LIMIT ?", (paper_id, _NEAR_POOL))]
+                               " ORDER BY last_seen DESC LIMIT ?", (paper_id, _NEAR_POOL))]
         if pool:
             _load_pool_vectors(pool)
         pools[paper_id] = pool

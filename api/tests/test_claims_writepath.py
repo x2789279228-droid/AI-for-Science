@@ -190,3 +190,42 @@ def test_engine_off_falls_back_to_difflib_and_writes_no_vectors(fresh_db):
     assert ids1 == ids2, "同文本跨轮去重（difflib 兜底）"
     n_claims, n_vec, _ = _counts()
     assert (n_claims, n_vec) == (1, 0)
+
+
+def test_near_pool_holds_the_most_recent_claims(fresh_db, monkeypatch):
+    """同论文 claims 超过池上限时，比对池取最近见到的 400 条。
+
+    此前查询无排序，取到的是最早入库的那批（行序）：第 401 条之后的论断从不参与近似
+    比对，对它们的改述无法合并、静默长成重复节点。"""
+    import app.db._runtime as _rt
+    import app.rag.claims.store as st
+    _patch_boundary(monkeypatch, _vec)
+    n = st._NEAR_POOL + 5
+    base = 1_700_000_000.0
+    oldest = "the optimizer uses warmup steps before decaying the learning rate"
+    newest = "sparse attention cuts memory cost for long sequences"
+    rows = []
+    for i in range(n):      # last_seen 随入库顺序递增：第 0 条最早、第 n-1 条最新
+        text = oldest if i == 0 else newest if i == n - 1 else _text(f"seed-{i}")
+        norm = normalize_claim_text(text)
+        cid = claim_id_for(norm, "", polarity_of(norm))
+        ts = base + i
+        rows.append((cid, norm, cid, "", polarity_of(norm), PAPER, ts, ts, 1, 0, "", ""))
+    with _rt.tx() as conn:
+        conn.executemany(
+            "INSERT INTO claims(id, text_norm, text_hash, scope, polarity, paper_id,"
+            " first_seen, last_seen, support_count, conflict_count, artifact_id, thread_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    id_oldest, id_newest = rows[0][0], rows[n - 1][0]
+
+    def claim(text: str, eid: str) -> dict:
+        return {"text": text, "status": "supported",
+                "support": [{"eid": eid, "chunk_id": "c1", "paper_id": PAPER}]}
+
+    assert upsert_claims([claim(newest + " x", "E1")], thread_id="t1", paper_ids=[PAPER],
+                         artifact_id="a1") == [id_newest], "最新的一条在池内：其改述应并入原节点"
+    other = upsert_claims([claim(oldest + " x", "E1")], thread_id="t2", paper_ids=[PAPER],
+                          artifact_id="a2")
+    assert other != [id_oldest], "最早的 5 条已出池：不并入，如实长成新节点"
+    n_claims, _, n_alias = _counts()
+    assert (n_claims, n_alias) == (n + 1, 1)
