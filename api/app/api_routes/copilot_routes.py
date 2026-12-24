@@ -126,9 +126,65 @@ def get_writing_draft(draft_id: str):
     return out
 
 
+# F4（修复一轮）：起草租约——status='drafting' 的租约超过 15 分钟视为进程已死，
+# resume/draft 可接管；未过期时第二个请求 409（防并发重复起草、重复扣费）。
+_DRAFTING_LEASE_S = 900.0
+
+
+def _claim_lease(draft_id: str, *, resume: bool) -> bool:
+    """原子领取起草租约：status → 'drafting'。影响行数 0 → 已被他人持有/状态不符。"""
+    now = time.time()
+    if resume:
+        cond = ("(status IN ('planned','partial') OR "
+                "(status='drafting' AND COALESCE(updated_at,0) < ?))")
+        params: tuple = (now, draft_id, now - _DRAFTING_LEASE_S)
+        sql = ("UPDATE writing_drafts SET status='drafting', updated_at=? "
+               f"WHERE id=? AND {cond}")
+    else:
+        sql = ("UPDATE writing_drafts SET status='drafting', updated_at=? "
+               "WHERE id=? AND status IN ('planned','partial')")
+        params = (now, draft_id)
+    with db.tx() as c:
+        cur = c.execute(sql, params)
+        return cur.rowcount > 0
+
+
+def _steps_for(sections: list[dict], steps_plan: list[dict]) -> list[dict]:
+    """steps 列：保留计划里的全部节（含尚未起草的 pending）——只写已起草节会让
+    resume 丢掉未完成节（F4 实测）。"""
+    done_titles = {s["title"] for s in (sections or [])
+                   if s.get("status") == "done" and s.get("title") != "References"}
+    drafted_order = [s["title"] for s in (sections or [])
+                     if s.get("title") != "References"]
+    if steps_plan:
+        by_title = {s["title"]: s for s in steps_plan if s.get("title")}
+        order = [s["title"] for s in steps_plan if s.get("title")]
+        for t in drafted_order:
+            if t not in order:
+                order.append(t)
+        out = []
+        for t in order:
+            base = by_title.get(t) or {}
+            st = base.get("status") or "pending"
+            if t in done_titles:
+                st = "done"
+            out.append({"title": t, "status": st,
+                        "questions": base.get("questions") or [],
+                        "evidence": base.get("evidence") or []})
+        return out
+    return [{"title": s["title"], "status": s.get("status") or "done",
+             "questions": [], "evidence": []}
+            for s in (sections or []) if s.get("title") != "References"]
+
+
 def _run_writing_sse(draft_row, *, resume: bool):
-    """确认后起草 / 断点续跑的公共 SSE 主体。resume=true 时已完成节字节不变、0 次 LLM。"""
+    """确认后起草 / 断点续跑的公共 SSE 主体。resume=true 时已完成节字节不变、0 次 LLM。
+
+    F4：每节完成即落库（on_section → UPDATE sections/claims_json/coverage_json/
+    guardrails/steps、status='partial'），中途被杀不丢已完成节；异常路径状态回
+    'partial' 以便续跑；全部完成置 'done'。"""
     q: queue_mod.Queue = sse_mod.new_queue()
+    draft_id = draft_row["id"]
 
     def worker() -> None:
         try:
@@ -161,20 +217,36 @@ def _run_writing_sse(draft_row, *, resume: bool):
                 for title, claims in (drafted_prev or {}).items():
                     if title != "__drafted__":
                         prior.setdefault(title, claims)
+
             def prog(name: str) -> None:
                 q.put(("status", {"stage": "section", "note": f"起草：{name}"}))
+
+            def on_section(part: dict) -> None:
+                # 节级落库：每节完成即落 sections/claims/coverage/guardrails/steps，
+                # status='partial'（诚实的进行中状态，可 resume）。
+                with db.tx() as c:
+                    c.execute("UPDATE writing_drafts SET sections=?, guardrails=?, "
+                              "status='partial', steps=?, claims_json=?, coverage_json=?, "
+                              "updated_at=? WHERE id=?",
+                              (json.dumps(part["sections"]),
+                               json.dumps(part.get("guardrails") or []),
+                               json.dumps(_steps_for(part["sections"], steps_plan)),
+                               json.dumps(part.get("claims_by_section") or {}),
+                               json.dumps(part.get("coverage") or {}),
+                               time.time(), draft_id))
+
             out = copilot_agent.draft_verified_sections(
                 idea, paper_ids, plan_sections, progress=prog,
                 done_titles=done_titles, claims_by_section=prior,
-                guardrails_all=guard_prev)
+                guardrails_all=guard_prev, draft_id=draft_id,
+                on_section=on_section)
             if out.get("error"):
+                with db.tx() as c:
+                    c.execute("UPDATE writing_drafts SET status='partial', updated_at=?"
+                              " WHERE id=?", (time.time(), draft_id))
                 q.put(("error", {"message": out["error"]}))
                 return
-            plan_by_title = {s["title"]: s for s in steps_plan}
-            steps = [{"title": s["title"], "status": s.get("status") or "done",
-                      "questions": (plan_by_title.get(s["title"]) or {}).get("questions") or [],
-                      "evidence": (plan_by_title.get(s["title"]) or {}).get("evidence") or []}
-                     for s in out["sections"] if s["title"] != "References"]
+            steps = _steps_for(out["sections"], steps_plan)
             with db.tx() as c:
                 c.execute("UPDATE writing_drafts SET sections=?, references_json=?,"
                           " guardrails=?, status='done', steps=?, claims_json=?,"
@@ -185,9 +257,15 @@ def _run_writing_sse(draft_row, *, resume: bool):
                            json.dumps(steps),
                            json.dumps(out["claims_by_section"]),
                            json.dumps(out["coverage"]),
-                           out.get("prompt_version") or "", time.time(), draft_row["id"]))
+                           out.get("prompt_version") or "", time.time(), draft_id))
             q.put(("final", out))
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001 —— 异常路径状态回 partial（可续跑）
+            try:
+                with db.tx() as c:
+                    c.execute("UPDATE writing_drafts SET status='partial', updated_at=?"
+                              " WHERE id=?", (time.time(), draft_id))
+            except Exception:  # noqa: BLE001, S110 —— 回退状态失败不遮蔽原异常
+                pass
             q.put(("error", {"message": f"{type(e).__name__}: {e}"}))
         finally:
             q.put(("done", {}))
@@ -199,21 +277,32 @@ def _run_writing_sse(draft_row, *, resume: bool):
 
 @router.post("/writing/{draft_id}/draft")
 def writing_draft_route(draft_id: str):
-    """V6 步骤 2：用户确认提纲后起草（SSE：status 分节进度 → final）。"""
+    """V6 步骤 2：用户确认提纲后起草（SSE：status 分节进度 → final）。
+
+    F4：并发防护——领取租约失败（状态 drafting 且租约未过期等）返回 409。"""
     rows = db.query("SELECT * FROM writing_drafts WHERE id = ?", (draft_id,))
     if not rows:
         raise HTTPException(404, f"draft 不存在：{draft_id}")
-    if rows[0]["status"] not in ("planned", "partial"):
-        raise HTTPException(409, f"draft 状态为 {rows[0]['status']}，不可起草")
+    if not _claim_lease(draft_id, resume=False):
+        cur = db.query("SELECT status FROM writing_drafts WHERE id=?", (draft_id,))
+        st = cur[0]["status"] if cur else "unknown"
+        raise HTTPException(409, f"draft 状态为 {st}，不可起草（并发起草或已在进行）")
     return _run_writing_sse(rows[0], resume=False)
 
 
 @router.post("/writing/{draft_id}/resume")
 def writing_resume_route(draft_id: str):
-    """V6 步骤 5：断点续跑——已完成节字节不变、0 次 LLM；只补未完成节。"""
+    """V6 步骤 5：断点续跑——已完成节字节不变、0 次 LLM；只补未完成节。
+
+    F4：resume 额外允许 status='drafting' 且租约超过 15 分钟（进程已死）的接管；
+    未过期时第二个请求 409。"""
     rows = db.query("SELECT * FROM writing_drafts WHERE id = ?", (draft_id,))
     if not rows:
         raise HTTPException(404, f"draft 不存在：{draft_id}")
+    if not _claim_lease(draft_id, resume=True):
+        cur = db.query("SELECT status FROM writing_drafts WHERE id=?", (draft_id,))
+        st = cur[0]["status"] if cur else "unknown"
+        raise HTTPException(409, f"draft 状态为 {st}，正在起草中（租约未过期），不可续跑")
     return _run_writing_sse(rows[0], resume=True)
 
 

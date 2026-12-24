@@ -1,8 +1,10 @@
-"""V6 断点续跑 API 级测试：POST /api/copilot/writing/{id}/resume。
+"""V6 断点续跑 API 级测试：POST /api/copilot/writing/{id}/resume + 并发租约 + 节级落库。
 
-- 已完成节字节不变（SSE final 与库里 steps/status 一致）；
-- 只补未完成节（LLM 调用计数：done 节 0 次）；
-- 落库更新 claims_json/coverage_json/steps。
+F4 修复一轮：
+- 桩下移到 llm.chat（按 module 分派），真实 llm_claims→verify_claims 跑起来；
+- 每节完成落库（on_section → status=partial），第 3 节起草抛异常 → worker 退出 →
+  resume → 前两节字节相同、LLM 调用只等于剩余节数；
+- 并发：status=drafting 且租约未过期时 draft/resume 返回 409；租约 >15min 可接管。
 """
 from __future__ import annotations
 
@@ -20,8 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 WL = [{"ref_id": i + 1, "title": f"Fake Ref {i}", "year": 2024 - i} for i in range(5)]
 
-HITS = [{"text": f"evidence {i}", "page": i, "section_path": "s",
-         "chunk_id": f"c{i}", "paper_id": "p1"} for i in range(1, 4)]
+HITS = [{"text": f"evidence {i} for transformer attention", "page": i,
+         "section_path": "s", "chunk_id": f"c{i}", "paper_id": "p1"}
+        for i in range(1, 4)]
 
 
 def _seed_draft_with_steps(fresh_db, plan_secs: list[dict],
@@ -59,38 +62,51 @@ def fresh_db(monkeypatch):
     _rt._local = threading.local()
 
 
-def _stub_llm_and_verify(monkeypatch):
+def _stub_llm_chat(monkeypatch, *, fail_section: str = "", draft_text=None):
+    """按 module 分派桩：起草/抽取/判卷/改写。真实 llm_claims→verify_claims 跑起来。"""
     import app.agents.copilot as cp
-    calls = {"draft": 0}
+    calls = {"draft": 0, "sections": []}
 
     def fake_chat(messages, **kwargs):
-        calls["draft"] += 1
-        return {"text": f"新草稿内容 {calls['draft']} [E1]。"}
+        module = kwargs.get("module", "")
+        content = messages[-1]["content"]
+        if module == "copilot_writing_v6":
+            calls["draft"] += 1
+            # 从 prompt 里取章节名（"章节：X\n"）
+            sec = ""
+            for ln in content.splitlines():
+                if ln.startswith("章节："):
+                    sec = ln.split("：", 1)[1].strip()
+                    break
+            calls["sections"].append(sec)
+            if fail_section and sec == fail_section:
+                raise RuntimeError(f"simulated kill at section {sec}")
+            if draft_text is not None:
+                txt = draft_text(sec) if callable(draft_text) else draft_text
+            else:
+                txt = f"{sec} 章节正文：transformer attention works [E1]."
+            return {"text": txt}
+        if module == "claims":
+            # 从答案文本抽一条 claim（只要含 [E1] 就支持）
+            text = content.split("<answer>", 1)[-1].split("</answer>", 1)[0] if "<answer>" in content else content
+            line = next((ln.strip() for ln in text.splitlines() if ln.strip()), "claim")
+            line = line.replace("[E1]", "").replace("\n", " ")[:60]
+            return {"text": json.dumps(
+                {"claims": [{"text": line or "claim", "evidence_ids": [1],
+                             "quote": (line or "claim")[:30]}]})}
+        if module == "judge":
+            import re as _re
+            ids = [int(m) for m in _re.findall(r'"id":(\d+)', content)]
+            return {"text": json.dumps(
+                {"verdicts": [{"id": i, "verdict": "yes"} for i in ids]})}
+        if module == "copilot_writing_rewrite":
+            return {"text": "- 保守表述 [E1]."}
+        return {"text": ""}
 
     monkeypatch.setattr(cp.llm, "chat", fake_chat)
     monkeypatch.setattr(cp.llm, "available", lambda: True)
     monkeypatch.setattr(cp, "build_reference_whitelist", lambda paper_ids: WL)
-    claims = [{"text": "新草稿内容", "status": "supported",
-               "support": [{"eid": "E1", "chunk_id": "c1", "page": 1, "quote": "q"}]}]
-    monkeypatch.setattr(cp, "_verify_text", lambda text, hits: claims)
     return calls
-
-
-def _seed_draft(fresh_db, sections: list[dict], claims: dict) -> str:
-    from app import db
-    draft_id = "wd_test000001"
-    with db.tx() as c:
-        c.execute("INSERT INTO writing_drafts(id,idea,paper_ids,outline,sections,"
-                  "references_json,guardrails,status,steps,topic,claims_json,"
-                  "coverage_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (draft_id, "测试 idea", json.dumps(["p1"]),
-                   json.dumps({"sections": [s["title"] for s in sections]}),
-                   json.dumps(sections), "[]", "[]", "planned",
-                   json.dumps([{"title": s["title"],
-                                "status": s.get("status") or "pending"}
-                               for s in sections]),
-                   "测试", json.dumps(claims), "{}", time.time(), time.time()))
-    return draft_id
 
 
 def _parse_final_sse(text: str) -> dict | None:
@@ -100,8 +116,26 @@ def _parse_final_sse(text: str) -> dict | None:
     return None
 
 
+def _parse_events(text: str) -> list[tuple[str, dict]]:
+    out: list[tuple[str, dict]] = []
+    for block in text.split("\n\n"):
+        ev = ""
+        data = ""
+        for ln in block.splitlines():
+            if ln.startswith("event: "):
+                ev = ln[7:].strip()
+            elif ln.startswith("data: "):
+                data = ln[6:]
+        if ev:
+            try:
+                out.append((ev, json.loads(data) if data else {}))
+            except ValueError:
+                out.append((ev, {}))
+    return out
+
+
 def test_resume_byte_identical(fresh_db, monkeypatch):
-    calls = _stub_llm_and_verify(monkeypatch)
+    calls = _stub_llm_chat(monkeypatch)
     done = {"title": "Introduction", "content": "已完成节 [E1]。一字不变。",
             "cited_refs": [1], "evidence_count": 3, "status": "done"}
     claims = {"Introduction": [{"text": "已完成节", "status": "supported",
@@ -133,13 +167,14 @@ def test_resume_byte_identical(fresh_db, monkeypatch):
 def test_plan_route_persists_planned(fresh_db, monkeypatch):
     """POST /writing/plan 只产出提纲不起草：status=planned、0 次起草 LLM。"""
     import app.agents.copilot as cp
-    calls = _stub_llm_and_verify(monkeypatch)
+    calls = _stub_llm_chat(monkeypatch)
     monkeypatch.setattr(cp, "writing_plan",
                         lambda idea, paper_ids, sections=None: {
                             "idea": idea, "perspectives": ["p"],
                             "sections": [{"title": "Method", "questions": ["q"],
                                           "evidence": [], "evidence_count": 0}],
                             "guardrails": []})
+    from app import db
     from app.main import app
     client = TestClient(app)
     r = client.post("/api/copilot/writing/plan",
@@ -148,7 +183,81 @@ def test_plan_route_persists_planned(fresh_db, monkeypatch):
     body = r.json()
     assert body["status"] == "planned" and body["draft_id"]
     assert calls["draft"] == 0, "计划阶段不起草"
-    from app import db
     row = dict(db.query("SELECT status FROM writing_drafts WHERE id=?",
                         (body["draft_id"],))[0])
     assert row["status"] == "planned"
+
+
+def test_kill_at_section3_resume_keeps_first_two_sections(fresh_db, monkeypatch):
+    """F4 验收：第 3 节起草抛异常 → 前两节落库（status=partial）→ resume → 前两节
+    字节相同，LLM 起草调用只等于剩余节数（1 次）。"""
+    _stub_llm_chat(monkeypatch, fail_section="Results",
+                   draft_text=lambda sec: f"{sec} 草稿内容 [E1]。")
+    plan_secs = [
+        {"title": "Introduction", "questions": ["q1"], "evidence": HITS[:3]},
+        {"title": "Method", "questions": ["q2"], "evidence": HITS[:3]},
+        {"title": "Results", "questions": ["q3"], "evidence": HITS[:3]},
+    ]
+    draft_id = _seed_draft_with_steps(fresh_db, plan_secs, [], {})
+    from app import db
+    from app.main import app
+    client = TestClient(app)
+    r = client.post(f"/api/copilot/writing/{draft_id}/draft")
+    assert r.status_code == 200
+    events = _parse_events(r.text)
+    assert any(ev == "error" for ev, _ in events), "第 3 节异常应落 error 事件"
+    row = dict(db.query("SELECT status, sections, steps FROM writing_drafts"
+                        " WHERE id=?", (draft_id,))[0])
+    assert row["status"] == "partial", f"异常路径状态应回 partial，实得 {row['status']}"
+    sections_mid = json.loads(row["sections"])
+    by_title_mid = {s["title"]: s for s in sections_mid}
+    assert set(by_title_mid) >= {"Introduction", "Method"}, "前两节应已落库"
+    first_two = {t: by_title_mid[t]["content"] for t in ("Introduction", "Method")}
+    # 清桩：resume 只补 Results
+    calls2 = _stub_llm_chat(monkeypatch, draft_text=lambda sec: f"{sec} 草稿内容 [E1]。")
+    r2 = client.post(f"/api/copilot/writing/{draft_id}/resume")
+    assert r2.status_code == 200
+    final_data = _parse_final_sse(r2.text)
+    assert final_data, "resume 应有 final"
+    by_title = {s["title"]: s for s in final_data["sections"]}
+    for t, content in first_two.items():
+        assert by_title[t]["content"] == content, f"{t} 节字节应不变"
+    assert calls2["draft"] == 1 and calls2["sections"] == ["Results"], \
+        f"LLM 调用只等于剩余节数（1 次 Results），实得 {calls2}"
+    row2 = dict(db.query("SELECT status FROM writing_drafts WHERE id=?",
+                         (draft_id,))[0])
+    assert row2["status"] == "done"
+
+
+def test_concurrent_drafting_lease_returns_409(fresh_db, monkeypatch):
+    """并发：status=drafting 且租约未过期 → draft / resume 均 409。"""
+    plan_secs = [{"title": "Method", "questions": ["q"], "evidence": HITS[:3]}]
+    draft_id = _seed_draft_with_steps(fresh_db, plan_secs, [], {})
+    from app import db
+    with db.tx() as c:
+        c.execute("UPDATE writing_drafts SET status='drafting', updated_at=? WHERE id=?",
+                  (time.time(), draft_id))
+    from app.main import app
+    client = TestClient(app)
+    assert client.post(f"/api/copilot/writing/{draft_id}/draft").status_code == 409
+    assert client.post(f"/api/copilot/writing/{draft_id}/resume").status_code == 409
+
+
+def test_stale_drafting_lease_resumable(fresh_db, monkeypatch):
+    """>15 分钟的 drafting 租约（进程已死）→ resume 可接管并完成。"""
+    calls = _stub_llm_chat(monkeypatch, draft_text=lambda sec: f"{sec} 草稿 [E1]。")
+    plan_secs = [{"title": "Method", "questions": ["q"], "evidence": HITS[:3]}]
+    draft_id = _seed_draft_with_steps(fresh_db, plan_secs, [], {})
+    from app import db
+    with db.tx() as c:
+        c.execute("UPDATE writing_drafts SET status='drafting', updated_at=? WHERE id=?",
+                  (time.time() - 3600, draft_id))
+    from app.main import app
+    client = TestClient(app)
+    r = client.post(f"/api/copilot/writing/{draft_id}/resume")
+    assert r.status_code == 200
+    assert _parse_final_sse(r.text), "过期租约应可接管完成"
+    assert calls["draft"] == 1
+    row = dict(db.query("SELECT status FROM writing_drafts WHERE id=?",
+                        (draft_id,))[0])
+    assert row["status"] == "done"

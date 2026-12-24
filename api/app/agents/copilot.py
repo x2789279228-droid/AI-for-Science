@@ -370,12 +370,39 @@ def writing_plan(idea: str, paper_ids: list[str], *,
             "guardrails": guardrails}
 
 
-def _rewrite_unsupported(idea: str, section_title: str, text: str, claims: list[dict],
+def _split_sentences(text: str) -> list[str]:
+    """按句切分（保留句末标点；换行也作为边界）——改写定位的句级单元。"""
+    parts = re.split(r"(?<=[。！？.!?])\s*|\n+", str(text or ""))
+    return [p for p in parts if p and p.strip()]
+
+
+def _find_rewrite_target(text: str, claim_text: str) -> str | None:
+    """正文里与 claim 文本最相似且 ≥0.6 的句子（逐字子串）；找不到返回 None。"""
+    from ..rag.claims.extract import normalize_claim_text, text_similarity
+    target_norm = normalize_claim_text(claim_text)
+    if not target_norm:
+        return None
+    best, best_sim = None, 0.0
+    for sent in _split_sentences(text):
+        sim = text_similarity(normalize_claim_text(sent), target_norm)
+        if sim > best_sim:
+            best, best_sim = sent, sim
+    if best is None or best_sim < 0.6:
+        return None
+    return best if best in text else None
+
+
+def _rewrite_unsupported(idea: str, section_title: str, text: str, res,
                          whitelist: list[dict], eid_map: dict[int, dict], *,
-                         progress=None) -> tuple[str, list[dict], list[str]]:
-    """V6 步骤 2 后半：未支持句定向改写（1-2 轮）——只动未支持句，其余字节不变。"""
+                         progress=None, prompt_version: str = ""):
+    """V6 步骤 2 后半：未支持句定向改写（1-2 轮）——只动未支持句，其余字节不变。
+
+    F4 修复一轮：正文按句定位（与 claim 文本相似度最高且 ≥0.6 的句子），old 在正文
+    才替换、不追加任何标记；找不到原句 → guardrail rewrite_target_missing（不再拼
+    「（此句已按证据保守化改写）」污染正文）。返回 (text, VerificationResult, guardrails)。"""
     guardrails: list[str] = []
     rounds = 0
+    claims = res.claims
     while rounds < _REWRITE_ROUNDS:
         unsup = [c for c in claims if c.get("status") == "unsupported"
                  and c.get("support")]
@@ -389,7 +416,7 @@ def _rewrite_unsupported(idea: str, section_title: str, text: str, claims: list[
             system, pv = _resolve(
                 "copilot", "system_copilot_rewrite",
                 "你是学术写作修订器。只改写列出的句子，其余内容一字不动。")
-            res = llm.chat(
+            chat_res = llm.chat(
                 [{"role": "system", "content": system},
                  {"role": "user", "content":
                      f"研究 idea：{idea}\n章节：{section_title}\n\n"
@@ -398,7 +425,7 @@ def _rewrite_unsupported(idea: str, section_title: str, text: str, claims: list[
                      f"说明」表述：\n{sentences}\n\n严格按行输出，每行一个改写句，顺序与输入一致。"}],
                 temperature=0.2, max_tokens=600, module="copilot_writing_rewrite",
                 audit_prompt=f"{idea[:60]}/{section_title}/rw{rounds}", prompt_version=pv)
-            lines = [ln.strip("-• ").strip() for ln in (res.get("text") or "").splitlines()
+            lines = [ln.strip("-• ").strip() for ln in (chat_res.get("text") or "").splitlines()
                      if ln.strip("-• ").strip()]
         except Exception:  # noqa: BLE001 —— 改写失败如实记，原句保留
             guardrails.append(f"rewrite_round{rounds}_failed")
@@ -406,17 +433,24 @@ def _rewrite_unsupported(idea: str, section_title: str, text: str, claims: list[
         if len(lines) != len(unsup):
             guardrails.append(f"rewrite_round{rounds}_shape_mismatch")
             break
+        missing_targets = 0
         for c, new_s in zip(unsup, lines):
-            if new_s and new_s in text:
-                text = text.replace(c["text"], new_s)
-            elif new_s:
-                text = text.replace(c["text"], f"{new_s}（此句已按证据保守化改写）")
+            if not new_s:
+                continue
+            target = _find_rewrite_target(text, str(c.get("text") or ""))
+            if not target or target not in text:
+                missing_targets += 1
+                continue
+            text = text.replace(target, new_s, 1)   # old 在正文才替换，不追加标记
+        if missing_targets:
+            guardrails.append("rewrite_target_missing")
         # 就地重校验（V1 总线同一条流水；轮数计入 rewrite guardrails）
         text, g2 = _sanitize_section(text, whitelist, set(eid_map.keys()))
         guardrails += g2
         hits = _hits_from_eid_map(eid_map)
-        claims = _verify_text(text, hits)
-    return text, claims, guardrails
+        res = _verify_text(text, hits, prompt_version=prompt_version)
+        claims = res.claims
+    return text, res, guardrails
 
 
 def _hits_from_eid_map(eid_map: dict[int, dict]) -> list[dict]:
@@ -429,11 +463,24 @@ def _hits_from_eid_map(eid_map: dict[int, dict]) -> list[dict]:
     return out
 
 
-def _verify_text(text: str, hits: list[dict]) -> list[dict]:
-    """V1 总线同一条流水（llm_claims → verify_claims），供改写轮复用。"""
+def _verify_text(text: str, hits: list[dict], *,
+                 thread_id: str = "", prompt_version: str = ""):
+    """V1 总线同一条流水（llm_claims → verify_claims），返回 VerificationResult（F4）。
+
+    thread_id 非空且 settings.verification_manifest 开时 seal（artifacts 行）；
+    写作节走 writing_section 类型——persist_claims 只接 answer，写作节不进论断图谱。"""
+    from ..config import settings
     from ..verification import bus as verification_bus
-    res = verification_bus.verify_artifact("writing_section", text, hits)
-    return res.claims
+    res = verification_bus.verify_artifact("writing_section", text, hits,
+                                           prompt_version=prompt_version)
+    if thread_id and settings.verification_manifest:
+        try:
+            verification_bus.seal_artifact(res, text=text, eid_map=res.eid_map,
+                                           thread_id=thread_id,
+                                           prompt_version=prompt_version)
+        except Exception:  # noqa: BLE001, S110 —— 清单失败不阻断写作
+            pass
+    return res
 
 
 def check_cross_section(drafted: list[dict], claims_by_section: dict[str, list[dict]]) -> dict:
@@ -464,7 +511,8 @@ def draft_verified_sections(idea: str, paper_ids: list[str],
                             whitelist: list[dict] | None = None,
                             progress=None, done_titles: set[str] | None = None,
                             claims_by_section: dict[str, list[dict]] | None = None,
-                            guardrails_all: list[str] | None = None) -> dict:
+                            guardrails_all: list[str] | None = None,
+                            draft_id: str = "", on_section=None) -> dict:
     """V6 步骤 2：分节「[E#] 生成 → V1 总线校验 → 未支持句定向改写」。
 
     done_titles（续跑口径）：已完成节**字节不变、0 次 LLM**，直接沿用既有内容；
@@ -497,18 +545,30 @@ def draft_verified_sections(idea: str, paper_ids: list[str],
                             "宁缺毋滥——请补充相关论文入库或缩小 idea 范围）",
                             "cited_refs": [], "evidence_count": len(hits),
                             "status": "no_evidence"})
+            if on_section is not None:
+                on_section({"sections": list(drafted),
+                            "claims_by_section": dict(claims_by_section),
+                            "coverage": {s["title"]: s.get("coverage") for s in drafted
+                                         if s.get("coverage")},
+                            "guardrails": list(guardrails_all)})
             continue
         context, eid_map = _fmt(hits)
         if not llm.available():
             drafted.append({"title": name, "content": "（LLM 不可用，正文待生成；证据已就绪）",
                             "cited_refs": [], "evidence_count": len(hits),
                             "status": "llm_off"})
+            if on_section is not None:
+                on_section({"sections": list(drafted),
+                            "claims_by_section": dict(claims_by_section),
+                            "coverage": {s["title"]: s.get("coverage") for s in drafted
+                                         if s.get("coverage")},
+                            "guardrails": list(guardrails_all)})
             continue
         system, pv = _resolve("copilot", "system_copilot_section_v6",
                               "你是学术论文写作助手。每个事实性论断句末紧跟 [E编号] 引用，"
                               "编号取自证据标签；文献引用只用白名单 [R#]。")
         pv_used = pv
-        res = llm.chat(
+        chat_res = llm.chat(
             [{"role": "system", "content": system},
              {"role": "user", "content":
                  f"研究 idea：{idea}\n章节：{name}\n子问题：{'；'.join(sec.get('questions') or [])}\n\n"
@@ -517,15 +577,32 @@ def draft_verified_sections(idea: str, paper_ids: list[str],
                  "请写该章节草稿（每个事实句带 [E编号]）。"}],
             temperature=0.2, max_tokens=800, module="copilot_writing_v6",
             audit_prompt=f"{idea[:80]}/{name}", prompt_version=pv)
-        text = (res.get("text") or "").strip() or "（生成失败，待补）"
+        text = (chat_res.get("text") or "").strip() or "（生成失败，待补）"
         text, g = _sanitize_section(text, whitelist, set(eid_map.keys()))
         guardrails_all += g
         # V1 总线：同一条 llm_claims → verify_claims 流水（不重写、不新增语义）
-        claims = _verify_text(text, _hits_from_eid_map(eid_map))
+        res = _verify_text(text, _hits_from_eid_map(eid_map), prompt_version=pv)
         # 未支持句定向改写（只动未支持句，1-2 轮）
-        text, claims, gr = _rewrite_unsupported(idea, name, text, claims,
-                                                whitelist, eid_map, progress=progress)
+        text, res, gr = _rewrite_unsupported(idea, name, text, res,
+                                             whitelist, eid_map, progress=progress,
+                                             prompt_version=pv)
+        claims = res.claims
         guardrails_all += gr
+        # F4 每节 seal：writing_section 产物落 artifacts（thread_id=f"writing:{draft_id}"）；
+        # persist_claims 只接 answer 类型 → 写作节不入论断图谱。
+        from ..config import settings as _settings
+        if _settings.verification_manifest:
+            from ..log import logger as _logger
+            from ..verification import bus as verification_bus
+            try:
+                verification_bus.seal_artifact(
+                    res, text=text, eid_map=res.eid_map,
+                    thread_id=f"writing:{draft_id}" if draft_id else "",
+                    paper_ids=list(paper_ids), prompt_version=pv)
+            except Exception as e:  # noqa: BLE001 —— 清单失败不阻断写作
+                _logger.warning(f"写作节清单落库失败: {type(e).__name__}: {e}",
+                                module="verify")
+                guardrails_all.append("artifact_seal_failed")
         n_sup = sum(1 for c in claims if c.get("status") == "supported")
         cited = sorted({int(m.group(1)) for m in _R_MARK.finditer(text)
                         if int(m.group(1)) in valid_ids})
@@ -538,6 +615,16 @@ def draft_verified_sections(idea: str, paper_ids: list[str],
                                      "needs_check_n": sum(1 for c in claims
                                                           if c.get("status") == "needs_check")}})
         claims_by_section[name] = claims
+        if on_section is not None:
+            # F4 节级落库：每节完成即回调（路由 worker 落 sections/claims/coverage/
+            # guardrails/steps、status=partial——中途被杀不丢已完成节）
+            on_section({
+                "sections": list(drafted),
+                "claims_by_section": dict(claims_by_section),
+                "coverage": {s["title"]: s.get("coverage") for s in drafted
+                             if s.get("coverage")},
+                "guardrails": list(guardrails_all),
+            })
 
     def _cited_now() -> set[int]:
         return {int(m.group(1)) for s in drafted for m in _R_MARK.finditer(s["content"])
