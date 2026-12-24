@@ -124,6 +124,19 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
           <Check size={12} />导出证据清单
         </span>
       )}
+      {(final.conflicts?.length ?? 0) > 0 && (
+        <span className="badge warn" title={`证据间数值/结论不一致（规则口径，非裁决）：\n${
+          final.conflicts!.map((c) => `· ${c.text_a} [${c.evidence_a?.eid ?? ""}]\n  vs ${c.text_b} [${c.evidence_b?.eid ?? ""}]`).join("\n")
+        }\n规则口径 source=${final.conflicts![0].source ?? "rule"}，不作孰对孰错裁决`}>
+          <AlertCircle size={12} />文献不一致 ×{final.conflicts!.length}（并列呈现，未取一边）
+        </span>
+      )}
+      {final.sufficiency && final.sufficiency.verdict === "partial" && (
+        <span className="badge" title={`子问题覆盖面：\n已覆盖：${final.sufficiency.covered.join("、") || "（无）"}\n缺失：${final.sufficiency.missing.join("、") || "（无）"}`}>
+          充分性 partial · 覆盖 {final.sufficiency.covered.length}/
+          {final.sufficiency.covered.length + final.sufficiency.missing.length} 面
+        </span>
+      )}
     </p>
   );
 }

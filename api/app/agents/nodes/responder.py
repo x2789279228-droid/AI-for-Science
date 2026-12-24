@@ -28,6 +28,7 @@ from ...rag.answering import (
     validate_citations,
     validate_memory_citations,
 )
+from ...rag.sufficiency import assess_sufficiency, detect_conflicts
 from ...rag.timewindow import PubWindow, freshness_for
 from ...verification import bus as verification_bus
 from .. import cancel as cancel_mod
@@ -139,6 +140,8 @@ def responder_node(state: AgentState, config=None) -> dict:
                 "time_check": {"outside": outside, "undated": undated}}, guards
 
     artifact_id = ""   # V1：证据清单 id（生成路径 seal 后赋值；闭包读取须先初始化）
+    conflicts: list = []        # V3：冲突并列（生成路径 claims 后检测；闭包读取须先初始化）
+    sufficiency: dict = {}      # V3：结构化充分性（同上）
 
     def finish(answer: str, claims: list[dict], mode: str, summary: str,
                partial_missing: list[str] | None = None) -> dict:
@@ -155,6 +158,10 @@ def responder_node(state: AgentState, config=None) -> dict:
                                                enumerate(ev_hits, 1)})}
         if artifact_id:
             out["artifact_id"] = artifact_id   # V1：final 超集字段（旧字段全保留）
+        if conflicts:
+            out["conflicts"] = conflicts       # V3：冲突并列（双方论断+证据定位）
+        if sufficiency and not sufficiency.get("single_hop"):
+            out["sufficiency"] = sufficiency   # V3：多跳题的结构化覆盖面（单跳不发）
         if m_anchors:
             out["memory_anchors"] = m_anchors   # M# → 会话轮次回放锚点（final 下发前端）
         if partial_missing:
@@ -495,6 +502,15 @@ def responder_node(state: AgentState, config=None) -> dict:
         except Exception as e:  # noqa: BLE001 —— 清单失败不吞回答
             logger.warning(f"证据清单落库失败: {type(e).__name__}: {e}", module="verify")
             guardrails.append("artifact_seal_failed")
+
+    # V3（纵向拓展方针）：冲突检测（确定性规则，复用 V2 rule_relation——同主体同指标
+    # 数值不一致；改述数值相同不误报）+ 结构化充分性报告（复用 planner aspects 覆盖面）。
+    # LLM 语义冲突档未启用（source 如实标 rule）；final 超集新增 conflicts/sufficiency 字段。
+    conflicts = detect_conflicts(claims)
+    if conflicts:
+        guardrails.append(f"answer_conflict:{len(conflicts)}")
+    sufficiency = assess_sufficiency(question, plan_aspects, hits,
+                                     claims, aspect_verdicts=state.get("aspect_verdicts"))
 
     def verify_note() -> str:
         n_check = sum(1 for c in claims if c.get("status") == "needs_check")

@@ -92,6 +92,19 @@ export interface FinalEvent {
   time_check?: { outside: string[]; undated: string[] };   // 引用后验（E# 级）
   // V1 校验总线：本轮回答的证据清单 id（GET /api/artifacts/{id}/manifest 导出 .evidence.json）
   artifact_id?: string;
+  // V3 冲突并列：证据间数值/结论不一致（规则口径 source=rule；双方论断与证据定位）
+  conflicts?: {
+    claim_a: number; claim_b: number;
+    text_a: string; text_b: string;
+    evidence_a?: { eid?: string; chunk_id?: string; page?: number };
+    evidence_b?: { eid?: string; chunk_id?: string; page?: number };
+    confidence?: number; source?: string;
+  }[];
+  // V3 结构化充分性：多跳题覆盖面（单跳题不下发）
+  sufficiency?: {
+    verdict: "sufficient" | "partial" | "insufficient";
+    covered: string[]; missing: string[]; confidence: number;
+  };
   // P6：答案级缓存命中的回放轮（0 次 LLM；伴随 cache_hit 事件）
   cached?: boolean;
 }

@@ -419,6 +419,10 @@ def _push_success(q, final: dict, question: str, t0: float,
                         if final.get("time_check") else {}),       # 时序生态：引用后验（E# 级）
                      **({"artifact_id": final["artifact_id"]}
                         if final.get("artifact_id") else {}),      # V1 校验总线：证据清单 id（超集字段）
+                     **({"conflicts": final["conflicts"]}
+                        if final.get("conflicts") else {}),        # V3：冲突并列（双方论断+证据定位）
+                     **({"sufficiency": final["sufficiency"]}
+                        if final.get("sufficiency") else {}),      # V3：结构化充分性（多跳题）
                      "thread_id": thread_id, "conversation_id": conversation_id}))
     done_evt = ("done", {"temperature": settings.llm_temperature})
     if defer_done:

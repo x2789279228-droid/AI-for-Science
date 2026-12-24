@@ -69,6 +69,7 @@
   "app.rag.indexing",
   "app.rag.media_desc",
   "app.rag.metadata",
+  "app.rag.sufficiency",
   "app.rag.timewindow",
   "app.rag.verify",
   "app.rag.version_diff",
@@ -78,7 +79,7 @@
   "app.verification",
   "app.verification.manifest"
  ],
- "n_imports": 77,
+ "n_imports": 78,
  "n_string_refs": 20,
  "string_refs": [
   "app.agents.graph:build_graph",

@@ -107,6 +107,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **四层防御** | ① 混合检索+Rerank（SiliconFlow bge-reranker-v2-m3，未配 RERANK_API_KEY 时降级 RRF 融合排序+guardrail 如实标注） ② Evidence Pack（块级 page/bbox/章节，显式编号 E1..En）③ 强制 `[E#]` 引用生成（无效编号剔除+定向重生成环）④ **Claim-Citation 校验器**：L1 编号存在性 / L2 引文原文覆盖率≥0.85（失败重抽）/ L3 数值·型号逐字比对（未命中标「需核对」）/ L4 语义 judge（LLM 批量判定，no→未验证，失败兜底跳过） |
 | **校验总线/证据清单（V1）** | 产物级校验经统一总线落 `artifacts` 表（answer/survey/future_check/community_summary 已接）；manifest 确定性可重放（归一化 SHA256/键排序/无时间戳/E#→chunk_id）；`GET /api/artifacts/{id}/manifest` 导出 `.evidence.json`（前端「导出证据清单」徽标）；final 超集字段 `artifact_id`；开关 `VERIFICATION_MANIFEST`（默认开） |
 | **论断图谱（V2）** | 问答 claims 沉淀可查询图（claims/claim_evidence/claim_edges/claim_aliases；确定性 ID、否定句不合并、embedding≥0.90 近似合并走 alias 账本可追溯；规则口径 contradicts/replicates）；`GET /api/claims/{id}` / `/api/claims` / `/api/claims/conflicts` 只读；**不进检索通道**（实体图四次 A/B 不过线教训）；开关 `CLAIMS_GRAPH`（默认开） |
+| **充分性与冲突（V3）** | `assess_sufficiency`（planner aspects 覆盖面→SufficiencyReport，单跳恒充分不造假不充分）+ `detect_conflicts`（回答内 claims 数值冲突，复用 V2 规则关系，source=rule 如实标，LLM 语义档未启用）；final 超集 `conflicts`/`sufficiency`；qa.yaml 2.6.0 规则 3.5（证据间冲突并列双方+各自 [E#]，不得静默取一边，新旧差异不算冲突）；前端「文献不一致 ×n / 充分性 partial」徽标 |
 | **ClaimTrace 四态** | 已验证（绿）/ 需核对（黄：数值或引文待人工核对）/ 未验证（红）/ 缺失声明 absent（诚实负向，不计失败）；`final.anchors` 携带 E#→块级锚点，前端点击弹 PDF 对应页 + bbox 红框高亮 |
 | **拒答策略** | 查无依据明确拒答并附「最接近的 3 条证据」；寒暄/范围外拒答；无 LLM 抽取式降级（停用词过滤防噪声命中） |
 | **页码口径** | SSE 对外统一 1 基人读页码；DB/DocIR 内部 0 基 |

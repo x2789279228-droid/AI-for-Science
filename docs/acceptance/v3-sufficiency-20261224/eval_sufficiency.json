@@ -1,0 +1,21 @@
+{
+ "time": "2026-12-24 08:38:03",
+ "eval": "..\\docs\\acceptance\\perf-20261223_full\\eval_gold.json",
+ "evidence_level": "离线代理口径：真值来自管线自身行为存档（partial_missing/refusal），非人工标注金标——方案 30 题充分性金标轮待做，如实登记",
+ "n": 138,
+ "verdict_accuracy": 0.877,
+ "acc_line": 0.8,
+ "acc_pass": true,
+ "false_insufficient_rate": 0.0,
+ "false_line": 0.1,
+ "missing_recall": null,
+ "missing_recall_line": 0.85,
+ "n_conflicts_rule_hits": 62,
+ "verdict_dist": {
+  "sufficient": 138
+ },
+ "known_gaps": [
+  "方案验收「20 对冲突金标 P/R≥0.80/0.75」「改述/版本差异误报≤1」需专门冲突金标集——当前冲突检测为确定性规则（复用 V2 rule_relation），改述不误报由单测钉住，真实 P/R 未测，如实登记。",
+  "LLM 语义冲突档未启用（source=rule）；版本差异/实验条件区分需 claim 级版本元数据。"
+ ]
+}

@@ -249,6 +249,12 @@ event: done        → {}
 - `GET /api/claims/conflicts?limit=` — 冲突面（规则口径，relation_source=rule 如实标）。
 - 沉淀：answer 产物校验完成后经 V1 总线 hook 入图（`CLAIMS_GRAPH` 默认开；评测跑批与骨架产物不入图）。**图谱只做展示/审计/冲突分析，不进检索通道**。
 
+## 充分性与冲突（V3，2026-12-24，docs/acceptance/v3-sufficiency-20261224/）
+
+- final 事件超集新增 `sufficiency`（多跳题：verdict=sufficient|partial|insufficient + covered/missing/confidence；单跳题不下发）与 `conflicts`（回答内 claims 数值冲突对：双方论断文本+证据 eid/chunk_id/page 定位 + confidence + source=rule）。
+- 冲突检测为确定性规则（复用 V2 rule_relation）；LLM 语义冲突档未启用。前端徽标「文献不一致 ×n（并列呈现，未取一边）」「充分性 partial · 覆盖 x/y 面」。
+- qa.yaml 2.6.0 规则 3.5：证据间数值/结论冲突并列双方与各自 [E#] 出处，不得静默取一边；发表时间先后导致的新旧差异不算冲突。
+
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
 **接口增量（全部为旧结构超集，旧调用方不改）**
