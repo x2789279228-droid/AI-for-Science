@@ -262,3 +262,21 @@ def _migrate_indexes(conn: sqlite3.Connection) -> None:
         conn.execute("DROP TABLE _fc_keep")
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_future_checks_sig "
                  "ON future_checks(idea_sig)")
+
+
+def _migrate_writing_drafts_v6(conn: sqlite3.Connection) -> None:
+    """V6（纵向拓展方针）：writing_drafts 加可验证写作列——status/steps 支撑
+    提纲确认→分节起草→断点续跑；claims_json/coverage_json 存每节校验产物；
+    topic/prompt_version/model 归因。旧行（一次性框架）status 缺省 'done'，
+    迁移幂等，旧行为零变化。"""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(writing_drafts)")]
+    for name, decl in (("status", "TEXT DEFAULT 'done'"),
+                       ("steps", "TEXT DEFAULT '[]'"),
+                       ("topic", "TEXT DEFAULT ''"),
+                       ("claims_json", "TEXT DEFAULT '{}'"),
+                       ("coverage_json", "TEXT DEFAULT '{}'"),
+                       ("prompt_version", "TEXT DEFAULT ''"),
+                       ("model", "TEXT DEFAULT ''"),
+                       ("updated_at", "REAL")):
+        if cols and name not in cols:
+            conn.execute(f"ALTER TABLE writing_drafts ADD COLUMN {name} {decl}")

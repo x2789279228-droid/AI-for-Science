@@ -560,7 +560,7 @@
   },
   {
    "name": "writing_drafts",
-   "sql": "CREATE TABLE writing_drafts (           -- 模块六 P0-2：论文框架草稿\n  id              TEXT PRIMARY KEY,\n  idea            TEXT NOT NULL,\n  paper_ids       TEXT DEFAULT '[]',\n  outline         TEXT DEFAULT '[]',\n  sections        TEXT DEFAULT '[]',\n  references_json TEXT DEFAULT '[]',    -- references 为 SQL 关键字，故用 _json 后缀\n  guardrails      TEXT DEFAULT '[]',\n  created_at      REAL NOT NULL\n)",
+   "sql": "CREATE TABLE writing_drafts (           -- 模块六 P0-2：论文框架草稿\n  id              TEXT PRIMARY KEY,\n  idea            TEXT NOT NULL,\n  paper_ids       TEXT DEFAULT '[]',\n  outline         TEXT DEFAULT '[]',\n  sections        TEXT DEFAULT '[]',\n  references_json TEXT DEFAULT '[]',    -- references 为 SQL 关键字，故用 _json 后缀\n  guardrails      TEXT DEFAULT '[]',\n  created_at      REAL NOT NULL\n, status TEXT DEFAULT 'done', steps TEXT DEFAULT '[]', topic TEXT DEFAULT '', claims_json TEXT DEFAULT '{}', coverage_json TEXT DEFAULT '{}', prompt_version TEXT DEFAULT '', model TEXT DEFAULT '', updated_at REAL)",
    "tbl_name": "writing_drafts",
    "type": "table"
   }

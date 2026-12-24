@@ -1,5 +1,5 @@
 {
- "n_endpoints": 83,
+ "n_endpoints": 87,
  "route_order": [
   {
    "methods": [
@@ -685,6 +685,46 @@
     }
    ],
    "path": "/api/copilot/writing"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "writing_plan_route",
+     "path": "/api/copilot/writing/plan"
+    }
+   ],
+   "path": "/api/copilot/writing/plan"
+  },
+  {
+   "methods": [
+    {
+     "method": "GET",
+     "name": "get_writing_draft",
+     "path": "/api/copilot/writing/{draft_id}"
+    }
+   ],
+   "path": "/api/copilot/writing/{draft_id}"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "writing_draft_route",
+     "path": "/api/copilot/writing/{draft_id}/draft"
+    }
+   ],
+   "path": "/api/copilot/writing/{draft_id}/draft"
+  },
+  {
+   "methods": [
+    {
+     "method": "POST",
+     "name": "writing_resume_route",
+     "path": "/api/copilot/writing/{draft_id}/resume"
+    }
+   ],
+   "path": "/api/copilot/writing/{draft_id}/resume"
   },
   {
    "methods": [

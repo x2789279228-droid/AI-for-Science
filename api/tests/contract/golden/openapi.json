@@ -1,5 +1,5 @@
 {
- "n_paths": 73,
+ "n_paths": 77,
  "paths": {
   "/api/annotations": [
    "get",
@@ -59,6 +59,18 @@
    "post"
   ],
   "/api/copilot/writing": [
+   "post"
+  ],
+  "/api/copilot/writing/plan": [
+   "post"
+  ],
+  "/api/copilot/writing/{draft_id}": [
+   "get"
+  ],
+  "/api/copilot/writing/{draft_id}/draft": [
+   "post"
+  ],
+  "/api/copilot/writing/{draft_id}/resume": [
    "post"
   ],
   "/api/discover": [

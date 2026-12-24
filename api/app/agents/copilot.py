@@ -307,3 +307,271 @@ def writing_framework(idea: str, paper_ids: list[str], *,
             "references": {"used": used, "unused_count": len(unused),
                            "whitelist_size": len(whitelist)},
             "content_md": content_md, "guardrails": guardrails_all}
+
+
+# ---------- V6（纵向拓展方针）· 可验证写作：计划 → 校验起草 → 续跑 ----------
+
+_V6_EVIDENCE_CAP = 8      # 每节证据上限（llm_claims 内部 6000 字截断，方案 V6 注意事项）
+_REWRITE_ROUNDS = 2       # 未支持句定向改写轮数上限
+
+
+def writing_plan(idea: str, paper_ids: list[str], *,
+                 sections: list[str] | None = None) -> dict:
+    """V6 步骤 1：LLM 视角 + 每节子问题（严格 JSON）→ 逐问题 hybrid_search →
+    证据池按 chunk_id 去重（每节 ≤8 条）。**提纲只产出不起草**——落库
+    status=planned，用户确认后才走 draft（copilot_routes）。LLM 不可用/解析失败
+    回退规则计划（节 × idea 作为子问题），guardrail 如实记录。"""
+    secs = [s for s in (sections or DEFAULT_SECTIONS) if s] or DEFAULT_SECTIONS
+    guardrails: list[str] = []
+    plan_secs: list[dict] = []
+    perspectives: list[str] = []
+    if llm.available():
+        try:
+            from ..llm.schemas import WritingPlanSpec
+            system, pv = _resolve(
+                "copilot", "system_copilot_plan",
+                "你是学术写作规划器。只输出 JSON。")
+            res = llm.chat_json_validated(
+                [{"role": "system", "content": system},
+                 {"role": "user", "content":
+                     f"研究 idea：{idea}\n章节：{('、'.join(secs))}\n\n"
+                     "任务：给 2-3 个可行写作视角；为每个章节拟 2-3 个可用库内证据回答的"
+                     "具体子问题（不要泛泛而谈）。"
+                     '输出 JSON：{"perspectives":["…"],"sections":'
+                     '[{"title":"章节名","questions":["…"]}]}}，title 必须取自给定章节。'}],
+                WritingPlanSpec, retries=1, module="copilot_plan",
+                audit_prompt=idea[:200], temperature=0.2, max_tokens=900,
+                prompt_version=pv)
+            if res:
+                perspectives = [p for p in res.get("perspectives", []) if p][:3]
+                by_title = {s["title"]: s["questions"] for s in res.get("sections", [])
+                            if s.get("title") in secs and s.get("questions")}
+                plan_secs = [{"title": t, "questions": by_title.get(t, [])} for t in secs]
+                if not any(s["questions"] for s in plan_secs):
+                    plan_secs = []
+        except Exception:  # noqa: BLE001 —— 计划失败回退规则路径
+            guardrails.append("plan_llm_failed")
+    if not plan_secs:
+        guardrails.append("plan_rule_fallback")
+        plan_secs = [{"title": t, "questions": [f"{idea} {t}"]} for t in secs]
+
+    # 证据池：逐节逐问题检索，chunk_id 去重，每节上限 _V6_EVIDENCE_CAP
+    for s in plan_secs:
+        pool: dict[str, dict] = {}
+        for q in (s["questions"] or [f"{idea} {s['title']}"]):
+            for h in hybrid_search(paper_ids, q, top_k=3).get("hits", []):
+                cid = h.get("chunk_id") or f"{h.get('paper_id')}:{h.get('page')}"
+                if cid not in pool:
+                    pool[cid] = h
+        ev = list(pool.values())[:_V6_EVIDENCE_CAP]
+        s["evidence"] = ev
+        s["evidence_count"] = len(ev)
+    return {"idea": idea, "sections": plan_secs, "perspectives": perspectives,
+            "guardrails": guardrails}
+
+
+def _rewrite_unsupported(idea: str, section_title: str, text: str, claims: list[dict],
+                         whitelist: list[dict], eid_map: dict[int, dict], *,
+                         progress=None) -> tuple[str, list[dict], list[str]]:
+    """V6 步骤 2 后半：未支持句定向改写（1-2 轮）——只动未支持句，其余字节不变。"""
+    guardrails: list[str] = []
+    rounds = 0
+    while rounds < _REWRITE_ROUNDS:
+        unsup = [c for c in claims if c.get("status") == "unsupported"
+                 and c.get("support")]
+        if not unsup or not llm.available():
+            break
+        rounds += 1
+        if progress:
+            progress(f"{section_title}·改写#{rounds}")
+        sentences = "\n".join(f"- {c['text']}" for c in unsup)
+        try:
+            system, pv = _resolve(
+                "copilot", "system_copilot_rewrite",
+                "你是学术写作修订器。只改写列出的句子，其余内容一字不动。")
+            res = llm.chat(
+                [{"role": "system", "content": system},
+                 {"role": "user", "content":
+                     f"研究 idea：{idea}\n章节：{section_title}\n\n"
+                     f"以下句子经校验未获证据支持，请基于原句重写为证据可支撑的保守表述"
+                     f"（去掉无依据的数值/断言，保留可支撑部分），或改写为明确的「证据未直接"
+                     f"说明」表述：\n{sentences}\n\n严格按行输出，每行一个改写句，顺序与输入一致。"}],
+                temperature=0.2, max_tokens=600, module="copilot_writing_rewrite",
+                audit_prompt=f"{idea[:60]}/{section_title}/rw{rounds}", prompt_version=pv)
+            lines = [ln.strip("-• ").strip() for ln in (res.get("text") or "").splitlines()
+                     if ln.strip("-• ").strip()]
+        except Exception:  # noqa: BLE001 —— 改写失败如实记，原句保留
+            guardrails.append(f"rewrite_round{rounds}_failed")
+            break
+        if len(lines) != len(unsup):
+            guardrails.append(f"rewrite_round{rounds}_shape_mismatch")
+            break
+        for c, new_s in zip(unsup, lines):
+            if new_s and new_s in text:
+                text = text.replace(c["text"], new_s)
+            elif new_s:
+                text = text.replace(c["text"], f"{new_s}（此句已按证据保守化改写）")
+        # 就地重校验（V1 总线同一条流水；轮数计入 rewrite guardrails）
+        text, g2 = _sanitize_section(text, whitelist, set(eid_map.keys()))
+        guardrails += g2
+        hits = _hits_from_eid_map(eid_map)
+        claims = _verify_text(text, hits)
+    return text, claims, guardrails
+
+
+def _hits_from_eid_map(eid_map: dict[int, dict]) -> list[dict]:
+    """eid_map → hits（verify/llm_claims 的输入形状）。"""
+    out = []
+    for i, h in sorted(eid_map.items()):
+        out.append({"text": h.get("text", ""), "page": h.get("page", 0),
+                    "section_path": h.get("section_path", ""),
+                    "chunk_id": h.get("chunk_id", ""), "paper_id": h.get("paper_id", "")})
+    return out
+
+
+def _verify_text(text: str, hits: list[dict]) -> list[dict]:
+    """V1 总线同一条流水（llm_claims → verify_claims），供改写轮复用。"""
+    from ..verification import bus as verification_bus
+    res = verification_bus.verify_artifact("writing_section", text, hits)
+    return res.claims
+
+
+def check_cross_section(drafted: list[dict], claims_by_section: dict[str, list[dict]]) -> dict:
+    """V6 步骤 3：跨节一致性——重复论断（相似 ≥0.9）与数值冲突，**只标记不合并**。"""
+    from ..rag.claims.extract import text_similarity
+    from ..rag.claims.relations import rule_relation
+    marks: list[dict] = []
+    titles = [s["title"] for s in drafted if s.get("title") != "References"]
+    for i, a in enumerate(titles):
+        for b in titles[i + 1:]:
+            for ca in claims_by_section.get(a, []):
+                for cb in claims_by_section.get(b, []):
+                    sim = text_similarity(str(ca.get("text") or ""), str(cb.get("text") or ""))
+                    if sim >= 0.9:
+                        marks.append({"kind": "duplicate", "sections": [a, b],
+                                      "text_a": ca.get("text"), "text_b": cb.get("text"),
+                                      "sim": round(sim, 3)})
+                    else:
+                        rel = rule_relation(str(ca.get("text") or ""), str(cb.get("text") or ""))
+                        if rel and rel["relation"] == "contradicts":
+                            marks.append({"kind": "conflict", "sections": [a, b],
+                                          "text_a": ca.get("text"), "text_b": cb.get("text")})
+    return {"marks": marks}
+
+
+def draft_verified_sections(idea: str, paper_ids: list[str],
+                            plan_sections: list[dict], *,
+                            whitelist: list[dict] | None = None,
+                            progress=None, done_titles: set[str] | None = None,
+                            claims_by_section: dict[str, list[dict]] | None = None,
+                            guardrails_all: list[str] | None = None) -> dict:
+    """V6 步骤 2：分节「[E#] 生成 → V1 总线校验 → 未支持句定向改写」。
+
+    done_titles（续跑口径）：已完成节**字节不变、0 次 LLM**，直接沿用既有内容；
+    claims_by_section/guardrails_all（续跑口径）：沿用已有产物，新节增量并入。
+    References 仍由代码从实际引用 [R#] 确定性组装（与 writing_framework 同款）。"""
+    whitelist = whitelist if whitelist is not None else build_reference_whitelist(paper_ids)
+    if not whitelist:
+        return {"error": "whitelist_empty:选中论文无可用的真实参考文献（先完成解析）"}
+    valid_ids = {e["ref_id"] for e in whitelist}
+    wl_text = "\n".join(f"[R{e['ref_id']}] {e['title'][:80]}"
+                        + (f"（{e['year']}）" if e.get("year") else "")
+                        for e in whitelist)
+    done_titles = set(done_titles or set())
+    drafted: list[dict] = [s for s in (claims_by_section or {}).get("__drafted__", [])
+                           if s.get("title") != "References"]
+    claims_by_section = {k: v for k, v in (claims_by_section or {}).items()
+                         if k != "__drafted__"}
+    guardrails_all = list(guardrails_all or [])
+    pv_used = ""
+
+    for sec in plan_sections:
+        name = sec["title"]
+        if name in done_titles:
+            continue   # 续跑：已完成节字节不变（含 References 之外的全部内容）
+        if progress:
+            progress(name)
+        hits = (sec.get("evidence") or [])[:_V6_EVIDENCE_CAP]
+        if len(hits) < _MIN_EVIDENCE:
+            drafted.append({"title": name, "content": "待补：证据不足（库内相关证据 < 3 条，"
+                            "宁缺毋滥——请补充相关论文入库或缩小 idea 范围）",
+                            "cited_refs": [], "evidence_count": len(hits),
+                            "status": "no_evidence"})
+            continue
+        context, eid_map = _fmt(hits)
+        if not llm.available():
+            drafted.append({"title": name, "content": "（LLM 不可用，正文待生成；证据已就绪）",
+                            "cited_refs": [], "evidence_count": len(hits),
+                            "status": "llm_off"})
+            continue
+        system, pv = _resolve("copilot", "system_copilot_section_v6",
+                              "你是学术论文写作助手。每个事实性论断句末紧跟 [E编号] 引用，"
+                              "编号取自证据标签；文献引用只用白名单 [R#]。")
+        pv_used = pv
+        res = llm.chat(
+            [{"role": "system", "content": system},
+             {"role": "user", "content":
+                 f"研究 idea：{idea}\n章节：{name}\n子问题：{'；'.join(sec.get('questions') or [])}\n\n"
+                 f"<references>\n{wl_text}\n</references>\n\n"
+                 f"<evidence>\n{context[:6000]}\n</evidence>\n{_REF_CONSTRAINT}\n"
+                 "请写该章节草稿（每个事实句带 [E编号]）。"}],
+            temperature=0.2, max_tokens=800, module="copilot_writing_v6",
+            audit_prompt=f"{idea[:80]}/{name}", prompt_version=pv)
+        text = (res.get("text") or "").strip() or "（生成失败，待补）"
+        text, g = _sanitize_section(text, whitelist, set(eid_map.keys()))
+        guardrails_all += g
+        # V1 总线：同一条 llm_claims → verify_claims 流水（不重写、不新增语义）
+        claims = _verify_text(text, _hits_from_eid_map(eid_map))
+        # 未支持句定向改写（只动未支持句，1-2 轮）
+        text, claims, gr = _rewrite_unsupported(idea, name, text, claims,
+                                                whitelist, eid_map, progress=progress)
+        guardrails_all += gr
+        n_sup = sum(1 for c in claims if c.get("status") == "supported")
+        cited = sorted({int(m.group(1)) for m in _R_MARK.finditer(text)
+                        if int(m.group(1)) in valid_ids})
+        drafted.append({"title": name, "content": text, "cited_refs": cited,
+                        "evidence_count": len(hits), "status": "done",
+                        "claims": claims,
+                        "coverage": {"claims_n": len(claims), "supported_n": n_sup,
+                                     "unsupported_n": sum(1 for c in claims
+                                                          if c.get("status") == "unsupported"),
+                                     "needs_check_n": sum(1 for c in claims
+                                                          if c.get("status") == "needs_check")}})
+        claims_by_section[name] = claims
+
+    def _cited_now() -> set[int]:
+        return {int(m.group(1)) for s in drafted for m in _R_MARK.finditer(s["content"])
+                if int(m.group(1)) in valid_ids}
+
+    cited_refs = _cited_now()
+    used = [e for e in whitelist if e["ref_id"] in cited_refs]
+    unused = [e for e in whitelist if e["ref_id"] not in cited_refs]
+    references_md = "\n".join(_ref_line(e) for e in used) or "（正文暂未引用任何白名单文献）"
+    drafted.append({"title": "References", "content": references_md,
+                    "cited_refs": sorted(cited_refs), "deterministic": True})
+
+    # V6 步骤 3：跨节一致性——只标记不合并
+    cross = check_cross_section(drafted, claims_by_section)
+    if cross["marks"]:
+        guardrails_all.append(f"cross_section_marks:{len(cross['marks'])}")
+
+    outline = {"idea": idea, "sections": [s["title"] for s in drafted
+                                          if s["title"] != "References"],
+               "papers": len(paper_ids), "whitelist_size": len(whitelist),
+               "refs_used": len(used)}
+    content_md = (f"# {idea[:60]}\n\n"
+                  + "\n\n".join(f"## {s['title']}\n\n{s['content']}" for s in drafted))
+    coverage_all = {s["title"]: s.get("coverage") for s in drafted
+                    if s.get("coverage")}
+    return {"outline": outline, "sections": drafted,
+            "references": {"used": used, "unused_count": len(unused),
+                           "whitelist_size": len(whitelist)},
+            "guardrails": guardrails_all, "claims_by_section": claims_by_section,
+            "coverage": coverage_all, "cross_section": cross,
+            "prompt_version": pv_used, "content_md": content_md}
+
+
+def _fmt(hits: list[dict]) -> tuple[str, dict[int, dict]]:
+    """format_context 的薄封装（import 放函数内防环——与 writing_framework 同款）。"""
+    from ..rag.answering import format_context
+    return format_context(hits)

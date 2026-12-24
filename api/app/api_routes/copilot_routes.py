@@ -74,6 +74,149 @@ _MAX_DATASET = 5 * 1024 * 1024   # 与 csv_viz.parse_csv 的行数/大小护栏�
 _MAX_ZH2EN_CHARS = 20000        # 中→英翻译单次文本上限（整篇走 paper_id，不走 text）
 
 
+# ---------- V6（纵向拓展方针）· 可验证写作：计划 → 确认 → 校验起草 → 续跑 ----------
+
+@router.post("/writing/plan")
+def writing_plan_route(body: WritingBody):
+    """V6 步骤 1：LLM 视角+子问题规划 → 证据池（chunk_id 去重，每节 ≤8）。
+    **只产出提纲不起草**，落库 status=planned；用户确认后 POST /writing/{id}/draft。"""
+    if not body.idea.strip():
+        raise HTTPException(400, "idea 为空")
+    if not body.paper_ids:
+        raise HTTPException(400, "paper_ids 为空（框架必须基于库内证据）")
+    out = copilot_agent.writing_plan(body.idea.strip(), body.paper_ids,
+                                     sections=body.sections)
+    draft_id = db.new_id("wd_")
+    with db.tx() as c:
+        c.execute("INSERT INTO writing_drafts(id,idea,paper_ids,outline,sections,"
+                  "references_json,guardrails,status,steps,topic,claims_json,"
+                  "coverage_json,prompt_version,model,created_at,updated_at)"
+                  " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (draft_id, body.idea[:300], json.dumps(body.paper_ids),
+                   json.dumps({"idea": body.idea[:300],
+                               "sections": [s["title"] for s in out["sections"]],
+                               "perspectives": out["perspectives"]}),
+                   json.dumps(out["sections"]), "[]", json.dumps(out["guardrails"]),
+                   "planned", json.dumps([{"title": s["title"], "status": "pending",
+                                            "questions": s.get("questions") or [],
+                                            "evidence": s.get("evidence") or []}
+                                           for s in out["sections"]]),
+                   body.idea[:120], "{}", "{}", "", "", time.time(), time.time()))
+    return {"draft_id": draft_id, "status": "planned", **out}
+
+
+@router.get("/writing/{draft_id}")
+def get_writing_draft(draft_id: str):
+    """V6：草稿读回（含 status/steps/claims/coverage）。"""
+    rows = db.query("SELECT * FROM writing_drafts WHERE id = ?", (draft_id,))
+    if not rows:
+        raise HTTPException(404, f"draft 不存在：{draft_id}")
+    r = rows[0]
+    keys = ("id", "idea", "status", "topic", "prompt_version", "model", "created_at",
+            "updated_at")
+    out = {k: r[k] for k in keys}
+    for col, key in (("outline", "outline"), ("sections", "plan_sections"),
+                     ("guardrails", "guardrails"), ("steps", "steps"),
+                     ("claims_json", "claims_by_section"),
+                     ("coverage_json", "coverage")):
+        try:
+            out[key] = json.loads(r[col] or "[]")
+        except (ValueError, TypeError):
+            out[key] = []
+    return out
+
+
+def _run_writing_sse(draft_row, *, resume: bool):
+    """确认后起草 / 断点续跑的公共 SSE 主体。resume=true 时已完成节字节不变、0 次 LLM。"""
+    q: queue_mod.Queue = sse_mod.new_queue()
+
+    def worker() -> None:
+        try:
+            # 计划读 steps 列（含 questions/evidence——sections 列存的是最终成稿，
+            # draft 覆写后计划仍可从 steps 恢复，resume 才能补未完成节）
+            try:
+                steps_plan = json.loads(draft_row["steps"] or "[]")
+            except (ValueError, TypeError):
+                steps_plan = []
+            plan_sections = ([{"title": s["title"], "questions": s.get("questions") or [],
+                               "evidence": s.get("evidence") or []}
+                              for s in steps_plan if s.get("title")]
+                             if steps_plan and any(s.get("evidence") for s in steps_plan)
+                             else json.loads(draft_row["sections"] or "[]"))
+            idea = draft_row["idea"]
+            paper_ids = json.loads(draft_row["paper_ids"] or "[]")
+            drafted_prev = json.loads(draft_row["claims_json"] or "{}")
+            prior: dict = {}
+            done_titles: set[str] = set()
+            guard_prev: list[str] = []
+            if resume:
+                # 恢复口径：sections 列里 status=done 的节**字节不变、0 次 LLM**；
+                # 各节 claims 沿用既有产物（增量并入新节）。
+                prior_drafted = [s for s in json.loads(draft_row["sections"] or "[]")
+                                 if s.get("status") == "done"
+                                 and s.get("title") != "References"]
+                if prior_drafted:
+                    prior["__drafted__"] = prior_drafted
+                    done_titles = {s["title"] for s in prior_drafted}
+                for title, claims in (drafted_prev or {}).items():
+                    if title != "__drafted__":
+                        prior.setdefault(title, claims)
+            def prog(name: str) -> None:
+                q.put(("status", {"stage": "section", "note": f"起草：{name}"}))
+            out = copilot_agent.draft_verified_sections(
+                idea, paper_ids, plan_sections, progress=prog,
+                done_titles=done_titles, claims_by_section=prior,
+                guardrails_all=guard_prev)
+            if out.get("error"):
+                q.put(("error", {"message": out["error"]}))
+                return
+            plan_by_title = {s["title"]: s for s in steps_plan}
+            steps = [{"title": s["title"], "status": s.get("status") or "done",
+                      "questions": (plan_by_title.get(s["title"]) or {}).get("questions") or [],
+                      "evidence": (plan_by_title.get(s["title"]) or {}).get("evidence") or []}
+                     for s in out["sections"] if s["title"] != "References"]
+            with db.tx() as c:
+                c.execute("UPDATE writing_drafts SET sections=?, references_json=?,"
+                          " guardrails=?, status='done', steps=?, claims_json=?,"
+                          " coverage_json=?, prompt_version=?, updated_at=? WHERE id=?",
+                          (json.dumps(out["sections"]),
+                           json.dumps(out["references"]),
+                           json.dumps(out["guardrails"]),
+                           json.dumps(steps),
+                           json.dumps(out["claims_by_section"]),
+                           json.dumps(out["coverage"]),
+                           out.get("prompt_version") or "", time.time(), draft_row["id"]))
+            q.put(("final", out))
+        except Exception as e:  # noqa: BLE001
+            q.put(("error", {"message": f"{type(e).__name__}: {e}"}))
+        finally:
+            q.put(("done", {}))
+
+    sse_mod.spawn(worker)
+    return sse_mod.sse_response(q, timeout_s=900, on_timeout="error",
+                                timeout_message="writing timeout")
+
+
+@router.post("/writing/{draft_id}/draft")
+def writing_draft_route(draft_id: str):
+    """V6 步骤 2：用户确认提纲后起草（SSE：status 分节进度 → final）。"""
+    rows = db.query("SELECT * FROM writing_drafts WHERE id = ?", (draft_id,))
+    if not rows:
+        raise HTTPException(404, f"draft 不存在：{draft_id}")
+    if rows[0]["status"] not in ("planned", "partial"):
+        raise HTTPException(409, f"draft 状态为 {rows[0]['status']}，不可起草")
+    return _run_writing_sse(rows[0], resume=False)
+
+
+@router.post("/writing/{draft_id}/resume")
+def writing_resume_route(draft_id: str):
+    """V6 步骤 5：断点续跑——已完成节字节不变、0 次 LLM；只补未完成节。"""
+    rows = db.query("SELECT * FROM writing_drafts WHERE id = ?", (draft_id,))
+    if not rows:
+        raise HTTPException(404, f"draft 不存在：{draft_id}")
+    return _run_writing_sse(rows[0], resume=True)
+
+
 @router.post("/datasets")
 async def upload_dataset(file: UploadFile = File(...)):  # noqa: B008 —— FastAPI 惯用法
     """CSV 上传：大小/行数护栏 + 编码/分隔符嗅探 + 列类型推断 + 公式注入清洗。

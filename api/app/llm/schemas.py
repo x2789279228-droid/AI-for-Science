@@ -276,3 +276,15 @@ class KGRelation(BaseModel):
 class KGExtract(BaseModel):
     entities: list[KGEntity] = Field(default_factory=list)
     relations: list[KGRelation] = Field(default_factory=list)
+
+
+# ---- V6（纵向拓展方针）：可验证写作计划（提纲确认前的 LLM 视角/子问题规划） ----
+
+class WritingPlanSection(BaseModel):
+    title: str
+    questions: list[str] = Field(default_factory=list)
+
+
+class WritingPlanSpec(BaseModel):
+    perspectives: list[str] = Field(default_factory=list)
+    sections: list[WritingPlanSection] = Field(default_factory=list)

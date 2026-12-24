@@ -31,6 +31,7 @@ from .migrations import (
     _migrate_reference_meta,
     _migrate_references_rich,
     _migrate_tracked_items_meta,
+    _migrate_writing_drafts_v6,
     qa_doc_mode,
     qa_run_tag,
 )
@@ -80,6 +81,7 @@ def init_db() -> None:
             _migrate_tracked_items_meta(conn)
             _migrate_qa_doc_mode(conn)
             _migrate_qa_run_tag(conn)
+            _migrate_writing_drafts_v6(conn)
             _migrate_chunks_context(conn)
             _migrate_indexes(conn)
             conn.commit()

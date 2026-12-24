@@ -255,6 +255,13 @@ event: done        → {}
 - 冲突检测为确定性规则（复用 V2 rule_relation）；LLM 语义冲突档未启用。前端徽标「文献不一致 ×n（并列呈现，未取一边）」「充分性 partial · 覆盖 x/y 面」。
 - qa.yaml 2.6.0 规则 3.5：证据间数值/结论冲突并列双方与各自 [E#] 出处，不得静默取一边；发表时间先后导致的新旧差异不算冲突。
 
+## 可验证写作（V6，2026-12-24，docs/acceptance/v6-writing-20261224/）
+
+- `POST /api/copilot/writing/plan` — 提纲规划（LLM 视角+子问题、证据池 chunk_id 去重每节 ≤8）；**只落库 status=planned 不起草**。
+- `GET /api/copilot/writing/{draft_id}` — 草稿读回（status/steps/claims/coverage）。
+- `POST /api/copilot/writing/{draft_id}/draft` — 确认后起草（SSE：status 分节进度 → final；每节 [E#] 生成 → V1 总线校验 → 未支持句定向改写 1-2 轮；coverage 每节 supported/unsupported/needs_check 计数；跨节重复/冲突只标记 guardrail cross_section_marks）。
+- `POST /api/copilot/writing/{draft_id}/resume` — 断点续跑（已完成节字节不变、0 次 LLM；计划存 steps 列可跨轮恢复）。旧 `POST /api/copilot/writing` 一次性框架路径原样保留。
+
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
 **接口增量（全部为旧结构超集，旧调用方不改）**
