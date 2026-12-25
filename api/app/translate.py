@@ -186,18 +186,36 @@ def _cached(paper_id: str, block_id: str, lang: str, hash_: str,
             legacy: str | None = None) -> dict | None:
     """缓存命中（src_hash 校验原文未变）。legacy：兼容旧版裸 "zh" 行——升级到复合键
     后旧译文仍可命中，不为同一内容重复花 LLM 费用。"""
+    cols = "text, format_ok, src_hash, fidelity_ok, fidelity_json"
     rows = db.query(
-        "SELECT text, format_ok, src_hash FROM translations "
+        f"SELECT {cols} FROM translations "
         "WHERE paper_id=? AND block_id=? AND lang=?",
         (paper_id, block_id, lang))
     if not rows and legacy:
         rows = db.query(
-            "SELECT text, format_ok, src_hash FROM translations "
+            f"SELECT {cols} FROM translations "
             "WHERE paper_id=? AND block_id=? AND lang=?",
             (paper_id, block_id, legacy))
     if rows and rows[0]["src_hash"] == hash_:   # 原文变了 → 旧译文失效，重译
         return dict(rows[0])
     return None
+
+
+def _fidelity_from_row(row: dict) -> dict | None:
+    """缓存行 → 保真结果 {warnings, fidelity_ok}；旧行/未检查（NULL）返回 None。"""
+    import json as _json
+    ok, raw = row.get("fidelity_ok"), row.get("fidelity_json")
+    if ok is None and raw is None:
+        return None
+    warnings: list[dict] = []
+    if raw:
+        try:
+            parsed = _json.loads(raw)
+            if isinstance(parsed, list):
+                warnings = parsed
+        except (ValueError, TypeError):
+            warnings = []
+    return {"warnings": warnings, "fidelity_ok": None if ok is None else bool(ok)}
 
 
 def _store(paper_id: str, block_id: str, lang: str, text: str, hash_: str, ok: bool,
@@ -287,9 +305,12 @@ def _block_text(docir: dict, block_id: str) -> str:
 # ---------- 批量入口 ----------
 
 def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
-                     mode: str = "academic", progress=None, should_stop=None) -> dict:
+                     mode: str = "academic", progress=None, should_stop=None,
+                     on_fidelity=None) -> dict:
     """批量翻译（缓存优先，未命中走限流并发）。progress(done,total,block_id,text,ok)。
 
+    on_fidelity(block_id, fidelity | None)：每块保真结果的旁路回调（不改变 progress 位置
+    参数签名——旧调用方零迁移；SSE 用它把 fidelity_ok/fidelity_warnings 放进 t_delta）。
     lang/mode 共同构成缓存键（cache_key）；zh|academic 读侧兼容 legacy "zh" 行。
     should_stop() 返回 True 时提前停止（已完成部分已落缓存 → 续译天然成立）。
     """
@@ -310,6 +331,8 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
         if hit:
             stats["done"] += 1
             stats["cached"] += 1
+            if on_fidelity is not None:
+                on_fidelity(bid, _fidelity_from_row(hit))
             if progress:
                 progress(stats["done"], total, bid, hit["text"], bool(hit["format_ok"]))
         else:
@@ -330,6 +353,7 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
             # F3：translation_fidelity_check 关 = 不算、不写三列（fidelity_json/fidelity_ok/
             # alignment_json 保持 NULL——旧行口径）。
             from .config import settings as _settings
+            fidelity = None
             if _settings.translation_fidelity_check:
                 fidelity = check_fidelity(text, restored, terms)
                 alignment = align_sentences(text, restored)
@@ -341,6 +365,8 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
             with _translate_lock:
                 stats["done"] += 1
                 done, ok_flag = stats["done"], ok
+            if on_fidelity is not None:
+                on_fidelity(bid, fidelity)
             if progress:
                 progress(done, total, bid, restored, ok_flag)
         except Exception as e:  # noqa: BLE001 —— 单块失败不断链，如实计数
@@ -348,6 +374,8 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
                 stats["failed"] += 1
                 done = stats["done"]
             logger.warning(f"translate block 失败: {type(e).__name__}: {e}", module="translate")
+            if on_fidelity is not None:
+                on_fidelity(bid, None)
             if progress:
                 progress(done, total, bid, "", False)
 

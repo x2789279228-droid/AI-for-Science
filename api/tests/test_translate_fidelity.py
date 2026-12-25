@@ -487,3 +487,98 @@ def test_chemical_formula_written_as_name():
     assert _number_warnings("The chamber is filled with O 2.", "舱内充满了气体。")
     assert _number_warnings("O 2 is measured, then O 2 is stored.", "先测量氧气，再储存起来。")
     assert _number_warnings("We use O 2 and 3072 units.", "我们使用 O₂。")
+
+
+# ---- O2（修复三轮）：流式 t_delta 下发保真字段 + 缓存命中路径 ----
+
+def test_translate_blocks_on_fidelity_callback_fresh_and_cached(monkeypatch):
+    """on_fidelity 旁路回调：新译块拿到 check_fidelity 结果；缓存命中从行里读回同一结果。"""
+    from app import db, translate
+    db.init_db()
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id='p_o2'")
+    docir = {"blocks": [{"id": "b1", "type": "paragraph",
+                         "text": "The model has 110M parameters.", "page": 0,
+                         "section_path": "1"}]}
+    monkeypatch.setattr(translate, "load_blocks", lambda pid: docir)
+    monkeypatch.setattr(translate, "_llm_translate", lambda *a, **k: "该模型有参数。")
+    got: list[tuple[str, dict | None]] = []
+    translate.translate_blocks("p_o2", ["b1"], on_fidelity=lambda bid, f: got.append((bid, f)))
+    assert len(got) == 1 and got[0][0] == "b1"
+    assert got[0][1] and got[0][1]["fidelity_ok"] is False, got
+    assert any(w["code"] == "number_missing" for w in got[0][1]["warnings"])
+    # 缓存命中：同结果从缓存行读回（不调 LLM）
+    got2: list[tuple[str, dict | None]] = []
+    calls = {"n": 0}
+    monkeypatch.setattr(translate, "_llm_translate",
+                        lambda *a, **k: calls.__setitem__("n", calls["n"] + 1) or "")
+    translate.translate_blocks("p_o2", ["b1"], on_fidelity=lambda bid, f: got2.append((bid, f)))
+    assert calls["n"] == 0 and got2[0][1] and got2[0][1]["fidelity_ok"] is False
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id='p_o2'")
+
+
+def test_translate_sse_t_delta_carries_fidelity_fields(monkeypatch):
+    """GET/POST /translate SSE 的 t_delta 带 fidelity_ok/fidelity_warnings（O2 阅读器小标数据源）；
+    开关关时旧行/未检查不下发这两个字段（不误报）。"""
+    import json as _json
+
+    from fastapi.testclient import TestClient
+
+    from app import db, translate
+    from app.config import settings
+    from app.main import app
+    from app.rag import version_diff
+    db.init_db()
+    pid = "p_o2_sse"
+    docir = {"meta": {"title": "T"},
+             "blocks": [{"id": "b1", "type": "paragraph",
+                         "text": "The model has 110M parameters.", "page": 0,
+                         "section_path": "1"}]}
+    monkeypatch.setattr(translate, "load_blocks", lambda p: docir)
+    monkeypatch.setattr(version_diff, "load_docir_for", lambda p: docir if p == pid else None)
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id=?", (pid,))
+    # 行 1：直接种一条带 fidelity 的缓存行，验证缓存命中路径的 SSE 字段
+    txt = docir["blocks"][0]["text"]
+    with db.tx() as c:
+        c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
+                  "fidelity_json,fidelity_ok,alignment_json,created_at) VALUES("
+                  "?,?,?,?,?,?,?,?,?,?)",
+                  (pid, "b1", "zh|academic", "该模型有参数。", translate.src_hash(txt), 1,
+                   _json.dumps([{"code": "number_missing", "detail": "110",
+                                 "severity": "high"}]), 0, "{}", 0))
+    client = TestClient(app)
+    events: list[tuple[str, dict]] = []
+    with client.stream("POST", f"/api/papers/{pid}/translate",
+                       json={"lang": "zh", "page": 0, "block_ids": ["b1"]}) as r:
+        assert r.status_code == 200
+        ev = ""
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                ev = line[7:].strip()
+            elif line.startswith("data: ") and ev:
+                events.append((ev, _json.loads(line[6:])))
+    t_delta = [d for e, d in events if e == "t_delta"]
+    assert t_delta and t_delta[0]["fidelity_ok"] is False
+    assert t_delta[0]["fidelity_warnings"][0]["code"] == "number_missing"
+    # 开关关：不写三列 → 旧行/未检查 → t_delta 不带 fidelity 字段
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id=?", (pid,))
+        c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
+                  "created_at) VALUES(?,?,?,?,?,?,?)",
+                  (pid, "b1", "zh|academic", "旧译文", translate.src_hash(txt), 1, 0))
+    events2: list[tuple[str, dict]] = []
+    with client.stream("POST", f"/api/papers/{pid}/translate",
+                       json={"lang": "zh", "page": 0, "block_ids": ["b1"]}) as r:
+        ev = ""
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                ev = line[7:].strip()
+            elif line.startswith("data: ") and ev:
+                events2.append((ev, _json.loads(line[6:])))
+    t2 = [d for e, d in events2 if e == "t_delta"]
+    assert t2 and "fidelity_ok" not in t2[0] and "fidelity_warnings" not in t2[0]
+    assert settings.translation_fidelity_check is True
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id=?", (pid,))

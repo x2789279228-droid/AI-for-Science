@@ -3,6 +3,7 @@
  *  纯字符串拼装——取数/确认/下载编排留在页面。 */
 import type { Block } from "./docir-types";
 import type { TranslationEntry } from "@/lib/api";
+import { fidelityTip, needsFidelityCheck } from "./fidelity";
 
 export interface ExportTable { id: string; page: number; markdown: string }
 
@@ -40,7 +41,10 @@ export function buildBilingualDoc(
       if (b.type === "formula") { lines.push(`$$${b.latex ?? b.text}$$`, ""); continue; }
       lines.push(b.text, "");
       const t = trans[b.id];
-      if (t) lines.push(`> ${t.text}`, "");
+      if (t) {
+        lines.push(`> ${t.text}`, "");
+        if (needsFidelityCheck(t)) lines.push(`> ⚠ ${fidelityTip(t)}`, "");
+      }
     }
     if (allTables.length) {
       lines.push(`## 附：表格（${allTables.length}）`, "");
@@ -67,7 +71,12 @@ export function buildBilingualDoc(
     }
     parts.push(`<p>${esc(b.text)}</p>`);
     const t = trans[b.id];
-    if (t) parts.push(`<blockquote style="border-left:3px solid #2563eb;margin:4px 0;padding:2px 12px;color:#444">${esc(t.text)}</blockquote>`);
+    if (t) {
+      parts.push(`<blockquote style="border-left:3px solid #2563eb;margin:4px 0;padding:2px 12px;color:#444">${esc(t.text)}</blockquote>`);
+      if (needsFidelityCheck(t)) {
+        parts.push(`<p style="color:#b45309;font-size:12px">⚠ ${esc(fidelityTip(t))}</p>`);
+      }
+    }
   }
   for (const t of allTables) {
     parts.push(`<h3>表 ${esc(t.id)}（p${t.page + 1}）</h3>`,

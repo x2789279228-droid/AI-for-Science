@@ -89,3 +89,23 @@ test("buildBilingualDoc：md 附对照引用行 + html 转义；未译块仅原�
   assert.equal(pairLabelOf("en"), "英中对照");
   assert.equal(downloadName('a/b:c*d?"e"', "zh-en.md"), "a_b_c_d__e_.zh-en.md");
 });
+
+test("buildBilingualDoc（O2）：fidelity_ok=false 的块导出附「待核对」报告，true/null 不附", () => {
+  const blocks: Block[] = [
+    { id: "p", type: "paragraph", text: "The model has 110M params.", page: 0, bbox: [], section_path: "" },
+    { id: "q", type: "paragraph", text: "Clean block.", page: 0, bbox: [], section_path: "" },
+    { id: "r", type: "paragraph", text: "Old row.", page: 0, bbox: [], section_path: "" },
+  ];
+  const trans = {
+    p: { text: "该模型有参数。", format_ok: true, fidelity_ok: false,
+         fidelity_warnings: [{ code: "number_missing", detail: "110M（源出现 1 次）", severity: "high" }] },
+    q: { text: "干净块。", format_ok: true, fidelity_ok: true },
+    r: { text: "旧译文。", format_ok: true, fidelity_ok: null },
+  };
+  const md = buildBilingualDoc("md", { title: "T", blocks, tables: [], trans, transLang: "zh", stamp: "S" });
+  assert.ok(md.content.includes("待核对：110M"), md.content);
+  assert.equal((md.content.match(/待核对：/g) ?? []).length, 1, "只给 fidelity_ok=false 的块附报告");
+  const html = buildBilingualDoc("html", { title: "T", blocks, tables: [], trans, transLang: "zh", stamp: "S" });
+  assert.ok(html.content.includes("待核对：110M"));
+  assert.equal((html.content.match(/待核对：/g) ?? []).length, 1);
+});

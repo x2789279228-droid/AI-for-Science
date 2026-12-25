@@ -116,6 +116,7 @@ export {
   translateSelection,
 } from "./translate";
 export type {
+  FidelityWarning,
   RefEntry,
   SelectionResult,
   TermEntry,

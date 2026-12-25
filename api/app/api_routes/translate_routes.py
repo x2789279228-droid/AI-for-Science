@@ -88,11 +88,22 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
                 include_extras=body.include_extras)
 
             def progress(done: int, total: int, block_id: str, text: str, ok: bool) -> None:
-                q.put(("t_delta", {"block_id": block_id, "text": text, "format_ok": ok,
-                                   "done": done, "total": total}))
+                fid = fidelity_by_block.pop(block_id, None)
+                ev = {"block_id": block_id, "text": text, "format_ok": ok,
+                      "done": done, "total": total}
+                if fid is not None:
+                    ev["fidelity_ok"] = fid.get("fidelity_ok")
+                    ev["fidelity_warnings"] = fid.get("warnings") or []
+                q.put(("t_delta", ev))
 
+            def on_fidelity(block_id: str, fid: dict | None) -> None:
+                # 保真在 progress 之前算好（缓存命中同样走这里）；无结果 = 旧行/开关关，字段不下发
+                if fid is not None:
+                    fidelity_by_block[block_id] = fid
+
+            fidelity_by_block: dict[str, dict] = {}
             stats = translate.translate_blocks(paper_id, ids, lang=target, mode=body.mode,
-                                               progress=progress,
+                                               progress=progress, on_fidelity=on_fidelity,
                                                should_stop=stop.is_set)
             q.put(("final", {"done": stats["done"], "total": len(ids),
                              "cached": stats["cached"], "failed": stats["failed"],

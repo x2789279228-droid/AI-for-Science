@@ -7,6 +7,20 @@
 import PdfAnchored from "@/components/PdfAnchored";
 import type { Annotation } from "@/lib/annotations";
 import type { DisplayBlock, ViewMode } from "@/features/reader/docir-types";
+import type { TranslationEntry } from "@/lib/api";
+import { fidelityTip, needsFidelityCheck } from "@/features/reader/fidelity";
+
+/** V9 保真「待核对」小标（O2）：只在 fidelity_ok === false（high 级警告）时出现；
+ *  悬浮提示列出具体警告；旧行 / 开关关（null）不显示。 */
+function FidelityBadge({ entry }: { entry: TranslationEntry }) {
+  if (!needsFidelityCheck(entry)) return null;
+  return (
+    <span className="chip warn rd-tr-chip rd-fidelity-badge" data-testid="fidelity-check"
+      title={fidelityTip(entry)}>
+      待核对
+    </span>
+  );
+}
 
 export interface ReaderPanesProps {
   id: string;
@@ -26,7 +40,7 @@ export interface ReaderPanesProps {
   onScrollTrack: () => void;
   flashBid: string | null;
   flash: (bid: string) => void;
-  trans: Record<string, { text: string; format_ok: boolean }>;
+  trans: Record<string, TranslationEntry>;
   onBlockEnter: (e: React.MouseEvent, bid: string) => void;
   onBlockLeave: () => void;
   renderBlockBody: (b: DisplayBlock, cite: boolean) => React.ReactNode;
@@ -99,6 +113,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
                     <p className={t.format_ok ? undefined : "rd-tr-warn"}>
                       {t.text}
                       {!t.format_ok && <span className="chip warn rd-tr-chip">占位符校验未过 · 已回退原文</span>}
+                      <FidelityBadge entry={t} />
                     </p>
                   ) : (
                     /* Round4 对齐修复：未译块显示原文（dimmed）而非空壳占位——
@@ -147,6 +162,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
                     <p className={t.format_ok ? undefined : "rd-tr-warn"}>
                       {t.text}
                       {!t.format_ok && <span className="chip warn rd-tr-chip">占位符校验未过 · 已回退原文</span>}
+                      <FidelityBadge entry={t} />
                     </p>
                   ) : (
                     /* Round4 对齐修复：未译块显示原文（dimmed）而非空壳占位——

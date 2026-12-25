@@ -5,6 +5,8 @@
 import { X, List } from "@/components/icons";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import type { PagePayload } from "@/features/reader/docir-types";
+import type { TranslationEntry } from "@/lib/api";
+import { fidelityTip, needsFidelityCheck } from "@/features/reader/fidelity";
 
 /** 沉浸态:左侧浮动目录按钮 + 抽屉(隐藏侧边栏后的导航补偿)。 */
 export function ImmersiveToc({ open, onToggle, children }: {
@@ -34,7 +36,7 @@ export function ImmersiveToc({ open, onToggle, children }: {
 export function HoverPop({ hover, blocks, trans, translating, onTranslateOne, onClose }: {
   hover: { x: number; y: number; bid: string };
   blocks: PagePayload["blocks"];
-  trans: Record<string, { text: string; format_ok: boolean }>;
+  trans: Record<string, TranslationEntry>;
   translating: { done: number; total: number } | null;
   onTranslateOne: (bid: string) => void;
   onClose: () => void;
@@ -55,10 +57,18 @@ export function HoverPop({ hover, blocks, trans, translating, onTranslateOne, on
       {blk && blk.type !== "formula" && (
         <>
           {t ? (
-            <p className={`rd-hover-tr${t.format_ok ? "" : " kv"}`}
-              title={t.format_ok ? undefined : "占位符校验未过 · 已回退原文"}>
-              {t.text}
-            </p>
+            <>
+              <p className={`rd-hover-tr${t.format_ok ? "" : " kv"}`}
+                title={t.format_ok ? undefined : "占位符校验未过 · 已回退原文"}>
+                {t.text}
+              </p>
+              {needsFidelityCheck(t) && (
+                <span className="chip warn rd-tr-chip rd-fidelity-badge" data-testid="fidelity-check"
+                  title={fidelityTip(t)}>
+                  待核对
+                </span>
+              )}
+            </>
           ) : (
             <>
               <p className="kv rd-hover-hint">未翻译（悬停不调用 LLM）。</p>

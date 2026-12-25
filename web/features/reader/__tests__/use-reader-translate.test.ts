@@ -35,7 +35,8 @@ const opts = (over: Partial<TranslateOpts> = {}): TranslateOpts => ({
 
 const entry = (text: string): TranslationEntry => ({ text, format_ok: true });
 
-type Delta = { block_id: string; text: string; format_ok: boolean; done: number; total: number };
+type Delta = { block_id: string; text: string; format_ok: boolean; done: number; total: number;
+                fidelity_ok?: boolean | null; fidelity_warnings?: { code: string; detail: string; severity: string }[] | null };
 type Handlers = {
   tDelta?: (d: Delta) => void;
   final?: (d: Record<string, unknown>) => void;
@@ -120,6 +121,36 @@ describe("useReaderTranslate 译文缓存拉取", () => {
     rerender({ page: 2 });
     rerender({ page: 3 });
     expect(fetchTranslationMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useReaderTranslate 译文保真字段（O2）", () => {
+  it("tDelta 携带 fidelity_ok/fidelity_warnings → 存进译文条目；旧行不带字段 → 不凭空造", async () => {
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => {});
+
+    act(() => { result.current.translateOneBlock("b7"); });
+    await act(async () => {
+      calls[0].on.tDelta?.({
+        block_id: "b7", text: "该模型有参数。", format_ok: true, done: 1, total: 1,
+        fidelity_ok: false,
+        fidelity_warnings: [{ code: "number_missing", detail: "110M", severity: "high" }],
+      });
+    });
+    expect(result.current.trans.b7?.fidelity_ok).toBe(false);
+    expect(result.current.trans.b7?.fidelity_warnings?.[0]?.code).toBe("number_missing");
+
+    await act(async () => { calls[0].on.final?.({}); calls[0].resolve(); });
+
+    // 旧行/开关关：tDelta 不带保真字段 → 条目里也没有（needsFidelityCheck 不会报）
+    act(() => { result.current.translateOneBlock("b8"); });
+    await act(async () => {
+      calls[1].on.tDelta?.({ block_id: "b8", text: "旧译文", format_ok: true, done: 1, total: 1 });
+    });
+    expect("fidelity_ok" in (result.current.trans.b8 ?? {})).toBe(false);
+    expect("fidelity_warnings" in (result.current.trans.b8 ?? {})).toBe(false);
+    await act(async () => { calls[1].on.final?.({}); calls[1].resolve(); });
   });
 });
 

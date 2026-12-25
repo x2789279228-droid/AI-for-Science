@@ -183,3 +183,51 @@ test("57 真实后端：/api/chat 带 eval_run=true → final 带 artifact_id，
   expect(manifest.manifest_sha256).toMatch(/^[0-9a-f]{64}$/);
   expect(manifest.artifact_id).toBe(artifactId);
 });
+
+/** O2（修复三轮）：阅读器译文保真「待核对」小标（拦桩，0 次 LLM）。
+ *  只拦 translation 缓存与 docir 接口，不拦真实后端：
+ *  - fidelity_ok=false 的块 → 双语视图出现「待核对」小标，title 带具体警告；
+ *  - fidelity_ok=true / null（旧行、开关关）→ 不出现小标（不误报）。 */
+test("58 阅读器译文保真：fidelity_ok=false 出现「待核对」小标；true/null 不出现", async ({ page }) => {
+  test.setTimeout(120_000);
+  const pid = "p_o2_demo";
+  const outline = {
+    meta: { title: "O2 保真演示论文", arxiv_id: "", page_count: 1, parse_engine: "pymupdf" },
+    toc: [{ level: 1, title: "Intro", page: 0 }],
+    references: [], figures: [], pages: [0], block_count: 3, tables_count: 0,
+  };
+  const pageData = { blocks: [
+    { id: "b1", type: "paragraph", text: "The model has 110M parameters.", page: 0, bbox: [], section_path: "1 Intro" },
+    { id: "b2", type: "paragraph", text: "Clean block.", page: 0, bbox: [], section_path: "1 Intro" },
+    { id: "b3", type: "paragraph", text: "Old cached block.", page: 0, bbox: [], section_path: "1 Intro" },
+  ], tables: [], figures: [] };
+  const translations = { blocks: {
+    b1: { text: "该模型有参数。", format_ok: true, fidelity_ok: false,
+          fidelity_warnings: [{ code: "number_missing", detail: "110M（源出现 1 次）", severity: "high" }] },
+    b2: { text: "干净的块。", format_ok: true, fidelity_ok: true, fidelity_warnings: [] },
+    b3: { text: "旧缓存块。", format_ok: true, fidelity_ok: null, fidelity_warnings: null },
+  } };
+  const paper = { id: pid, title: "O2 保真演示论文", status: "active", parsed: true,
+    page_count: 1, arxiv_id: "", doc_type: "paper" };
+  await page.route(`**/api/papers/${pid}/docir?outline=1`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(outline) }));
+  await page.route(`**/api/papers/${pid}/docir?page=*`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(pageData) }));
+  await page.route(`**/api/papers/${pid}/translation?**`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(translations) }));
+  await page.route(`**/api/papers/${pid}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(paper) }));
+
+  await page.goto(`/reader/${pid}?page=1`);
+  await page.getByRole("button", { name: "双语" }).click();
+  await expect(page.getByText("译文（block 级对齐）")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("[data-bid]").first()).toBeVisible({ timeout: 15_000 });
+
+  const badges = page.locator(".rd-fidelity-badge");
+  await expect(badges).toHaveCount(1, { timeout: 15_000 });
+  await expect(badges.first()).toContainText("待核对");
+  await expect(badges.first()).toHaveAttribute("title", /110M/);
+  // 不误报：干净块与旧行（fidelity_ok=true/null）旁边没有小标
+  await expect(page.locator('[data-bid="b2"] .rd-fidelity-badge')).toHaveCount(0);
+  await expect(page.locator('[data-bid="b3"] .rd-fidelity-badge')).toHaveCount(0);
+});

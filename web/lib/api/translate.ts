@@ -4,7 +4,15 @@ import { cachedJSON } from "@/lib/data-cache";
 
 import { API } from "./client";
 
-export interface TranslationEntry { text: string; format_ok: boolean }
+export interface FidelityWarning {
+  code: string; detail: string; severity: "high" | "medium" | string;
+}
+export interface TranslationEntry {
+  text: string; format_ok: boolean;
+  /** V9 保真检查结果：null/undefined = 旧行或开关关（不显示「待核对」） */
+  fidelity_ok?: boolean | null;
+  fidelity_warnings?: FidelityWarning[] | null;
+}
 export interface TermHit { term: string; translation: string }
 export interface SelectionResult {
   translation: string; term_hit?: TermHit | null; ok: boolean; reason?: string;
@@ -14,7 +22,8 @@ export interface TermEntry { id: number; term: string; translation: string; sour
 export interface RefEntry { index: number; raw?: string; title?: string; arxiv_id?: string; doi?: string }
 
 export interface TranslateHandlers {
-  tDelta?: (d: { block_id: string; text: string; format_ok: boolean; done: number; total: number }) => void;
+  tDelta?: (d: { block_id: string; text: string; format_ok: boolean; done: number; total: number;
+                 fidelity_ok?: boolean | null; fidelity_warnings?: FidelityWarning[] | null }) => void;
   final?: (d: { done: number; total: number; cached: number; failed: number; format_bad: number; stopped?: boolean }) => void;
   error?: (d: { message: string }) => void;
   done?: () => void;
