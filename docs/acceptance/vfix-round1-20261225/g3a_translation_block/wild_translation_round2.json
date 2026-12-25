@@ -1,0 +1,173 @@
+{
+ "definition": "已存译文（源块来自 DocIR）全部重跑 check_fidelity，只读。high 级警告块 = fidelity_ok=false；「疑似错位」= 源、译没有任何共同的拉丁词或数字（早期存的一批译文整体错了 一块，报得对但不是保真问题）；outside_dev = 不在 50 块块级金标里的块。",
+ "db": "D:/传智杯/scholar-agent/data/scholar.db",
+ "baseline_ref": "cdbdad23",
+ "n_rows": 939,
+ "n_no_source": 45,
+ "n": 894,
+ "n_outside_dev": 844,
+ "all.high_round1": 250,
+ "all.high_now": 61,
+ "outside_dev.high_round1": 230,
+ "outside_dev.high_now": 61,
+ "both": 60,
+ "old_only": 190,
+ "high_now_no_overlap": 41,
+ "old_only_no_overlap": 5,
+ "new_only_n": 1,
+ "new_only_no_overlap": 1,
+ "codes_round1": {
+  "entity_missing": 2245,
+  "number_extra": 208,
+  "number_missing": 291,
+  "negation_extra": 134,
+  "citation_count": 22,
+  "negation_drop": 8
+ },
+ "codes_now": {
+  "entity_missing": 259,
+  "number_missing": 114,
+  "number_extra": 63,
+  "citation_count": 30,
+  "negation_extra": 86,
+  "negation_drop": 8
+ },
+ "new_only": [
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b39",
+   "no_overlap": true,
+   "warnings": [
+    [
+     "negation_drop",
+     "源有否定 / 译无否定"
+    ]
+   ],
+   "src_head": "Instead of performing a single attention function withd _ { \\mathrm { m o d e l } }-dimensional keys, values and queries,\nwe found it beneficial to linearly pro",
+   "dst_head": "3.2\n注意力"
+  }
+ ],
+ "old_only_top": [
+  [
+   "number_missing:1",
+   26
+  ],
+  [
+   "number_missing:2",
+   23
+  ],
+  [
+   "number_missing:5",
+   18
+  ],
+  [
+   "number_missing:3",
+   16
+  ],
+  [
+   "number_missing:0",
+   16
+  ],
+  [
+   "number_missing:4",
+   12
+  ],
+  [
+   "number_missing:6",
+   10
+  ],
+  [
+   "number_missing:8",
+   10
+  ],
+  [
+   "entity_missing:DiT-style",
+   8
+  ],
+  [
+   "number_missing:9",
+   7
+  ],
+  [
+   "entity_missing:BERT-style",
+   6
+  ],
+  [
+   "entity_missing:RGB-disparity",
+   6
+  ],
+  [
+   "entity_missing:Paper-Conference.pdf.",
+   6
+  ],
+  [
+   "entity_missing:Pixel-space",
+   5
+  ],
+  [
+   "entity_missing:Ground-truth",
+   4
+  ],
+  [
+   "entity_missing:U-Net-style",
+   4
+  ],
+  [
+   "entity_missing:RGB-only",
+   4
+  ],
+  [
+   "entity_missing:Self-attention",
+   3
+  ],
+  [
+   "number_missing:7",
+   3
+  ],
+  [
+   "entity_missing:Text-to-Text",
+   3
+  ],
+  [
+   "number_missing:220",
+   3
+  ],
+  [
+   "entity_missing:Pre-training",
+   3
+  ],
+  [
+   "entity_missing:RealNews-like",
+   3
+  ],
+  [
+   "entity_missing:Multi-task",
+   3
+  ],
+  [
+   "number_missing:11",
+   3
+  ],
+  [
+   "entity_missing:AdaLN-free",
+   3
+  ],
+  [
+   "entity_missing:IO-aware",
+   2
+  ],
+  [
+   "entity_missing:End-to-end",
+   2
+  ],
+  [
+   "entity_missing:Few-Shot",
+   2
+  ],
+  [
+   "negation_drop:源有否定 / 译无否定",
+   2
+  ]
+ ],
+ "reading": "自然集误报看「old_only」里非错位的块有没有被撤干净；新增告警（new_only）逐块列出，必须都能解释。剩下的 high 块以错位存量数据为主，不代表保真检查的误报率。"
+}

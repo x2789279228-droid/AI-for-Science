@@ -248,3 +248,221 @@ def test_switch_off_writes_no_fidelity_columns(monkeypatch):
     assert row["alignment_json"] is None
     with db.tx() as c:
         c.execute("DELETE FROM translations WHERE paper_id='p_sw'")
+
+
+# ---- 修复二轮：写法等价不算丢失（自然译文上的误报），真丢失照报 ----
+
+def _number_warnings(src: str, dst: str) -> list[str]:
+    return [w["detail"] for w in check_fidelity(src, dst)["warnings"] if w["code"].startswith("number")]
+
+
+def _missing_entities(src: str, dst: str) -> set[str]:
+    return {w["detail"] for w in check_fidelity(src, dst)["warnings"] if w["code"] == "entity_missing"}
+
+
+def test_scale_words_are_expanded_before_counting():
+    """110 million / 110M / 1.1 亿 / 250 万 是同一个数：哪一侧写哪种都抵得上。"""
+    cases = [
+        ("The model has 110 million parameters.", "该模型有 1.1 亿参数。"),
+        ("The model has 110M parameters.", "该模型有 11000 万参数。"),
+        ("It costs 2.5 million dollars and 3 billion FLOPs.", "它花费 250 万美元和 30 亿 FLOP。"),
+        ("It costs 2.5 million dollars.", "它花费 2500000 美元。"),
+    ]
+    for src, dst in cases:
+        assert not _number_warnings(src, dst), (src, dst)
+
+
+def test_real_scale_change_still_reported():
+    """量级词展开后，真改了数量级照样报：2.5 million → 2500 万 是十倍。"""
+    w = _number_warnings("It costs 2.5 million dollars.", "它花费 2500 万美元。")
+    assert any("2500000" in d for d in w) and any("25000000" in d for d in w), w
+
+
+def test_percent_fraction_and_time_units_are_equivalent():
+    """10% → 0.1、50% → 百分之五十、twelve hours → 0.5 天、90 minutes → 1.5 小时（两个方向）。"""
+    cases = [
+        ("It uses 10% of the compute.", "它用了 0.1 的计算量。"),
+        ("It uses 50% of the compute.", "它用了百分之五十的计算量。"),
+        ("The number of parameters is about 10 % of the total.", "参数数量约占总数的 0.1。"),
+        ("Trained for twelve hours on 8 GPUs.", "在 8 块 GPU 上训练了 0.5 天。"),
+        ("It takes 90 minutes.", "需要 1.5 小时。"),
+        ("It takes 1.5 hours.", "需要 90 分钟。"),
+    ]
+    for src, dst in cases:
+        assert not _number_warnings(src, dst), (src, dst)
+
+
+def test_chinese_number_writings_are_equivalent():
+    """中文数字、逐位读法的年份、小数、英文数词 ↔ 阿拉伯数字。"""
+    cases = [
+        ("It reached 28.4 BLEU in 2019 with 12 layers.", "二零一九 年用十二层达到 28.4 BLEU。"),
+        ("The layer is 3.5× wider.", "层宽扩大到三点五倍。"),
+        ("There are two examples and a third one.", "有两个例子，还有第三个。"),
+        ("We use 12 heads and 43 layers.", "我们使用十二个头和四十三层。"),
+    ]
+    for src, dst in cases:
+        assert not _number_warnings(src, dst), (src, dst)
+
+
+def test_split_digits_with_detached_percent_sign():
+    """PDF 把 '10 \\%' 拆成 '1 0 \\%'：两个数位加分离的百分号 = 0.1。"""
+    assert not _number_warnings("The ratio is about1 0 \\%of the total count.", "该比例约占总数的 0.1。")
+    assert not _number_warnings("We train for about1 0 steps.", "我们训练了大约 10 步。")
+
+
+def test_citation_markers_are_not_numbers():
+    """引用序号 / 年份键不参与数字比对；键的个数或内容变了报 medium 的 citation_count，不报数字。"""
+    out = check_fidelity("Prior work [2, 19] and [GSL18, NK19] showed it.",
+                         "先前的工作 ⟦2, 19⟧ 和 ⟦GSL18, NK19⟧ 表明了这一点。")
+    assert out["warnings"] == []
+    out = check_fidelity("Prior work [2, 19] showed it.", "先前的工作 [2] 表明了这一点。")
+    assert [w["code"] for w in out["warnings"]] == ["citation_count"]
+    assert out["fidelity_ok"] is True
+
+
+def test_long_brackets_are_math_not_citations():
+    """括号内容超过 24 字符的是数学式，不是引用：里面的数字照常比对。"""
+    src = "The matrix [a_{11} + b_{22} + c_{33} + d_{44} + e_{55} + f_{66}] has 5 entries."
+    w = _number_warnings(src, "该矩阵有 5 个元素。")
+    assert any(d.startswith("11") for d in w), w
+
+
+def test_author_list_translated_to_chinese_is_not_entity_loss():
+    """名单块：整份作者名单译成汉字（含带连字符的名 Wei-Ying）不算专名丢失。"""
+    src = ("Kaiming He, Wei-Ying Ma, Maosong Sun, Yuxuan Song, Zhiyuan Liu and Hao Zhou. "
+           "ACDit: Interpolating autoregressive modeling. Transactions on Machine Learning Research, 2026.")
+    dst = ("何恺明、马维英、孙茂松、宋宇轩、刘志远和周浩。ACDit：自回归建模的插值方法。"
+           "《机器学习研究汇刊》，2026 年。")
+    assert not _missing_entities(src, dst)
+
+
+def test_hyphen_model_name_in_author_block_still_checked():
+    """名单块里只放过的 Title case 人名；带连字符的模型名（BERT-base）照查。"""
+    src = ("Kaiming He, Wei-Ying Ma, Maosong Sun, Yuxuan Song and Zhiyuan Liu compared BERT-base "
+           "with the baseline.")
+    dst = "何恺明、马维英、孙茂松、宋宇轩和刘志远将该模型与基线进行了比较。"
+    assert "BERT-base" in _missing_entities(src, dst)
+
+
+def test_appositive_abbreviation_follows_its_name():
+    """「多词专名, 别称缩写」整对译成中文不算丢失；列表里的下一个缩写、「In NLP, BERT」照查。"""
+    ents = _missing_entities("Tri Dao is with the University at Buffalo, SUNY, and uses BERT.",
+                             "Tri Dao 就职于纽约州立大学布法罗分校，并使用 BERT。")
+    assert not ents, ents
+    ents = _missing_entities("We evaluate on SuperGLUE, RTE and the Stanford Question Answering Dataset, SQuAD.",
+                             "我们在 SuperGLUE 上评测。")
+    assert "RTE" in ents and "SQuAD" not in ents, ents
+    ents = _missing_entities("In NLP, BERT achieves strong results.", "在自然语言处理领域，该模型取得了很强的结果。")
+    assert "BERT" in ents, ents
+
+
+def test_abbreviation_with_chinese_equivalent_is_kept():
+    """缩写译成中文全称（NLP → 自然语言处理、GPU → 显卡）、月份写成数字都算保留。"""
+    src = "Published in January 2026; the model handles NLP and GPU training."
+    dst = "发表于 2026 年 1 月；该模型处理自然语言处理和显卡训练。"
+    assert not _missing_entities(src, dst), _missing_entities(src, dst)
+
+
+def test_pdf_glued_letter_and_capitalized_common_words():
+    """PDF 把公式字母粘到下一个词上（Llayers = L layers）、普通词被首字母大写（Conference）都不是专名。"""
+    ents = _missing_entities("Machine Learning uses Llayers and Pparameters; the Conference was held.",
+                             "机器学习使用 L 层和 P 个参数；会议已举行。")
+    assert not ents, ents
+
+
+def test_weak_negation_words_do_not_create_alarms():
+    """「无关」这类弱否定不算译文多出的否定；一句核心否定译成弱否定不报；真少一句才报 medium。"""
+    out = check_fidelity("This may not correlate with actual speed.", "这可能与实际速度无关。")
+    assert not [w for w in out["warnings"] if w["code"].startswith("negation")], out["warnings"]
+    src = "It does not use recurrence. It is not limited by sequence length."
+    out = check_fidelity(src, "它不使用循环结构。它受序列长度限制。")
+    assert [w["severity"] for w in out["warnings"] if w["code"] == "negation_drop"] == ["medium"]
+    assert check_fidelity(src, "它不使用循环结构。它不受序列长度限制。")["fidelity_ok"] is True
+
+
+def test_negation_words_with_other_senses():
+    """avoid / independent of 是否定；全丢了报 high，译出来就不报。"""
+    src = "The model is independent of the task and avoids recurrence."
+    assert "negation_drop" in {w["code"] for w in check_fidelity(
+        src, "该模型依赖任务，并使用循环结构。")["warnings"]}
+    assert not [w for w in check_fidelity(src, "该模型与任务无关，并避免使用循环结构。")["warnings"]
+                if w["code"].startswith("negation")]
+
+
+# ---- 修复二轮：真实译文对照（894 块）里暴露的写法 ----
+
+def test_pdf_split_digits_in_formulas():
+    """PDF 把公式里的数拆成单个数位：'3 0 7 2' = 3072、'2 ^ { 1 9 } = 5 2 4 { , } 2 8 8'、'0 . 9 8'；
+    残骸两侧的数位不能拼到一起（'2 5 6 \\times 2 5 6' = 256 × 256）；'3 4 \\mathrm { B }' = 34B。"""
+    cases = [
+        ("The inner dimensionality is d _ { \\mathrm { f f } } = 3 0 7 2 followed by a ReLU.",
+         "内层维度为 d_{ff} = 3072，随后是 ReLU。"),
+        ("We pre-train each model for2 ^ { 1 9 } = 5 2 4 { , } 2 8 8steps with rate 0 . 9 8.",
+         "我们将每个模型预训练 ⟨2^19 = 524,288⟩ 步，比率为 0.98。"),
+        ("We conduct experiments at a resolution of2 5 6 \\times 2 5 6.",
+         "我们以 256 × 256 的分辨率进行实验。"),
+        ("We only pre-train on2 ^ { 3 5 } \\approx 3 4 \\mathrm { B }tokens.",
+         "我们仅在 ⟨2^{35} \\approx 34B⟩ 个 token 上进行预训练。"),
+    ]
+    for src, dst in cases:
+        assert not _number_warnings(src, dst), (src, dst)
+
+
+def test_formula_placeholders_are_not_citations():
+    """⟦2 ^ { 1 8 }⟧ / ⟦4 \\times⟧ 是公式占位符：清掉残骸后会变成纯数字，不能当引用序号去掉。"""
+    assert not _number_warnings("We fine-tune for2 ^ { 1 8 } = 2 6 2 , 1 4 4steps.",
+                                "我们微调了 ⟨2^18 = 262,144⟩ 步。")
+    out = check_fidelity("Baseline uses4 \\timesthe computation.", "基线使用了⟦4 \\times⟧的计算量。")
+    assert not [w for w in out["warnings"] if w["code"] in ("number_missing", "citation_count")], out["warnings"]
+    # ⟦HLW+20⟧ 是引用键：要在清残骸之前判，否则 + 被换掉就认不出来
+    out = check_fidelity("For instance [ \\mathrm { \\bar { [ H L W ^ { + } 2 0 ] } }observe that models overfit.",
+                         "例如，⟦HLW+20⟧ 观察到模型会过拟合。")
+    assert not [w for w in out["warnings"] if w["code"] == "number_extra"], out["warnings"]
+
+
+def test_model_names_and_identifiers():
+    """型号名里的数字（译文把重复的 GPT-3 写成「该模型」）、维度后缀（1D → 一维）不算数；
+    标识符只把断行接回去再比，所以 arXiv 号 / ISSN 被改照样报。"""
+    assert not _number_warnings("GPT-3 is big. GPT-3 is big. GPT-3 is big. GPT-3 is big.",
+                                "该模型很大。GPT-3 很大。该模型很大。GPT-3 很大。")
+    assert not _number_warnings("A frame-wise 1D convolution aggregates features.",
+                                "逐帧的一维卷积聚合特征。")
+    assert not _number_warnings("See arXiv preprint arXiv:\n2608.16887, 2026 and ISSN 2835-8856.",
+                                "见 arXiv 预印本 arXiv:2608.16887，2026 年，ISSN 2835-8856。")
+    assert _number_warnings("See arXiv:1704.04861.", "见 arXiv:1704.05861。")
+    assert _number_warnings("ISSN 2835-8856.", "ISSN 2835-9856。")
+
+
+def test_independent_sense_and_non_negation_phrases():
+    """independent heads / sweeps 不是否定，task-independent、independent of 是；not only / yes/no 不是。"""
+    for src, dst in [
+        ("The heads are independent components. Not only is it fast, but it is also accurate.",
+         "这些头是独立的组件。它不仅速度快，而且准确。"),
+        ("We use a yes/no question and three independent sweeps.", "我们使用正误题和三次独立扫描。"),
+    ]:
+        assert not [w for w in check_fidelity(src, dst)["warnings"] if w["code"].startswith("negation")], (src, dst)
+    src = "It learns task-independent sentence representations."
+    assert "negation_drop" in {w["code"] for w in check_fidelity(src, "它学习了任务相关的句子表示。")["warnings"]}
+    assert not [w for w in check_fidelity(src, "它学习了与任务无关的句子表示。")["warnings"]
+                if w["code"].startswith("negation")]
+
+
+def test_caps_heading_compound_and_year_suffix():
+    """全大写标题里的连字符复合词（PIXEL-SPACE）是普通词；正文里的仍是专名；2026b 是年份后缀不是字节数。"""
+    ents = _missing_entities("JVT: JUST VIDEO TRANSFORMER MAKES\nPIXEL-SPACE VIDEO DIFFUSION SIMPLE",
+                             "JVT：纯视频 Transformer 让像素空间视频扩散模型变得简单")
+    assert "PIXEL-SPACE" not in ents, ents
+    assert "PIXEL-SPACE" in _missing_entities(
+        "We compare PIXEL-SPACE models with latent models.", "我们将该类模型与潜空间模型进行比较。")
+    # 2026b 是参考文献的年份后缀，不是「2026 字节」；人名译成汉字在非名单块里照报（设计如此）
+    ents = _missing_entities("Published June 2026b by Wei-Ying Ma.", "由马维英于 2026 年 6 月 b 发表。")
+    assert "2026b" not in ents, ents
+
+
+def test_heading_words_are_not_entities():
+    """标题这类短块（没有句末标点；'3.4' 里的小数点不算）每个词都首字母大写，大写不等于专名。"""
+    ents = _missing_entities("3.4 Measuring and Preventing Memorization Of Benchmarks",
+                             "3.4 基准测试记忆的测量与预防")
+    assert not ents, ents
+    # 正文里的短句照查（上一轮的单测口径）
+    assert _missing_entities("BERT 在 ImageNet 上预训练。", "The model is pre-trained on the dataset.")
