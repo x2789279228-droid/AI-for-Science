@@ -12,7 +12,7 @@
   - `2e26d2d2` O2 阅读器译文保真「待核对」小标（SSE `t_delta` 带 fidelity 字段 + 双语 / 悬停 / 导出三处展示）
   - `765ed4cc` O1 V6 写作页前端（提纲确认 → 起草 → 每节状态与覆盖 → 导出 MD）
   - `5a50013c` O3 V1 轻量契约（translation / memory_brief 两类产物 seal，不套 claim 结构）
-  - 最后一个提交是文档（README / docs/api.md）、`SUMMARY-round3.md`、本轮实测产物与本文件（只动文档与产物）。
+  - `99859148` 文档与实测产物收口：README / docs/api.md 补 O1–O3、`SUMMARY-round3.md`、`R1_checks_round3`、`e2e_result_round3` / 日志、`pytest_round3.log`、本文件；`9938f8ad` 更正 O3 单测计数（test_verification_bus 6→11，+5 非 +6）。
 - 金标是模型标注（非人工）；本轮没有新建金标。
 
 ## 2. 修前 / 修后对照

@@ -136,6 +136,8 @@ def main() -> int:
         "- `2e26d2d2` O2 阅读器译文保真「待核对」小标",
         "- `765ed4cc` O1 V6 写作页前端",
         "- `5a50013c` O3 V1 轻量契约（translation / memory_brief seal）",
+        "- `99859148` 文档与实测产物收口（README / docs/api.md / SUMMARY-round3 / R1 / e2e / pytest 日志）",
+        "- `9938f8ad` 更正 O3 单测计数（test_verification_bus 6→11，+5 非 +6）",
         "",
         "各提交的测试与变异检查明细见 `HANDOFF-round3.md`。",
         "",

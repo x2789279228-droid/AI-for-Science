@@ -1,6 +1,6 @@
 # 纵向拓展修复三轮 · SUMMARY（脚本渲染，数字不手写）
 
-- 生成时间：2026-12-25 20:16:21
+- 生成时间：2026-12-25 20:17:06
 - 渲染器：`api/scripts/render_vfix_summary_round3.py`；一轮 / 二轮的数字在 `SUMMARY.md` / `SUMMARY-round2.md`
 - 输入：`g2_cell_anchor/eval_cell_anchor_round3.json`、`g2_cell_anchor/eval_holdout_round3.json`（缺失如实标「未生成」）
 - 金标是模型标注（非人工）
@@ -45,6 +45,8 @@
 - `2e26d2d2` O2 阅读器译文保真「待核对」小标
 - `765ed4cc` O1 V6 写作页前端
 - `5a50013c` O3 V1 轻量契约（translation / memory_brief seal）
+- `99859148` 文档与实测产物收口（README / docs/api.md / SUMMARY-round3 / R1 / e2e / pytest 日志）
+- `9938f8ad` 更正 O3 单测计数（test_verification_bus 6→11，+5 非 +6）
 
 各提交的测试与变异检查明细见 `HANDOFF-round3.md`。
 
