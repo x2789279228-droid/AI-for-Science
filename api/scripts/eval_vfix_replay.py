@@ -39,6 +39,21 @@ def _read_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def _carry_known_gaps(out: dict, out_path: Path) -> dict:
+    """after.json 的 known_gaps 是人工登记段（计划 §5：达不到的线写进 known_gaps），
+    重放脚本只产出数字——重跑时把旧文件里的这一段原样带上，不冲掉。"""
+    if not out_path.exists():
+        return out
+    try:
+        prev = json.loads(out_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return out
+    for key in ("known_gaps", "known_gaps_source"):
+        if key in prev and key not in out:
+            out[key] = prev[key]
+    return out
+
+
 def _mask_non_neg(text: str) -> str:
     t = str(text or "")
     for w in _NON_NEG_WORDS:
@@ -239,6 +254,7 @@ def main() -> int:
     }
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    out = _carry_known_gaps(out, out_path)
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     c, p, i, cc, nn = (out["conflicts"], out["polarity"], out["claim_ids"],
                        out["compare_cells"], out["number_not_in_evidence"])
