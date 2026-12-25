@@ -1,0 +1,259 @@
+[isolate] SCHOLAR_DATA_DIR → ..\docs\acceptance\vfix-round1-20261225\subset\_isolated
+D:\传智杯\scholar-agent-perf-closeout\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+2026-12-25 10:40:09.830 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓ r1/r10:1 How many GPUs were the base models trained
+2026-12-25 10:40:10.426 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r1/r10:1 How long did the big model train for?
+2026-12-25 10:40:10.971 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r1/r10:1 What BLEU score did the big model achieve 
+2026-12-25 10:40:11.545 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r1/r10:1 What attention mechanism computes in const
+2026-12-25 10:40:12.104 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r1/r10:1 Which optimizer was used?
+2026-12-25 10:40:12.653 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r2/r10:2 What learning rate schedule was applied?
+2026-12-25 10:40:13.314 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r1/r10:1 What is the dropout applied to the sum of 
+2026-12-25 10:40:14.024 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r1/r10:1 How many encoder and decoder layers?
+2026-12-25 10:40:14.708 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✗+s r0/r10:0 What is the model dimension d_model?
+2026-12-25 10:40:15.257 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [R@5] ✓+s r2/r10:2 Which regularization prevented overfitting
+2026-12-25 10:40:15.884 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [ZH] ✓ 注意力机制是怎么计算的？
+2026-12-25 10:40:16.413 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [ZH] ✓ 训练用了多少块 GPU？
+2026-12-25 10:40:17.039 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [ZH] ✓ 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+2026-12-25 10:40:17.587 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [ZH] ✓ 编码器和解码器各有几层？
+2026-12-25 10:40:18.161 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [ZH] ✓ 使用了什么优化器？
+  [CORE-R] ✓+s r1 [single_hop] How many GPUs were the base models trained o
+  [CORE-R] ✓+s r3 [single_hop] How long did the big model train for?
+  [CORE-R] ✓+s r2 [single_hop] What BLEU score did the big model achieve on
+  [CORE-R] ✓+s r1 [single_hop] What attention mechanism computes in constan
+  [CORE-R] ✓+s r1 [single_hop] Which optimizer was used?
+  [CORE-R] ✓+s r2 [single_hop] What learning rate schedule was applied?
+  [CORE-R] ✓+s r1 [single_hop] What is the dropout applied to the sum of em
+  [CORE-R] ✓+s r1 [single_hop] How many encoder and decoder layers?
+  [CORE-R] ✗ r0 [single_hop] What is the model dimension d_model?
+  [CORE-R] ✗ r8 [single_hop] Which regularization prevented overfitting?
+  [CORE-R] ✗ r0 [single_hop] 注意力机制是怎么计算的？
+  [CORE-R] ✓+s r1 [single_hop] 训练用了多少块 GPU？
+  [CORE-R] ✓+s r1 [single_hop] 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+  [CORE-R] ✓+s r1 [single_hop] 编码器和解码器各有几层？
+  [CORE-R] ✓+s r1 [single_hop] 使用了什么优化器？
+2026-12-25 10:40:19.001 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r4 [single_hop] BERT-Base 有多少参数？
+2026-12-25 10:40:19.635 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r2 [single_hop] RoBERTa 后期实验用多大的批（序列数）训练？
+2026-12-25 10:40:20.278 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [single_hop] How many parameters does GPT-3 have?
+2026-12-25 10:40:20.923 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [single_hop] Longformer 把位置嵌入扩展到支持多长的序列？
+2026-12-25 10:40:21.465 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✗ r0 [single_hop] ViT 如何把图像输入送进 Transformer？
+2026-12-25 10:40:22.045 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [table] What BLEU score did the big Transformer achi
+2026-12-25 10:40:22.635 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [table] What is GPT-3's zero-shot accuracy on LAMBAD
+2026-12-25 10:40:23.204 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r2 [table] What is the SST-2 dev accuracy of BERT_BASE 
+2026-12-25 10:40:23.739 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [table] RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多
+2026-12-25 10:40:24.355 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r2 [table] ALBERT-base 的参数量是多少？
+2026-12-25 10:40:24.905 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r5 [table] What is the fitted critical model size Nc in
+2026-12-25 10:40:25.545 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [multi_hop] 论文为什么对点积注意力做缩放？不缩放会发生什么？
+2026-12-25 10:40:26.175 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r2 [multi_hop] 解码器如何防止位置看到后续位置？这保证了什么？
+2026-12-25 10:40:26.735 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [multi_hop] BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？
+2026-12-25 10:40:27.322 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✗ r7 [multi_hop] RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？
+2026-12-25 10:40:27.948 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r4 [multi_hop] GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？
+2026-12-25 10:40:28.495 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r3 [multi_hop] ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token
+2026-12-25 10:40:29.145 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [multi_hop] LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少
+2026-12-25 10:40:29.898 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [multi_hop] Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？
+2026-12-25 10:40:30.525 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] Longformer 论文的图 1 对比了什么？
+2026-12-25 10:40:31.165 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] Longformer 图 2 展示了哪几种注意力模式的对比？
+2026-12-25 10:40:31.736 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] Longformer 图 3 里 LED 的效果随什么变化？
+2026-12-25 10:40:32.396 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] BART 论文图 2 的噪声变换指什么？
+2026-12-25 10:40:32.965 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] BART 图 3 展示了哪些下游微调方式？
+2026-12-25 10:40:33.585 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r2 [figure] ELECTRA 图 1 的结论是什么？
+2026-12-25 10:40:34.174 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 2 概览了什么流程？
+2026-12-25 10:40:34.822 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 4 对比了什么？
+2026-12-25 10:40:35.448 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] UDL 教材图 1.2 讲的是什么问题类型？
+2026-12-25 10:40:36.125 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r3 [figure] UDL 图 1.4 讲的是什么？
+2026-12-25 10:40:36.826 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r2 [figure] UDL 图 1.5 概览了什么模型？
+2026-12-25 10:40:37.406 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.7 的 Inpainting 示例做了什么？
+2026-12-25 10:40:38.056 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.9 关于人脸变化提到了什么事实？
+2026-12-25 10:40:38.636 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] Attention 论文的模型架构图展示了什么结构？
+2026-12-25 10:40:39.188 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure] ViT 论文的架构图展示了什么？
+2026-12-25 10:40:39.770 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✗ r0 [figure] GPT-3 论文的图展示了什么学习形式？
+2026-12-25 10:40:40.366 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure_trap] Longformer 图 1 里 full self-attention 的运行时间具体
+2026-12-25 10:40:41.086 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure_trap] UDL 图 1.9 的图注里说人脸大约有多少块肌肉？
+2026-12-25 10:40:41.708 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure_trap] ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？
+2026-12-25 10:40:42.286 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [figure_trap] BART 图 2 的噪声变换一共有几种？
+2026-12-25 10:40:42.866 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✗ r6 [single_hop] Which optimizer does T5 use for fine-tuning?
+2026-12-25 10:40:43.486 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✗ r0 [single_hop] What dataset is T5 pre-trained on before fin
+2026-12-25 10:40:44.012 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r3 [single_hop] What pre-training objective does XLNet propo
+2026-12-25 10:40:44.582 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [single_hop] Which neural architecture does XLNet use as 
+2026-12-25 10:40:45.216 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✗ r0 [single_hop] Why is the learning-rate warm-up stage essen
+2026-12-25 10:40:45.766 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [single_hop] Can the learning-rate warm-up stage be remov
+2026-12-25 10:40:46.346 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r3 [single_hop] Which two novel techniques does DeBERTa intr
+2026-12-25 10:40:46.866 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r5 [single_hop] How are attention weights computed among wor
+2026-12-25 10:40:47.471 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r1 [single_hop] Up to what parameter size were GPT-2 models 
+2026-12-25 10:40:48.030 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+  [CORE-R] ✓+s r3 [single_hop] How does Megatron-LM parallelize transformer
+2026-12-25 10:40:48.627 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 47ms
+2026-12-25 10:41:24.418 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:42:28.892 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 10:42:50.746 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:44:13.168 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:44:35.494 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:45:20.111 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 10:46:33.318 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:46:45.759 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:47:19.797 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 10:48:28.615 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:49:49.916 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:50:19.951 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 10:50:58.321 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:51:17.728 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:51:36.962 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:51:39.213 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 10:51:39.763 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 10:52:03.002 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 10:53:48.710 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:54:19.516 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 10:55:43.456 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 10:55:46.967 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 10:55:47.537 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 10:56:28.280 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 10:57:02.490 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 10:57:23.899 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 10:57:39.939 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 10:57:41.893 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 10:57:42.505 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 10:59:05.817 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 10:59:55.571 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:00:49.563 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:00:53.880 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:00:54.476 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:01:49.429 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:01:51.639 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:01:52.236 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:02:25.468 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:02:28.608 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:02:29.265 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:03:02.655 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 11:03:05.961 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:03:06.614 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:04:00.988 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:04:04.814 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:04:05.394 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:05:12.238 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:05:14.788 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:05:15.334 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:06:03.950 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:06:06.821 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:06:07.364 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:07:07.226 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:07:09.884 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:07:10.429 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:08:22.300 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:08:23.958 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:08:24.507 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:09:00.180 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:09:02.251 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:09:02.777 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:09:50.433 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:09:53.245 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:09:53.798 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:10:35.027 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:11:14.168 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:12:30.742 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:13:13.504 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:14:09.497 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:14:12.148 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:14:12.694 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:15:00.261 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:15:28.375 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:16:21.434 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:17:06.237 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 11:17:07.769 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:17:08.320 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:18:24.831 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:18:57.873 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:19:49.579 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:20:49.356 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:22:13.244 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:22:14.826 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=1 model=doubao-embedding-vision
+2026-12-25 11:22:15.412 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 1/1 条（P4）
+2026-12-25 11:22:39.041 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:22:57.631 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:23:00.027 | INFO     | loguru._logger:info:2078 - embed 启动 mode=api n=2 model=doubao-embedding-vision
+2026-12-25 11:23:00.664 | INFO     | loguru._logger:info:2078 - 查询向量批量预热 2/2 条（P4）
+2026-12-25 11:23:37.351 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:24:17.431 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:24:42.922 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:25:20.997 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:26:06.272 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:26:45.204 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 15ms
+2026-12-25 11:27:27.273 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+2026-12-25 11:28:37.665 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:29:05.757 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:30:13.506 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 0ms
+2026-12-25 11:31:00.874 | DEBUG    | loguru._logger:debug:2074 - POST /api/chat 16ms
+
+== 金标门禁 ==
+  [PASS] compare_missing_honest==1.0
+  [PASS] invalid_citation_count==0
+  [PASS] recall_at5>=max(0.8,base-0.03)
+  [PASS] strict_recall_at5>=max(0.7,base-0.03)
+  [PASS] core_mrr_at5>=base-0.03
+  [PASS] core_recall_at5>=base-0.03
+  [PASS] compare_ok
+  [PASS] judge_failed<=0.10
+已写出：..\docs\acceptance\vfix-round1-20261225\subset\eval_gold.json
+exit=0

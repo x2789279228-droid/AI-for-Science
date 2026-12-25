@@ -1,141 +1,162 @@
 # 纵向拓展修复一轮 · 交接（HANDOFF）
 
+> 夜轮（12-24 23:50 – 12-25 08:15）做到 S2 / S5 / S7 后中断，08:20 起由接手会话续做。本文件覆盖夜轮 07:54 的版本。先看 `SUMMARY.md` 可以拿到全部数字。
+
 ## 1. 一句话结论
 
-**结论：到停止线（06:30）为止，阶段 0（离线基线）与阶段 1（五项修复 F1–F5）已完成并逐项本地提交；阶段 2（G1–G5 金标）、阶段 3（S1–S7 横向补齐）与阶段 4 的 LLM 真跑（R3/R4）未做，如实登记为未完成。** 分支 `fix/vertical-round1-20261225`，基于 `perf/round1-20261223`（59c75958）；未合并、未 push、未 rebase 主线。
+**结论：计划的阶段 0–4 做完并逐项本地提交（没做的只有 F4 注意事项里「每节 LLM 调用数」的一次实测，见 §4），修前 / 修后有了可复核的数字。三条方针线没有达到——冲突召回 0.125（线 ≥0.75）、表格格子行列全对 3/32（线 ≥0.90）、译文保真警告精确率 0.0（线 ≥0.80）——都如实登记为缺口，没有回头调规则凑线。** 接手阶段靠新写的测试抓出并修了三处真实链路上的缺陷：F6（记忆冲突检测对真实记忆形同虚设）、F7（final 的 V1 / V3 / V8 字段被 LangGraph 丢弃，此前从不下发）、F8（表格前缀剥离对无合成头文本的边界回归）。
 
-- 分支：`fix/vertical-round1-20261225`
-- 提交范围：`f5be3912..HEAD`（阶段 0/1 各一项一提交带测试；完整清单见 `git log --oneline perf/round1-20261223..HEAD`，末尾若干提交为本交接文件的补充订正）
-  - `f5be3912` 基线脚本 `eval_vfix_replay.py` + `before.json`
-  - `a46004b4` F5 第 1/2 小点：数值归一（小数点/百分号保留）+ 极性边界与非否定词掩码
-  - `2e210fa8` F1：冲突规则保守版 + `answer_conflict_detect`/`memory_conflict_detect` 开关 + 前端中性文案
-  - `286ba96d` F2：V7 跨行表头剥离 + `find_cell` 中文维度同义词表
-  - `0f7b589b` F3：V9 译文保真方向/边界/实体 + 暴露 `fidelity_ok`/`fidelity_warnings` + `translation_fidelity_check` 开关
-  - `f97b4d8c` F5 其余：近似合并极性门控 + `eval_run` 显式标记（跑批不入图）+ `claims_graph` 关档测试
-  - `2d4add60` F4：V6 定向改写句级定位（不追加标记）+ 节级落库 + 起草租约 409 + 每节 seal `writing_section`
-  - `ae7c048d` `after.json`（修后离线重放）
-  - `e1cda791` `SUMMARY.md` 脚本渲染 + `R1_checks.txt`
-  - `cd82cbaf` 起的末尾若干提交：本交接文件 `HANDOFF.md` 及其订正（`git log --oneline -- docs/acceptance/vfix-round1-20261225/HANDOFF.md` 可列全）
+- 分支：`fix/vertical-round1-20261225`，基于 `perf/round1-20261223`（合并基 59c75958）；未合并、未 push、未 rebase。
+- 提交清单：`git log --oneline perf/round1-20261223..HEAD`
+  - 夜轮：`f5be3912` 基线脚本 + before.json；`a46004b4` F5 数值归一 / 极性；`2e210fa8` F1；`286ba96d` F2；`0f7b589b` F3；`f97b4d8c` F5 其余；`2d4add60` F4；`ae7c048d` after.json；`e1cda791` SUMMARY + R1；`cd82cbaf`…`8062a5ae` 夜轮交接；`bad7f038` S2；`787e2989` S5 + S7。
+  - 接手：`3e3eb9fa` G5；`314d0cd2` G1–G4 金标 + 评测脚本；`0342df06` F6；`39431995` S4 文档；`221738d7` F7 + S3 e2e；`f1645561` F8；`59b92ff0` 重放脚本带回 known_gaps；`9060bbc2` G3a 修前基线；`ff687463` R3 / S6 / R2 产物 + 契约金样；`d56e32f0` SUMMARY 重渲 + known_gaps + R1 终版；`2b39b4d9` 合并冲突预备；`a34c46e4` R4 子集真跑 + R0 + 归档对照脚本；`60cb88bb` S6 换真实产物 + SUMMARY 重渲；最后一个提交是本文件。
+- 金标是模型标注（阿里云 deepseek-v4.1-flash + ZCode 会话内独立标注），不是人工真值。
 
-## 2. 修前 / 修后对照（只引用 before.json、after.json）
+## 2. 修前 / 修后对照
 
-| 指标 | 修前（before.json） | 修后（after.json） |
-|---|---|---|
-| conflicts 对数 / 被标题数 | 102 对 / 9 题（ALBERT-base 74 对；WMT EN-DE BLEU 16 对；对比层数参数量 5 对；…） | 1 对 / 1 题（`big Transformer` EN-FR BLEU 41.0 vs 41.8：同模板、单数值位不同） |
-| polarity negative 占比 | 195/716（0.272） | 176/716（0.246） |
-| 仅因常见非否定词被判 negative | 3 | 0 |
-| claim_id 数值不同但归一 ID 相同 | 0 | 0 |
-| compare cell_quote_provenance（归档） | 0.80 | 0.80（归档是旧轮实测，不变） |
-| 两个失败格离线重放覆盖率 | `c_4e67f81e13de` 0.282 / `c_143f895c794e` 0.202 | 两格均 **1.0** |
-| number_not_in_evidence 题 / 数字（guardrail 行） | 34 题 / 47 个 | 34 题 / 47 个（修前修后同；见 §4 缺口） |
+数字只引用 before.json、after.json 和各评测 JSON。
 
-证据：`docs/acceptance/vfix-round1-20261225/before.json`、`after.json`（均由 `api/scripts/eval_vfix_replay.py` 生成）、`SUMMARY.md`（由 `api/scripts/render_vfix_summary.py` 渲染）。
+| 指标 | 修前 | 修后 | 来源 |
+|---|---|---|---|
+| 回答内冲突（归档 138 题重放） | 102 对 / 9 题 | 1 对 / 1 题 | `before.json` / `after.json` |
+| 冲突规则（G1 金标 74 对，真冲突 24） | P 0.295 · R 0.75 · F1 0.424 | P 1.0 · R 0.125 · F1 0.222 | `g1_conflicts/eval_conflicts.json` |
+| polarity negative 占比 | 195/716（0.272） | 176/716（0.246） | `before.json` / `after.json` |
+| 仅因常见非否定词被判 negative | 3 | 0 | 同上 |
+| 记忆冲突（G4，28 个合成案例 / 84 对，真冲突 13） | 返回 0（R 0.0） | 返回 7（P 1.0 · R 0.538） | `g4_memory_conflict/eval_memory_conflict.json` |
+| 译文保真（G3a，同一批样本：50 块真实译文 + 141 条扰动） | 删否定检出 0/7 · 删专名 10/22 · 正常译文误报 27 条 | 3/7 · 21/22 · 51 条 | `g3a_translation_block/eval_translation_block.json` |
+| compare `cell_quote_provenance` | 0.80（归档） | 1.0（R3 真跑） | `r3_compare/eval_compare_cells.json` |
+| 两个失败格离线重放覆盖率 | 0.282 / 0.202 | 1.0 / 1.0 | `before.json` / `after.json` |
+| 表格格子行列全对（G2，32 条） | 未测 | 3/32（列对 20/32、行对 8/32） | `g2_cell_anchor/eval_cell_anchor.json` |
+| `number_not_in_evidence`（归档 138 题） | 34 题 / 47 个 | 34 题 / 47 个（同一份归档；升高归因见 S5） | `after.json`、`s5_number_guard/` |
+| R4 子集真跑 64 题（与修前归档同批对照） | `answer_conflict` 3 题 · `number_not_in_evidence` 15 题 / 27 个 | 0 题 · 13 题 / 17 个；门禁 8 / 8 | `subset/r4_summary.json` |
+| final 是否带 `artifact_id`（真实链路） | 从不下发 | 下发 | e2e 第 57 例、`tests/test_agents.py` |
+| e2e | 未跑 | 54 passed / 0 failed / 0 skipped | `e2e/e2e_result.json` |
+| 全量 pytest | 1 failed / 1484 passed（夜轮） | 1493 passed / 0 failed / 5 skipped | `R1_checks.txt` |
 
-## 3. 本计划每条验收标准的判定
+## 3. 本计划每一条验收标准的判定
 
-### 阶段 0 · 环境与离线基线
-- 环境：worktree 分支切好，两个目录联接已建（`api/.venv`、`web/node_modules` 均 `isjunction=True`，`git status` 干净），冒烟通过 → **达标**。
-- 基线脚本：输出 before.json 且数字与计划验收完全对齐（102 对/9 题、0.80、两失败格 0.282/0.202、34 题/47 个） → **达标**。
+证据路径都相对 `docs/acceptance/vfix-round1-20261225/`。
 
-### 阶段 1 · F1 冲突规则保守版
-- 重放：修前 102 对/9 题 → 修后 1 对/1 题；唯一保留的 1 对经人工核对为同主体同指标同模板、仅数值位不同（big Transformer EN-FR BLEU 41.0 vs 41.8，真差异）；误报 0 → **达标**。
-- 新金标 G1 上精确率 ≥0.95：**未做**（G1 未生成）。
-- 单测覆盖（base/big 不报、ByteNet/GNMT 不报、embedding 64→10M vs 128→12M 不报、88.55% vs 0.8855 不报、BERT base 110M vs 220M 报、改述同数值不报、极性不同不报、GPT-3 vs GPT-4 不报） → **达标**（`api/tests/test_claims_graph.py::test_conservative_conflict_*` 等）。
-- 变异检查（删「模板完全相同」条件 → ≥2 测试变红） → **达标**（实测 4 个测试变红：`test_rule_relation_conflict_and_replicate`、`test_conservative_conflict_rejections`、`test_conservative_conflict_paraphrase_same_number_replicates`、`test_cross_entity_is_not_conflict`，随后恢复）。
-- 开关关闭时 final 无 `conflicts` 字段 → **达标**（`api/tests/test_conflict_switches.py::test_answer_conflict_detect_off_no_field_no_guardrail`）。
+### 阶段 0 · 环境与离线基线 → 达标
 
-### 阶段 1 · F2 V7 表格前缀剥离
-- 跨行表头夹具下输出不含 `[表格`、不含图注文字 → **达标**（`test_strip_multiline_table_header_and_prev_lines`、`test_strip_header_without_closing_bracket_removes_all_header`）。
-- 用真实失败 chunk 重放 `_align_dimension`，cell_quote_coverage 两格 ≥0.85 → **达标**（两格均 1.0，见 after.json `compare_cells.replay`）。
-- 新增 ≥4 个测试，现有 7 个全过 → **达标**（`test_table_cell_anchor.py` 共 13 passed，新增 6 个：跨行表头、无 `]` 表头、中文维度同义词、`_align_dimension` 跨行引文、verify 共用、回退无前缀）。
-- 变异检查（恢复旧「保留头部行」行为 → 6 个测试变红） → **达标**。
+- 环境：worktree 分支、两个目录联接、冒烟通过 → **达标**。
+- 基线脚本：before.json 与计划验收逐项对齐（102 对 / 9 题、0.80、两格 0.282 / 0.202、34 题 / 47 个） → **达标**。
 
-### 阶段 1 · F3 V9 译文保真
-- 「The model does not use recurrence.」→「该模型使用循环结构。」报 `negation_drop` → **达标**（`test_en_to_zh_negation_drop_high`）。
-- 「未来的工作非常有前景。」→「Future work is very promising.」不报 → **达标**（`test_zh_to_en_non_negation_words_no_false_positive`）。
-- 开发库 939 条真实译文抽 50 对进 G3 → **未做**（G3 未生成）。
-- ≤20ms/块断言换真实长度块仍成立 → **达标**（`test_real_length_block_perf_under_20ms`）。
-- 其它：删 `or True`、旧行返回 null、端到端暴露 `fidelity_ok`/`fidelity_warnings`、开关关闭不写三列、`check_term_consistency` 2 个测试 → **达标**（`test_translate_fidelity.py` 18 passed）。
-- 变异检查（删 `negation_drop` 分支 → 2 个测试变红） → **达标**。
+### 阶段 1 · 五项修复
 
-### 阶段 1 · F5 V2 极性/数值/合并/跑批
-- 极性：「非常有效」「未来工作」「无论数据集大小」→ positive；「该方法不能降低误差」「does not use」「No significant difference」→ negative → **达标**（`test_claims_graph.py`）。
-- ID：「BLEU 得分为 5.0」与「BLEU 得分为 50」不同 ID → **达标**。
-- 合并：向量桩返回完全相同向量时正反两句 2 个节点、同极性改述合并 → **达标**（`test_near_merge_polarity_gate`、`test_near_pool_batch_polarity_gate`）。
-- 变异检查（删极性门控 → 2 个测试变红） → **达标**。
-- 跑批：`eval_run=true` 不入 claims（artifacts 照写）、默认 false 行为不变 → **达标**（`test_verification_bus.py` + `test_eval_run_wiring.py`）；`claims_graph` 关档测试已补 → **达标**。
-- 重放极性分布与非否定词误判数 → **达标**（before/after.json：negative 0.272→0.246，nonneg_only 3→0）。
+F1 冲突规则保守版
 
-### 阶段 1 · F4 V6 改写与续跑
-- 改写后正文不含「此句已按证据保守化改写」 → **达标**（`test_rewrite_only_unsupported_and_converge`）。
-- 杀进程续跑：前两节字节相同、LLM 调用只等于剩余节数（1 次 Results） → **达标**（`test_kill_at_section3_resume_keeps_first_two_sections`）。
-- 并发：status=drafting 且租约未过期时 draft / resume 均 409 → **达标**（`test_concurrent_drafting_lease_returns_409`）；过期租约可接管 → **达标**。
-- 真实总线路径上 `artifacts` 每节一行、type=writing_section → **达标**（`test_per_section_seal_artifact_type_writing_section`）。
-- 新增/改写测试 ≥6 个 → **达标**（`test_copilot_verify.py` 6 个 + `test_writing_resume.py` 5 个）。
-- 变异检查（恢复旧追加标记 → 2 个红；删租约领取 → 1 个红） → **达标**。
+- 重放：102 对 / 9 题 → 1 对 / 1 题，保留的 1 对是同模板单数值位的真差异，误报 0 → **达标**。
+- G1 上精确率 ≥0.95：1.0 → **达标**；召回如实报告：0.125 → **未达方针线 0.75，已记缺口**。模板相同的 3 个真冲突 3/3 抓到，模板不同的 21 个 0/21——保守规则只认「模板完全相同」，改述类冲突结构性漏报。
+- 单测覆盖 8 类样例、变异检查（删「模板完全相同」→ 4 个测试变红）、开关关闭无字段 → **达标**（夜轮，`tests/test_claims_graph.py`、`test_conflict_switches.py`）。
+
+F2 V7 表格前缀剥离
+
+- 跨行表头夹具输出不含 `[表格` 与图注 → **达标**。
+- 两个失败格真实 chunk 重放覆盖率 ≥0.85：两格 1.0 → **达标**。
+- 新增 ≥4 个测试、现有 7 个全过 → **达标**（现在 `test_table_cell_anchor.py` 16 个）。
+- 补充实测：引文虽然「逐字可核」了，但取到的仍是表头行（G2 行列全对 3/32，R3 的 BERT 格同源）——这是 `find_cell` 的固有形态，**记缺口**。
+
+F3 V9 译文保真
+
+- 构造样例：否定丢失报 `negation_drop`、「未来的工作」不误报 → **达标**。
+- 939 条真实译文抽 50 对跑修前、修后 → **达标**（接手补做，`9060bbc2`）：同一批样本上删否定检出 0/7 → 3/7、删专名 10/22 → 21/22，正常译文上的误报 27 → 51 条。按金标，真实译文的保留率：数值 49/50、专名 50/50、否定 50/50。
+- ≤20ms/块换真实长度块仍成立 → **达标**（夜轮）。
+
+F5 极性 / 数值 / 合并 / 跑批 → **达标**（夜轮六条全过）。S2 把 `id_stable` 改成跨进程真检查后仍为 true（`claims/eval_claims.json`）。
+
+F4 改写与续跑 → **达标**（夜轮五条全过）。
 
 ### 阶段 2 · 金标与评测（G1–G5）
-全部 **未做**（超出 06:30 停止线，见 §4）。
 
-### 阶段 3 · 横向补齐（S1–S7）
-全部 **未做**（未生成任何 S5–S7 产物；S1 开关代码已随 F1/F3/F5 落地，S2 中 `eval_claims.py` 恒真断言未改，S3 e2e 未加，S4 文档未刷）。
+五个金标都配了静态自检（`api/scripts/verify_goldset_vfix.py`，计划里写的是每个金标一个脚本，这里合成一个），终版全部通过。
+
+| 编号 | 产物 | 判定 |
+|---|---|---|
+| G1 | `goldset_conflicts.json`（74 对 = 归档 32 + 构造 42；计划 ≥40）+ `eval_conflicts.py` | 精确率 **达标**；召回 0.125 **未达**，记缺口。第二标注源按你的指示用 deepseek-v4.1-flash 代替了计划里的 doubao 判卷器；两名标注员 κ = 1.0 |
+| G2 | `goldset_cell_anchor.json`（32 条 / 19 篇；计划 30）+ `eval_cell_anchor.py`（直接调 `_align_dimension`） | 行列全对 0.094 **未达** ≥0.90，**已记缺口** |
+| G3 | `goldset_translation_block.json`（50 自然 + 141 扰动）、`goldset_translation_align.json`（25 块 / 123 句对）+ 两个 eval 脚本（计划是合一的 `goldset_translation.json`，这里按块级 / 句级拆开） | 警告精确率 0.0 **未达** ≥0.80、召回 0.0 **未达** ≥0.70，**已记缺口**。句级对齐无计划线：P 0.923 · R 0.878 |
+| G4 | `goldset_memory_conflict.json`（28 个合成案例 / 84 对；计划 20）+ `eval_memory_conflict.py` | 精确率 1.0 **达标**（≥0.80 才允许默认开）；召回 0.538；κ 0.953 |
+| G5 | `human_labels_v5.csv`（60 条，三档各 20）+ `human_labels_v5_RUBRIC.md` | **达标**（只出表，未填标签） |
+
+### 阶段 3 · 横向补齐（S1–S7）→ 全部达标
+
+- S1 三个开关（config / `.env.example` / 关档单测）→ **达标**。
+- S2 四项恒真 / 空转检查改真 → **达标**（`bad7f038`）。`eval_sufficiency` 加判别力护栏后 `acc_pass` 变成 false——模块对归档 138 题全判 sufficient，0.884 就是恒判基线。这是把原先恒真的「通过」改成如实的不通过，不是回归；决策层改造不在本轮，已记缺口。
+- S3 e2e `web/e2e/vertical.spec.ts` 3 条 + 既有 51 条全过 → **达标**。
+- S4 README / `docs/api.md` 补 V4、V5 小节与开关、字段、`eval_run` → **达标**（`39431995`）。
+- S5 `number_not_in_evidence` 17 → 34 题的离线定位 → **达标**：判定逻辑未变，与 V7 剥前缀无关；升高来自两轮答案与引用证据不同，重放集把单题波动放大 10 倍。不是代码回归。
+- S6 20 个产物重算 SHA256 → **达标**：R4 的隔离库里有 63 个真实 answer 产物，按 manifest 对 chunks 表重算，指纹 63 / 63、证据项 504 / 504 一致（`s6_artifact_replay/s6_artifact_replay.json`）。此前 R4 没跑时用桩 LLM 造的 20 个 seal 结果留作 `s6_artifact_replay_stub_seals.json`。
+- S7 读数护栏离线重放 → **达标**：figure 类 20 题，6 题引用读数块且答案用了读数数字，按护栏口径全部被佐证，触发 0。4 道 figure_trap 题都没有引用读数块，答案里没有只来自图说明的数字——护栏无事可做，不能据此声称它有效。
 
 ### 阶段 4 · 真跑与收口
-- R1 静态与单测 → **部分**：`ruff check app scripts tests` 全过；`tsc --noEmit` 过；全量 pytest **1 failed / 1484 passed / 4 skipped**，唯一失败 `tests/test_verify_goldset.py::test_goldset_real_passes` 因 worktree 无 `data-real/docir` 语料副本（237 条「papers 选择器不可解析」），属环境夹具缺失非本轮回归（见 `R1_checks.txt`）。计划预期约 1440 passed / 0 failed，实际多出的是本轮新增测试（+约 44）。
-- R2 e2e → **未做**（未起 8100/3005 服务；预算到线）。
-- R3 定向真跑（compare 3 题） → **未做**。
-- R4 子集真跑 → **未做**。
-- R5 收口 → **部分**：`render_vfix_summary.py` + `SUMMARY.md` 已写并提交；联接与 `_vfix_tmp` 已清理。
+
+- R1 静态与单测 → **达标**：ruff 全过；`tsc --noEmit` exit 0；vitest 234 passed；终版全量 pytest（worktree 里有 data-real 之后）**1493 passed / 0 failed / 5 skipped**。5 个 skip 里 4 个是设 `SCHOLAR_ENGINE_TESTS=1` 才跑的密闭自证，另 1 个是我没把 `checkpoints.db` 一起拷进 worktree（补上后 `tests/contract` 25 passed、无 skip）。此前每一轮都失败的 `test_goldset_real_passes` 转绿——它只是要 worktree 根下有 `data-real/docir`。
+- R0 连通性冒烟 → **达标**（接手补做，`subset/r0_smoke.json`）：3 道单跳题 39.0 / 39.7 / 20.4 秒，护栏串里没有 `rerank_degraded` / `timeout` / `llm_call_failed`。
+- R2 e2e → **达标**：54 passed / 0 failed / 0 skipped。
+- R3 对比 3 题定向真跑 → `cell_quote_provenance` 1.0 **达标**（≥0.90）；整题 `compare_ok` **未过**（层数 / 参数量题的 BERT 格引文是表头行），记缺口。
+- R4 子集真跑 → **达标**（`subset/r4_summary.json`，由 `scripts/eval_r4_subset.py` 从两份 eval_gold.json 压出）：64 题（单跳 30、表格 6、多跳 8、图 16、图陷阱 4）跑完，证据有效（没有 `rerank_degraded` / `timeout` / `llm_call_failed`），8 个门禁全过，判卷失败率 0，单题中位 42.75 秒。与修前归档同批对照：`answer_conflict` 被标题数 3 → 0；`number_not_in_evidence` 15 题 / 27 个 → 13 题 / 17 个；`readout_guardrail` 0 → 0；`memory_conflict` 默认关、评测也不带记忆，0。**逐对核对**（核对由模型会话完成，非人工）：修前的 3 题里 2 题是误报（ALBERT-base 不同 embedding size 的 74 对、WMT14 英德 base 对 big），已清掉；第 3 题（EN-FR BLEU 41.0 对 41.8）是真差异，修后的新回答没有报出——两条论断各带了不同的后半句，模板不同，保守规则不判。回答正文自己写明了「两处记载不一致」，徽标没出来。这是 G1 召回缺口在真实回答上的一例，已记入缺口。
+- R5 收口 → **达标**：渲染器、SUMMARY、本文件、全部产物已提交；清理见 §7 末条。
 
 ## 4. 没做完的和原因
 
-1. **阶段 2 G1–G5 全部**：到达 06:30 停止线；此前阶段 1 的 F1–F5 实现与单测/变异检查耗时约 7 小时（含多次测试基座调试与契约金样再生），后续无时间做金标构建与 LLM 评测。
-2. **阶段 3 S1–S7**：同上。其中 S1 的开关代码已实现（`answer_conflict_detect`、`memory_conflict_detect`、`translation_fidelity_check`），缺 `.env.example` 之外的文档同步与关档单测的部分覆盖检查；S2 恒真测试（`test_seal_deterministic_manifest` 两个空 manifest；`eval_claims.py` `id_stable` 同表达式两次）未修；S3 e2e `vertical.spec.ts` 未加；S4 README/`docs/api.md` 未刷；S5 `number_not_in_evidence` 离线定位未跑（修前修后同为 34 题/47 个，差异原因未定位）；S6 20 产物 SHA256 未做；S7 读数护栏离线重放未做。
-3. **阶段 4 R2/R3/R4**：e2e 与 LLM 真跑均未启动（未起任何服务、未调 LLM）。
-4. **R1 的一处失败**：`test_verify_goldset.py::test_goldset_real_passes` 需要 worktree 根 `data-real/docir` 语料副本；本轮未复制（R4 未做），如实记为环境失败而非代码回归。
-5. 其它已知缺口（计划允许如实登记）：
-   - 冲突召回未达方针 R≥0.75（无 LLM 语义档，保守规则有意用召回换精确率）；
-   - 中文数字保真（八 vs 8）按「另议」未处理；
-   - 每节 LLM 调用 ≤3 的实测未做（F4 只保证结构与测试）；
-   - `number_not_in_evidence` 未从 17 题升到 34 题（S5 未做）。
+1. **R4 的范围只有 64 题**：`--only` 模式跳过了 legacy 段和 compare / temporal / abstain / paraphrase / formula 类（compare 的 3 道题由 R3 单独跑）。所以 `answer_conflict` 在 compare 类上只有 R3 那 3 题的观察，其中 1 题带了 `compare_conflict:1`——那是对比表的行级「数值不相交」规则，是另一条既有规则，不在 F1 的改动范围内。
+2. **阶段 5 可选项 O1–O4 没碰**：计划写的是前面全部完成才做；时间给了 R4 和收口。
+3. **每节 LLM 调用 ≤3 的实测没做**（F4 注意事项里要求实测并记录）：F4 只保证了结构与测试，没有量过一次真实起草的调用数。
+4. **三条金标线与 R3 整题通过没达到**：这是「如实记缺口」，不是没做。缺口和下一步都登记在 `after.json` 的 `known_gaps`（9 条）。
+5. **G1 的第二标注源换了模型**：计划写 doubao 判卷器，按你接手时的指示换成了 deepseek-v4.1-flash。
 
-## 5. 替你做的决定（逐条：决定了什么、为什么、怎么撤回）
+## 5. 替你做的决定
 
-1. **`memory_conflict_detect` 默认 `False`**：理由——F1 保守版要求「模板完全相同」才判冲突，记忆文本措辞自由，默认开几乎不触发且可能误报；计划 F1 注意事项明确「本轮结束时默认关」。撤回：`.env.example` 设 `MEMORY_CONFLICT_DETECT=1` 或 `app/config.py` 改默认。
-2. **`answer_conflict_detect` 默认 `True`**：理由——F1 列出默认开；关时行为等价旧路径（不调检测、无字段、无 guardrail）。撤回：设 `ANSWER_CONFLICT_DETECT=0`。
-3. **`translation_fidelity_check` 默认 `True`**：理由——计划 F3 明确默认开；关时不算、不写三列（旧行口径 NULL）。撤回：设 `TRANSLATION_FIDELITY_CHECK=0`。
-4. **冲突唯一保留对保留为真冲突、不追加同义词表/放宽模板**：理由——计划要求误报 0 且不凑规则；该对同模板单数值位不同，属配方内。撤回：无需。
-5. **F2 `_cell_terms` 同义词表按计划给的映射实现，未改 `_aspect_terms`**：理由——计划明确 `_aspect_terms` 服务 `_weak_match`，改了会动既有门禁。撤回：还原 `impls.py`。
-6. **F4 异常路径把 `status` 回 `partial`、`_steps_for` 保留未起草的 pending 节**：理由——计划要求 §3「异常路径把状态回到 partial」与续跑不丢未完成节；实测不保留 pending 会 resume 丢失后两节。撤回：还原 `copilot_routes.py`。
-7. **合同金样再生**：`config.json` 新增三个开关字段、`import_surface.json` 新增 `app.agents.nodes.responder` 与 `app.rag.sufficiency.detect_conflicts` 两处引用，已 `GOLDEN_REGEN=1` 再生并人工 diff 后提交。撤回：还原两个 golden 文件。
-8. **R5 摘要脚本按现状渲染「未生成」**：理由——不让 SUMMARY 假装有 G1–G5/R3/R4 数字；缺产物标「未生成（超出 06:30 停止线）」。撤回：产物补齐后重跑渲染器即可覆盖。
-9. **未跑 e2e / 未起服务**：理由——停止线已到且需要三终端与服务占用；不在 07:40 之后新增工作。撤回：下次干净环境按计划 8.0 跑。
+夜轮的 9 条（三个开关的默认值、冲突唯一保留对、F2 不动 `_aspect_terms`、F4 异常路径回 partial、契约金样再生、不跑的服务等）仍然有效，见 `git show 8062a5ae:docs/acceptance/vfix-round1-20261225/HANDOFF.md` 第 5 节。接手新增：
+
+1. **标注员 A 直连阿里云 API，不建子代理会话**：你让用 deepseek-v4.1-flash 当子代理；实际建出来的子代理会话卡在逐工具审批上（7 个已归档），改成脚本直连百炼 API 做标注员 A，我本人做标注员 B。撤回：无需。
+2. **`memory_conflict_detect` 默认仍关**：G4 精确率 1.0 已过「允许默认开」的线，但金标是合成的、召回 0.54，默认值该不该翻由你定。打开：`.env` 设 `MEMORY_CONFLICT_DETECT=1`。
+3. **不为凑线调规则**：G1 召回、G2、G3a 三处都只登记不改动。按计划「不要回头调规则去凑线」。
+4. **F7 顺带改了前端 `FinalMeta`**：徽标不再依赖「恰好同时有护栏串」才渲染——e2e 55 的场景只有 `conflicts`、没有护栏串，徽标也必须出来。撤回：还原 `221738d7` 里 `web/components/chat/AnswerParts.tsx` 的改动。
+5. **e2e 第 57 例换了论文并给问题加随机后缀**：库里排在前面的 FlashAttention 对英译法 BLEU 只会拒答，拒答不 seal 产物；库是从开发库拷的，原题会命中 V1 之前的答案缓存。拒答时如实跳过。
+6. **R3 脚本里先把 checkpointer 单例建好再并行发题**：进程首批并发请求时 `checkpointer.get_saver()` 不加锁，首跑 3 题里 2 题报 `database is locked`。这是主线既有的启动竞态；预热只影响能不能跑起来，不影响测量。撤回：删 `eval_compare_cells.py` 里 `_warm_graph()` 那两行。
+7. **S6 先用桩 LLM 造 seal，R4 跑完后换成真实产物**：计划允许 R4 没跑时用桩。R4 的隔离库里有 63 个真实产物，已按它们重放（63 / 63）；桩的结果留档不删。
+8. **契约金样再生**：S2 的跨进程 ID 检查里有一段程序串含 `app.rag.claims.extract`，`import_surface.json` 多 1 个 string ref，人工 diff 后提交。
+9. **F8 修了一个线上走不到的边界**：现有两个调用方都有守卫，但另一个会话独立修了同一个函数（合并必然碰到），两边行为对齐更稳。撤回：还原 `f1645561`。
+10. **`after.json` 的 `known_gaps` 作为缺口的正式登记处，重放脚本重跑时会带上它**（`59b92ff0`）：数字由脚本产出、缺口手工登记在同一文件，原脚本整体覆盖会把登记冲掉。
+11. **金标的构造与标注脚本留档进仓库**（`gold/_tasks/`）：计划只要求删临时目录；这些脚本里有标注提示词和抽样口径，是评审模型标签时要看的东西。不可直接重跑，密钥只从环境变量读。
+12. **R4 在另一个会话的评测结束后补跑**：计划的前置条件（不同时跑两份、R0 通过）在 10:35 成立。`eval_gold.py` 本身一行没改。第一次启动即失败（0 次 LLM 调用）：worktree 里夜轮留下一个 4KB 的空库 `data/scholar.db`（0 张表），`eval_gold` 开头给开发库拍快照时报 `no such table: qa_logs`；把它挪开就正常了。跑完已放回原处。
 
 ## 6. 待同步到 eval-spec.md 的条目（本轮未编辑 eval-spec.md）
 
-> 注意：worktree `fix/vertical-round1-20261225` 的 `docs/acceptance/eval-spec.md` 当前仍是 **59c75958 的旧版**（`anchor_precision` 阈值 0.85、缺少 §8 V1–V9 对照与 §9 阶段 D 收口登记）；而主线分支 `perf/round1-20261223` 上有 `59c75958` 的 0.80 调整与 `147697a0` 的 §8/§9 追加。下层分支切出点早于 `147697a0`（合并基为 59c75958`），故本轮**没有**改 eval-spec.md，但合回主线前需确认以主线为准、不要回退主线的 0.80/§8/§9。待同步条目：
+注意版本：本分支的 `eval-spec.md` 是合并基 59c75958 的版本；主线分支上已有 `147697a0` 的终同步。合并时以主线为准，本分支没有改过这个文件。
+
 1. 新开关：`ANSWER_CONFLICT_DETECT`（默认 1）、`MEMORY_CONFLICT_DETECT`（默认 0）、`TRANSLATION_FIDELITY_CHECK`（默认 1）。
-2. 冲突规则口径改为保守版：同模板（数值位占位）+ 单数值位不同 + 极性相同 → `contradicts`；模板不同/多数值位不同/极性不同不报；模板相同数值全等不报；改述同数值 ≥0.9 → `replicates`。V8 记忆域不再用 0.70 阈值。
-3. 新字段：`GET /api/papers/{id}/translation` 每块返回 `fidelity_ok`（旧行 null）与 `fidelity_warnings`；`POST /api/chat` 请求体新增 `eval_run`（默认 false；true 时不入 claims 图谱，artifacts 照写）。
-4. `compare_cell_quote` 口径：表格 chunk 前缀剥离改为跨行表头感知（正文从首个 `|`/`上文：` 行起，头部到最后一个含 `]` 的行）；离线重放两个历史失败格覆盖率 0.282/0.202 → 1.0/1.0。
-5. V9 保真检查方向与边界：中英两套否定标记任一侧出现性检测；中文掩常见非否定词；普通大写专名丢失 medium；arXiv/DOI/连字符名/量级数字 strong high。
-6. `V6 写作节`：每节产物 seal 为 `writing_section`（thread_id=`writing:{draft_id}`），不入 claims 图谱；续跑状态含 `planned/partial/drafting(租约 15min)/done`。
-7. 金标缺口仍待补：G1–G5、S5–S7 与 R3/R4 数字未生成，eval-spec 需在补齐后再同步。
+2. 冲突规则口径改保守版，以及金标实测（P 1.0 / R 0.125；模板相同 3/3、模板不同 0/21）。
+3. 新字段：`GET /api/papers/{id}/translation` 每块的 `fidelity_ok` / `fidelity_warnings`；`POST /api/chat` 的 `eval_run`；final 的 `artifact_id` / `conflicts` / `sufficiency` / `memory_conflicts`（F7 之后真实链路才下发）。
+4. `compare_cell_quote`：表格前缀按跨行表头剥离；离线两格 0.282 / 0.202 → 1.0 / 1.0；R3 真跑 `cell_quote_provenance` 0.80 → 1.0，但格内容仍是表头行（G2 3/32）。
+5. V9 保真：方向 / 边界 / 实体规则，以及 G3a 实测（正常译文上 51 条警告全为误报）。
+6. V6 写作节：每节 seal 为 `writing_section`、不入 claims 图谱；续跑状态与租约。
+7. `eval_sufficiency` 的判别力护栏：输出退化时 `acc_pass` 置 false。
+8. `eval_claims` 的 `id_stable` 改为跨进程真检查。
+9. R4 子集真跑的口径与结果：`--only` 模式 64 题、门禁 8 / 8；`answer_conflict` 被标题数 3 → 0，以及逐对核对的结论（2 题误报已清、1 处真差异因模板不同未报）。评测前要把 provider 域名加进 `NO_PROXY`，否则重排降级会让整轮作废。
 
 ## 7. 留下的风险
 
-- **可能和另一个会话改了同一批文件**：另一个会话在 `D:\传智杯\scholar-agent` 主工作区正在做 phase-d 收口（`docs/acceptance/eval-spec.md` 未提交改动、`phase-d-20261224/` 未跟踪、三份 run 日志），并在 02:10 前还在写 `phase-d-20261224_run3.log`（观察 mtime 02:10，之后无新写）。本轮全程只读主仓库 DB（只读打开 `data-real/scholar.db`），未改主工作区任何字节；但合回主线时 `eval-spec.md` 与 `docs/acceptance/` 可能与那个会话的文件冲突，需以主线为准人工核对（见 §6 注意）。
-- **未跑 LLM 真跑**：R3/R4 未执行 → 无修后 `answer_conflict`/`memory_conflict`/`number_not_in_evidence`/`readout_guardrail` 在新回答上的触发数，金标 P/R 未标定。G1–G5 的「达标/不达标」不能声称。
-- **F1 召回风险**：保守规则可能漏报真矛盾（模板被改写/多数值位变化的冲突不报）；以 G1 金标补测前只能报「误报 0、召回未测」。
-- **F2 真实语料覆盖率**：离线重放两格 1.0 用的是归档 block_text 与真实 chunk 文本；真实 compare 3 题端到端（R3）未跑，生产上是否所有表格 chunk 都能命中表头列需后续验证。
-- **F4 契约**：`artifacts` 行的 `writing_section` 只在 `verification_manifest` 开时写；用户若关开关，写作节无 artifacts 行（按计划属预期）。
-- **测试基座**：本轮新增的 `test_writing_resume.py` / `test_copilot_verify.py` 用 `llm.chat` 按 module 分派桩、真实 `llm_claims→verify_claims` 跑；若后续改 `module=` 名或 prompt 结构，可能需同步桩。
-- **未清理项**：`D:\传智杯\scholar-agent-perf-closeout\api\tmp*`（会话开始前即存在的历史残留目录，未删以遵守「不递归删除」约束；已确认非联接；本轮测试临时目录走 `D:\传智杯\_vfix_tmp` 并已删除），以及主仓库的 `phase-d-*` 文件与日志未触碰。worktree 的 `api/.venv`、`web/node_modules` 联接已用 `os.rmdir` 删除。
+- **合并会和另一个会话冲突（两个文件）**：它独立修了同一个 `strip_table_prefix`，已提交到主线分支（`5e1a76d5`，10:26）。内存合并演练（`git merge-tree`）确认冲突只在 `api/app/parsing/tables.py` 和 `api/tests/test_table_cell_anchor.py`；主线那个提交改的其余 13 个文件（都是 phase-d 证据）与本分支无交集。**解法已备好**：解冲突时这两个文件都取本分支的版本——本分支的实现是主线版的超集（主线剥到首个 `]`，标题里带 `]` 会残留后半段头部；本分支按计划剥到最后一行含 `]` 的行），主线新增的测试已原样收进本分支（`2b39b4d9`）。合并前再跑一次 `tests/test_table_cell_anchor.py`（16 个）确认。
+- **另一个会话还在用同一个主工作区和同一批 LLM 配额**：它的 r5 全量评测 10:3x 跑完并提交；本轮全程没有改主工作区一个字节，只读它的 `data-real` 和 `.env`（`.env` 只注入进程环境，没有拷贝）。
+- **夜轮全量评测作废的根因是本机代理**：`127.0.0.1:7890`（环境变量 `HTTP_PROXY` / `HTTPS_PROXY`）对 `api.siliconflow.cn`（重排 `bge-reranker-v2-m3`）和 `dashscope.aliyuncs.com` 的 TLS 握手直接断开，对 `ark.cn-beijing.volces.com`（LLM）和 `api.deepseek.com` 能连但慢 5–7 秒；直连全部正常。12-24 夜里 phase-d run3 的 95 次 `rerank_degraded` 与大量超时来自这里。本轮所有真跑都把这些域名加进了 `NO_PROXY`，3 次 R0 + 3 道 R3 + 64 道 R4 没有出现一次 `rerank_degraded`。
+- **checkpointer 启动竞态是主线既有的**：进程首批并发请求会触发 `database is locked`。R3 的脚本里已预热；`eval_gold` 主流程是顺序发题，踩不到。
+- **金标是模型标注**：G1 两名标注员 κ = 1.0 不代表真实语料上的标注一致性——构造样例是按类别生成的，定义清晰，一致率高在预期之内。G3a 的自然集取自开发库的译文表；从专名误报的词看（Conference、Proceedings、URL、作者名），误报里有相当一部分来自页眉 / 参考文献块。评测没有按块类型拆开，正文块上的误报率是多少现在不知道。
+- **R4 是单次运行，修前 / 修后的差异里混着两轮回答不同**：LLM 回答有随机性，`answer_conflict` 3 → 0、`number_not_in_evidence` 15 → 13 这些是同一批题上的观察，不是受控实验。规则改动本身的干净证据是同一份归档上的离线重放（102 对 → 1 对）和 G1 金标。
+- **`cell_quote_provenance` = 1.0 不代表定位变准**：它量的是引文能否在原块里逐字找到；F2 之后引文是干净的表头行，所以过线。用户看到的格子仍然常常不是数据格。
+- **译文保真的警告目前不能直接给用户看**：正常译文上 51 条警告全是误报。阶段 5 的 O2（阅读器「待核对」小标）在精确率修好之前不要做。
+- **冲突召回换精确率**：改述类真冲突不报，徽标会很少出现——这是 F1 的预期结果。
+- **测试基座**：`test_writing_resume.py` / `test_copilot_verify.py` 按 `module=` 分派桩，改 prompt 结构或模块名时可能要同步。vitest 在联接环境里必须从真实路径启动（见 `R1_checks.txt`）。
+- **收尾状态**：本会话启动的后端（8117）、前端（3005）已按 PID 停掉；两个目录联接已用 `os.rmdir` 删除；`D:\传智杯\_vfix_tmp`、worktree 里的 `data-real\`（R4 用的语料副本）与 R4 的 `_isolated\` 副本、前端的 `.next` 与 `test-results` 构建残留已删除——所以在这个 worktree 里重跑全量 pytest 会回到「1 failed」（那一个环境夹具），把主仓库的 `data-real\` 拷进来即可。保留未动的：worktree 里 182 个 `api\tmp*`（夜轮测试在当前目录回退生成的 `claims.db` 夹具，已被 gitignore，不是联接），要清可以执行 `Remove-Item -Recurse -Force D:\传智杯\scholar-agent-perf-closeout\api\tmp*`；主工作区的 `phase-d-*` 文件未触碰。
 
-## 8. 需要你早上做的
+## 8. 需要你做的
 
-- 复核 `goldset_conflicts.json` 的 40 对标注（约 10 分钟）——**该文件本轮未生成，待阶段 2 补做**。
-- 填 `human_labels_v5.csv` 的 60 条标签（约 15 分钟）——**该文件本轮未生成，待阶段 2 补做**。
-- 决定是否把分支合进主线（当前分支未合并、未 push；先核对 §6 的 eval-spec 冲突）。
-- 决定 `memory_conflict_detect` 的默认值（当前默认 `False`；若 G4 金标后续过线 0.80 可改 `True`）。
-- 补做阶段 2/3/4 的剩余项（G1–G5、S1–S7 剩余、R2–R4），或按现状接受「阶段 1 已修、其余未做」的交付。
+1. **轮换阿里云的 key**：它贴进过聊天窗口。本轮只以环境变量 `DS_API_KEY` 的形式给标注进程用过，没有写进任何文件（已扫描 worktree 与临时目录确认）。看完这份交接就到百炼控制台作废重建。
+2. **给本机代理加例外**：把 `api.siliconflow.cn`、`dashscope.aliyuncs.com`、`ark.cn-beijing.volces.com`、`api.deepseek.com` 加进代理的直连规则或 `NO_PROXY`，否则下一轮评测还会被重排降级拖垮。
+3. **决定是否把分支合进主线**：合并会冲突两个文件，解法见 §7 第一条。合并前确认主线没有新的未提交改动。
+4. **决定 `MEMORY_CONFLICT_DETECT` 的默认值**：现在默认关。G4 精确率 1.0，是否默认开由你定。
+5. **复核金标标注**：`api/scripts/goldset_conflicts.json` 74 对（约 15 分钟）。标注提示词在 `gold/_tasks/`。
+6. **填 `human_labels_v5.csv` 的 60 条标签**（约 15 分钟），口径见同目录的 `human_labels_v5_RUBRIC.md`。
+7. **定三条未达线的下一步**：冲突召回需要 LLM 语义冲突档或模板归一；格子定位要把行选择改成匹配行标签并跳过二级表头；保真检查要先解决首字母大写普通词、LaTeX 残留、中文数字三类误报。这些都不在本轮范围，没有动。

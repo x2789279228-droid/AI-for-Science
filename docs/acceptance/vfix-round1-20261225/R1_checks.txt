@@ -135,3 +135,12 @@ R0 / R4 真跑（2026-12-25 10:35–11:34，分支 fix/vertical-round1-20261225�
 4) S6 换成真实产物: R4 隔离库 artifacts 63 行（63 题 generative 各 1 个 answer；1 题拒答无产物），
    eval_artifact_replay.py --limit 63 → 重放 63、指纹一致 63、整条一致 63、证据项 504/504 → 通过。
    先前用桩 LLM 造的 20 个 seal 的结果留作 s6_artifact_replay_stub_seals.json。
+
+5) 终版全量复跑（11:47–11:53，代码 = 60cb88bb 的树；worktree 里已有 data-real）
+   → 1493 passed, 5 skipped, 0 failed in 352.94s (0:05:52)，exit 0
+   - 夜轮与接手复跑里一直失败的环境夹具 test_goldset_real_passes 转绿。
+   - 5 个 skipped 里 4 个是 tests/test_engine_smoke.py（设 SCHOLAR_ENGINE_TESTS=1 才跑的密闭自证）；
+     第 5 个是 tests/contract/test_legacy_probe.py::test_legacy_checkpoints_db_readable（"data-real/checkpoints.db
+     缺席"）——复制语料时只拷了 scholar.db 与 docir / uploads / tool_cache。补上 checkpoints.db 后
+     tests/contract 25 passed、无 skip。
+   - web 侧自 09:5x 之后没有改动，tsc / vitest 未重跑。
