@@ -1,6 +1,6 @@
 # 纵向拓展修复一轮 · SUMMARY（脚本渲染，数字不手写）
 
-- 生成时间：2026-12-25 10:27:30
+- 生成时间：2026-12-25 11:43:44
 - 渲染器：`api/scripts/render_vfix_summary.py`
 - 输入：`before.json`、`after.json` 及各评测 JSON（缺失如实标「未生成」）
 
@@ -42,7 +42,7 @@
 | S7 readout guardrail 重放 | `s7_readout_guard/s7_readout_guard.json` | 已生成 |
 | R2 e2e | `e2e/e2e_result.json` | 已生成 |
 | R3 compare 定向真跑 | `r3_compare/eval_compare_cells.json` | 已生成 |
-| R4 子集真跑 | 未生成 | 未生成 |
+| R4 子集真跑 | `subset/r4_summary.json` | 已生成 |
 
 ## 4. 金标上的实测数字（全部读自评测 JSON；标签是模型标注，非人工）
 
@@ -72,23 +72,27 @@
 
 - **S7 读数护栏离线重放**：figure 类 20 题，引用读数块 6 题、答案用了读数数字 6 题，其中含未佐证读数 0 题，护栏触发 0 次。读法：n_with_uncorroborated_readout_numbers 为 0 → 护栏无事可做（答案没有用未佐证读数），不能据此声称护栏有效；大于 0 而 n_guard_fired_replay 为 0 → 护栏漏报。护栏「未佐证」的判定偏宽：数字串在任一被引块里出现即算佐证，不看单位与语境。
 
-- **S6 证据清单重放**：库内 artifacts 20 行，重放 20 条，指纹一致 20，整条一致 20，证据项 20/20 → 通过。
+- **S6 证据清单重放**：库内 artifacts 63 行，重放 63 条，指纹一致 63，整条一致 63，证据项 504/504 → 通过。
 
 - **R3 对比 3 题定向真跑**：cell_quote_provenance = 1.0（修前归档 0.80，线 ≥0.90）· 格 10/12 · gold_cell_acc 0.83 · unsupported_ratio 0.08 · missing_honest 1.0 · 整题通过 2/3（compare_ok=False）· 用时 68.6s。
 
 - **R2 e2e**：54 passed / 0 failed / 0 skipped（51 条既有 + 3 条新增 `vertical.spec.ts`）。
 
-- **R4 子集真跑**：未执行——另一个会话的全量评测一直在跑，按计划不同时跑两份；修后各护栏在新回答上的触发数没有数字。
+- **R4 子集真跑**（64 题：single_hop 30、table 6、multi_hop 8、figure 16、figure_trap 4；修前归档同批 64 题，只取核心题库问答段）：证据有效（rerank_degraded / timeout / llm_call_failed / graph_error 被标题数 {"rerank_degraded": 0, "timeout": 0, "llm_call_failed": 0, "graph_error": 0}）· 单题用时中位 42.75s、最大 103.6s · 门禁通过 8/8。
+  - 同一批题上的护栏（被标题数，修前归档 → 修后）：answer_conflict 3→0 题、memory_conflict 0→0 题、number_not_in_evidence 15→13 题、readout_guardrail 0→0 题。
+  - 冲突对数（同一把尺子重放）：修前归档 1 对 / 1 题 → 修后 0 对 / 0 题。修前归档被 `answer_conflict` 标的 3 题逐题核对：误报 2、真差异 1；修后新回答里未被报出的已知真差异 1 处（模板不同，保守规则按设计不判；见 answer_conflict_review）（核对由模型会话完成，非人工）。
+  - `number_not_in_evidence`：修前归档 15 题 / 27 个 → 修后 13 题 / 17 个；`readout_guardrail` 修后 0 题。
+  - 回答质量（判卷器未校准，仅列示）：correct_judged 修前 {"figure": 0.75, "figure_trap": 0.75, "formula": 0.875, "multi_hop": 1.0, "paraphrase": 0.909, "single_hop": 0.833, "table": 0.667, "temporal": 0.0} → 修后 {"figure": 0.812, "figure_trap": 0.75, "multi_hop": 1.0, "single_hop": 0.867, "table": 0.833}。
 
 ## 5. 判定
 
-- 阶段 1 五项修复（F1–F5）已实现并各带单测；接手后另修 F6（记忆引导语剥离）与 F7（`AgentState` 声明 final 超集字段），见 git log。
+- 阶段 1 五项修复（F1–F5）已实现并各带单测；接手后另修 F6（记忆引导语剥离）、F7（`AgentState` 声明 final 超集字段）与 F8（表格前缀剥离对无合成头文本保持旧行为），见 git log。
 - G1 冲突规则：精确率 1.0（线 ≥0.95，过线）；召回 0.125（方针线 ≥0.75，未达）——保守规则只抓模板完全相同的冲突，改述类结构性漏报，如实记缺口，不回头调规则凑线。
 - G2 表格格子：行列全对 0.094（方针线 ≥0.9，未达）——`find_cell` 只区分列不区分行，如实记缺口。
 - G3 译文保真：自然集上警告精确率 0.0（线 ≥0.8，未达）、召回 0.0（线 ≥0.7，未达）——51 条警告全部是误报。修前 → 修后（同一批样本，`0f7b589b^`）：删否定检出 0.0 → 0.429，删专名检出 0.455 → 0.955，自然集误报 27 → 51 条——修前在生产方向（英→中）否定检查从不触发，修后能触发，但正常译文上的警告仍几乎全是误报。警告只供「待核对」，如实记缺口。
 - G4 记忆冲突：精确率 1.0（线 ≥0.8，过线）；召回 0.538（改述类漏报）。`memory_conflict_detect` 仍默认关，是否默认开由你定。
 - R3 对比 3 题：`cell_quote_provenance` 1.0（修前归档 0.80，目标 ≥0.9，过线）；整题 `compare_ok` = False——层数/参数量题的 BERT 格引文取到表头行，与 G2 同源，如实记缺口。
 - R2 e2e：54 passed / 0 failed / 0 skipped → 达标（51 条既有全过 + 3 条新增）。
-- R4 子集真跑：**未做**（另一个会话的全量评测一直在跑）——修后 `answer_conflict` / `memory_conflict` / `number_not_in_evidence` / `readout_guardrail` 在新回答上的触发数没有数字。
+- R4 子集真跑：64 题跑完，证据有效；门禁通过 8 / 8。`answer_conflict` 被标题数 3 → 0——修前的 3 题里 2 题是误报（已清掉）、1 题是真差异，修后新回答里未被报出（G1 召回缺口的真实一例）；`number_not_in_evidence` 被标题数 15 → 13；`readout_guardrail` 修后 0 题；`memory_conflict` 默认关且评测不带记忆，0 题。
 - 门禁阈值未改；`docs/acceptance/eval-spec.md` 未编辑（待同步条目见 HANDOFF.md）。
 

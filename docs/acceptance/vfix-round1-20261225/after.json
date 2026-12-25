@@ -97,8 +97,8 @@
   {
    "id": "G1-recall",
    "area": "V3/V2 冲突规则",
-   "gap": "保守规则精确率 1.0 但召回 0.125（G1 金标 74 对、24 真冲突只抓 3；模板不同的 21 个全漏）；方针线 R≥0.75 未达。",
-   "evidence": "g1_conflicts/eval_conflicts.json",
+   "gap": "保守规则精确率 1.0 但召回 0.125（G1 金标 74 对、24 真冲突只抓 3；模板不同的 21 个全漏）；方针线 R≥0.75 未达。R4 子集真跑 64 题上有一例真实表现：answer_conflict 被标题数 3 → 0，其中 2 题是误报（已清掉），另 1 题（EN-FR BLEU 41.0 对 41.8）是真差异——新回答把两条论断各加了不同的后半句，模板不同，规则没报；回答正文自己写明了两处记载不一致，徽标没有出来。",
+   "evidence": "g1_conflicts/eval_conflicts.json；subset/r4_summary.json（answer_conflict_review）",
    "next": "需要 LLM 语义冲突档或模板归一；本轮按计划不调规则凑线。"
   },
   {
@@ -130,13 +130,6 @@
    "next": "与 find_cell 取到表头行同源（见 G2-cell）。"
   },
   {
-   "id": "R4-not-run",
-   "area": "真跑",
-   "gap": "R4 子集真跑未执行：另一个会话的全量评测（07:54 起的 eval_gold --profile full）一直在跑，按计划不同时跑两份。",
-   "evidence": "HANDOFF.md §4",
-   "next": "对方跑完后按计划 §7 的命令补跑（provider 域名进 NO_PROXY；并发发题前先把 checkpointer 单例建好）。"
-  },
-  {
    "id": "S2-sufficiency-degenerate",
    "area": "V5 充分性判定",
    "gap": "sufficiency 模块对归档 138 题全部输出 sufficient，acc 0.884 等于恒判 sufficient 的基线，无判别力；eval_sufficiency 现在 acc_pass=false（S2 之前这个检查恒过）。",
@@ -153,8 +146,8 @@
   {
    "id": "abstain-no-artifact",
    "area": "V1 校验总线",
-   "gap": "拒答路径不 seal 产物，final 没有 artifact_id（e2e 57 首跑发现）。",
-   "evidence": "web/e2e/vertical.spec.ts 第 57 例的注释",
+   "gap": "拒答路径不 seal 产物，final 没有 artifact_id（e2e 57 首跑发现；R4 的 64 题里 63 题 generative 各有一个 answer 产物，唯一 1 题拒答没有）。",
+   "evidence": "web/e2e/vertical.spec.ts 第 57 例的注释；subset/r4_summary.json（modes）",
    "next": "是否给拒答也出清单（证明「确实没找到」）待定。"
   },
   {

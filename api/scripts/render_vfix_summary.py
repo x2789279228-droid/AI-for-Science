@@ -36,7 +36,8 @@ STAGE3 = {
     "S7 readout guardrail 重放": ROUND / "s7_readout_guard" / "s7_readout_guard.json",
     "R2 e2e": ROUND / "e2e" / "e2e_result.json",
     "R3 compare 定向真跑": ROUND / "r3_compare" / "eval_compare_cells.json",
-    "R4 子集真跑": ROUND / "subset" / "eval_gold.json",
+    # R4 的数字读归档脚本压出来的 r4_summary.json（它与修前归档逐题对照）；完整存档在同目录 eval_gold.json
+    "R4 子集真跑": ROUND / "subset" / "r4_summary.json",
 }
 # 计划给的达标线（方针口径）。只用来渲染「过线 / 未达」；eval_gold 的门禁阈值一个都没动。
 LINES = {
@@ -268,17 +269,56 @@ def _numbers_section(d: dict) -> list[str]:
         lines += [(f"- **R2 e2e**：{ee.get('passed')} passed / {ee.get('failed')} failed / "
                   f"{ee.get('skipped')} skipped（{ee.get('existing')} 条既有 + {ee.get('added')} 条新增 "
                   f"`vertical.spec.ts`）。"), ""]
-    if not d["R4 子集真跑"]:
+    r4 = d["R4 子集真跑"]
+    if r4:
+        el = r4.get("elapsed_s") or {}
+        foc = r4.get("focus_guardrails_before_after") or {}
+        c_a, c_b = r4.get("conflicts_after") or {}, r4.get("conflicts_before_archive") or {}
+        nn_a, nn_b = (r4.get("number_not_in_evidence_after") or {},
+                      r4.get("number_not_in_evidence_before_archive") or {})
+        val = r4.get("evidence_validity") or {}
+        gates = r4.get("gates") or {}
+        rev = r4.get("conflicts_review") or {}
+        rows = r4.get("answer_conflict_review") or []
+        n_fa = sum(1 for x in rows if x.get("verdict") == "false_alarm")
+        n_td = sum(1 for x in rows if x.get("verdict") == "true_difference")
+        aq = r4.get("answer_quality_listed_only") or {}
+        cats = "、".join(f"{k} {v}" for k, v in (r4.get("by_category") or {}).items())
+        foc_s = "、".join(f"{k} {v.get('before_questions')}→{v.get('after_questions')} 题"
+                         for k, v in foc.items())
+        missed = rev.get("n_missed_true_after") or 0
+        missed_s = (f"；修后新回答里未被报出的已知真差异 {missed} 处"
+                    f"（模板不同，保守规则按设计不判；见 answer_conflict_review）" if missed else "")
+        lines += [
+            (f"- **R4 子集真跑**（{r4.get('n_questions')} 题：{cats}；修前归档同批 "
+             f"{r4.get('n_questions_archive')} 题，只取核心题库问答段）：证据"
+             f"{'有效' if val.get('valid') else '**无效**'}（rerank_degraded / timeout / llm_call_failed / "
+             f"graph_error 被标题数 {json.dumps(val.get('bad_guardrails'), ensure_ascii=False)}）· "
+             f"单题用时中位 {_x(el.get('median'))}s、最大 {_x(el.get('max'))}s · 门禁通过 "
+             f"{r4.get('gates_passed', sum(1 for v in gates.values() if v))}/{len(gates)}。"),
+            f"  - 同一批题上的护栏（被标题数，修前归档 → 修后）：{foc_s}。",
+            (f"  - 冲突对数（同一把尺子重放）：修前归档 {c_b.get('pairs')} 对 / {c_b.get('questions')} 题 → "
+             f"修后 {c_a.get('pairs')} 对 / {c_a.get('questions')} 题。修前归档被 `answer_conflict` 标的 "
+             f"{len(rows)} 题逐题核对：误报 {n_fa}、真差异 {n_td}{missed_s}（核对由模型会话完成，非人工）。"),
+            (f"  - `number_not_in_evidence`：修前归档 {nn_b.get('questions')} 题 / {nn_b.get('numbers')} 个 → "
+             f"修后 {nn_a.get('questions')} 题 / {nn_a.get('numbers')} 个；`readout_guardrail` 修后 "
+             f"{len(r4.get('readout_guardrail_questions_after') or [])} 题。"),
+            (f"  - 回答质量（判卷器未校准，仅列示）：correct_judged 修前 "
+             f"{json.dumps(aq.get('correct_judged_before_archive'), ensure_ascii=False)} → 修后 "
+             f"{json.dumps(aq.get('correct_judged_after'), ensure_ascii=False)}。"),
+            "",
+        ]
+    else:
         lines += [("- **R4 子集真跑**：未执行——另一个会话的全量评测一直在跑，按计划不同时跑两份；"
-                  "修后各护栏在新回答上的触发数没有数字。"), ""]
+                   "修后各护栏在新回答上的触发数没有数字。"), ""]
     return lines
 
 
 def _verdict_section(d: dict) -> list[str]:
     """每条金标线一个判定；过线 / 未达由数字对计划线算出，不手写结论数字。"""
     lines = ["## 5. 判定", ""]
-    lines.append("- 阶段 1 五项修复（F1–F5）已实现并各带单测；接手后另修 F6（记忆引导语剥离）与 "
-                 "F7（`AgentState` 声明 final 超集字段），见 git log。")
+    lines.append("- 阶段 1 五项修复（F1–F5）已实现并各带单测；接手后另修 F6（记忆引导语剥离）、"
+                 "F7（`AgentState` 声明 final 超集字段）与 F8（表格前缀剥离对无合成头文本保持旧行为），见 git log。")
     g1 = d["G1 conflicts"]
     if g1:
         oa = (g1.get("after") or {}).get("overall") or {}
@@ -337,7 +377,28 @@ def _verdict_section(d: dict) -> list[str]:
         lines.append(f"- R2 e2e：{ee.get('passed')} passed / {ee.get('failed')} failed / "
                      f"{ee.get('skipped')} skipped → {'达标' if ok else '未达标'}"
                      f"（{ee.get('existing')} 条既有全过 + {ee.get('added')} 条新增）。")
-    if not d["R4 子集真跑"]:
+    r4 = d["R4 子集真跑"]
+    if r4:
+        val = r4.get("evidence_validity") or {}
+        gates = r4.get("gates") or {}
+        foc = r4.get("focus_guardrails_before_after") or {}
+        rev = r4.get("conflicts_review") or {}
+        rows = r4.get("answer_conflict_review") or []
+        n_fa = sum(1 for x in rows if x.get("verdict") == "false_alarm")
+        n_td = sum(1 for x in rows if x.get("verdict") == "true_difference")
+        ac = foc.get("answer_conflict") or {}
+        nn = foc.get("number_not_in_evidence") or {}
+        lines.append(f"- R4 子集真跑：{r4.get('n_questions')} 题跑完，证据"
+                     f"{'有效' if val.get('valid') else '**无效**（出现 rerank_degraded / timeout / llm_call_failed，不能当证据）'}"
+                     f"；门禁通过 {r4.get('gates_passed')} / {len(gates)}。"
+                     f"`answer_conflict` 被标题数 {ac.get('before_questions')} → {ac.get('after_questions')}"
+                     f"——修前的 {len(rows)} 题里 {n_fa} 题是误报（已清掉）、{n_td} 题是真差异"
+                     f"{('，修后新回答里未被报出（G1 召回缺口的真实一例）') if rev.get('n_missed_true_after') else ''}；"
+                     f"`number_not_in_evidence` 被标题数 {nn.get('before_questions')} → {nn.get('after_questions')}；"
+                     f"`readout_guardrail` 修后 {len(r4.get('readout_guardrail_questions_after') or [])} 题；"
+                     f"`memory_conflict` 默认关且评测不带记忆，"
+                     f"{(foc.get('memory_conflict') or {}).get('after_questions')} 题。")
+    else:
         lines.append("- R4 子集真跑：**未做**（另一个会话的全量评测一直在跑）——修后 `answer_conflict` / "
                      "`memory_conflict` / `number_not_in_evidence` / `readout_guardrail` 在新回答上的触发数没有数字。")
     lines += ["- 门禁阈值未改；`docs/acceptance/eval-spec.md` 未编辑（待同步条目见 HANDOFF.md）。", ""]
