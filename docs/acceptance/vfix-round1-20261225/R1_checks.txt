@@ -24,3 +24,72 @@ R1 静态与单测（2026-12-25 07:4x，worktree 分支 fix/vertical-round1-2026
    变更: config.json 增加 answer_conflict_detect / memory_conflict_detect /
    translation_fidelity_check 三个开关字段；import_surface.json 增加 responder 测试导入面
    app.agents.nodes.responder 与字符串引用 app.rag.sufficiency.detect_conflicts。
+
+
+======================================================================
+接手复跑（2026-12-25 09:2x–09:5x，分支 fix/vertical-round1-20261225，HEAD 含 F6/F7 与 G1–G5）
+======================================================================
+
+1) ruff:  ruff check app scripts tests
+   → All checks passed!
+
+2) tsc:   cd web && ./node_modules/.bin/tsc --noEmit
+   → exit 0（含新增 e2e/vertical.spec.ts 与 AnswerParts.tsx 改动）
+
+3) vitest: cd web && node "$(node -e "console.log(require('fs').realpathSync('node_modules/vitest'))")"/vitest.mjs run
+   → 234 passed (234)
+   注意：不能用 ./node_modules/.bin/vitest 直接跑——worktree 的 web/node_modules 是指向主仓库的目录联接，
+   经联接路径与真实路径各加载一份 vitest/React，报「Vitest failed to find the current suite」，
+   加 NODE_OPTIONS=--preserve-symlinks 又会变成两份 React（Invalid hook call，170 失败）。
+   从 vitest 的真实路径启动才是一份实例。这是联接环境的坑，不是代码回归。
+
+4) 全量 pytest: python -X utf8 -m pytest -q
+   → 2 failed, 1486 passed, 4 skipped in 438.02s (0:07:18)
+   - tests/test_verify_goldset.py::test_goldset_real_passes：环境夹具缺失（worktree 无 data-real/docir），同夜轮。
+   - tests/contract/test_import_surface_contract.py::test_import_surface_matches_baseline：
+     S2 给 eval_claims.py 加的跨进程 ID 稳定性检查里有一段 -c 程序串，含 "app.rag.claims.extract"，
+     契约扫描多出 1 个 string_refs（21→22）。已 GOLDEN_REGEN=1 再生并人工 diff（只有这一处差异），
+     再跑 tests/contract → 25 passed。
+
+5) 金标静态自检: python scripts/verify_goldset_vfix.py → 全部通过
+
+6) 本轮新增测试
+   - tests/test_agents.py::test_full_graph_final_carries_superset_fields（去掉 F7 的 AgentState 声明即红）
+   - tests/test_memory_conflict.py::test_first_person_leadin_is_stripped / test_leadin_strip_does_not_rewrite_polarity_or_content
+   - tests/test_verification_bus.py::test_seal_deterministic_manifest（S2 改真，注入时间戳即红）
+
+
+终版复跑（2026-12-25 10:21–10:27，分支 fix/vertical-round1-20261225，含 F8 与 known_gaps 带回）
+
+0) web 侧自 09:5x 之后没有改动（tsc exit 0 / vitest 234 passed 仍然有效），未重跑。
+
+1) ruff:  ruff check app scripts tests
+   → All checks passed!
+
+2) 全量 pytest: python -X utf8 -m pytest -q
+   → 1 failed, 1492 passed, 4 skipped, 1 warning in 334.37s (0:05:34)
+   - tests/test_verify_goldset.py::test_goldset_real_passes：环境夹具缺失（worktree 无 data-real/docir），
+     与夜轮、接手复跑同一处；R4 把 data-real 复制进 worktree 后可过。
+   - 接手复跑里的第二处失败（契约金样）已随金样再生转绿。
+   - 比接手复跑多 5 个通过 = 终版新增的 5 个测试：
+     tests/test_table_cell_anchor.py::test_strip_keeps_text_without_synthetic_header /
+       ::test_strip_header_after_leading_blank_lines（F8）
+     tests/test_eval_vfix_replay.py × 3（重跑重放不冲掉 after.json 的 known_gaps）
+
+3) F8 变异检查: 换回 HEAD（221738d7）的 tables.py 跑两个新测试
+   → test_strip_keeps_text_without_synthetic_header 变红（1 failed, 1 passed）；
+     test_strip_header_after_leading_blank_lines 在旧代码上也过（旧代码靠「丢掉整个头部区域」碰巧正确），
+     它只做回归护栏，不算「修前会错」的样例。恢复后 tests/test_table_cell_anchor.py 15 passed。
+
+4) 合并前对照: 另一个会话在主工作区未提交的 tests/test_table_cell_anchor.py（8 例，含它新增的
+   test_strip_multiline_table_head）拷到临时目录，对本分支的 tables.py 跑
+   → 8 passed。对方的测试在本分支实现上全过。
+
+5) F8 对已登记数字的影响: eval_cell_anchor.py 重跑，rows / mismatches / 各项比率与已提交的
+   g2_cell_anchor/eval_cell_anchor.json 逐项相同（金标块都以 [表格 开头，不走改动到的分支）。
+
+6) 金标静态自检（终版）: python scripts/verify_goldset_vfix.py
+   → 全部通过（5 个金标：条数、标签取值、正负例数量、引用的 chunk / 表 / 块存在）
+
+7) 契约金样: tests/contract 25 passed；import_surface.json 相对 HEAD 的差异只有
+   n_string_refs 21→22（+ app.rag.claims.extract），已人工核对。

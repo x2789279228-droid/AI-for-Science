@@ -92,5 +92,78 @@
   },
   "claims_with_unverified_numbers_after_judge": 46,
   "unverified_number_tokens_after_judge": 54
- }
+ },
+ "known_gaps": [
+  {
+   "id": "G1-recall",
+   "area": "V3/V2 冲突规则",
+   "gap": "保守规则精确率 1.0 但召回 0.125（G1 金标 74 对、24 真冲突只抓 3；模板不同的 21 个全漏）；方针线 R≥0.75 未达。",
+   "evidence": "g1_conflicts/eval_conflicts.json",
+   "next": "需要 LLM 语义冲突档或模板归一；本轮按计划不调规则凑线。"
+  },
+  {
+   "id": "G2-cell",
+   "area": "V7 表格格子定位",
+   "gap": "行列全对 3/32（列对 20/32、行对 8/32）；方针线 ≥0.90 未达。find_cell 取「表头列里第一个有值的行」：二级表头被当成第 0 行，不同模型的行无法区分。",
+   "evidence": "g2_cell_anchor/eval_cell_anchor.json；r3_compare/eval_compare_cells.json（两个 compare 表格块的 cell quote 都是表头行文本）",
+   "next": "行选择改为匹配行标签（模型名/配置名），并跳过二级表头；用 goldset_cell_anchor 做前后对照。"
+  },
+  {
+   "id": "G3-fidelity",
+   "area": "V9 译文保真检查",
+   "gap": "F3 修前→修后（同一批 50 块真实译文 + 扰动集）：删否定检出 0/7 → 3/7、删专名检出 10/22 → 21/22；代价是正常译文上的警告误报 27 → 51 条（专名 18→37、否定 0→5、数值 9→9），51 条没有一条是真的。方针线「警告精确率 ≥0.80、召回 ≥0.70」未达。",
+   "evidence": "g3a_translation_block/eval_translation_block.json（per_fact / perturbed / before_F3）",
+   "next": "误报主因：首字母大写的普通词（Conference/Learning/This）算专名、LaTeX 残留引用与上标写法算数字、中文数字不识别。警告只落库不阻断；精确率修好之前，不要把阅读器的「待核对」小标（O2）挂上去。"
+  },
+  {
+   "id": "G4-memory",
+   "area": "V8 记忆冲突",
+   "gap": "P 1.0（过线）、R 0.54：改述类冲突漏报；一肯一否且数值不同的对（mc20-1）被极性门控放过。",
+   "evidence": "g4_memory_conflict/eval_memory_conflict.json",
+   "next": "与 G1 同因；memory_conflict_detect 是否默认开待你定。"
+  },
+  {
+   "id": "R3-compare-ok",
+   "area": "对比题门禁",
+   "gap": "cell_quote_provenance 1.0（过线，修前 0.80）；compare 5 个门禁里 compare_ok 未过：层数/参数量题的 BERT 格，答案与引文里没有 Base/Large 版本词。",
+   "evidence": "r3_compare/eval_compare_cells.json",
+   "next": "与 find_cell 取到表头行同源（见 G2-cell）。"
+  },
+  {
+   "id": "R4-not-run",
+   "area": "真跑",
+   "gap": "R4 子集真跑未执行：另一个会话的全量评测（07:54 起的 eval_gold --profile full）一直在跑，按计划不同时跑两份。",
+   "evidence": "HANDOFF.md §4",
+   "next": "对方跑完后按计划 §7 的命令补跑（provider 域名进 NO_PROXY；并发发题前先把 checkpointer 单例建好）。"
+  },
+  {
+   "id": "S2-sufficiency-degenerate",
+   "area": "V5 充分性判定",
+   "gap": "sufficiency 模块对归档 138 题全部输出 sufficient，acc 0.884 等于恒判 sufficient 的基线，无判别力；eval_sufficiency 现在 acc_pass=false（S2 之前这个检查恒过）。",
+   "evidence": "sufficiency/eval_sufficiency.json",
+   "next": "模块决策层改造不在本轮；30 题充分性金标轮待做。"
+  },
+  {
+   "id": "checkpointer-race",
+   "area": "主线既有",
+   "gap": "进程首批并发请求时 checkpointer.get_saver() 单例创建不加锁，后到的请求立刻 database is locked（R3 首跑 3 题里 2 题因此失败）。",
+   "evidence": "_vfix_tmp/r3.log（已清理）；eval_compare_cells.py 里的预热注释",
+   "next": "get_saver() 加锁；不在本轮范围。"
+  },
+  {
+   "id": "abstain-no-artifact",
+   "area": "V1 校验总线",
+   "gap": "拒答路径不 seal 产物，final 没有 artifact_id（e2e 57 首跑发现）。",
+   "evidence": "web/e2e/vertical.spec.ts 第 57 例的注释",
+   "next": "是否给拒答也出清单（证明「确实没找到」）待定。"
+  },
+  {
+   "id": "dev-db-stale-translations",
+   "area": "开发库脏数据",
+   "gap": "dev 库 translations 有 119 行残留译文（块 id 或原文已变，src_hash 不命中）；缓存校验会拒绝它们，不影响阅读器。",
+   "evidence": "G3 金标构建时统计：939 行里 820 行 src_hash 命中",
+   "next": "跑一次文献重入库的清理即可。"
+  }
+ ],
+ "known_gaps_source": "修复一轮接手（2026-12-25）按各评测 JSON 登记；数字均来自同目录评测产物"
 }
