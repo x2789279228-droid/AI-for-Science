@@ -29,7 +29,7 @@
 | 全量 pytest | 1540 passed / 4 skipped | 1548 passed / 4 skipped（另加 test_verify_goldset 6 passed） | `pytest_round3.log`、`R1_checks_round3.txt` |
 | vitest | 32 files / 234 tests | 34 files / 245 tests | `R1_checks_round3.txt` |
 | e2e | 54 passed / 0 failed / 0 skipped | **56 passed / 0 failed / 0 skipped**（4.2 分钟，含新增 #58/#59） | `e2e/e2e_result_round3.json` |
-| 新增单测 | — | Python +15（V7 7 + O2 2 + O3 6）；vitest +11（O2 6 + O1 5）；e2e +2（#58、#59） | 见 §3 |
+| 新增单测 | — | Python +14（V7 7 + O2 2 + O3 5）；vitest +11（O2 6 + O1 5）；e2e +2（#58、#59） | 见 §3 |
 | O2 阅读器「待核对」小标 | 无 | 只在 fidelity_ok=false 时出现；旧行 null 不显示 | `vertical.spec.ts` #58 |
 | O1 V6 写作页 | 无 | 提纲 → 确认起草 / 续跑 → 每节状态与覆盖 → 导出 MD | `vertical.spec.ts` #59 |
 | O3 translation / memory_brief 轻量契约 | 未接 | 每块译文 / 每次简报一行 artifacts（claims=[]） | `tests/test_verification_bus.py` |
@@ -42,7 +42,7 @@
 |---|---|---|---|
 | O1 | V6 写作页前端：提纲确认 → 起草 → 每节状态与覆盖 → 导出 MD | **达标** | `web/app/copilot/page.tsx`（`data-testid=writing-v6` / `writing-plan` / `writing-confirm-draft` / `writing-resume` / `writing-section`）· `web/features/copilot/useWritingV6.ts` · `use-writing-v6.test.ts` 5 例 · `vertical.spec.ts` #59（拦桩走完整流程并拿到 `draft.md` 下载） |
 | O2 | V9 阅读器「待核对」小标（读 translation 接口 `fidelity_ok`） | **达标** | `api/app/translate.py`（`on_fidelity` / `_fidelity_from_row`）· `translate_routes.py`（`t_delta` 带字段）· `web/features/reader/fidelity.ts` · `Panes.tsx` / `Overlays.tsx` / `export-doc.ts`（三处展示 + 导出报告）· `test_translate_fidelity.py` +2 · `fidelity.test.ts` 4 例 · `use-reader-translate.test.ts` +1 · `pure.test.ts` +1 · `vertical.spec.ts` #58（只给 `fidelity_ok=false` 的块出小标） |
-| O3 | V1 轻量契约：translation / memory_brief 两类产物 seal（保真标志 / M# 引用，不套 claim） | **达标** | `api/app/verification/light.py` · `translate.py`（每块 seal + `stats.artifact_ids`）· `memory_routes.py` / `services/chat.py`（简报 seal + `artifact_id`）· `test_verification_bus.py` +6（含真实路径每块一行 / brief 路由一行 / 确定性 / 不写 claims 表）· 契约金样 `import_surface.json` +1 行（`app.verification.light`，n_imports 85→86） |
+| O3 | V1 轻量契约：translation / memory_brief 两类产物 seal（保真标志 / M# 引用，不套 claim） | **达标** | `api/app/verification/light.py` · `translate.py`（每块 seal + `stats.artifact_ids`）· `memory_routes.py` / `services/chat.py`（简报 seal + `artifact_id`）· `test_verification_bus.py` +5（含真实路径每块一行 / brief 路由一行 / 确定性 / 不写 claims 表）· 契约金样 `import_surface.json` +1 行（`app.verification.light`，n_imports 85→86） |
 | O4 | V4 收尾（二轮已做） | **达标（二轮）** | 提交 `1fc6afee` |
 
 ### 三轮 V7 表格定位的判定

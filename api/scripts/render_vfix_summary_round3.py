@@ -82,7 +82,7 @@ def _phase5() -> list[str]:
         "`tests/test_translate_fidelity.py` +2 · `features/reader/__tests__/fidelity.test.ts` 4 例 · e2e #58 |"),
         ("| O3 | V1 轻量契约：translation / memory_brief 两类产物 seal（保真标志 / M# 引用，不套 claim） | **已做** | "
         "`api/app/verification/light.py` · `translate.py`（每块 seal）· `memory_routes.py` / `services/chat.py`（简报 seal）· "
-        "`tests/test_verification_bus.py` +6 · 契约金样 `import_surface.json` +1 行（`app.verification.light`） |"),
+        "`tests/test_verification_bus.py` +5 · 契约金样 `import_surface.json` +1 行（`app.verification.light`） |"),
         ("| O4 | V4 收尾（emit_failure/emit_recover 接线 + eval_trace 口径） | **已做（二轮）** | 提交 `1fc6afee`，"
         "`tests/test_trace_eval_events.py` |"),
         "",

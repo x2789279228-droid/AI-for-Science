@@ -1,6 +1,6 @@
 # 纵向拓展修复三轮 · SUMMARY（脚本渲染，数字不手写）
 
-- 生成时间：2026-12-25 20:13:37
+- 生成时间：2026-12-25 20:16:21
 - 渲染器：`api/scripts/render_vfix_summary_round3.py`；一轮 / 二轮的数字在 `SUMMARY.md` / `SUMMARY-round2.md`
 - 输入：`g2_cell_anchor/eval_cell_anchor_round3.json`、`g2_cell_anchor/eval_holdout_round3.json`（缺失如实标「未生成」）
 - 金标是模型标注（非人工）
@@ -22,7 +22,7 @@
 |---|---|---|---|
 | O1 | V6 写作页前端：提纲确认 → 起草 → 每节状态与覆盖 → 导出 MD | **已做** | `web/app/copilot/page.tsx`（V6 卡）· `web/features/copilot/useWritingV6.ts` · `web/features/copilot/__tests__/use-writing-v6.test.ts` 5 例 · e2e `vertical.spec.ts` #59 |
 | O2 | V9 阅读器「待核对」小标（读 translation 接口 fidelity_ok） | **已做** | `api/app/translate.py`（on_fidelity / _fidelity_from_row）· `api/app/api_routes/translate_routes.py`（t_delta 带字段）· `web/features/reader/fidelity.ts` · `Panes.tsx` / `Overlays.tsx` / `export-doc.ts`（三处展示 + 导出报告）· `tests/test_translate_fidelity.py` +2 · `features/reader/__tests__/fidelity.test.ts` 4 例 · e2e #58 |
-| O3 | V1 轻量契约：translation / memory_brief 两类产物 seal（保真标志 / M# 引用，不套 claim） | **已做** | `api/app/verification/light.py` · `translate.py`（每块 seal）· `memory_routes.py` / `services/chat.py`（简报 seal）· `tests/test_verification_bus.py` +6 · 契约金样 `import_surface.json` +1 行（`app.verification.light`） |
+| O3 | V1 轻量契约：translation / memory_brief 两类产物 seal（保真标志 / M# 引用，不套 claim） | **已做** | `api/app/verification/light.py` · `translate.py`（每块 seal）· `memory_routes.py` / `services/chat.py`（简报 seal）· `tests/test_verification_bus.py` +5 · 契约金样 `import_surface.json` +1 行（`app.verification.light`） |
 | O4 | V4 收尾（emit_failure/emit_recover 接线 + eval_trace 口径） | **已做（二轮）** | 提交 `1fc6afee`，`tests/test_trace_eval_events.py` |
 
 口径：O1–O3 的验收是单测 / tsc / vitest / e2e / 契约金样（无真跑 LLM 数字）。O1 的写作页流程与后端 V6 契约对齐（`/api/copilot/writing/plan` · `/draft` · `/resume`）；O2 的「待核对」只在 `fidelity_ok === false`（high 级警告）时出现，旧行 / 开关关（null）不显示；O3 的两类产物 claims=[]，不写 claims 表。
