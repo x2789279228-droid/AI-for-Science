@@ -76,3 +76,27 @@ def test_cross_entity_is_not_conflict():
     evs = [_ev("文献笔记：方法 B 的批大小为 256", origin="literature", eid="M2")]
     claims = [_claim("RoBERTa 的批大小为 8K", eid="E2")]
     assert detect_memory_conflicts(evs, claims) == []
+
+
+def test_first_person_leadin_is_stripped():
+    """F6（修复一轮）：记忆是从用户原话抽的，几乎都是「我记录 / 我假设 / 我测得」口吻。
+    引导语不剥掉，保守版规则（模板完全相同）对真实记忆永远命不中——G4 金标 13 个
+    真冲突检出 0 就是这个原因。"""
+    evs = [_ev("我记录 Transformer 在 WMT14 英德上的 BLEU 为 28.4。")]
+    claims = [_claim("Transformer 在 WMT14 英德上的 BLEU 为 27.1。")]
+    out = detect_memory_conflicts(evs, claims)
+    assert len(out) == 1 and out[0]["relation"] == "contradicts"
+    # 标签 + 引导语叠加
+    evs2 = [_ev("实验记录：我测得推荐模型单次推理延迟为 250 毫秒。")]
+    claims2 = [_claim("推荐模型单次推理延迟为 300 毫秒。")]
+    assert len(detect_memory_conflicts(evs2, claims2)) == 1
+
+
+def test_leadin_strip_does_not_rewrite_polarity_or_content():
+    from app.memory.conflict import _label_strip
+
+    assert _label_strip("我不认为 dropout 有用") == "我不认为 dropout 有用"   # 否定不动
+    assert _label_strip("我用 8 卡训练了 12 小时") == "我用 8 卡训练了 12 小时"  # 非引导动词不动
+    assert _label_strip("我记录方法 A 准确率为 82%") == "方法 A 准确率为 82%"
+    assert _label_strip("我们发现，批大小不影响收敛。") == "批大小不影响收敛。"
+    assert _label_strip("方法 A 准确率为 82%") == "方法 A 准确率为 82%"

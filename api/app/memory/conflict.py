@@ -74,16 +74,28 @@ def combinations_bucket(evs: list[dict], cls: list[dict]):
 
 
 _LABEL_RE = None  # 延迟编译（模块级正则编译一次复用）
+_LEADIN_RE = None
 
 
 def _label_strip(content: str) -> str:
-    """剥记忆内容开头的短标签段（如「我的实验记录：」「假设：」）——标签是记录
-    组织方式不是论断本体，参与相似度会稀释阈值（实测「方法A 82% vs 论文 88.55%」
-    因前缀掉到 0.8 线下）。只剥首段 ≤12 字且带冒号的引导段。"""
-    global _LABEL_RE
+    """剥记忆内容开头不属于论断本体的引导语（修复一轮 F6 补第一人称引导）：
+    1. 短标签段：「我的实验记录：」「假设：」——首段 ≤12 字且带冒号；
+    2. 第一人称引导语：「我记录 / 我假设 / 我测得 / 我们发现 …」——记忆是从用户原话抽的，
+       几乎都是第一人称口吻；不剥的话保守版规则（模板完全相同）对真实记忆永远命不中
+       （G4 金标：13 个真冲突检出 0）。只剥「人称 + 引导动词」，不碰否定：「我不认为 X」
+       原样保留，极性不被改写。两类可以叠着出现（「实验记录：我测得 …」）。"""
+    global _LABEL_RE, _LEADIN_RE
     if _LABEL_RE is None:
-        _LABEL_RE = re.compile(r"^[^：:]{1,12}[：:][ 	]*")
-    return _LABEL_RE.sub("", str(content or ""), count=1)
+        _LABEL_RE = re.compile(r"^[^：:]{1,12}[：:][ \t]*")
+    if _LEADIN_RE is None:
+        _LEADIN_RE = re.compile(
+            r"^(?:我们|我俩|咱们|我)\s*(?:假设|猜想|推测|猜测|认为|相信|记得|记录|记下|发现|注意到|"
+            r"观察到|测得|测出|实测|估计|预估|预期|打算|计划|决定|听说|读到|看到|了解到|确认|"
+            r"验证了|证明了)(?:过|了|到)?\s*[，,：:]?\s*")
+    out = str(content or "")
+    for strip in (_LABEL_RE, _LEADIN_RE, _LABEL_RE):
+        out = strip.sub("", out, count=1)
+    return out
 
 
 def _share_subject(norm_a: str, norm_b: str) -> bool:
