@@ -106,7 +106,9 @@ Content-Type: application/json
 # paper_ids 缺省 = 全库 active（按 doc_mode 过滤；>8 篇截断为前 8 并发 guardrail:paper_cap 事件）
 # agent: 专业模式 auto|reader|compare|graph|writer|viz；普通模式 auto|reader|compare|viz
 # doc_mode: paper（学术文献）| general（普通文档）——混选两类文档 400；空问题（空白）400
-#   （空输入不进执行链、不产生失败轨迹；agent 越出模式白名单同样 400）
+#   （空输入不进执行链、不产生失败轨迹；agent 超出模式白名单同样 400）
+# eval_run（可选，默认 false）：评测/跑批请求——artifacts 照写、证据清单照发，但 claims 不入 V2 图谱
+#   （显式标记，不靠 thread_id 前缀猜；修复一轮 F5）
 ```
 
 事件流（协议 v1.1，向后兼容；`trace` 起为节点卡时间线，`plan/tool_call/tool_result/evidence/verifier` 为 Trace 增量）：
@@ -130,6 +132,9 @@ event: done        → {}
 ```
 
 - 引用格式 **`[E#]`**（Evidence Pack 显式编号，多论文自动分配 P1/P2 代号）；引用后验校验失败会剔除无效锚点并记 guardrail
+- `final` 的**超集字段**（旧调用方可忽略，不出现即表示本次没有）：`artifact_id`（V1 证据清单，`VERIFICATION_MANIFEST=0` 时不发）；
+  `conflicts` / `sufficiency`（V3，开关 `ANSWER_CONFLICT_DETECT`）；`memory_conflicts`（V8，开关 `MEMORY_CONFLICT_DETECT`，默认关）。
+  对应护栏字符串：`answer_conflict:n`、`memory_conflict:n`、`readout_guardrail:n`（V7）、`number_not_in_evidence`
 - `mode=extractive`：无可用 LLM 时降级为原文摘录（逐句仍挂锚点）
 - 断点续跑：仅**真实可恢复中断**（图级异常且 checkpoint 已落盘）标 `final.resumable=true`，
   `POST /api/chat/{thread_id}/resume` 从 checkpoint 续跑（SSE 同协议）；健康报告将其单列为
@@ -247,13 +252,28 @@ event: done        → {}
 - `GET /api/claims/{claim_id}` — 论断节点详情（论断 + 证据链[稳定 chunk_id] + contradicts/replicates 边 + 近似合并 alias 账本）；404 语义。
 - `GET /api/claims?paper_id=&q=&limit=` — 论断清单（last_seen 倒序）。
 - `GET /api/claims/conflicts?limit=` — 冲突面（规则口径，relation_source=rule 如实标）。
-- 沉淀：answer 产物校验完成后经 V1 总线 hook 入图（`CLAIMS_GRAPH` 默认开；评测跑批与骨架产物不入图）。**图谱只做展示/审计/冲突分析，不进检索通道**。
+- 沉淀：answer 产物校验完成后经 V1 总线 hook 入图（`CLAIMS_GRAPH` 默认开；**评测跑批**由请求显式带 `eval_run=true` 标出、不入图，骨架产物同样不入图）。**图谱只做展示/审计/冲突分析，不进检索通道**。
 
 ## 充分性与冲突（V3，2026-12-24，docs/acceptance/v3-sufficiency-20261224/）
 
 - final 事件超集新增 `sufficiency`（多跳题：verdict=sufficient|partial|insufficient + covered/missing/confidence；单跳题不下发）与 `conflicts`（回答内 claims 数值冲突对：双方论断文本+证据 eid/chunk_id/page 定位 + confidence + source=rule）。
 - 冲突检测为确定性规则（复用 V2 rule_relation）；LLM 语义冲突档未启用。前端徽标「文献不一致 ×n（并列呈现，未取一边）」「充分性 partial · 覆盖 x/y 面」。
 - qa.yaml 2.6.0 规则 3.5：证据间数值/结论冲突并列双方与各自 [E#] 出处，不得静默取一边；发表时间先后导致的新旧差异不算冲突。
+- **冲突规则口径（修复一轮 F1，2026-12-25）**：只有两条论断**模板完全相同**（数值换成 `#` 后逐字一样）且**恰好一个数值位不同**才判 `contradicts`；极性不同（一肯一否）直接不判。旧行为是「数值剥除相似度 ≥0.70」——G1 金标 74 对上误报 43 对（P 0.295），新规则 P 1.0 / R 0.125（改述类冲突抓不到，见 `../acceptance/vfix-round1-20261225/g1_conflicts/`）。开关 `ANSWER_CONFLICT_DETECT`（默认开）。
+
+## Agent 轨迹评测与自愈（V4，2026-12-24，docs/acceptance/v4-trace-20261224/）
+
+- 协议事件超集新增 `failure`（在 `retrieval_miss` / `tool_error` / `format_invalid` 三个产生点即发）与 `recover`（kind / strategy / route 对账）；只加 kind 与字段，不改既有事件顺序。TracePanel 顶部显示每轮工具统计（调用 / 失败 / 失败分类 / 恢复）。
+- `api/scripts/goldset_trace.json`（28 条任务：question / paper_ids / agent / expected_tools / forbidden_tools / max_calls / expected_args / recovery_expected；单人标注，`annotators=1` 如实）+ `verify_trace_goldset.py`（期望工具在注册表内、参数合法、`max_calls ≥ len(expected_tools)`）。
+- `api/scripts/eval_trace.py`：进程内 runner 读全事件流（不受 trace_store 2000 条截断影响），算 tool P/R/F1（micro）、first-tool accuracy、unnecessary call rate、forbidden 违规、arg accuracy、recovery rate、p50/p95 调用数与耗时；`--fast` 用缓存 trace 重算（0 次 LLM，数字逐项一致）。
+- 基线（真实 LLM）：tool F1 0.835、first-tool 0.857、unnecessary 0.25、recovery 0.833。单变量改进（github_repro 工具描述）后目标场景 recall 0.5 → 1.0，全集 F1 +0.007——**未达「+≥0.05 或无效调用 −≥20%」线**，如实记未达。
+
+## 独立判卷与校准（V5，2026-12-24，docs/acceptance/v5-calibration-20261224/）
+
+- 校准集重建：`docs/acceptance/eval-calibration/{items,key,labels}.*`，论断按 supported / needs_check / absent|unsupported 各 20 层内打散，回答负例先抽满；`build_calibration_set.py`。
+- `eval_kappa.py` 防伪：模型预标不再与判卷器自对拍（旧代码恒产出假 κ=1）；报告带 prevalence；跨家族第二标注源对拍 `cross_family_pairs`。
+- 现状：跨家族 κ=0.716（论断类，n=59）只证明判定稳定；**人工标注 0 条，判卷器不进门禁**，`labels.csv` 留空不伪造。风险-覆盖 `eval_risk_coverage.py`（AURC 0.906 vs 随机 0.778，真值为模型预标，仅参考）。
+- 待人工填写的标注表：`docs/acceptance/vfix-round1-20261225/human_labels_v5.csv`（60 条论断，只含 id / 论断 / 证据；口径见同目录 `human_labels_v5_RUBRIC.md`）。
 
 ## 可验证写作（V6，2026-12-24，docs/acceptance/v6-writing-20261224/）
 
@@ -267,17 +287,22 @@ event: done        → {}
 - compare_table 格级字段超集：表格格 quote 改为**原表行文本**（剥 `[表格 t…]` 合成前缀），新增 `cell_row`/`cell_col`/`cell_text` 溯源；表头无命中回退表体并标 `cell_anchor_fallback`。
 - final.anchors 表格锚点透传 cell 字段（前端 cell 高亮数据面就位）。
 - final.guardrails 新增 `readout_guardrail:n`：图说明（VLM 读数）中的数字未经图注/正文佐证进入答案时触发，相关论断降 needs_check（`unverified_readout` 字段）。纯规则零 LLM；**不做视觉检索**。
+- 修复一轮 F2（2026-12-25）：合成前缀的剥离改为「`[表格 …]` 到表头行最后一个 `]`」（跨行表头此前只剥到第一个 `]`，残片留在表头里导致表头列匹配不上）；`find_cell` 的中文维度同义词表补全。
+- **格子定位的实测形态（修复一轮 G2，`../acceptance/vfix-round1-20261225/g2_cell_anchor/`）**：32 条「表格块 + 提问维度 + 期望格」金标上，列对 20/32、行对 8/32、**行列全对 3/32**。`find_cell` 按特征词匹配表头**列**后取该列**第一个有值的数据行**——它区分列、不区分行，行是不同模型的表只要问的不是第一行就取错。`cell_row/cell_col` 应按「列大致可信、行不可信」来读。
 
 ## 译文保真（V9，2026-12-24，docs/acceptance/v9-translation-20261224/）
 
 - 翻译流水内嵌保真检查（纯规则零 LLM ≤20ms/块）：数字多重集/否定出现性/实体集合/引用计数/术语覆盖 → warnings + fidelity_ok；**警告不阻断交付**（format_ok 仍只管占位符）；引用标记 `[n]` 数字排除在数字比对外（引用计数单独查）。
 - translations 表迁移 +fidelity_json/fidelity_ok/alignment_json（幂等；旧行 NULL=未测）。
+- 读侧（`cached_translations` 等返回的每块字典）字段：`text` / `format_ok` 之外新增 `fidelity_ok`（布尔；有 high 级警告为 false；未测或旧行为 null）与 `fidelity_warnings`（`[{code, detail, severity}]` 或 null）。code 取值：`number_missing` / `number_extra` / `negation_drop` / `negation_extra` / `entity_missing` / `citation_count` / `term_missing`。
+- 开关 `TRANSLATION_FIDELITY_CHECK`（默认开；0 = 不算保真/对齐、三列保持 NULL）。
+- **保真检查的实测形态（修复一轮 G3a，`../acceptance/vfix-round1-20261225/g3a_translation_block/`）**：删数字 / 改数字检出 0.92、换掉专名 0.96、删否定 0.43；但正常译文上 `entity_missing` 误报 37/50（多是 Conference / Learning / URL 这类首字母大写词）、数值误报 9/50（LaTeX 残留的引用、上标写法），整数写成中文数字误报 0.89。`fidelity_ok=false` 只看 high 级（数字丢失 / 否定丢失 / 强专名丢失），在 50 个正常块上有 20 块为 false——**警告只供「待核对」标注，不代表译文有错**。
 - 句级对齐 `align_sentences`（顺序贪心不强行 1:1，unmatched_src/dst + confidence）与 `check_term_consistency`（术语覆盖率，缺术语≠错误）供阅读器「待核对」标注。
 
 ## 记忆冲突治理（V8，2026-12-24，docs/acceptance/v8-memory-conflict-20261224/）
 
 - final 事件超集新增 `memory_conflicts`：时间线记忆×论文论断的确定性冲突对（双方文本+M#/E#+chunk_id/page 定位+事件时间戳+origin）；guardrail `memory_conflict:n`。
-- 检测为确定性规则（同主体粗筛 + V2 rule_relation 记忆域阈值 0.70）；LLM 语义档未启用。前端「记忆与论文不一致 ×n」徽标并列双方。
+- 检测为确定性规则：记忆文本先剥引导语（冒号标签 + **第一人称引导**「我记录 / 我假设 / 我测得…」，修复一轮 F6——记忆是从用户原话抽的，不剥的话规则对真实记忆永远命不中），再走与 V3 相同的保守规则（模板完全相同 + 恰好一个数值位不同）。G4 合成金标 28 案 84 对：P 1.0 / R 0.54。开关 `MEMORY_CONFLICT_DETECT`（**默认关**）。前端「记忆与论文不一致 ×n」徽标并列双方。
 - qa.yaml 2.7.0：记忆例外条款追加「不一致时并列 [M#]/[E#] 与时间，不得静默取一边，裁决权在用户」。
 
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
@@ -315,5 +340,18 @@ event: done        → {}
 - `GET /api/artifacts/{artifact_id}/manifest` — 产物证据清单（确定性 manifest：归一化 SHA256、键排序、无时间戳、E#→chunk_id 映射）+ `manifest_sha256` 指纹（防篡改校验）；不存在 404。final 事件超集新增 `artifact_id`（answer 产物默认下发），前端「导出证据清单」徽标据此下载 `.evidence.json`。
 - 落库：`artifacts` 表（每次产物级校验一行；answer/survey/future_check/community_summary 已接入；writing_section/translation/memory_brief 待轻量契约）。
 - 开关：`VERIFICATION_MANIFEST=1`（默认开；0 = 旧行为逐字节复现：不写行、final 无 artifact_id）。校验流水本身（L1-L4）不受开关影响。
+- 修复一轮 F4/F5（2026-12-25）：V6 起草的**每一节**也经总线 seal 为 `writing_section` 产物；请求带 `eval_run=true` 时 artifacts 照写、但 claims 不入 V2 图谱（显式标记，不靠 thread_id 前缀）。
+
+## 纵向拓展开关一览（修复一轮后，2026-12-25，docs/acceptance/vfix-round1-20261225/）
+
+| 开关（.env） | 默认 | 关掉时的行为 |
+|---|---|---|
+| `VERIFICATION_MANIFEST` | 开 | 不写 `artifacts`、final 不发 `artifact_id`（旧行为逐字节复现） |
+| `CLAIMS_GRAPH` | 开 | 问答 claims 不入图；`/api/claims*` 仍可读历史 |
+| `ANSWER_CONFLICT_DETECT` | 开 | 不跑回答内冲突检测：final 无 `conflicts`、无 `answer_conflict:n` |
+| `MEMORY_CONFLICT_DETECT` | **关** | 不跑记忆×论断检测：final 无 `memory_conflicts`、无 `memory_conflict:n` |
+| `TRANSLATION_FIDELITY_CHECK` | 开 | 不算保真/对齐、不写 `fidelity_json/fidelity_ok/alignment_json` |
+
+请求级标记：`POST /api/chat` 的 `eval_run`（默认 false）——评测跑批用，claims 不入图谱。
 
 
