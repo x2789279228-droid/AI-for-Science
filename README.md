@@ -43,6 +43,21 @@ pnpm build && pnpm start     # http://localhost:3000
 cp .env.example .env         # 填入密钥（密钥绝不入仓库）
 ```
 
+**本机开着代理时**（环境变量 `HTTP_PROXY` / `HTTPS_PROXY`，例如 `127.0.0.1:7890`）：LLM、重排、Embedding
+的域名必须走直连，否则 TLS 握手会被代理直接断开——表现为重排降级（护栏 `rerank_degraded`）、超时、
+`llm_call_failed`，评测整轮作废。把 provider 域名加进 `NO_PROXY`（逗号分隔，可写域名后缀）：
+
+```bash
+NO_PROXY=localhost,127.0.0.1,::1,.siliconflow.cn,.dashscope.aliyuncs.com,.aliyuncs.com,.volces.com,.deepseek.com
+```
+
+Windows 设成用户级：`[Environment]::SetEnvironmentVariable('NO_PROXY', '<上面这串>', 'User')`，改完要重启
+终端 / IDE 才对新进程生效。改完跑一次 R0 连通性冒烟确认（直连探测 LLM 与重排端点 + 3 道单跳题真跑）：
+
+```bash
+cd api && python scripts/eval_r0_smoke.py --out ../docs/acceptance/<round>/r0
+```
+
 当前接入：**火山方舟 Agent Plan**——LLM `doubao-seed-2.1-lite` 与 Embedding
 `doubao-embedding-vision` 走订阅专属 OpenAI 兼容面 `/api/plan/v3`（model 直填模型名，
 无需 ep 接入点；QA 关闭思考模式提速）。也支持 DeepSeek/MiniMax/任意 OpenAI 兼容端点，
