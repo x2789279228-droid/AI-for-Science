@@ -205,3 +205,21 @@ def test_align_dimension_fallback_quote_has_no_prefix():
     cell = out["rows"][0]["cells"][0]
     assert cell.get("cell_anchor_fallback") is True
     assert "[表格" not in cell["quote"] and "上文" not in cell["quote"]
+
+
+def test_strip_multiline_table_head():
+    """长标题跨行的合成前缀必须剥净（r4 全量轮实测：单行正则漏剥 → fallback 降级）。
+
+    与主线 5e1a76d5 新增的同名用例逐字相同（那个会话独立修了同一个函数，合并时
+    tables.py / 本文件会冲突）：在这里原样收下，解冲突时两个文件都取本分支的版本即可，
+    主线那边的断言不会丢。"""
+    raw = ("[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. "
+           "Unlisted values are identical to those of the base\nmodel. All metrics on dev.]\n"
+           "上文：We compare on WMT.\n| Model | BLEU |\n|---|---|\n| Big | 28.4 |")
+    body = strip_table_prefix(raw)
+    assert body.startswith("| Model |"), repr(body[:60])
+    assert "[表格" not in body and "上文" not in body and "Variations" not in body
+    # 端到端：剥净后表头列定位恢复
+    headers, rows = parse_md_table(body)
+    loc = find_cell(headers, rows, ["bleu"])
+    assert loc is not None and loc[2] == "28.4"
