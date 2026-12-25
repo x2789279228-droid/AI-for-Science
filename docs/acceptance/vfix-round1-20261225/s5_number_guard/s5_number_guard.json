@@ -1,0 +1,242 @@
+{
+ "before": {
+  "eval": "D:/传智杯/scholar-agent/docs/acceptance/perf-20261223_full/eval_gold.json",
+  "n_questions_flagged": 17,
+  "n_questions_flagged_excluding_replay_copies": 17,
+  "replay_copies_flagged": 0,
+  "replay_distinct_questions": 0,
+  "by_tag": {
+   "compare": 2,
+   "rubric": 1,
+   "core_answer": 14
+  },
+  "n_claims_flagged": 22,
+  "n_tokens": 27,
+  "tokens_numeric": 24,
+  "tokens_entity": 3,
+  "top_tokens": [
+   [
+    "50%",
+    3
+   ],
+   [
+    "1750",
+    3
+   ],
+   [
+    "15%",
+    2
+   ],
+   [
+    "80",
+    2
+   ],
+   [
+    "2",
+    2
+   ],
+   [
+    "64",
+    1
+   ],
+   [
+    "bert-base",
+    1
+   ],
+   [
+    "1.25",
+    1
+   ],
+   [
+    "76%",
+    1
+   ],
+   [
+    "10000",
+    1
+   ],
+   [
+    "88.55%",
+    1
+   ],
+   [
+    "90.72%",
+    1
+   ]
+  ],
+  "claims_citing_table_chunks": 0,
+  "claims_with_cell_text_support": 0,
+  "tokens_missing_only_because_prefix_stripped": [],
+  "samples": []
+ },
+ "after": {
+  "eval": "../docs/acceptance/perf-closeout-20261224/eval-full/eval_gold.json",
+  "n_questions_flagged": 34,
+  "n_questions_flagged_excluding_replay_copies": 25,
+  "replay_copies_flagged": 10,
+  "replay_distinct_questions": 1,
+  "by_tag": {
+   "gen": 3,
+   "replay": 10,
+   "compare": 2,
+   "rubric": 1,
+   "core_answer": 18
+  },
+  "n_claims_flagged": 46,
+  "n_tokens": 54,
+  "tokens_numeric": 51,
+  "tokens_entity": 3,
+  "top_tokens": [
+   [
+    "12",
+    12
+   ],
+   [
+    "2",
+    6
+   ],
+   [
+    "83",
+    5
+   ],
+   [
+    "1750",
+    3
+   ],
+   [
+    "15%",
+    3
+   ],
+   [
+    "64",
+    2
+   ],
+   [
+    "14",
+    2
+   ],
+   [
+    "2014",
+    1
+   ],
+   [
+    "nsp",
+    1
+   ],
+   [
+    "1",
+    1
+   ],
+   [
+    "bert-base",
+    1
+   ],
+   [
+    "1.25",
+    1
+   ]
+  ],
+  "claims_citing_table_chunks": 5,
+  "claims_with_cell_text_support": 0,
+  "tokens_missing_only_because_prefix_stripped": [],
+  "samples": [
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "What is the model dimension d_model?",
+    "claim": "多头注意力模块设置h=8个并行注意力头，每个头的维度d_k=d_v=d_model/h=64",
+    "missing": [
+     "64"
+    ],
+    "cited_evidence_head": ", WV ∈ Rdmodel×dv\nandW ^ { O } \\in \\mathbb R ^ { h d _ { v } \\times d _ { \\mathrm { m o d e l } } }.\nIn this work we employh \\ : = \\ : 8parallel attention layer"
+   },
+   {
+    "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+    "claim": "文档未明确说明除base、big两类公开配置外，其他自定义变体模型在WMT14英德测试集上的具体BLEU得分",
+    "missing": [
+     "14"
+    ],
+    "cited_evidence_head": "[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-Ge"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   },
+   {
+    "question": "How many GPUs were the base models trained on?",
+    "claim": "The Transformer model achieved state-of-the-art translation quality after 12 hours of trai",
+    "missing": [
+     "12"
+    ],
+    "cited_evidence_head": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compel"
+   }
+  ]
+ },
+ "conclusion": "check_numbers 判定逻辑未变；V7 只改 _support_evidence_text。after 里引用表格 chunk 的被标 claim 中，因剥前缀才缺失的 token 数见 tokens_missing_only_because_prefix_stripped（为空即与 V7 无关）。升高来自两次运行答案与引用证据不同，重放集把单题波动放大 10 倍。"
+}
