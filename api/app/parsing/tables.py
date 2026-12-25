@@ -293,31 +293,93 @@ def _split_table_rows(headers: list[str], rows: list[list[str]]
     return header_texts, data, sections
 
 
-def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int]) -> list[tuple[int, list[str]]]:
+def _hit_strength(term: str, hl: str, hn: str, htoks: set[str]) -> int:
+    """一个特征词命中一列的分量：整列名恰是这个特征词 3；特征词的各部分（连字符拆开）
+    都在列名 token 里 2；只是子串 1。单个数字只认整个 token，不做子串。"""
+    tn = _norm_cell(term)
+    if tn == hn and len(tn) >= 1:
+        return 3
+    if len(tn) == 1:
+        return 2 if (tn.isdigit() and tn in htoks) else 0
+    parts = [_norm_cell(x) for x in term.split("-") if len(_norm_cell(x)) >= 1]
+    cover = len(parts) > 1 and all(p in htoks for p in parts)
+    if cover:
+        return 2
+    if (len(term) >= 2 and term in hl) or (len(tn) >= 3 and tn in hn):
+        return 1
+    return 0
+
+
+def _same_word(x: str, y: str) -> bool:
+    """两个命中词是不是同一个词的形态变化（'param' 对 'parameters'、'data' 对 'dataset'）：
+    短的一方去掉复数 s 后是长的一方的前缀，且长的一方多出来的部分不是数字（'mnli' 对
+    'mnli392k' 是复合词不是形态变化）。'race' 对 'accuracy' 只是碰巧含同样的字母，不算。"""
+    a, b = x.rstrip("s"), y.rstrip("s")
+    if a == b:
+        return x != y
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    rest = long_[len(short):]
+    return len(short) >= 3 and bool(rest) and long_.startswith(short) and not rest[:1].isdigit()
+
+
+def _col_data_share(rows: list[list[str]], data: list[int], ci: int) -> int:
+    """这一列的数据格里量值（数字为主）占几成（0-9）——同样的命中分量时，问指标该取装着
+    数字的那一列（「XLNet 的 RACE 总准确率」里 RACE 列是模型名、Accuracy 列才是数值）。"""
+    vals = [str(rows[ri][ci]).strip() for ri in data if ri < len(rows) and ci < len(rows[ri])
+            and str(rows[ri][ci] or "").strip()]
+    if not vals:
+        return 0
+    return sum(1 for v in vals if _is_quantity_cell(v) or _is_numeric_cell(v)) * 9 // len(vals)
+
+
+def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int],
+                   rows: list[list[str]] | None = None,
+                   data: list[int] | None = None) -> list[tuple[int, list[str]]]:
     """表头列匹配 → [(列号, 命中的特征词)]（并列最优的按原顺序都返回）。
 
-    最优 = 命中的特征词最多，其次整列名恰是一个特征词（'Score' 对 'WNLI Avg.*'），
-    再次命中词在维度里出现得最靠后——「bsZ=8K 模型 MNLI-m 准确率」里 bsZ 与 MNLI-m 都是
-    表头，指标词在后，该取 MNLI-m。"""
-    scored: list[tuple[int, int, int, int, list[str]]] = []
+    最优 = 命中分量之和最大（整列名 3 / 词根全覆盖 2 / 子串 1），其次命中的特征词个数，
+    再次这一列的数据更像量值（「XLNet 的 RACE 总准确率」里 RACE 列是模型名、Accuracy 列才是
+    数字——问指标要的是数字那列），再次特征词与列名/列名 token 逐字相同（'5D-' 对 '5D-'——归一化会把
+    '5D+'/'5D-' 都写成 '5d'；'# Trainable' 的 token 是 'Trainable'，对得上「可训练」的 trainable），
+    再次命中词在维度里出现得最靠后——「bsZ=8K 模型 MNLI-m 准确率」
+    里 bsZ 与 MNLI-m 都是表头，指标词在后，该取 MNLI-m。同一列里同词的形态变化只算强的那个
+    （'param' 是 'parameters' 的一部分）——同一组同义词不该重复计数。命中词是别的候选的真子集、
+    且列名被那一列的列名包住的不参加评选（两级表头 ['ELI5','ELI5 R1','ELI5 RL'] 问 RL 取最后）。"""
+    scored: list[tuple[int, int, int, int, int, int, list[str]]] = []
+    drop: list[set[str]] = []
+    names: list[str] = []
+    rows = rows or []
+    data = data if data is not None else list(range(len(rows)))
     for ci, h in enumerate(header_texts):
         hl, hn = h.lower(), _norm_cell(h)
         htoks = {_norm_cell(x) for x in _cell_tokens(h)}
-        hit = []
+        lit = {hl.strip(), *(x.lower() for x in _cell_tokens(h))}
+        hits: dict[str, int] = {}
         for t in terms:
-            tn = _norm_cell(t)
-            # 单个数字只认表头里的整个 token（'r =8'、'8192' 这类列），不做子串
-            if ((len(t) >= 2 and t in hl) or (len(tn) >= 3 and tn in hn)
-                    or (len(tn) == 1 and tn.isdigit() and tn in htoks)):
-                hit.append(t)
-        if hit:
-            scored.append((len(set(hit)), int(any(_norm_cell(t) == hn for t in hit)),
-                           max(pos.get(t, -1) for t in hit), -ci, hit))
+            w = _hit_strength(t, hl, hn, htoks)
+            if w:
+                tn = _norm_cell(t)
+                hits[tn] = max(hits.get(tn, 0), w)
+        if not hits:
+            continue
+        keep = [x for x in hits if not any(y != x and len(y) >= len(x) and _same_word(x, y) for y in hits)]
+        strength = sum(hits[x] for x in keep)
+        drop.append(set(keep))
+        names.append(hn)
+        scored.append((strength, len(keep),
+                       _col_data_share(rows, data, ci) if rows else 0,
+                       int(any(t.strip().lower() in lit for t in terms)),
+                       max((pos.get(t, -1) for t in terms if _norm_cell(t) in keep), default=-1),
+                       -ci, [t for t in terms if _norm_cell(t) in keep]))
     if not scored:
         return []
-    scored.sort(key=lambda s: s[:4], reverse=True)
+    keep_idx = [i for i in range(len(scored))
+                if not any(j != i and drop[i] < drop[j] and names[i] and names[i] in names[j]
+                           for j in range(len(scored)))]
+    scored = [scored[i] for i in keep_idx]
+    scored.sort(key=lambda s: s[:6], reverse=True)
     best = scored[0]
-    return [(-s[3], s[4]) for s in scored if s[:3] == best[:3]]
+    return [(-s[5], s[6]) for s in scored if s[:5] == best[:5]]
 
 
 def _leaf_column(ci: int, hits: list[str], header_texts: list[str],
@@ -345,7 +407,8 @@ def _subject_terms(aspect: str, chosen_headers: list[str],
     used_low = [h.lower() for h in chosen_headers]
     for tok in _cell_tokens(aspect):
         n = _norm_cell(tok)
-        if len(n) < 2 or n in _SUBJECT_STOPWORDS:
+        # 单个数字留着（「Rank r=4」的行标签就是 '4'）；其它短 token 丢
+        if (len(n) < 2 and not n.isdigit()) or n in _SUBJECT_STOPWORDS:
             continue
         if any(n in un for un in used_norm) or any(tok.lower() in u for u in used_low):
             continue
@@ -395,10 +458,13 @@ def _cell_subject_score(cell: str, subject: list[tuple[str, str]], aspect_norm: 
 
 
 def _row_subject_score(row: list[str], subject: list[tuple[str, str]], aspect_norm: str,
-                       section: str = "") -> int:
-    """这一行像不像维度所说的主体：每格的主体词匹配分按主体词取最大再求和（含并列命中的列——
-    主体词可能就落在其中一列的数据里，「8.3B 参数模型的层数」的参数量列）；所在的节标题
-    也算这一行的文本（不给整格加分）。"""
+                       section: str = "") -> tuple[int, int]:
+    """这一行像不像维度所说的主体 → (匹配分, 命中主体词总长)。
+
+    匹配分：每格的主体词匹配分按主体词取最大再求和（含并列命中的列——主体词可能就落在其中一列
+    的数据里，「8.3B 参数模型的层数」的参数量列）；所在的节标题也算这一行的文本（不给整格加分）。
+    第二路破平用：'Learning Rate' 对 'LR Schedule' 都含维度说的「学习率」的同义词，整词更长、
+    覆盖更全的那一行才是说的同一件事。"""
     per_q: dict[str, int] = {}
     for cell in row:
         for q, v in _cell_subject_score(cell, subject, aspect_norm).items():
@@ -406,7 +472,7 @@ def _row_subject_score(row: list[str], subject: list[tuple[str, str]], aspect_no
     if section:
         for q, v in _cell_subject_score(section, subject, "").items():
             per_q[q] = max(per_q.get(q, 0), v)
-    return sum(per_q.values())
+    return sum(per_q.values()), sum(len(q) for q, v in per_q.items() if v and q != "_whole_")
 
 
 def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
@@ -445,7 +511,7 @@ def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
     header_texts, data, sections = _split_table_rows(headers, rows)
     low_aspect = str(aspect or "").lower()
     pos = {t: low_aspect.find(t) for t in low_terms}
-    matched = _match_columns(header_texts, low_terms, pos)
+    matched = _match_columns(header_texts, low_terms, pos, rows, data)
     if matched:
         cols = [ci for ci, _ in matched]
         if len(cols) == 1:
@@ -466,7 +532,7 @@ def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
             scored = [(_row_subject_score(rows[ri], subject, aspect_norm, sections.get(ri, "")), -ri)
                       for ri in data]
             top = max(scored)
-            if top[0] > 0:
+            if top[0][0] > 0:
                 first = data[scored.index(top)]
                 order = [first] + [ri for ri in data if ri != first]
         for ri in order:

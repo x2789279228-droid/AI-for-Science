@@ -497,3 +497,86 @@ def test_find_cell_subject_matches_label_parts_and_word_pairs():
           "| Learning Rate Decay | Linear | Linear |")
     loc = _locate(hp, "Large 的学习率")
     assert loc is not None and loc[:3] == (1, 2, "4e-4"), loc
+
+
+# ---- V7（修复三轮）：强词优先列打分 / 数据列择优 / 词形去重 / 主体词总长破平 / 单数字主体 ----
+
+
+def test_find_cell_column_strength_exact_beats_substring():
+    """列打分：整列名恰是特征词（'RACE'）强于维度里只在别处当子串的词（'XLNet 的 RACE 准确率'
+    里 RACE 列是模型名列、Acc 列才是数值 → 数据更像量值的那列赢；'5D-' 对 '5D+' 归一后同形，
+    逐字相同的那列赢）。"""
+    race = ("[表格 t25 · 2 · Table 25 · §A]\n"
+            "| Model | RACE | Acc |\n|---|---|---|\n"
+            "| XLNet | RACE | 85.4 |\n| BERT | RACE | 72.0 |")
+    loc = _locate(race, "XLNet 的 RACE 准确率")
+    assert loc is not None and loc[:3] == (0, 2, "85.4"), loc
+    shot = ("[表格 t26 · 2 · Table 26 · §B]\n"
+            "| Setting | 3D+ | 3D- | 5D+ | 5D- |\n|---|---|---|---|---|\n"
+            "| GPT-3 Few-shot | 80.4 | 94.2 | 9.3 | 9.9 |")
+    loc = _locate(shot, "Few-shot 5D- 准确率")
+    assert loc is not None and loc[:3] == (0, 4, "9.9"), loc
+
+
+def test_find_cell_header_token_exact_match_for_prefixed_header():
+    """列名是「# Trainable」时，特征词 trainable 对得上列名 token（逐字相同）——
+    「BitFit 可训练参数量」应取 # Trainable 列，不是旁边的 Parameters 列。"""
+    cap = ("[表格 t27 · 2 · Table 27 · §C]\n"
+           "| Model & Method | # Trainable | Parameters |\n|---|---|---|\n"
+           "| RoBbase (FT)* | 125.0M | 110M |\n| RoBbase (BitFit)* | 0.1M | 0.1M |")
+    loc = _locate(cap, "BitFit 可训练参数量")
+    assert loc is not None and loc[:3] == (1, 1, "0.1M"), loc
+
+
+def test_find_cell_same_word_forms_deduped():
+    """同一列里同词的形态变化（param / params / parameters）只算强的那一个，不重复计分：
+    左列是「Parameters (params)」三个词形都命中，右列是整列名恰好 'Param'——去重后右列赢。"""
+    from app.parsing.tables import _match_columns, _split_table_rows
+    headers, rows = _md(
+        "[表格 t28 · 2 · Table 28 · §D]\n"
+        "| Method | Parameters (params) | Param |\n|---|---|---|\n"
+        "| A | 1M | 2 |")
+    ht, data, _ = _split_table_rows(headers, rows)
+    terms = ["params", "parameters", "param"]
+    pos = {t: "params".find(t) for t in terms}
+    matched = _match_columns(ht, terms, pos, rows, data)
+    assert matched and matched[0][0] == 2, matched
+
+
+def test_find_cell_subheader_candidate_dropped_when_nested():
+    """两级表头 ['ELI5', 'ELI5 R1', 'ELI5 RL']：命中词是别的候选的真子集且列名被包住 →
+    不参加评选，问 RL 取最后那列。"""
+    ab = ("[表格 t29 · 3 · Table 29 · §E]\n"
+          "| ELI5 | ELI5 R1 | ELI5 RL |\n|---|---|---|\n"
+          "| Seq2Seq | 28.3 | 22.8 |\n| BART | 30.6 | 24.3 |")
+    loc = _locate(ab, "BART 的 ELI5 RL 得分")
+    assert loc is not None and loc[:3] == (1, 2, "24.3"), loc
+
+
+def test_find_cell_row_subject_longest_hit_breaks_tie():
+    """「LR Schedule」对「Learning Rate」都含维度说的学习率同义词（lr / learning rate），
+    命中主体词总长更长（整词覆盖更全）的那行赢——同分时不能先到先得。"""
+    hp = ("[表格 t30 · 2 · Table 30 · §F]\n"
+          "| Hyper-param | Base | Large |\n|---|---|---|\n"
+          "| Warmup Steps | 24k | 30k |\n| LR Schedule | Linear | Linear |\n"
+          "| Learning Rate | 6e-4 | 4e-4 |")
+    loc = _locate(hp, "Large 的学习率")
+    assert loc is not None and loc[:3] == (2, 2, "4e-4"), loc
+
+
+def test_find_cell_single_digit_as_subject_token():
+    """维度里的单个数字（'Rank r=4' 的 4）可作为行主体词匹配（行标签就是 '4'）。"""
+    rank = ("[表格 t31 · 2 · Table 31 · §G]\n"
+            "| Rank r | val_loss | BLEU |\n|---|---|---|\n"
+            "| 2 | 3.1 | 60.1 |\n| 4 | 2.8 | 70.4 |")
+    loc = _locate(rank, "Rank r=4 的 BLEU 分数")
+    assert loc is not None and loc[:3] == (1, 2, "70.4"), loc
+
+
+def test_cell_terms_third_round_synonyms():
+    from app.agents.tools.impls import _cell_terms, _row_terms
+    assert "train" in _cell_terms("训练集长度")
+    assert "trainable" in _cell_terms("BitFit 可训练参数量")
+    assert "additional" in _row_terms("额外数据预训练")
+    assert "replaced" in _row_terms("替换词预测")
+    assert "corrupted" in _row_terms("破坏片段恢复")

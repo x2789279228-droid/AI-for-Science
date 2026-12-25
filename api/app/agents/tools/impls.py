@@ -80,6 +80,9 @@ _CELL_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("文档长度", "平均长度", "序列长度", "长度"), ["doc len", "document length", "length", "len"]),
     (("困惑度",), ["ppl", "perplexity"]),
     (("词数", "单词数"), ["word count", "words"]),
+    # 第三轮（留出集 3 的 miss 暴露的通用概念，不是照抄条目）
+    (("训练集", "训练", "训练数据", "训练样本"), ["train"]),
+    (("可训练",), ["trainable"]),
 ]
 
 # 行标签同义词：维度用中文说的「方法 / 部件」，表格第一列常以英文写（'Feed-Forward'、
@@ -102,6 +105,11 @@ _ROW_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("单任务",), ["single-task"]),
     (("多任务",), ["multi-task", "multitask"]),
     (("微调",), ["fine-tune", "finetune", "fine-tuning"]),
+    # 第三轮（留出集 3 的 miss 暴露的行标签概念）
+    (("额外数据", "额外", "更多数据"), ["additional", "extra"]),
+    (("替换",), ["replace", "replaced"]),
+    (("破坏", "损坏", "掩蔽"), ["corrupted", "corrupt", "masked", "mask"]),
+    (("片段", "碎片"), ["spans", "span", "segments", "segment"]),
 ]
 
 
