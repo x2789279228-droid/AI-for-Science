@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""G3a（修复一轮）：V9 译文保真检查（check_fidelity）在块级金标上的命中情况。
+"""G3a（修复一轮）：V9 译文保真检查（check_fidelity）在块级金标上的命中情况，修复前后对照。
 
 金标：scripts/goldset_translation_block.json（build_goldset_vfix.py translation_block 生成；
 50 对「英文原文 / 中译」，三个事实标签——数值是否保留、专名是否保留、否定是否保留——
@@ -11,6 +11,11 @@
 - negation_preserved 为 false ⇔ negation_drop / negation_extra
 正类 = 「该事实被破坏」（即金标 false）。每个事实报混淆矩阵与 P/R，并和「恒判保留」的
 基线准确率对比——金标里被破坏的样本很少时，准确率没有意义，要看召回。
+
+- 修后 = 当前代码的 check_fidelity。
+- 修前基线 = 从 git 历史取 F3 之前的那一段 check_fidelity（--baseline-ref，默认 0f7b589b^），
+  在**同一批样本**上跑（计划的 F3 验收：50 对真实译文跑修前、修后两个版本）。前后差异只来自
+  检查本身。
 
 扰动集（goldset 里的 perturbed，标签由构造方式给定，不是模型标注）：在干净译文上做确定性
 扰动——删数字 / 改数字 / 删否定 / 换掉专名（目标事实应为 false，看检出率），以及中文数字、
@@ -24,7 +29,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -37,62 +45,69 @@ FACTS = {
 }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="G3a：译文保真检查 vs 块级金标")
-    ap.add_argument("--goldset", default=str(ROOT / "api" / "scripts" / "goldset_translation_block.json"))
-    ap.add_argument("--out", required=True)
-    args = ap.parse_args()
-    from app.translate import check_fidelity
+def _load_baseline(ref: str):
+    """从 git 历史取 F3 之前的 check_fidelity：只要 _NUM … check_fidelity 这一段（纯规则，依赖只有 re / Counter）。"""
+    try:
+        src = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:api/app/translate.py"],
+                             capture_output=True, check=True).stdout.decode("utf-8")
+        start = src.index("_NUM = re.compile(")
+        end = src.index("\ndef align_sentences(")
+        ns = {"re": re, "Counter": Counter}
+        exec(compile(src[start:end], f"<{ref}:translate.py check_fidelity>", "exec"), ns)  # noqa: S102
+        return ns["check_fidelity"]
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as e:
+        print(f"[warn] 基线 {ref} 装载失败，跳过修前对照：{type(e).__name__}: {str(e)[:120]}", file=sys.stderr)
+        return None
 
-    gold = json.loads(Path(args.goldset).read_text(encoding="utf-8"))
-    items = gold.get("items") or []
+
+def _rate(num: int, den: int):
+    return round(num / den, 3) if den else None
+
+
+def _score(check, items: list[dict], perturbed: list[dict]) -> dict:
+    """对一个 check_fidelity 实现打分：自然集逐事实混淆矩阵 + 块级 fidelity_ok + 扰动集检出/误报。"""
     codes_of: dict[str, set[str]] = {}
-    fidelity_ok: dict[str, bool] = {}
+    ok_of: dict[str, bool] = {}
     for it in items:
-        out = check_fidelity(it["src"], it["dst"])
+        out = check(it["src"], it["dst"])
         codes_of[it["id"]] = {str(w.get("code")) for w in out.get("warnings") or []}
-        fidelity_ok[it["id"]] = bool(out.get("fidelity_ok"))
+        ok_of[it["id"]] = bool(out.get("fidelity_ok"))
     per_fact: dict[str, dict] = {}
-    rows = []
-    for it in items:
-        row = {"id": it["id"], "paper_id": it["paper_id"], "codes": sorted(codes_of[it["id"]])}
-        for fact, codes in FACTS.items():
-            row[f"pred_{fact}"] = not (codes & codes_of[it["id"]])
-        row["fidelity_ok"] = fidelity_ok[it["id"]]
-        row["any_violation"] = any(it[f] is False for f in FACTS)
-        rows.append(row)
     for fact, codes in FACTS.items():
         # 正类 = 事实被破坏（金标 false）
-        tp = sum(1 for it in items if it[fact] is False and codes & codes_of[it["id"]])
-        fp = sum(1 for it in items if it[fact] is True and codes & codes_of[it["id"]])
-        fn = sum(1 for it in items if it[fact] is False and not codes & codes_of[it["id"]])
-        tn = sum(1 for it in items if it[fact] is True and not codes & codes_of[it["id"]])
-        n_pos = tp + fn
-        p = tp / (tp + fp) if tp + fp else None
-        r = tp / (tp + fn) if tp + fn else None
-        f1 = 2 * p * r / (p + r) if p is not None and r is not None and p + r else None
+        hit = {it["id"]: bool(codes & codes_of[it["id"]]) for it in items}
+        tp = sum(1 for it in items if it[fact] is False and hit[it["id"]])
+        fp = sum(1 for it in items if it[fact] is True and hit[it["id"]])
+        fn = sum(1 for it in items if it[fact] is False and not hit[it["id"]])
+        tn = sum(1 for it in items if it[fact] is True and not hit[it["id"]])
+        p, r = _rate(tp, tp + fp), _rate(tp, tp + fn)
+        f1 = (round(2 * p * r / (p + r), 3) if p is not None and r is not None and p + r else None)
         per_fact[fact] = {
-            "codes": sorted(codes), "n_violated_in_gold": n_pos, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-            "precision": round(p, 3) if p is not None else None,
-            "recall": round(r, 3) if r is not None else None,
-            "f1": round(f1, 3) if f1 is not None else None,
-            "acc": round((tp + tn) / len(items), 3) if items else None,
-            "baseline_always_preserved_acc": round((tn + fp) / len(items), 3) if items else None,
+            "codes": sorted(codes), "n_violated_in_gold": tp + fn, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "precision": p, "recall": r, "f1": f1,
+            "acc": _rate(tp + tn, len(items)),
+            "baseline_always_preserved_acc": _rate(tn + fp, len(items)),
             "false_alarms": [{"id": it["id"], "note": (it.get("labels_b") or {}).get("note")}
-                             for it in items if it[fact] is True and codes & codes_of[it["id"]]],
+                             for it in items if it[fact] is True and hit[it["id"]]],
             "missed": [{"id": it["id"], "note": (it.get("labels_b") or {}).get("note")}
-                       for it in items if it[fact] is False and not codes & codes_of[it["id"]]],
+                       for it in items if it[fact] is False and not hit[it["id"]]],
         }
     # 块级：fidelity_ok（无 high 级警告）对「任一事实被破坏」
-    tp = sum(1 for r in rows if r["any_violation"] and not r["fidelity_ok"])
-    fp = sum(1 for r in rows if not r["any_violation"] and not r["fidelity_ok"])
-    fn = sum(1 for r in rows if r["any_violation"] and r["fidelity_ok"])
-    p = tp / (tp + fp) if tp + fp else None
-    r = tp / (tp + fn) if tp + fn else None
+    broken = {it["id"]: any(it[f] is False for f in FACTS) for it in items}
+    tp = sum(1 for it in items if broken[it["id"]] and not ok_of[it["id"]])
+    fp = sum(1 for it in items if not broken[it["id"]] and not ok_of[it["id"]])
+    fn = sum(1 for it in items if broken[it["id"]] and ok_of[it["id"]])
+    p, r = _rate(tp, tp + fp), _rate(tp, tp + fn)
+    block_level = {
+        "definition": "fidelity_ok=false（有 high 级警告）对「金标里至少一个事实被破坏」",
+        "n_violated_blocks_in_gold": sum(broken.values()), "tp": tp, "fp": fp, "fn": fn,
+        "precision": p, "recall": r,
+        "f1": (round(2 * p * r / (p + r), 3) if p is not None and r is not None and p + r else None),
+    }
     # 扰动集：标签由构造方式给定。expected=false 的四种看检出率，expected=true 的三种（等价写法）看误报率
     pert: dict[str, dict] = {}
-    for m in gold.get("perturbed") or []:
-        codes = {str(w.get("code")) for w in check_fidelity(m["src"], m["dst"]).get("warnings") or []}
+    for m in perturbed:
+        codes = {str(w.get("code")) for w in check(m["src"], m["dst"]).get("warnings") or []}
         flagged = bool(codes & FACTS[m["fact"]])
         d = pert.setdefault(m["perturbation"], {"fact": m["fact"], "expected": m["expected"], "n": 0,
                                                 "flagged": 0, "codes": {}, "examples": []})
@@ -104,37 +119,72 @@ def main() -> int:
         elif len(d["examples"]) < 3:
             d["examples"].append({"id": m["id"], "detail": m.get("detail"), "dst_head": m["dst"][:120]})
     for d in pert.values():
-        rate = d["flagged"] / d["n"] if d["n"] else None
-        d["detection_rate" if d["expected"] is False else "false_alarm_rate"] = round(rate, 3) if rate is not None else None
+        rate = _rate(d["flagged"], d["n"])
+        d["detection_rate" if d["expected"] is False else "false_alarm_rate"] = rate
+    # codes_of / ok_of 是逐条结果，给调用方拼 rows 用；写报告前由调用方 pop 掉
+    return {"per_fact": per_fact, "block_level": block_level, "perturbed": pert,
+            "codes_of": codes_of, "ok_of": ok_of}
+
+
+def _print(tag: str, s: dict) -> None:
+    for fact, v in s["per_fact"].items():
+        print(f"  [{tag}] {fact}: 金标被破坏 {v['n_violated_in_gold']} · P {v['precision']} · R {v['recall']} · "
+              f"F1 {v['f1']} · 误报 {v['fp']} · 漏报 {v['fn']}（恒判保留 acc {v['baseline_always_preserved_acc']}）")
+    b = s["block_level"]
+    print(f"  [{tag}] 块级 fidelity_ok: 被破坏块 {b['n_violated_blocks_in_gold']} · P {b['precision']} · "
+          f"R {b['recall']} · F1 {b['f1']}")
+    for name, d in s["perturbed"].items():
+        key = "detection_rate" if d["expected"] is False else "false_alarm_rate"
+        print(f"  [{tag}] 扰动 {name}（目标事实 {d['fact']}，应为 {'破坏' if d['expected'] is False else '保留'}）: "
+              f"n {d['n']} · 触发 {d['flagged']} → {key} {d[key]} · 警告码 {d['codes']}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="G3a：译文保真检查 vs 块级金标（修复前后）")
+    ap.add_argument("--goldset", default=str(ROOT / "api" / "scripts" / "goldset_translation_block.json"))
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--baseline-ref", default="0f7b589b^",
+                    help="F3 之前的 git 版本（取该版本 translate.py 里的 check_fidelity 作基线）")
+    args = ap.parse_args()
+    from app.translate import check_fidelity
+
+    gold = json.loads(Path(args.goldset).read_text(encoding="utf-8"))
+    items = gold.get("items") or []
+    perturbed = gold.get("perturbed") or []
+    after = _score(check_fidelity, items, perturbed)
+    rows = []
+    for it in items:
+        codes = after["codes_of"][it["id"]]
+        row = {"id": it["id"], "paper_id": it["paper_id"], "codes": sorted(codes),
+               "fidelity_ok": after["ok_of"][it["id"]],
+               "any_violation": any(it[f] is False for f in FACTS)}
+        for fact, want in FACTS.items():
+            row[f"pred_{fact}"] = not (codes & want)
+        rows.append(row)
+    for key in ("codes_of", "ok_of"):
+        after.pop(key)
     report = {
         "goldset": str(args.goldset), "label_source": gold.get("label_source"),
         "annotator_agreement": gold.get("annotator_agreement"), "n": len(items),
-        "per_fact": per_fact, "perturbed": pert,
-        "block_level": {
-            "definition": "fidelity_ok=false（有 high 级警告）对「金标里至少一个事实被破坏」",
-            "n_violated_blocks_in_gold": sum(1 for r in rows if r["any_violation"]), "tp": tp, "fp": fp, "fn": fn,
-            "precision": round(p, 3) if p is not None else None,
-            "recall": round(r, 3) if r is not None else None,
-            "f1": round(2 * p * r / (p + r), 3) if p is not None and r is not None and p + r else None,
-        },
+        **after,
         "reading": ("数值比对是数字串多重集：million 译成「百万」、中文数字写法都会报 number_missing——"
                     "这是误报的主因，也是误报「方向保守」的来源。专名比对是全大写缩写/驼峰名的集合差，"
                     "译成通用中文名会报缺失。金标里的被破坏样本很少，召回的样本量小，结论要谨慎。"),
         "rows": rows,
     }
+    old = _load_baseline(args.baseline_ref)
+    if old is not None:
+        before = _score(old, items, perturbed)
+        for key in ("codes_of", "ok_of"):
+            before.pop(key)
+        report["before_F3"] = before
+        report["baseline_ref"] = args.baseline_ref
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    for fact, v in per_fact.items():
-        print(f"{fact}: 金标被破坏 {v['n_violated_in_gold']} · P {v['precision']} · R {v['recall']} · "
-              f"F1 {v['f1']} · 误报 {v['fp']} · 漏报 {v['fn']}（恒判保留 acc {v['baseline_always_preserved_acc']}）")
-    b = report["block_level"]
-    print(f"块级 fidelity_ok: 被破坏块 {b['n_violated_blocks_in_gold']} · P {b['precision']} · R {b['recall']}"
-          f" · F1 {b['f1']}")
-    for name, d in pert.items():
-        key = "detection_rate" if d["expected"] is False else "false_alarm_rate"
-        print(f"扰动 {name}（目标事实 {d['fact']}，应为 {'破坏' if d['expected'] is False else '保留'}）: "
-              f"n {d['n']} · 触发 {d['flagged']} → {key} {d[key]} · 警告码 {d['codes']}")
+    _print("修后", after)
+    if old is not None:
+        _print(f"修前 {args.baseline_ref}", report["before_F3"])
     print(f"已写出 {out}")
     return 0
 

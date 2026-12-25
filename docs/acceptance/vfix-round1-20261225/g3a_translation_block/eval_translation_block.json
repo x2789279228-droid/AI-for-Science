@@ -1,5 +1,5 @@
 {
- "goldset": "scripts/goldset_translation_block.json",
+ "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_translation_block.json",
  "label_source": "模型标注（非人工）",
  "annotator_agreement": {
   "overall": {
@@ -299,6 +299,16 @@
    "missed": []
   }
  },
+ "block_level": {
+  "definition": "fidelity_ok=false（有 high 级警告）对「金标里至少一个事实被破坏」",
+  "n_violated_blocks_in_gold": 1,
+  "tp": 0,
+  "fp": 20,
+  "fn": 1,
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": null
+ },
  "perturbed": {
   "number_remove": {
    "fact": "numbers_preserved",
@@ -452,16 +462,6 @@
    "false_alarm_rate": 1.0
   }
  },
- "block_level": {
-  "definition": "fidelity_ok=false（有 high 级警告）对「金标里至少一个事实被破坏」",
-  "n_violated_blocks_in_gold": 1,
-  "tp": 0,
-  "fp": 20,
-  "fn": 1,
-  "precision": 0.0,
-  "recall": 0.0,
-  "f1": null
- },
  "reading": "数值比对是数字串多重集：million 译成「百万」、中文数字写法都会报 number_missing——这是误报的主因，也是误报「方向保守」的来源。专名比对是全大写缩写/驼峰名的集合差，译成通用中文名会报缺失。金标里的被破坏样本很少，召回的样本量小，结论要谨慎。",
  "rows": [
   {
@@ -470,11 +470,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb02",
@@ -482,11 +482,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb03",
@@ -495,11 +495,11 @@
     "entity_missing",
     "number_extra"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb04",
@@ -508,11 +508,11 @@
     "entity_missing",
     "negation_extra"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": false,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": false
   },
   {
    "id": "tb05",
@@ -520,11 +520,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb06",
@@ -532,11 +532,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb07",
@@ -544,31 +544,31 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb08",
    "paper_id": "p_5e84333e8e1d",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb09",
    "paper_id": "p_726220983df7",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb10",
@@ -576,11 +576,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb11",
@@ -588,11 +588,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb12",
@@ -601,21 +601,21 @@
     "entity_missing",
     "number_extra"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb13",
    "paper_id": "p_5e84333e8e1d",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb14",
@@ -623,11 +623,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb15",
@@ -636,11 +636,11 @@
     "entity_missing",
     "negation_extra"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": false,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": false
   },
   {
    "id": "tb16",
@@ -649,11 +649,11 @@
     "entity_missing",
     "number_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb17",
@@ -662,21 +662,21 @@
     "entity_missing",
     "number_extra"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb18",
    "paper_id": "p_5e84333e8e1d",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb19",
@@ -684,11 +684,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb20",
@@ -696,11 +696,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb21",
@@ -708,11 +708,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb22",
@@ -721,21 +721,21 @@
     "number_extra",
     "number_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb23",
    "paper_id": "p_94db928f9476",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb24",
@@ -743,31 +743,31 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb25",
    "paper_id": "p_726220983df7",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb26",
    "paper_id": "p_9387136178c3",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": true,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": true
+   "pred_negation_preserved": true
   },
   {
    "id": "tb27",
@@ -775,11 +775,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb28",
@@ -787,11 +787,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb29",
@@ -799,11 +799,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb30",
@@ -811,11 +811,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb31",
@@ -823,11 +823,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb32",
@@ -836,21 +836,21 @@
     "entity_missing",
     "number_extra"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb33",
    "paper_id": "p_726220983df7",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb34",
@@ -859,21 +859,21 @@
     "entity_missing",
     "negation_extra"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": false,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": false
   },
   {
    "id": "tb35",
    "paper_id": "p_94db928f9476",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb36",
@@ -882,11 +882,11 @@
     "entity_missing",
     "number_extra"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb37",
@@ -894,11 +894,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb38",
@@ -906,11 +906,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb39",
@@ -919,11 +919,11 @@
     "entity_missing",
     "negation_extra"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": false,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": false
   },
   {
    "id": "tb40",
@@ -931,11 +931,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb41",
@@ -944,11 +944,11 @@
     "entity_missing",
     "number_extra"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb42",
@@ -956,11 +956,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb43",
@@ -968,21 +968,21 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb44",
    "paper_id": "p_5e84333e8e1d",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb45",
@@ -990,31 +990,31 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb46",
    "paper_id": "p_9387136178c3",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb47",
    "paper_id": "p_94db928f9476",
    "codes": [],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": true,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb48",
@@ -1022,11 +1022,11 @@
    "codes": [
     "entity_missing"
    ],
+   "fidelity_ok": true,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": true,
-   "any_violation": false
+   "pred_negation_preserved": true
   },
   {
    "id": "tb49",
@@ -1035,11 +1035,11 @@
     "entity_missing",
     "negation_extra"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": true,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": false,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": false
   },
   {
    "id": "tb50",
@@ -1049,11 +1049,355 @@
     "number_extra",
     "number_missing"
    ],
+   "fidelity_ok": false,
+   "any_violation": false,
    "pred_numbers_preserved": false,
    "pred_entities_preserved": false,
-   "pred_negation_preserved": true,
-   "fidelity_ok": false,
-   "any_violation": false
+   "pred_negation_preserved": true
   }
- ]
+ ],
+ "before_F3": {
+  "per_fact": {
+   "numbers_preserved": {
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "n_violated_in_gold": 1,
+    "tp": 0,
+    "fp": 9,
+    "fn": 1,
+    "tn": 40,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": null,
+    "acc": 0.8,
+    "baseline_always_preserved_acc": 0.98,
+    "false_alarms": [
+     {
+      "id": "tb03",
+      "note": null
+     },
+     {
+      "id": "tb12",
+      "note": null
+     },
+     {
+      "id": "tb16",
+      "note": "上标写法的 2/2/1 与原文等价；no exact attention algorithm → 没有任何…算法，否定保留"
+     },
+     {
+      "id": "tb17",
+      "note": null
+     },
+     {
+      "id": "tb22",
+      "note": "引用键齐全；do not necessarily → 不一定、does not generalize → 无法，否定保留"
+     },
+     {
+      "id": "tb32",
+      "note": "twelve→12、eight→8 等价写法；eschewing 译作「摒弃」非否定标记"
+     },
+     {
+      "id": "tb36",
+      "note": null
+     },
+     {
+      "id": "tb41",
+      "note": "2026b 与 URL 齐全；Forty-third → 第43届 等价"
+     },
+     {
+      "id": "tb50",
+      "note": null
+     }
+    ],
+    "missed": [
+     {
+      "id": "tb26",
+      "note": "two→两个、Third→第三 保留；a third example 译作「再举一个」，序数词形式丢失但数量信息（已给 2 个、再要 1 个）完整"
+     }
+    ]
+   },
+   "entities_preserved": {
+    "codes": [
+     "entity_missing"
+    ],
+    "n_violated_in_gold": 0,
+    "tp": 0,
+    "fp": 18,
+    "fn": 0,
+    "tn": 32,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "acc": 0.64,
+    "baseline_always_preserved_acc": 1.0,
+    "false_alarms": [
+     {
+      "id": "tb01",
+      "note": "卷号页码年份 URL 齐全；会议名用通用中文名"
+     },
+     {
+      "id": "tb03",
+      "note": null
+     },
+     {
+      "id": "tb04",
+      "note": "无否定陈述；数字 3/4/2018/2019 齐全"
+     },
+     {
+      "id": "tb06",
+      "note": null
+     },
+     {
+      "id": "tb07",
+      "note": "无否定；年份 URL 齐全"
+     },
+     {
+      "id": "tb12",
+      "note": null
+     },
+     {
+      "id": "tb14",
+      "note": null
+     },
+     {
+      "id": "tb19",
+      "note": "without → 无需，unconditional → 无条件，否定保留"
+     },
+     {
+      "id": "tb24",
+      "note": null
+     },
+     {
+      "id": "tb27",
+      "note": null
+     },
+     {
+      "id": "tb30",
+      "note": null
+     },
+     {
+      "id": "tb31",
+      "note": null
+     },
+     {
+      "id": "tb37",
+      "note": null
+     },
+     {
+      "id": "tb38",
+      "note": "无数值；BERTBASE/FLOPs 保留；无否定"
+     },
+     {
+      "id": "tb41",
+      "note": "2026b 与 URL 齐全；Forty-third → 第43届 等价"
+     },
+     {
+      "id": "tb45",
+      "note": null
+     },
+     {
+      "id": "tb49",
+      "note": null
+     },
+     {
+      "id": "tb50",
+      "note": null
+     }
+    ],
+    "missed": []
+   },
+   "negation_preserved": {
+    "codes": [
+     "negation_drop",
+     "negation_extra"
+    ],
+    "n_violated_in_gold": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 50,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "acc": 1.0,
+    "baseline_always_preserved_acc": 1.0,
+    "false_alarms": [],
+    "missed": []
+   }
+  },
+  "block_level": {
+   "definition": "fidelity_ok=false（有 high 级警告）对「金标里至少一个事实被破坏」",
+   "n_violated_blocks_in_gold": 1,
+   "tp": 0,
+   "fp": 20,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": null
+  },
+  "perturbed": {
+   "number_remove": {
+    "fact": "numbers_preserved",
+    "expected": false,
+    "n": 37,
+    "flagged": 34,
+    "codes": {
+     "number_missing": 34,
+     "number_extra": 5
+    },
+    "examples": [
+     {
+      "id": "tb13-number_remove",
+      "detail": "删除 32",
+      "dst_head": "循环模型通常会沿着输入和输出序列的符号位置进行计算分解。将这些位置与计算时间的步骤对齐，它们会生成一个隐藏状态序列h _ { t }，作为先前隐藏状态h _ { t - 1 }和位置t的输入的函数。这种固有的顺序特性排除了训练示例内的并行化"
+     },
+     {
+      "id": "tb18-number_remove",
+      "detail": "删除 27",
+      "dst_head": "注意力机制已成为各类任务中序列建模与转换模型的核心组成部分，能够对依赖关系进行建模，而无需考虑其在输入或输出序列中的距离[2, 19]。然而，除少数情况外[]，此类注意力机制通常与循环网络结合使用。"
+     },
+     {
+      "id": "tb47-number_remove",
+      "detail": "删除 80",
+      "dst_head": "Transformer 模型 [82] 已成为自然语言处理和图像分类等应用中使用最广泛的架构。Transformer 模型已经变得更大 [5]、更深 [83]，但为它们配备更长的上下文仍然很困难 []，因为其核心的自注意力模块在时间和内存复"
+     }
+    ],
+    "detection_rate": 0.919
+   },
+   "number_change": {
+    "fact": "numbers_preserved",
+    "expected": false,
+    "n": 37,
+    "flagged": 34,
+    "codes": {
+     "number_extra": 33,
+     "number_missing": 34
+    },
+    "examples": [
+     {
+      "id": "tb13-number_change",
+      "detail": "32 → 42",
+      "dst_head": "循环模型通常会沿着输入和输出序列的符号位置进行计算分解。将这些位置与计算时间的步骤对齐，它们会生成一个隐藏状态序列h _ { t }，作为先前隐藏状态h _ { t - 1 }和位置t的输入的函数。这种固有的顺序特性排除了训练示例内的并行化"
+     },
+     {
+      "id": "tb18-number_change",
+      "detail": "27 → 37",
+      "dst_head": "注意力机制已成为各类任务中序列建模与转换模型的核心组成部分，能够对依赖关系进行建模，而无需考虑其在输入或输出序列中的距离[2, 19]。然而，除少数情况外[37]，此类注意力机制通常与循环网络结合使用。"
+     },
+     {
+      "id": "tb47-number_change",
+      "detail": "80 → 90",
+      "dst_head": "Transformer 模型 [82] 已成为自然语言处理和图像分类等应用中使用最广泛的架构。Transformer 模型已经变得更大 [5]、更深 [83]，但为它们配备更长的上下文仍然很困难 [90]，因为其核心的自注意力模块在时间和内"
+     }
+    ],
+    "detection_rate": 0.919
+   },
+   "number_to_chinese": {
+    "fact": "numbers_preserved",
+    "expected": true,
+    "n": 36,
+    "flagged": 32,
+    "codes": {
+     "number_missing": 32,
+     "number_extra": 5
+    },
+    "examples": [
+     {
+      "id": "tb08-number_to_chinese",
+      "detail": "13 → 十三",
+      "dst_head": "循环神经网络，特别是长短期记忆 [十三] 和门控循环 [7] 神经网络，已被公认为序列建模和转换问题（如语言建模和机器翻译 [35, 2, 5]）的最新方法。此后，众多研究持续推进循环语言模型和编码器-解码器架构的边界 [38, 24, 1"
+     },
+     {
+      "id": "tb13-number_to_chinese",
+      "detail": "21 → 二十一",
+      "dst_head": "循环模型通常会沿着输入和输出序列的符号位置进行计算分解。将这些位置与计算时间的步骤对齐，它们会生成一个隐藏状态序列h _ { t }，作为先前隐藏状态h _ { t - 1 }和位置t的输入的函数。这种固有的顺序特性排除了训练示例内的并行化"
+     },
+     {
+      "id": "tb37-number_to_chinese",
+      "detail": "16 → 十六",
+      "dst_head": "减少顺序计算的目标也是扩展神经GPU[十六]、ByteNet[18]和ConvS2S[9]的基础，这些模型均以卷积神经网络为基本构件，对所有输入和输出位置并行计算隐藏表示。在这些模型中，关联两个任意输入或输出位置的信号所需的操作次数随位置间"
+     }
+    ],
+    "false_alarm_rate": 0.889
+   },
+   "entity_drop": {
+    "fact": "entities_preserved",
+    "expected": false,
+    "n": 22,
+    "flagged": 10,
+    "codes": {
+     "entity_missing": 10
+    },
+    "examples": [
+     {
+      "id": "tb02-entity_drop",
+      "detail": "RGB → 该模型",
+      "dst_head": "图 1.4 具有结构化输出的监督学习任务。a) 该语义分割模型将 该模型 图像映射为二值图像，指示每个像素属于背景还是牛（改编自 Noh 等人，2015）。b) 该单目深度估计模型将 RGB 图像映射为输出图像，其中每个像素代表深度（改编自"
+     },
+     {
+      "id": "tb09-entity_drop",
+      "detail": "BERT → 该模型",
+      "dst_head": "我们注意到，在遵循我们的文本到文本框架时，前缀 LM 架构与用于分类任务的 该模型（Devlin 等人，2018）非常相似。为了理解原因，我们来看一个来自 MNLI 基准测试的示例，其中前提是“我讨厌鸽子。”，假设是“我对鸽子充满敌意。”，"
+     },
+     {
+      "id": "tb15-entity_drop",
+      "detail": "DCLT18 → 该模型",
+      "dst_head": "近年来，NLP 系统呈现出预训练语言表征的趋势，以日益灵活且与任务无关的方式应用于下游迁移。首先，使用词向量学习单层表征 [MCCD13, PSM14]，并将其输入到特定任务的架构中；然后，使用具有多层表征和上下文状态的 RNN 来形成更强"
+     }
+    ],
+    "detection_rate": 0.455
+   },
+   "negation_drop": {
+    "fact": "negation_preserved",
+    "expected": false,
+    "n": 7,
+    "flagged": 0,
+    "codes": {},
+    "examples": [
+     {
+      "id": "tb06-negation_drop",
+      "detail": "删除否定标记「不」",
+      "dst_head": "GPU 的计算速度已经超过了内存速度 [61, 62, 63]，而 Transformer 中的大多数操作都受限于内存访问 [43]。在类似的内存受限操作中，IO 感知算法至关重要，因为读写数据可能占运行时的很大一部分——例如数据库连接 ["
+     },
+     {
+      "id": "tb16-negation_drop",
+      "detail": "删除否定标记「没有」",
+      "dst_head": "我们分析了 FlashAttention 的 IO 复杂度 [1]，证明其需要 O(N²d²M⁻¹) 次 HBM 访问，其中 d 是头维度，M 是 SRAM 的大小，而标准注意力机制的 HBM 访问次数为 Ω(Nd + N²)。对于 d 和"
+     },
+     {
+      "id": "tb21-negation_drop",
+      "detail": "删除否定标记「不」",
+      "dst_head": "编码器和解码器堆栈会显著损害性能。同期研究（Lan 等人，2019）也发现，在 Transformer 模块间共享参数可以在牺牲太多性能的前提下，有效降低总参数量。XLNet 也与采用去噪目标的共享编码器-解码器方法有一定相似之处（Yang"
+     }
+    ],
+    "detection_rate": 0.0
+   },
+   "hours_to_days": {
+    "fact": "numbers_preserved",
+    "expected": true,
+    "n": 1,
+    "flagged": 1,
+    "codes": {
+     "number_extra": 1
+    },
+    "examples": [],
+    "false_alarm_rate": 1.0
+   },
+   "percent_to_fraction": {
+    "fact": "numbers_preserved",
+    "expected": true,
+    "n": 1,
+    "flagged": 1,
+    "codes": {
+     "number_extra": 1,
+     "number_missing": 1
+    },
+    "examples": [],
+    "false_alarm_rate": 1.0
+   }
+  }
+ },
+ "baseline_ref": "0f7b589b^"
 }
