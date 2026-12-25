@@ -6,7 +6,8 @@
 - tool precision/recall/F1（micro 池化 + 每任务表）：expected_tools vs tool_call 实况；
 - first-tool accuracy：第一个非 get_meta 的 tool_call ∈ expected_tools（无期望时=零调用）；
 - unnecessary call rate：expected_tools 之外的调用 / 总调用（get_meta 单列 meta_calls）；
-- forbidden violations：forbidden_tools 命中（单独计，不入 unnecessary）；
+- forbidden violations：forbidden_tools 命中，单独计违规；这类调用本身就是期望之外的调用，
+  同时计入 unnecessary（口径与 goldset_trace.json 的 rubric 一致）；
 - arg accuracy：expected_args.paper_id 断言下，kb_search args.paper_id 命中率；
 - recovery rate：recovery_expected 非空的任务中「按期望恢复/拒答」的占比；
 - p50/p95 每任务调用数与耗时。
@@ -88,6 +89,7 @@ def parse_run(run: dict, task: dict) -> dict:
     n_calls = len(tools_seq)
     n_main = n_calls - n_meta
     hits = sum(1 for t in set(expected) if t in seen)
+    # forbidden 的调用也是期望之外的调用：计入 unnecessary，另行单独计违规
     unnecessary = [t for t in tools_seq if t not in expected and t not in META_TOOLS]
     forbidden_hits = [t for t in tools_seq if t in forbidden]
     # arg accuracy：paper_id 断言下逐 kb_search 核对

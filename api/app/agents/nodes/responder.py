@@ -34,7 +34,7 @@ from ...rag.verify import figure_readout_guard
 from ...verification import bus as verification_bus
 from .. import cancel as cancel_mod
 from .. import thinking as thinking_mod
-from ..events import _emit, _emit_event, _queue
+from ..events import _emit, _emit_event, _queue, emit_failure
 from ..insights import dynamics
 from ..state import (
     AGENT_LABEL,
@@ -389,8 +389,7 @@ def responder_node(state: AgentState, config=None) -> dict:
             card = trace_card("responder", "生成回答", "生成失败（空响应）→ 请求恢复降级",
                               {"mode": "pending_degrade"})
             _emit(config, card)
-            _emit_event(config, "failure", {"kind": "tool_error",
-                                            "detail": "llm_empty_response"})
+            emit_failure(config, kind="tool_error", detail="llm_empty_response")
             return {"pending_failure": {"kind": "tool_failure", "detail": "LLM 空响应/调用失败"},
                     "failures": [{"node": "responder", "kind": "tool_failure",
                                   "detail": "llm_empty_response"}],
@@ -443,9 +442,8 @@ def responder_node(state: AgentState, config=None) -> dict:
                               f"引用校验未通过（{len(invalid)} 项）→ 请求定向重生成",
                               {"mode": "pending_regen", "invalid": invalid})
             _emit(config, card)
-            _emit_event(config, "failure", {"kind": "format_invalid",
-                                            "detail": ";".join(invalid)[:120],
-                                            "invalid_eids": invalid_eids})
+            emit_failure(config, kind="format_invalid", detail=";".join(invalid)[:120],
+                         invalid_eids=invalid_eids)
             return {"answer": answer, "mode": "generative",
                     "pending_failure": {"kind": "format_invalid",
                                         "invalid_eids": invalid_eids},

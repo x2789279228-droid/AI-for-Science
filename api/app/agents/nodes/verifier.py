@@ -8,7 +8,7 @@ from ...rag.answering import (
     format_context,
 )
 from ...rag.answering.compose import CONTEXT_CAP
-from ..events import _emit, _emit_event
+from ..events import _emit, _emit_event, emit_failure
 from ..state import (
     AgentState,
     trace_card,
@@ -163,8 +163,7 @@ def verifier_node(state: AgentState, config=None) -> dict:
     _emit_event(config, "verifier", {"verdict": verdict, "missing": missing_sorted,
                                      "evidence_count": evidence_count, "action": "recover"})
     # V4 轨迹评测：失败分类协议事件（retrieval_miss；恢复策略由 recover 事件给出）
-    _emit_event(config, "failure", {"kind": "retrieval_miss", "detail": f"{verdict}:missing",
-                                    "missing": missing_sorted})
+    emit_failure(config, kind="retrieval_miss", detail=f"{verdict}:missing", missing=missing_sorted)
     out = {"pending_failure": {"kind": "insufficient_evidence", "missing": missing_sorted,
                                "node": "verifier"},
            "failures": [{"node": "verifier", "kind": "insufficient_evidence",
