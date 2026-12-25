@@ -1,0 +1,433 @@
+{
+ "annotator": "ZCode 会话内逐条独立标注（GLM；模型，非人工）。标注时未见标注员 A 的标签。",
+ "label_source": "模型标注（非人工）",
+ "labels": {
+  "mc01-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同稀疏注意力同长文本推理同显存指标，40% 对 30%"
+  },
+  "mc01-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "稀疏注意力 对 线性注意力"
+  },
+  "mc01-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "长文本 对 短文本"
+  },
+  "mc02-1": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ResNet-50 对 ViT-B/16"
+  },
+  "mc02-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "ImageNet 对 CIFAR-10"
+  },
+  "mc02-3": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ResNet-50 对 ResNet-101"
+  },
+  "mc03-1": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "250 毫秒与 0.25 秒等价"
+  },
+  "mc03-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "推荐模型 对 深度推荐模型"
+  },
+  "mc03-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "单次推理 对 批量推理"
+  },
+  "mc04-1": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "TCGA 对 ICGC"
+  },
+  "mc04-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "基因模块 对 随机森林模型"
+  },
+  "mc04-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 早筛任务"
+  },
+  "mc05-1": {
+   "is_conflict": false,
+   "kind": "negation",
+   "reason": "提高 18% 对 未提高反而下降，一肯一否"
+  },
+  "mc05-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "石墨烯 对 碳纳米管"
+  },
+  "mc05-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "导热系数 对 强度"
+  },
+  "mc06-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同海温上升 1.5 摄氏度同台风强度，8% 对 5%"
+  },
+  "mc06-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "上升 1.5 对 2.0 摄氏度"
+  },
+  "mc06-3": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "海温 对 气溶胶"
+  },
+  "mc07-1": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "二甲双胍 对 SGLT2 抑制剂"
+  },
+  "mc07-2": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "糖化血红蛋白 对 空腹血糖"
+  },
+  "mc07-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 老年患者"
+  },
+  "mc08-1": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "1.2 毫米与 0.0012 米等价"
+  },
+  "mc08-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "机械臂 对 并联机器人"
+  },
+  "mc08-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 高速运动"
+  },
+  "mc09-1": {
+   "is_conflict": false,
+   "kind": "version_diff",
+   "reason": "SQuAD 1.1 对 SQuAD 2.0"
+  },
+  "mc09-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT 对 RoBERTa"
+  },
+  "mc09-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "标准设置 对 低资源设置"
+  },
+  "mc10-1": {
+   "is_conflict": false,
+   "kind": "negation",
+   "reason": "提升 6.5% 对 未提升反而下降，一肯一否"
+  },
+  "mc10-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "数据增强 对 Mixup"
+  },
+  "mc10-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "小样本 对 大样本"
+  },
+  "mc11-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同图神经网络推荐模型同 NDCG@10，0.42 对 0.38"
+  },
+  "mc11-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "图神经网络 对 矩阵分解"
+  },
+  "mc11-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "常规 对 冷启动场景"
+  },
+  "mc12-1": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "随机森林 对 支持向量机"
+  },
+  "mc12-2": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "准确率 对 召回率"
+  },
+  "mc12-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 跨物种"
+  },
+  "mc13-1": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "1,200 与 1200 千分位写法不同"
+  },
+  "mc13-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "初始 对 退火后"
+  },
+  "mc13-3": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "该薄膜 对 氧化硅薄膜"
+  },
+  "mc14-1": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "CMIP5 对 CMIP6"
+  },
+  "mc14-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "升温 1.5 对 2.0 度"
+  },
+  "mc14-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "模式估计 对 观测资料"
+  },
+  "mc15-1": {
+   "is_conflict": false,
+   "kind": "negation",
+   "reason": "降低 25% 对 未降低反而升高，一肯一否"
+  },
+  "mc15-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "他汀 对 PCSK9 抑制剂"
+  },
+  "mc15-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "心血管事件风险 对 卒中风险"
+  },
+  "mc16-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同视觉 SLAM 同轨迹误差，5 厘米 对 8 厘米"
+  },
+  "mc16-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "视觉 SLAM 对 激光 SLAM"
+  },
+  "mc16-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 高速场景"
+  },
+  "mc17-1": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "GPT-3 对 T5"
+  },
+  "mc17-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "少样本 对 零样本"
+  },
+  "mc17-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "翻译 BLEU 对 摘要 ROUGE-L"
+  },
+  "mc18-1": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "0.78 与 78% 等价"
+  },
+  "mc18-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 Cityscapes 上"
+  },
+  "mc18-3": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "分割模型 对 目标检测模型"
+  },
+  "mc19-1": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "MovieLens 1M 对 Amazon Beauty"
+  },
+  "mc19-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "矩阵分解 对 神经协同过滤"
+  },
+  "mc19-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "常规 对 冷启动设置"
+  },
+  "mc20-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同深度学习模型同 AUC，0.91 对 0.52；极性不同但值确实矛盾"
+  },
+  "mc20-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "泛指深度学习模型 对 图神经网络"
+  },
+  "mc20-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "泛指 对 跨靶点"
+  },
+  "mc21-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc22-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc23-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc24-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc25-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc26-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc27-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc28-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "mc21-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "Transformer 对 ConvS2S"
+  },
+  "mc21-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "BLEU 对 参数量"
+  },
+  "mc22-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "Conformer 对 DeepSpeech"
+  },
+  "mc22-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "词错误率 对 推理延迟"
+  },
+  "mc23-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "YOLOv5 对 Faster R-CNN"
+  },
+  "mc23-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "mAP 对 参数量"
+  },
+  "mc24-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "RotatE 对 TransE"
+  },
+  "mc24-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "Hits@10 对 训练耗时"
+  },
+  "mc25-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT 对 RoBERTa"
+  },
+  "mc25-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "EM 对 F1"
+  },
+  "mc26-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "nnU-Net 对 U-Net"
+  },
+  "mc26-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "KiTS19 对 BTCV"
+  },
+  "mc27-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "GCN 对 GraphSAGE"
+  },
+  "mc27-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "准确率 对 训练时间"
+  },
+  "mc28-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "PPO 对 SAC"
+  },
+  "mc28-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "HalfCheetah 对 Hopper"
+  }
+ },
+ "adjudicated": {
+  "mc20-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "why": "两条都给了 AUC 数值且不同（0.91 对 0.52），读者应被提醒并排看；口径里「一肯一否」排除的是只有极性差异、没有数值矛盾的对。极性门控会让规则放过这一对，属已知设计取舍。"
+  }
+ }
+}

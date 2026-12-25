@@ -1,0 +1,136 @@
+{
+ "annotator": "deepseek-v4.1-flash（阿里云百炼）",
+ "label_source": "模型标注（非人工）",
+ "n": 32,
+ "labels": {
+  "cf01": {
+   "is_conflict": false
+  },
+  "cf02": {
+   "is_conflict": false
+  },
+  "cf03": {
+   "is_conflict": false
+  },
+  "cf04": {
+   "is_conflict": false
+  },
+  "cf05": {
+   "is_conflict": false
+  },
+  "cf06": {
+   "is_conflict": false
+  },
+  "cf07": {
+   "is_conflict": false
+  },
+  "cf08": {
+   "is_conflict": false
+  },
+  "cf09": {
+   "is_conflict": false
+  },
+  "cf10": {
+   "is_conflict": true
+  },
+  "cf11": {
+   "is_conflict": true
+  },
+  "cf12": {
+   "is_conflict": false
+  },
+  "cf13": {
+   "is_conflict": false
+  },
+  "cf14": {
+   "is_conflict": false
+  },
+  "cf15": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "base 与 big 模型主体不同"
+  },
+  "cf16": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "基础模型与大模型主体不同"
+  },
+  "cf17": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为ResNet-50在ImageNet的top-1，数值不同"
+  },
+  "cf18": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为BERT-base的GLUE均分，数值不同"
+  },
+  "cf19": {
+   "is_conflict": false,
+   "kind": "paraphrase_same_value",
+   "reason": "数值均为77.9%，仅表述不同"
+  },
+  "cf20": {
+   "is_conflict": false,
+   "kind": "paraphrase_same_value",
+   "reason": "数值均为76.2%，仅改述"
+  },
+  "cf21": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "110M与1.1亿等价"
+  },
+  "cf22": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "20ms与0.02秒等价"
+  },
+  "cf23": {
+   "is_conflict": false,
+   "kind": "version_diff",
+   "reason": "分别为2023-06与2023-11版本"
+  },
+  "cf24": {
+   "is_conflict": false,
+   "kind": "version_diff",
+   "reason": "v1与v2权重版本不同"
+  },
+  "cf25": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "batch size 32与64条件不同"
+  },
+  "cf26": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "FP16与FP32精度条件不同"
+  },
+  "cf27": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ResNet-50与ViT-B/16主体不同"
+  },
+  "cf28": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT-base与RoBERTa-base主体不同"
+  },
+  "cf29": {
+   "is_conflict": false
+  },
+  "cf30": {
+   "is_conflict": false
+  },
+  "cf31": {
+   "is_conflict": false
+  },
+  "cf32": {
+   "is_conflict": false
+  }
+ },
+ "usage": {
+  "prompt_tokens": 3289,
+  "completion_tokens": 1286,
+  "total_tokens": 4575
+ }
+}

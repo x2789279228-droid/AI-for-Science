@@ -1,0 +1,814 @@
+{
+ "goldset": "scripts/goldset_translation_align.json",
+ "label_source": "模型标注（非人工）",
+ "annotator_agreement": {
+  "n_blocks_checked_by_B": 9,
+  "n_blocks_identical": 9,
+  "block_identical_rate": 1.0
+ },
+ "n_blocks": 25,
+ "segmentation_identical_rate": {
+  "src": 0.88,
+  "dst": 0.88,
+  "both": 0.88,
+  "n_both": 22
+ },
+ "block_exact_rate": 0.8,
+ "alignment_micro": {
+  "precision": 0.923,
+  "recall": 0.878,
+  "f1": 0.9,
+  "tp": 108,
+  "fp": 9,
+  "fn": 15
+ },
+ "alignment_micro_on_segmentation_identical_blocks": {
+  "precision": 0.922,
+  "recall": 0.888,
+  "f1": 0.905,
+  "tp": 95,
+  "fp": 8,
+  "fn": 12
+ },
+ "confidence_informativeness": {
+  "ge_0.5": {
+   "n": 30,
+   "correct_rate": 1.0
+  },
+  "lt_0.5": {
+   "n": 100,
+   "correct_rate": 0.91
+  }
+ },
+ "reading": "顺序贪心假设译文句序与原文一致、句数相近；一句拆成两句、两句并成一句、或译文调整语序时会整段错位。confidence 只由长度比和句数差算出，不反映语义是否对应。参考映射是模型标注，不是人工真值。",
+ "rows": [
+  {
+   "id": "al01",
+   "n_src_ref": 4,
+   "n_dst_ref": 5,
+   "n_src_impl": 10,
+   "n_dst_impl": 11,
+   "segmentation_identical": false,
+   "exact": false,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [
+    "网址：https://proceedings.neurips.cc/paper_files/paper/2022/file/39235c56aef13fb05a6adc95eb9d8d66-Paper-Conference.pdf。"
+   ],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "al02",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al03",
+   "n_src_ref": 6,
+   "n_dst_ref": 7,
+   "n_src_impl": 6,
+   "n_dst_impl": 7,
+   "segmentation_identical": true,
+   "exact": false,
+   "n_ref_pairs": 7,
+   "n_pred_pairs": 6,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [
+    "这种架构类似于编码器-解码器模型，其中编码器和解码器共享参数，并且编码器-解码器注意力被替换为输入和目标序列之间的全注意力。"
+   ],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4,
+     5
+    ],
+    "5": [
+     6
+    ],
+    "6": [
+     7
+    ]
+   }
+  },
+  {
+   "id": "al04",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al05",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al06",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al07",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al08",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al09",
+   "n_src_ref": 7,
+   "n_dst_ref": 7,
+   "n_src_impl": 7,
+   "n_dst_impl": 7,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 7,
+   "n_pred_pairs": 7,
+   "n_hit": 7,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ],
+    "6": [
+     6
+    ],
+    "7": [
+     7
+    ]
+   }
+  },
+  {
+   "id": "al10",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al11",
+   "n_src_ref": 4,
+   "n_dst_ref": 5,
+   "n_src_impl": 4,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": false,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 4,
+   "n_hit": 1,
+   "unmatched_src": [],
+   "unmatched_dst": [
+    "URL https://proceedings.mlr.press/v202/hoogeboom23a.html。"
+   ],
+   "ref_mapping": {
+    "1": [
+     1,
+     2
+    ],
+    "2": [
+     3
+    ],
+    "3": [
+     4
+    ],
+    "4": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al12",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al13",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al14",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al15",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al16",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al17",
+   "n_src_ref": 5,
+   "n_dst_ref": 5,
+   "n_src_impl": 5,
+   "n_dst_impl": 5,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "al18",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al19",
+   "n_src_ref": 7,
+   "n_dst_ref": 7,
+   "n_src_impl": 7,
+   "n_dst_impl": 7,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 7,
+   "n_pred_pairs": 7,
+   "n_hit": 7,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ],
+    "5": [
+     5
+    ],
+    "6": [
+     6
+    ],
+    "7": [
+     7
+    ]
+   }
+  },
+  {
+   "id": "al20",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al21",
+   "n_src_ref": 5,
+   "n_dst_ref": 6,
+   "n_src_impl": 11,
+   "n_dst_impl": 12,
+   "segmentation_identical": false,
+   "exact": false,
+   "n_ref_pairs": 6,
+   "n_pred_pairs": 5,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [
+    "URL https://proceedings.neurips.cc/paper_files/paper/2022/file/a98846e9d9cc01cfb87eb694d946ce6b-Paper-Conference.pdf。"
+   ],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4,
+     5
+    ],
+    "5": [
+     6
+    ]
+   }
+  },
+  {
+   "id": "al22",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al23",
+   "n_src_ref": 5,
+   "n_dst_ref": 4,
+   "n_src_impl": 6,
+   "n_dst_impl": 6,
+   "segmentation_identical": false,
+   "exact": true,
+   "n_ref_pairs": 5,
+   "n_pred_pairs": 5,
+   "n_hit": 5,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     1
+    ],
+    "3": [
+     2
+    ],
+    "4": [
+     3
+    ],
+    "5": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "al24",
+   "n_src_ref": 4,
+   "n_dst_ref": 6,
+   "n_src_impl": 4,
+   "n_dst_impl": 6,
+   "segmentation_identical": true,
+   "exact": false,
+   "n_ref_pairs": 6,
+   "n_pred_pairs": 4,
+   "n_hit": 1,
+   "unmatched_src": [],
+   "unmatched_dst": [
+    "<M>表示共享掩码标记，<X>、<Y>和< \\mathrm { { Z } } >表示被分配唯一标记ID的哨兵标记。",
+    "BERT风格的目标（第二行）包含一种损坏，其中一些标记被随机标记ID替换；我们通过灰色显示的单词apple来展示这一点。"
+   ],
+   "ref_mapping": {
+    "1": [
+     1,
+     2
+    ],
+    "2": [
+     3
+    ],
+    "3": [
+     4,
+     5
+    ],
+    "4": [
+     6
+    ]
+   }
+  },
+  {
+   "id": "al25",
+   "n_src_ref": 4,
+   "n_dst_ref": 4,
+   "n_src_impl": 4,
+   "n_dst_impl": 4,
+   "segmentation_identical": true,
+   "exact": true,
+   "n_ref_pairs": 4,
+   "n_pred_pairs": 4,
+   "n_hit": 4,
+   "unmatched_src": [],
+   "unmatched_dst": [],
+   "ref_mapping": {
+    "1": [
+     1
+    ],
+    "2": [
+     2
+    ],
+    "3": [
+     3
+    ],
+    "4": [
+     4
+    ]
+   }
+  }
+ ]
+}

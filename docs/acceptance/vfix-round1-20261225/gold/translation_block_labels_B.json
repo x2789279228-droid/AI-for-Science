@@ -1,0 +1,25 @@
+{
+ "annotator": "ZCode 会话内逐条独立标注（GLM；模型，非人工）。标注时未见标注员 A 的标签。",
+ "label_source": "模型标注（非人工）",
+ "coverage": "复核 15 块：A 判有问题的全部条目 + 其余每 3 块取 1（确定性抽样）。其余 35 块为 A 单标注。",
+ "labels": {
+  "tb26": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "two→两个、Third→第三 保留；a third example 译作「再举一个」，序数词形式丢失但数量信息（已给 2 个、再要 1 个）完整"},
+  "tb01": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "卷号页码年份 URL 齐全；会议名用通用中文名"},
+  "tb04": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "无否定陈述；数字 3/4/2018/2019 齐全"},
+  "tb07": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "无否定；年份 URL 齐全"},
+  "tb10": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "目录条目，编号页码齐全"},
+  "tb13": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "引用编号齐全；precludes 译作「排除了」非否定标记，两侧一致"},
+  "tb16": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "上标写法的 2/2/1 与原文等价；no exact attention algorithm → 没有任何…算法，否定保留"},
+  "tb19": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "without → 无需，unconditional → 无条件，否定保留"},
+  "tb22": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "引用键齐全；do not necessarily → 不一定、does not generalize → 无法，否定保留"},
+  "tb25": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "年份齐全；will not replicate → 不会完全复制，否定保留"},
+  "tb29": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "should not be seen → 不应…视为，否定保留"},
+  "tb32": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "twelve→12、eight→8 等价写法；eschewing 译作「摒弃」非否定标记"},
+  "tb35": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "2-4×、64k 齐全；无否定"},
+  "tb38": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "无数值；BERTBASE/FLOPs 保留；无否定"},
+  "tb41": {"numbers_preserved": true, "entities_preserved": true, "negation_preserved": true, "note": "2026b 与 URL 齐全；Forty-third → 第43届 等价"}
+ },
+ "adjudicated": {
+  "tb26": {"numbers_preserved": false, "why": "按标注口径从严：third 是数词，译文「再举一个」里找不到对应数值。语义上数量信息未丢，属于无害的序数词改写；登记为不一致并从严定稿，评测里单列说明。"}
+ }
+}

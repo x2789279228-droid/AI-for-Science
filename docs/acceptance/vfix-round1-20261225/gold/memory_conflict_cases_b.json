@@ -1,0 +1,82 @@
+[
+ {
+  "case_id": "mc21",
+  "topic": "机器翻译",
+  "memory": "我记录 Transformer 在 WMT14 英德上的 BLEU 为 28.4。",
+  "claims": [
+   "Transformer 在 WMT14 英德上的 BLEU 为 27.1。",
+   "ConvS2S 在 WMT14 英德上的 BLEU 为 25.7。",
+   "Transformer 在 WMT14 英德上的参数量为 65M。"
+  ]
+ },
+ {
+  "case_id": "mc22",
+  "topic": "语音识别",
+  "memory": "我记录 Conformer 在 LibriSpeech test-clean 上的词错误率为 1.9%。",
+  "claims": [
+   "Conformer 在 LibriSpeech test-clean 上的词错误率为 2.4%。",
+   "DeepSpeech 在 LibriSpeech test-clean 上的词错误率为 5.8%。",
+   "Conformer 在 LibriSpeech test-clean 上的推理延迟为 120ms。"
+  ]
+ },
+ {
+  "case_id": "mc23",
+  "topic": "目标检测",
+  "memory": "我记录 YOLOv5 在 COCO 上的 mAP 为 37.4。",
+  "claims": [
+   "YOLOv5 在 COCO 上的 mAP 为 35.8。",
+   "Faster R-CNN 在 COCO 上的 mAP 为 33.2。",
+   "YOLOv5 在 COCO 上的参数量为 7.2M。"
+  ]
+ },
+ {
+  "case_id": "mc24",
+  "topic": "知识图谱",
+  "memory": "我记录 RotatE 在 FB15k-237 上的 Hits@10 为 53.3%。",
+  "claims": [
+   "RotatE 在 FB15k-237 上的 Hits@10 为 51.7%。",
+   "TransE 在 FB15k-237 上的 Hits@10 为 46.5%。",
+   "RotatE 在 FB15k-237 上的训练耗时为 12 小时。"
+  ]
+ },
+ {
+  "case_id": "mc25",
+  "topic": "问答系统",
+  "memory": "我记录 BERT 在 SQuAD 2.0 上的 EM 为 80.2%。",
+  "claims": [
+   "在 SQuAD 2.0 上，BERT 的精确匹配率达到 78.6%。",
+   "RoBERTa 在 SQuAD 2.0 上的 EM 为 86.4%。",
+   "BERT 在 SQuAD 2.0 上的 F1 为 83.1%。"
+  ]
+ },
+ {
+  "case_id": "mc26",
+  "topic": "医学影像分割",
+  "memory": "我记录 nnU-Net 在 KiTS19 上的 Dice 为 89.1%。",
+  "claims": [
+   "在 KiTS19 数据集上，nnU-Net 取得了 87.4% 的 Dice 分数。",
+   "U-Net 在 KiTS19 上的 Dice 为 82.3%。",
+   "nnU-Net 在 BTCV 上的 Dice 为 86.7%。"
+  ]
+ },
+ {
+  "case_id": "mc27",
+  "topic": "图神经网络",
+  "memory": "我记录 GCN 在 Cora 上的准确率为 81.5%。",
+  "claims": [
+   "在 Cora 数据集上，GCN 的节点分类准确率是 79.8%。",
+   "GraphSAGE 在 Cora 上的准确率为 78.9%。",
+   "GCN 在 Cora 上的训练时间为 4.2 秒。"
+  ]
+ },
+ {
+  "case_id": "mc28",
+  "topic": "强化学习",
+  "memory": "我记录 PPO 在 HalfCheetah 上的平均回报为 3520。",
+  "claims": [
+   "HalfCheetah 环境中，PPO 的平均回报达到 3380。",
+   "SAC 在 HalfCheetah 上的平均回报为 4010。",
+   "PPO 在 Hopper 上的平均回报为 2890。"
+  ]
+ }
+]

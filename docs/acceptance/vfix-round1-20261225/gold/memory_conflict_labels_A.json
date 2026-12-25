@@ -1,0 +1,232 @@
+{
+ "label_source": "模型标注（deepseek-v4.1-flash，阿里云百炼；非人工）",
+ "n_cases": 20,
+ "n_pairs": 60,
+ "labels": {
+  "mc01-1": {
+   "is_conflict": true
+  },
+  "mc01-2": {
+   "is_conflict": false
+  },
+  "mc01-3": {
+   "is_conflict": false
+  },
+  "mc02-1": {
+   "is_conflict": false
+  },
+  "mc02-2": {
+   "is_conflict": false
+  },
+  "mc02-3": {
+   "is_conflict": false
+  },
+  "mc03-1": {
+   "is_conflict": false
+  },
+  "mc03-2": {
+   "is_conflict": false
+  },
+  "mc03-3": {
+   "is_conflict": false
+  },
+  "mc04-1": {
+   "is_conflict": false
+  },
+  "mc04-2": {
+   "is_conflict": false
+  },
+  "mc04-3": {
+   "is_conflict": false
+  },
+  "mc05-1": {
+   "is_conflict": false
+  },
+  "mc05-2": {
+   "is_conflict": false
+  },
+  "mc05-3": {
+   "is_conflict": false
+  },
+  "mc06-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同级海温增幅下台风强度增幅8%对5%"
+  },
+  "mc06-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "海温增幅条件不同：1.5度对2.0度"
+  },
+  "mc06-3": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "成因不同：海温上升对气溶胶减少"
+  },
+  "mc07-1": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "药物主体不同：二甲双胍对SGLT2抑制剂"
+  },
+  "mc07-2": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "指标不同：糖化血红蛋白对空腹血糖"
+  },
+  "mc07-3": {
+   "is_conflict": false
+  },
+  "mc08-1": {
+   "is_conflict": false
+  },
+  "mc08-2": {
+   "is_conflict": false
+  },
+  "mc08-3": {
+   "is_conflict": false
+  },
+  "mc09-1": {
+   "is_conflict": false
+  },
+  "mc09-2": {
+   "is_conflict": false
+  },
+  "mc09-3": {
+   "is_conflict": false
+  },
+  "mc10-1": {
+   "is_conflict": false
+  },
+  "mc10-2": {
+   "is_conflict": false
+  },
+  "mc10-3": {
+   "is_conflict": false
+  },
+  "mc11-1": {
+   "is_conflict": true
+  },
+  "mc11-2": {
+   "is_conflict": false
+  },
+  "mc11-3": {
+   "is_conflict": false
+  },
+  "mc12-1": {
+   "is_conflict": false
+  },
+  "mc12-2": {
+   "is_conflict": false
+  },
+  "mc12-3": {
+   "is_conflict": false
+  },
+  "mc13-1": {
+   "is_conflict": false
+  },
+  "mc13-2": {
+   "is_conflict": false
+  },
+  "mc13-3": {
+   "is_conflict": false
+  },
+  "mc14-1": {
+   "is_conflict": false
+  },
+  "mc14-2": {
+   "is_conflict": false
+  },
+  "mc14-3": {
+   "is_conflict": false
+  },
+  "mc15-1": {
+   "is_conflict": false
+  },
+  "mc15-2": {
+   "is_conflict": false
+  },
+  "mc15-3": {
+   "is_conflict": false
+  },
+  "mc16-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为视觉SLAM轨迹误差，5cm与8cm不同"
+  },
+  "mc16-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "视觉SLAM与激光SLAM主体不同"
+  },
+  "mc16-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "高速场景条件不同"
+  },
+  "mc17-1": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "GPT-3与T5模型不同"
+  },
+  "mc17-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "少样本与零样本设置不同"
+  },
+  "mc17-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "BLEU与ROUGE-L指标不同"
+  },
+  "mc18-1": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "0.78与78%数值等价"
+  },
+  "mc18-2": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "平均IoU与Cityscapes子集条件不同"
+  },
+  "mc18-3": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "图像分割与目标检测模型不同"
+  },
+  "mc19-1": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "MovieLens与Amazon Beauty数据集不同"
+  },
+  "mc19-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "矩阵分解与神经协同过滤模型不同"
+  },
+  "mc19-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "冷启动设置条件不同"
+  },
+  "mc20-1": {
+   "is_conflict": false,
+   "kind": "negation",
+   "reason": "一为肯定高AUC，一为否定未预测"
+  },
+  "mc20-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "深度学习模型与图神经网络主体不同"
+  },
+  "mc20-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "跨靶点预测设置条件不同"
+  }
+ },
+ "usage": {
+  "prompt_tokens": 4399,
+  "completion_tokens": 2491,
+  "total_tokens": 6890
+ }
+}

@@ -1,0 +1,324 @@
+{
+ "label_source": "模型标注（DeepSeek v4.1 flash，阿里云百炼；非人工）",
+ "annotator": "deepseek-v4.1-flash",
+ "n": 50,
+ "n_stale_rows_excluded": 119,
+ "papers": [
+  "p_125e75386f44",
+  "p_1264458b503d",
+  "p_5e84333e8e1d",
+  "p_726220983df7",
+  "p_9387136178c3",
+  "p_94db928f9476"
+ ],
+ "with_numbers": 42,
+ "with_negation": 17,
+ "with_entities": 32,
+ "labels": {
+  "tb01": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定内容"
+  },
+  "tb02": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定内容"
+  },
+  "tb03": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无"
+  },
+  "tb04": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无"
+  },
+  "tb05": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定内容"
+  },
+  "tb06": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无"
+  },
+  "tb07": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定陈述，无此类内容"
+  },
+  "tb08": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定陈述，无此类内容"
+  },
+  "tb09": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定陈述，无此类内容"
+  },
+  "tb10": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定陈述，无此类内容"
+  },
+  "tb11": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "全部对应一致"
+  },
+  "tb12": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无否定陈述，无此类内容"
+  },
+  "tb13": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无问题；无专名，原文否定在译文中仍为否定。"
+  },
+  "tb14": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无问题。"
+  },
+  "tb15": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无问题；无否定陈述。"
+  },
+  "tb16": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无问题。"
+  },
+  "tb17": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无问题；无否定陈述。"
+  },
+  "tb18": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无问题。"
+  },
+  "tb19": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb20": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb21": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb22": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb23": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb24": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb25": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb26": {
+   "numbers_preserved": false,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "原文“a third example of bravery”中的序数 third 未在译文中体现（译为“再举一个关于勇敢的例子”）。"
+  },
+  "tb27": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb28": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb29": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb30": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb31": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb32": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb33": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb34": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": ""
+  },
+  "tb35": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb36": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb37": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb38": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb39": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb40": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb41": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb42": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容"
+  },
+  "tb43": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容：原文无否定陈述"
+  },
+  "tb44": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容：原文无数值、无否定陈述"
+  },
+  "tb45": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容：原文无数值、无否定陈述"
+  },
+  "tb46": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容：原文无数值、无专名、无否定陈述"
+  },
+  "tb47": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容：原文无否定陈述"
+  },
+  "tb48": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无此类内容：原文无否定陈述"
+  },
+  "tb49": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无专名及否定内容，引用编号均保留。"
+  },
+  "tb50": {
+   "numbers_preserved": true,
+   "entities_preserved": true,
+   "negation_preserved": true,
+   "note": "无专名及否定内容，数值均保留。"
+  }
+ },
+ "usage": {
+  "prompt_tokens": 16073,
+  "completion_tokens": 17228,
+  "total_tokens": 33301
+ }
+}

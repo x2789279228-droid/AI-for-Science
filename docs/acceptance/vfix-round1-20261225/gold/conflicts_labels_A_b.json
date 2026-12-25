@@ -1,0 +1,202 @@
+{
+ "annotator": "deepseek-v4.1-flash（阿里云百炼）",
+ "label_source": "模型标注（非人工）",
+ "n": 42,
+ "labels": {
+  "cf101": {
+   "is_conflict": false
+  },
+  "cf102": {
+   "is_conflict": false
+  },
+  "cf103": {
+   "is_conflict": false
+  },
+  "cf104": {
+   "is_conflict": false
+  },
+  "cf105": {
+   "is_conflict": false
+  },
+  "cf106": {
+   "is_conflict": false
+  },
+  "cf107": {
+   "is_conflict": false
+  },
+  "cf108": {
+   "is_conflict": false
+  },
+  "cf109": {
+   "is_conflict": false
+  },
+  "cf110": {
+   "is_conflict": false
+  },
+  "cf111": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "单模型与集成模型设置不同"
+  },
+  "cf112": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ConvS2S与MoE是不同模型"
+  },
+  "cf113": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "单模型与集成模型设置不同"
+  },
+  "cf114": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "MoE与ConvS2S是不同模型"
+  },
+  "cf115": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "层数与参数量是不同指标"
+  },
+  "cf116": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT_BASE与BERT_LARGE是不同模型"
+  },
+  "cf117": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同模型同数据集准确率数值不同"
+  },
+  "cf118": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同模型同数据集top-1数值不同"
+  },
+  "cf119": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同模型同数据集WER数值不同"
+  },
+  "cf120": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同模型同数据集Recall@20数值不同"
+  },
+  "cf121": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为AlphaFold2在CASP14的中位pLDDT，92.4与90.1不同"
+  },
+  "cf122": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为GNoME在Materials Project准确率，71%与65%不同"
+  },
+  "cf123": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为GPT-2在WikiText-103困惑度，18.3与21.7不同"
+  },
+  "cf124": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为ViT-B/16在CIFAR-100准确率，91.5%与89.2%不同"
+  },
+  "cf125": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为Whisper large-v2的WER，8.1%与9.4%不同"
+  },
+  "cf126": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为SASRec在MovieLens-1M的NDCG@10，数值不同"
+  },
+  "cf127": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为ESM-2在CASP15 contact precision，0.62与0.57不同"
+  },
+  "cf128": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为M3GNet形成能MAE，0.028与0.035 eV/atom不同"
+  },
+  "cf129": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为T5-base在SQuAD验证集EM，81.3与79.6不同"
+  },
+  "cf130": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为YOLOv8n在COCO val的mAP50-95，37.3与39.8不同"
+  },
+  "cf131": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "Conformer 在 LibriSpeech test-other 的 WER 两个值不同"
+  },
+  "cf132": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "BPR-MF 在 Yelp2018 的 Recall@10 两个值不同"
+  },
+  "cf133": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "DNABERT 在 promoter 任务 AUC 两个值不同"
+  },
+  "cf134": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "CGCNN 在 Materials Project 的 MAE 两个值不同"
+  },
+  "cf135": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "RoBERTa-large 在 MNLI 验证集准确率两个值不同"
+  },
+  "cf136": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同一模型同一指标，74.5% 与 76.8% 数值不同"
+  },
+  "cf137": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "3.5 天等于 84 小时，数值等价"
+  },
+  "cf138": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "85% 等于 0.85，数值等价"
+  },
+  "cf139": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "20 ms 等于 0.02 秒，数值等价"
+  },
+  "cf140": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "0.5 亿等于 5000 万，数值等价"
+  },
+  "cf141": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "数值等价，仅千位分隔符写法不同"
+  },
+  "cf142": {
+   "is_conflict": false,
+   "kind": "paraphrase_same_value",
+   "reason": "同一数值的改述，困惑度相同"
+  }
+ },
+ "usage": {
+  "prompt_tokens": 5169,
+  "completion_tokens": 2267,
+  "total_tokens": 7436
+ }
+}

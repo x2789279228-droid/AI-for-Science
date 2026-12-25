@@ -1,0 +1,90 @@
+{
+ "goldset": "scripts/goldset_memory_conflict.json",
+ "label_source": "模型标注（非人工）",
+ "annotator_agreement": {
+  "n_compared": 84,
+  "raw_agreement": 0.988,
+  "kappa": 0.953
+ },
+ "n_cases": 28,
+ "n_pairs": 84,
+ "n_conflict_pairs": 13,
+ "n_cases_with_conflict": 13,
+ "conflicts_returned": 0,
+ "precision": null,
+ "recall": 0.0,
+ "f1": null,
+ "n_tp": 0,
+ "n_fp": 0,
+ "n_fn": 13,
+ "same_as_answer_rule": true,
+ "false_positives": [],
+ "false_negatives": [
+  {
+   "id": "mc01-1",
+   "text_a": "我假设稀疏注意力能把长文本推理显存占用降低40%。",
+   "text_b": "稀疏注意力在长文本推理中把显存占用降低30%。"
+  },
+  {
+   "id": "mc06-1",
+   "text_a": "我假设海温上升1.5摄氏度会使台风强度增加8%。",
+   "text_b": "海温上升1.5摄氏度会使台风强度增加5%。"
+  },
+  {
+   "id": "mc11-1",
+   "text_a": "我估计图神经网络推荐模型的NDCG@10为0.42。",
+   "text_b": "图神经网络推荐模型的NDCG@10为0.38。"
+  },
+  {
+   "id": "mc16-1",
+   "text_a": "我假设视觉SLAM的轨迹误差能控制在5厘米以内。",
+   "text_b": "视觉SLAM的轨迹误差能控制在8厘米以内。"
+  },
+  {
+   "id": "mc20-1",
+   "text_a": "我记录深度学习模型预测药物靶点的AUC为0.91。",
+   "text_b": "深度学习模型未能预测药物靶点，AUC仅为0.52。"
+  },
+  {
+   "id": "mc21-1",
+   "text_a": "我记录 Transformer 在 WMT14 英德上的 BLEU 为 28.4。",
+   "text_b": "Transformer 在 WMT14 英德上的 BLEU 为 27.1。"
+  },
+  {
+   "id": "mc22-1",
+   "text_a": "我记录 Conformer 在 LibriSpeech test-clean 上的词错误率为 1.9%。",
+   "text_b": "Conformer 在 LibriSpeech test-clean 上的词错误率为 2.4%。"
+  },
+  {
+   "id": "mc23-1",
+   "text_a": "我记录 YOLOv5 在 COCO 上的 mAP 为 37.4。",
+   "text_b": "YOLOv5 在 COCO 上的 mAP 为 35.8。"
+  },
+  {
+   "id": "mc24-1",
+   "text_a": "我记录 RotatE 在 FB15k-237 上的 Hits@10 为 53.3%。",
+   "text_b": "RotatE 在 FB15k-237 上的 Hits@10 为 51.7%。"
+  },
+  {
+   "id": "mc25-1",
+   "text_a": "我记录 BERT 在 SQuAD 2.0 上的 EM 为 80.2%。",
+   "text_b": "在 SQuAD 2.0 上，BERT 的精确匹配率达到 78.6%。"
+  },
+  {
+   "id": "mc26-1",
+   "text_a": "我记录 nnU-Net 在 KiTS19 上的 Dice 为 89.1%。",
+   "text_b": "在 KiTS19 数据集上，nnU-Net 取得了 87.4% 的 Dice 分数。"
+  },
+  {
+   "id": "mc27-1",
+   "text_a": "我记录 GCN 在 Cora 上的准确率为 81.5%。",
+   "text_b": "在 Cora 数据集上，GCN 的节点分类准确率是 79.8%。"
+  },
+  {
+   "id": "mc28-1",
+   "text_a": "我记录 PPO 在 HalfCheetah 上的平均回报为 3520。",
+   "text_b": "HalfCheetah 环境中，PPO 的平均回报达到 3380。"
+  }
+ ],
+ "reading": "记忆冲突与回答内冲突共用保守版规则，P/R 的量级应与 eval_conflicts 一致；memory_conflict_detect 开关默认关闭，检测器接通后才会出现在回答里。案例是模型合成的，标签是模型标注，不是人工真值。"
+}

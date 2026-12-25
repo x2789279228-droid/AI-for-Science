@@ -1,0 +1,1911 @@
+{
+ "goldset": "scripts/goldset_cell_anchor.json",
+ "label_source": "模型标注（非人工）；期望格经 parse_md_table 在表格块正文上逐字校验",
+ "n": 32,
+ "found_rate": 1.0,
+ "fallback_rate": 0.062,
+ "cell_located_rate": 0.938,
+ "row_acc": 0.25,
+ "col_acc": 0.625,
+ "cell_exact_acc": 0.094,
+ "cell_text_acc": 0.125,
+ "cell_exact_acc_given_located": 0.1,
+ "reading": "find_cell 按特征词匹配**表头列**，再取该列第一个有值的数据行——它区分列，不区分行。所以 col_acc 高、row_acc 低是这条规则的固有形态：行是不同模型/配置的表，只要问的不是第一行就取错。fallback 表示特征词连表头都没匹配上。维度由模型给出，不是人工提问。",
+ "mismatches": [
+  {
+   "id": "ca01",
+   "paper_id": "p_00771102f400",
+   "dimension": "Longformer 是否预训练",
+   "expected": {
+    "row": 8,
+    "col": 4,
+    "cell_text": "yes"
+   },
+   "headers": [
+    "Model",
+    "attention char-LM matrix",
+    "",
+    "other tasks",
+    "pretrain"
+   ],
+   "n_rows": 9,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 8,
+    "col": 0,
+    "cell_text": "Our Longformer"
+   },
+   "quote": "Our Longformer | sparse | yes | multiple | yes",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca02",
+   "paper_id": "p_07f89969ed4f",
+   "dimension": "文本填充的 CNN/DM PPL",
+   "expected": {
+    "row": 9,
+    "col": 6,
+    "cell_text": "5.83"
+   },
+   "headers": [
+    "Model",
+    "SQuAD 1.1 F1",
+    "MNLI Acc",
+    "ELI5 PPL",
+    "XSum PPL",
+    "ConvAI2 PPL",
+    "CNN/DM PPL"
+   ],
+   "n_rows": 13,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "-"
+   },
+   "quote": "BERT Base (Devlin et al., 2019) | 88.5 | 84.3 | - | - | - | -",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca03",
+   "paper_id": "p_1027fe244980",
+   "dimension": "ELECTRA-Base 的 GLUE 分数",
+   "expected": {
+    "row": 9,
+    "col": 5,
+    "cell_text": "85.1"
+   },
+   "headers": [
+    "Model",
+    "Train / Infer FLOPs",
+    "Speedup",
+    "Params",
+    "Train Time + Hardware",
+    "GLUE"
+   ],
+   "n_rows": 10,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 5,
+    "cell_text": "71.2"
+   },
+   "quote": "ELMo | 3.3e18 / 2.6e10 | 19x / 1.2x | 96M | 14d on 3 GTX 1080 GPUs | 71.2",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca07",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "R + W 配置的 MNLI 分数",
+   "expected": {
+    "row": 3,
+    "col": 3,
+    "cell_text": "80.5"
+   },
+   "headers": [
+    "Model",
+    "MLM",
+    "SQuAD",
+    "MNLI"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "83.4"
+   },
+   "quote": "BERT-base | 64.2 | 88.5 | 83.4",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca08",
+   "paper_id": "p_5e84333e8e1d",
+   "dimension": "自注意力每层复杂度",
+   "expected": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "O(n2 ⋅ d)"
+   },
+   "headers": [
+    "Layer Type",
+    "Complexity per Layer",
+    "Sequential Operations",
+    "Maximum Path Length"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": true,
+   "pred": null,
+   "quote": "computational complexity, self-attention layers are faster than recurrent layers when the sequence\n| Layer Type | Comple",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca09",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "dynamic 的 SQuAD 2.0 F1",
+   "expected": {
+    "row": 3,
+    "col": 1,
+    "cell_text": "78.7"
+   },
+   "headers": [
+    "Masking",
+    "SQuAD 2.0",
+    "MNLI-m",
+    "SST-2"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "76.3"
+   },
+   "quote": "reference | 76.3 | 84.3 | 92.8",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca12",
+   "paper_id": "p_94db928f9476",
+   "dimension": "分块大小 Bc、Br 的设定",
+   "expected": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "1: Set block sizes Bc = ["
+   },
+   "headers": [
+    "",
+    "Require: Matrices Q, K, V ∈ RN×d in HBM, on-chip SRAM of size M.",
+    "",
+    ""
+   ],
+   "n_rows": 16,
+   "found": true,
+   "reason": "",
+   "fallback": true,
+   "pred": null,
+   "quote": "to standard attention. We also provide a lower bound, proving that no exact attention algorithm can\n|  | Require: Matric",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca13",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "ALBERT xxlarge 的层数",
+   "expected": {
+    "row": 5,
+    "col": 3,
+    "cell_text": "12"
+   },
+   "headers": [
+    "Model",
+    "Model",
+    "Parameters",
+    "Layers",
+    "Hidden",
+    "Embedding",
+    "Parameter-sharing"
+   ],
+   "n_rows": 6,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "12"
+   },
+   "quote": "BERT | base | 108M | 12 | 768 | 768 | False",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca14",
+   "paper_id": "p_cc1c5d1b12b0",
+   "dimension": "XLNet 的 RACE 总准确率",
+   "expected": {
+    "row": 4,
+    "col": 1,
+    "cell_text": "85.4"
+   },
+   "headers": [
+    "RACE",
+    "Accuracy",
+    "Middle",
+    "High",
+    "Model",
+    "NDCG@20",
+    "ERR@20"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "GPT [28]"
+   },
+   "quote": "GPT [28] | 59.0 | 62.9 | 57.4 | DRMM [13] | 24.3 | 13.8",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca15",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "DeBERTa-base 的 SQuAD v1.1 F1/EM",
+   "expected": {
+    "row": 2,
+    "col": 2,
+    "cell_text": "93.1/87.2"
+   },
+   "headers": [
+    "Model",
+    "MNLI-m/mm (Acc)",
+    "SQuAD v1.1 (F1/EM)",
+    "SQuAD v2.0 (F1/EM)"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "91.5/84.6"
+   },
+   "quote": "RoBERTabase | 87.6/- | 91.5/84.6 | 83.7/80.5",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca16",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "BERTLARGE 的 RTE 准确率",
+   "expected": {
+    "row": 4,
+    "col": 8,
+    "cell_text": "70.1"
+   },
+   "headers": [
+    "System",
+    "MNLI-(m/mm) 392k",
+    "QQP 363k",
+    "QNLI 108k",
+    "SST-2 67k",
+    "CoLA 8.5k",
+    "STS-B 5.7k",
+    "MRPC 3.5k",
+    "RTE 2.5k",
+    "Average -"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 8,
+    "cell_text": "61.7"
+   },
+   "quote": "Pre-OpenAI SOTA | 80.6/80.1 | 66.1 | 82.3 | 93.2 | 35.0 | 81.0 | 86.0 | 61.7 | 74.0",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca17",
+   "paper_id": "p_f33df402c407",
+   "dimension": "LSH Attention 内存复杂度",
+   "expected": {
+    "row": 2,
+    "col": 1,
+    "cell_text": "max(bnhldk, bnhlnr(4l/nc)2)"
+   },
+   "headers": [
+    "Attention Type",
+    "Memory Complexity",
+    "Time Complexity"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "Scaled Dot-Product"
+   },
+   "quote": "Scaled Dot-Product | max(bnhldk, bnhl2) | max(bnhldk, bnh2)",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca18",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "8.3B 参数模型的层数",
+   "expected": {
+    "row": 3,
+    "col": 2,
+    "cell_text": "72"
+   },
+   "headers": [
+    "Hidden Size",
+    "Attention heads",
+    "Number of layers",
+    "Number of parameters (billions)",
+    "Model parallel GPUs",
+    "Model +data parallel GPUs"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "40"
+   },
+   "quote": "1536 | 16 | 40 | 1.2 | 1 | 64",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca19",
+   "paper_id": "p_00771102f400",
+   "dimension": "T12 在 text8 测试集 BPC",
+   "expected": {
+    "row": 1,
+    "col": 3,
+    "cell_text": "1.18"
+   },
+   "headers": [
+    "Model",
+    "#Param",
+    "Dev",
+    "Test"
+   ],
+   "n_rows": 12,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 1,
+    "col": 0,
+    "cell_text": "T12 (Al-Rfou et al., 2018)"
+   },
+   "quote": "T12 (Al-Rfou et al., 2018) | 44M | - | 1.18",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca20",
+   "paper_id": "p_07f89969ed4f",
+   "dimension": "BART 的 SST 准确率",
+   "expected": {
+    "row": 4,
+    "col": 4,
+    "cell_text": "96.6"
+   },
+   "headers": [
+    "",
+    "SQuAD 1.1 EM/F1",
+    "SQuAD 2.0 EM/F1",
+    "MNLI m/mm",
+    "SST Acc",
+    "QQP Acc",
+    "QNLI Acc",
+    "STS-B Acc",
+    "RTE Acc",
+    "MRPC Acc",
+    "CoLA Mcc"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 4,
+    "cell_text": "93.2"
+   },
+   "quote": "BERT | 84.1/90.9 | 79.0/81.8 | 86.6/- | 93.2 | 91.3 | 92.3 | 90.0 | 70.4 | 88.0 | 60.6",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca21",
+   "paper_id": "p_1027fe244980",
+   "dimension": "ELECTRA-1.75M 的 QNLI 分数",
+   "expected": {
+    "row": 6,
+    "col": 9,
+    "cell_text": "95.0"
+   },
+   "headers": [
+    "Model",
+    "Train FLOPs Params",
+    "",
+    "CoLA",
+    "SST",
+    "MRPC",
+    "STS",
+    "QQP",
+    "MNLI",
+    "QNLI",
+    "RTE",
+    "Avg."
+   ],
+   "n_rows": 7,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 9,
+    "cell_text": "92.3"
+   },
+   "quote": "BERT | 1.9e20 (0.27x) | 335M | 60.6 | 93.2 | 88.0 | 90.0 | 91.3 | 86.6 | 92.3 | 70.4 | 84.0",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca22",
+   "paper_id": "p_1264458b503d",
+   "dimension": "Bernoulli 的 y 取值",
+   "expected": {
+    "row": 14,
+    "col": 1,
+    "cell_text": "y ∈{0 , 1}"
+   },
+   "headers": [
+    "Data Type",
+    "Domain",
+    "Distribution",
+    "Use"
+   ],
+   "n_rows": 22,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 14,
+    "col": 2,
+    "cell_text": "Bernoulli"
+   },
+   "quote": "univariate discrete , , | y ∈{0 , 1} | Bernoulli | binary",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca23",
+   "paper_id": "p_2c98718315d1",
+   "dimension": "前馈层每token FLOPs",
+   "expected": {
+    "row": 4,
+    "col": 2,
+    "cell_text": "2nlayer2dmodel df"
+   },
+   "headers": [
+    "Operation",
+    "Parameters",
+    "FLOPs per Token"
+   ],
+   "n_rows": 7,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "4dmodel"
+   },
+   "quote": "Embed | (nvocab + nctx) dmodel | 4dmodel",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca25",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "BIGBIRD-ETC 的 WikiHop 分数",
+   "expected": {
+    "row": 3,
+    "col": 7,
+    "cell_text": "75.9"
+   },
+   "headers": [
+    "Model",
+    "HotpotQA",
+    "HotpotQA",
+    "HotpotQA",
+    "NaturalQ",
+    "NaturalQ",
+    "TriviaQA",
+    "WikiHop"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 7,
+    "cell_text": "MCQ"
+   },
+   "quote": "Model | Ans | Sup | Joint | LA | SA | Full | MCQ",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca26",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "DOC-SENTENCES 的 RACE 成绩",
+   "expected": {
+    "row": 5,
+    "col": 4,
+    "cell_text": "65.6"
+   },
+   "headers": [
+    "Model",
+    "SQuAD 1.1/2.0",
+    "MNLI-m",
+    "SST-2",
+    "RACE"
+   ],
+   "n_rows": 9,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 4,
+    "cell_text": "Our reimplementation (with NSP loss):"
+   },
+   "quote": "Our reimplementation (with NSP loss): | Our reimplementation (with NSP loss): | Our reimplementation (with NSP loss): | ",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca27",
+   "paper_id": "p_726220983df7",
+   "dimension": "LM语言模型的SQuAD得分",
+   "expected": {
+    "row": 8,
+    "col": 6,
+    "cell_text": "53.81"
+   },
+   "headers": [
+    "Architecture",
+    "Objective",
+    "Params",
+    "Cost",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 10,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 6,
+    "cell_text": "80.88"
+   },
+   "quote": "★ Encoder-decoder | Denoising | 2P | M | 83.28 | 19.24 | 80.88 | 71.36 | 26.98 | 39.82 | 27.65",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca28",
+   "paper_id": "p_00771102f400",
+   "dimension": "Longformer BPC",
+   "expected": {
+    "row": 6,
+    "col": 2,
+    "cell_text": "0.99"
+   },
+   "headers": [
+    "Model",
+    "#Param",
+    "Test BPC"
+   ],
+   "n_rows": 7,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "1.03"
+   },
+   "quote": "Transformer-XL (18 layers) | 88M | 1.03",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca29",
+   "paper_id": "p_1027fe244980",
+   "dimension": "BERT 的 GLUE 平均得分",
+   "expected": {
+    "row": 0,
+    "col": 11,
+    "cell_text": "80.5"
+   },
+   "headers": [
+    "Model",
+    "Train FLOPs CoLA",
+    "SST",
+    "MRPC",
+    "STS",
+    "QQP",
+    "MNLI",
+    "",
+    "QNLI RTE",
+    "",
+    "WNLI Avg.*",
+    "Score"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "BERT"
+   },
+   "quote": "BERT | 1.9e20 (0.06x) | 60.5 | 94.9 | 85.4 | 86.5 | 89.3 | 86.7 | 92.7 | 70.1 65.1 | 79.8 | 80.5",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca30",
+   "paper_id": "p_2c98718315d1",
+   "dimension": "Nopt 的幂律指数 pN",
+   "expected": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "pN = 0.73"
+   },
+   "headers": [
+    "Compute-Efficient Value",
+    "Power Law",
+    "Scale"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "Nopt = Ne · CpNmin"
+   },
+   "quote": "Nopt = Ne · CpNmin | pN = 0.73 | Ne = 1.3 · 109 params",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca31",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "AdapterH 1/128/11M 指标",
+   "expected": {
+    "row": 2,
+    "col": 3,
+    "cell_text": "25.8±2.2 (+30.3%)"
+   },
+   "headers": [
+    "Batch Size Sequence Length",
+    "Θ",
+    "",
+    "32 512 0.5M",
+    "16 256 11M",
+    "1 128 11M"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "19.8±2.7"
+   },
+   "quote": "Fine-Tune/LoRA | 1449.4±0.8 | 338.0±0.6 | 19.8±2.7",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca32",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "ViT-H/14 训练轮数",
+   "expected": {
+    "row": 3,
+    "col": 2,
+    "cell_text": "14"
+   },
+   "headers": [
+    "Models",
+    "Dataset",
+    "Epochs",
+    "Base LR",
+    "LR decay",
+    "Weight decay",
+    "Dropout"
+   ],
+   "n_rows": 13,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 2,
+    "col": 2,
+    "cell_text": "7/14"
+   },
+   "quote": "ViT-L/16 | JFT-300M | 7/14 | 4·10-4 | linear | 0.1 | 0.0",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca33",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "bsZ=8K 模型 MNLI-m 准确率",
+   "expected": {
+    "row": 2,
+    "col": 4,
+    "cell_text": "84.6"
+   },
+   "headers": [
+    "bsZ",
+    "steps",
+    "lr",
+    "ppl",
+    "MNLI-m",
+    "SST-2"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "256"
+   },
+   "quote": "256 | 1M | 1e-4 | 3.99 | 84.7 | 92.7",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca34",
+   "paper_id": "p_726220983df7",
+   "dimension": "BERT-style 预训练的 SQuAD 得分",
+   "expected": {
+    "row": 1,
+    "col": 3,
+    "cell_text": "80.65"
+   },
+   "headers": [
+    "Objective",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "77.99"
+   },
+   "quote": "Prefix language modeling | 80.69 | 18.94 | 77.99 | 65.27 | 26.86 | 39.73 | 27.49",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca35",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 XL 学习率",
+   "expected": {
+    "row": 3,
+    "col": 7,
+    "cell_text": "2.0× 10−4"
+   },
+   "headers": [
+    "Model Name",
+    "nparams",
+    "nlayers",
+    "dmodel",
+    "nheads",
+    "dhead",
+    "Batch Size",
+    "Learning Rate"
+   ],
+   "n_rows": 8,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "GPT-3 Small"
+   },
+   "quote": "GPT-3 Small | 125M | 12 | 768 | 12 | 64 | 0.5M | 6.0 × 10−4",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  }
+ ],
+ "rows": [
+  {
+   "id": "ca01",
+   "paper_id": "p_00771102f400",
+   "dimension": "Longformer 是否预训练",
+   "expected": {
+    "row": 8,
+    "col": 4,
+    "cell_text": "yes"
+   },
+   "headers": [
+    "Model",
+    "attention char-LM matrix",
+    "",
+    "other tasks",
+    "pretrain"
+   ],
+   "n_rows": 9,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 8,
+    "col": 0,
+    "cell_text": "Our Longformer"
+   },
+   "quote": "Our Longformer | sparse | yes | multiple | yes",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca02",
+   "paper_id": "p_07f89969ed4f",
+   "dimension": "文本填充的 CNN/DM PPL",
+   "expected": {
+    "row": 9,
+    "col": 6,
+    "cell_text": "5.83"
+   },
+   "headers": [
+    "Model",
+    "SQuAD 1.1 F1",
+    "MNLI Acc",
+    "ELI5 PPL",
+    "XSum PPL",
+    "ConvAI2 PPL",
+    "CNN/DM PPL"
+   ],
+   "n_rows": 13,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "-"
+   },
+   "quote": "BERT Base (Devlin et al., 2019) | 88.5 | 84.3 | - | - | - | -",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca03",
+   "paper_id": "p_1027fe244980",
+   "dimension": "ELECTRA-Base 的 GLUE 分数",
+   "expected": {
+    "row": 9,
+    "col": 5,
+    "cell_text": "85.1"
+   },
+   "headers": [
+    "Model",
+    "Train / Infer FLOPs",
+    "Speedup",
+    "Params",
+    "Train Time + Hardware",
+    "GLUE"
+   ],
+   "n_rows": 10,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 5,
+    "cell_text": "71.2"
+   },
+   "quote": "ELMo | 3.3e18 / 2.6e10 | 19x / 1.2x | 96M | 14d on 3 GTX 1080 GPUs | 71.2",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca06",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "ViT-Base 参数量",
+   "expected": {
+    "row": 0,
+    "col": 5,
+    "cell_text": "86M"
+   },
+   "headers": [
+    "Model",
+    "Layers",
+    "Hidden size D",
+    "MLP size",
+    "Heads",
+    "Params"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 5,
+    "cell_text": "86M"
+   },
+   "quote": "ViT-Base | 12 | 768 | 3072 | 12 | 86M",
+   "row_ok": true,
+   "col_ok": true,
+   "exact": true
+  },
+  {
+   "id": "ca07",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "R + W 配置的 MNLI 分数",
+   "expected": {
+    "row": 3,
+    "col": 3,
+    "cell_text": "80.5"
+   },
+   "headers": [
+    "Model",
+    "MLM",
+    "SQuAD",
+    "MNLI"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "83.4"
+   },
+   "quote": "BERT-base | 64.2 | 88.5 | 83.4",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca08",
+   "paper_id": "p_5e84333e8e1d",
+   "dimension": "自注意力每层复杂度",
+   "expected": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "O(n2 ⋅ d)"
+   },
+   "headers": [
+    "Layer Type",
+    "Complexity per Layer",
+    "Sequential Operations",
+    "Maximum Path Length"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": true,
+   "pred": null,
+   "quote": "computational complexity, self-attention layers are faster than recurrent layers when the sequence\n| Layer Type | Comple",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca09",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "dynamic 的 SQuAD 2.0 F1",
+   "expected": {
+    "row": 3,
+    "col": 1,
+    "cell_text": "78.7"
+   },
+   "headers": [
+    "Masking",
+    "SQuAD 2.0",
+    "MNLI-m",
+    "SST-2"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "76.3"
+   },
+   "quote": "reference | 76.3 | 84.3 | 92.8",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca10",
+   "paper_id": "p_726220983df7",
+   "dimension": "Baseline平均GLUE分数",
+   "expected": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "83.28"
+   },
+   "headers": [
+    "",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "83.28"
+   },
+   "quote": "★ Baseline average | 83.28 | 19.24 | 80.88 | 71.36 | 26.98 | 39.82 | 27.65",
+   "row_ok": true,
+   "col_ok": true,
+   "exact": true
+  },
+  {
+   "id": "ca12",
+   "paper_id": "p_94db928f9476",
+   "dimension": "分块大小 Bc、Br 的设定",
+   "expected": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "1: Set block sizes Bc = ["
+   },
+   "headers": [
+    "",
+    "Require: Matrices Q, K, V ∈ RN×d in HBM, on-chip SRAM of size M.",
+    "",
+    ""
+   ],
+   "n_rows": 16,
+   "found": true,
+   "reason": "",
+   "fallback": true,
+   "pred": null,
+   "quote": "to standard attention. We also provide a lower bound, proving that no exact attention algorithm can\n|  | Require: Matric",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca13",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "ALBERT xxlarge 的层数",
+   "expected": {
+    "row": 5,
+    "col": 3,
+    "cell_text": "12"
+   },
+   "headers": [
+    "Model",
+    "Model",
+    "Parameters",
+    "Layers",
+    "Hidden",
+    "Embedding",
+    "Parameter-sharing"
+   ],
+   "n_rows": 6,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "12"
+   },
+   "quote": "BERT | base | 108M | 12 | 768 | 768 | False",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca14",
+   "paper_id": "p_cc1c5d1b12b0",
+   "dimension": "XLNet 的 RACE 总准确率",
+   "expected": {
+    "row": 4,
+    "col": 1,
+    "cell_text": "85.4"
+   },
+   "headers": [
+    "RACE",
+    "Accuracy",
+    "Middle",
+    "High",
+    "Model",
+    "NDCG@20",
+    "ERR@20"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "GPT [28]"
+   },
+   "quote": "GPT [28] | 59.0 | 62.9 | 57.4 | DRMM [13] | 24.3 | 13.8",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca15",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "DeBERTa-base 的 SQuAD v1.1 F1/EM",
+   "expected": {
+    "row": 2,
+    "col": 2,
+    "cell_text": "93.1/87.2"
+   },
+   "headers": [
+    "Model",
+    "MNLI-m/mm (Acc)",
+    "SQuAD v1.1 (F1/EM)",
+    "SQuAD v2.0 (F1/EM)"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "91.5/84.6"
+   },
+   "quote": "RoBERTabase | 87.6/- | 91.5/84.6 | 83.7/80.5",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca16",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "BERTLARGE 的 RTE 准确率",
+   "expected": {
+    "row": 4,
+    "col": 8,
+    "cell_text": "70.1"
+   },
+   "headers": [
+    "System",
+    "MNLI-(m/mm) 392k",
+    "QQP 363k",
+    "QNLI 108k",
+    "SST-2 67k",
+    "CoLA 8.5k",
+    "STS-B 5.7k",
+    "MRPC 3.5k",
+    "RTE 2.5k",
+    "Average -"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 8,
+    "cell_text": "61.7"
+   },
+   "quote": "Pre-OpenAI SOTA | 80.6/80.1 | 66.1 | 82.3 | 93.2 | 35.0 | 81.0 | 86.0 | 61.7 | 74.0",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca17",
+   "paper_id": "p_f33df402c407",
+   "dimension": "LSH Attention 内存复杂度",
+   "expected": {
+    "row": 2,
+    "col": 1,
+    "cell_text": "max(bnhldk, bnhlnr(4l/nc)2)"
+   },
+   "headers": [
+    "Attention Type",
+    "Memory Complexity",
+    "Time Complexity"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "Scaled Dot-Product"
+   },
+   "quote": "Scaled Dot-Product | max(bnhldk, bnhl2) | max(bnhldk, bnh2)",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca18",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "8.3B 参数模型的层数",
+   "expected": {
+    "row": 3,
+    "col": 2,
+    "cell_text": "72"
+   },
+   "headers": [
+    "Hidden Size",
+    "Attention heads",
+    "Number of layers",
+    "Number of parameters (billions)",
+    "Model parallel GPUs",
+    "Model +data parallel GPUs"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "40"
+   },
+   "quote": "1536 | 16 | 40 | 1.2 | 1 | 64",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca19",
+   "paper_id": "p_00771102f400",
+   "dimension": "T12 在 text8 测试集 BPC",
+   "expected": {
+    "row": 1,
+    "col": 3,
+    "cell_text": "1.18"
+   },
+   "headers": [
+    "Model",
+    "#Param",
+    "Dev",
+    "Test"
+   ],
+   "n_rows": 12,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 1,
+    "col": 0,
+    "cell_text": "T12 (Al-Rfou et al., 2018)"
+   },
+   "quote": "T12 (Al-Rfou et al., 2018) | 44M | - | 1.18",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca20",
+   "paper_id": "p_07f89969ed4f",
+   "dimension": "BART 的 SST 准确率",
+   "expected": {
+    "row": 4,
+    "col": 4,
+    "cell_text": "96.6"
+   },
+   "headers": [
+    "",
+    "SQuAD 1.1 EM/F1",
+    "SQuAD 2.0 EM/F1",
+    "MNLI m/mm",
+    "SST Acc",
+    "QQP Acc",
+    "QNLI Acc",
+    "STS-B Acc",
+    "RTE Acc",
+    "MRPC Acc",
+    "CoLA Mcc"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 4,
+    "cell_text": "93.2"
+   },
+   "quote": "BERT | 84.1/90.9 | 79.0/81.8 | 86.6/- | 93.2 | 91.3 | 92.3 | 90.0 | 70.4 | 88.0 | 60.6",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca21",
+   "paper_id": "p_1027fe244980",
+   "dimension": "ELECTRA-1.75M 的 QNLI 分数",
+   "expected": {
+    "row": 6,
+    "col": 9,
+    "cell_text": "95.0"
+   },
+   "headers": [
+    "Model",
+    "Train FLOPs Params",
+    "",
+    "CoLA",
+    "SST",
+    "MRPC",
+    "STS",
+    "QQP",
+    "MNLI",
+    "QNLI",
+    "RTE",
+    "Avg."
+   ],
+   "n_rows": 7,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 9,
+    "cell_text": "92.3"
+   },
+   "quote": "BERT | 1.9e20 (0.27x) | 335M | 60.6 | 93.2 | 88.0 | 90.0 | 91.3 | 86.6 | 92.3 | 70.4 | 84.0",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca22",
+   "paper_id": "p_1264458b503d",
+   "dimension": "Bernoulli 的 y 取值",
+   "expected": {
+    "row": 14,
+    "col": 1,
+    "cell_text": "y ∈{0 , 1}"
+   },
+   "headers": [
+    "Data Type",
+    "Domain",
+    "Distribution",
+    "Use"
+   ],
+   "n_rows": 22,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 14,
+    "col": 2,
+    "cell_text": "Bernoulli"
+   },
+   "quote": "univariate discrete , , | y ∈{0 , 1} | Bernoulli | binary",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca23",
+   "paper_id": "p_2c98718315d1",
+   "dimension": "前馈层每token FLOPs",
+   "expected": {
+    "row": 4,
+    "col": 2,
+    "cell_text": "2nlayer2dmodel df"
+   },
+   "headers": [
+    "Operation",
+    "Parameters",
+    "FLOPs per Token"
+   ],
+   "n_rows": 7,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "4dmodel"
+   },
+   "quote": "Embed | (nvocab + nctx) dmodel | 4dmodel",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca24",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "H/14 ImageNet 精度",
+   "expected": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "88.55±0.04"
+   },
+   "headers": [
+    "",
+    "Ours-JFT (ViT-H/14)",
+    "Ours-JFT (ViT-L/16)",
+    "Ours-I21k (ViT-L/16)",
+    "BiT-L (ResNet152x4)",
+    "Noisy Student (EfficientNet-L2)"
+   ],
+   "n_rows": 8,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "88.55±0.04"
+   },
+   "quote": "ImageNet | 88.55±0.04 | 87.76± 0.03 | 85.30± 0.02 | 87.54±0.02 | 88.4/88.5*",
+   "row_ok": true,
+   "col_ok": true,
+   "exact": true
+  },
+  {
+   "id": "ca25",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "BIGBIRD-ETC 的 WikiHop 分数",
+   "expected": {
+    "row": 3,
+    "col": 7,
+    "cell_text": "75.9"
+   },
+   "headers": [
+    "Model",
+    "HotpotQA",
+    "HotpotQA",
+    "HotpotQA",
+    "NaturalQ",
+    "NaturalQ",
+    "TriviaQA",
+    "WikiHop"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 7,
+    "cell_text": "MCQ"
+   },
+   "quote": "Model | Ans | Sup | Joint | LA | SA | Full | MCQ",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca26",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "DOC-SENTENCES 的 RACE 成绩",
+   "expected": {
+    "row": 5,
+    "col": 4,
+    "cell_text": "65.6"
+   },
+   "headers": [
+    "Model",
+    "SQuAD 1.1/2.0",
+    "MNLI-m",
+    "SST-2",
+    "RACE"
+   ],
+   "n_rows": 9,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 4,
+    "cell_text": "Our reimplementation (with NSP loss):"
+   },
+   "quote": "Our reimplementation (with NSP loss): | Our reimplementation (with NSP loss): | Our reimplementation (with NSP loss): | ",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca27",
+   "paper_id": "p_726220983df7",
+   "dimension": "LM语言模型的SQuAD得分",
+   "expected": {
+    "row": 8,
+    "col": 6,
+    "cell_text": "53.81"
+   },
+   "headers": [
+    "Architecture",
+    "Objective",
+    "Params",
+    "Cost",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 10,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 6,
+    "cell_text": "80.88"
+   },
+   "quote": "★ Encoder-decoder | Denoising | 2P | M | 83.28 | 19.24 | 80.88 | 71.36 | 26.98 | 39.82 | 27.65",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca28",
+   "paper_id": "p_00771102f400",
+   "dimension": "Longformer BPC",
+   "expected": {
+    "row": 6,
+    "col": 2,
+    "cell_text": "0.99"
+   },
+   "headers": [
+    "Model",
+    "#Param",
+    "Test BPC"
+   ],
+   "n_rows": 7,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 2,
+    "cell_text": "1.03"
+   },
+   "quote": "Transformer-XL (18 layers) | 88M | 1.03",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca29",
+   "paper_id": "p_1027fe244980",
+   "dimension": "BERT 的 GLUE 平均得分",
+   "expected": {
+    "row": 0,
+    "col": 11,
+    "cell_text": "80.5"
+   },
+   "headers": [
+    "Model",
+    "Train FLOPs CoLA",
+    "SST",
+    "MRPC",
+    "STS",
+    "QQP",
+    "MNLI",
+    "",
+    "QNLI RTE",
+    "",
+    "WNLI Avg.*",
+    "Score"
+   ],
+   "n_rows": 5,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "BERT"
+   },
+   "quote": "BERT | 1.9e20 (0.06x) | 60.5 | 94.9 | 85.4 | 86.5 | 89.3 | 86.7 | 92.7 | 70.1 65.1 | 79.8 | 80.5",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca30",
+   "paper_id": "p_2c98718315d1",
+   "dimension": "Nopt 的幂律指数 pN",
+   "expected": {
+    "row": 0,
+    "col": 1,
+    "cell_text": "pN = 0.73"
+   },
+   "headers": [
+    "Compute-Efficient Value",
+    "Power Law",
+    "Scale"
+   ],
+   "n_rows": 4,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "Nopt = Ne · CpNmin"
+   },
+   "quote": "Nopt = Ne · CpNmin | pN = 0.73 | Ne = 1.3 · 109 params",
+   "row_ok": true,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca31",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "AdapterH 1/128/11M 指标",
+   "expected": {
+    "row": 2,
+    "col": 3,
+    "cell_text": "25.8±2.2 (+30.3%)"
+   },
+   "headers": [
+    "Batch Size Sequence Length",
+    "Θ",
+    "",
+    "32 512 0.5M",
+    "16 256 11M",
+    "1 128 11M"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "19.8±2.7"
+   },
+   "quote": "Fine-Tune/LoRA | 1449.4±0.8 | 338.0±0.6 | 19.8±2.7",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca32",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "ViT-H/14 训练轮数",
+   "expected": {
+    "row": 3,
+    "col": 2,
+    "cell_text": "14"
+   },
+   "headers": [
+    "Models",
+    "Dataset",
+    "Epochs",
+    "Base LR",
+    "LR decay",
+    "Weight decay",
+    "Dropout"
+   ],
+   "n_rows": 13,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 2,
+    "col": 2,
+    "cell_text": "7/14"
+   },
+   "quote": "ViT-L/16 | JFT-300M | 7/14 | 4·10-4 | linear | 0.1 | 0.0",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca33",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "bsZ=8K 模型 MNLI-m 准确率",
+   "expected": {
+    "row": 2,
+    "col": 4,
+    "cell_text": "84.6"
+   },
+   "headers": [
+    "bsZ",
+    "steps",
+    "lr",
+    "ppl",
+    "MNLI-m",
+    "SST-2"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "256"
+   },
+   "quote": "256 | 1M | 1e-4 | 3.99 | 84.7 | 92.7",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  },
+  {
+   "id": "ca34",
+   "paper_id": "p_726220983df7",
+   "dimension": "BERT-style 预训练的 SQuAD 得分",
+   "expected": {
+    "row": 1,
+    "col": 3,
+    "cell_text": "80.65"
+   },
+   "headers": [
+    "Objective",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 3,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 3,
+    "cell_text": "77.99"
+   },
+   "quote": "Prefix language modeling | 80.69 | 18.94 | 77.99 | 65.27 | 26.86 | 39.73 | 27.49",
+   "row_ok": false,
+   "col_ok": true,
+   "exact": false
+  },
+  {
+   "id": "ca35",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 XL 学习率",
+   "expected": {
+    "row": 3,
+    "col": 7,
+    "cell_text": "2.0× 10−4"
+   },
+   "headers": [
+    "Model Name",
+    "nparams",
+    "nlayers",
+    "dmodel",
+    "nheads",
+    "dhead",
+    "Batch Size",
+    "Learning Rate"
+   ],
+   "n_rows": 8,
+   "found": true,
+   "reason": "",
+   "fallback": false,
+   "pred": {
+    "row": 0,
+    "col": 0,
+    "cell_text": "GPT-3 Small"
+   },
+   "quote": "GPT-3 Small | 125M | 12 | 768 | 12 | 64 | 0.5M | 6.0 × 10−4",
+   "row_ok": false,
+   "col_ok": false,
+   "exact": false
+  }
+ ]
+}

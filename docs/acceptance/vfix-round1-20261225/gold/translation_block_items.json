@@ -1,0 +1,502 @@
+[
+ {
+  "id": "tb01",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b100",
+  "src": "Jonathan Ho, Tim Salimans, Alexey Gritsenko, William Chan, Mohammad Norouzi,\nand David Fleet. Video diffusion models. In S. Koyejo, S. Mohamed, A. Agar-\nwal, D. Belgrave, K. Cho, and A. Oh (eds.), Advances in Neural Information Pro-\ncessing Systems, volume 35, pp. 8633–8646. Curran Associates, Inc., 2022b.URL\nhttps://proceedings.neurips.cc/paper_files/paper/2022/file/\n39235c56aef13fb05a6adc95eb9d8d66-Paper-Conference.pdf.",
+  "dst": "Jonathan Ho、Tim Salimans、Alexey Gritsenko、William Chan、Mohammad Norouzi和David Fleet。视频扩散模型。载于S. Koyejo、S. Mohamed、A. Agarwal、D. Belgrave、K. Cho和A. Oh（编），《神经信息处理系统进展》，第35卷，第8633–8646页。Curran Associates, Inc.，2022b。网址：https://proceedings.neurips.cc/paper_files/paper/2022/file/39235c56aef13fb05a6adc95eb9d8d66-Paper-Conference.pdf。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb02",
+  "paper_id": "p_1264458b503d",
+  "block_id": "b114",
+  "src": "Figure 1.4 Supervised learning tasks with structured outputs. a) This semantic\nsegmentation model maps an RGB image to a binary image indicating whether\neach pixel belongs to the background or a cow (adapted from Noh et al., 2015).\nb) This monocular depth estimation model maps an RGB image to an output\nimage where each pixel represents the depth (adapted from Cordts et al., 2016).\nc) This audio transcription model maps an audio sample to a transcription of\nthe spoken words in the audio. d) This translation model maps an English text\nstring to its French translation. e) This image synthesis model maps a caption to\nan image (example from https://openai.com/dall-e-2/). In each case, the output\nhas a complex internal structure or grammar. In some cases, many outputs are\ncompatible with the input.",
+  "dst": "图 1.4 具有结构化输出的监督学习任务。a) 该语义分割模型将 RGB 图像映射为二值图像，指示每个像素属于背景还是牛（改编自 Noh 等人，2015）。b) 该单目深度估计模型将 RGB 图像映射为输出图像，其中每个像素代表深度（改编自 Cordts 等人，2016）。c) 该音频转录模型将音频样本映射为音频中语音的转录文本。d) 该翻译模型将英文字符串映射为其法语翻译。e) 该图像合成模型将字幕映射为图像（示例来自 https://openai.com/dall-e-2/）。在每种情况下，输出都具有复杂的内部结构或语法。在某些情况下，许多输出与输入兼容。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb03",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b12",
+  "src": "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to\nbe superior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task, improving over the existing best results, including\nensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the training costs of the\nbest models from the literature. We show that the Transformer generalizes well to\nother tasks by applying it successfully to English constituency parsing both with\nlarge and limited training data.",
+  "dst": "主流的序列转换模型均基于复杂的循环神经网络或卷积神经网络，这类网络包含编码器与解码器。性能最优的模型还会通过注意力机制连接编码器与解码器。本文提出一种全新的简单网络架构——Transformer，该架构完全基于注意力机制，彻底摒弃了循环结构与卷积操作。在两项机器翻译任务上的实验表明，这类模型在翻译质量上更具优势，同时并行化程度更高，训练所需时间也大幅缩短。我们的模型在 WMT 2014 英德翻译任务中取得了 28.4 BLEU 的成绩，相较现有最优结果（包括集成模型）提升了 2 BLEU 以上。在 WMT 2014 英法翻译任务中，我们的模型在 8 块 GPU 上训练 3.5 天后，创下了单模型最优的 41.8 BLEU 新纪录，其训练成本仅为文献中最优模型的一小部分。我们还将 Transformer 成功应用于大规模与有限训练数据下的英语成分句法分析任务，证明其可良好泛化至其他任务。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb04",
+  "paper_id": "p_726220983df7",
+  "block_id": "b101",
+  "src": "This issue can be avoided in a Transformer-based language model simply by changing\nthe masking pattern. Instead of using a causal mask, we use fully-visible masking during\nthe prefix portion of the sequence. This masking pattern and a schematic of the resulting\n“prefix LM” (the third model structure we consider) are illustrated in the rightmost panels of\nFigures 3 and 4, respectively. In the English to German translation example mentioned above,\nfully-visible masking would be applied to the prefix “translate English to German: That is\ngood. target:” and causal masking would be used during training for predicting the target\n“Das ist gut.” Using a prefix LM in the text-to-text framework was originally proposed by\nLiu et al. (2018). More recently, Dong et al. (2019) showed that this architecture is effective\non a wide variety of text-to-text tasks. This architecture is similar to an encoder-decoder\nmodel with parameters shared across the encoder and decoder and with the encoder-decoder\nattention replaced with full attention across the input and target sequence.",
+  "dst": "在基于 Transformer 的语言模型中，只需改变掩码模式即可避免这个问题。我们在序列的前缀部分使用全可见掩码，而非因果掩码。这种掩码模式以及由此产生的“前缀语言模型”（我们考虑的第三种模型结构）的示意图分别在图 3 和图 4 的最右侧面板中展示。在上述英语到德语的翻译示例中，全可见掩码将应用于前缀“translate English to German: That is good. target:”，而在训练过程中使用因果掩码来预测目标“Das ist gut.”。在文本到文本框架中使用前缀语言模型最初由 Liu 等人（2018）提出。最近，Dong 等人（2019）表明，这种架构在各种文本到文本任务中都有效。这种架构类似于编码器-解码器模型，其中编码器和解码器共享参数，并且编码器-解码器注意力被替换为输入和目标序列之间的全注意力。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb05",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b13",
+  "src": "3.2Closed Book Question Answering13\n3.3Translation14\n3.4Winograd-Style Tasks .16\n3.5Common Sense Reasoning17\n3.6Reading Comprehension18\n3.7SuperGLUE .18\n3.8NLI20\n3.9 Synthetic and Qualitative Tasks .21",
+  "dst": "3.2 闭卷问答13\n3.3 翻译14\n3.4 Winograd 式任务16\n3.5 常识推理17\n3.6 阅读理解18\n3.7 SuperGLUE18\n3.8 NLI20\n3.9 合成与定性任务21",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb06",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b10",
+  "src": "GPUs, compute speed has out-paced memory speed [61, 62, 63], and most operations in Transformers are\nbottlenecked by memory accesses [43]. IO-aware algorithms have been critical for similar memory-bound\noperations, when reading and writing data can account for a large portion of the runtime—such as database\njoins [71], image processing [70], numerical linear algebra [4], and more [40, 85]. However, common Python\ninterfaces to deep learning such as PyTorch and Tensorflow do not allow fine-grained control of memory\naccess.",
+  "dst": "GPU 的计算速度已经超过了内存速度 [61, 62, 63]，而 Transformer 中的大多数操作都受限于内存访问 [43]。在类似的内存受限操作中，IO 感知算法至关重要，因为读写数据可能占运行时的很大一部分——例如数据库连接 [71]、图像处理 [70]、数值线性代数 [4] 等 [40, 85]。然而，常见的深度学习 Python 接口，如 PyTorch 和 Tensorflow，不允许对内存访问进行细粒度控制。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb07",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b101",
+  "src": "Wenyi Hong, Ming Ding, Wendi Zheng, Xinghan Liu, and Jie Tang. Cogvideo: Large-scale pre-\ntraining for text-to-video generation via transformers. In International Conference on Learning\nRepresentations, 2023. URL https://openreview.net/forum?id\\equivrB6TpjAuSRy.",
+  "dst": "Hong Wenyi、Ding Ming、Zheng Wendi、Liu Xinghan 和 Tang Jie。CogVideo：基于 Transformer 的文本到视频生成大规模预训练。发表于《国际学习表征会议》，2023 年。网址：https://openreview.net/forum?id\\equivrB6TpjAuSRy。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb08",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b14",
+  "src": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have since continued to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].",
+  "dst": "循环神经网络，特别是长短期记忆 [13] 和门控循环 [7] 神经网络，已被公认为序列建模和转换问题（如语言建模和机器翻译 [35, 2, 5]）的最新方法。此后，众多研究持续推进循环语言模型和编码器-解码器架构的边界 [38, 24, 15]。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb09",
+  "paper_id": "p_726220983df7",
+  "block_id": "b102",
+  "src": "We note that when following our text-to-text framework, the prefix LM architecture\nclosely resembles BERT (Devlin et al., 2018) for classification tasks. To see why, consider an\nexample from the MNLI benchmark where the premise is “I hate pigeons.”, the hypothesis is\n“My feelings towards pigeons are filled with animosity.” and the correct label is “entailment”.\nTo feed this example into a language model, we would transform it into the sequence “mnli\npremise: I hate pigeons. hypothesis: My feelings towards pigeons are filled with animosity.\ntarget: entailment”. In this case, the fully-visible prefix would correspond to the entire input\nsequence up to the word “target:”, which can be seen as being analogous to the “classification”\ntoken used in BERT. So, our model would have full visibility over the entire input, and then\nwould be tasked with making a classification by outputting the word “entailment”. It is easy\nfor the model to learn to output one of the valid class labels given the task prefix (“mnli” in\nthis case). As such, the main difference between a prefix LM and the BERT architecture is\nthat the classifier is simply integrated into the output layer of the Transformer decoder in\nthe prefix LM.",
+  "dst": "我们注意到，在遵循我们的文本到文本框架时，前缀 LM 架构与用于分类任务的 BERT（Devlin 等人，2018）非常相似。为了理解原因，我们来看一个来自 MNLI 基准测试的示例，其中前提是“我讨厌鸽子。”，假设是“我对鸽子充满敌意。”，正确标签是“蕴含”。为了将这个示例输入到语言模型中，我们会将其转换为序列“mnli premise: I hate pigeons. hypothesis: My feelings towards pigeons are filled with animosity. target: entailment”。在这种情况下，完全可见的前缀将对应于直到“target:”一词的整个输入序列，这可以被视为类似于 BERT 中使用的“分类”标记。因此，我们的模型将对整个输入具有完全可见性，然后将通过输出“entailment”一词来进行分类。对于模型来说，学习在给定任务前缀（在本例中为“mnli”）的情况下输出有效类别标签之一是很容易的。因此，前缀 LM 和 BERT 架构之间的主要区别在于，分类器被简单地集成到前缀 LM 中的 Transformer 解码器的输出层中。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb10",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b17",
+  "src": "6.1 Misuse of Language Models35\n6.2 Fairness, Bias, and Representation36\n6.3 Energy Usage . .39",
+  "dst": "6.1 语言模型的滥用35\n6.2 公平性、偏见与表征36\n6.3 能源消耗 . .39",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb11",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b11",
+  "src": "We propose FlashAttention, a new attention algorithm that computes exact attention with far fewer\nmemory accesses. Our main goal is to avoid reading and writing the attention matrix to and from HBM.\nThis requires (i) computing the softmax reduction without access to the whole input (ii) not storing the large\nintermediate attention matrix for the backward pass. We apply two well-established techniques to address\nthese challenges. (i) We restructure the attention computation to split the input into blocks and make several\npasses over input blocks, thus incrementally performing the softmax reduction (also known as tiling). (ii) We\nstore the softmax normalization factor from the forward pass to quickly recompute attention on-chip in the\nbackward pass, which is faster than the standard approach of reading the intermediate attention matrix from\nHBM. We implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel. Even with the increased FLOPs due to recomputation,\nour algorithm both runs faster (up to 7.6x on GPT-2 [67], Figure 1 right) and uses less memory—linear\nin sequence length—than standard attention, thanks to the massively reduced amount of HBM access.",
+  "dst": "我们提出了 FlashAttention，这是一种新的注意力算法，它以更少的内存访问计算精确的注意力。我们的主要目标是避免在 HBM 中读写注意力矩阵。这需要 (i) 在不访问整个输入的情况下计算 softmax 归约 (ii) 不存储用于反向传播的大型中间注意力矩阵。我们应用两种成熟的技术来应对这些挑战。(i) 我们重构注意力计算，将输入分成块，并对输入块进行多次传递，从而逐步执行 softmax 归约（也称为平铺）。(ii) 我们存储前向传播中的 softmax 归一化因子，以在反向传播中快速重新计算芯片上的注意力，这比从 HBM 读取中间注意力矩阵的标准方法更快。我们在 CUDA 中实现 FlashAttention，以实现对内存访问的细粒度控制，并将所有注意力操作融合到一个 GPU 内核中。即使由于重新计算而增加了 FLOP，我们的算法运行速度也更快（在 GPT-2 [67] 上高达 7.6 倍，图 1 右），并且使用的内存更少——在序列长度上是线性的——比标准注意力，这要归功于大量减少的 HBM 访问量。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb12",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b102",
+  "src": "Emiel Hoogeboom, Jonathan Heek, and Tim Salimans. simple diffusion: End-to-end diffusion\nfor high resolution images. In Andreas Krause, Emma Brunskill, Kyunghyun Cho, Barbara\nEngelhardt, Sivan Sabato, and Jonathan Scarlett (eds.), Proceedings of the 40th International\nConference on Machine Learning, volume 202 of Proceedings of Machine Learning Research,\npp. 13213–13232. PMLR, 23–29 Jul 2023. URL https://proceedings.mlr.press/\nv202/hoogeboom23a.html.",
+  "dst": "Emiel Hoogeboom、Jonathan Heek 和 Tim Salimans。simple diffusion：面向高分辨率图像的端到端扩散模型。收录于 Andreas Krause、Emma Brunskill、Kyunghyun Cho、Barbara Engelhardt、Sivan Sabato 和 Jonathan Scarlett 编，《第 40 届国际机器学习会议论文集》，《机器学习研究论文集》第 202 卷，第 13213–13232 页。PMLR，2023 年 7 月 23–29 日。URL https://proceedings.mlr.press/v202/hoogeboom23a.html。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb13",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b15",
+  "src": "Recurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstatesh _ { t }, as a function of the previous hidden stateh _ { t - 1 }and the input for positiont. This inherently\nsequential nature precludes parallelization within training examples, which becomes critical at longer\nsequence lengths, as memory constraints limit batching across examples. Recent work has achieved\nsignificant improvements in computational efficiency through factorization tricks [21] and conditional\ncomputation [32], while also improving model performance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.",
+  "dst": "循环模型通常会沿着输入和输出序列的符号位置进行计算分解。将这些位置与计算时间的步骤对齐，它们会生成一个隐藏状态序列h _ { t }，作为先前隐藏状态h _ { t - 1 }和位置t的输入的函数。这种固有的顺序特性排除了训练示例内的并行化，这在较长的序列长度下变得至关重要，因为内存限制限制了跨示例的批处理。最近的工作通过分解技巧[21]和条件计算[32]在计算效率上取得了显著的改进，同时在后者的情况下也提高了模型性能。然而，顺序计算的基本约束仍然存在。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb14",
+  "paper_id": "p_726220983df7",
+  "block_id": "b104",
+  "src": "In the interest of experimentally comparing these architectural variants, we would like each\nmodel we consider to be equivalent in some meaningful way. We might say that two models\nare equivalent if they either have the same number of parameters or they require roughly\nthe same amount of computation to process a given (input-sequence, target-sequence) pair.\nUnfortunately, it is not possible to compare an encoder-decoder model to a language model\narchitecture (comprising a single Transformer stack) according to both of these criteria\nat the same time. To see why, first note an encoder-decoder model withLlayers in the\nencoder andLlayers in the decoder has approximately the same number of parameters as a\nlanguage model with2 Llayers. However, the sameL + Lencoder-decoder model will have\napproximately the same computational cost as a language model with onlyLlayers. This\nis a consequence of the fact that theLlayers in the language model must be applied to\nboth the input and output sequence, while the encoder is only applied to the input sequence\nand the decoder is only applied to the output sequence. Note that these equivalences are\napproximate—there are some extra parameters in the decoder due to the encoder-decoder\nattention and there are also some computational costs in the attention layers that are\nquadratic in the sequence lengths. In practice, however, we observed nearly identical step",
+  "dst": "为了在实验中比较这些架构变体，我们希望所考虑的每个模型在某种有意义的方式上是等效的。我们可以说，如果两个模型具有相同数量的参数，或者它们处理给定的（输入序列，目标序列）对所需的计算量大致相同，那么它们就是等效的。不幸的是，无法同时根据这两个标准将编码器-解码器模型与语言模型架构（包含单个 Transformer 堆栈）进行比较。要了解原因，首先请注意，编码器中具有 ⟦L⟧ 层且解码器中具有 ⟦L⟧ 层的编码器-解码器模型，其参数数量与具有 ⟦2L⟧ 层的语言模型大致相同。然而，相同的 ⟦L + L⟧ 编码器-解码器模型的计算成本与仅具有 ⟦L⟧ 层的语言模型大致相同。这是因为语言模型中的 ⟦L⟧ 层必须同时应用于输入序列和输出序列，而编码器仅应用于输入序列，解码器仅应用于输出序列。请注意，这些等效性是近似的——由于编码器-解码器注意力，解码器中存在一些额外的参数，并且注意力层中还存在一些与序列长度成二次方关系的计算成本。然而，在实践中，我们观察到几乎相同的步长",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": false
+ },
+ {
+  "id": "tb15",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b28",
+  "src": "Recent years have featured a trend towards pre-trained language representations in NLP systems, applied in increasingly\nflexible and task-agnostic ways for downstream transfer. First, single-layer representations were learned using word\nvectors [MCCD13, PSM14] and fed to task-specific architectures, then RNNs with multiple layers of representations\nand contextual state were used to form stronger representations [DL15, MBXS17, PNZtY18] (though still applied to\ntask-specific architectures), and more recently pre-trained recurrent or transformer language models[ \\mathrm { V S P ^ { + } 1 7 } ]have\nbeen directly fine-tuned, entirely removing the need for task-specific architectures [RNSS18, DCLT18, HR18].",
+  "dst": "近年来，NLP 系统呈现出预训练语言表征的趋势，以日益灵活且与任务无关的方式应用于下游迁移。首先，使用词向量学习单层表征 [MCCD13, PSM14]，并将其输入到特定任务的架构中；然后，使用具有多层表征和上下文状态的 RNN 来形成更强的表征 [DL15, MBXS17, PNZtY18]（尽管仍然应用于特定任务的架构）；最近，预训练的循环或 Transformer 语言模型[ \\mathrm { V S P ^ { + } 1 7 } ]已被直接微调，完全消除了对特定任务架构的需求 [RNSS18, DCLT18, HR18]。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb16",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b12",
+  "src": "We analyze the IO complexity [1] of FlashAttention, proving that it requiresO ( N ^ { 2 } d ^ { 2 } M ^ { - 1 } )HBM\naccesses wheredis the head dimension andMis the size of SRAM, as compared to\\Omega ( N d + N ^ { 2 } )of standard\nattention. For typical values ofdandM, FlashAttention requires many times fewer HBM accesses\ncompared to standard attention (up to9 \\timesfewer, as shown in Fig. 2). Moreover, we provide a lower bound,\nshowing that no exact attention algorithm can asymptotically improve on the number of HBM accesses over\nall SRAM sizes.",
+  "dst": "我们分析了 FlashAttention 的 IO 复杂度 [1]，证明其需要 O(N²d²M⁻¹) 次 HBM 访问，其中 d 是头维度，M 是 SRAM 的大小，而标准注意力机制的 HBM 访问次数为 Ω(Nd + N²)。对于 d 和 M 的典型值，FlashAttention 所需的 HBM 访问次数比标准注意力机制少很多（如图 2 所示，最多可减少 9 倍）。此外，我们给出了一个下界，表明在所有 SRAM 大小下，没有任何精确注意力算法能够在 HBM 访问次数上实现渐近改进。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb17",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b103",
+  "src": "Emiel Hoogeboom, Thomas Mensink, Jonathan Heek, Kay Lamerigts, Ruiqi Gao, and Tim Sal-\nimans. Simpler diffusion: 1.5 fid on imagenet512 with pixel-space diffusion. In Proceedings\nof the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 18062–\n18071, June 2025.",
+  "dst": "Emiel Hoogeboom、Thomas Mensink、Jonathan Heek、Kay Lamerigts、Ruiqi Gao 和 Tim Salimans。更简单的扩散：使用像素空间扩散在 ImageNet512 上实现 1.5 FID。发表于《IEEE/CVF 计算机视觉与模式识别会议（CVPR）论文集》，第 18062–18071 页，2025 年 6 月。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb18",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b16",
+  "src": "Attention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms\nare used in conjunction with a recurrent network.",
+  "dst": "注意力机制已成为各类任务中序列建模与转换模型的核心组成部分，能够对依赖关系进行建模，而无需考虑其在输入或输出序列中的距离[2, 19]。然而，除少数情况外[27]，此类注意力机制通常与循环网络结合使用。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": false
+ },
+ {
+  "id": "tb19",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b11",
+  "src": "• We present JVT, the first pixel-space video diffusion model built on a simple DiT-style\nTransformer backbone, without detailers, cascaded stages, or U-Net-style skip connections.\n• We systematically study video patch embeddings and conditioning mechanisms, identify-\ning designs that improve the quality-efficiency trade-off. In class-conditioned and uncondi-\ntional settings, JVT achieves generation quality competitive with latent diffusion baselines.\n• We formulate pixel-aligned joint generation as a native extension of JVT. We further\ndemonstrate this capability through camera-conditioned RGB-disparity video generation,\nwhich enables explicit 4D scene representation and improves camera following relative to\nRGB-only generation.",
+  "dst": "• 我们提出了 JVT，这是首个基于简单 DiT 风格 Transformer 骨干网络构建的像素空间视频扩散模型，无需细节增强器、级联阶段或 U-Net 风格的跳跃连接。\n• 我们系统地研究了视频块嵌入和条件机制，确定了能够改善质量-效率权衡的设计。在类别条件和无条件设置下，JVT 实现了与潜在扩散基线相媲美的生成质量。\n• 我们将像素对齐联合生成表述为 JVT 的原生扩展。我们进一步通过相机条件 RGB-视差视频生成展示了这一能力，该生成能够实现显式的 4D 场景表示，并相对于仅 RGB 生成改进了相机跟随效果。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb20",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b22",
+  "src": "To the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\naligned RNNs or convolution. In the following sections, we will describe the Transformer, motivate\nself-attention and discuss its advantages over models such as [17, 18] and [9].",
+  "dst": "然而，据我们所知，Transformer 是第一个完全依赖自注意力来计算其输入和输出表征的转换模型，而无需使用序列对齐的 RNN 或卷积。在以下章节中，我们将描述 Transformer，阐述自注意力的动机，并讨论其相对于 [17, 18] 和 [9] 等模型的优势。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb21",
+  "paper_id": "p_726220983df7",
+  "block_id": "b113",
+  "src": "the encoder and decoder stacks significantly hurt performance. Concurrent work (Lan et al.,\n2019) also found that sharing parameters across Transformer blocks can be an effective means\nof lowering the total parameter count without sacrificing much performance. XLNet also\nbears some resemblance to the shared encoder-decoder approach with a denoising objective\n(Yang et al., 2019). We also note that the shared parameter encoder-decoder outperforms\nthe decoder-only prefix LM, suggesting that the addition of an explicit encoder-decoder\nattention is beneficial. Finally, we confirm the widely-held conception that using a denoising\nobjective always results in better downstream task performance compared to a language\nmodeling objective. This observation has been previously made by Devlin et al. (2018),\nVoita et al. (2019), and Lample and Conneau (2019) among others. We undertake a more\ndetailed exploration of unsupervised objectives in the following section.",
+  "dst": "编码器和解码器堆栈会显著损害性能。同期研究（Lan 等人，2019）也发现，在 Transformer 模块间共享参数可以在不牺牲太多性能的前提下，有效降低总参数量。XLNet 也与采用去噪目标的共享编码器-解码器方法有一定相似之处（Yang 等人，2019）。我们还注意到，共享参数的编码器-解码器性能优于仅解码器的前缀语言模型，这表明引入显式的编码器-解码器注意力机制是有益的。最后，我们验证了一个普遍观点：与语言建模目标相比，使用去噪目标总能带来更好的下游任务性能。Devlin 等人（2018）、Voita 等人（2019）以及 Lample 和 Conneau（2019）等人此前也得出过这一结论。我们将在下一节对无监督目标进行更详细的探讨。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb22",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b31",
+  "src": "Second, the potential to exploit spurious correlations in training data fundamentally grows with the expressiveness\nof the model and the narrowness of the training distribution. This can create problems for the pre-training plus\nfine-tuning paradigm, where models are designed to be large to absorb information during pre-training, but are then\nfine-tuned on very narrow task distributions. For instance\\mathrm { \\bar { [ H L W ^ { + } 2 0 ] } }observe that larger models do not necessarily\ngeneralize better out-of-distribution. There is evidence that suggests that the generalization achieved under this paradigm\ncan be poor because the model is overly specific to the training distribution and does not generalize well outside it\n[ \\mathrm { Y d C ^ { + } } \\bar { 1 } 9, MPL19]. Thus, the performance of fine-tuned models on specific benchmarks, even when it is nominally at\nhuman-level, may exaggerate actual performance on the underlying task[ \\mathrm { G S L ^ { + } } 1 8, NK19].",
+  "dst": "其次，利用训练数据中虚假关联的可能性，从根本上会随着模型表达能力的增强和训练分布范围的缩小而增大。这可能会给预训练加微调范式带来问题，在这种范式中，模型被设计得很大，以便在预训练期间吸收信息，但随后会在非常狭窄的任务分布上进行微调。例如，⟦HLW+20⟧ 观察到，较大的模型不一定能更好地分布外泛化。有证据表明，在这种范式下实现的泛化能力可能很差，因为模型对训练分布过于具体，无法在其之外很好地泛化 ⟦YdC+19, MPL19⟧。因此，微调模型在特定基准测试上的表现，即使名义上达到了人类水平，也可能夸大了其在基础任务上的实际表现 ⟦GSL+18, NK19⟧。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb23",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b8",
+  "src": "Many approximate attention methods have aimed to reduce the compute and memory requirements of\nattention. These methods range from sparse-approximation [51, 74] to low-rank approximation [12, 50, 84],\nand their combinations [3, 9, 92]. Although these methods reduce the compute requirements to linear or\nnear-linear in sequence length, many of them do not display wall-clock speedup against standard attention\nand have not gained wide adoption. One main reason is that they focus on FLOP reduction (which may not\ncorrelate with wall-clock speed) and tend to ignore overheads from memory access (IO).",
+  "dst": "许多近似注意力方法旨在降低注意力机制的计算和内存需求。这些方法涵盖稀疏近似[51, 74]、低秩近似[12, 50, 84]及其组合形式[3, 9, 92]。尽管这些方法将计算需求降至与序列长度呈线性或近线性关系，但其中许多方法在实际运行速度上并未表现出相较于标准注意力机制的提升，因此未被广泛采用。主要原因之一是这些方法聚焦于浮点运算次数（FLOP）的减少（而这可能与实际运行速度无关），且往往忽视了内存访问（IO）带来的开销。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb24",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b182",
+  "src": "Register tokens. As shown in Fig. 4, the register mechanism brings clear gains on UCF-101 but\nonly limited benefits on the other datasets, so we use register tokens only for class-conditioned and\nunconditional video generation on UCF-101. The register initialization ablation in Tab. 3 further\nshows no gain from injecting the timestep or class embedding into the register tokens, and we there-\nfore just sete _ { r } = 0when registers are used. The base registersR _ { 0 }are learnable tokens initialized\ni.i.d. from a zero-mean Gaussian with standard deviation 0.02. All register-equipped variants are\nsampled with register guidance, whose scale is selected by a linear search with a step size of 0.1.",
+  "dst": "寄存器令牌。如图 4 所示，寄存器机制在 UCF-101 数据集上带来了明显的增益，但在其他数据集上的收益有限，因此我们仅在 UCF-101 上使用寄存器令牌进行类别条件和无条件视频生成。表 3 中的寄存器初始化消融实验进一步表明，将时间步长或类别嵌入注入寄存器令牌中没有带来增益，因此在使用寄存器时我们直接设置 e _ { r } = 0。基础寄存器 R _ { 0 } 是可学习的令牌，其初始化是独立同分布地从均值为零、标准差为 0.02 的高斯分布中采样得到的。所有配备寄存器的变体都采用寄存器引导进行采样，其尺度通过步长为 0.1 的线性搜索来选择。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb25",
+  "paper_id": "p_726220983df7",
+  "block_id": "b115",
+  "src": "The choice of unsupervised objective is of central importance as it provides the mechanism\nthrough which the model gains general-purpose knowledge to apply to downstream tasks.\nThis has led to the development of a wide variety of pre-training objectives (Dai and Le,\n2015; Ramachandran et al., 2016; Radford et al., 2018; Devlin et al., 2018; Yang et al., 2019;\nLiu et al., 2019b; Wang et al., 2019a; Song et al., 2019; Dong et al., 2019; Joshi et al., 2019).\nIn this section, we perform a procedural exploration of the space of unsupervised objectives.\nIn many cases, we will not replicate an existing objective exactly—some will be modified to\nfit our text-to-text encoder-decoder framework and, in other cases, we will use objectives\nthat combine concepts from multiple common approaches.",
+  "dst": "无监督目标的选择至关重要，因为它提供了模型获得通用知识以应用于下游任务的机制。这促使了各种预训练目标的发展（Dai and Le, 2015; Ramachandran et al., 2016; Radford et al., 2018; Devlin et al., 2018; Yang et al., 2019; Liu et al., 2019b; Wang et al., 2019a; Song et al., 2019; Dong et al., 2019; Joshi et al., 2019）。在本节中，我们对无监督目标的空间进行了程序性探索。在许多情况下，我们不会完全复制现有的目标——有些会被修改以适应我们的文本到文本编码器-解码器框架，而在其他情况下，我们将使用结合了多种常见方法概念的目标。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": false
+ },
+ {
+  "id": "tb26",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b32",
+  "src": "Third, humans do not require large supervised datasets to learn most language tasks – a brief directive in natural\nlanguage (e.g. “please tell me if this sentence describes something happy or something sad”) or at most a tiny number\nof demonstrations (e.g. “here are two examples of people acting brave; please give a third example of bravery”) is often",
+  "dst": "第三，人类在学习大多数语言任务时并不需要大型的监督数据集——一句简短的自然语言指令（例如“请告诉我这句话描述的是快乐的事情还是悲伤的事情”），或者至多极少量的示范（例如“以下是两个展现人们勇敢的例子；请再举一个关于勇敢的例子”）通常就足够了。",
+  "has_numbers": false,
+  "has_negation": true,
+  "has_entities": false
+ },
+ {
+  "id": "tb27",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b191",
+  "src": "Sampling uses Euler integration with 50 steps. Register-enabled cases include no guidance, CFG,\nRG, and\\mathrm { C F G } { + } \\mathrm { R G }, while register-disabled cases include no guidance and CFG. These four guidance\nsettings use one, two, two, and three denoiser-forward equivalents per step, respectively.",
+  "dst": "采样使用欧拉积分，步数为 50。启用寄存器的情况包括无引导、CFG、RG 和 CFG+RG，而禁用寄存器的情况包括无引导和 CFG。这四种引导设置每步分别使用一个、两个、两个和三个去噪器前向等效计算。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb28",
+  "paper_id": "p_726220983df7",
+  "block_id": "b127",
+  "src": "baseline average of 53.84, see Table 16). This may be due to the fact that CoLA involves\nclassifying whether a given sentence is grammatically and syntactically acceptable, and\nbeing able to determine when tokens are missing is closely related to detecting acceptability.\nHowever, dropping tokens completely performed worse than replacing them with sentinel\ntokens on SuperGLUE. The two variants that do not require predicting the full original\nsequence (“replace corrupted spans” and “drop corrupted spans”) are both potentially\nattractive since they make the target sequences shorter and consequently make training\nfaster. Going forward, we will explore variants where we replace corrupted spans with\nsentinel tokens and only predict the corrupted tokens (as in our baseline objective).",
+  "dst": "基线平均值为 53.84，见表 16）。这可能是因为 CoLA 涉及对给定句子在语法和句法上是否可接受进行分类，而能够判断何时缺失标记与检测可接受性密切相关。然而，在 SuperGLUE 上，完全丢弃标记的表现不如用哨兵标记替换它们。两种不需要预测完整原始序列的变体（“替换损坏片段”和“丢弃损坏片段”）都具有潜在吸引力，因为它们使目标序列更短，从而加快训练速度。今后，我们将探索用哨兵标记替换损坏片段且仅预测损坏标记的变体（如我们的基线目标）。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": false
+ },
+ {
+  "id": "tb29",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b42",
+  "src": "A heuristic sense of the overall results can be seen in Figure 1.3, which aggregates the various tasks (though it should\nnot be seen as a rigorous or meaningful benchmark in itself).",
+  "dst": "图1.3汇总了各项任务的结果，可直观呈现整体情况（但不应将其本身视为严格或有意义的基准）。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": false
+ },
+ {
+  "id": "tb30",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b196",
+  "src": "Tab. 10 and Tab. 11 repeat the register and AdaLN ablations of Tab. 3 and Tab. 4 (Sec. 4.2) for un-\nconditional video generation. As shown in Tab. 10, the gains from registers are dataset-dependent:\nregister guidance substantially improves UCF-101 but brings marginal or no improvement on Face-\nForensics, SkyTimelapse and Taichi-HD. The AdaLN ablation in Tab. 11 leads to the same con-\nclusion as in the class-conditioned case: simply removing AdaLN without scaling parameters com-\nmonly degrades FVD, supporting standard AdaLN as the default conditioning mechanism.",
+  "dst": "表 10 和表 11 针对无条件视频生成，重复了表 3 和表 4（第 4.2 节）中的寄存器与 AdaLN 消融实验。如表 10 所示，寄存器带来的增益与数据集相关：寄存器引导显著提升了 UCF-101 的性能，但在 FaceForensics、SkyTimelapse 和 Taichi-HD 上仅带来边际提升或无提升。表 11 中的 AdaLN 消融实验得出了与类别条件下相同的结论：在不使用缩放参数的情况下直接移除 AdaLN 通常会降低 FVD，这支持将标准 AdaLN 作为默认的条件调节机制。",
+  "has_numbers": true,
+  "has_negation": true,
+  "has_entities": true
+ },
+ {
+  "id": "tb31",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b105",
+  "src": "Jinyi Hu, Shengding Hu, Yuxuan Song, Yufei Huang, Mingxuan Wang, Hao Zhou, Zhiyuan Liu,\nWei-Ying Ma, and Maosong Sun. ACDit: Interpolating autoregressive conditional modeling and\ndiffusion transformer. Transactions on Machine Learning Research, 2026. ISSN 2835-8856.\nURL https://openreview.net/forum?id=OuFNXESoCO.",
+  "dst": "胡金义、胡圣鼎、宋宇轩、黄雨菲、王铭轩、周浩、刘志远、马维英、孙茂松。ACDit：自回归条件建模与扩散Transformer的插值方法。《机器学习研究汇刊》，2026年。ISSN 2835-8856。网址 https://openreview.net/forum?id=OuFNXESoCO。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb32",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b17",
+  "src": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output.\nThe Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+  "dst": "在本工作中，我们提出了Transformer，这是一种摒弃循环结构的模型架构，转而完全依赖注意力机制来捕捉输入与输出之间的全局依赖关系。Transformer能够实现显著更高的并行化程度，并且在仅使用8块P100 GPU训练12小时后，即可在翻译质量上达到新的最优水平。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb33",
+  "paper_id": "p_726220983df7",
+  "block_id": "b10",
+  "src": "Training a machine learning model to perform natural language processing (NLP) tasks\noften requires that the model can process text in a way that is amenable to downstream\nlearning. This can be loosely viewed as developing general-purpose knowledge that allows\nthe model to “understand” text. This knowledge can range from low-level (e.g. the spelling",
+  "dst": "训练机器学习模型以执行自然语言处理（NLP）任务，通常要求模型能够以适合下游学习的方式处理文本。这可以被宽泛地视为开发通用知识，使模型能够“理解”文本。这种知识的范围可以从低级（例如拼写）",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb34",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b29",
+  "src": "This last paradigm has led to substantial progress on many challenging NLP tasks such as reading comprehension,\nquestion answering, textual entailment, and many others, and has continued to advance based on new architectures\nand algorithms[ \\mathrm { R } \\bar { \\mathrm { S } } \\mathrm { R } ^ { + } 1 9,\\mathrm { L O G ^ { + } } 1 9,\\mathrm { Y D Y ^ { + } 1 9 },\\operatorname { L C G } ^ { + } 1 9 ]. However, a major limitation to this approach is that while\nthe architecture is task-agnostic, there is still a need for task-specific datasets and task-specific fine-tuning: to achieve\nstrong performance on a desired task typically requires fine-tuning on a dataset of thousands to hundreds of thousands\nof examples specific to that task. Removing this limitation would be desirable, for several reasons.",
+  "dst": "这最后一种范式在许多具有挑战性的自然语言处理任务上取得了实质性进展，如阅读理解、问答、文本蕴含等，并基于新的架构和算法持续推进[ \\mathrm { R } \\bar { \\mathrm { S } } \\mathrm { R } ^ { + } 1 9,\\mathrm { L O G ^ { + } } 1 9,\\mathrm { Y D Y ^ { + } 1 9 },\\operatorname { L C G } ^ { + } 1 9 ]。然而，这种方法的一个主要局限在于，虽然架构与任务无关，但仍然需要特定任务的数据集和特定任务的微调：要在目标任务上取得良好性能，通常需要在数千到数十万个特定于该任务的样本数据集上进行微调。消除这一限制将是可取的，原因有以下几点。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb35",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b13",
+  "src": "We also show that FlashAttention can serve as a useful primitive for realizing the potential of\napproximate attention algorithms by overcoming their issues with memory access overhead. As a proof of\nconcept, we implement block-sparse FlashAttention, a sparse attention algorithm that is 2-4× faster than\neven FlashAttention, scaling up to sequence length of 64k. We prove that block-sparse FlashAttention\nhas better IO complexity than FlashAttention by a factor proportional to the sparsity ratio. We discuss\nfurther extensions to other operations (attention on multi-GPU, kernel regression, block-sparse matrix",
+  "dst": "我们还表明，FlashAttention 可以作为一种有用的原语，通过克服近似注意力算法在内存访问开销方面的问题，来实现其潜力。作为概念验证，我们实现了块稀疏 FlashAttention，这是一种稀疏注意力算法，比 FlashAttention 还要快 2-4 倍，可扩展到 64k 的序列长度。我们证明了块稀疏 FlashAttention 的 IO 复杂度比 FlashAttention 更好，其改善程度与稀疏率成正比。我们还讨论了对其他操作的进一步扩展（多 GPU 上的注意力、核回归、块稀疏矩阵）。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb36",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b106",
+  "src": "Jiehui Huang, Yuechen Zhang, Xu He, Yuan Gao, Zhi Cen, Bin Xia, Yan Zhou, Xin Tao, Pengfei\nWan, and Jiaya Jia. Unityvideo: Unified multi-modal multi-task learning for enhancing world-\naware video generation. In Proceedings of the IEEE/CVF Conference on Computer Vision and\nPattern Recognition (CVPR), pp. 4471–4481, June 2026a.",
+  "dst": "Jiehui Huang、Yuechen Zhang、Xu He、Yuan Gao、Zhi Cen、Bin Xia、Yan Zhou、Xin Tao、Pengfei Wan 和 Jiaya Jia。Unityvideo：用于增强世界感知视频生成的统一多模态多任务学习。发表于《IEEE/CVF 计算机视觉与模式识别会议（CVPR）论文集》，第 4471–4481 页，2026 年 6 月a。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb37",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b19",
+  "src": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these models,\nthe number of operations required to relate signals from two arbitrary input or output positions grows\nin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes\nit more difficult to learn dependencies between distant positions [12]. In the Transformer this is\nreduced to a constant number of operations, albeit at the cost of reduced effective resolution due\nto averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2.",
+  "dst": "减少顺序计算的目标也是扩展神经GPU[16]、ByteNet[18]和ConvS2S[9]的基础，这些模型均以卷积神经网络为基本构件，对所有输入和输出位置并行计算隐藏表示。在这些模型中，关联两个任意输入或输出位置的信号所需的操作次数随位置间距离增长，在ConvS2S中呈线性增长，在ByteNet中呈对数增长。这使得学习远距离位置之间的依赖关系变得更加困难[12]。在Transformer中，这一操作次数被减少至常数级，尽管由于对注意力加权位置进行平均导致有效分辨率降低，我们在3.2节中描述的多头注意力机制抵消了这一影响。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb38",
+  "paper_id": "p_726220983df7",
+  "block_id": "b106",
+  "src": "To provide a reasonable means of comparison, we consider multiple configurations for\nour encoder-decoder model. We will refer to the number of layers and parameters in a\nBERTBASE-sized layer stack asLandP, respectively. We will useMto refer to the number\nof FLOPs required for anL + L-layer encoder-decoder model orL-layer decoder-only model\nto process a given input-target pair. In total, we will compare:",
+  "dst": "为了提供合理的比较基准，我们为编码器-解码器模型考虑了多种配置。我们将 BERTBASE 规模的层堆叠中的层数和参数量分别记为 L 和 P。我们将使用 M 来表示处理给定输入-目标对时，L+L 层编码器-解码器模型或 L 层仅解码器模型所需的 FLOPs 数量。总的来说，我们将比较：",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb39",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b33",
+  "src": "sufficient to enable a human to perform a new task to at least a reasonable degree of competence. Aside from pointing\nto a conceptual limitation in our current NLP techniques, this adaptability has practical advantages – it allows humans\nto seamlessly mix together or switch between many tasks and skills, for example performing addition during a lengthy\ndialogue. To be broadly useful, we would someday like our NLP systems to have this same fluidity and generality.",
+  "dst": "足以让人类以至少合理的胜任程度执行新任务。除了指出我们当前自然语言处理技术的概念局限性之外，这种适应性还具有实际优势——它允许人类无缝地混合或切换许多任务和技能，例如在长时间对话中进行加法运算。为了广泛有用，我们希望有一天我们的自然语言处理系统也能具有同样的流动性和通用性。",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb40",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b2",
+  "src": "Tri Dao^ \\dagger, Daniel Y. Fu\\dagger, Stefano Ermon\\dagger, Atri Rudra\\ddagger, and Christopher Ré†\n†Department of Computer Science, Stanford University\n‡Department of Computer Science and Engineering, University at Buffalo, SUNY\n{trid,danfu}@cs.stanford.edu, ermon@stanford.edu, atri@buffalo.edu,\nchrismre@cs.stanford.edu",
+  "dst": "Tri Dao^ \\dagger, Daniel Y. Fu\\dagger, Stefano Ermon\\dagger, Atri Rudra\\ddagger, 以及 Christopher Ré†\n†斯坦福大学计算机科学系\n‡纽约州立大学布法罗分校计算机科学与工程系\n{trid,danfu}@cs.stanford.edu, ermon@stanford.edu, atri@buffalo.edu,\nchrismre@cs.stanford.edu",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb41",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b107",
+  "src": "Junchao Huang, Ziyang Ye, Xinting Hu, Tianyu He, Guiyu Zhang, Shaoshuai Shi, Jiang Bian, and\nLi Jiang. LIVE: Long-horizon interactive video world modeling. In Forty-third International\nConference on Machine Learning, 2026b. URL https://openreview.net/forum?id=\niKKZmgxkbG.",
+  "dst": "Junchao Huang、Ziyang Ye、Xinting Hu、Tianyu He、Guiyu Zhang、Shaoshuai Shi、Jiang Bian 与 Li Jiang。LIVE：长时序交互式视频世界建模。发表于《第43届国际机器学习会议》，2026b。网址 https://openreview.net/forum?id=iKKZmgxkbG。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb42",
+  "paper_id": "p_726220983df7",
+  "block_id": "b107",
+  "src": "• An encoder-decoder model withLlayers in the encoder andLlayers in the decoder.\nThis model has2 Pparameters and a computation cost ofMFLOPs.\n• An equivalent model, but with parameters shared across the encoder and decoder,\nresulting inPparameters and anM-FLOP computational cost.\n• An encoder-decoder model withL / 2layers each in the encoder and decoder, givingP\nparameters and anM / 2-FLOP cost.\n• A decoder-only language model withLlayers andPparameters and a resulting\ncomputational cost ofMFLOPs.\n• A decoder-only prefix LM with the same architecture (and thus the same number\nof parameters and computational cost), but with fully-visible self-attention over the\ninput.",
+  "dst": "• 编码器层数为 ⟦L⟧、解码器层数为 ⟦L⟧ 的编码器-解码器模型。该模型共有 ⟦2P⟧ 个参数，计算量为 ⟦M⟧ FLOPs。\n• 与上述模型等效，但编码器与解码器共享参数，最终参数量为 ⟦P⟧，计算量为 ⟦M⟧ FLOPs。\n• 编码器与解码器各含 ⟦L/2⟧ 层的编码器-解码器模型，参数量为 ⟦P⟧，计算量为 ⟦M/2⟧ FLOPs。\n• 仅解码器架构的语言模型，层数为 ⟦L⟧、参数量为 ⟦P⟧，计算量为 ⟦M⟧ FLOPs。\n• 仅解码器架构的前缀语言模型，架构与上述模型完全相同（因此参数量与计算量一致），但对输入采用全可见自注意力机制。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": true
+ },
+ {
+  "id": "tb43",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b104",
+  "src": "Andrew G. Howard, Menglong Zhu, Bo Chen, Dmitry Kalenichenko, Weijun Wang, Tobias Weyand,\nMarco Andreetto, and Hartwig Adam. Mobilenets: Efficient convolutional neural networks for\nmobile vision applications. arXiv preprint arXiv: 1704.04861, 2017.",
+  "dst": "Andrew G. Howard、Menglong Zhu、Bo Chen、Dmitry Kalenichenko、Weijun Wang、Tobias Weyand、Marco Andreetto 和 Hartwig Adam。Mobilenets：面向移动视觉应用的高效卷积神经网络。arXiv 预印本 arXiv: 1704.04861，2017 年。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb44",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b1",
+  "src": "Provided proper attribution is provided, Google hereby grants permission to\nreproduce the tables and figures in this paper solely for use in journalistic or\nscholarly works.",
+  "dst": "在注明出处的前提下，Google 特此授权复制本文中的表格和图表，仅供新闻报道或学术著作使用。",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb45",
+  "paper_id": "p_726220983df7",
+  "block_id": "b1",
+  "src": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+  "dst": "利用统一的文本到文本 Transformer 探索迁移学习的极限",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb46",
+  "paper_id": "p_9387136178c3",
+  "block_id": "b30",
+  "src": "First, from a practical perspective, the need for a large dataset of labeled examples for every new task limits the\napplicability of language models. There exists a very wide range of possible useful language tasks, encompassing\nanything from correcting grammar, to generating examples of an abstract concept, to critiquing a short story. For many\nof these tasks it is difficult to collect a large supervised training dataset, especially when the process must be repeated\nfor every new task.",
+  "dst": "首先，从实践角度来看，每个新任务都需要大量带标注样本数据集，这限制了语言模型的适用性。有用的语言任务种类繁多，涵盖从纠正语法错误、生成抽象概念示例到评析短篇小说等各类任务。对于其中许多任务而言，收集大规模监督训练数据集十分困难，尤其是当每个新任务都必须重复这一过程时。",
+  "has_numbers": false,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb47",
+  "paper_id": "p_94db928f9476",
+  "block_id": "b7",
+  "src": "Transformer models [82] have emerged as the most widely used architecture in applications such as natural\nlanguage processing and image classification. Transformers have grown larger [5] and deeper [83], but\nequipping them with longer context remains difficult [80], since the self-attention module at their heart\nhas time and memory complexity quadratic in sequence length. An important question is whether making\nattention faster and more memory-efficient can help Transformer models address their runtime and memory\nchallenges for long sequences.",
+  "dst": "Transformer 模型 [82] 已成为自然语言处理和图像分类等应用中使用最广泛的架构。Transformer 模型已经变得更大 [5]、更深 [83]，但为它们配备更长的上下文仍然很困难 [80]，因为其核心的自注意力模块在时间和内存复杂度上与序列长度呈二次方关系。一个重要的问题是，让注意力机制更快、更节省内存，是否能帮助 Transformer 模型解决长序列的运行时和内存挑战。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb48",
+  "paper_id": "p_125e75386f44",
+  "block_id": "b108",
+  "src": "Dengyang Jiang, Ruoyi Du, Zhennan Chen, Dongyang Liu, Zanyi Wang, Mingzhe Zheng, Xiang-\npeng Yang, Huanqia Cai, Aiming Hao, Yuming Jiang, Peng Gao, Harry Yang, and Steven Hoi.\nAn empirical study of training pixel-space text-to-image diffusion models. arXiv preprint arXiv:\n2608.16887, 2026.",
+  "dst": "Dengyang Jiang、Ruoyi Du、Zhennan Chen、Dongyang Liu、Zanyi Wang、Mingzhe Zheng、Xiangpeng Yang、Huanqia Cai、Aiming Hao、Yuming Jiang、Peng Gao、Harry Yang 与 Steven Hoi。训练像素空间文本到图像扩散模型的实证研究。arXiv 预印本 arXiv:2608.16887，2026 年。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb49",
+  "paper_id": "p_5e84333e8e1d",
+  "block_id": "b20",
+  "src": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions\nof a single sequence in order to compute a representation of the sequence. Self-attention has been\nused successfully in a variety of tasks including reading comprehension, abstractive summarization,\ntextual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+  "dst": "自注意力，有时也被称为内部注意力，是一种将单个序列的不同位置关联起来以计算该序列表示的注意力机制。自注意力已成功应用于多种任务，包括阅读理解、抽象摘要、文本蕴含以及学习与任务无关的句子表示[4, 27, 28, 22]。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ },
+ {
+  "id": "tb50",
+  "paper_id": "p_726220983df7",
+  "block_id": "b105",
+  "src": "times forL-layer language models versusL + L-layer encoder-decoder models, suggesting a\nroughly equivalent computational cost. Further, for the model sizes we consider, the number\nof parameters in the encoder-decoder attention layers is about1 0 \\%of the total parameter\ncount, so we make the simplifying assumption that anL + L-layer encoder-decoder model\nhas the same number of parameters as an2 L-layer language model.",
+  "dst": "L层语言模型与L+L层编码器-解码器模型的训练时间，表明两者的计算成本大致相当。此外，对于我们考虑的模型规模，编码器-解码器注意力层中的参数数量约占总参数数量的10%，因此我们做了简化假设，即L+L层编码器-解码器模型的参数数量与2L层语言模型相同。",
+  "has_numbers": true,
+  "has_negation": false,
+  "has_entities": false
+ }
+]

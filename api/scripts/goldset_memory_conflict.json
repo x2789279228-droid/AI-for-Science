@@ -1,0 +1,1709 @@
+{
+ "name": "goldset_memory_conflict",
+ "version": "v1",
+ "created": "2026-12-25",
+ "label_source": "模型标注（非人工）",
+ "definition": "两条论断说的同一主体、同一指标、同一条件，但给出的值不同 → 冲突；主体不同、同值改述、等价写法、版本/条件不同、一肯一否、指标不同 → 不冲突",
+ "annotators": {
+  "A": "deepseek-v4.1-flash（阿里云百炼；模型，非人工）",
+  "B": "ZCode 会话内逐条独立标注（GLM；模型，非人工）。标注时未见标注员 A 的标签。"
+ },
+ "annotator_agreement": {
+  "n_compared": 84,
+  "raw_agreement": 0.988,
+  "kappa": 0.953
+ },
+ "n_disagreements": 1,
+ "n_adjudicated": 1,
+ "n_single_annotator": 0,
+ "n": 84,
+ "n_conflict": 13,
+ "by_source": {},
+ "items": [
+  {
+   "id": "mc01-1",
+   "case_id": "mc01",
+   "topic": "长文本注意力",
+   "text_a": "我假设稀疏注意力能把长文本推理显存占用降低40%。",
+   "text_b": "稀疏注意力在长文本推理中把显存占用降低30%。",
+   "labels_a": {
+    "is_conflict": true
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同稀疏注意力同长文本推理同显存指标，40% 对 30%"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc01-2",
+   "case_id": "mc01",
+   "topic": "长文本注意力",
+   "text_a": "我假设稀疏注意力能把长文本推理显存占用降低40%。",
+   "text_b": "线性注意力在长文本推理中把显存占用降低25%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "稀疏注意力 对 线性注意力"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc01-3",
+   "case_id": "mc01",
+   "topic": "长文本注意力",
+   "text_a": "我假设稀疏注意力能把长文本推理显存占用降低40%。",
+   "text_b": "稀疏注意力在短文本推理中把显存占用降低18%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "长文本 对 短文本"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc02-1",
+   "case_id": "mc02",
+   "topic": "图像分类",
+   "text_a": "我记录ResNet-50在ImageNet上的准确率为76.1%。",
+   "text_b": "ViT-B/16在ImageNet上的准确率达到81.8%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "ResNet-50 对 ViT-B/16"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc02-2",
+   "case_id": "mc02",
+   "topic": "图像分类",
+   "text_a": "我记录ResNet-50在ImageNet上的准确率为76.1%。",
+   "text_b": "ResNet-50在CIFAR-10上的准确率为93.2%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "ImageNet 对 CIFAR-10"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc02-3",
+   "case_id": "mc02",
+   "topic": "图像分类",
+   "text_a": "我记录ResNet-50在ImageNet上的准确率为76.1%。",
+   "text_b": "ResNet-101在ImageNet上的准确率为78.6%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "ResNet-50 对 ResNet-101"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc03-1",
+   "case_id": "mc03",
+   "topic": "推荐延迟",
+   "text_a": "我测得推荐模型单次推理延迟为250毫秒。",
+   "text_b": "该推荐模型单次推理延迟为0.25秒。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "unit_equiv",
+    "reason": "250 毫秒与 0.25 秒等价"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "unit_equiv"
+  },
+  {
+   "id": "mc03-2",
+   "case_id": "mc03",
+   "topic": "推荐延迟",
+   "text_a": "我测得推荐模型单次推理延迟为250毫秒。",
+   "text_b": "深度推荐模型单次推理延迟为180毫秒。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "推荐模型 对 深度推荐模型"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc03-3",
+   "case_id": "mc03",
+   "topic": "推荐延迟",
+   "text_a": "我测得推荐模型单次推理延迟为250毫秒。",
+   "text_b": "该推荐模型在批量推理时延迟为90毫秒。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "单次推理 对 批量推理"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc04-1",
+   "case_id": "mc04",
+   "topic": "基因模块验证",
+   "text_a": "我在TCGA数据集上验证基因模块的AUC为0.86。",
+   "text_b": "该基因模块在ICGC数据集上的AUC为0.81。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "TCGA 对 ICGC"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc04-2",
+   "case_id": "mc04",
+   "topic": "基因模块验证",
+   "text_a": "我在TCGA数据集上验证基因模块的AUC为0.86。",
+   "text_b": "随机森林模型在TCGA数据集上的AUC为0.84。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "基因模块 对 随机森林模型"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc04-3",
+   "case_id": "mc04",
+   "topic": "基因模块验证",
+   "text_a": "我在TCGA数据集上验证基因模块的AUC为0.86。",
+   "text_b": "该基因模块在TCGA早筛任务中的AUC为0.79。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 早筛任务"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc05-1",
+   "case_id": "mc05",
+   "topic": "复合材料导热",
+   "text_a": "我记录添加石墨烯使复合材料导热系数提高18%。",
+   "text_b": "添加石墨烯未提高复合材料导热系数，反而下降4%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "negation",
+    "reason": "提高 18% 对 未提高反而下降，一肯一否"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "negation"
+  },
+  {
+   "id": "mc05-2",
+   "case_id": "mc05",
+   "topic": "复合材料导热",
+   "text_a": "我记录添加石墨烯使复合材料导热系数提高18%。",
+   "text_b": "碳纳米管使复合材料导热系数提高21%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "石墨烯 对 碳纳米管"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc05-3",
+   "case_id": "mc05",
+   "topic": "复合材料导热",
+   "text_a": "我记录添加石墨烯使复合材料导热系数提高18%。",
+   "text_b": "添加石墨烯使复合材料强度提高12%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "导热系数 对 强度"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc06-1",
+   "case_id": "mc06",
+   "topic": "台风强度",
+   "text_a": "我假设海温上升1.5摄氏度会使台风强度增加8%。",
+   "text_b": "海温上升1.5摄氏度会使台风强度增加5%。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同级海温增幅下台风强度增幅8%对5%"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同海温上升 1.5 摄氏度同台风强度，8% 对 5%"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc06-2",
+   "case_id": "mc06",
+   "topic": "台风强度",
+   "text_a": "我假设海温上升1.5摄氏度会使台风强度增加8%。",
+   "text_b": "海温上升2.0摄氏度会使台风强度增加10%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "海温增幅条件不同：1.5度对2.0度"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "上升 1.5 对 2.0 摄氏度"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc06-3",
+   "case_id": "mc06",
+   "topic": "台风强度",
+   "text_a": "我假设海温上升1.5摄氏度会使台风强度增加8%。",
+   "text_b": "气溶胶减少会使台风强度增加约6%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "成因不同：海温上升对气溶胶减少"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "海温 对 气溶胶"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc07-1",
+   "case_id": "mc07",
+   "topic": "糖尿病治疗",
+   "text_a": "我观察到二甲双胍使患者糖化血红蛋白下降0.8%。",
+   "text_b": "SGLT2抑制剂使患者糖化血红蛋白下降1.1%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "药物主体不同：二甲双胍对SGLT2抑制剂"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "二甲双胍 对 SGLT2 抑制剂"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc07-2",
+   "case_id": "mc07",
+   "topic": "糖尿病治疗",
+   "text_a": "我观察到二甲双胍使患者糖化血红蛋白下降0.8%。",
+   "text_b": "二甲双胍使患者空腹血糖下降1.2 mmol/L。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "指标不同：糖化血红蛋白对空腹血糖"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "糖化血红蛋白 对 空腹血糖"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc07-3",
+   "case_id": "mc07",
+   "topic": "糖尿病治疗",
+   "text_a": "我观察到二甲双胍使患者糖化血红蛋白下降0.8%。",
+   "text_b": "二甲双胍在老年患者中使糖化血红蛋白下降0.6%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 老年患者"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc08-1",
+   "case_id": "mc08",
+   "topic": "机械臂定位",
+   "text_a": "我测得机械臂末端定位误差为1.2毫米。",
+   "text_b": "该机械臂末端定位误差为0.0012米。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "unit_equiv",
+    "reason": "1.2 毫米与 0.0012 米等价"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "unit_equiv"
+  },
+  {
+   "id": "mc08-2",
+   "case_id": "mc08",
+   "topic": "机械臂定位",
+   "text_a": "我测得机械臂末端定位误差为1.2毫米。",
+   "text_b": "并联机器人末端定位误差为0.8毫米。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "机械臂 对 并联机器人"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc08-3",
+   "case_id": "mc08",
+   "topic": "机械臂定位",
+   "text_a": "我测得机械臂末端定位误差为1.2毫米。",
+   "text_b": "该机械臂在高速运动时末端定位误差为2.1毫米。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 高速运动"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc09-1",
+   "case_id": "mc09",
+   "topic": "阅读理解评测",
+   "text_a": "我在SQuAD 1.1上测得BERT的F1为88.5。",
+   "text_b": "BERT在SQuAD 2.0上的F1为83.1。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "version_diff",
+    "reason": "SQuAD 1.1 对 SQuAD 2.0"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "version_diff"
+  },
+  {
+   "id": "mc09-2",
+   "case_id": "mc09",
+   "topic": "阅读理解评测",
+   "text_a": "我在SQuAD 1.1上测得BERT的F1为88.5。",
+   "text_b": "RoBERTa在SQuAD 1.1上的F1为91.2。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "BERT 对 RoBERTa"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc09-3",
+   "case_id": "mc09",
+   "topic": "阅读理解评测",
+   "text_a": "我在SQuAD 1.1上测得BERT的F1为88.5。",
+   "text_b": "BERT在SQuAD 1.1低资源设置下的F1为80.4。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "标准设置 对 低资源设置"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc10-1",
+   "case_id": "mc10",
+   "topic": "小样本图像分类",
+   "text_a": "我记录数据增强使小样本分类准确率提升6.5%。",
+   "text_b": "数据增强未提升小样本分类准确率，反而下降1.2%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "negation",
+    "reason": "提升 6.5% 对 未提升反而下降，一肯一否"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "negation"
+  },
+  {
+   "id": "mc10-2",
+   "case_id": "mc10",
+   "topic": "小样本图像分类",
+   "text_a": "我记录数据增强使小样本分类准确率提升6.5%。",
+   "text_b": "Mixup使小样本分类准确率提升4.8%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "数据增强 对 Mixup"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc10-3",
+   "case_id": "mc10",
+   "topic": "小样本图像分类",
+   "text_a": "我记录数据增强使小样本分类准确率提升6.5%。",
+   "text_b": "数据增强使大样本分类准确率提升3.1%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "小样本 对 大样本"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc11-1",
+   "case_id": "mc11",
+   "topic": "图推荐排序",
+   "text_a": "我估计图神经网络推荐模型的NDCG@10为0.42。",
+   "text_b": "图神经网络推荐模型的NDCG@10为0.38。",
+   "labels_a": {
+    "is_conflict": true
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同图神经网络推荐模型同 NDCG@10，0.42 对 0.38"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc11-2",
+   "case_id": "mc11",
+   "topic": "图推荐排序",
+   "text_a": "我估计图神经网络推荐模型的NDCG@10为0.42。",
+   "text_b": "矩阵分解推荐模型的NDCG@10为0.35。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "图神经网络 对 矩阵分解"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc11-3",
+   "case_id": "mc11",
+   "topic": "图推荐排序",
+   "text_a": "我估计图神经网络推荐模型的NDCG@10为0.42。",
+   "text_b": "图神经网络推荐模型在冷启动场景的NDCG@10为0.31。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "常规 对 冷启动场景"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc12-1",
+   "case_id": "mc12",
+   "topic": "蛋白质相互作用",
+   "text_a": "我记录随机森林预测蛋白质相互作用的准确率为87%。",
+   "text_b": "支持向量机预测蛋白质相互作用的准确率为83%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "随机森林 对 支持向量机"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc12-2",
+   "case_id": "mc12",
+   "topic": "蛋白质相互作用",
+   "text_a": "我记录随机森林预测蛋白质相互作用的准确率为87%。",
+   "text_b": "随机森林预测蛋白质相互作用的召回率为81%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "准确率 对 召回率"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc12-3",
+   "case_id": "mc12",
+   "topic": "蛋白质相互作用",
+   "text_a": "我记录随机森林预测蛋白质相互作用的准确率为87%。",
+   "text_b": "随机森林在跨物种预测中的准确率为78%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 跨物种"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc13-1",
+   "case_id": "mc13",
+   "topic": "薄膜厚度",
+   "text_a": "我测得该薄膜的厚度为1,200纳米。",
+   "text_b": "该薄膜的厚度测得为1200纳米。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "unit_equiv",
+    "reason": "1,200 与 1200 千分位写法不同"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "unit_equiv"
+  },
+  {
+   "id": "mc13-2",
+   "case_id": "mc13",
+   "topic": "薄膜厚度",
+   "text_a": "我测得该薄膜的厚度为1,200纳米。",
+   "text_b": "该薄膜在退火后的厚度为950纳米。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "初始 对 退火后"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc13-3",
+   "case_id": "mc13",
+   "topic": "薄膜厚度",
+   "text_a": "我测得该薄膜的厚度为1,200纳米。",
+   "text_b": "氧化硅薄膜的实测厚度为1200纳米。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "该薄膜 对 氧化硅薄膜"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc14-1",
+   "case_id": "mc14",
+   "topic": "极端降水预估",
+   "text_a": "我在CMIP5数据上估计全球升温1.5度时极端降水增加7%。",
+   "text_b": "该模式在CMIP6数据上估计全球升温1.5度时极端降水增加9%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "CMIP5 对 CMIP6"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc14-2",
+   "case_id": "mc14",
+   "topic": "极端降水预估",
+   "text_a": "我在CMIP5数据上估计全球升温1.5度时极端降水增加7%。",
+   "text_b": "在CMIP5数据上估计全球升温2.0度时极端降水增加11%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "升温 1.5 对 2.0 度"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc14-3",
+   "case_id": "mc14",
+   "topic": "极端降水预估",
+   "text_a": "我在CMIP5数据上估计全球升温1.5度时极端降水增加7%。",
+   "text_b": "观测资料估计全球升温1.5度时极端降水增加6%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "模式估计 对 观测资料"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc15-1",
+   "case_id": "mc15",
+   "topic": "心血管预防",
+   "text_a": "我记录他汀治疗使心血管事件风险降低25%。",
+   "text_b": "他汀治疗未降低心血管事件风险，反而升高3%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "negation",
+    "reason": "降低 25% 对 未降低反而升高，一肯一否"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "negation"
+  },
+  {
+   "id": "mc15-2",
+   "case_id": "mc15",
+   "topic": "心血管预防",
+   "text_a": "我记录他汀治疗使心血管事件风险降低25%。",
+   "text_b": "PCSK9抑制剂使心血管事件风险降低20%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "他汀 对 PCSK9 抑制剂"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc15-3",
+   "case_id": "mc15",
+   "topic": "心血管预防",
+   "text_a": "我记录他汀治疗使心血管事件风险降低25%。",
+   "text_b": "他汀治疗使患者卒中风险降低18%。",
+   "labels_a": {
+    "is_conflict": false
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "心血管事件风险 对 卒中风险"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc16-1",
+   "case_id": "mc16",
+   "topic": "视觉SLAM定位",
+   "text_a": "我假设视觉SLAM的轨迹误差能控制在5厘米以内。",
+   "text_b": "视觉SLAM的轨迹误差能控制在8厘米以内。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同为视觉SLAM轨迹误差，5cm与8cm不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同视觉 SLAM 同轨迹误差，5 厘米 对 8 厘米"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc16-2",
+   "case_id": "mc16",
+   "topic": "视觉SLAM定位",
+   "text_a": "我假设视觉SLAM的轨迹误差能控制在5厘米以内。",
+   "text_b": "激光SLAM的轨迹误差能控制在3厘米以内。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "视觉SLAM与激光SLAM主体不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "视觉 SLAM 对 激光 SLAM"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc16-3",
+   "case_id": "mc16",
+   "topic": "视觉SLAM定位",
+   "text_a": "我假设视觉SLAM的轨迹误差能控制在5厘米以内。",
+   "text_b": "视觉SLAM在高速场景的轨迹误差能控制在12厘米以内。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "高速场景条件不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 高速场景"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc17-1",
+   "case_id": "mc17",
+   "topic": "少样本翻译",
+   "text_a": "我记录GPT-3在少样本翻译上的BLEU为34.5。",
+   "text_b": "T5在少样本翻译上的BLEU为31.2。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "GPT-3与T5模型不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "GPT-3 对 T5"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc17-2",
+   "case_id": "mc17",
+   "topic": "少样本翻译",
+   "text_a": "我记录GPT-3在少样本翻译上的BLEU为34.5。",
+   "text_b": "GPT-3在零样本翻译上的BLEU为28.7。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "少样本与零样本设置不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "少样本 对 零样本"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc17-3",
+   "case_id": "mc17",
+   "topic": "少样本翻译",
+   "text_a": "我记录GPT-3在少样本翻译上的BLEU为34.5。",
+   "text_b": "GPT-3在少样本摘要上的ROUGE-L为41.3。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "BLEU与ROUGE-L指标不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "翻译 BLEU 对 摘要 ROUGE-L"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc18-1",
+   "case_id": "mc18",
+   "topic": "图像分割评测",
+   "text_a": "我估计该图像分割模型的平均IoU为0.78。",
+   "text_b": "该图像分割模型的平均IoU达到78%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "unit_equiv",
+    "reason": "0.78与78%数值等价"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "unit_equiv",
+    "reason": "0.78 与 78% 等价"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "unit_equiv"
+  },
+  {
+   "id": "mc18-2",
+   "case_id": "mc18",
+   "topic": "图像分割评测",
+   "text_a": "我估计该图像分割模型的平均IoU为0.78。",
+   "text_b": "该分割模型在Cityscapes上的IoU为0.81。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "平均IoU与Cityscapes子集条件不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 Cityscapes 上"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc18-3",
+   "case_id": "mc18",
+   "topic": "图像分割评测",
+   "text_a": "我估计该图像分割模型的平均IoU为0.78。",
+   "text_b": "目标检测模型在验证集上的IoU为0.78。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "图像分割与目标检测模型不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "分割模型 对 目标检测模型"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc19-1",
+   "case_id": "mc19",
+   "topic": "推荐误差评测",
+   "text_a": "我在MovieLens 1M上测得矩阵分解的RMSE为0.89。",
+   "text_b": "矩阵分解在Amazon Beauty上的RMSE为0.94。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "MovieLens与Amazon Beauty数据集不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "MovieLens 1M 对 Amazon Beauty"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc19-2",
+   "case_id": "mc19",
+   "topic": "推荐误差评测",
+   "text_a": "我在MovieLens 1M上测得矩阵分解的RMSE为0.89。",
+   "text_b": "神经协同过滤在MovieLens 1M上的RMSE为0.86。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "矩阵分解与神经协同过滤模型不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "矩阵分解 对 神经协同过滤"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc19-3",
+   "case_id": "mc19",
+   "topic": "推荐误差评测",
+   "text_a": "我在MovieLens 1M上测得矩阵分解的RMSE为0.89。",
+   "text_b": "矩阵分解在MovieLens 1M冷启动设置下的RMSE为1.02。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "冷启动设置条件不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "常规 对 冷启动设置"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc20-1",
+   "case_id": "mc20",
+   "topic": "药物靶点预测",
+   "text_a": "我记录深度学习模型预测药物靶点的AUC为0.91。",
+   "text_b": "深度学习模型未能预测药物靶点，AUC仅为0.52。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "negation",
+    "reason": "一为肯定高AUC，一为否定未预测"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同深度学习模型同 AUC，0.91 对 0.52；极性不同但值确实矛盾"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": true,
+   "adjudication_reason": "两条都给了 AUC 数值且不同（0.91 对 0.52），读者应被提醒并排看；口径里「一肯一否」排除的是只有极性差异、没有数值矛盾的对。极性门控会让规则放过这一对，属已知设计取舍。",
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc20-2",
+   "case_id": "mc20",
+   "topic": "药物靶点预测",
+   "text_a": "我记录深度学习模型预测药物靶点的AUC为0.91。",
+   "text_b": "图神经网络预测药物靶点的AUC为0.88。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "深度学习模型与图神经网络主体不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "泛指深度学习模型 对 图神经网络"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc20-3",
+   "case_id": "mc20",
+   "topic": "药物靶点预测",
+   "text_a": "我记录深度学习模型预测药物靶点的AUC为0.91。",
+   "text_b": "深度学习模型在跨靶点预测中的AUC为0.84。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "跨靶点预测设置条件不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "泛指 对 跨靶点"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc21-1",
+   "case_id": "mc21",
+   "topic": "机器翻译",
+   "text_a": "我记录 Transformer 在 WMT14 英德上的 BLEU 为 28.4。",
+   "text_b": "Transformer 在 WMT14 英德上的 BLEU 为 27.1。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同数据集，BLEU值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc21-2",
+   "case_id": "mc21",
+   "topic": "机器翻译",
+   "text_a": "我记录 Transformer 在 WMT14 英德上的 BLEU 为 28.4。",
+   "text_b": "ConvS2S 在 WMT14 英德上的 BLEU 为 25.7。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "主体不同，Transformer与ConvS2S"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "Transformer 对 ConvS2S"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc21-3",
+   "case_id": "mc21",
+   "topic": "机器翻译",
+   "text_a": "我记录 Transformer 在 WMT14 英德上的 BLEU 为 28.4。",
+   "text_b": "Transformer 在 WMT14 英德上的参数量为 65M。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "指标不同，BLEU与参数量"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "BLEU 对 参数量"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc22-1",
+   "case_id": "mc22",
+   "topic": "语音识别",
+   "text_a": "我记录 Conformer 在 LibriSpeech test-clean 上的词错误率为 1.9%。",
+   "text_b": "Conformer 在 LibriSpeech test-clean 上的词错误率为 2.4%。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同数据集，WER值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc22-2",
+   "case_id": "mc22",
+   "topic": "语音识别",
+   "text_a": "我记录 Conformer 在 LibriSpeech test-clean 上的词错误率为 1.9%。",
+   "text_b": "DeepSpeech 在 LibriSpeech test-clean 上的词错误率为 5.8%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "主体不同，Conformer与DeepSpeech"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "Conformer 对 DeepSpeech"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc22-3",
+   "case_id": "mc22",
+   "topic": "语音识别",
+   "text_a": "我记录 Conformer 在 LibriSpeech test-clean 上的词错误率为 1.9%。",
+   "text_b": "Conformer 在 LibriSpeech test-clean 上的推理延迟为 120ms。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "指标不同，WER与推理延迟"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "词错误率 对 推理延迟"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc23-1",
+   "case_id": "mc23",
+   "topic": "目标检测",
+   "text_a": "我记录 YOLOv5 在 COCO 上的 mAP 为 37.4。",
+   "text_b": "YOLOv5 在 COCO 上的 mAP 为 35.8。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同数据集，mAP值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc23-2",
+   "case_id": "mc23",
+   "topic": "目标检测",
+   "text_a": "我记录 YOLOv5 在 COCO 上的 mAP 为 37.4。",
+   "text_b": "Faster R-CNN 在 COCO 上的 mAP 为 33.2。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "主体不同，YOLOv5与Faster R-CNN"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "YOLOv5 对 Faster R-CNN"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc23-3",
+   "case_id": "mc23",
+   "topic": "目标检测",
+   "text_a": "我记录 YOLOv5 在 COCO 上的 mAP 为 37.4。",
+   "text_b": "YOLOv5 在 COCO 上的参数量为 7.2M。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "mAP与参数量，指标不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "mAP 对 参数量"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc24-1",
+   "case_id": "mc24",
+   "topic": "知识图谱",
+   "text_a": "我记录 RotatE 在 FB15k-237 上的 Hits@10 为 53.3%。",
+   "text_b": "RotatE 在 FB15k-237 上的 Hits@10 为 51.7%。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同一模型数据集指标，数值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc24-2",
+   "case_id": "mc24",
+   "topic": "知识图谱",
+   "text_a": "我记录 RotatE 在 FB15k-237 上的 Hits@10 为 53.3%。",
+   "text_b": "TransE 在 FB15k-237 上的 Hits@10 为 46.5%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "RotatE与TransE，主体不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "RotatE 对 TransE"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc24-3",
+   "case_id": "mc24",
+   "topic": "知识图谱",
+   "text_a": "我记录 RotatE 在 FB15k-237 上的 Hits@10 为 53.3%。",
+   "text_b": "RotatE 在 FB15k-237 上的训练耗时为 12 小时。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "Hits@10与训练耗时，指标不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "Hits@10 对 训练耗时"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc25-1",
+   "case_id": "mc25",
+   "topic": "问答系统",
+   "text_a": "我记录 BERT 在 SQuAD 2.0 上的 EM 为 80.2%。",
+   "text_b": "在 SQuAD 2.0 上，BERT 的精确匹配率达到 78.6%。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同一模型数据集指标，数值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc25-2",
+   "case_id": "mc25",
+   "topic": "问答系统",
+   "text_a": "我记录 BERT 在 SQuAD 2.0 上的 EM 为 80.2%。",
+   "text_b": "RoBERTa 在 SQuAD 2.0 上的 EM 为 86.4%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "BERT与RoBERTa，主体不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "BERT 对 RoBERTa"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc25-3",
+   "case_id": "mc25",
+   "topic": "问答系统",
+   "text_a": "我记录 BERT 在 SQuAD 2.0 上的 EM 为 80.2%。",
+   "text_b": "BERT 在 SQuAD 2.0 上的 F1 为 83.1%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "EM与F1，指标不同"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "EM 对 F1"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc26-1",
+   "case_id": "mc26",
+   "topic": "医学影像分割",
+   "text_a": "我记录 nnU-Net 在 KiTS19 上的 Dice 为 89.1%。",
+   "text_b": "在 KiTS19 数据集上，nnU-Net 取得了 87.4% 的 Dice 分数。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同一模型数据集指标，数值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc26-2",
+   "case_id": "mc26",
+   "topic": "医学影像分割",
+   "text_a": "我记录 nnU-Net 在 KiTS19 上的 Dice 为 89.1%。",
+   "text_b": "U-Net 在 KiTS19 上的 Dice 为 82.3%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "主体不同：nnU-Net 对 U-Net"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "nnU-Net 对 U-Net"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc26-3",
+   "case_id": "mc26",
+   "topic": "医学影像分割",
+   "text_a": "我记录 nnU-Net 在 KiTS19 上的 Dice 为 89.1%。",
+   "text_b": "nnU-Net 在 BTCV 上的 Dice 为 86.7%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "数据集不同：KiTS19 对 BTCV"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "KiTS19 对 BTCV"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  },
+  {
+   "id": "mc27-1",
+   "case_id": "mc27",
+   "topic": "图神经网络",
+   "text_a": "我记录 GCN 在 Cora 上的准确率为 81.5%。",
+   "text_b": "在 Cora 数据集上，GCN 的节点分类准确率是 79.8%。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同为 GCN 在 Cora 准确率但数值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc27-2",
+   "case_id": "mc27",
+   "topic": "图神经网络",
+   "text_a": "我记录 GCN 在 Cora 上的准确率为 81.5%。",
+   "text_b": "GraphSAGE 在 Cora 上的准确率为 78.9%。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "主体不同：GCN 对 GraphSAGE"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "GCN 对 GraphSAGE"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc27-3",
+   "case_id": "mc27",
+   "topic": "图神经网络",
+   "text_a": "我记录 GCN 在 Cora 上的准确率为 81.5%。",
+   "text_b": "GCN 在 Cora 上的训练时间为 4.2 秒。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "指标不同：准确率对训练时间"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "different_metric",
+    "reason": "准确率 对 训练时间"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "different_metric"
+  },
+  {
+   "id": "mc28-1",
+   "case_id": "mc28",
+   "topic": "强化学习",
+   "text_a": "我记录 PPO 在 HalfCheetah 上的平均回报为 3520。",
+   "text_b": "HalfCheetah 环境中，PPO 的平均回报达到 3380。",
+   "labels_a": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同为 PPO 在 HalfCheetah 回报但数值不同"
+   },
+   "labels_b": {
+    "is_conflict": true,
+    "kind": "same_subject_value_diff",
+    "reason": "同主体同指标同条件，数值不同"
+   },
+   "single_annotator": false,
+   "is_conflict": true,
+   "adjudicated": false,
+   "kind": "same_subject_value_diff"
+  },
+  {
+   "id": "mc28-2",
+   "case_id": "mc28",
+   "topic": "强化学习",
+   "text_a": "我记录 PPO 在 HalfCheetah 上的平均回报为 3520。",
+   "text_b": "SAC 在 HalfCheetah 上的平均回报为 4010。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "主体不同：PPO 对 SAC"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "cross_entity",
+    "reason": "PPO 对 SAC"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "cross_entity"
+  },
+  {
+   "id": "mc28-3",
+   "case_id": "mc28",
+   "topic": "强化学习",
+   "text_a": "我记录 PPO 在 HalfCheetah 上的平均回报为 3520。",
+   "text_b": "PPO 在 Hopper 上的平均回报为 2890。",
+   "labels_a": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "环境不同：HalfCheetah 对 Hopper"
+   },
+   "labels_b": {
+    "is_conflict": false,
+    "kind": "condition_diff",
+    "reason": "HalfCheetah 对 Hopper"
+   },
+   "single_annotator": false,
+   "is_conflict": false,
+   "adjudicated": false,
+   "kind": "condition_diff"
+  }
+ ]
+}

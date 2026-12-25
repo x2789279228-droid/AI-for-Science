@@ -1,0 +1,132 @@
+{
+ "label_source": "模型标注（deepseek-v4.1-flash，阿里云百炼；非人工）",
+ "n_cases": 8,
+ "n_pairs": 24,
+ "labels": {
+  "mc21-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同数据集，BLEU值不同"
+  },
+  "mc21-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "主体不同，Transformer与ConvS2S"
+  },
+  "mc21-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "指标不同，BLEU与参数量"
+  },
+  "mc22-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同数据集，WER值不同"
+  },
+  "mc22-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "主体不同，Conformer与DeepSpeech"
+  },
+  "mc22-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "指标不同，WER与推理延迟"
+  },
+  "mc23-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同数据集，mAP值不同"
+  },
+  "mc23-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "主体不同，YOLOv5与Faster R-CNN"
+  },
+  "mc23-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "mAP与参数量，指标不同"
+  },
+  "mc24-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同一模型数据集指标，数值不同"
+  },
+  "mc24-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "RotatE与TransE，主体不同"
+  },
+  "mc24-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "Hits@10与训练耗时，指标不同"
+  },
+  "mc25-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同一模型数据集指标，数值不同"
+  },
+  "mc25-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT与RoBERTa，主体不同"
+  },
+  "mc25-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "EM与F1，指标不同"
+  },
+  "mc26-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同一模型数据集指标，数值不同"
+  },
+  "mc26-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "主体不同：nnU-Net 对 U-Net"
+  },
+  "mc26-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "数据集不同：KiTS19 对 BTCV"
+  },
+  "mc27-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为 GCN 在 Cora 准确率但数值不同"
+  },
+  "mc27-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "主体不同：GCN 对 GraphSAGE"
+  },
+  "mc27-3": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "指标不同：准确率对训练时间"
+  },
+  "mc28-1": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同为 PPO 在 HalfCheetah 回报但数值不同"
+  },
+  "mc28-2": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "主体不同：PPO 对 SAC"
+  },
+  "mc28-3": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "环境不同：HalfCheetah 对 Hopper"
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2527,
+  "completion_tokens": 2127,
+  "total_tokens": 4654
+ }
+}

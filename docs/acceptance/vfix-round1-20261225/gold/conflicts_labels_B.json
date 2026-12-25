@@ -1,0 +1,377 @@
+{
+ "annotator": "ZCode 会话内逐条独立标注（GLM；模型，非人工）。标注时未见标注员 A 的标签。",
+ "label_source": "模型标注（非人工）",
+ "labels": {
+  "cf01": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 64 对 128，条件不同"
+  },
+  "cf02": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 64 对 256，条件不同"
+  },
+  "cf03": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 64 对 768，条件不同"
+  },
+  "cf04": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "big 对 base，模型不同"
+  },
+  "cf05": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ByteNet 对 GNMT + RL，主体不同"
+  },
+  "cf06": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ByteNet 对 ConvS2S，主体不同"
+  },
+  "cf07": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT_BASE 对 BERT_LARGE"
+  },
+  "cf08": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "层数对参数量"
+  },
+  "cf09": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "层数对参数量"
+  },
+  "cf10": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同 big 模型同 EN-FR BLEU，41.0 对 41.8"
+  },
+  "cf11": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同 big 模型同 EN-FR BLEU，41.0 对 41.8"
+  },
+  "cf12": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "base 对 big"
+  },
+  "cf13": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "big 对 base"
+  },
+  "cf14": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "base 对 big 的训练步数"
+  },
+  "cf15": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "base 对 big"
+  },
+  "cf16": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "base 对 big 的训练时长"
+  },
+  "cf17": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同 ResNet-50 同 ImageNet top-1，76.1% 对 74.9%"
+  },
+  "cf18": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同 BERT-base 同 GLUE 平均分，80.5 对 78.3"
+  },
+  "cf19": {
+   "is_conflict": false,
+   "kind": "paraphrase_same_value",
+   "reason": "同值改述，都是 77.9%"
+  },
+  "cf20": {
+   "is_conflict": false,
+   "kind": "paraphrase_same_value",
+   "reason": "同值改述，都是 76.2%"
+  },
+  "cf21": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "110M 与 1.1 亿等价"
+  },
+  "cf22": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "20ms 与 0.02 秒等价"
+  },
+  "cf23": {
+   "is_conflict": false,
+   "kind": "version_diff",
+   "reason": "2023-06 版对 2023-11 版"
+  },
+  "cf24": {
+   "is_conflict": false,
+   "kind": "version_diff",
+   "reason": "v1 权重对 v2 权重"
+  },
+  "cf25": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "batch size 32 对 64"
+  },
+  "cf26": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "FP16 对 FP32"
+  },
+  "cf27": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ResNet-50 对 ViT-B/16"
+  },
+  "cf28": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT-base 对 RoBERTa-base"
+  },
+  "cf29": {
+   "is_conflict": false,
+   "kind": "negation",
+   "reason": "能提升 对 不能提升，一肯一否"
+  },
+  "cf30": {
+   "is_conflict": false,
+   "kind": "negation",
+   "reason": "能减少 对 不能减少，一肯一否"
+  },
+  "cf31": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "top-1 对 top-5"
+  },
+  "cf32": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "准确率对 F1"
+  },
+  "cf101": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 64 对 128"
+  },
+  "cf102": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 64 对 768"
+  },
+  "cf103": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "共享策略与 embedding size 都不同"
+  },
+  "cf104": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 64 对 768"
+  },
+  "cf105": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "embedding size 256 对 768"
+  },
+  "cf106": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "全层共享 对 仅共享前馈，共享策略不同"
+  },
+  "cf107": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "共享策略与 embedding size 都不同"
+  },
+  "cf108": {
+   "is_conflict": false,
+   "kind": "condition_diff",
+   "reason": "全层共享 对 无共享，共享策略不同"
+  },
+  "cf109": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ByteNet 对 GNMT + RL 集成"
+  },
+  "cf110": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "GNMT + RL 对 ConvS2S"
+  },
+  "cf111": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "GNMT + RL 单模型 对 GNMT + RL 集成模型，系统配置不同"
+  },
+  "cf112": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ConvS2S 对 MoE"
+  },
+  "cf113": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "ConvS2S 单模型 对 ConvS2S 集成模型，系统配置不同"
+  },
+  "cf114": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "MoE 对 ConvS2S 集成"
+  },
+  "cf115": {
+   "is_conflict": false,
+   "kind": "different_metric",
+   "reason": "层数 N=6 对参数量 65M"
+  },
+  "cf116": {
+   "is_conflict": false,
+   "kind": "cross_entity",
+   "reason": "BERT_BASE 对 BERT_LARGE"
+  },
+  "cf117": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf118": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf119": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf120": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf121": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf122": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf123": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf124": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf125": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf126": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf127": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf128": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf129": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf130": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf131": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf132": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf133": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf134": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf135": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf136": {
+   "is_conflict": true,
+   "kind": "same_subject_value_diff",
+   "reason": "同主体同指标同条件，数值不同"
+  },
+  "cf137": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "3.5 天与 84 小时等价"
+  },
+  "cf138": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "85% 与 0.85 等价"
+  },
+  "cf139": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "20 ms 与 0.02 秒等价"
+  },
+  "cf140": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "0.5 亿与 5000 万等价"
+  },
+  "cf141": {
+   "is_conflict": false,
+   "kind": "unit_equiv",
+   "reason": "千分位写法不同，数值相同"
+  },
+  "cf142": {
+   "is_conflict": false,
+   "kind": "paraphrase_same_value",
+   "reason": "同值改述，都是 58.3"
+  }
+ },
+ "adjudicated": {}
+}

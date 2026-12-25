@@ -1,0 +1,226 @@
+[
+ {
+  "id": "cf01",
+  "source": "archive",
+  "question": "ALBERT-base 的参数量是多少？",
+  "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+  "text_b": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M"
+ },
+ {
+  "id": "cf02",
+  "source": "archive",
+  "question": "ALBERT-base 的参数量是多少？",
+  "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+  "text_b": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M"
+ },
+ {
+  "id": "cf03",
+  "source": "archive",
+  "question": "ALBERT-base 的参数量是多少？",
+  "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+  "text_b": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M"
+ },
+ {
+  "id": "cf04",
+  "source": "archive",
+  "question": "在 WMT 2014 EN-DE 上 BLEU 是多少？",
+  "text_a": "在WMT 2014英德（EN-DE）翻译任务（测试集为newstest2014）上，论文提出的Transformer（big）模型取得28.4的BLEU得分。",
+  "text_b": "在WMT 2014英德（EN-DE）翻译任务（测试集为newstest2014）上，论文提出的Transformer（base）模型取得27.3的BLEU得分。"
+ },
+ {
+  "id": "cf05",
+  "source": "archive",
+  "question": "在 WMT 2014 EN-DE 上 BLEU 是多少？",
+  "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+  "text_b": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。"
+ },
+ {
+  "id": "cf06",
+  "source": "archive",
+  "question": "在 WMT 2014 EN-DE 上 BLEU 是多少？",
+  "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+  "text_b": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。"
+ },
+ {
+  "id": "cf07",
+  "source": "archive",
+  "question": "对比这两篇论文的模型层数与参数量",
+  "text_a": "BERT_BASE的Transformer层数为12",
+  "text_b": "BERT_LARGE的Transformer层数为24"
+ },
+ {
+  "id": "cf08",
+  "source": "archive",
+  "question": "对比这两篇论文的模型层数与参数量",
+  "text_a": "Vaswani等2017年提出的最大Transformer编码器层数为6",
+  "text_b": "Vaswani等2017年的最大Transformer编码器参数量为100M"
+ },
+ {
+  "id": "cf09",
+  "source": "archive",
+  "question": "对比这两篇论文的模型层数与参数量",
+  "text_a": "Al-Rfou等2018年提出的最大Transformer层数为64",
+  "text_b": "Al-Rfou等2018年的最大Transformer参数量为235M"
+ },
+ {
+  "id": "cf10",
+  "source": "archive",
+  "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+  "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+  "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.8"
+ },
+ {
+  "id": "cf11",
+  "source": "archive",
+  "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+  "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+  "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的41.8 BLEU分数为单模型维度的新最优成绩"
+ },
+ {
+  "id": "cf12",
+  "source": "archive",
+  "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+  "text_a": "基础版Transformer（base model）在WMT 2014英德翻译任务上的BLEU得分为27.3",
+  "text_b": "大型版Transformer（big model）在WMT 2014英德翻译任务上的BLEU得分为28.4"
+ },
+ {
+  "id": "cf13",
+  "source": "archive",
+  "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+  "text_a": "《Attention Is All You Need》提出的big版Transformer模型在WMT 2014英德翻译任务上取得28.4的BLEU分数",
+  "text_b": "《Attention Is All You Need》提出的base版Transformer模型在WMT 2014英德翻译任务上的BLEU分数为27.3"
+ },
+ {
+  "id": "cf14",
+  "source": "archive",
+  "question": "训练用了什么 GPU、多少块、多久？",
+  "text_a": "base模型累计完成100000步训练。",
+  "text_b": "big模型累计完成300000步训练。"
+ },
+ {
+  "id": "cf15",
+  "source": "archive",
+  "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+  "text_a": "基础版Transformer（base model）在WMT 2014英德翻译任务上的BLEU得分为27.3",
+  "text_b": "大型版Transformer（big model）在WMT 2014英德翻译任务上的BLEU得分为28.4"
+ },
+ {
+  "id": "cf16",
+  "source": "archive",
+  "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
+  "text_a": "Transformer基础模型在该硬件上的总训练时长为12小时。",
+  "text_b": "Transformer大模型在该硬件上的总训练时长为3.5天。"
+ },
+ {
+  "id": "cf17",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-50在ImageNet上的top-1准确率为76.1%。",
+  "text_b": "ResNet-50在ImageNet上的top-1准确率为74.9%。"
+ },
+ {
+  "id": "cf18",
+  "source": "constructed",
+  "question": "",
+  "text_a": "BERT-base在GLUE上的平均分为80.5。",
+  "text_b": "BERT-base在GLUE上的平均分为78.3。"
+ },
+ {
+  "id": "cf19",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ViT-B/16在ImageNet上取得77.9%的top-1准确率。",
+  "text_b": "ViT-B/16的ImageNet top-1 accuracy达到77.9%。"
+ },
+ {
+  "id": "cf20",
+  "source": "constructed",
+  "question": "",
+  "text_a": "GPT-3 175B在LAMBADA上的准确率为76.2%。",
+  "text_b": "GPT-3 175B模型在LAMBADA基准的accuracy达到76.2%。"
+ },
+ {
+  "id": "cf21",
+  "source": "constructed",
+  "question": "",
+  "text_a": "BERT-base参数量约110M（约1.1亿）。",
+  "text_b": "BERT-base参数量约1.1亿。"
+ },
+ {
+  "id": "cf22",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-50单张图像推理延迟为20ms（0.02s）。",
+  "text_b": "ResNet-50单张图像推理延迟为0.02秒。"
+ },
+ {
+  "id": "cf23",
+  "source": "constructed",
+  "question": "",
+  "text_a": "GPT-3.5在GSM8K上准确率为57.1%（2023-06版）。",
+  "text_b": "GPT-3.5在GSM8K上准确率为74.0%（2023-11版）。"
+ },
+ {
+  "id": "cf24",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-18在CIFAR-10上准确率为94.2%（v1权重）。",
+  "text_b": "ResNet-18在CIFAR-10上准确率为93.8%（v2权重）。"
+ },
+ {
+  "id": "cf25",
+  "source": "constructed",
+  "question": "",
+  "text_a": "BERT-base在batch size=32时吞吐量为120 samples/s。",
+  "text_b": "BERT-base在batch size=64时吞吐量为210 samples/s。"
+ },
+ {
+  "id": "cf26",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-50在FP16下的ImageNet top-1为76.3%。",
+  "text_b": "ResNet-50在FP32下的ImageNet top-1为76.0%。"
+ },
+ {
+  "id": "cf27",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-50在ImageNet top-1为76.1%。",
+  "text_b": "ViT-B/16在ImageNet top-1为77.9%。"
+ },
+ {
+  "id": "cf28",
+  "source": "constructed",
+  "question": "",
+  "text_a": "BERT-base在GLUE平均分为80.5。",
+  "text_b": "RoBERTa-base在GLUE平均分为84.6。"
+ },
+ {
+  "id": "cf29",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-50在ImageNet上使用dropout可提升top-1准确率。",
+  "text_b": "ResNet-50在ImageNet上使用dropout不能提升top-1准确率。"
+ },
+ {
+  "id": "cf30",
+  "source": "constructed",
+  "question": "",
+  "text_a": "LoRA微调在7B模型上可减少可训练参数量。",
+  "text_b": "LoRA微调在7B模型上不能减少可训练参数量。"
+ },
+ {
+  "id": "cf31",
+  "source": "constructed",
+  "question": "",
+  "text_a": "ResNet-50在ImageNet上的top-1准确率为76.1%。",
+  "text_b": "ResNet-50在ImageNet上的top-5准确率为92.9%。"
+ },
+ {
+  "id": "cf32",
+  "source": "constructed",
+  "question": "",
+  "text_a": "BERT-base在GLUE上的准确率为80.5。",
+  "text_b": "BERT-base在GLUE上的F1为82.1。"
+ }
+]
