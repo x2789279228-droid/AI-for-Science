@@ -1,0 +1,77 @@
+20:05:13
+start
+
+Running 56 tests using 1 worker
+
+[1/56] e2e\0-preflight.spec.ts:12:1 › ⓪ E2E 语料体检（API 健康 / 语料 / 密页 / 缓存译文）
+e2e\0-preflight.spec.ts:12:1 › ⓪ E2E 语料体检（API 健康 / 语料 / 密页 / 缓存译文）
+[preflight] ✓ api_health: llm=true papers=25
+
+[preflight] ✓ papers_present: 24 篇
+
+[preflight] ✓ dense_paper: Understanding Deep Learning (541p)
+
+[preflight] ✓ attention_paper: FlashAttention: Fast and Memory-Efficient Exact Attention
+with IO-Awareness
+
+[preflight] ✓ dense_blocks: 最密页 29 块（需 ≥12）
+
+[preflight] ✓ translated_blocks: 密页缓存译文 3 块（⑥⑦ 依赖；无则先跑一次双语视图）
+
+[2/56] e2e\acceptance.spec.ts:28:1 › ① 双语对照：左栏滚动 → 右栏跟随
+[3/56] e2e\acceptance.spec.ts:79:1 › ② [n] 引用标记 → References 跳转高亮
+[4/56] e2e\acceptance.spec.ts:99:1 › ③ Copilot：CSV → 柱状图 canvas + 图注
+[5/56] e2e\acceptance.spec.ts:114:1 › ④ Discover：多源搜索完成（结果或错误如实）
+[6/56] e2e\acceptance.spec.ts:130:1 › ⑤ Graph：G6 渲染节点 > 0 + 20 篇全量性能
+[7/56] e2e\acceptance.spec.ts:145:1 › ⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定
+[8/56] e2e\acceptance.spec.ts:225:1 › ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮
+[9/56] e2e\acceptance.spec.ts:258:1 › ⑧ Discover：从库内导入参考文献 + 含金量可逆过滤
+[10/56] e2e\acceptance.spec.ts:295:1 › ⑨ 双语滚动同步量化：中线块锚定一致
+[11/56] e2e\acceptance.spec.ts:350:1 › ⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码 + PNG）
+[12/56] e2e\acceptance.spec.ts:370:1 › ⑪ 首页对话优先（v3）：hero 词标 + 居中 composer + 建议 chips + 侧栏结构
+[13/56] e2e\acceptance.spec.ts:391:1 › ⑫ Chat 空态演示卡：点击即提问（拦截后端，仅断言请求发出）
+[14/56] e2e\acceptance.spec.ts:410:1 › ⑬ 图谱舞台：画布高度 ≥560px + 统计 popover 可见 + 无渲染失败
+[15/56] e2e\acceptance.spec.ts:425:1 › ⑭ 评审导览：8 步路线 + 全页无 D11/排期徽章
+[16/56] e2e\acceptance.spec.ts:435:1 › ⑮ 健康中心：运行时 7 子分+工程快照+样本/外部校准明细
+[17/56] e2e\acceptance.spec.ts:475:1 › ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮
+[18/56] e2e\acceptance.spec.ts:495:1 › ⑰ [n, m] 分组引用：逐号 chip + 双向跳转
+[19/56] e2e\acceptance.spec.ts:526:1 › ⑱ 大纲加载失败：错误态 + 重试恢复
+[20/56] e2e\acceptance.spec.ts:546:1 › ⑲ PDF TextLayer：容器提供 --scale-factor（取词框对齐）
+[21/56] e2e\acceptance.spec.ts:639:1 › ⑳ 记忆页：时间线事件流 + FSM 状态板 + G6 因果图渲染
+[22/56] e2e\acceptance.spec.ts:654:1 › ㉑ chat 开场研究简报卡：被推翻假设如实指出 + 判定徽章
+[23/56] e2e\acceptance.spec.ts:664:1 › ㉒ [M#] 会话轮次回放：简报证据 chip 点击 → 回放浮层
+[24/56] e2e\acceptance.spec.ts:679:1 › ㉓ 时间机（v3 纯 2D）：拉窄年份窗 → 统计更新 → 平面实际节点数=按接口数据推算 → 重置复原 → 播放序列逐年无重复
+[25/56] e2e\acceptance.spec.ts:789:1 › ㉔ 证据时效条：锚点带两个年份 → 摘要可见 + 圆点数正确；无年份 → 无摘要
+[26/56] e2e\acceptance.spec.ts:832:1 › ㉕ 简报时效行文案：有年份 / 混合 / 全未知 / 旧载荷 四种形态如实陈述
+[27/56] e2e\acceptance.spec.ts:869:1 › ㉖ 首页发问成线程（v3）：demo 卡点击 → hero 收起 → 回答渲染 + composer 贴底回归
+[28/56] e2e\acceptance.spec.ts:884:1 › ㉗ /chat 深链重定向（v3）：携带查询参数落回首页对话
+[29/56] e2e\acceptance.spec.ts:892:1 › ㉘ 侧栏折叠（v3）：[ 键折叠/展开，折叠态类名切换
+[30/56] e2e\acceptance.spec.ts:905:1 › ㉙ 新建对话（v3）：线程清空回 hero，composer 回到 hero 内
+[31/56] e2e\acceptance.spec.ts:920:1 › ㉚ 引用角标键盘可达：Enter / 空格打开原文浮层；查无此号的角标不进 Tab 序
+[32/56] e2e\acceptance.spec.ts:951:1 › ㉛ 会话历史加载期不吞提问：加载中不铺 hero，加载结束后点建议问法照常发出
+[33/56] e2e\pages.spec.ts:17:1 › ㊷ /ideas 地址兼容：308 重定向到 /graph#ideas
+[34/56] e2e\pages.spec.ts:23:1 › ㊸ /audit 透明度中心：真实审计日志渲染
+[35/56] e2e\pages.spec.ts:31:1 › ㊹ /copilot 四 Tab 可切换
+[36/56] e2e\pages.spec.ts:41:1 › ㊺ /library：上传 → 行出现 → 重命名 → 彻底删除
+[37/56] e2e\pages.spec.ts:115:1 › ㊻ /diff/{id}：无版本族时如实渲染空态，不白屏
+[38/56] e2e\supplement.spec.ts:21:1 › ㊼ 非法 PDF 上传：服务端拒绝（400 not_a_pdf），文献列表不增
+[39/56] e2e\supplement.spec.ts:41:1 › ㊽ 进行中解析作业可取消：job 状态如实变为 cancelled
+[40/56] e2e\supplement.spec.ts:70:1 › ㊾ /reader/{不存在id}：不白屏不崩溃（无未捕获 JS 错误）
+[41/56] e2e\supplement.spec.ts:80:1 › ㊿ /discover 无结果检索：空态渲染不白屏
+[42/56] e2e\supplement.spec.ts:93:1 › 51 手机视口 390×844：五关键页可渲染、主区可见
+[43/56] e2e\supplement.spec.ts:102:1 › 52 541 页长文档阅读器打开：大纲级首屏有界（dev 栈 <15s）
+[44/56] e2e\supplement.spec.ts:118:1 › 53 图谱动态分析卡：三段可见、工具条入口定位、点主线高亮画布并可从画布 / 卡片取消、可收起
+[45/56] e2e\supplement.spec.ts:185:1 › 54 图谱页「引用图｜实体图」切换：默认引用图不变；实体图画布 + 类型筛选 + 实体抽屉；切回复原
+[46/56] e2e\theme.spec.ts:42:1 › ㊱ 月相钮切换亮暗两面
+[47/56] e2e\theme.spec.ts:61:1 › ㊲ 选择被记住：刷新后仍是暗面
+[48/56] e2e\theme.spec.ts:74:1 › ㊳ 没有存储偏好时跟随系统
+[49/56] e2e\theme.spec.ts:86:1 › ㊴ 减少动态效果时直接切换，不走圆形揭示
+[50/56] e2e\theme.spec.ts:99:1 › ㊵ 常规设置下切换走圆形揭示，结束后页面恢复可点
+[51/56] e2e\theme.spec.ts:113:1 › ㊶ 暗面下画布页无页面错误；图谱换面后重建、节点数不变
+[52/56] e2e\vertical.spec.ts:59:1 › 55 冲突徽标：conflicts → 数值不一致 ×1；memory_conflicts → 记忆徽标；都没有 → 无徽标
+[53/56] e2e\vertical.spec.ts:106:1 › 56 证据清单导出：final 带 artifact_id → 点徽标拿到 .evidence.json（manifest + 指纹）
+[54/56] e2e\vertical.spec.ts:151:1 › 57 真实后端：/api/chat 带 eval_run=true → final 带 artifact_id，manifest 接口 200 且带指纹
+[55/56] e2e\vertical.spec.ts:191:1 › 58 阅读器译文保真：fidelity_ok=false 出现「待核对」小标；true/null 不出现
+[56/56] e2e\vertical.spec.ts:237:1 › 59 V6 写作页：提纲 → 确认起草 → 每节状态/覆盖 → 导出 MD
+  56 passed (4.2m)
+EXIT=0

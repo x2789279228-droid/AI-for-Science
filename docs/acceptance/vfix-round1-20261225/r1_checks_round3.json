@@ -1,0 +1,13 @@
+{
+ "time": "2026-12-25 20:06",
+ "git_head": "5a50013c",
+ "note": "三轮已改前端（O1/O2）；数字摘自 R1_checks_round3.txt / 各实测日志。",
+ "ruff": "All checks passed!（ruff check app scripts tests）",
+ "tsc": "exit 0（cd web && ./node_modules/.bin/tsc --noEmit）",
+ "vitest": "Test Files 34 passed (34) · Tests 245 passed (245)",
+ "pytest": "1548 passed, 4 skipped, 1 warning in 339.48s (0:05:39)；0 failed（不含需 data-real 的 test_verify_goldset.py；另跑 6 passed）",
+ "contract_golden": "import_surface.json +1 行 app.verification.light（n_imports 85→86），其余未变；GOLDEN_REGEN=1 再生后人工 diff 过",
+ "goldset_static_check": "verify_goldset_vfix.py 全部通过；test_verify_goldset.py 6 passed（临时拷入 data-real/docir 后）",
+ "e2e": "56 passed / 0 failed / 0 skipped（4.2 分钟；含 #58/#59 两条新增）→ e2e/e2e_result_round3.json",
+ "e2e_first_run": "未注入 .env 时 llm=false：#57 按设计跳过（55 passed / 1 skipped / 0 failed）；注入后重跑通过"
+}

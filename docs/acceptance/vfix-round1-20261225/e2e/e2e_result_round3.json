@@ -1,0 +1,48 @@
+{
+ "time": "2026-12-25 20:10",
+ "git_head": "5a50013c",
+ "runtime_code_uncommitted": false,
+ "runtime_code_note": "被测 api/app 与 web 即 5a50013c（先提交、后起服务）；之后只有文档与评测产物变更。",
+ "command": "cd web && ./node_modules/.bin/playwright test --reporter=line",
+ "workers": 1,
+ "backend": "http://127.0.0.1:8117（uvicorn，独立数据目录 D:/传智杯/_vfix_tmp/e2e_data：主仓库开发库 data/ 的副本，库走 SQLite 备份接口；主仓库 .env 只注入进程环境，不落盘）",
+ "frontend": "next dev -p 3005，NEXT_PUBLIC_API_BASE=http://127.0.0.1:8117",
+ "playwright_env": "E2E_API_BASE=http://127.0.0.1:8117；SCHOLAR_DATA_DIR 与后端同一个目录；TEMP/TMP/TMPDIR 指到 _vfix_tmp/e2e_tmp",
+ "started": "20:05:13",
+ "rc": 0,
+ "passed": 56,
+ "failed": 0,
+ "skipped": 0,
+ "summary_line": "56 passed (4.2m)",
+ "by_spec": {
+  "e2e/0-preflight.spec.ts": 1,
+  "e2e/acceptance.spec.ts": 31,
+  "e2e/pages.spec.ts": 5,
+  "e2e/supplement.spec.ts": 8,
+  "e2e/theme.spec.ts": 6,
+  "e2e/vertical.spec.ts": 5
+ },
+ "preflight": {
+  "api_health": "llm=true papers=25",
+  "papers_present": "24 篇",
+  "dense_paper": "Understanding Deep Learning (541p)",
+  "attention_paper": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+  "dense_blocks": "最密页 29 块（需 ≥12）",
+  "translated_blocks": "密页缓存译文 3 块（⑥⑦ 依赖）"
+ },
+ "first_run_without_env": {
+  "passed": 55,
+  "skipped": 1,
+  "failed": 0,
+  "note": "第一次全量跑时隔离后端没注入主仓库 .env → llm=false → #57（真实后端）按设计跳过；后改为 Python 子进程注入 .env 环境变量（不落盘）重启 8117，重跑 #57 通过（1.7m），再跑全量得本记录 56 passed。"
+ },
+ "history": [
+  {
+   "time": "2026-12-25 16:51",
+   "code": "d80f7cb7",
+   "passed": 54,
+   "failed": 0,
+   "note": "二轮终版（e2e_result_round2.json）"
+  }
+ ]
+}

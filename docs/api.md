@@ -338,7 +338,8 @@ event: done        → {}
 ## 校验总线 / 证据清单（V1，2026-12-24，docs/acceptance/v1-verification-bus-20261224/）
 
 - `GET /api/artifacts/{artifact_id}/manifest` — 产物证据清单（确定性 manifest：归一化 SHA256、键排序、无时间戳、E#→chunk_id 映射）+ `manifest_sha256` 指纹（防篡改校验）；不存在 404。final 事件超集新增 `artifact_id`（answer 产物默认下发），前端「导出证据清单」徽标据此下载 `.evidence.json`。
-- 落库：`artifacts` 表（每次产物级校验一行；answer/survey/future_check/community_summary 已接入；writing_section/translation/memory_brief 待轻量契约）。
+- 落库：`artifacts` 表（每次产物级校验一行；answer/survey/future_check/community_summary/writing_section 已接入；translation / memory_brief 走**轻量契约**——见下）。
+- 轻量契约（修复三轮 O3，2026-12-25）：`translation` 每块译文一段 `extra.translation`（`fidelity_ok` 三态 / `fidelity_warnings_n` / `fidelity_high_n` / `src_hash` / `lang` / `mode` / `block_id`），`memory_brief` 一次简报一段 `extra.memory_brief`（`m_refs` M# 假设引用、`memory_refs` 证据 memory_id 去重、`engine`、`verdicts` 分布）；两者 `claims=[]`，不写 claims 表（不硬套 claim 结构）。`POST /api/memory/brief` 返回 `artifact_id`；翻译每块 `artifact_id` 记在 stats.artifact_ids。
 - 开关：`VERIFICATION_MANIFEST=1`（默认开；0 = 旧行为逐字节复现：不写行、final 无 artifact_id）。校验流水本身（L1-L4）不受开关影响。
 - 修复一轮 F4/F5（2026-12-25）：V6 起草的**每一节**也经总线 seal 为 `writing_section` 产物；请求带 `eval_run=true` 时 artifacts 照写、但 claims 不入 V2 图谱（显式标记，不靠 thread_id 前缀）。
 
@@ -351,6 +352,8 @@ event: done        → {}
 | `ANSWER_CONFLICT_DETECT` | 开 | 不跑回答内冲突检测：final 无 `conflicts`、无 `answer_conflict:n` |
 | `MEMORY_CONFLICT_DETECT` | **关** | 不跑记忆×论断检测：final 无 `memory_conflicts`、无 `memory_conflict:n` |
 | `TRANSLATION_FIDELITY_CHECK` | 开 | 不算保真/对齐、不写 `fidelity_json/fidelity_ok/alignment_json` |
+
+修复三轮（2026-12-25）追加的界面与契约：翻译 SSE 的 `t_delta` 在服务端下发时带 `fidelity_ok` / `fidelity_warnings`（旧行 / 开关关不下发）；阅读器双语右栏、PDF↔译文右栏、悬停浮窗显示「待核对」小标（只在 `fidelity_ok === false`），中英对照 MD/HTML 导出附「⚠ 待核对：…」报告行。V6 写作页：`POST /api/copilot/writing/plan` → `POST /api/copilot/writing/{id}/draft` / `/resume` SSE，前端在 `/copilot` 写作 Tab 内完成提纲 → 确认起草 → 每节状态与论断覆盖 → 导出 MD（`planWriting` / `streamWritingDraft` / `getWritingDraft`）。
 
 请求级标记：`POST /api/chat` 的 `eval_run`（默认 false）——评测跑批用，claims 不入图谱。
 

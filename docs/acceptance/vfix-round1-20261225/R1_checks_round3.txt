@@ -1,0 +1,35 @@
+R1 静态与单测（2026-12-25 19:50–20:1x，worktree 分支 fix/vertical-round1-20261225，代码 5a50013c）
+
+0) 前提：三轮改了前端（O1 V6 写作页 / O2 阅读器保真小标）。服务/测试都在 worktree 里跑；
+   8100 是另一会话（D:\meridian\api）的实例，未触碰；e2e 用隔离后端 8117 + 前端 3005。
+
+1) ruff:  cd api && ./.venv/Scripts/python.exe -X utf8 -m ruff check app scripts tests
+   → All checks passed!
+
+2) tsc:   cd web && ./node_modules/.bin/tsc --noEmit
+   → exit 0
+
+3) vitest: cd web && ./node_modules/.bin/vitest run
+   → Test Files 34 passed (34) · Tests 245 passed (245)
+   （二轮 32 / 234；+11：O2 4+1+1、O1 5）
+
+4) 全量 pytest: cd api && ./.venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider --ignore=tests/test_verify_goldset.py
+   → 1548 passed, 4 skipped, 1 warning in 339.48s (0:05:39)；0 failed
+   - 排除 test_verify_goldset.py 是因它要读 worktree 根下的 data-real/docir（不存在于提交树）。
+     把主仓库 data-real/docir 只读拷入并跑：6 passed。
+   - 4 个 skip 是设 SCHOLAR_ENGINE_TESTS=1 才跑的密闭自证。
+   - 相对二轮（1540 passed）多 8：V7 第三轮 test_table_cell_anchor +7；O2 test_translate_fidelity +2；
+     O3 test_verification_bus +6；一出一进（二轮 1540 是含 test_verify_goldset 6 个，本轮 1548 不含 6 个）。
+
+5) 契约金样: GOLDEN_REGEN=1 ./.venv/Scripts/python.exe -X utf8 -m pytest tests/contract -q
+   → import_surface.json +1 行 app.verification.light（n_imports 85→86），其余未变；人工 diff 过。
+   跑 tests/contract 25 passed。
+
+6) 金标静态自检: ./.venv/Scripts/python.exe -X utf8 scripts/verify_goldset_vfix.py → 全部通过
+   test_verify_goldset.py → 6 passed（补拷 data-real/docir 后）
+
+7) e2e: cd web && ./node_modules/.bin/playwright test --reporter=line
+   → 56 passed (4.2m) / 0 failed / 0 skipped → e2e/e2e_result_round3.json
+   - 后端 8117（隔离数据目录，主仓库 .env 注入子进程环境不落盘）+ 前端 3005（NEXT_PUBLIC_API_BASE=8117）。
+   - 第一次全量跑未注入 .env → llm=false → #57 跳过（55 passed / 1 skipped）；注入后重跑 #57 通过（1.7m），再跑全量得 56 passed。
+   - 逐文件：#1 preflight 1、acceptance 31、pages 5、supplement 8、theme 6、vertical 5（含 #58 O2 / #59 O1）
