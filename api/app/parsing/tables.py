@@ -110,18 +110,25 @@ def html_table_to_rows(html: str) -> tuple[list[str], list[list[str]]]:
 
 # ---------- V7（纵向拓展方针）· cell 级溯源 ----------
 
-_TABLE_HEAD_RE = re.compile(r"^\[表格 [^\]]*\]\s*$")
+_TABLE_HEAD_RE = re.compile(r"^\[表格.*?\][ \t]*\n?", re.DOTALL)   # 标题可含换行（长标题实测跨行）
 _PREV_LINE_RE = re.compile(r"^上文：.*$")
 
 
 def strip_table_prefix(text: str) -> str:
     """剥除表格 chunk 的合成前缀（`[表格 t…]` 头与「上文：…」行）→ 纯表格 markdown。
 
+    前缀头**可能跨行**：表 title 长时（如 "Table 3: Variations on the Transformer
+    architecture. Unlisted values are identical…"）单行正则漏剥，整段前缀残留 →
+    cell 定位降级 fallback、qualifier 丢失（r4 全量轮实测）——改 DOTALL 非贪心
+    剥到首个 `]`。
+
     compare 格引文的 `compare_cell_quote` 门禁败因：quote 带合成前缀而覆盖目标
     是原表文本——修正引文与测量口径，不放宽门禁（V7 注意事项）。"""
-    lines = [l for l in str(text or "").splitlines()
-             if l.strip() and not _TABLE_HEAD_RE.match(l.strip())
-             and not _PREV_LINE_RE.match(l.strip())]
+    t = str(text or "").lstrip()
+    if t.startswith("[表格"):
+        t = _TABLE_HEAD_RE.sub("", t, count=1)
+    lines = [l for l in t.splitlines()
+             if l.strip() and not _PREV_LINE_RE.match(l.strip())]
     return "\n".join(lines)
 
 

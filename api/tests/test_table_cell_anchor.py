@@ -108,3 +108,17 @@ def test_readout_guard_corroborated_by_caption():
     out, guards = figure_readout_guard(answer, claims, em)
     assert guards == []
     assert out[0]["status"] == "supported"
+
+
+def test_strip_multiline_table_head():
+    """长标题跨行的合成前缀必须剥净（r4 全量轮实测：单行正则漏剥 → fallback 降级）。"""
+    raw = ("[表格 t3 · 3 · Table 3: Variations on the Transformer architecture. "
+           "Unlisted values are identical to those of the base\nmodel. All metrics on dev.]\n"
+           "上文：We compare on WMT.\n| Model | BLEU |\n|---|---|\n| Big | 28.4 |")
+    body = strip_table_prefix(raw)
+    assert body.startswith("| Model |"), repr(body[:60])
+    assert "[表格" not in body and "上文" not in body and "Variations" not in body
+    # 端到端：剥净后表头列定位恢复
+    headers, rows = parse_md_table(body)
+    loc = find_cell(headers, rows, ["bleu"])
+    assert loc is not None and loc[2] == "28.4"

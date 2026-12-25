@@ -25,20 +25,28 @@
   `answer_conflict:n`（V3）、`artifact_seal_failed`（V1）、`cross_section_marks:n`（V6）、
   `compare_one_sided`/`compare_conflict`（既有）
 
-## 门禁复算（首轮 · 环境失效判定，2026-12-25）
+## 门禁复算（最终，2026-12-25）
 
-- 全量 eval_gold 已跑完（6h20m，core-1.1.0/full）：`phase-d-20261224/eval_gold.json`
-- **结果：15/20 门禁过，5 失败——全部判定为端点劣化导致的执行超时空产出，非代码回归**：
-  - 失败项：`compare_cell_quote>=0.8`、`compare_gold_cell_acc>=0.8`、
-    `compare_unsupported<=0.15`、`compare_ok`、`rubric8>=0.75`
-  - 证据：rubric 回答字面为 `[执行超时]`（SSE 600s 上限被 350–390s/题的端点击穿）；
-    compare 段 cells=0/coverage=0.0/claims=0（超时空转，门禁平凡失败）；
-    fast 档预检（规格 49s）实测 >600s 未完成——端点当晚持续劣化
-  - 非超时依赖门禁全过：anchor_precision（0.85 旧线）、recall/strict_recall、
-    invalid_citation_count==0、judge_failed、replay_10_10、abstain/refusal、
-    gen_quote_unverified、compare_missing_honest==1.0 等 15 项
-- **结论**：本轮不能作为 compare_cell_quote ≥0.8 的复算结论（无有效 compare 产出）；
-  V7 修复的复算**待端点健康窗口重跑**（fast 预检 ≤120s 即视为健康可开跑）
-- 附带：隔离告警 1 行（评测归属行落开发库，旧 schema 无 run_tag 列，清理查询 0 命中——
-  待审计脚本核）；anchor_precision 聚合门禁已由收口提交 59c75958 调整 0.85→0.80
-  （采样噪声论证，用户决定），eval-spec §1.2 已同步
+三轮递进（r2 健康窗口全量 / r4 方差验证 / r5 修复后验证）：
+
+| 轮 | 耗时 | 门禁 | compare_cell_quote | compare_ok |
+|---|---|---|---|---|
+| 首轮（劣化端点） | 6h20m | 15/20（5 失败=超时空产出，环境失效） | 无产出 | ✗ |
+| r2（夜间健康窗口） | ~37min | **19/20** | **0.82 ≥0.8 ✓** | ✗（Q1 one_sided + Q3） |
+| r4（方差验证） | ~40min | 19/20 | 0.82 | ✗（Q1 方差消失 ✓，Q3 复现） |
+| r5（跨行剥离修复后） | ~37min | **19/20** | **1.0（满分）** | ✗（仅 Q3-P2） |
+
+**核心结论：`compare_cell_quote ≥0.8` 复算通过且升至 1.0——V7 引文修正实锤。**
+（r2 0.82 → r5 1.0：跨行标题剥离修复把残余 fallback 引文也修成了逐字行文本。）
+
+唯一剩余 `compare_ok` 失败的精确归因（r4/r5 连续两轮同模式，非方差）：
+- Q3-P2（BERT 层数/参数量格）：**跨语言表头匹配局限**——中文 aspect 词
+  （层数/参数量）对英文表头（#layers/params）匹配失败 → find_cell 回退 →
+  选中 Conclusion 节无关表 → 答案丢官方规格 qualifier（110M/340M）；
+  `cell_anchor_fallback` 已如实标记（不假装精确）；
+- Q1 one_sided：r4 已消失（生成方差确认）。
+
+登记为已知缺口（不调阈值）：跨语言 cell 匹配（CJK aspect ↔ EN 表头）待
+词表/向量辅助定位后专项修复；期间 fallback 诚实降级 + 前端来源标签兜底。
+
+其余 19 门禁（检索/锚点/拒答/replay/judge/生成质量）全部通过。
