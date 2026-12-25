@@ -362,3 +362,109 @@ def test_align_dimension_passes_aspect_to_cell_anchor():
     assert cell.get("cell_anchor_fallback") is not True
     assert cell["cell_row"] == 1 and cell["cell_col"] == 1 and cell["cell_text"] == "28.4"
     assert cell["quote"] == "Big | 28.4"
+
+
+# ---- V7（修复二轮·留出集之后）：转置表 / 分节表 / 叶子表头 / 表头对齐 / 缩写二级表头 ----
+#
+# 第一批留出集（同批论文里没进金标的其它表）上 27/32 的开发集数字掉到 13/32，暴露出五类
+# 通用缺口。这里每个机制一个合成表（不是照抄留出集的表）。
+
+
+def test_find_cell_transposed_table_selects_row_by_concept():
+    """超参数表是转置的：行是参数、列是模型。命中列的全是维度里的 token（模型名）时，中文
+    概念的同义词说的是行标签。"""
+    hp = ("[表格 t14 · 3 · Table 14: Hyper-parameters · §B]\n"
+          "| Hyper-parameter | Small | Base |\n|---|---|---|\n"
+          "| Number of layers | 12 | 12 |\n| Learning Rates | 5e-5 | 3e-5 |\n| Batch Size | 32 | 64 |")
+    loc = _locate(hp, "Base 的学习率")
+    assert loc is not None and loc[:3] == (1, 2, "3e-5"), loc
+    loc = _locate(hp, "Base 的层数")
+    assert loc is not None and loc[:3] == (0, 2, "12"), loc
+
+
+def test_find_cell_section_title_selects_row():
+    """分节表：同一个模型名出现两次，靠上面的节标题（跨列分组行）区分「集成」那一段。"""
+    sec = ("[表格 t15 · 2 · Table 15 · §5]\n"
+           "| Model | MNLI | RTE |\n|---|---|---|\n"
+           "| Single-task single-model on the dev set | Single-task single-model on the dev set | "
+           "Single-task single-model on the dev set |\n"
+           "| BERT | 86.6 | 70.4 |\n| RoBERTa | 90.2 | 86.6 |\n"
+           "| Ensembles on the test set | Ensembles on the test set | Ensembles on the test set |\n"
+           "| ALICE | 88.2 | 83.5 |\n| RoBERTa | 90.8 | 88.2 |")
+    loc = _locate(sec, "集成 RoBERTa 的 RTE 准确率")
+    assert loc is not None and loc[:3] == (5, 2, "88.2"), loc
+    # 不提节：两行同分，取靠前的那行（不瞎猜）
+    loc = _locate(sec, "RoBERTa 的 RTE 准确率")
+    assert loc is not None and loc[0] == 2, loc
+
+
+def test_find_cell_span_header_takes_leaf_column():
+    """表头是「跨列格 + 叶子格」：命中跨列格还不算到位，紧跟的叶子格恰是维度里更靠后的词。"""
+    span = ("[表格 t16 · 2 · Table 16 · §4]\n"
+            "| SQuAD2.0 | EM | F1 |\n|---|---|---|\n"
+            "| BERT | 78.98 | 81.77 |\n| RoBERTa | 86.5 | 89.4 |")
+    loc = _locate(span, "BERT 的 SQuAD2.0 EM")
+    assert loc is not None and loc[:3] == (0, 1, "78.98"), loc
+
+
+def test_split_table_rows_drops_header_placeholders_to_align():
+    """表头比数据行宽、空表头格去掉后恰好等宽：空格是合并单元格的占位，去掉才对得齐。"""
+    from app.parsing.tables import _split_table_rows
+    hp = ("[表格 t17 · 3 · Table 17 · §B]\n"
+          "| Hyper-parameter |  | Small | Base |\n|---|---|---|---|\n"
+          "| Learning Rates | 5e-5 | 3e-5 |\n| Batch Size | 32 | 64 |")
+    headers, rows = _md(hp)
+    texts, data, sections = _split_table_rows(headers, rows)
+    assert texts == ["Hyper-parameter", "Small", "Base"] and data == [0, 1]
+    assert sections == {0: "", 1: ""}      # 没有分组标题行 → 没有节
+    loc = _locate(hp, "Base 的学习率")
+    assert loc is not None and loc[:3] == (0, 2, "3e-5"), loc
+    # 空表头格与数据行一一对应（行同样宽）时不能动：那是没写列名的真实列
+    same = ("[表格 t18 · 2 · Table 18 · §B]\n"
+            "| Model |  | GLUE |\n|---|---|---|\n| Base | 110M | 79.9 |")
+    texts, _, _ = _split_table_rows(*_md(same))
+    assert texts == ["Model", "", "GLUE"]
+
+
+def test_find_cell_sub_header_with_abbrev_labels():
+    """二级表头行是指标缩写（'R1'、'RL' 只有一个字母）：标签压数字的信号照样成立。"""
+    ab = ("[表格 t19 · 3 · Table 19 · §6]\n"
+          "| ELI5 | ELI5 | ELI5 |\n|---|---|---|\n"
+          "|  | R1 | RL |\n"
+          "| Seq2Seq | 28.3 | 22.8 |\n| BART | 30.6 | 24.3 |")
+    loc = _locate(ab, "BART 的 ELI5 RL 得分")
+    assert loc is not None and loc[:3] == (2, 2, "24.3"), loc
+
+
+def test_tok_eq_rules():
+    from app.parsing.tables import _tok_eq
+    assert _tok_eq("ensembles", "ensemble")          # 单复数
+    assert _tok_eq("jft300m", "jft") and _tok_eq("robertalarge", "roberta")   # 格内 token 以主体词开头
+    assert _tok_eq("bert", "bert")
+    assert not _tok_eq("albert", "bert")              # 不是后缀
+    assert not _tok_eq("electra", "electra175m")      # 只认「格内 token 更长」一个方向
+    assert not _tok_eq("ab", "a")                     # 主体词太短
+
+
+def test_find_cell_subject_prefix_match_and_exact_beats_prefix():
+    """主体词是行标签的前缀（'JFT' 对 'JFT-300M'）；前缀对上但整格不相等的那行不能赢过整格相等
+    的行（'CIFAR100' 对 'CIFAR10'）。"""
+    pre = ("[表格 t20 · 3 · Table 20 · §4]\n"
+           "| Pre-train | ViT-B/16 | ViT-L/16 |\n|---|---|---|\n"
+           "| ImageNet | 97.8 | 98.1 |\n| JFT-300M | 99.0 | 99.4 |")
+    loc = _locate(pre, "JFT 的 ViT-B/16 准确率")
+    assert loc is not None and loc[:3] == (1, 1, "99.0"), loc
+    ds = ("[表格 t21 · 2 · Table 21 · §3]\n"
+          "| Dataset | Steps | Base LR |\n|---|---|---|\n"
+          "| CIFAR100 | 10000 | 0.001 |\n| CIFAR10 | 10000 | 0.01 |")
+    loc = _locate(ds, "CIFAR10 训练步数")
+    assert loc is not None and loc[:3] == (1, 1, "10000"), loc
+
+
+def test_cell_terms_after_holdout_additions():
+    from app.agents.tools.impls import _cell_terms, _row_terms
+    assert "steps" in _cell_terms("CIFAR10 训练步数")
+    assert "efficiency" in _cell_terms("缩放效率")
+    assert "mask" in _cell_terms("Large 模型掩码比例")
+    assert "ensemble" in _row_terms("集成 RoBERTa 的 RTE 准确率")
+    assert [t.lower() for t in _cell_terms("RoBERTa 的 RTE 准确率")] == ["roberta", "rte", "accuracy", "acc"]

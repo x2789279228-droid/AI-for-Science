@@ -11,3 +11,13 @@
   - G2 第一批取到的多是各篇第 1 张表（作者表、目录表），不像对比表 → 换成指标类维度，再补数值密集的表；
   - G4 第一批 5 个冲突对全是改述、规则 0 预测，精确率没有定义 → 再生成 8 例（4 例句式相同只换数值）。
 - 标注员 B（ZCode 会话内独立标注，标注时未见 A 的标签）的标签在上一级目录的 `*_labels_B.json`。两名标注员的一致性与不一致处的裁决在 `api/scripts/build_goldset_vfix.py`，结果写进各 goldset 的 `annotator_agreement`。
+
+## 留出集（修复二轮，V7）
+
+- `task_g2h1_build.py`：第一批留出集 `g2_cell_anchor/holdout1/goldset_cell_anchor_holdout1.json` 的构造与标注脚本
+  （抽样口径同 `task_g2c.py`，候选换成金标未用到的表；抽样顺序按 sha1 定死；标注仍是 deepseek-v4.1-flash，模型标注、非人工）。
+  它在 V7 代码冻结并提交（`aff54a9c`）之后才构造，首测 13/32；之后这批条目被当作第二个开发集用来补通用机制，
+  所以现在的 27/32 不是无偏数字。无偏数字看第二批留出集（`holdout2/`，构造脚本 `task_g2h2_build.py`）。
+- `task_g2h1_eval.py` / `task_g2h2_eval.py`：同一批条目上新旧 find_cell 的对照。标签盲审结论（ZCode 会话在跑预测之前写定）
+  写在脚本里的 `REVIEW`，存疑标签不剔除、单独列示。
+- 这四个脚本同样指向临时目录，不可直接重跑。

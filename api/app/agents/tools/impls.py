@@ -52,7 +52,8 @@ def _aspect_terms(aspect: str) -> list[str]:
 _CELL_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("层数", "层数/深度", "深度"), ["layers", "#l", "layer"]),
     (("参数量", "参数", "参数量/规模"), ["params", "parameters", "param"]),
-    (("时长", "时间", "训练时长", "训练时间"), ["hours", "days", "steps", "time"]),
+    (("时长", "时间", "训练时长", "训练时间", "天数", "耗时", "步数"),
+     ["hours", "days", "steps", "step", "time"]),
     (("数据集", "语料", "语料库"), ["dataset", "corpus", "data"]),
     (("准确率", "精度", "准确度"), ["accuracy", "acc"]),
     (("显卡", "硬件", "设备", "GPU"), ["gpu", "tpu", "device"]),
@@ -73,6 +74,12 @@ _CELL_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("速度", "加速比"), ["speedup", "speed"]),
     (("损失",), ["loss"]),
     (("平均得分", "总分", "综合得分", "平均分"), ["avg", "average", "score", "overall"]),
+    # 留出集（同批论文里没进金标的其它表）暴露的缺口之后补的通用量
+    (("掩码比例", "掩码率", "掩码概率", "掩码"), ["mask percent", "masking rate", "mask"]),
+    (("效率",), ["efficiency", "efficient"]),
+    (("文档长度", "平均长度", "序列长度", "长度"), ["doc len", "document length", "length", "len"]),
+    (("困惑度",), ["ppl", "perplexity"]),
+    (("词数", "单词数"), ["word count", "words"]),
 ]
 
 # 行标签同义词：维度用中文说的「方法 / 部件」，表格第一列常以英文写（'Feed-Forward'、
@@ -89,6 +96,12 @@ _ROW_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("嵌入层", "词嵌入", "嵌入"), ["embedding"]),
     (("残差",), ["residual"]),
     (("无预训练", "不预训练"), ["no pre-training", "no pretrain", "w/o pretrain", "without pretrain"]),
+    (("生成式",), ["generative"]),
+    (("判别式",), ["discriminative"]),
+    (("集成",), ["ensemble", "ensembles"]),
+    (("单任务",), ["single-task"]),
+    (("多任务",), ["multi-task", "multitask"]),
+    (("微调",), ["fine-tune", "finetune", "fine-tuning"]),
 ]
 
 

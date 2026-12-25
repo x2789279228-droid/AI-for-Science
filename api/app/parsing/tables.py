@@ -174,10 +174,23 @@ def _is_numeric_cell(cell: str) -> bool:
     return bool(c) and any(ch.isdigit() for ch in c) and bool(_NUMERIC_CELL_RE.fullmatch(c))
 
 
-def _is_word_label(cell: str) -> bool:
-    """词标签：≥2 个 ASCII 字母，且不是数值格。"""
+def _is_label_cell(cell: str) -> bool:
+    """标签格：含 ASCII 字母、不是量值格（'EM'、'R1'、'MCQ' 这类指标缩写也算）。"""
     c = str(cell or "").strip()
-    return len(_ASCII_LETTER_RE.findall(c)) >= 2 and not _is_numeric_cell(c)
+    return bool(_ASCII_LETTER_RE.search(c)) and not _is_quantity_cell(c)
+
+
+def _tok_eq(cell_tok: str, subj: str) -> bool:
+    """格内 token 与主体词归一后算相等：完全相同；单复数同形（'Ensembles' 对 'ensemble'）；
+    或格内 token 以主体词开头（'JFT' 对 'JFT-300M'、'RoBERTa' 对 PDF 粘连的 'RoBERTalarge'）。
+    只认「格内 token 更长」这一个方向，主体词至少 3 个字符——'albert' 不算 'bert'。"""
+    if cell_tok == subj:
+        return True
+    if len(subj) < 3:
+        return False
+    if cell_tok.rstrip("s") == subj.rstrip("s"):
+        return True
+    return len(cell_tok) > len(subj) and cell_tok.startswith(subj)
 
 
 def _is_placeholder_cell(cell: str) -> bool:
@@ -214,7 +227,7 @@ def _is_top_sub_header(row: list[str], header_norms: set[str], below: list[list[
 
     两个独立信号，任一成立即判：
     - 同文：这一行 ≥ 半数（且 ≥2 个）非空格在上一级表头里出现过；
-    - 标签压数字：这一行从第 1 列起没有任何量值格，而「词标签列」里 ≥2/3（且 ≥2 列）
+    - 标签压数字：这一行从第 1 列起没有任何量值格，而「标签格列」里 ≥2/3（且 ≥2 列）
       下方同列的非空格至少一半是量值。正常的第一个数据行要么自带数值，要么同列下面
       还是标签（模型名列），两个条件都不满足。"""
     cells = [str(c or "").strip() for c in row]
@@ -228,7 +241,7 @@ def _is_top_sub_header(row: list[str], header_norms: set[str], below: list[list[
         return False
     votes = total = 0
     for ci in range(1, len(cells)):
-        if not cells[ci] or not _is_word_label(cells[ci]):
+        if not cells[ci] or not _is_label_cell(cells[ci]):
             continue
         col = [str(r[ci]).strip() if ci < len(r) else "" for r in below]
         col = [c for c in col if c]
@@ -240,13 +253,26 @@ def _is_top_sub_header(row: list[str], header_norms: set[str], below: list[list[
     return votes >= 2 and votes * 3 >= total * 2
 
 
-def _split_table_rows(headers: list[str], rows: list[list[str]]) -> tuple[list[str], list[int]]:
-    """把伪数据行从数据区摘出来 → (按列合并后的表头文本, 数据行的原始下标)。
+def _split_table_rows(headers: list[str], rows: list[list[str]]
+                      ) -> tuple[list[str], list[int], dict[int, str]]:
+    """把伪数据行从数据区摘出来 → (表头文本, 数据行的原始下标, 每个数据行所在的节标题)。
 
-    返回的下标仍指向传入的 rows，调用方对外的 cell_row 口径不变。跨列分组标题行在哪都跳过；
-    数据区顶部的二级表头行并入对应列的表头文本（列特征词要能在两级表头里找）。"""
+    返回的下标仍指向传入的 rows，调用方对外的 cell_row 口径不变。
+    - 跨列分组标题行（重复铺满一行）在哪都跳过，它下面各行的节标题就是它（分节表：单模型结果
+      一节、集成结果一节——选行时「集成」要能对上节标题）；
+    - 数据区顶部的二级表头行并入对应列的表头文本（列特征词要能在两级表头里找）；
+    - 表头比数据行宽、去掉空表头格后恰好等宽：空格是合并单元格留的占位，去掉后列下标才对得齐
+      数据行（超参数表常见）。"""
     header_texts = [str(h or "") for h in headers]
-    data = [ri for ri, row in enumerate(rows) if not _is_group_header_row(row)]
+    data: list[int] = []
+    sections: dict[int, str] = {}
+    section = ""
+    for ri, row in enumerate(rows):
+        if _is_group_header_row(row):
+            section = " ".join(dict.fromkeys(str(c or "").strip() for c in row if str(c or "").strip()))
+            continue
+        sections[ri] = section
+        data.append(ri)
     for _ in range(3):      # 最多连剥三级表头
         if len(data) < 2:
             break
@@ -260,16 +286,19 @@ def _split_table_rows(headers: list[str], rows: list[list[str]]) -> tuple[list[s
             if str(cell or "").strip():
                 header_texts[ci] = f"{header_texts[ci]} {cell}".strip()
         data = data[1:]
-    return header_texts, data
+    width = max((len(rows[ri]) for ri in data), default=0)
+    if width and len(header_texts) > width and sum(1 for h in header_texts if h.strip()) == width:
+        header_texts = [h for h in header_texts if h.strip()]
+    return header_texts, data, sections
 
 
-def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int]) -> list[int]:
-    """表头列匹配 → 命中列（并列最优的按原顺序都返回）。
+def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int]) -> list[tuple[int, list[str]]]:
+    """表头列匹配 → [(列号, 命中的特征词)]（并列最优的按原顺序都返回）。
 
     最优 = 命中的特征词最多，其次整列名恰是一个特征词（'Score' 对 'WNLI Avg.*'），
     再次命中词在维度里出现得最靠后——「bsZ=8K 模型 MNLI-m 准确率」里 bsZ 与 MNLI-m 都是
     表头，指标词在后，该取 MNLI-m。"""
-    scored: list[tuple[int, int, int, int, int]] = []
+    scored: list[tuple[int, int, int, int, list[str]]] = []
     for ci, h in enumerate(header_texts):
         hl, hn = h.lower(), _norm_cell(h)
         hit = []
@@ -279,12 +308,26 @@ def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int
                 hit.append(t)
         if hit:
             scored.append((len(set(hit)), int(any(_norm_cell(t) == hn for t in hit)),
-                           max(pos.get(t, -1) for t in hit), -ci, ci))
+                           max(pos.get(t, -1) for t in hit), -ci, hit))
     if not scored:
         return []
-    scored.sort(reverse=True)
+    scored.sort(key=lambda s: s[:4], reverse=True)
     best = scored[0]
-    return [c[4] for c in scored if c[:3] == best[:3]]
+    return [(-s[3], s[4]) for s in scored if s[:3] == best[:3]]
+
+
+def _leaf_column(ci: int, hits: list[str], header_texts: list[str],
+                 terms: list[str], pos: dict[str, int]) -> int:
+    """表头是「跨列格 + 叶子格」（['SQuAD2.0','EM','F1',…]）时，命中跨列格还不算到位：
+    紧跟的下一格整格恰是维度里位置更靠后的 token（「…SQuAD2.0的EM」的 EM）→ 取那一列。"""
+    nxt = ci + 1
+    if nxt >= len(header_texts):
+        return ci
+    hn = _norm_cell(header_texts[nxt])
+    last = max((pos.get(t, -1) for t in hits), default=-1)
+    if hn and any(pos.get(t, -1) > last and _norm_cell(t) == hn for t in terms):
+        return nxt
+    return ci
 
 
 def _subject_terms(aspect: str, chosen_headers: list[str],
@@ -319,25 +362,30 @@ def _cell_subject_score(cell: str, subject: list[tuple[str, str]], aspect_norm: 
     if len(aspect_norm) >= 3 and len(cn) >= 2 and cn in aspect_norm:
         per_q["_whole_"] = 1
     for q, q_stem in subject:
-        if cn == q:
+        if _tok_eq(cn, q):        # 'Learning Rates' 对 'learning rate'
             per_q[q] = 2
     for tok in _cell_tokens(cell):
         tn = _norm_cell(tok)
         m = _NUMERIC_STEM_RE.match(tok)
         for q, q_stem in subject:
-            if tn == q:
+            if _tok_eq(tn, q):
                 per_q[q] = max(per_q.get(q, 0), 2)
             elif q_stem and m and float(m.group(0)) == float(q_stem):
                 per_q[q] = max(per_q.get(q, 0), 1)
     return per_q
 
 
-def _row_subject_score(row: list[str], subject: list[tuple[str, str]], aspect_norm: str) -> int:
+def _row_subject_score(row: list[str], subject: list[tuple[str, str]], aspect_norm: str,
+                       section: str = "") -> int:
     """这一行像不像维度所说的主体：每格的主体词匹配分按主体词取最大再求和（含并列命中的列——
-    主体词可能就落在其中一列的数据里，「8.3B 参数模型的层数」的参数量列）。"""
+    主体词可能就落在其中一列的数据里，「8.3B 参数模型的层数」的参数量列）；所在的节标题
+    也算这一行的文本（不给整格加分）。"""
     per_q: dict[str, int] = {}
     for cell in row:
         for q, v in _cell_subject_score(cell, subject, aspect_norm).items():
+            per_q[q] = max(per_q.get(q, 0), v)
+    if section:
+        for q, v in _cell_subject_score(section, subject, "").items():
             per_q[q] = max(per_q.get(q, 0), v)
     return sum(per_q.values())
 
@@ -348,10 +396,11 @@ def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
     """表头列定位（V7 cell 级溯源）→ (row_idx, col_idx, cell_text, row_text)。
 
     - 列：特征词匹配**表头**列（两级表头合并后找）；多列都命中时取命中词最多、命中词在维度里
-      位置最靠后的一列。
+      位置最靠后的一列；「跨列格 + 叶子格」的表头取叶子格。
     - 行：`aspect`（维度原文）里没被列用掉的词，加上 `row_terms`（行标签同义词），拿来给每一行
       打分，取最像主体的那一行（「ELECTRA-Base 的 GLUE 分数」取 ELECTRA-Base 那行）；都不像才
-      退回第一个有值的行。占位符（'-'、'N/A'）不算有值。
+      退回第一个有值的行。占位符（'-'、'N/A'）不算有值。转置表（行是参数、列是模型）里中文概念
+      的同义词改去选行；行所在的节标题（分节表）也算这一行的文本。
     - 跨列分组标题行与数据区顶部的二级表头行不是数据，不参与。
     - row_idx 是传入 rows 里的原始下标（0 基，不含表头）；row_text 为原行「a | b」文本
       （quote 用：逐字子串，覆盖口径稳）。
@@ -360,6 +409,7 @@ def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
     low_terms = [t.lower() for t in (terms or []) if t]
     if not headers or not rows:
         return None
+    caller = list(low_terms)
     # 调用方给的特征词之外，再补维度原文里的 token（≥2 字符；_aspect_terms 只取 ≥3 的字母 token，
     # 'F1'、'LM'、'Bc' 会丢），带连字符的再补连字符前的主体（'MNLI-m' 对表头 'MNLI'）
     extra: list[str] = []
@@ -373,22 +423,36 @@ def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
     low_terms = low_terms + extra
     if not low_terms:
         return None
-    header_texts, data = _split_table_rows(headers, rows)
-    pos = {t: str(aspect or "").lower().find(t) for t in low_terms}
-    matched_cols = _match_columns(header_texts, low_terms, pos)
-    if matched_cols:
-        subject = _subject_terms(aspect or "", [header_texts[c] for c in matched_cols],
-                                 list(row_terms or []))
+    header_texts, data, sections = _split_table_rows(headers, rows)
+    low_aspect = str(aspect or "").lower()
+    pos = {t: low_aspect.find(t) for t in low_terms}
+    matched = _match_columns(header_texts, low_terms, pos)
+    if matched:
+        cols = [ci for ci, _ in matched]
+        if len(cols) == 1:
+            cols = [_leaf_column(cols[0], matched[0][1], header_texts, low_terms, pos)]
+        chosen_headers = [header_texts[c] for c in cols]
+        subject = _subject_terms(aspect or "", chosen_headers, list(row_terms or []))
+        # 转置表（超参数表：行是参数、列是模型）：命中列的全是维度里的 token，中文概念的同义词
+        # 一个表头都没碰到——那些同义词说的是行标签（「HotpotQA 学习率」的 LR 行）
+        if (not any(pos.get(t, -1) < 0 for _, hits in matched for t in hits)
+                and any(pos.get(t, -1) < 0 for t in caller)):
+            used_norm = [_norm_cell(h) for h in chosen_headers]
+            have = {q for q, _ in subject}
+            subject += [(n, "") for t in caller if pos[t] < 0 and len(n := _norm_cell(t)) >= 2
+                        and n not in have and not any(n in un for un in used_norm)]
         order = list(data)
-        if aspect or row_terms:
+        if (aspect or row_terms) and data:
             aspect_norm = _norm_cell(aspect or "")
-            scored = [(_row_subject_score(rows[ri], subject, aspect_norm), -ri) for ri in data]
+            scored = [(_row_subject_score(rows[ri], subject, aspect_norm, sections.get(ri, "")), -ri)
+                      for ri in data]
             top = max(scored)
             if top[0] > 0:
-                order = [data[scored.index(top)]] + [ri for ri in data if ri != data[scored.index(top)]]
+                first = data[scored.index(top)]
+                order = [first] + [ri for ri in data if ri != first]
         for ri in order:
             row = rows[ri]
-            cands = [ci for ci in matched_cols if ci < len(row) and _has_value(row[ci])]
+            cands = [ci for ci in cols if ci < len(row) and _has_value(row[ci])]
             if not cands:
                 continue
             # 并列列里，这一格本身就是主体词（数字对得上）的列是在「选行」，不是要取的值——
