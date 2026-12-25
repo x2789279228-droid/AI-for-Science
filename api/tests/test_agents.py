@@ -215,6 +215,25 @@ def test_full_graph_regen_on_invalid_format(indexed_paper, monkeypatch):
     assert rec and rec[0]["title"] == "恢复·重生成"
 
 
+def test_full_graph_final_carries_superset_fields(indexed_paper, monkeypatch):
+    """修复一轮 S3（e2e 抓到）：responder 产出的 final 超集字段必须在 AgentState 里声明——
+    LangGraph 只写声明过的通道，未声明键静默丢弃。此前 artifact_id / conflicts / sufficiency /
+    memory_conflicts 都没声明：产物落了库，客户端却拿不到 id。直接调节点的单测看不到这一层。"""
+    from app.agents.state import AgentState
+    from app.llm import client as llm_client
+    for key in ("artifact_id", "conflicts", "sufficiency", "memory_conflicts"):
+        assert key in AgentState.__annotations__, f"AgentState 未声明 {key}（图会丢弃它）"
+    monkeypatch.setattr(llm_client, "available", lambda force=False: True)
+    monkeypatch.setattr(llm_client, "stream_chat",
+                        lambda msgs, **kw: iter(["The model was trained on 8 P100 GPUs [E1]."]))
+    monkeypatch.setattr(llm_client, "chat", lambda msgs, **kw: {"text": '{"claims":[]}', "model": "stub"})
+    graph = build_graph()
+    final = graph.invoke({"question": "How many GPUs was the model trained on?",
+                          "paper_ids": [indexed_paper], "retries": 0}, {"recursion_limit": 40})
+    assert final["mode"] == "generative"
+    assert str(final.get("artifact_id", "")).startswith("art_"), "final 丢了 artifact_id"
+
+
 def test_full_graph_extractive(indexed_paper):
     """无 LLM：规则路由 → 规划 → 并行检索 → 校验 → 抽取式应答，图完整跑通。"""
     q: queue_mod.Queue = queue_mod.Queue()

@@ -100,6 +100,13 @@ class AgentState(TypedDict, total=False):
     mode: Literal["generative", "extractive", "refusal", "none"]
     anchors: dict[str, dict[str, Any]]                        # E# → 块级溯源锚点（responder 产出，final 事件下发）
     memory_anchors: dict[str, dict[str, Any]]                 # M# → 会话轮次回放锚点（模块七，responder 产出）
+    # V1/V3/V8 final 超集字段（responder 产出，runner._push_success 透传）。必须在 AgentState 里声明：
+    # LangGraph 只写声明过的通道，节点返回的未声明键会被静默丢弃——修复一轮 S3 的 e2e 抓到：
+    # 产物已落库、final 里却没有 artifact_id（直接调节点的单测看不到图这一层）。
+    artifact_id: str                                           # V1：证据清单 id（前端「导出证据清单」）
+    conflicts: list[dict[str, Any]]                            # V3：回答内冲突对（双方论断+证据定位）
+    sufficiency: dict[str, Any]                                # V3：结构化充分性（多跳题下发）
+    memory_conflicts: list[dict[str, Any]]                     # V8：记忆×论文冲突对
     # 分级作答（v2.3.0）：复合问题子问题覆盖状态（verifier 产出，responder 消费）
     aspect_verdicts: dict[str, Any] | None                    # LLM 可答性 judge：{"answerable": {面: [E#]}, "unanswerable": [...]}
     partial_missing: list[str]                                # 证据缺失面清单（final 下发前端「部分回答」徽标）

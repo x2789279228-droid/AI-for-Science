@@ -84,7 +84,11 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
   const hasMeta = final.mode !== "generative" || guards.length > 0
     || (final.handoffs?.length ?? 0) > 0
     || (final.partial_missing?.length ?? 0) > 0
-    || Boolean(final.artifact_id);
+    || Boolean(final.artifact_id)
+    // V3/V8 徽标自成一列：不能依赖「恰好同时有护栏串或 artifact_id」才渲染
+    || (final.conflicts?.length ?? 0) > 0
+    || (final.memory_conflicts?.length ?? 0) > 0
+    || final.sufficiency?.verdict === "partial";
   if (!hasMeta) return null;
   /** V1 校验总线：导出本轮回答的证据清单（manifest + 指纹，.evidence.json）。 */
   const exportEvidence = async () => {
