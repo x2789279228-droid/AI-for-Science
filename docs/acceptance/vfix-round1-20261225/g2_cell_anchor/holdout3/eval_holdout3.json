@@ -1,0 +1,727 @@
+{
+ "code": {
+  "new": "31284077（V7 定稿；跑完本集后未再改）",
+  "old": "修复一轮的 find_cell 与同义词表（819429dc / aff54a9c^）"
+ },
+ "n": 32,
+ "n_papers": 10,
+ "new_exact": 23,
+ "old_exact": 1,
+ "new_exact_excl_flagged": 23,
+ "old_exact_excl_flagged": 1,
+ "n_excl_flagged": 32,
+ "new_located": 32,
+ "old_located": 32,
+ "new_text_ok": 23,
+ "label_review": "ZCode 会话在跑预测之前逐条盲审（未看预测）；模型，非人工",
+ "flagged_labels": {
+  "hu17": "标签成立；表里同样的 12 行出现两组（两种配置），期望格取第一组",
+  "hu19": "标签成立；Max Seq. Len. 的行标签并进了上一列（LoRA α Max Seq. Len.）"
+ },
+ "rows": [
+  {
+   "id": "hu01",
+   "dimension": "LoRA 的 MNLI-392K",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    3,
+    4
+   ],
+   "cell_text": "91.7",
+   "new": [
+    3,
+    1
+   ],
+   "old": [
+    3,
+    0
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu02",
+   "dimension": "ETC 全局token数",
+   "paper_id": "p_5b5eeecf4c8a",
+   "expected": [
+    1,
+    2
+   ],
+   "cell_text": "256",
+   "new": [
+    1,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu03",
+   "dimension": "XLNet额外数据SST-2",
+   "paper_id": "p_62cbcc27247e",
+   "expected": [
+    9,
+    6
+   ],
+   "cell_text": "95.6",
+   "new": [
+    8,
+    6
+   ],
+   "old": [
+    1,
+    6
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu04",
+   "dimension": "C4 数据集 SQuAD 得分",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    0,
+    4
+   ],
+   "cell_text": "80.88",
+   "new": [
+    0,
+    0
+   ],
+   "old": [
+    0,
+    0
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu05",
+   "dimension": "Few-shot 5D- 准确率",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    2,
+    8
+   ],
+   "cell_text": "9.9",
+   "new": [
+    2,
+    8
+   ],
+   "old": [
+    0,
+    7
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu06",
+   "dimension": "FlashAttention 32768 序列长度耗时",
+   "paper_id": "p_94db928f9476",
+   "expected": [
+    10,
+    9
+   ],
+   "cell_text": "537.50",
+   "new": [
+    10,
+    9
+   ],
+   "old": [
+    0,
+    9
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu07",
+   "dimension": "CoNLL 2003 训练集规模",
+   "paper_id": "p_e8177ae1ece9",
+   "expected": [
+    25,
+    2
+   ],
+   "cell_text": "14,987",
+   "new": [
+    25,
+    0
+   ],
+   "old": [
+    25,
+    0
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu08",
+   "dimension": "100% MASK 的 MNLI",
+   "paper_id": "p_eb4a1c1f12c6",
+   "expected": [
+    2,
+    3
+   ],
+   "cell_text": "84.3",
+   "new": [
+    2,
+    3
+   ],
+   "old": [
+    0,
+    0
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu09",
+   "dimension": "1.3B 模型的 GPU 总数",
+   "paper_id": "p_fc5094c7c36b",
+   "expected": [
+    1,
+    4
+   ],
+   "cell_text": "256",
+   "new": [
+    1,
+    4
+   ],
+   "old": [
+    0,
+    4
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu10",
+   "dimension": "BitFit 可训练参数量",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    1,
+    1
+   ],
+   "cell_text": "0.1M",
+   "new": [
+    1,
+    3
+   ],
+   "old": [
+    0,
+    3
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu11",
+   "dimension": "替换被破坏片段的 SGLUE",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    2,
+    4
+   ],
+   "cell_text": "71.36",
+   "new": [
+    0,
+    4
+   ],
+   "old": [
+    0,
+    4
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu12",
+   "dimension": "ALBERT (1.5M) 的 CoLA 得分",
+   "paper_id": "p_cc0c091c450b",
+   "expected": [
+    5,
+    7
+   ],
+   "cell_text": "71.4",
+   "new": [
+    5,
+    7
+   ],
+   "old": [
+    0,
+    7
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu13",
+   "dimension": "Human专家 SWAG Test准确率",
+   "paper_id": "p_eb4a1c1f12c6",
+   "expected": [
+    3,
+    2
+   ],
+   "cell_text": "85.0 88.0",
+   "new": [
+    3,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu14",
+   "dimension": "Rank r=4 的 BLEU 分数",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    2,
+    2
+   ],
+   "cell_text": "70.38",
+   "new": [
+    0,
+    2
+   ],
+   "old": [
+    0,
+    0
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu15",
+   "dimension": "Span length=2 的 SQuAD",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    1,
+    3
+   ],
+   "cell_text": "82.09",
+   "new": [
+    0,
+    0
+   ],
+   "old": [
+    0,
+    0
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu16",
+   "dimension": "GPT-3少样本BoolQ准确率",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    2,
+    2
+   ],
+   "cell_text": "76.4",
+   "new": [
+    2,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu17",
+   "dimension": "Block-Sparse FLAsHArTENTioN 512 序列耗时",
+   "paper_id": "p_94db928f9476",
+   "expected": [
+    11,
+    3
+   ],
+   "cell_text": "0.26",
+   "new": [
+    11,
+    3
+   ],
+   "old": [
+    0,
+    3
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立；表里同样的 12 行出现两组（两种配置），期望格取第一组"
+  },
+  {
+   "id": "hu18",
+   "dimension": "非共享 E=768 平均分",
+   "paper_id": "p_cc0c091c450b",
+   "expected": [
+    3,
+    8
+   ],
+   "cell_text": "82.3",
+   "new": [
+    3,
+    8
+   ],
+   "old": [
+    3,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu19",
+   "dimension": "QNLI 最大序列长度",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    7,
+    6
+   ],
+   "cell_text": "512",
+   "new": [
+    7,
+    6
+   ],
+   "old": [
+    0,
+    6
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立；Max Seq. Len. 的行标签并进了上一列（LoRA α Max Seq. Len.）"
+  },
+  {
+   "id": "hu20",
+   "dimension": "HotpotQA ITC 批大小",
+   "paper_id": "p_5b5eeecf4c8a",
+   "expected": [
+    8,
+    1
+   ],
+   "cell_text": "32",
+   "new": [
+    8,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu21",
+   "dimension": "无监督预训练+微调 GLUE",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    0,
+    1
+   ],
+   "cell_text": "83.28",
+   "new": [
+    0,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": true,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu22",
+   "dimension": "BigBird 512前向耗时",
+   "paper_id": "p_94db928f9476",
+   "expected": [
+    9,
+    3
+   ],
+   "cell_text": "1.12",
+   "new": [
+    9,
+    3
+   ],
+   "old": [
+    0,
+    3
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu23",
+   "dimension": "24 层模型 SQuAD1.1",
+   "paper_id": "p_cc0c091c450b",
+   "expected": [
+    4,
+    2
+   ],
+   "cell_text": "90.3/83.3",
+   "new": [
+    4,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu24",
+   "dimension": "LoRA 方法学习率",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    5,
+    6
+   ],
+   "cell_text": "2.00E-04",
+   "new": [
+    4,
+    6
+   ],
+   "old": [
+    1,
+    6
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu25",
+   "dimension": "Wikipedia 预训练 token 数",
+   "paper_id": "p_5b5eeecf4c8a",
+   "expected": [
+    3,
+    1
+   ],
+   "cell_text": "3.1B",
+   "new": [
+    3,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu26",
+   "dimension": "T5-11B 的 STS-B Pearson",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    5,
+    6
+   ],
+   "cell_text": "93.1",
+   "new": [
+    5,
+    6
+   ],
+   "old": [
+    0,
+    6
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu27",
+   "dimension": "GPT-3 Few-Shot 的 LAMBADA 准确率",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    3,
+    1
+   ],
+   "cell_text": "86.4",
+   "new": [
+    3,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu28",
+   "dimension": "BigBird 1024反向耗时",
+   "paper_id": "p_94db928f9476",
+   "expected": [
+    9,
+    4
+   ],
+   "cell_text": "1.81",
+   "new": [
+    9,
+    4
+   ],
+   "old": [
+    0,
+    4
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu29",
+   "dimension": "IMDb 任务的学习率",
+   "paper_id": "p_5b5eeecf4c8a",
+   "expected": [
+    1,
+    1
+   ],
+   "cell_text": "1×10-5",
+   "new": [
+    1,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu30",
+   "dimension": "FlashAttention 8192 反向耗时(ms)",
+   "paper_id": "p_94db928f9476",
+   "expected": [
+    10,
+    7
+   ],
+   "cell_text": "84.75",
+   "new": [
+    10,
+    7
+   ],
+   "old": [
+    0,
+    7
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu31",
+   "dimension": "Wq 8 WikiSQL 准确率",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    1,
+    1
+   ],
+   "cell_text": "70.4",
+   "new": [
+    1,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "hu32",
+   "dimension": "GPT-3 Few-Shot PIQA 准确率",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    3,
+    1
+   ],
+   "cell_text": "82.8*",
+   "new": [
+    3,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  }
+ ]
+}
