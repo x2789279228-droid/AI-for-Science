@@ -43,6 +43,30 @@ REVIEW_BEFORE = {
         "true_difference", "同主体同指标同模板，41.0 对 41.8（论文内两处记载）"),
 }
 
+# 修后新回答上被规则报出的对，逐对定性：(题, 短句, 长句) → (定性, 说明)。键在跑之前写不出的，
+# 以「unreviewed」计。二轮实测（2026-12-25）：新回答里两句模板相同，上一轮漏掉的这处真差异被报出。
+REVIEW_AFTER = {
+    ("What BLEU score did the big Transformer achieve on EN-FR?",
+     "big Transformer在WMT 2014英译法任务上取得的BLEU得分为41.0。",
+     "big Transformer在WMT 2014英译法任务上取得的BLEU得分为41.8。"): (
+        "true_difference", "与修前归档里那处真差异是同一处（论文内 41.0 / 41.8 两处记载）；回答正文也写明了两处不一致"),
+}
+
+
+def _review_after(c_after: dict) -> dict:
+    """新回答上规则报出的对逐对查 REVIEW_AFTER。"""
+    rows, n_fa, n_true, n_unrev = [], 0, 0, 0
+    for pq in c_after.get("per_question") or []:
+        for p in pq.get("pairs") or []:
+            a, b = sorted((str(p.get("text_a")), str(p.get("text_b"))))
+            verdict, note = REVIEW_AFTER.get((pq.get("question"), a, b), ("unreviewed", "未核对"))
+            n_fa += verdict == "false_alarm"
+            n_true += verdict == "true_difference"
+            n_unrev += verdict == "unreviewed"
+            rows.append({"question": pq.get("question"), "text_a": a, "text_b": b, "confidence": p.get("confidence"),
+                         "verdict": verdict, "note": note})
+    return {"n_false_alarm_after": n_fa, "n_true_after": n_true, "n_unreviewed_after": n_unrev, "pairs": rows}
+
 
 def _name(g) -> str:
     return str(g).split(":")[0]
@@ -133,11 +157,15 @@ def main() -> int:
                    if r.get("verdict") == "true_difference" and r.get("after", {}).get("flagged_by_rule_after") is False)
     c_after, c_before = R.eval_conflicts(n_pq), R.eval_conflicts(o_pq)
     n_after = int(c_after.get("pairs") or 0)
-    reading = ("修后规则在这批新回答上 0 报出：没有误报" if n_after == 0
-               else f"修后规则在这批新回答上报出 {n_after} 对，尚未逐对核对")
+    rev_after = _review_after(c_after)
+    if n_after == 0:
+        reading = "修后规则在这批新回答上 0 报出：没有误报"
+    else:
+        reading = (f"修后规则在这批新回答上报出 {n_after} 对：误报 {rev_after['n_false_alarm_after']}、真差异 "
+                   f"{rev_after['n_true_after']}、未核对 {rev_after['n_unreviewed_after']}（逐对见 after_pairs）")
     if n_missed:
         reading += (f"；修前归档里 {n_missed} 处真差异在新回答上没报出——差在哪见 "
-                    "answer_conflict_review[].after（模板不同，保守规则按设计不判）")
+                    "answer_conflict_review[].after")
     out = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         "source": {"after": str(args.eval), "before_archive": str(args.archive),
@@ -165,8 +193,10 @@ def main() -> int:
         "conflicts_before_archive": c_before,
         "conflicts_review": {
             "n_after": n_after,
-            "n_false_alarm_after": 0 if n_after == 0 else None,
-            "n_true_after": 0 if n_after == 0 else None,
+            "n_false_alarm_after": rev_after["n_false_alarm_after"],
+            "n_true_after": rev_after["n_true_after"],
+            "n_unreviewed_after": rev_after["n_unreviewed_after"],
+            "after_pairs": rev_after["pairs"],
             "n_missed_true_after": n_missed,
             "reviewer": "ZCode 会话逐条核对；模型，非人工",
             "reading": reading,

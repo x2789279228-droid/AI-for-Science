@@ -1025,6 +1025,40 @@ def _reconcile_units(missing: Counter, extra: Counter, soft_s: list[str],
             break
 
 
+# 化学式 → 中文读法：PDF 里下标常和符号拆开（「O 2」「O _ { 2 }」），译成「氧气」或写成「O₂」
+# 不算丢数字（下标数字「₂」不在 _SUP_DIGITS 里，数字计数认不出它）。只认这几种常见式子；
+# 译文里写成 ASCII 数字的式子本来就对得上，不重复抵消；其余至多抵消译文里名称 /「₂」出现的次数。
+_FORMULA_SEP = r"[\s{}_]*"
+_FORMULA_DIGIT = "[2₂]"
+_FORMULA_RE = re.compile(
+    rf"(?<![A-Za-z])(?:H{_FORMULA_SEP}{_FORMULA_DIGIT}{_FORMULA_SEP}O{_FORMULA_SEP}{_FORMULA_DIGIT}"
+    rf"|C{_FORMULA_SEP}O{_FORMULA_SEP}{_FORMULA_DIGIT}|N{_FORMULA_SEP}{_FORMULA_DIGIT}"
+    rf"|O{_FORMULA_SEP}{_FORMULA_DIGIT})(?![A-Za-z0-9₂])")
+_FORMULA_NAMES = {"H2O2": ("过氧化氢", "双氧水"), "CO2": ("二氧化碳",), "N2": ("氮气",), "O2": ("氧气",)}
+
+
+def _formula_keys(text: str) -> tuple[Counter, Counter]:
+    """→ (各化学式出现的次数, 其中下标写成「₂」的次数)。"""
+    keys, subs = Counter(), Counter()
+    for m in _FORMULA_RE.finditer(text):
+        key = re.sub(r"[\s{}_]+", "", m.group(0))
+        keys[key.replace("₂", "2")] += 1
+        subs[key.replace("₂", "2")] += "₂" in key
+    return keys, subs
+
+
+def _reconcile_formulas(missing: Counter, s_n: str, d_n: str) -> None:
+    """源里的化学式在译文里写成了名称或下标数字（O 2 → 氧气 / O₂）：它的下标数字不算丢。"""
+    fs, _ = _formula_keys(s_n)
+    fd, fd_sub = _formula_keys(d_n)
+    for key, n_s in fs.items():
+        n_name = sum(d_n.count(name) for name in _FORMULA_NAMES.get(key, ()))
+        cancel = max(0, min(n_s - (fd.get(key, 0) - fd_sub.get(key, 0)), fd_sub.get(key, 0) + n_name))
+        for digit in re.findall(r"\d", key):
+            if missing.get(digit):
+                missing[digit] -= min(cancel, missing[digit])
+
+
 _SEV_HIGH, _SEV_MED = "high", "medium"
 
 
@@ -1039,7 +1073,8 @@ def check_fidelity(src: str, dst: str, terms: list[dict] | None = None) -> dict:
     - 数字：计数前先预处理——引用标记（⟦⟧ 按原始内容判，公式占位符不算）、LaTeX 残骸换成占位符、
       PDF 拆开的数位拼回去、分离的百分号贴回、断行的标识符接回去、两侧都出现的型号名里的数字和
       维度后缀不算数；再按量级词展开（110 million / 110M / 1.1 亿）、时间单位换算（twelve hours →
-      0.5 天）、差一个百分号（10% = 0.1）、英文数词与中文数字（含逐位读法、小数、百分之）抵消。
+      0.5 天）、差一个百分号（10% = 0.1）、化学式写成名称（O 2 → 氧气）、英文数词与中文数字
+      （含逐位读法、小数、百分之）抵消。
     - 专名：普通英文词的大写不算专名，缩写按中文译法算保留；名单块、标题里的大写词、名称后的别称
       缩写随名称一起译出；全大写标题里的复合词是普通词。
     - 否定：出现性之外再比含否定的句子数（译文少一句 → medium 的 negation_drop）。"""
@@ -1069,6 +1104,7 @@ def check_fidelity(src: str, dst: str, terms: list[dict] | None = None) -> dict:
 
     sn, dn = _count(s_n, d_n), _count(d_n, s_n)
     missing, extra = sn - dn, dn - sn
+    _reconcile_formulas(missing, s_n, d_n)      # 先于数词抵消：式子的下标归式子
     for v in _soft_numbers(d_n):          # 译文里的「十二 / 两个」抵掉源的 12 / 2
         if missing.get(v):
             missing[v] -= 1

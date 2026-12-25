@@ -10,7 +10,8 @@
   独立模块，在**同一批对**上跑（--baseline-ref，默认 2e210fa8^）。这样前后差异只来自
   规则本身，不混入两次运行答案不同的影响。
 - 正例分两档报召回：模板相同（两句除数值外逐字一样）与模板不同（同义改述、语序不同）。
-  保守版规则只在模板相同时判定，模板不同的冲突对设计上就抓不到——这一档要单独看。
+  修复一轮的保守版只在模板相同时判定；修复二轮放宽后模板不同的一档也能报——这一档要单独看。
+- 修复二轮的规则是看着这份金标改的：这里的数字不是无偏数字，改述召回在真实回答上没有标注可测。
 
 用法：cd api && python scripts/eval_conflicts.py --goldset scripts/goldset_conflicts.json \
     --out ../docs/acceptance/vfix-round1-20261225/g1_conflicts/eval_conflicts.json
@@ -119,9 +120,9 @@ def main() -> int:
         report["before"] = _evaluate(items, old.rule_relation)
         report["baseline_ref"] = args.baseline_ref
     report["reading"] = (
-        "精确率看「规则报的对里有多少是真冲突」，召回看「真冲突里有多少被报出来」。保守版规则只在两句"
-        "模板完全相同、且恰好一个数值位不同时才判冲突，所以 template_different 一档的召回低是设计使然；"
-        "标签来自两名模型标注员，不是人工真值。")
+        "精确率看「规则报的对里有多少是真冲突」，召回看「真冲突里有多少被报出来」。before 是修复一轮之前的规则，"
+        "after 是当前代码；修复二轮放宽后，模板不同（同义改述、语序不同）的一档也能报，这一档要单独看。"
+        "标签来自两名模型标注员，不是人工真值；修复二轮的规则是看着这份金标改的，这里的数字不是无偏数字。")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

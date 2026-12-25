@@ -97,11 +97,11 @@ def main() -> int:
                             for it in items if pred[it["id"]] and not it["is_conflict"]],
         "false_negatives": [{"id": it["id"], "text_a": mc._label_strip(it["text_a"]), "text_b": it["text_b"]}
                             for it in items if not pred[it["id"]] and it["is_conflict"]],
-        "reading": ("记忆冲突与回答内冲突共用保守版规则：只在两句模板完全相同、恰好一个数值位不同时判定，"
-                    "所以「换一种说法」的冲突对抓不到，漏报里几乎都是改述。F6 之前第一人称引导语"
-                    "（我记录/我假设/我测得）不在剥离范围内，而记忆都是从用户原话抽的，检测器对真实记忆"
-                    "形同虚设（before_F6_label_only）。memory_conflict_detect 开关默认关闭。"
-                    "案例是模型合成的，标签是模型标注，不是人工真值。"),
+        "reading": ("记忆冲突与回答内冲突共用同一条规则（记忆句先剥第一人称引导语）。F6 之前引导语不在剥离"
+                    "范围内，而记忆都是从用户原话抽的，检测器对真实记忆形同虚设（before_F6_label_only）。"
+                    "修复二轮放宽了改述的判定，剩下的漏报逐条列在 false_negatives。memory_conflict_detect 开关"
+                    "默认关闭。案例是模型合成的，标签是模型标注，不是人工真值；修复二轮的规则是看着这份金标改的，"
+                    "这里的数字不是无偏数字。"),
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

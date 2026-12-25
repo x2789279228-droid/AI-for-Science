@@ -466,3 +466,24 @@ def test_heading_words_are_not_entities():
     assert not ents, ents
     # 正文里的短句照查（上一轮的单测口径）
     assert _missing_entities("BERT 在 ImageNet 上预训练。", "The model is pre-trained on the dataset.")
+
+
+def test_chemical_formula_written_as_name():
+    """PDF 把化学式的下标和符号拆开（O 2）；译成「氧气」或写成「O₂」不算丢数字（译成 O2 本来就不算）。
+    真丢的照报：式子里没有的数、译文既没写名称也没写下标、名称比式子少的那几次。"""
+    cases = [
+        ("Increased O 2 concentration helps displace carbon monoxide.", "肺部氧气浓度的增加有助于置换出一氧化碳。"),
+        ("Hyperbaric medicine uses O 2 and N 2 chambers with C O 2 scrubbers.",
+         "高压医学使用氧气舱和氮气舱，并配有二氧化碳洗涤器。"),
+        ("The cells were washed with H 2 O 2 solution.", "细胞用过氧化氢溶液清洗。"),
+        ("We dissolve 3 g of the salt in water and measure O 2 twice.", "我们将 3 克盐溶于水，并两次测量氧气。"),
+        ("The chamber is filled with O _ { 2 }.", "舱内充满了氧气。"),
+        ("The chamber is filled with O 2.", "舱内充满了 O₂。"),
+        ("O 2 is measured, then O 2 is stored.", "先测量氧气，再将 O₂ 储存。"),
+    ]
+    for src, dst in cases:
+        assert not _number_warnings(src, dst), (src, dst)
+    assert _number_warnings("We use O 2 and 3072 units.", "我们使用氧气。")
+    assert _number_warnings("The chamber is filled with O 2.", "舱内充满了气体。")
+    assert _number_warnings("O 2 is measured, then O 2 is stored.", "先测量氧气，再储存起来。")
+    assert _number_warnings("We use O 2 and 3072 units.", "我们使用 O₂。")
