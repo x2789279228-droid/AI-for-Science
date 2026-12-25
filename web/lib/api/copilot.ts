@@ -100,3 +100,63 @@ export async function zh2enTranslate(text: string): Promise<{ translation: strin
   if (!r.ok) throw await httpError(r);
   return r.json();
 }
+
+// ---------- V6（纵向拓展方针）· 可验证写作：提纲 → 确认 → 起草/续跑 ----------
+
+export interface WritingPlanSection {
+  title: string; questions: string[]; evidence: unknown[]; evidence_count?: number;
+}
+export interface WritingPlanOut {
+  draft_id: string; status: string; idea: string;
+  sections: WritingPlanSection[]; perspectives: string[]; guardrails: string[];
+}
+export interface WritingCoverage {
+  claims_n: number; supported_n: number; unsupported_n: number; needs_check_n: number;
+}
+export interface WritingDraftSection extends WritingSection {
+  status?: string; claims?: unknown[]; coverage?: WritingCoverage;
+}
+export interface WritingDraftOut {
+  outline: Record<string, unknown>; sections: WritingDraftSection[];
+  references: WritingOut["references"]; guardrails: string[];
+  content_md: string; claims_by_section?: Record<string, unknown[]>;
+  coverage?: Record<string, WritingCoverage>;
+  cross_section?: { marks: unknown[] };
+  prompt_version?: string;
+}
+
+export async function planWriting(idea: string, paperIds: string[]): Promise<WritingPlanOut> {
+  const r = await fetch(`${API}/api/copilot/writing/plan`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idea, paper_ids: paperIds }),
+  });
+  if (!r.ok) throw await httpError(r);
+  return r.json();
+}
+
+/** 确认提纲后起草 / 断点续跑（SSE：status 分节进度 → final 整文）。resume=true 只补未完成节。 */
+export async function streamWritingDraft(
+  draftId: string, opts: { resume?: boolean } = {},
+  on: {
+    status?: (d: { stage: string; note: string }) => void;
+    final?: (d: WritingDraftOut) => void;
+    error?: (d: { message: string }) => void;
+  },
+): Promise<void> {
+  const action = opts.resume ? "resume" : "draft";
+  const resp = await fetch(`${API}/api/copilot/writing/${encodeURIComponent(draftId)}/${action}`, {
+    method: "POST",
+  });
+  if (!resp.ok || !resp.body) throw await httpError(resp);
+  await _consumeSse(resp.body, (ev, data) => {
+    if (ev === "status") on.status?.(data);
+    else if (ev === "final") on.final?.(data);
+    else if (ev === "error") on.error?.(data);
+  });
+}
+
+export async function getWritingDraft(draftId: string): Promise<Record<string, unknown>> {
+  const r = await fetch(`${API}/api/copilot/writing/${encodeURIComponent(draftId)}`, { cache: "no-store" });
+  if (!r.ok) throw await httpError(r);
+  return r.json();
+}

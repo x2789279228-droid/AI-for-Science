@@ -19,6 +19,7 @@ import type { EChartsType } from "echarts";
 import { ChartOut, copyText } from "@/lib/api";
 import { Copy, Upload } from "@/components/icons";
 import { useCopilot } from "@/features/copilot/useCopilot";
+import { coverageLine, sectionBadge, useWritingV6 } from "@/features/copilot/useWritingV6";
 import { canvasTheme, mermaidConfig } from "@/lib/canvas-palette";
 import { useShell } from "@/components/ShellContext";
 import { useIsland } from "@/lib/island";
@@ -193,6 +194,7 @@ function MermaidPreview({ code }: { code: string }) {
 export default function CopilotPage() {
   const [tab, setTab] = useState<Tab>("write");
   const cp = useCopilot(tab);
+  const v6 = useWritingV6();
   const dg = cp.diagram;   // const 别名：闭包（map 回调）内保持非空收窄
   const chartSpec = cp.chart?.spec as ChartSpecExt | undefined;
   const isRadar3d = chartSpec?.variant === "radar3d";
@@ -320,6 +322,117 @@ export default function CopilotPage() {
                   ))}
                 </div>
               </div>
+            )}
+          </>
+        )}
+
+        {tab === "write" && (
+          <>
+            <div className="card" data-testid="writing-v6">
+              <h2>V6 可验证写作（提纲确认 → 分节起草 → 每节覆盖）
+                <span className="chip cp-chip-gap" title="提纲只产出不起草；确认后才走 V1 总线校验起草，逐节落库可续跑">
+                  分节校验 · 可续跑
+                </span>
+              </h2>
+              <p className="cp-lead">
+                先生成提纲与证据池（每节 ≤8 条证据，只规划不起草）；确认后逐节「带 [E#] 生成 → V1 总线校验 → 未支持句定向改写」，
+                每节完成即落库（status=partial），中途中断可续跑（已完成节字节不变）。每节显示状态与论断覆盖。
+              </p>
+              <input className="input cp-in-block" value={v6.idea} onChange={(e) => v6.setIdea(e.target.value)}
+                aria-label="研究主题（V6）"
+                placeholder="研究主题，如：检索增强生成的证据可信度评测" />
+              <div className="cp-picks">
+                {cp.papers.map((p) => (
+                  <label key={`v6-${p.id}`} className="check-chip">
+                    <input type="checkbox" checked={v6.picked.includes(p.id)}
+                      onChange={() => v6.setPicked((prev) => prev.includes(p.id)
+                        ? prev.filter((x) => x !== p.id) : [...prev, p.id])} />
+                    <span title={p.title || p.id}>{p.title || p.id}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="cp-acts">
+                <button className="btn" onClick={() => void v6.planWriting()} disabled={v6.busy || !v6.picked.length}>
+                  {v6.busy && !v6.plan ? "规划中…" : "生成提纲"}
+                </button>
+                {v6.plan && !v6.draft && (
+                  <button className="btn" onClick={() => void v6.confirmAndDraft()} disabled={v6.busy}
+                    data-testid="writing-confirm-draft">
+                    {v6.busy ? "起草中…" : "确认提纲并起草"}
+                  </button>
+                )}
+                {v6.draft && (
+                  <>
+                    <button className="mini-btn" onClick={() => void v6.resumeDraft()} disabled={v6.busy}
+                      data-testid="writing-resume">
+                      {v6.busy ? "续跑中…" : "续跑（只补未完成节）"}
+                    </button>
+                    <button className="mini-btn" onClick={() => v6.exportMd("md")}>导出 MD</button>
+                    <button className="mini-btn" onClick={() => v6.exportMd("html")}>导出 HTML</button>
+                  </>
+                )}
+                <span className="kv">已选 {v6.picked.length} 篇证据论文</span>
+              </div>
+              {v6.note && <p className="row-meta cp-status">{v6.note}</p>}
+              {v6.plan && (
+                <div className="cp-plan" data-testid="writing-plan">
+                  <p className="kv">
+                    提纲：{v6.plan.sections.length} 节
+                    {v6.plan.perspectives?.length ? ` · 视角：${v6.plan.perspectives.join(" / ")}` : ""}
+                    {v6.plan.guardrails?.length ? ` · 规划守卫：${v6.plan.guardrails.join(" · ")}` : ""}
+                  </p>
+                  <div className="cp-chips">
+                    {v6.plan.sections.map((s) => (
+                      <span key={`plan-${s.title}`} className="chip"
+                        title={(s.questions ?? []).join("；")}>
+                        {s.title} · 证据 {s.evidence_count ?? (s.evidence?.length ?? 0)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {v6.draft && (
+              <>
+                {v6.draft.guardrails?.length ? (
+                  <p className="kv cp-note-warn">
+                    guardrails：{v6.draft.guardrails.slice(0, 8).join(" · ")}
+                  </p>
+                ) : null}
+                {v6.draft.sections.map((s) => {
+                  const b = sectionBadge(s);
+                  const cov = coverageLine(s);
+                  return (
+                    <div className="card" key={`v6-${s.title}`} data-testid="writing-section">
+                      <h2>{s.title}
+                        <span className={`chip${b.tone === "warn" ? " warn" : b.tone === "ok" ? " ok" : ""} cp-chip-gap`}
+                          title={b.tip}>{b.label}</span>
+                        {cov && <span className="chip cp-chip-gap" title="本节论断覆盖（V1 总线校验）">{cov}</span>}
+                        {s.evidence_count != null && s.evidence_count < 3 && (
+                          <span className="chip warn cp-chip-gap">证据 {s.evidence_count} 条</span>
+                        )}
+                      </h2>
+                      <p className="cp-section-body">{s.content}</p>
+                    </div>
+                  );
+                })}
+                {v6.draft.references?.used?.length ? (
+                  <div className="card">
+                    <h2>白名单审计：正文引用 {v6.draft.references.used.length} /
+                      白名单 {v6.draft.references.whitelist_size} 条（未引用 {v6.draft.references.unused_count} 条备选）
+                    </h2>
+                    <div className="cp-chips">
+                      {v6.draft.references.used.map((r) => (
+                        <span key={`v6-r-${r.ref_id}`} className="chip ok"
+                          title={`${r.authors} ${r.year ? `(${r.year})` : "(年份缺失)"} ${r.venue}${r.arxiv_id ? " · arXiv:" + r.arxiv_id : ""}`}>
+                          [R{r.ref_id}] {r.title.slice(0, 40)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </>
             )}
           </>
         )}

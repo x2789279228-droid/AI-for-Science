@@ -231,3 +231,69 @@ test("58 阅读器译文保真：fidelity_ok=false 出现「待核对」小标�
   await expect(page.locator('[data-bid="b2"] .rd-fidelity-badge')).toHaveCount(0);
   await expect(page.locator('[data-bid="b3"] .rd-fidelity-badge')).toHaveCount(0);
 });
+
+/** O1（修复三轮）：V6 写作页前端（拦桩，0 次 LLM）。
+ *  提纲生成 → 确认起草 → 每节状态与覆盖 → 导出 MD。 */
+test("59 V6 写作页：提纲 → 确认起草 → 每节状态/覆盖 → 导出 MD", async ({ page }) => {
+  test.setTimeout(120_000);
+  const papers = [{ id: "p_v6_a", title: "V6 演示论文", status: "active", parsed: true,
+    page_count: 1, arxiv_id: "", doc_type: "paper" }];
+  const plan = {
+    draft_id: "wd_e2e_o1", status: "planned", idea: "证据可信度",
+    sections: [
+      { title: "Abstract", questions: ["q1"], evidence: [], evidence_count: 3 },
+      { title: "Method", questions: ["q2"], evidence: [], evidence_count: 1 },
+    ],
+    perspectives: ["视角 A"], guardrails: [],
+  };
+  const draft = {
+    outline: {}, prompt_version: "v6",
+    sections: [
+      { title: "Abstract", content: "摘要正文 [E1]。", cited_refs: [1], evidence_count: 3,
+        status: "done", coverage: { claims_n: 4, supported_n: 3, unsupported_n: 1, needs_check_n: 0 } },
+      { title: "Method", content: "待补：证据不足（库内相关证据 < 3 条）", cited_refs: [],
+        evidence_count: 1, status: "no_evidence" },
+      { title: "References", content: "[R1] 演示文献", cited_refs: [1], deterministic: true },
+    ],
+    references: { used: [{ ref_id: 1, title: "演示文献", authors: "A", year: 2024, venue: "V",
+      arxiv_id: "", doi: "" }], unused_count: 0, whitelist_size: 1 },
+    guardrails: [], content_md: "# 证据可信度\n\n## Abstract\n\n摘要正文 [E1]。",
+  };
+  const draftFrames = [
+    `event: status\ndata: ${JSON.stringify({ stage: "section", note: "起草：Abstract" })}\n\n`,
+    `event: final\ndata: ${JSON.stringify(draft)}\n\n`,
+    "event: done\ndata: {}\n\n",
+  ].join("");
+
+  await page.route("**/api/papers**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json",
+      body: JSON.stringify({ papers }) }));
+  await page.route("**/api/copilot/writing/plan", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(plan) }));
+  await page.route("**/api/copilot/writing/wd_e2e_o1/draft", (route) =>
+    route.fulfill({ status: 200, contentType: "text/event-stream",
+      headers: { "Cache-Control": "no-cache", "X-Accel-Buffering": "no" }, body: draftFrames }));
+
+  await page.goto("/copilot");
+  const v6 = page.getByTestId("writing-v6");
+  await expect(v6).toBeVisible({ timeout: 20_000 });
+  await v6.getByLabel("研究主题（V6）").fill("证据可信度");
+  await v6.locator(".check-chip").first().click();
+  await v6.getByRole("button", { name: "生成提纲" }).click();
+  await expect(page.getByTestId("writing-plan")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("writing-plan")).toContainText("提纲：2 节");
+  await expect(page.getByTestId("writing-plan")).toContainText("Method · 证据 1");
+
+  await page.getByTestId("writing-confirm-draft").click();
+  await expect(page.getByTestId("writing-section")).toHaveCount(3, { timeout: 15_000 });
+  const sections = page.getByTestId("writing-section");
+  await expect(sections.nth(0)).toContainText("已校验");
+  await expect(sections.nth(0)).toContainText("支持 3 / 未支持 1（共 4 条论断）");
+  await expect(sections.nth(1)).toContainText("证据不足");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 15_000 }),
+    v6.getByRole("button", { name: "导出 MD" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("draft.md");
+});

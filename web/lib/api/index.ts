@@ -206,10 +206,24 @@ export {
   buildChart,
   datasetApi,
   generateDiagram,
+  getWritingDraft,
+  planWriting,
   streamWriting,
+  streamWritingDraft,
   zh2enTranslate,
 } from "./copilot";
-export type { ChartOut, DatasetMeta, DiagramOut, WritingOut, WritingSection } from "./copilot";
+export type {
+  ChartOut,
+  DatasetMeta,
+  DiagramOut,
+  WritingCoverage,
+  WritingDraftOut,
+  WritingDraftSection,
+  WritingOut,
+  WritingPlanOut,
+  WritingPlanSection,
+  WritingSection,
+} from "./copilot";
 
 // ---- memory：时间线/假设/按需简报 ----
 export { fetchMemoryHypotheses, fetchMemoryTimeline, postMemoryBrief } from "./memory";

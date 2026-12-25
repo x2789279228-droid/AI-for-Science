@@ -4,7 +4,9 @@
  * 背景：api.ts(1685 行) 拆为 lib/api/ 域包后，`@/lib/api` 经目录解析到桶
  * index.ts。本测试把「拆包前 api.ts 的全部 141 个公开导出名」钉成基线，
  * 逐名核对桶导出——多导出（内部实现泄漏）与少导出（消费方断裂）都算回归。
- * 基线扩展在此登记：2026-12-22 实体图域 +2 个值（fetchKg / fetchKgEntity）与 14 个类型（Kg*）。
+ * 基线扩展在此登记：2026-12-22 实体图域 +2 个值（fetchKg / fetchKgEntity）与 14 个类型（Kg*）；
+ * 2026-12-25 O1 V6 写作页 +3 个值（planWriting / streamWritingDraft / getWritingDraft）与 5 个类型
+ * （WritingPlanOut / WritingPlanSection / WritingDraftOut / WritingDraftSection / WritingCoverage）。
  *
  * 运行：cd web && pnpm test:unit
  */
@@ -44,8 +46,9 @@ const EXPECTED_VALUES = [
   "fetchKg", "fetchKgEntity",
   // insights
   "streamSurvey", "streamFutureChecks", "streamCommunitySummary", "streamIdeas",
-  // copilot
+  // copilot（2026-12-25 O1 +3：V6 写作页 plan / draft / resume）
   "streamWriting", "datasetApi", "buildChart", "generateDiagram", "zh2enTranslate",
+  "planWriting", "streamWritingDraft", "getWritingDraft",
   // memory
   "fetchMemoryTimeline", "fetchMemoryHypotheses", "postMemoryBrief",
 ];
@@ -80,8 +83,9 @@ const EXPECTED_TYPES = [
   "KgStats", "KgSummaryStatus",
   // insights
   "SurveySection", "SurveyOut", "FutureCheckItem", "SummaryHandlers", "IdeaItem", "IdeasHandlers",
-  // copilot
+  // copilot（2026-12-25 O1 +5：V6 写作页类型）
   "WritingSection", "WritingOut", "DatasetMeta", "ChartOut", "DiagramOut",
+  "WritingPlanOut", "WritingPlanSection", "WritingDraftOut", "WritingDraftSection", "WritingCoverage",
   // memory
   "MemoryEvent", "MemoryEdge", "TimelineResp", "HypothesisItem",
 ];
