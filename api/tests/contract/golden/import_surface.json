@@ -83,10 +83,11 @@
   "app.services.chat",
   "app.translate",
   "app.verification",
+  "app.verification.light",
   "app.verification.manifest",
   "app.verification.models"
  ],
- "n_imports": 85,
+ "n_imports": 86,
  "n_string_refs": 22,
  "string_refs": [
   "app.agents.graph:build_graph",

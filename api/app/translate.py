@@ -362,6 +362,21 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
             else:
                 _store(paper_id, bid, key, restored, src_hash(text), ok,
                        fidelity=None, alignment=None)
+            # O3：译文产物的 V1 轻量契约（保真标志 + 源文指纹，无 claim 结构）——
+            # 开关关/落库失败不阻断翻译；只在每块译文写一行 artifacts（translation）。
+            try:
+                from .config import settings as _s2
+                if _s2.verification_manifest:
+                    from .verification.light import seal_translation
+                    aid, _res = seal_translation(
+                        text=restored, fidelity=fidelity, src_hash=src_hash(text),
+                        lang=lang, mode=mode, block_id=bid, paper_ids=[paper_id],
+                        thread_id=f"translate:{paper_id}:{key}", model="",
+                        prompt_version="", record=True)
+                    with _translate_lock:
+                        stats["artifact_ids"] = stats.get("artifact_ids", []) + [aid]
+            except Exception as e:  # noqa: BLE001 —— 清单失败不阻断翻译
+                logger.warning(f"译文清单落库失败: {type(e).__name__}: {e}", module="translate")
             with _translate_lock:
                 stats["done"] += 1
                 done, ok_flag = stats["done"], ok

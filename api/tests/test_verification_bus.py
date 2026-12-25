@@ -164,3 +164,133 @@ def test_claims_graph_off_zero_write(fresh_db, _stub_llm, monkeypatch):
     bus.seal_artifact(res, text="答案", eid_map=res.eid_map, thread_id="t_off")
     assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 0
     assert db.query("SELECT COUNT(*) n FROM artifacts")[0]["n"] == 1
+
+
+# ---- O3（修复三轮）：V1 轻量契约——translation / memory_brief 产物 seal ----
+
+def test_translation_light_contract_manifest_and_no_claims(fresh_db, _stub_llm):
+    """translation 产物：轻量契约 seal → artifacts 一行 type=translation、claims=[]、
+    manifest.extra 带保真标志与源文指纹；不写 claims 表（不是论断结构）。"""
+    from app import db
+    from app.verification.light import seal_translation
+
+    fid = {"fidelity_ok": False, "warnings": [
+        {"code": "number_missing", "detail": "110M", "severity": "high"},
+        {"code": "citation_count", "detail": "引用键", "severity": "medium"},
+    ]}
+    aid, res = seal_translation(text="该模型有参数。", fidelity=fid, src_hash="abc123",
+                                lang="zh", mode="academic", block_id="b1",
+                                paper_ids=["p1"], thread_id="translate:p1:zh|academic")
+    assert aid.startswith("art_") and res.artifact_type == "translation"
+    assert res.claims == [], "轻量契约不套 claim 结构"
+    rows = db.query("SELECT type, thread_id, manifest_json FROM artifacts WHERE id=?", (aid,))
+    assert len(rows) == 1 and rows[0]["type"] == "translation"
+    import json as _json
+    m = _json.loads(rows[0]["manifest_json"])
+    ex = m["extra"]["translation"]
+    assert ex["fidelity_ok"] is False and ex["fidelity_high_n"] == 1
+    assert ex["fidelity_warnings_n"] == 2 and ex["src_hash"] == "abc123"
+    assert ex["lang"] == "zh" and ex["mode"] == "academic" and ex["block_id"] == "b1"
+    man = bus.artifact_manifest(aid)
+    assert man["manifest_fingerprint_now"] == man["manifest_sha256"]
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 0, "译文不入 claims 图"
+
+
+def test_memory_brief_light_contract_refs(fresh_db, _stub_llm):
+    """memory_brief 产物：manifest.extra 带 M# 假设引用、memory_id 去重、engine 与判定分布。"""
+    from app import db
+    from app.verification.light import brief_text, seal_memory_brief
+
+    brief = {
+        "engine": "rule",
+        "items": [
+            {"hypothesis": {"id": "me_h1"}, "verdict": "supported",
+             "evidence": [{"memory_id": "me_e2"}, {"memory_id": "me_e1"}, {"memory_id": "me_e2"}]},
+            {"hypothesis": {"id": "me_h2"}, "verdict": "unverified", "evidence": []},
+        ],
+        "past_hypotheses": [{"id": "me_h0", "status": "refuted"}],
+    }
+    aid, res = seal_memory_brief(text=brief_text(brief), brief=brief,
+                                 conversation_id="conv1", thread_id="memory_brief:conv1", record=True)
+    assert aid.startswith("art_") and res.artifact_type == "memory_brief"
+    assert res.claims == []
+    import json as _json
+    row = db.query("SELECT type, manifest_json FROM artifacts WHERE id=?", (aid,))[0]
+    assert row["type"] == "memory_brief"
+    ex = _json.loads(row["manifest_json"])["extra"]["memory_brief"]
+    assert ex["m_refs"] == ["me_h1", "me_h2"]
+    assert ex["memory_refs"] == ["me_e1", "me_e2"]
+    assert ex["engine"] == "rule" and ex["n_items"] == 2 and ex["n_past"] == 1
+    assert ex["verdicts"] == {"supported": 1, "unverified": 1}
+    assert ex["conversation_id"] == "conv1"
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 0
+
+
+def test_light_contract_deterministic_manifest(fresh_db, _stub_llm):
+    """同输入两次 seal 的 manifest 内容与指纹一致（去重排序后确定）。"""
+    import json as _json
+
+    from app.verification.light import brief_text, seal_memory_brief
+
+    # 同一输入、键序扰动（items/evidence 字典键反向书写）→ manifest 仍逐字节一致
+    b1 = {"engine": "rule", "items": [
+        {"hypothesis": {"id": "h1"}, "verdict": "neutral", "evidence": [{"memory_id": "m1"}]},
+        {"hypothesis": {"id": "h2"}, "verdict": "neutral", "evidence": [{"memory_id": "m2"}]}],
+        "past_hypotheses": []}
+    b2 = {"past_hypotheses": [], "items": [
+        {"evidence": [{"memory_id": "m1"}], "verdict": "neutral", "hypothesis": {"id": "h1"}},
+        {"evidence": [{"memory_id": "m2"}], "verdict": "neutral", "hypothesis": {"id": "h2"}}],
+        "engine": "rule"}
+    a1, r1 = seal_memory_brief(text=brief_text(b1), brief=b1, record=True)
+    a2, r2 = seal_memory_brief(text=brief_text(b2), brief=b2, record=True)
+    assert a1 != a2
+    m1 = dict(r1.manifest)
+    m2 = dict(r2.manifest)
+    assert _json.dumps(m1, sort_keys=True, ensure_ascii=False) == _json.dumps(m2, sort_keys=True, ensure_ascii=False)
+    assert m1["extra"]["memory_brief"]["m_refs"] == ["h1", "h2"]
+
+
+def test_translation_path_seals_one_artifact_per_block(fresh_db, _stub_llm, monkeypatch):
+    """真实路径：translate_blocks 每译一块写一行 artifacts(type=translation)，manifest 带保真标志。"""
+    from app import db, translate
+    docir = {"blocks": [{"id": "b1", "type": "paragraph",
+                         "text": "The model has 110M parameters.", "page": 0, "section_path": "1"}]}
+    monkeypatch.setattr(translate, "load_blocks", lambda pid: docir)
+    monkeypatch.setattr(translate, "_llm_translate", lambda *a, **k: "该模型有参数。")
+    stats = translate.translate_blocks("p_light_tr", ["b1"])
+    assert stats["done"] == 1 and len(stats.get("artifact_ids") or []) == 1
+    rows = db.query("SELECT id, type, manifest_json FROM artifacts WHERE type='translation'")
+    assert len(rows) == 1
+    import json as _json
+    ex = _json.loads(rows[0]["manifest_json"])["extra"]["translation"]
+    assert ex["fidelity_ok"] is False and ex["block_id"] == "b1" and ex["lang"] == "zh"
+    assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 0
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id='p_light_tr'")
+
+
+def test_memory_brief_route_seals_artifact(fresh_db, _stub_llm, monkeypatch):
+    """真实路径：POST /api/memory/brief 非空简报落一行 artifacts(type=memory_brief) 并返回 artifact_id。"""
+    from fastapi.testclient import TestClient
+
+    from app import db
+    from app.main import app
+    from app.memory import briefing, store
+
+    monkeypatch.setattr(briefing, "build_brief", lambda **kw: {
+        "engine": "rule",
+        "items": [{"hypothesis": {"id": "me_rt1"}, "verdict": "unverified", "evidence": []}],
+        "past_hypotheses": [],
+    })
+    c = TestClient(app)
+    r = c.post("/api/memory/brief", json={"conversation_id": "conv_o3"})
+    assert r.status_code == 200
+    body = r.json()
+    aid = body.get("artifact_id")
+    assert isinstance(aid, str) and aid.startswith("art_")
+    row = db.query("SELECT type, manifest_json FROM artifacts WHERE id=?", (aid,))[0]
+    assert row["type"] == "memory_brief"
+    import json as _json
+    ex = _json.loads(row["manifest_json"])["extra"]["memory_brief"]
+    assert ex["m_refs"] == ["me_rt1"] and ex["engine"] == "rule"
+    assert store is not None

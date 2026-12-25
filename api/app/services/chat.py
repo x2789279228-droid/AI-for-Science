@@ -229,7 +229,20 @@ def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str],
         from ..log import logger
         from ..memory.briefing import cached_brief
         try:
-            q.put(("memory_brief", cached_brief(conversation_id=conv)))
+            mb = cached_brief(conversation_id=conv)
+            # O3：memory_brief 轻量契约（M# 引用 + engine）——非空才 seal，失败不阻断问答流
+            if not mb.get("empty"):
+                try:
+                    from ..config import settings as _s
+                    if _s.verification_manifest:
+                        from ..verification.light import brief_text, seal_memory_brief
+                        _aid, _res = seal_memory_brief(
+                            text=brief_text(mb), brief=mb, conversation_id=conv,
+                            thread_id=f"chat:{thread_id}", record=True)
+                        mb = dict(mb) | {"artifact_id": _aid}
+                except Exception as e:  # noqa: BLE001 —— 清单失败不影响简报
+                    logger.warning(f"简报清单落库失败: {type(e).__name__}: {e}", module="memory")
+            q.put(("memory_brief", mb))
         except Exception as e:  # noqa: BLE001 —— 简报失败绝不阻断问答流（降级为无简报）
             logger.warning(f"开场简报构建失败，降级为无简报: {type(e).__name__}: {e}",
                            module="memory")

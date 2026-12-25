@@ -100,8 +100,22 @@ def brief(body: BriefBody):
     # use_judge 直通 build_brief：False=强制规则/图谱边判定（确定性口径，chat 开场用）；
     # True=LLM 可用时 judge。engine 字段由 build_brief 按实际判定路径如实写入——
     # 不得事后改标签（R5 修复：此前只改 engine 字符串不传参，判定源与标注不一致）。
-    return briefing.build_brief(conversation_id=body.conversation_id,
-                                use_judge=body.use_judge)
+    out = briefing.build_brief(conversation_id=body.conversation_id,
+                               use_judge=body.use_judge)
+    # O3：memory_brief 产物的 V1 轻量契约（M# 引用 + engine，无 claim 结构）；空简报/开关关不落
+    if not out.get("empty"):
+        try:
+            from ..config import settings
+            if settings.verification_manifest:
+                from ..verification.light import brief_text, seal_memory_brief
+                aid, _res = seal_memory_brief(
+                    text=brief_text(out), brief=out,
+                    conversation_id=body.conversation_id,
+                    thread_id=f"memory_brief:{body.conversation_id}", record=True)
+                out = dict(out) | {"artifact_id": aid}
+        except Exception:  # noqa: BLE001, S110 —— 清单失败不阻断简报
+            pass
+    return out
 
 
 @router.get("/events/{event_id}")
