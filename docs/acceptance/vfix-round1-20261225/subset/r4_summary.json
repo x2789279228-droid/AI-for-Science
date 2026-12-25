@@ -1,0 +1,322 @@
+{
+ "time": "2026-12-25 11:43:44",
+ "source": {
+  "after": "D:\\传智杯\\scholar-agent-perf-closeout\\docs\\acceptance\\vfix-round1-20261225\\subset\\eval_gold.json",
+  "before_archive": "D:\\传智杯\\scholar-agent-perf-closeout\\docs\\acceptance\\perf-closeout-20261224\\eval-full\\eval_gold.json",
+  "note": "修前归档只取 tag == core_answer 的同批题；护栏 / conflicts / number 复用 eval_vfix_replay"
+ },
+ "git_head": "2b39b4d9",
+ "dirty": true,
+ "profile": "full",
+ "eval_time": "2026-12-25 10:40:09",
+ "n_questions": 64,
+ "n_questions_archive": 64,
+ "by_category": {
+  "single_hop": 30,
+  "table": 6,
+  "multi_hop": 8,
+  "figure": 16,
+  "figure_trap": 4
+ },
+ "elapsed_s": {
+  "min": 10.6,
+  "median": 42.75,
+  "max": 103.6,
+  "sum_min": 49.3,
+  "n_over_90s": 1
+ },
+ "modes": {
+  "generative": 63,
+  "refusal": 1
+ },
+ "evidence_validity": {
+  "bad_guardrails": {
+   "rerank_degraded": 0,
+   "timeout": 0,
+   "llm_call_failed": 0,
+   "graph_error": 0
+  },
+  "note": "计划 §7：结果里出现 rerank_degraded / timeout / llm_call_failed 就不能当证据，如实记录",
+  "valid": true
+ },
+ "guardrails_after": {
+  "questions": {
+   "absence_claims": 2,
+   "fast_path_plan": 46,
+   "no_citation_found": 1,
+   "number_not_in_evidence": 13,
+   "quote_unverified": 10,
+   "react_aspect_backfill": 2
+  },
+  "occurrences": {
+   "absence_claims": 2,
+   "fast_path_plan": 46,
+   "no_citation_found": 1,
+   "number_not_in_evidence": 13,
+   "quote_unverified": 10,
+   "react_aspect_backfill": 2
+  }
+ },
+ "guardrails_before_archive": {
+  "questions": {
+   "answer_conflict": 3,
+   "fast_path_plan": 46,
+   "no_citation_found": 1,
+   "number_not_in_evidence": 15,
+   "quote_unverified": 9,
+   "react_aspect_backfill": 3
+  },
+  "occurrences": {
+   "answer_conflict": 3,
+   "fast_path_plan": 46,
+   "no_citation_found": 1,
+   "number_not_in_evidence": 15,
+   "quote_unverified": 9,
+   "react_aspect_backfill": 3
+  }
+ },
+ "focus_guardrails_before_after": {
+  "answer_conflict": {
+   "before_questions": 3,
+   "after_questions": 0,
+   "before_occurrences": 3,
+   "after_occurrences": 0
+  },
+  "memory_conflict": {
+   "before_questions": 0,
+   "after_questions": 0,
+   "before_occurrences": 0,
+   "after_occurrences": 0
+  },
+  "number_not_in_evidence": {
+   "before_questions": 15,
+   "after_questions": 13,
+   "before_occurrences": 15,
+   "after_occurrences": 13
+  },
+  "readout_guardrail": {
+   "before_questions": 0,
+   "after_questions": 0,
+   "before_occurrences": 0,
+   "after_occurrences": 0
+  }
+ },
+ "conflicts_after": {
+  "pairs": 0,
+  "questions": 0,
+  "per_question": []
+ },
+ "conflicts_before_archive": {
+  "pairs": 1,
+  "questions": 1,
+  "per_question": [
+   {
+    "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+    "tag": "core_answer",
+    "pairs": [
+     {
+      "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+      "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.8",
+      "confidence": 1.0,
+      "claim_a": 1,
+      "claim_b": 2
+     }
+    ]
+   }
+  ]
+ },
+ "conflicts_review": {
+  "n_after": 0,
+  "n_false_alarm_after": 0,
+  "n_true_after": 0,
+  "n_missed_true_after": 1,
+  "reviewer": "ZCode 会话逐条核对；模型，非人工",
+  "reading": "修后规则在这批新回答上 0 报出：没有误报；修前归档里 1 处真差异在新回答上没报出——差在哪见 answer_conflict_review[].after（模板不同，保守规则按设计不判）"
+ },
+ "answer_conflict_review": [
+  {
+   "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+   "category": "single_hop",
+   "guardrail_archive": "answer_conflict:1",
+   "verdict": "false_alarm",
+   "note": "base 27.3 对 big 28.4，不同主体",
+   "rule_now_on_archive_claims": 0
+  },
+  {
+   "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+   "category": "table",
+   "guardrail_archive": "answer_conflict:2",
+   "verdict": "true_difference",
+   "note": "同主体同指标同模板，41.0 对 41.8（论文内两处记载）",
+   "rule_now_on_archive_claims": 1,
+   "after": {
+    "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+    "flagged_by_rule_after": false,
+    "claims_carrying_the_numbers": [
+     {
+      "text": "big Transformer在WMT 2014 English-to-French翻译任务上取得的BLEU分数为41.0，表现优于此前所有已发表的单模型",
+      "template": "bigtransformer在wmt#englishtofrench翻译任务上取得的bleu分数为#表现优于此前所有已发表的单模型",
+      "numbers": [
+       "2014",
+       "41"
+      ]
+     },
+     {
+      "text": "big Transformer在WMT 2014 English-to-French翻译任务上取得的BLEU分数为41.8，为当时的单模型最优成绩",
+      "template": "bigtransformer在wmt#englishtofrench翻译任务上取得的bleu分数为#为当时的单模型最优成绩",
+      "numbers": [
+       "2014",
+       "41.8"
+      ]
+     }
+    ],
+    "templates_identical": false,
+    "rule_relation_first_pair": null,
+    "answer_discloses_inconsistency": true
+   }
+  },
+  {
+   "question": "ALBERT-base 的参数量是多少？",
+   "category": "table",
+   "guardrail_archive": "answer_conflict:74",
+   "verdict": "false_alarm",
+   "note": "同一主体在不同 embedding size 下的参数量并列（64→10M、128→12M、256→16M、768→31M），是实验条件不同，不是矛盾",
+   "rule_now_on_archive_claims": 0
+  }
+ ],
+ "number_not_in_evidence_after": {
+  "questions": 13,
+  "numbers": 17,
+  "questions_by_tag": {
+   "core_answer": 13
+  },
+  "claims_with_unverified_numbers_after_judge": 15,
+  "unverified_number_tokens_after_judge": 17
+ },
+ "number_not_in_evidence_before_archive": {
+  "questions": 15,
+  "numbers": 27,
+  "questions_by_tag": {
+   "core_answer": 15
+  },
+  "claims_with_unverified_numbers_after_judge": 26,
+  "unverified_number_tokens_after_judge": 31
+ },
+ "readout_guardrail_questions_after": [],
+ "answer_quality_listed_only": {
+  "note": "判卷器未校准，不进门禁，仅列示（judge_gates_activated=false）",
+  "correct_judged_before_archive": {
+   "figure": 0.75,
+   "figure_trap": 0.75,
+   "formula": 0.875,
+   "multi_hop": 1.0,
+   "paraphrase": 0.909,
+   "single_hop": 0.833,
+   "table": 0.667,
+   "temporal": 0.0
+  },
+  "correct_judged_after": {
+   "figure": 0.812,
+   "figure_trap": 0.75,
+   "multi_hop": 1.0,
+   "single_hop": 0.867,
+   "table": 0.833
+  },
+  "judge_failed_rate_after": 0.0,
+  "unsupported_independent_after": {
+   "claims_total": 381,
+   "unsupported": 66,
+   "unsupported_rate": 0.173,
+   "disclaimer_claims": 36,
+   "verdicts": {
+    "yes": 297,
+    "partial": 18,
+    "no": 62,
+    "judge_failed": 0
+   }
+  }
+ },
+ "gates": {
+  "compare_missing_honest==1.0": true,
+  "invalid_citation_count==0": true,
+  "recall_at5>=max(0.8,base-0.03)": true,
+  "strict_recall_at5>=max(0.7,base-0.03)": true,
+  "core_mrr_at5>=base-0.03": true,
+  "core_recall_at5>=base-0.03": true,
+  "compare_ok": true,
+  "judge_failed<=0.10": true
+ },
+ "gates_passed": 8,
+ "core_retrieval_overall": {
+  "before_archive": {
+   "n": 86,
+   "recall_at5": 0.849,
+   "strict_recall_at5": 0.849,
+   "mrr_at5": 0.66
+  },
+  "after": {
+   "n": 64,
+   "recall_at5": 0.859,
+   "strict_recall_at5": 0.859,
+   "mrr_at5": 0.686
+  }
+ },
+ "legacy_retrieval": {
+  "recall_at5": {
+   "before_archive": 0.9,
+   "after": 0.9
+  },
+  "strict_recall_at5": {
+   "before_archive": 0.9,
+   "after": 0.9
+  },
+  "mrr_at5": {
+   "before_archive": 0.8,
+   "after": 0.8
+  }
+ },
+ "archive_check": {
+  "pass": true,
+  "sampled": [
+   {
+    "question": "使用了什么优化器？",
+    "answer_len": 164,
+    "complete": true,
+    "pass": true
+   },
+   {
+    "question": "What attention mechanism computes in con",
+    "answer_len": 490,
+    "complete": true,
+    "pass": true
+   },
+   {
+    "question": "Longformer 图 2 展示了哪几种注意力模式的对比？",
+    "answer_len": 405,
+    "complete": true,
+    "pass": true
+   },
+   {
+    "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 t",
+    "answer_len": 521,
+    "complete": true,
+    "pass": true
+   },
+   {
+    "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
+    "answer_len": 465,
+    "complete": true,
+    "pass": true
+   }
+  ]
+ },
+ "dev_qa_logs": {
+  "before": -1,
+  "after": -1,
+  "before_max_id": -1,
+  "raw_unchanged": true,
+  "eval_tagged_rows_in_dev": 0,
+  "new_modules": [],
+  "leaked": false
+ }
+}

@@ -93,3 +93,45 @@ R1 静态与单测（2026-12-25 07:4x，worktree 分支 fix/vertical-round1-2026
 
 7) 契约金样: tests/contract 25 passed；import_surface.json 相对 HEAD 的差异只有
    n_string_refs 21→22（+ app.rag.claims.extract），已人工核对。
+
+
+R0 / R4 真跑（2026-12-25 10:35–11:34，分支 fix/vertical-round1-20261225，代码 = 2b39b4d9 + 未提交的文档）
+
+0) 前置: 另一个会话的 r5 全量评测 10:3x 跑完并提交（eval_gold 进程 0 个、phase-d 条目 5 分钟内无修改），
+   计划里「不同时跑两份」的条件解除。worktree 的 data-real\ 用普通复制放进语料（scholar.db 210MB +
+   docir / uploads / tool_cache，共 262MB；gitignore 命中 data-*/）。
+   环境: 主仓库 .env 只注入进程环境（不落盘）、unset MINIMAX_API_KEY、
+   NO_PROXY = localhost,127.0.0.1,::1,api.siliconflow.cn,.siliconflow.cn,dashscope.aliyuncs.com,
+   .dashscope.aliyuncs.com,.aliyuncs.com,ark.cn-beijing.volces.com,.volces.com,api.deepseek.com,.deepseek.com
+
+1) R0 连通性冒烟（3 道单跳题，同 eval_gold 的隔离口径与 qa_round）→ PASS
+   39.0s / 39.7s / 20.4s（线 90s），mode=generative，护栏串只有 fast_path_plan（+1 条 number_not_in_evidence:1），
+   没有 rerank_degraded / timeout / llm_call_failed。产物：subset/r0_smoke.json
+
+2) R4 子集真跑: python -X utf8 -u scripts/eval_gold.py --profile full \
+   --only single_hop,table,multi_hop,figure,figure_trap --out ../docs/acceptance/vfix-round1-20261225/subset
+   → exit 0；64 题（single_hop 30 / table 6 / multi_hop 8 / figure 16 / figure_trap 4），10:40–11:34；
+   8 个门禁全 PASS（compare_missing_honest、invalid_citation_count==0、recall_at5、strict_recall_at5、
+   core_mrr_at5、core_recall_at5、compare_ok[--only 模式恒 True]、judge_failed<=0.10）；judge_failed_rate 0.0。
+   - 首次启动即失败（0 次 LLM 调用）：worktree 里夜轮留下的 4KB 空库 data/scholar.db（0 张表）让
+     eval_gold 开头的开发库快照报 no such table: qa_logs。把它挪开（data/scholar.db.empty-from-night）后正常。
+   - 证据有效性: 全程 64 次 /api/chat，rerank_degraded 0、timeout 0、llm_call_failed 0、
+     database is locked 0 → 有效。
+   - 用时: 单题 10.6–103.6s，中位 42.75s，合计 49.3 分钟。
+   - 与修前归档同批对照（只取归档 tag=core_answer 的 64 条）: 见 subset/r4_summary.json
+       answer_conflict 被标题数 3 → 0；number_not_in_evidence 15 题/27 个 → 13 题/17 个；
+       readout_guardrail 0 → 0；fast_path_plan 46 → 46；quote_unverified 9 → 10；
+       absence_claims 0 → 2；no_citation_found 1 → 1；react_aspect_backfill 3 → 2
+   - 逐对核对（模型会话，非人工）: 修前被 answer_conflict 标的 3 题里 2 题是误报（ALBERT-base 不同
+     embedding size 74 对；WMT14 英德 base 27.3 对 big 28.4），1 题是真差异（EN-FR BLEU 41.0 对 41.8）。
+     修后新回答里这处真差异没报出：两条论断各带了不同的后半句，模板不同，保守规则不判。
+   - 回答质量（判卷器未校准，仅列示）: correct_judged single_hop 0.833→0.867、table 0.667→0.833、
+     multi_hop 1.0→1.0、figure 0.75→0.812、figure_trap 0.75→0.75。
+   - eval_run=true 不入 claims 图谱，在真实跑批上成立：隔离库 claims 表 0 行。
+
+3) test_verify_goldset.py（终版全量里唯一失败的那个文件）在 worktree 有了 data-real 之后复跑 → 6 passed。
+   即终版全量的 1 failed 确为环境夹具。
+
+4) S6 换成真实产物: R4 隔离库 artifacts 63 行（63 题 generative 各 1 个 answer；1 题拒答无产物），
+   eval_artifact_replay.py --limit 63 → 重放 63、指纹一致 63、整条一致 63、证据项 504/504 → 通过。
+   先前用桩 LLM 造的 20 个 seal 的结果留作 s6_artifact_replay_stub_seals.json。

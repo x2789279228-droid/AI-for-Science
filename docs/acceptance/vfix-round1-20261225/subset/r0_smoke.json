@@ -1,0 +1,47 @@
+{
+ "time": "2026-12-25 10:37:59",
+ "pass": true,
+ "n": 3,
+ "rows": [
+  {
+   "id": "sh_en_gpu",
+   "question": "How many GPUs were the base models trained on?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 39.0,
+   "guardrails": [
+    "fast_path_plan",
+    "number_not_in_evidence:1"
+   ],
+   "bad_guardrails": [],
+   "answer_head": "The base models were trained on a single machine equipped with 8 NVIDIA P100 GPUs [E1].\nRelevant supporting details:\n1. The 8-GPU machine was the shared trainin",
+   "ok": true
+  },
+  {
+   "id": "sh_en_days",
+   "question": "How long did the big model train for?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 39.7,
+   "guardrails": [
+    "fast_path_plan"
+   ],
+   "bad_guardrails": [],
+   "answer_head": "论文中所述的大模型（对应表3底行的配置）单步训练耗时1.0秒，累计训练300,000步，总训练时长为3.5天[E1]。其中面向WMT 2014英德翻译任务的大Transformer模型，在8块NVIDIA P100 GPU上的训练耗时为3.5天[E3]。\n\n### 未能回答的部分\n文档未明确说明：面向WMT 2014英",
+   "ok": true
+  },
+  {
+   "id": "sh_en_bleu",
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 20.4,
+   "guardrails": [
+    "fast_path_plan"
+   ],
+   "bad_guardrails": [],
+   "answer_head": "The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E2][E3].",
+   "ok": true
+  }
+ ]
+}
