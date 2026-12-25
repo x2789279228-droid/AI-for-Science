@@ -1,0 +1,47 @@
+{
+ "time": "2026-12-25 09:57",
+ "git_head": "221738d7",
+ "runtime_code_uncommitted": false,
+ "runtime_code_note": "跑的时候未提交的只有评测脚本、契约金样与 docs（见同次提交）；web/ 与 api/app 的运行时代码即 221738d7。",
+ "command": "cd web && ./node_modules/.bin/playwright test",
+ "workers": 1,
+ "backend": "http://127.0.0.1:8117（uvicorn，独立数据目录 D:/传智杯/_vfix_tmp/e2e_data；主仓库 .env 只注入进程环境，不落盘）",
+ "frontend": "next dev -p 3005，NEXT_PUBLIC_API_BASE=http://127.0.0.1:8117",
+ "playwright_env": "E2E_API_BASE=http://127.0.0.1:8117；SCHOLAR_DATA_DIR 与后端同一个目录（有用例经 python 往库里种数据）",
+ "duration": "4.2m",
+ "passed": 54,
+ "failed": 0,
+ "skipped": 0,
+ "flaky": 0,
+ "existing": 51,
+ "added": 3,
+ "by_spec": {
+  "0-preflight.spec.ts": 1,
+  "acceptance.spec.ts": 31,
+  "pages.spec.ts": 5,
+  "supplement.spec.ts": 8,
+  "theme.spec.ts": 6,
+  "vertical.spec.ts": 3
+ },
+ "preflight": {
+  "api_health": "llm=true papers=25",
+  "papers_present": "24 篇",
+  "dense_paper": "Understanding Deep Learning (541p)",
+  "attention_paper": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+  "dense_blocks": "最密页 29 块（需 ≥12）",
+  "translated_blocks": "密页缓存译文 3 块"
+ },
+ "added_tests": [
+  {"id": 55, "file": "web/e2e/vertical.spec.ts", "what": "冲突徽标：final 带 conflicts → 「数值不一致 ×1（并列呈现，待核对）」；带 memory_conflicts → 「记忆与论文不一致 ×1」；都不带 → 无徽标（拦桩，0 次 LLM；场景故意不带 guardrails / artifact_id）", "result": "ok 2.3s"},
+  {"id": 56, "file": "web/e2e/vertical.spec.ts", "what": "证据清单导出：final 带 artifact_id → 点「导出证据清单」下载 {artifact_id}.evidence.json，内容即 manifest 接口返回（拦桩）；不带 artifact_id → 入口不出现", "result": "ok 1.5s"},
+  {"id": 57, "file": "web/e2e/vertical.spec.ts", "what": "真实后端契约（不拦桩）：POST /api/chat 带 eval_run=true → SSE 的 final 带 artifact_id；GET /api/artifacts/{id}/manifest 200 且 manifest_sha256 为 64 位十六进制", "result": "ok 35.3s"}
+ ],
+ "history": [
+  {"time": "2026-12-25 09:3x", "code": "39431995（F7 之前）", "passed": 53, "failed": 1, "note": "第 57 例失败：final 没有 artifact_id。根因是 AgentState 没声明 artifact_id/conflicts/sufficiency/memory_conflicts，LangGraph 在节点输出处把未声明的键丢掉——V1/V3/V8 的字段在真实链路上从不下发。修复见 221738d7（F7）。"}
+ ],
+ "notes": [
+  "第 57 例会跳过的三种情况（库内无论文 / LLM 不可用 / 该题被拒答）本次都没有触发，是真跑通过。",
+  "拒答路径不 seal 产物、final 没有 artifact_id，属已知形态，记在 after.json 的 known_gaps（abstain-no-artifact）。",
+  "端口：计划的 8100 被另一个会话的后端占用，按计划 §8.0 改用 8117 + E2E_API_BASE。"
+ ]
+}

@@ -87,7 +87,7 @@
   "app.verification.models"
  ],
  "n_imports": 85,
- "n_string_refs": 21,
+ "n_string_refs": 22,
  "string_refs": [
   "app.agents.graph:build_graph",
   "app.agents.insights.common",
@@ -101,6 +101,7 @@
   "app.llm.client.chat_json_validated",
   "app.main",
   "app.main:app",
+  "app.rag.claims.extract",
   "app.rag.discovery._tool_cache_read",
   "app.rag.discovery._tool_cache_write",
   "app.rag.discovery.s2_metadata_batch",
