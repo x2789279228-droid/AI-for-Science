@@ -1,0 +1,28 @@
+{
+ "time": "2026-12-25 08:10:09",
+ "eval": "..\\docs\\acceptance\\perf-closeout-20261224\\eval-full\\eval_gold.json",
+ "evidence_level": "离线代理口径：真值来自管线自身行为存档（partial_missing/refusal），非人工标注金标——方案 30 题充分性金标轮待做，如实登记",
+ "n": 138,
+ "verdict_accuracy": 0.884,
+ "baseline_always_sufficient": 0.884,
+ "acc_gain_over_baseline": 0.0,
+ "acc_line": 0.8,
+ "acc_pass": false,
+ "acc_fail_reasons": [
+  "输出退化：模块对全部题输出同一 verdict，acc 等于恒判基线，无判别力",
+  "acc 未超过恒判 sufficient 基线"
+ ],
+ "false_insufficient_rate": 0.0,
+ "false_insufficient_note": "输出退化时该值恒为 0，不构成证据",
+ "false_line": 0.1,
+ "missing_recall": null,
+ "missing_recall_line": 0.85,
+ "n_conflicts_rule_hits": 1,
+ "verdict_dist": {
+  "sufficient": 138
+ },
+ "known_gaps": [
+  "方案验收「20 对冲突金标 P/R≥0.80/0.75」「改述/版本差异误报≤1」需专门冲突金标集——当前冲突检测为确定性规则（复用 V2 rule_relation），改述不误报由单测钉住，真实 P/R 未测，如实登记。",
+  "LLM 语义冲突档未启用（source=rule）；版本差异/实验条件区分需 claim 级版本元数据。"
+ ]
+}

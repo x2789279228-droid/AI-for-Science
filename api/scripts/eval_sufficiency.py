@@ -8,6 +8,9 @@ assess_sufficiency，对照存档中的行为真值（非新建标注集）。
 - 其余（generative 且无缺失面）→ 期望 sufficient。
 指标：verdict 准确率（acc ≥0.80 验收线）/ 假「不充分」率（sufficient 判成
 insufficient，≤0.10）/ 缺失面召回（存档 missing 面在报告 missing 中的占比 ≥0.85）。
+判别力护栏：同时报「恒判 sufficient」基线准确率与 acc 增量；模块输出只有一类
+（退化）或未超过基线时 acc_pass 置 false——2026-12-24 归档上模块对 138 题全部输出
+sufficient，0.877 即 121/138，不是判别能力。
 
 冲突检测：对存档 784 claims 跑 detect_conflicts，报告命中数与样例（规则口径
 无误报真值对照——改述不误报由单测钉住，真实 P/R 待 20 对冲突金标轮，如实登记）。
@@ -72,13 +75,17 @@ def main() -> int:
         if want == "sufficient" and rep["verdict"] == "insufficient":
             n_false_insufficient += 1
     acc = sum(1 for r in rows if r["want"] == r["got"]) / len(rows) if rows else None
-    false_insuff_rate = (n_false_insufficient /
-                         max(1, sum(1 for r in rows if r["want"] == "sufficient")))
+    n_suff_truth = sum(1 for r in rows if r["want"] == "sufficient")
+    false_insuff_rate = n_false_insufficient / max(1, n_suff_truth)
+    # 恒判 sufficient 的基线：模块若对全部题输出同一类，acc 只是「充分类占比」，没有判别力
+    # （2026-12-24 归档实测：verdict 全为 sufficient，acc 0.877 = 121/138）。
+    baseline_acc = n_suff_truth / len(rows) if rows else None
+    dist = dict(Counter(r["got"] for r in rows))
+    degenerate = len(dist) <= 1
     # 缺失面召回：真值 partial 的行，报告 missing 与存档 partial_missing 的交集占比
     for t in (data.get("per_question") or []):
         if not t.get("partial_missing"):
             continue
-        n_expected += 0
         archived = [m for m in t["partial_missing"] if m]
         if not archived:
             continue
@@ -98,9 +105,22 @@ def main() -> int:
                            "refusal），非人工标注金标——方案 30 题充分性金标轮待做，如实登记"),
         "n": len(rows),
         "verdict_accuracy": round(acc, 3) if acc is not None else None,
+        "baseline_always_sufficient": (
+            round(baseline_acc, 3) if baseline_acc is not None else None),
+        "acc_gain_over_baseline": (
+            round(acc - baseline_acc, 3) if acc is not None else None),
         "acc_line": 0.80,
-        "acc_pass": bool(acc is not None and acc >= 0.80),
+        "acc_pass": bool(acc is not None and acc >= 0.80 and not degenerate
+                         and acc > baseline_acc),
+        "acc_fail_reasons": [
+            *(["输出退化：模块对全部题输出同一 verdict，acc 等于恒判基线，无判别力"]
+              if degenerate else []),
+            *(["acc 低于 0.80 线"] if acc is not None and acc < 0.80 else []),
+            *(["acc 未超过恒判 sufficient 基线"]
+              if acc is not None and acc <= baseline_acc else []),
+        ],
         "false_insufficient_rate": round(false_insuff_rate, 3),
+        "false_insufficient_note": "输出退化时该值恒为 0，不构成证据" if degenerate else "",
         "false_line": 0.10,
         "missing_recall": missing_recall,
         "missing_recall_line": 0.85,
@@ -117,8 +137,12 @@ def main() -> int:
     dest = out_dir / "eval_sufficiency.json"
     dest.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"n={len(rows)} · verdict acc={report['verdict_accuracy']} (线 0.80: "
-          f"{report['acc_pass']}) · 假不充分={report['false_insufficient_rate']} "
-          f"(线 0.10) · 缺失面召回={missing_recall} (线 0.85) · 规则冲突命中 {n_conflicts}")
+          f"{report['acc_pass']}) · 恒判 sufficient 基线="
+          f"{report['baseline_always_sufficient']} · 输出分布={report['verdict_dist']} · "
+          f"假不充分={report['false_insufficient_rate']} (线 0.10) · "
+          f"缺失面召回={missing_recall} (线 0.85) · 规则冲突命中 {n_conflicts}")
+    for reason in report["acc_fail_reasons"]:
+        print(f"[未过线] {reason}")
     print(f"已写出 {dest}")
     return 0
 

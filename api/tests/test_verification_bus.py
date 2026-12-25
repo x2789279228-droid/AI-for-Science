@@ -107,15 +107,34 @@ def test_manifest_route(fresh_db, _stub_llm):
 
 
 def test_seal_deterministic_manifest(fresh_db, _stub_llm):
-    """同一 artifact 重复 seal 落库的 manifest 内容一致（键序无关）。"""
+    """同一产物重复 seal：manifest 内容与指纹一致（键序无关），读回可复核。
+
+    必须真调 seal_artifact——verify_artifact 阶段 manifest 还是空字典，旧写法比较的是
+    两个 {}（恒真）。paper_ids 顺序扰动不应改变 manifest；换一个产物文本指纹必须不同
+    （否则上面的「相等」没有区分力）。"""
     import json
-    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+
+    res = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1", "p2"],
                               model="m", prompt_version="1")
-    m1 = json.dumps(res.manifest, sort_keys=True, ensure_ascii=False)
-    res2 = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p1"],
+    aid1 = bus.seal_artifact(res, text="答案", thread_id="t1", paper_ids=["p1", "p2"],
+                             model="m", prompt_version="1")
+    res2 = bus.verify_artifact("answer", "答案", HITS, paper_ids=["p2", "p1"],
                                model="m", prompt_version="1")
-    m2 = json.dumps(res2.manifest, sort_keys=True, ensure_ascii=False)
-    assert m1 == m2
+    aid2 = bus.seal_artifact(res2, text="答案", thread_id="t1", paper_ids=["p2", "p1"],
+                             model="m", prompt_version="1")
+    assert aid1 != aid2, "两次落库是两行"
+    assert res.manifest.get("claims"), "seal 之后 manifest 非空"
+    assert json.dumps(res.manifest, sort_keys=True, ensure_ascii=False) == json.dumps(
+        res2.manifest, sort_keys=True, ensure_ascii=False)
+    m1, m2 = bus.artifact_manifest(aid1), bus.artifact_manifest(aid2)
+    assert m1["manifest_sha256"] == m2["manifest_sha256"]
+    # 读回的指纹对库内 manifest 复算一致——第三方重放的最小闭环
+    assert m1["manifest_fingerprint_now"] == m1["manifest_sha256"]
+    res3 = bus.verify_artifact("answer", "答案三", HITS, paper_ids=["p1"],
+                               model="m", prompt_version="1")
+    aid3 = bus.seal_artifact(res3, text="答案三", thread_id="t1", paper_ids=["p1"],
+                             model="m", prompt_version="1")
+    assert bus.artifact_manifest(aid3)["manifest_sha256"] != m1["manifest_sha256"]
 
 
 # ---- F5：eval_run 跑批不入图 + claims_graph 关档 ----

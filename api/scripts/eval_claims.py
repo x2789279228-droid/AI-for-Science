@@ -15,7 +15,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -38,9 +40,20 @@ def main() -> int:
     absence = [i for i in items
                if any(k in i["claim"] for k in ("未检索到", "未明确说明", "未涉及", "未提及"))]
     pol_ok = sum(1 for i in absence if polarity_of(i["claim"]) == "negative")
-    # 2) 确定性 ID：同文本同 id、否定变体不同 id
-    id_stable = all(claim_id_for(normalize_claim_text(i["claim"])) ==
-                    claim_id_for(normalize_claim_text(i["claim"])) for i in items)
+    # 2) 确定性 ID：按成文口径独立重算（clm_ + sha1(text_norm|scope|polarity)[:12]，scope 空）
+    #    逐一比对（scope 为空，键是 text_norm + "||" + polarity）；前 5 条另起子进程重算
+    #    （跨进程一致——稳定 ID 不得依赖进程内状态或随机盐）；否定变体不同 id。
+    #    旧写法是同一表达式求值两次再比较，恒真。
+    ids = {i["claim"]: claim_id_for(normalize_claim_text(i["claim"])) for i in items}
+    formula_ok = all(
+        cid == "clm_" + hashlib.sha1(
+            f"{normalize_claim_text(c)}||{polarity_of(normalize_claim_text(c))}"
+            .encode()).hexdigest()[:12]
+        for c, cid in ids.items())
+    cross = _cross_process_ids([i["claim"] for i in items[:5]])
+    n_norm = len({normalize_claim_text(c) for c in ids})
+    n_id = len(set(ids.values()))
+    id_stable = bool(formula_ok and cross["ok"] and n_id == n_norm)
     neg_split = claim_id_for(normalize_claim_text("dropout 可以防止过拟合")) != \
         claim_id_for(normalize_claim_text("dropout 不能防止过拟合"))
     # 3) 冲突规则探针：同改述+不同数值 → contradicts；同数值 → replicates
@@ -58,7 +71,8 @@ def main() -> int:
 
     print(f"金标 {len(items)} 条（label_source={data.get('label_source', '')[:24]}…）")
     print(f"[极性] 缺失声明 {len(absence)} 条判 negative：{pol_ok}/{len(absence)}")
-    print(f"[ID]   确定性稳定：{id_stable} · 否定不合并：{neg_split}")
+    print(f"[ID]   成文口径重算：{formula_ok} · 跨进程一致：{cross['ok']} · "
+          f"不同归一文本不同 id：{n_id}/{n_norm} · 否定不合并：{neg_split}")
     print(f"[规则] 关系探针：{probe_ok}/{len(probe_pairs)}")
     report = {
         "time": __import__("time").strftime("%Y-%m-%d %H:%M:%S"),
@@ -66,6 +80,9 @@ def main() -> int:
         "label_source": data.get("label_source"),
         "polarity_absence_ok": [pol_ok, len(absence)],
         "id_stable": id_stable, "negation_split": neg_split,
+        "id_stable_detail": {"formula_ok": formula_ok, "cross_process_ok": cross["ok"],
+                             "cross_process_error": cross.get("error", ""),
+                             "n_ids": n_id, "n_distinct_norm_texts": n_norm},
         "rule_probe_ok": [probe_ok, len(probe_pairs)],
         "known_gaps": [
             ("方案核心验收「抽取 P/R≥0.85/0.80（100 条）」需答案→人工论断集标注轮，未做——"
@@ -80,6 +97,24 @@ def main() -> int:
                                           encoding="utf-8")
     print(f"已写出 {out / 'eval_claims.json'}")
     return 0
+
+
+def _cross_process_ids(claims: list[str]) -> dict:
+    """另起子进程重算前几条 ID，与本进程结果比对（稳定 ID 不得依赖进程内状态）。"""
+    from app.rag.claims.extract import claim_id_for, normalize_claim_text
+
+    code = ("import json,sys;sys.path.insert(0,sys.argv[1]);"
+            "from app.rag.claims.extract import claim_id_for,normalize_claim_text;"
+            "print(json.dumps([claim_id_for(normalize_claim_text(c))"
+            " for c in json.loads(sys.argv[2])]))")
+    proc = subprocess.run(
+        [sys.executable, "-X", "utf8", "-c", code, str(ROOT / "api"),
+         json.dumps(claims, ensure_ascii=False)],
+        capture_output=True, text=True, encoding="utf-8", cwd=str(ROOT / "api"), check=False)
+    if proc.returncode != 0:
+        return {"ok": False, "error": (proc.stderr or "")[-200:]}
+    got = json.loads(proc.stdout.strip().splitlines()[-1])
+    return {"ok": got == [claim_id_for(normalize_claim_text(c)) for c in claims]}
 
 
 def _parse():
