@@ -1,0 +1,2975 @@
+{
+ "name": "goldset_cell_anchor_holdout2",
+ "version": "v1",
+ "created": "2026-12-25",
+ "label_source": "模型标注（非人工）：维度与期望格由 deepseek-v4.1-flash 给出，期望格经 parse_md_table 在表格块正文上逐字校验",
+ "selection": "第二批：V7 通用机制补完并提交（ee2314b4）之后才构造。候选 = 数值密集且金标与第一批留出集（含标注被拒的 41 张）都没用到的表，按 sha1(paper_id:table_id) 排序后逐篇轮转取 32 张；标注未过校验的按序顺延。与金标同批论文（语料共 20 篇），独立性有限。 首测（代码冻结在 ee2314b4，标签 32 条全部成立）25/32；此后本集被用作第三个开发集，终值看 holdout3。",
+ "n_candidates": 91,
+ "n_papers": 14,
+ "rejected": [
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "table_id": "t7",
+   "answer": "{'dimension': 'BIGBIRD 的 TF 预测得分', 'row': 3, 'col': 1, 'cell_text': '96.1', 'reason': '该维度定位到 BIGBIRD 模型在 TF 列的染色质谱预测结果。'}"
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "table_id": "t4",
+   "answer": "{'dimension': 'Block-sparse 加速比', 'row': 2, 'col': 6, 'cell_text': '2.8×', 'reason': '该维度对应模型行 Block-sparse FLASHATTENTION 的 Speedup 指标，可唯一定位到该单元格。'}"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "table_id": "t3",
+   "answer": "{'dimension': 'GPT-2 M (LoRA) 的 BLEU', 'row': 6, 'col': 2, 'cell_text': '70.4±.1', 'reason': '该维度结合模型方法名与指标 BLEU，可唯一定位到 GPT-2 M (LoRA) 行的 BLEU 单元格。'}"
+  },
+  {
+   "paper_id": "p_57eb7647effa",
+   "table_id": "t7",
+   "answer": "{'dimension': 'ResNet152x2 Adam 的 ImageNet 准确率', 'row': 0, 'col': 3, 'cell_text': '84.97', 'reason': '该单元格对应 ImageNet 行与 ResNet152x2 的 Adam 列。'}"
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "table_id": "t19",
+   "answer": "{'dimension': 'BIGBIRD-Pegasus 的 BBC XSum R-1', 'row': 15, 'col': 1, 'cell_text': '47.12', 'reason': '最后一行 BIGBIRD-Pegasus 在第 1 列的 XSum R-1 数值为 47.12。'}"
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "table_id": "t18",
+   "answer": "{'dimension': 'Linformer 65536 序列长度耗时', 'row': 17, 'col': 10, 'cell_text': '35.40', 'reason': '表中仅下半组 Linformer 在 65536 列给出数值 35.40，可唯一定位该格。'}"
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "table_id": "t14",
+   "answer": "{'dimension': 'CoLA 的 ALBERT dropout', 'row': 0, 'col': 3, 'cell_text': '0', 'reason': '表中 CoLA 行的 ALBERT DR 列对应数值为 0。'}"
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "table_id": "t6",
+   "answer": "{'dimension': 'BERT-Base 的 SQuAD2.0 F1', 'row': 0, 'col': 3, 'cell_text': '76.30', 'reason': '该列是 SQuAD2.0 F1，该行模型为 BERT-Base，值唯一定位为 76.30。'}"
+  },
+  {
+   "paper_id": "p_eb4a1c1f12c6",
+   "table_id": "t3",
+   "answer": "{'dimension': 'nlnet 测试集 EM', 'row': 1, 'col': 3, 'cell_text': '74.2', 'reason': '该列是 Test EM，对应行是 nlnet 单模型系统。'}"
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "table_id": "t9",
+   "answer": "{'dimension': 'SAE 的 joint F1', 'row': 1, 'col': 2, 'cell_text': '71.4', 'reason': '该单元格对应 SAE 模型在 HotpotQA distractor 测试集上的 joint F1 分数。'}"
+  },
+  {
+   "paper_id": "p_eb4a1c1f12c6",
+   "table_id": "t6",
+   "answer": "{'dimension': '12层768的MNLI-m准确率', 'row': 3, 'col': 2, 'cell_text': '84.4', 'reason': '该行是12层、768隐藏层配置，第三列对应MNLI-m开发集准确率。'}"
+  }
+ ],
+ "items": [
+  {
+   "paper_id": "p_00771102f400",
+   "table_id": "t7",
+   "table_title": "Table 7: Summary of finetuning results on QA, coreference resolution, and document classification. Results are on\nthe de",
+   "table_number": 7,
+   "chunk_id": "c_0ea7eb290bc0",
+   "page": 7,
+   "c_head": [
+    "",
+    "QA",
+    "QA",
+    "QA",
+    "Coref.",
+    "Classification",
+    "Classification"
+   ],
+   "c_rows": [
+    [
+     "Model",
+     "WikiHop",
+     "TriviaQA",
+     "HotpotQA",
+     "OntoNotes",
+     "IMDB",
+     "Hyperpartisan"
+    ],
+    [
+     "RoBERTa-base",
+     "72.4",
+     "74.3",
+     "63.5",
+     "78.4",
+     "95.3",
+     "87.4"
+    ],
+    [
+     "Longformer-base",
+     "75.0",
+     "75.2",
+     "64.4",
+     "78.6",
+     "95.7",
+     "94.8"
+    ]
+   ],
+   "id": "ht01",
+   "dimension": "Longformer-base 在 IMDB 的分类准确率",
+   "row": 2,
+   "col": 5,
+   "cell_text": "95.7",
+   "headers": [
+    "",
+    "QA",
+    "QA",
+    "QA",
+    "Coref.",
+    "Classification",
+    "Classification"
+   ],
+   "n_rows": 3,
+   "n_cols": 7,
+   "reason": "该单元格位于 Longformer-base 行与 IMDB 分类列交叉处，表示其 IMDB 分类准确率。"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "table_id": "t6",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_72dfd110a14d",
+   "page": 9,
+   "c_head": [
+    "",
+    "Weight Type",
+    "r = 1",
+    "r = 2",
+    "r = 4",
+    "r =8",
+    "r = 64"
+   ],
+   "c_rows": [
+    [
+     "WikiSQL(±0.5%)",
+     "Wq",
+     "68.8",
+     "69.6",
+     "70.5",
+     "70.4",
+     "70.0"
+    ],
+    [
+     "WikiSQL(±0.5%)",
+     "Wq, Wv",
+     "73.4",
+     "73.3",
+     "73.7",
+     "73.8",
+     "73.5"
+    ],
+    [
+     "WikiSQL(±0.5%)",
+     "Wq, Wk, Wv, Wo",
+     "74.1",
+     "73.7",
+     "74.0",
+     "74.0",
+     "73.9"
+    ],
+    [
+     "MultiNLI (±0.1%)",
+     "W",
+     "90.7",
+     "90.9",
+     "91.1",
+     "90.7",
+     "90.7"
+    ],
+    [
+     "MultiNLI (±0.1%)",
+     "Wq, Wv",
+     "91.3",
+     "91.4",
+     "91.3",
+     "91.6",
+     "91.4"
+    ],
+    [
+     "MultiNLI (±0.1%)",
+     "Wq, Wk, Wv, Wo",
+     "91.2",
+     "91.7",
+     "91.7",
+     "91.5",
+     "91.4"
+    ]
+   ],
+   "id": "ht02",
+   "dimension": "WikiSQL Wq r=8得分",
+   "row": 0,
+   "col": 5,
+   "cell_text": "70.4",
+   "headers": [
+    "",
+    "Weight Type",
+    "r = 1",
+    "r = 2",
+    "r = 4",
+    "r =8",
+    "r = 64"
+   ],
+   "n_rows": 6,
+   "n_cols": 7,
+   "reason": "定位 WikiSQL 数据集、仅 Wq 权重、r=8 对应的单元格。"
+  },
+  {
+   "paper_id": "p_57eb7647effa",
+   "table_id": "t6",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_761e15c50add",
+   "page": 14,
+   "c_head": [
+    "name",
+    "Epochs",
+    "ImageNet",
+    "ImageNet ReaL",
+    "CIFAR-10",
+    "CIFAR-100",
+    "Pets",
+    "Flowers",
+    "exaFLOPs"
+   ],
+   "c_rows": [
+    [
+     "ViT-B/32",
+     "7",
+     "80.73",
+     "86.27",
+     "98.61",
+     "90.49",
+     "93.40",
+     "99.27",
+     "55"
+    ],
+    [
+     "ViT-B/16",
+     "7",
+     "84.15",
+     "88.85",
+     "99.00",
+     "91.87",
+     "95.80",
+     "99.56",
+     "224"
+    ],
+    [
+     "ViT-L/32",
+     "7",
+     "84.37",
+     "88.28",
+     "99.19",
+     "92.52",
+     "95.83",
+     "99.45",
+     "196"
+    ],
+    [
+     "ViT-L/16",
+     "7",
+     "86.30",
+     "89.43",
+     "99.38",
+     "93.46",
+     "96.81",
+     "99.66",
+     "783"
+    ],
+    [
+     "ViT-L/16",
+     "14",
+     "87.12",
+     "89.99",
+     "99.38",
+     "94.04",
+     "97.11",
+     "99.56",
+     "1567"
+    ],
+    [
+     "ViT-H/14",
+     "14",
+     "88.08",
+     "90.36",
+     "99.50",
+     "94.71",
+     "97.11",
+     "99.71",
+     "4262"
+    ],
+    [
+     "ResNet50x1",
+     "7",
+     "77.54",
+     "84.56",
+     "97.67",
+     "86.07",
+     "91.11",
+     "94.26",
+     "50"
+    ],
+    [
+     "ResNet50x2",
+     "7",
+     "82.12",
+     "87.94",
+     "98.29",
+     "89.20",
+     "93.43",
+     "97.02",
+     "199"
+    ],
+    [
+     "ResNet101x1",
+     "7",
+     "80.67",
+     "87.07",
+     "98.48",
+     "89.17",
+     "94.08",
+     "95.95",
+     "96"
+    ],
+    [
+     "ResNet152x1",
+     "7",
+     "81.88",
+     "87.96",
+     "98.82",
+     "90.22",
+     "94.17",
+     "96.94",
+     "141"
+    ],
+    [
+     "ResNet152x2",
+     "7",
+     "84.97",
+     "89.69",
+     "99.06",
+     "92.05",
+     "95.37",
+     "98.62",
+     "563"
+    ],
+    [
+     "ResNet152x2",
+     "14",
+     "85.56",
+     "89.89",
+     "99.24",
+     "91.92",
+     "95.75",
+     "98.75",
+     "1126"
+    ],
+    [
+     "ResNet200x3",
+     "14",
+     "87.22",
+     "90.15",
+     "99.34",
+     "93.53",
+     "96.32",
+     "99.04",
+     "3306"
+    ],
+    [
+     "R50x1+ViT-B/32",
+     "7",
+     "84.90",
+     "89.15",
+     "99.01",
+     "92.24",
+     "95.75",
+     "99.46",
+     "106"
+    ],
+    [
+     "R50x1+ViT-B/16",
+     "7",
+     "85.58",
+     "89.65",
+     "99.14",
+     "92.63",
+     "96.65",
+     "99.40",
+     "274"
+    ],
+    [
+     "R50x1+ViT-L/32",
+     "7",
+     "85.68",
+     "89.04",
+     "99.24",
+     "92.93",
+     "96.97",
+     "99.43",
+     "246"
+    ],
+    [
+     "R50x1+ViT-L/16",
+     "7",
+     "86.60",
+     "89.72",
+     "99.18",
+     "93.64",
+     "97.03",
+     "99.40",
+     "859"
+    ],
+    [
+     "R50x1+ViT-L/16",
+     "14",
+     "87.12",
+     "89.76",
+     "99.31",
+     "93.89",
+     "97.36",
+     "99.11",
+     "1668"
+    ]
+   ],
+   "id": "ht03",
+   "dimension": "ViT-H/14 ImageNet 准确率",
+   "row": 5,
+   "col": 2,
+   "cell_text": "88.08",
+   "headers": [
+    "name",
+    "Epochs",
+    "ImageNet",
+    "ImageNet ReaL",
+    "CIFAR-10",
+    "CIFAR-100",
+    "Pets",
+    "Flowers",
+    "exaFLOPs"
+   ],
+   "n_rows": 18,
+   "n_cols": 9,
+   "reason": "表中 ViT-H/14 行在 ImageNet 列对应的准确率值。"
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "table_id": "t8",
+   "table_title": "Table 8: Development set results on GLUE tasks for various configurations of RoBERTa.",
+   "table_number": 8,
+   "chunk_id": "c_5b27729ce14e",
+   "page": 12,
+   "c_head": [
+    "",
+    "MNLI",
+    "QNLI",
+    "QQP",
+    "RTE",
+    "SST",
+    "MRPC",
+    "CoLA",
+    "STS"
+   ],
+   "c_rows": [
+    [
+     "RoBERTaBAsE",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "+ all data + 500k steps",
+     "87.6",
+     "92.8",
+     "91.9",
+     "78.7",
+     "94.8",
+     "90.2",
+     "63.6",
+     "91.2"
+    ],
+    [
+     "RoBERTaLARGE",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "with BoOKs + WIKI",
+     "89.0",
+     "93.9",
+     "91.9",
+     "84.5",
+     "95.3",
+     "90.2",
+     "66.3",
+     "91.6"
+    ],
+    [
+     "+ additional data (83.2)",
+     "89.3",
+     "94.0",
+     "92.0",
+     "82.7",
+     "95.6",
+     "91.4",
+     "66.1",
+     "92.2"
+    ],
+    [
+     "+ pretrain longer 300k",
+     "90.0",
+     "94.5",
+     "92.2",
+     "83.3",
+     "96.1",
+     "91.1",
+     "67.4",
+     "92.3"
+    ],
+    [
+     "+ pretrain longer 500k",
+     "90.2",
+     "94.7",
+     "92.2",
+     "86.6",
+     "96.4",
+     "90.9",
+     "68.0",
+     "92.4"
+    ]
+   ],
+   "id": "ht04",
+   "dimension": "大模型长训500k步RTE",
+   "row": 6,
+   "col": 4,
+   "cell_text": "86.6",
+   "headers": [
+    "",
+    "MNLI",
+    "QNLI",
+    "QQP",
+    "RTE",
+    "SST",
+    "MRPC",
+    "CoLA",
+    "STS"
+   ],
+   "n_rows": 7,
+   "n_cols": 9,
+   "reason": "该维度对应 RoBERTaLARGE 的“+ pretrain longer 500k”配置在 RTE 开发集上的结果。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "table_id": "t11",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_98a12678a745",
+   "page": 32,
+   "c_head": [
+    "Mixing strategy",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "c_rows": [
+    [
+     "★ Baseline (pre-train/fine-tune)",
+     "83.28",
+     "19.24",
+     "80.88",
+     "71.36",
+     "26.98",
+     "39.82",
+     "27.65"
+    ],
+    [
+     "Equal",
+     "76.13",
+     "19.02",
+     "76.51",
+     "63.37",
+     "23.89",
+     "34.31",
+     "26.78"
+    ],
+    [
+     "Examples-proportional, K = 216",
+     "80.45",
+     "19.04",
+     "77.25",
+     "69.95",
+     "24.35",
+     "34.99",
+     "27.10"
+    ],
+    [
+     "Examples-proportional, K = 217",
+     "81.56",
+     "19.12",
+     "77.00",
+     "67.91",
+     "24.36",
+     "35.00",
+     "27.25"
+    ],
+    [
+     "Examples-proportional, K = 218",
+     "81.67",
+     "19.07",
+     "78.17",
+     "67.94",
+     "24.57",
+     "35.19",
+     "27.39"
+    ],
+    [
+     "Examples-proportional, K = 219",
+     "81.42",
+     "19.24",
+     "79.78",
+     "67.30",
+     "25.21",
+     "36.30",
+     "27.76"
+    ],
+    [
+     "Examples-proportional, K = 220",
+     "80.80",
+     "19.24",
+     "80.36",
+     "67.38",
+     "25.66",
+     "36.93",
+     "27.68"
+    ],
+    [
+     "Examples-proportional, K = 221",
+     "79.83",
+     "18.79",
+     "79.50",
+     "65.10",
+     "25.82",
+     "37.22",
+     "27.13"
+    ],
+    [
+     "Temperature-scaled, T = 2",
+     "81.90",
+     "19.28",
+     "79.42",
+     "69.92",
+     "25.42",
+     "36.72",
+     "27.20"
+    ],
+    [
+     "Temperature-scaled, T = 4",
+     "80.56",
+     "19.22",
+     "77.99",
+     "69.54",
+     "25.04",
+     "35.82",
+     "27.45"
+    ],
+    [
+     "Temperature-scaled, T = 8",
+     "77.21",
+     "19.10",
+     "77.14",
+     "66.07",
+     "24.55",
+     "35.35",
+     "27.17"
+    ]
+   ],
+   "id": "ht05",
+   "dimension": "T=2温度缩放的SGLUE得分",
+   "row": 8,
+   "col": 4,
+   "cell_text": "69.92",
+   "headers": [
+    "Mixing strategy",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 11,
+   "n_cols": 8,
+   "reason": "定位到 Temperature-scaled, T = 2 这一行在 SGLUE 列的取值。"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "table_id": "t13",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_cffccdd54971",
+   "page": 22,
+   "c_head": [
+    "Setting",
+    "CL",
+    "A1",
+    "A2",
+    "RI",
+    "RW"
+   ],
+   "c_rows": [
+    [
+     "GPT-3 Zero-shot",
+     "3.66",
+     "2.28",
+     "8.91",
+     "8.26",
+     "0.09"
+    ],
+    [
+     "GPT-3 One-shot",
+     "21.7",
+     "8.62",
+     "25.9",
+     "45.4",
+     "0.48"
+    ],
+    [
+     "GPT-3 Few-shot",
+     "37.9",
+     "15.1",
+     "39.7",
+     "67.2",
+     "0.44"
+    ]
+   ],
+   "id": "ht06",
+   "dimension": "GPT-3 Few-shot 的 RI",
+   "row": 2,
+   "col": 4,
+   "cell_text": "67.2",
+   "headers": [
+    "Setting",
+    "CL",
+    "A1",
+    "A2",
+    "RI",
+    "RW"
+   ],
+   "n_rows": 3,
+   "n_cols": 6,
+   "reason": "该维度同时指明 Few-shot 配置行与 RI 指标列，可唯一定位到对应单元格。"
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "table_id": "t10",
+   "table_title": "Table 10: State-of-the-art results on the SQuAD and RACE benchmarks.",
+   "table_number": 10,
+   "chunk_id": "c_48cd73f1a6bf",
+   "page": 9,
+   "c_head": [
+    "Models",
+    "",
+    "SQuAD1.1 dev SQuAD2.0 dev S",
+    "SQuAD2.0 test",
+    "t RACE test (Middle/High)"
+   ],
+   "c_rows": [
+    [
+     "Single model (from leaderboard as of Sept. 23, 2019)",
+     "Single model (from leaderboard as of Sept. 23, 2019)",
+     "Single model (from leaderboard as of Sept. 23, 2019)",
+     "Single model (from leaderboard as of Sept. 23, 2019)",
+     "Single model (from leaderboard as of Sept. 23, 2019)"
+    ],
+    [
+     "BERT-large",
+     "90.9/84.1",
+     "81.8/79.0",
+     "89.1/86.3",
+     "72.0 (76.6/70.1)"
+    ],
+    [
+     "XLNet",
+     "94.5/89.0",
+     "88.8/86.1",
+     "89.1/86.3",
+     "81.8 (85.5/80.2)"
+    ],
+    [
+     "RoBERTa",
+     "94.6/88.9",
+     "89.4/86.5",
+     "89.8/86.8",
+     "83.2 (86.5/81.3)"
+    ],
+    [
+     "UPM",
+     "-",
+     "-",
+     "89.9/87.2",
+     ""
+    ],
+    [
+     "XLNet + SG-Net Verifier++",
+     "",
+     "",
+     "90.1/87.2",
+     ""
+    ],
+    [
+     "ALBERT (1M)",
+     "94.8/89.2",
+     "89.9/87.2",
+     "-",
+     "86.0 (88.2/85.1)"
+    ],
+    [
+     "ALBERT (1.5M)",
+     "94.8/89.3",
+     "90.2/87.4",
+     "90.9/88.1",
+     "86.5 (89.0/85.5)"
+    ],
+    [
+     "Ensembles (from leaderboard as of Sept. 23, 2019)",
+     "Ensembles (from leaderboard as of Sept. 23, 2019)",
+     "Ensembles (from leaderboard as of Sept. 23, 2019)",
+     "Ensembles (from leaderboard as of Sept. 23, 2019)",
+     "Ensembles (from leaderboard as of Sept. 23, 2019)"
+    ],
+    [
+     "BERT-large",
+     "92.2/86.2",
+     "",
+     "",
+     ""
+    ],
+    [
+     "XLNet + SG-Net Verifier",
+     "-",
+     "",
+     "90.7/88.2",
+     ""
+    ],
+    [
+     "UPM",
+     "",
+     "",
+     "90.7/88.2",
+     ""
+    ],
+    [
+     "XLNet + DAAF + Verifier",
+     "",
+     "",
+     "90.9/88.6",
+     ""
+    ],
+    [
+     "DCMN+",
+     "",
+     "",
+     "",
+     "84.1 (88.5/82.3)"
+    ],
+    [
+     "ALBERT",
+     "95.5/90.1",
+     "91.4/88.9",
+     "92.2/89.7",
+     "89.4 (91.2/88.6)"
+    ]
+   ],
+   "id": "ht07",
+   "dimension": "ALBERT 1.5M RACE",
+   "row": 7,
+   "col": 4,
+   "cell_text": "86.5 (89.0/85.5)",
+   "headers": [
+    "Models",
+    "",
+    "SQuAD1.1 dev SQuAD2.0 dev S",
+    "SQuAD2.0 test",
+    "t RACE test (Middle/High)"
+   ],
+   "n_rows": 15,
+   "n_cols": 5,
+   "reason": "该行是 ALBERT (1.5M)，第 5 列对应 RACE 测试集成绩。"
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "table_id": "t5",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_fd4e7f40a657",
+   "page": 7,
+   "c_head": [
+    "Model",
+    "MNLI",
+    "QNLI",
+    "QQP",
+    "RTE",
+    "SST-2",
+    "MRPC",
+    "CoLA",
+    "STS-B",
+    "WNLI"
+   ],
+   "c_rows": [
+    [
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev",
+     "Single-task single models on dev"
+    ],
+    [
+     "BERT [2]",
+     "86.6/-",
+     "92.3",
+     "91.3",
+     "70.4",
+     "93.2",
+     "88.0",
+     "60.6",
+     "90.0",
+     ""
+    ],
+    [
+     "RoBERTa [21]",
+     "90.2/90.2",
+     "94.7",
+     "92.2",
+     "86.6",
+     "96.4",
+     "90.9",
+     "68.0",
+     "92.4",
+     ""
+    ],
+    [
+     "XLNet",
+     "90.8/90.8",
+     "94.9",
+     "92.3",
+     "85.9",
+     "97.0",
+     "90.8",
+     "69.0",
+     "92.5",
+     ""
+    ],
+    [
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)",
+     "Multi-task ensembles on test (from leaderboard as of Oct 28, 2019)"
+    ],
+    [
+     "MT-DNN* [20]",
+     "87.9/87.4",
+     "96.0",
+     "89.9",
+     "86.3",
+     "96.5",
+     "92.7",
+     "68.4",
+     "91.1",
+     "89.0"
+    ],
+    [
+     "RoBERTa* [21]",
+     "90.8/90.2",
+     "98.9",
+     "90.2",
+     "88.2",
+     "96.7",
+     "92.3",
+     "67.8",
+     "92.2",
+     "89.0"
+    ],
+    [
+     "XLNet*",
+     "90.9/90.9†",
+     "99.0†",
+     "90.4t",
+     "88.5",
+     "97.1t",
+     "92.9",
+     "70.2",
+     "93.0",
+     "92.5"
+    ]
+   ],
+   "id": "ht08",
+   "dimension": "XLNet单任务QNLI得分",
+   "row": 3,
+   "col": 2,
+   "cell_text": "94.9",
+   "headers": [
+    "Model",
+    "MNLI",
+    "QNLI",
+    "QQP",
+    "RTE",
+    "SST-2",
+    "MRPC",
+    "CoLA",
+    "STS-B",
+    "WNLI"
+   ],
+   "n_rows": 8,
+   "n_cols": 10,
+   "reason": "定位单任务模型 XLNet 在 QNLI 列上的开发集得分。"
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "table_id": "t4",
+   "table_title": "Table 4: Ablation study of the DeBERTa base model.",
+   "table_number": 4,
+   "chunk_id": "c_2dccded7041e",
+   "page": 7,
+   "c_head": [
+    "Model",
+    "MNLI-m/mm Acc",
+    "SQuAD v1.1 F1/EM",
+    "SQuAD v2.0 F1/EM",
+    "RACE Acc"
+   ],
+   "c_rows": [
+    [
+     "BERTbase Devlin et al. (2019) RoBERTabase Liu et al. (2019c)",
+     "84.3/84.7 84.7/-",
+     "88.5/81.0 90.6/-",
+     "76.3/73.7 79.7/-",
+     "65.0 65.6"
+    ],
+    [
+     "XLNetbase Yang et al. (2019) RoBERTa-ReImpbase",
+     "85.8/85.4 84.9/85.1",
+     "-1- 91.1/84.8",
+     "81.3/78.5 79.5/76.0",
+     "66.7 66.8"
+    ],
+    [
+     "DeBERTabase",
+     "86.3/86.2 86.1/86.1",
+     "92.1/86.1",
+     "82.5/79.3",
+     "71.7"
+    ],
+    [
+     "-EMD -C2P",
+     "85.9/85.7",
+     "91.8/85.8 91.6/85.8",
+     "81.3/78.0 81.3/78.3",
+     "70.3 69.3"
+    ],
+    [
+     "-P2C",
+     "86.0/85.8",
+     "91.7/85.7",
+     "80.8/77.6",
+     "69.6"
+    ],
+    [
+     "-(EMD+C2P)",
+     "85.8/85.9",
+     "91.5/85.3",
+     "80.3/77.2",
+     "68.1"
+    ],
+    [
+     "-(EMD+P2C)",
+     "85.8/85.8",
+     "91.3/85.1",
+     "80.2/77.1",
+     "68.5"
+    ]
+   ],
+   "id": "ht09",
+   "dimension": "-P2C 的 RACE Acc",
+   "row": 4,
+   "col": 4,
+   "cell_text": "69.6",
+   "headers": [
+    "Model",
+    "MNLI-m/mm Acc",
+    "SQuAD v1.1 F1/EM",
+    "SQuAD v2.0 F1/EM",
+    "RACE Acc"
+   ],
+   "n_rows": 7,
+   "n_cols": 5,
+   "reason": "该单元格对应消融变体 -P2C 在 RACE 准确率上的结果。"
+  },
+  {
+   "paper_id": "p_eb4a1c1f12c6",
+   "table_id": "t2",
+   "table_title": "Table 2: SQuAD 1.1 results. The BERT ensemble\nis7 \\mathbf { x }systems which use different pre-training check-\npoints an",
+   "table_number": 2,
+   "chunk_id": "c_2086d8ce3bb9",
+   "page": 6,
+   "c_head": [
+    "System",
+    "Dev EM F1",
+    "Test EM F1",
+    ""
+   ],
+   "c_rows": [
+    [
+     "Top Leaderboard Systems (Dec 10th, 2 Human - #1 Ensemble - nlnet #2 Ensemble - QANet",
+     "2018) 82.3 - -",
+     "91.2 86.0 91.7",
+     ""
+    ],
+    [
+     "Published BiDAF+ELMo (Single)",
+     "Published BiDAF+ELMo (Single)",
+     "Published BiDAF+ELMo (Single)",
+     ""
+    ],
+    [
+     "R.M. Reader (Ensemble)",
+     "85.6 81.2 87.9",
+     "- 82.3",
+     "85.8 88.5"
+    ],
+    [
+     "Ours",
+     "Ours",
+     "Ours",
+     ""
+    ],
+    [
+     "BERTBASE (Single)",
+     "80.8 88.5",
+     "",
+     ""
+    ],
+    [
+     "BERTLARGE (Single)",
+     "84.1",
+     "90.9",
+     "-"
+    ],
+    [
+     "BERTLARGE (Ensemble)",
+     "85.8 84.2",
+     "91.8 91.1",
+     "-"
+    ],
+    [
+     "BERTLARGE (Sgl.+TriviaQA) BERTLARGE (Ens.+TriviaQA)",
+     "86.2",
+     "85.1 92.2 87.4",
+     "91.8 93.2"
+    ]
+   ],
+   "id": "ht10",
+   "dimension": "BERTLARGE单模型测试EM",
+   "row": 5,
+   "col": 2,
+   "cell_text": "90.9",
+   "headers": [
+    "System",
+    "Dev EM F1",
+    "Test EM F1",
+    ""
+   ],
+   "n_rows": 8,
+   "n_cols": 4,
+   "reason": "该维度指向 BERTLARGE（Single）行的 Test EM F1 列单元格。"
+  },
+  {
+   "paper_id": "p_f33df402c407",
+   "table_id": "t3",
+   "table_title": "Table 3: Memory and time complexity of Transformer variants. We writed _ { m o d e l }andd _ { f f }for model\ndepth and ",
+   "table_number": 3,
+   "chunk_id": "c_e3a133f77fc7",
+   "page": 6,
+   "c_head": [
+    "Model Type",
+    "Memory Complexity",
+    "Time Complexity"
+   ],
+   "c_rows": [
+    [
+     "Transformer",
+     "max(bld f f , bnh2)n",
+     "(bldf f + bnhl2)nl"
+    ],
+    [
+     "Reversible Transformer",
+     "max(bldf f , bnh2)",
+     "(bnhldf f + bnhi2)n1"
+    ],
+    [
+     "Chunked Reversible Transformer",
+     "max(bldmodel, bnh2)",
+     "(bhdf f + bnh2)n"
+    ],
+    [
+     "LSH Transformer",
+     "max(bldf f , bnhlnrc)n1",
+     "(bldf f + bnhnrlc)n1"
+    ],
+    [
+     "Reformer",
+     "max(bldmodel, bnhlnrc)",
+     "(bldf f + bnhnrlc)n1"
+    ]
+   ],
+   "id": "ht11",
+   "dimension": "Reformer 内存复杂度",
+   "row": 4,
+   "col": 1,
+   "cell_text": "max(bldmodel, bnhlnrc)",
+   "headers": [
+    "Model Type",
+    "Memory Complexity",
+    "Time Complexity"
+   ],
+   "n_rows": 5,
+   "n_cols": 3,
+   "reason": "Reformer 行对应内存复杂度列的值。"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "table_id": "t5",
+   "table_title": "Table 5. Development set results for MNLI, QQP, SQuAD 1.1 and SQuAD 2.0 and test set results for RACE. The trained token",
+   "table_number": 5,
+   "chunk_id": "c_ddce9d79c576",
+   "page": 7,
+   "c_head": [
+    "Model",
+    "trained tokens ratio",
+    "MNLI m/mm accuracy (dev set)",
+    "QQP accuracy (dev set)",
+    "SQuAD 1.1 F1 / EM (dev set)",
+    "SQuAD 2.0 F1/EM (dev set)",
+    "RACE m/h accuracy (test set)"
+   ],
+   "c_rows": [
+    [
+     "RoBERTa (Liu et al., 2019b)",
+     "2",
+     "90.2 / 90.2",
+     "92.2",
+     "94.6 / 88.9",
+     "89.4 / 86.5",
+     "83.2 (86.5 / 81.8)"
+    ],
+    [
+     "ALBERT (Lan et al., 2019)cd",
+     "3",
+     "90.8",
+     "92.2",
+     "94.8 /89.3",
+     "90.2 / 87.4",
+     "86.5 (89.0 / 85.5)"
+    ],
+    [
+     "XLNet (Yang et al., 2019)",
+     "2",
+     "90.8 / 90.8",
+     "92.3",
+     "95.1 / 89.7",
+     "90.6 / 87.9",
+     "85.4 (88.6 /84.0)"
+    ],
+    [
+     "Megatron-336M",
+     "1",
+     "89.7 / 90.0",
+     "92.3",
+     "94.2 / 88.0",
+     "88.1 / 84.8",
+     "83.0 (86.9 / 81.5)"
+    ],
+    [
+     "Megatron-1.3B",
+     "1",
+     "90.9 / 91.0",
+     "92.6",
+     "94.9 / 89.1",
+     "90.2 /87.1",
+     "87.3 (90.4 / 86.1)"
+    ],
+    [
+     "Megatron-3.9B",
+     "1",
+     "91.4 / 91.4",
+     "92.7",
+     "95.5 / 90.0",
+     "91.2 / 88.5",
+     "89.5 (91.8 / 88.6)"
+    ],
+    [
+     "ALBERT ensemble (Lan et al., 2019) Megatron-3.9B ensemble",
+     "ALBERT ensemble (Lan et al., 2019) Megatron-3.9B ensemble",
+     "ALBERT ensemble (Lan et al., 2019) Megatron-3.9B ensemble",
+     "",
+     "95.5 / 90.1 95.8 / 90.5",
+     "91.4 / 88.9 91.7 / 89.0",
+     "89.4 (91.2 / 88.6) 90.9 (93.1 / 90.0)"
+    ]
+   ],
+   "id": "ht12",
+   "dimension": "Megatron-3.9B 的 RACE 测试集准确率",
+   "row": 5,
+   "col": 6,
+   "cell_text": "89.5 (91.8 / 88.6)",
+   "headers": [
+    "Model",
+    "trained tokens ratio",
+    "MNLI m/mm accuracy (dev set)",
+    "QQP accuracy (dev set)",
+    "SQuAD 1.1 F1 / EM (dev set)",
+    "SQuAD 2.0 F1/EM (dev set)",
+    "RACE m/h accuracy (test set)"
+   ],
+   "n_rows": 7,
+   "n_cols": 7,
+   "reason": "Megatron-3.9B 行对应 RACE m/h accuracy（测试集）列，表中给出 89.5 (91.8 / 88.6)。"
+  },
+  {
+   "paper_id": "p_00771102f400",
+   "table_id": "t5",
+   "table_title": "Table 5: MLM BPC for RoBERTa and various pre-\ntrained Longformer configurations.",
+   "table_number": 5,
+   "chunk_id": "c_edd3e0981811",
+   "page": 5,
+   "c_head": [
+    "Model",
+    "base",
+    "large"
+   ],
+   "c_rows": [
+    [
+     "RoBERTa (seqlen: 512)",
+     "1.846",
+     "1.496"
+    ],
+    [
+     "Longformer (seqlen: 4,096)",
+     "10.299",
+     "8.738"
+    ],
+    [
+     "+ copy position embeddings",
+     "1.957",
+     "1.597"
+    ],
+    [
+     "+ 2K gradient updates",
+     "1.753",
+     "1.414"
+    ],
+    [
+     "+ 65K gradient updates",
+     "1.705",
+     "1.358"
+    ],
+    [
+     "Longformer (train extra pos. embed. only)",
+     "1.850",
+     "1.504"
+    ]
+   ],
+   "id": "ht13",
+   "dimension": "Longformer 4K base MLM BPC",
+   "row": 1,
+   "col": 1,
+   "cell_text": "10.299",
+   "headers": [
+    "Model",
+    "base",
+    "large"
+   ],
+   "n_rows": 6,
+   "n_cols": 3,
+   "reason": "对应 Longformer（seqlen: 4,096）行的 base 列 MLM BPC 值。"
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "table_id": "t10",
+   "table_title": "Table 10: Hyperparameters for finetuning RoBERTaLARGE on RACE, SQuAD and GLUE.",
+   "table_number": 10,
+   "chunk_id": "c_f4509d24b6a2",
+   "page": 12,
+   "c_head": [
+    "Hyperparam",
+    "RACE",
+    "SQuAD",
+    "GLUE"
+   ],
+   "c_rows": [
+    [
+     "Learning Rate",
+     "1e-5",
+     "1.5e-5",
+     "{1e-5, 2e-5, 3e-5}"
+    ],
+    [
+     "Batch Size",
+     "16",
+     "48",
+     "{16, 32}"
+    ],
+    [
+     "Weight Decay",
+     "0.1",
+     "0.01",
+     "0.1"
+    ],
+    [
+     "Max Epochs",
+     "4",
+     "2",
+     "10"
+    ],
+    [
+     "Learning Rate Decay",
+     "Linear",
+     "Linear",
+     "Linear"
+    ],
+    [
+     "Warmup ratio",
+     "0.06",
+     "0.06",
+     "0.06"
+    ]
+   ],
+   "id": "ht14",
+   "dimension": "GLUE 微调学习率",
+   "row": 0,
+   "col": 3,
+   "cell_text": "{1e-5, 2e-5, 3e-5}",
+   "headers": [
+    "Hyperparam",
+    "RACE",
+    "SQuAD",
+    "GLUE"
+   ],
+   "n_rows": 6,
+   "n_cols": 4,
+   "reason": "GLUE 列的学习率取值，位于 Learning Rate 行。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "table_id": "t13",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_ed234fbce03b",
+   "page": 34,
+   "c_head": [
+    "Scaling strategy",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "c_rows": [
+    [
+     "★ Baseline",
+     "83.28",
+     "19.24",
+     "80.88",
+     "71.36",
+     "26.98",
+     "39.82",
+     "27.65"
+    ],
+    [
+     "1× size, 4× training steps",
+     "85.33",
+     "19.33",
+     "82.45",
+     "74.72",
+     "27.08",
+     "40.66",
+     "27.93"
+    ],
+    [
+     "1× size, 4× batch size",
+     "84.60",
+     "19.42",
+     "82.52",
+     "74.64",
+     "27.07",
+     "40.60",
+     "27.84"
+    ],
+    [
+     "2× size, 2× training steps",
+     "86.18",
+     "19.66",
+     "84.18",
+     "77.18",
+     "27.52",
+     "41.03",
+     "28.19"
+    ],
+    [
+     "4× size, 1× training steps",
+     "85.91",
+     "19.73",
+     "83.86",
+     "78.04",
+     "27.47",
+     "40.71",
+     "28.10"
+    ],
+    [
+     "4× ensembled",
+     "84.77",
+     "20.10",
+     "83.09",
+     "71.74",
+     "28.05",
+     "40.53",
+     "28.57"
+    ],
+    [
+     "4× ensembled, ine-tune only",
+     "84.05",
+     "19.57",
+     "82.36",
+     "71.55",
+     "27.55",
+     "40.22",
+     "28.09"
+    ]
+   ],
+   "id": "ht15",
+   "dimension": "4× size 1× steps 的 GLUE",
+   "row": 4,
+   "col": 1,
+   "cell_text": "85.91",
+   "headers": [
+    "Scaling strategy",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 7,
+   "n_cols": 8,
+   "reason": "定位到 4× size、1× training steps 这一配置在 GLUE 列的得分。"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "table_id": "t10",
+   "table_title": "Table 3.7: Results on reading comprehension tasks. All scores are F1 except results for RACE which report accuracy.\n^ a ",
+   "table_number": 3,
+   "chunk_id": "c_b148a8f0c250",
+   "page": 17,
+   "c_head": [
+    "Setting",
+    "CoQA",
+    "DROP",
+    "QuAC",
+    "SQuADv2",
+    "RACE-h",
+    "RACE-m"
+   ],
+   "c_rows": [
+    [
+     "Fine-tuned SOTA",
+     "90.7a",
+     "89.1b",
+     "74.4c",
+     "93.0d",
+     "90.0e",
+     "93.1e"
+    ],
+    [
+     "GPT-3 Zero-Shot",
+     "81.5",
+     "23.6",
+     "41.5",
+     "59.5",
+     "45.5",
+     "58.4"
+    ],
+    [
+     "GPT-3 One-Shot",
+     "84.0",
+     "34.3",
+     "43.3",
+     "65.4",
+     "45.9",
+     "57.4"
+    ],
+    [
+     "GPT-3 Few-Shot",
+     "85.0",
+     "36.5",
+     "44.3",
+     "69.8",
+     "46.8",
+     "58.1"
+    ]
+   ],
+   "id": "ht16",
+   "dimension": "Few-Shot DROP F1",
+   "row": 3,
+   "col": 2,
+   "cell_text": "36.5",
+   "headers": [
+    "Setting",
+    "CoQA",
+    "DROP",
+    "QuAC",
+    "SQuADv2",
+    "RACE-h",
+    "RACE-m"
+   ],
+   "n_rows": 4,
+   "n_cols": 7,
+   "reason": "GPT-3 Few-Shot 行、DROP 列的 F1 分数为 36.5。"
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "table_id": "t13",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_494450bb86ea",
+   "page": 18,
+   "c_head": [
+    "Model",
+    "Parameters",
+    "MNLI-m/mm Acc",
+    "SQuAD v1.1 F1/EM",
+    "SQuAD v2.0 F1/EM"
+   ],
+   "c_rows": [
+    [
+     "RoBERTa-ReImpbase",
+     "120M",
+     "84.9/85.1",
+     "91.1/84.8",
+     "79.5/76.0"
+    ],
+    [
+     "DeBERTabase",
+     "134M",
+     "86.3/86.2",
+     "92.1/86.1",
+     "82.5/79.3"
+    ],
+    [
+     "+ ShareProjection",
+     "120M",
+     "86.3/86.3",
+     "92.2/86.2",
+     "82.3/79.5"
+    ],
+    [
+     "+ Conv",
+     "122M",
+     "86.3/86.5",
+     "92.5/86.4",
+     "82.5/79.7"
+    ],
+    [
+     "+ 128k Vocab",
+     "190M",
+     "86.7/86.9",
+     "93.1/86.8",
+     "83.0/80.1"
+    ]
+   ],
+   "id": "ht17",
+   "dimension": "ShareProjection 参数量",
+   "row": 2,
+   "col": 1,
+   "cell_text": "120M",
+   "headers": [
+    "Model",
+    "Parameters",
+    "MNLI-m/mm Acc",
+    "SQuAD v1.1 F1/EM",
+    "SQuAD v2.0 F1/EM"
+   ],
+   "n_rows": 5,
+   "n_cols": 5,
+   "reason": "第 3 行 + ShareProjection 模型在 Parameters 列的取值。"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "table_id": "t3",
+   "table_title": "Table 3. Zero-shot results. SOTA are from (Khandelwal et al.,\n2019) for Wikitext103 and (Radford et al., 2019) for LAMBA",
+   "table_number": 3,
+   "chunk_id": "c_ee9cc4247ff3",
+   "page": 6,
+   "c_head": [
+    "Model",
+    "Wikitext103 Perplexity ↓",
+    "LAMBADA Accuracy ↑"
+   ],
+   "c_rows": [
+    [
+     "355M",
+     "19.31",
+     "45.18%"
+    ],
+    [
+     "2.5B",
+     "12.76",
+     "61.73%"
+    ],
+    [
+     "8.3B",
+     "10.81",
+     "66.51%"
+    ],
+    [
+     "Previous SOTA",
+     "15.79",
+     "63.24%"
+    ]
+   ],
+   "id": "ht18",
+   "dimension": "8.3B 模型 Wikitext103 困惑度",
+   "row": 2,
+   "col": 1,
+   "cell_text": "10.81",
+   "headers": [
+    "Model",
+    "Wikitext103 Perplexity ↓",
+    "LAMBADA Accuracy ↑"
+   ],
+   "n_rows": 4,
+   "n_cols": 3,
+   "reason": "表中第 3 个数据行为 8.3B 模型，第 2 列是 Wikitext103 Perplexity，对应单元格为 10.81。"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "table_id": "t10",
+   "table_title": "Table 11: The hyperparameters for GPT-2 LoRA on E2E, WebNLG and DART.",
+   "table_number": 11,
+   "chunk_id": "c_923da9603564",
+   "page": 19,
+   "c_head": [
+    "Dataset",
+    "E2E",
+    "WebNLG",
+    "DART"
+   ],
+   "c_rows": [
+    [
+     "Optimizer",
+     "",
+     "Training AdamW",
+     "0.0"
+    ],
+    [
+     "Weight Decay Dropout Prob Batch Size # Epoch Warmup Steps Learning Rate Schedule Label Smooth Learning Rate",
+     "0.01 0.1 0.1",
+     "0.01 0.1 8 5 500 Linear 0.1 0.0002",
+     "0.0 0.0"
+    ],
+    [
+     "Adaptation LoRA α",
+     "",
+     "rq = rv = 4 32",
+     ""
+    ],
+    [
+     "Beam Size Length Penalty no repeat ngram size",
+     "0.9",
+     "Inference 10 0.8 4",
+     "0.8"
+    ]
+   ],
+   "id": "ht19",
+   "dimension": "WebNLG 优化器",
+   "row": 0,
+   "col": 2,
+   "cell_text": "Training AdamW",
+   "headers": [
+    "Dataset",
+    "E2E",
+    "WebNLG",
+    "DART"
+   ],
+   "n_rows": 4,
+   "n_cols": 4,
+   "reason": "定位 WebNLG 列 Optimizer 行的优化器配置值。"
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "table_id": "t10",
+   "table_title": "Table 10: MLM performance on held-out set.",
+   "table_number": 10,
+   "chunk_id": "c_9772c7631011",
+   "page": 32,
+   "c_head": [
+    "Model",
+    "Base",
+    "Large"
+   ],
+   "c_rows": [
+    [
+     "RoBERTa (sqln: 512)",
+     "1.846",
+     "1.496"
+    ],
+    [
+     "Longformer (sqln: 4096)",
+     "1.705",
+     "1.358"
+    ],
+    [
+     "BIGBIRD-ITC (sqln: 4096)",
+     "1.678",
+     "1.456"
+    ],
+    [
+     "BIGBIRD-ETC (sqln: 4096)",
+     "1.611",
+     "1.274"
+    ]
+   ],
+   "id": "ht20",
+   "dimension": "ETC Large MLM 得分",
+   "row": 3,
+   "col": 2,
+   "cell_text": "1.274",
+   "headers": [
+    "Model",
+    "Base",
+    "Large"
+   ],
+   "n_rows": 4,
+   "n_cols": 3,
+   "reason": "BIGBIRD-ETC 行在 Large 列的 MLM 保留集结果为 1.274。"
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "table_id": "t6",
+   "table_title": "Table 6: Results on SQuAD.\\daggerindicates results that de-\npend on additional external training data. RoBERTa\nuses only",
+   "table_number": 6,
+   "chunk_id": "c_658c808ffdc4",
+   "page": 8,
+   "c_head": [
+    "Model",
+    "SQuAD 1.1 EM F1",
+    "SQuAD 2.0 EM",
+    "F1"
+   ],
+   "c_rows": [
+    [
+     "Single models on dev, 1",
+     "",
+     ", w/o data augmentation",
+     ""
+    ],
+    [
+     "BERTLARGE",
+     "84.1 90.9",
+     "79.0",
+     "81.8 88.8"
+    ],
+    [
+     "XLNetLARGE RoBERTa",
+     "89.0 94.5 88.9 94.6",
+     "86.1 86.5",
+     "89.4"
+    ],
+    [
+     "Single models on test (as of July 25, 2019)",
+     "",
+     "",
+     ""
+    ],
+    [
+     "XLNetLARGE",
+     "",
+     "86.3↑",
+     "89.1†"
+    ],
+    [
+     "RoBERTa",
+     "",
+     "86.8",
+     "89.8"
+    ],
+    [
+     "XLNet + SG-Net Verifi er",
+     "",
+     "87.0t",
+     "89.9†"
+    ]
+   ],
+   "id": "ht21",
+   "dimension": "RoBERTa 的 2.0 EM",
+   "row": 5,
+   "col": 2,
+   "cell_text": "86.8",
+   "headers": [
+    "Model",
+    "SQuAD 1.1 EM F1",
+    "SQuAD 2.0 EM",
+    "F1"
+   ],
+   "n_rows": 7,
+   "n_cols": 4,
+   "reason": "该维度指向 RoBERTa 在 SQuAD 2.0 EM 列的结果，可唯一定位到 86.8。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "table_id": "t15",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_def3f753b91a",
+   "page": 40,
+   "c_head": [
+    "Model",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "c_rows": [
+    [
+     "★ Baseline",
+     "83.28",
+     "19.24",
+     "80.88",
+     "71.36",
+     "26.98",
+     "39.82",
+     "27.65"
+    ],
+    [
+     "Baseline-1T",
+     "84.80",
+     "19.62",
+     "83.01",
+     "73.90",
+     "27.46",
+     "40.30",
+     "28.34"
+    ],
+    [
+     "T5-Base",
+     "85.97",
+     "20.90",
+     "85.44",
+     "75.64",
+     "28.37",
+     "41.37",
+     "28.98"
+    ]
+   ],
+   "id": "ht22",
+   "dimension": "T5-Base 的 CNNDM 成绩",
+   "row": 2,
+   "col": 2,
+   "cell_text": "20.90",
+   "headers": [
+    "Model",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 3,
+   "n_cols": 8,
+   "reason": "表行 T5-Base、表列 CNNDM 交叉处即为该模型的 CNNDM 分数。"
+  },
+  {
+   "paper_id": "p_9387136178c3",
+   "table_id": "t8",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_b88aaa84a3c8",
+   "page": 15,
+   "c_head": [
+    "Setting",
+    "Winograd",
+    "Winogrande (XL)"
+   ],
+   "c_rows": [
+    [
+     "Fine-tuned SOTA",
+     "90.1a",
+     "84.6b"
+    ],
+    [
+     "GPT-3 Zero-Shot",
+     "88.3*",
+     "70.2"
+    ],
+    [
+     "GPT-3 One-Shot",
+     "89.7*",
+     "73.2"
+    ],
+    [
+     "GPT-3 Few-Shot",
+     "88.6*",
+     "77.7"
+    ]
+   ],
+   "id": "ht23",
+   "dimension": "GPT-3 Few-Shot Winogrande 得分",
+   "row": 3,
+   "col": 2,
+   "cell_text": "77.7",
+   "headers": [
+    "Setting",
+    "Winograd",
+    "Winogrande (XL)"
+   ],
+   "n_rows": 4,
+   "n_cols": 3,
+   "reason": "该格对应 GPT-3 Few-Shot 行在 Winogrande (XL) 列的分数，行与列唯一确定此单元格。"
+  },
+  {
+   "paper_id": "p_94db928f9476",
+   "table_id": "t5",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_c7abdcde163b",
+   "page": 7,
+   "c_head": [
+    "Model implementations",
+    "Context length",
+    "OpenWebText (ppl)",
+    "Training time (speedup)"
+   ],
+   "c_rows": [
+    [
+     "GPT-2 small - Megatron-LM",
+     "1k",
+     "18.2",
+     "4.7 days (1.0×)"
+    ],
+    [
+     "GPT-2 small - FLAsHATTENTIoN",
+     "1k",
+     "18.2",
+     "2.7 days (1.7×)"
+    ],
+    [
+     "GPT-2 small - FLAsHATTENTION",
+     "2k",
+     "17.6",
+     "3.0 days (1.6×)"
+    ],
+    [
+     "GPT-2 small - FLAsHArTENTioN",
+     "4k",
+     "17.5",
+     "3.6 days (1.3×)"
+    ]
+   ],
+   "id": "ht24",
+   "dimension": "Megatron-LM 训练时间",
+   "row": 0,
+   "col": 3,
+   "cell_text": "4.7 days (1.0×)",
+   "headers": [
+    "Model implementations",
+    "Context length",
+    "OpenWebText (ppl)",
+    "Training time (speedup)"
+   ],
+   "n_rows": 4,
+   "n_cols": 4,
+   "reason": "该维度指明 Megatron-LM 实现的训练时间，可唯一定位到第0行第3列。"
+  },
+  {
+   "paper_id": "p_cc0c091c450b",
+   "table_id": "t2",
+   "table_title": "Table 2: Dev set results for models pretrained over BOOKCORPUS and Wikipedia for1 2 5 \\mathrm { k }steps.\nHere and every",
+   "table_number": 2,
+   "chunk_id": "c_41e437d99955",
+   "page": 6,
+   "c_head": [
+    "Model",
+    "Model",
+    "Parameters",
+    "SQuAD1.1",
+    "SQuAD2.0",
+    "MNLI",
+    "SST-2",
+    "RACE",
+    "Avg",
+    "Speedup"
+   ],
+   "c_rows": [
+    [
+     "BERT",
+     "base",
+     "108M",
+     "90.4/83.2",
+     "80.4/77.6",
+     "84.5",
+     "92.8",
+     "68.2",
+     "82.3",
+     "4.7x"
+    ],
+    [
+     "BERT",
+     "large",
+     "334M",
+     "92.2/85.5",
+     "85.0/82.2",
+     "86.6",
+     "93.0",
+     "73.9",
+     "85.2",
+     "1.0"
+    ],
+    [
+     "ALBERT",
+     "base",
+     "12M",
+     "89.3/82.3",
+     "80.0/77.1",
+     "81.6",
+     "90.3",
+     "64.0",
+     "80.1",
+     "5.6x"
+    ],
+    [
+     "ALBERT",
+     "large",
+     "18M",
+     "90.6/83.9",
+     "82.3/79.4",
+     "83.5",
+     "91.7",
+     "68.5",
+     "82.4",
+     "1.7x"
+    ],
+    [
+     "ALBERT",
+     "xlarge",
+     "60M",
+     "92.5/86.1",
+     "86.1/83.1",
+     "86.4",
+     "92.4",
+     "74.8",
+     "85.5",
+     "0.6x"
+    ],
+    [
+     "ALBERT",
+     "xxlarge",
+     "235M",
+     "94.1/88.3",
+     "88.1/85.1",
+     "88.0",
+     "95.2",
+     "82.3",
+     "88.7",
+     "0.3x"
+    ]
+   ],
+   "id": "ht25",
+   "dimension": "xxlarge 的参数量",
+   "row": 5,
+   "col": 2,
+   "cell_text": "235M",
+   "headers": [
+    "Model",
+    "Model",
+    "Parameters",
+    "SQuAD1.1",
+    "SQuAD2.0",
+    "MNLI",
+    "SST-2",
+    "RACE",
+    "Avg",
+    "Speedup"
+   ],
+   "n_rows": 6,
+   "n_cols": 10,
+   "reason": "表中 xxlarge 仅对应 ALBERT xxlarge 行，参数量列为 235M。"
+  },
+  {
+   "paper_id": "p_cc1c5d1b12b0",
+   "table_id": "t8",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_766f293eec8f",
+   "page": 13,
+   "c_head": [
+    "Hparam",
+    "RACE",
+    "SQuAD",
+    "MNLI",
+    "Yelp-5"
+   ],
+   "c_rows": [
+    [
+     "Dropout",
+     "",
+     "0.1",
+     "0.1",
+     ""
+    ],
+    [
+     "Attention dropout",
+     "",
+     "0.1",
+     "0.1",
+     ""
+    ],
+    [
+     "Max sequence length",
+     "512",
+     "512",
+     "128",
+     "512"
+    ],
+    [
+     "Batch size",
+     "32",
+     "48",
+     "128",
+     "128"
+    ],
+    [
+     "Learning rate",
+     "2e-5",
+     "3e-5",
+     "2e-5",
+     "1e-5"
+    ],
+    [
+     "Number of steps",
+     "12K",
+     "8K linear",
+     "10K",
+     "10K"
+    ],
+    [
+     "Learning rate decay",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Weight decay",
+     "",
+     "0.01",
+     "",
+     ""
+    ],
+    [
+     "Adam epsilon",
+     "1e-6",
+     "1e-6",
+     "1e-6",
+     "1e-6"
+    ],
+    [
+     "Layer-wise lr decay",
+     "1.0",
+     "0.75",
+     "1.0",
+     "1.0"
+    ]
+   ],
+   "id": "ht26",
+   "dimension": "SQuAD 批次大小",
+   "row": 3,
+   "col": 2,
+   "cell_text": "48",
+   "headers": [
+    "Hparam",
+    "RACE",
+    "SQuAD",
+    "MNLI",
+    "Yelp-5"
+   ],
+   "n_rows": 10,
+   "n_cols": 5,
+   "reason": "该行是 Batch size，SQuAD 列对应的取值为 48。"
+  },
+  {
+   "paper_id": "p_e8177ae1ece9",
+   "table_id": "t15",
+   "table_title": "Table 15: Comparison of different variants of DeBERTa models on MNLI and SQuAD 2.0.",
+   "table_number": 15,
+   "chunk_id": "c_de3123998724",
+   "page": 22,
+   "c_head": [
+    "Model",
+    "MNLI(m/mm Acc)",
+    "SQuAD v2.0 (F1/EM)"
+   ],
+   "c_rows": [
+    [
+     "BERT RT Dsmal",
+     "88.2/87.9",
+     "82.9/80.4"
+    ],
+    [
+     "BERTbase",
+     "84.3/84.7",
+     "76.3/73.7"
+    ],
+    [
+     "RoBERTabase",
+     "87.6/-",
+     "83.7/80.5"
+    ],
+    [
+     "ELECTRAbase",
+     "88.8/-",
+     "83.3/80.5"
+    ],
+    [
+     "DeBERTabase",
+     "88.8/88.5",
+     "86.2/83.1"
+    ],
+    [
+     "DeBERTaRT Dbase",
+     "90.6/90.8",
+     "88.4/85.4"
+    ],
+    [
+     "BERTlarge",
+     "86.6/-",
+     "81.8/79.0"
+    ],
+    [
+     "RoBERTalarge",
+     "90.2/90.2",
+     "89.4/86.5"
+    ],
+    [
+     "ELECTRAlarge",
+     "90.9/-",
+     "90.6/88.0"
+    ],
+    [
+     "DeBERTalarge",
+     "91.1/91.1",
+     "90.7/88.0"
+    ],
+    [
+     "DeBERTaRT Diarge",
+     "92.0/91.9",
+     "91.5/89.0"
+    ],
+    [
+     "DeBERTa1.5B",
+     "91.7/91.9",
+     "92.2/89.7"
+    ]
+   ],
+   "id": "ht27",
+   "dimension": "DeBERTa1.5B 的 SQuAD v2.0 结果",
+   "row": 11,
+   "col": 2,
+   "cell_text": "92.2/89.7",
+   "headers": [
+    "Model",
+    "MNLI(m/mm Acc)",
+    "SQuAD v2.0 (F1/EM)"
+   ],
+   "n_rows": 12,
+   "n_cols": 3,
+   "reason": "定位到 DeBERTa1.5B 行在 SQuAD v2.0 列的 F1/EM 单元格。"
+  },
+  {
+   "paper_id": "p_fc5094c7c36b",
+   "table_id": "t6",
+   "table_title": "Table 6. Hyperparameters for finetuning BERT model on down-\nstream tasks.",
+   "table_number": 6,
+   "chunk_id": "c_87693ddc8530",
+   "page": 10,
+   "c_head": [
+    "Task",
+    "Model",
+    "Batchsize",
+    "Learningrate",
+    "Trainingepochs"
+   ],
+   "c_rows": [
+    [
+     "MNLI",
+     "336M1.3B3.8B",
+     "128",
+     "1e-5",
+     "10"
+    ],
+    [
+     "QQP",
+     "336M1.3B3.8B",
+     "128128256",
+     "5e-53e-54e-5",
+     "12"
+    ],
+    [
+     "SQUAD 1.1",
+     "336M1.3B3.8B",
+     "644848",
+     "3e-53e-51e-5",
+     "2"
+    ],
+    [
+     "SQUAD 2.0",
+     "336M1.3B3.8B",
+     "486448",
+     "3e-53e-51e-5",
+     "2"
+    ],
+    [
+     "RACE",
+     "336M1.3B3.8B",
+     "321632",
+     "2e-51e-52e-5",
+     "3"
+    ]
+   ],
+   "id": "ht28",
+   "dimension": "QQP 微调训练轮数",
+   "row": 1,
+   "col": 4,
+   "cell_text": "12",
+   "headers": [
+    "Task",
+    "Model",
+    "Batchsize",
+    "Learningrate",
+    "Trainingepochs"
+   ],
+   "n_rows": 5,
+   "n_cols": 5,
+   "reason": "QQP 这一行 Trainingepochs 列对应单元格为 12。"
+  },
+  {
+   "paper_id": "p_4b97031c9294",
+   "table_id": "t16",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_afcc8989119d",
+   "page": 23,
+   "c_head": [
+    "Hyperparameters",
+    "Adaptation",
+    "MNLI-100",
+    "MNLI-1k",
+    "MNLI-10K",
+    "MNLI-392K"
+   ],
+   "c_rows": [
+    [
+     "Optimizer Warmup Tokens",
+     "",
+     "AdamW 250,000",
+     "AdamW 250,000",
+     "AdamW 250,000",
+     "AdamW 250,000"
+    ],
+    [
+     "LR Schedule Batch Size",
+     "",
+     "Linear",
+     "Linear",
+     "Linear",
+     "Linear"
+    ],
+    [
+     "",
+     "",
+     "20",
+     "20",
+     "100",
+     "128"
+    ],
+    [
+     "# Epoch",
+     "",
+     "40",
+     "40",
+     "4",
+     "2"
+    ],
+    [
+     "",
+     "FineTune",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Learning Rate",
+     "PrefixEmbed PrefixLayer",
+     "2.00E-04 2.00E-04",
+     "2.00E-04 2.00E-04",
+     "2.00E-04 2.00E-04",
+     "2.00E-04 2.00E-04"
+    ],
+    [
+     "",
+     "LoRA",
+     "5.00E-05 5.00E-05",
+     "5.00E-05 5.00E-05",
+     "5.00E-05 5.00E-05",
+     "5.00E-05 5.00E-05"
+    ],
+    [
+     "",
+     "",
+     "2.00E-4",
+     "2.00E-4",
+     "2.00E-4",
+     "2.00E-4"
+    ],
+    [
+     "",
+     "PrefixEmbed lp",
+     "32 64",
+     "32 64",
+     "32 64",
+     "32 64"
+    ],
+    [
+     "Adaptation- Specific",
+     "PrefixEmbed Li",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "8",
+     "8",
+     "8",
+     "8"
+    ],
+    [
+     "",
+     "PrefixTune LoRA",
+     "p = li = 8",
+     "p = li = 8",
+     "p = li = 8",
+     "p = li = 8"
+    ]
+   ],
+   "id": "ht29",
+   "dimension": "MNLI-392K 的批大小",
+   "row": 2,
+   "col": 5,
+   "cell_text": "128",
+   "headers": [
+    "Hyperparameters",
+    "Adaptation",
+    "MNLI-100",
+    "MNLI-1k",
+    "MNLI-10K",
+    "MNLI-392K"
+   ],
+   "n_rows": 12,
+   "n_cols": 6,
+   "reason": "该单元格位于 MNLI-392K 列、Batch Size 对应行，值为 128。"
+  },
+  {
+   "paper_id": "p_5b5eeecf4c8a",
+   "table_id": "t20",
+   "table_title": "",
+   "table_number": null,
+   "chunk_id": "c_0cd1fc2aa303",
+   "page": 40,
+   "c_head": [
+    "Parameter",
+    "Pretraining",
+    "Promoter Region",
+    "Chromatin-Profi le"
+   ],
+   "c_rows": [
+    [
+     "Block length, b",
+     "64",
+     "64",
+     "64"
+    ],
+    [
+     "Global token location",
+     "ITC",
+     "ITC",
+     "ITC"
+    ],
+    [
+     "# of global token, g",
+     "2×b",
+     "2×b",
+     "2×b"
+    ],
+    [
+     "Window length, w",
+     "3×b",
+     "3×b",
+     "3×b"
+    ],
+    [
+     "# of random token, r",
+     "3×b",
+     "3×b",
+     "3×b"
+    ],
+    [
+     "Max. Sequence Length",
+     "4096",
+     "4096",
+     "4096"
+    ],
+    [
+     "# of heads",
+     "12",
+     "12",
+     "12"
+    ],
+    [
+     "# of hidden layers",
+     "12",
+     "12",
+     "12"
+    ],
+    [
+     "Hidden layer size",
+     "768",
+     "768",
+     "768"
+    ],
+    [
+     "Batch Size",
+     "256",
+     "256",
+     "256"
+    ],
+    [
+     "Vocab Size",
+     "32000",
+     "32000",
+     "32000"
+    ],
+    [
+     "Loss",
+     "MLM+NSP",
+     "BCE",
+     "919 x +ve upweighted BCE"
+    ],
+    [
+     "Dropout prob",
+     "0.1",
+     "0.1",
+     "0.1"
+    ],
+    [
+     "Optimizer",
+     "Adam",
+     "Adam",
+     "Adam"
+    ],
+    [
+     "Learning rate",
+     "0.0001",
+     "0.0001",
+     "0.0001"
+    ],
+    [
+     "# of steps",
+     "1000000",
+     "711",
+     "500000"
+    ],
+    [
+     "Compute Resources",
+     "8 ×8 TPUv3",
+     "8 × 8 TPUv3",
+     "8 × 8 TPUv3"
+    ]
+   ],
+   "id": "ht30",
+   "dimension": "Promoter Region 训练步数",
+   "row": 15,
+   "col": 2,
+   "cell_text": "711",
+   "headers": [
+    "Parameter",
+    "Pretraining",
+    "Promoter Region",
+    "Chromatin-Profi le"
+   ],
+   "n_rows": 17,
+   "n_cols": 4,
+   "reason": "该维度定位到“# of steps”行、Promoter Region 列的单元格。"
+  },
+  {
+   "paper_id": "p_62cbcc27247e",
+   "table_id": "t9",
+   "table_title": "Table 9: Hyperparameters for pretraining RoBERTaLARGE and RoBERTaBASE .",
+   "table_number": 9,
+   "chunk_id": "c_dde26a833cbc",
+   "page": 12,
+   "c_head": [
+    "Hyperparam",
+    "RoBERTaLARGE",
+    "RoBERTaBAsE"
+   ],
+   "c_rows": [
+    [
+     "Number of Layers",
+     "24",
+     "12"
+    ],
+    [
+     "Hidden size",
+     "1024",
+     "768"
+    ],
+    [
+     "FFN inner hidden size",
+     "4096",
+     "3072"
+    ],
+    [
+     "Attention heads",
+     "16",
+     "12"
+    ],
+    [
+     "Attention head size",
+     "64",
+     "64"
+    ],
+    [
+     "Dropout",
+     "0.1",
+     "0.1"
+    ],
+    [
+     "Attention Dropout",
+     "0.1",
+     "0.1"
+    ],
+    [
+     "Warmup Steps",
+     "30k",
+     "24k"
+    ],
+    [
+     "Peak Learning Rate",
+     "4e-4",
+     "6e-4"
+    ],
+    [
+     "Batch Size",
+     "8k",
+     "8k"
+    ],
+    [
+     "Weight Decay",
+     "0.01",
+     "0.01"
+    ],
+    [
+     "Max Steps",
+     "500k",
+     "500k"
+    ],
+    [
+     "Learning Rate Decay",
+     "Linear",
+     "Linear"
+    ],
+    [
+     "Adam ∈",
+     "1e-6",
+     "1e-6"
+    ],
+    [
+     "Adam β1",
+     "0.9",
+     "0.9"
+    ],
+    [
+     "Adam β2",
+     "0.98",
+     "0.98"
+    ],
+    [
+     "Gradient Clipping",
+     "0.0",
+     "0.0"
+    ]
+   ],
+   "id": "ht31",
+   "dimension": "RoBERTaBASE 峰值学习率",
+   "row": 8,
+   "col": 2,
+   "cell_text": "6e-4",
+   "headers": [
+    "Hyperparam",
+    "RoBERTaLARGE",
+    "RoBERTaBAsE"
+   ],
+   "n_rows": 17,
+   "n_cols": 3,
+   "reason": "该单元格位于 Peak Learning Rate 行、RoBERTaBASE 列，给出其预训练峰值学习率。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "table_id": "t10",
+   "table_title": "Table 10: Comparison of different alternative fine-tuning methods that only update a subset\nof the model’s parameters. F",
+   "table_number": 10,
+   "chunk_id": "c_f3ef11d3ad22",
+   "page": 29,
+   "c_head": [
+    "Fine-tuning method",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "c_rows": [
+    [
+     "★ All parameters",
+     "83.28",
+     "19.24",
+     "80.88",
+     "71.36",
+     "26.98",
+     "39.82",
+     "27.65"
+    ],
+    [
+     "Adapter layers, d = 32",
+     "80.52",
+     "15.08",
+     "79.32",
+     "60.40",
+     "13.84",
+     "17.88",
+     "15.54"
+    ],
+    [
+     "Adapter layers, d = 128",
+     "81.51",
+     "16.62",
+     "79.47",
+     "63.03",
+     "19.83",
+     "27.50",
+     "22.63"
+    ],
+    [
+     "Adapter layers, d = 512",
+     "81.54",
+     "17.78",
+     "79.18",
+     "64.30",
+     "23.45",
+     "33.98",
+     "25.81"
+    ],
+    [
+     "Adapter layers, d = 2048",
+     "81.51",
+     "16.62",
+     "79.47",
+     "63.03",
+     "19.83",
+     "27.50",
+     "22.63"
+    ],
+    [
+     "Gradual unfreezing",
+     "82.50",
+     "18.95",
+     "79.17",
+     "70.79",
+     "26.71",
+     "39.02",
+     "26.93"
+    ]
+   ],
+   "id": "ht32",
+   "dimension": "d=128 适配器的 CNNDM",
+   "row": 2,
+   "col": 2,
+   "cell_text": "16.62",
+   "headers": [
+    "Fine-tuning method",
+    "GLUE",
+    "CNNDM",
+    "SQuAD",
+    "SGLUE",
+    "EnDe",
+    "EnFr",
+    "EnRo"
+   ],
+   "n_rows": 6,
+   "n_cols": 8,
+   "reason": "定位 Adapter layers d=128 行的 CNNDM 列。"
+  }
+ ]
+}

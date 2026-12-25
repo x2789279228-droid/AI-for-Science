@@ -467,4 +467,33 @@ def test_cell_terms_after_holdout_additions():
     assert "efficiency" in _cell_terms("缩放效率")
     assert "mask" in _cell_terms("Large 模型掩码比例")
     assert "ensemble" in _row_terms("集成 RoBERTa 的 RTE 准确率")
+    assert "batch" in _cell_terms("SQuAD 批次大小")
     assert [t.lower() for t in _cell_terms("RoBERTa 的 RTE 准确率")] == ["roberta", "rte", "accuracy", "acc"]
+
+
+# ---- V7（修复二轮·第二批留出集之后，最后一轮）：单个数字的列 / 行标签的内部部分 / 相邻两词拼接 ----
+
+
+def test_find_cell_single_digit_column_token():
+    """维度里单个数字（'r=8'）只认表头里整个 token 是它的列，不做子串（'r = 64' 里没有 8）。"""
+    lr = ("[表格 t22 · 2 · Table 22 · §C]\n"
+          "|  | Weight Type | r = 1 | r = 8 | r = 64 |\n|---|---|---|---|---|\n"
+          "| WikiSQL | Wq | 68.8 | 70.4 | 70.0 |\n| MultiNLI | Wq | 90.7 | 90.7 | 90.7 |")
+    loc = _locate(lr, "MultiNLI 的 r=8 得分")
+    assert loc is not None and loc[:3] == (1, 3, "90.7"), loc
+
+
+def test_find_cell_subject_matches_label_parts_and_word_pairs():
+    """主体词是行标签里连字符后的部分（'ETC' 对 'BIGBIRD-ETC'，不能误中 BIGBIRD-ITC）；
+    多词主体词对相邻两词的拼接（'learning rate' 对 'Peak Learning Rate'）。"""
+    big = ("[表格 t23 · 2 · Table 23 · §D]\n"
+           "| Model | Base | Large |\n|---|---|---|\n"
+           "| RoBERTa | 1.846 | 1.496 |\n| BIGBIRD-ITC | 1.678 | 1.456 |\n| BIGBIRD-ETC | 1.611 | 1.274 |")
+    loc = _locate(big, "ETC Large MLM 得分")
+    assert loc is not None and loc[:3] == (2, 2, "1.274"), loc
+    hp = ("[表格 t24 · 2 · Table 24 · §E]\n"
+          "| Hyper-param | Base | Large |\n|---|---|---|\n"
+          "| Warmup Steps | 24k | 30k |\n| Peak Learning Rate | 6e-4 | 4e-4 |\n"
+          "| Learning Rate Decay | Linear | Linear |")
+    loc = _locate(hp, "Large 的学习率")
+    assert loc is not None and loc[:3] == (1, 2, "4e-4"), loc

@@ -70,7 +70,7 @@ _CELL_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("轮数", "训练轮数", "轮次"), ["epoch", "epochs"]),
     (("隐藏层", "隐藏维度"), ["hidden"]),
     (("自注意力",), ["self-attention", "self attention"]),
-    (("批大小",), ["batch"]),
+    (("批大小", "批次大小", "批尺寸"), ["batch"]),
     (("速度", "加速比"), ["speedup", "speed"]),
     (("损失",), ["loss"]),
     (("平均得分", "总分", "综合得分", "平均分"), ["avg", "average", "score", "overall"]),

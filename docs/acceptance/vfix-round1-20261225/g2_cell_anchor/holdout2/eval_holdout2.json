@@ -1,0 +1,744 @@
+{
+ "code": {
+  "new": "工作区（第三轮：单个数字的列 / 行标签内部部分 / 相邻两词拼接 / 批次大小同义词）",
+  "old": "修复一轮的 find_cell 与同义词表（819429dc / aff54a9c^）"
+ },
+ "n": 32,
+ "n_papers": 14,
+ "new_exact": 29,
+ "old_exact": 4,
+ "new_exact_excl_flagged": 29,
+ "old_exact_excl_flagged": 4,
+ "n_excl_flagged": 32,
+ "new_located": 32,
+ "old_located": 32,
+ "new_text_ok": 29,
+ "history": {
+  "frozen_code_ee2314b4": {
+   "exact": 25,
+   "n": 32,
+   "located": 32,
+   "wrong_ids": [
+    "ht02",
+    "ht04",
+    "ht05",
+    "ht15",
+    "ht20",
+    "ht26",
+    "ht31"
+   ],
+   "note": "代码冻结在 ee2314b4、看任何预测之前建集并盲审标签（32 条全部成立），测得的无偏数字"
+  },
+  "note": "此后这批条目被当作第三个开发集（单个数字的列 / 行标签内部部分 / 相邻两词拼接 / 批次大小同义词），现在的 29/32 已不是无偏数字；终值看 holdout3。"
+ },
+ "label_review": "ZCode 会话在跑预测之前逐条盲审（未看预测）；模型，非人工",
+ "flagged_labels": {
+  "ht29": "标签成立；Batch Size 的行标签并进了上一行首格（LR Schedule Batch Size）"
+ },
+ "rows": [
+  {
+   "id": "ht01",
+   "dimension": "Longformer-base 在 IMDB 的分类准确率",
+   "paper_id": "p_00771102f400",
+   "expected": [
+    2,
+    5
+   ],
+   "cell_text": "95.7",
+   "new": [
+    2,
+    5
+   ],
+   "old": [
+    0,
+    5
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht02",
+   "dimension": "WikiSQL Wq r=8得分",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    0,
+    5
+   ],
+   "cell_text": "70.4",
+   "new": [
+    0,
+    5
+   ],
+   "old": [
+    0,
+    5
+   ],
+   "new_ok": true,
+   "old_ok": true,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht03",
+   "dimension": "ViT-H/14 ImageNet 准确率",
+   "paper_id": "p_57eb7647effa",
+   "expected": [
+    5,
+    2
+   ],
+   "cell_text": "88.08",
+   "new": [
+    5,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht04",
+   "dimension": "大模型长训500k步RTE",
+   "paper_id": "p_62cbcc27247e",
+   "expected": [
+    6,
+    4
+   ],
+   "cell_text": "86.6",
+   "new": [
+    1,
+    4
+   ],
+   "old": [
+    1,
+    4
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht05",
+   "dimension": "T=2温度缩放的SGLUE得分",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    8,
+    4
+   ],
+   "cell_text": "69.92",
+   "new": [
+    0,
+    4
+   ],
+   "old": [
+    0,
+    4
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht06",
+   "dimension": "GPT-3 Few-shot 的 RI",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    2,
+    4
+   ],
+   "cell_text": "67.2",
+   "new": [
+    2,
+    4
+   ],
+   "old": [
+    0,
+    0
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht07",
+   "dimension": "ALBERT 1.5M RACE",
+   "paper_id": "p_cc0c091c450b",
+   "expected": [
+    7,
+    4
+   ],
+   "cell_text": "86.5 (89.0/85.5)",
+   "new": [
+    7,
+    4
+   ],
+   "old": [
+    0,
+    4
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht08",
+   "dimension": "XLNet单任务QNLI得分",
+   "paper_id": "p_cc1c5d1b12b0",
+   "expected": [
+    3,
+    2
+   ],
+   "cell_text": "94.9",
+   "new": [
+    3,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht09",
+   "dimension": "-P2C 的 RACE Acc",
+   "paper_id": "p_e8177ae1ece9",
+   "expected": [
+    4,
+    4
+   ],
+   "cell_text": "69.6",
+   "new": [
+    4,
+    4
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht10",
+   "dimension": "BERTLARGE单模型测试EM",
+   "paper_id": "p_eb4a1c1f12c6",
+   "expected": [
+    5,
+    2
+   ],
+   "cell_text": "90.9",
+   "new": [
+    5,
+    2
+   ],
+   "old": [
+    5,
+    0
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht11",
+   "dimension": "Reformer 内存复杂度",
+   "paper_id": "p_f33df402c407",
+   "expected": [
+    4,
+    1
+   ],
+   "cell_text": "max(bldmodel, bnhlnrc)",
+   "new": [
+    4,
+    1
+   ],
+   "old": [
+    4,
+    0
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht12",
+   "dimension": "Megatron-3.9B 的 RACE 测试集准确率",
+   "paper_id": "p_fc5094c7c36b",
+   "expected": [
+    5,
+    6
+   ],
+   "cell_text": "89.5 (91.8 / 88.6)",
+   "new": [
+    5,
+    6
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht13",
+   "dimension": "Longformer 4K base MLM BPC",
+   "paper_id": "p_00771102f400",
+   "expected": [
+    1,
+    1
+   ],
+   "cell_text": "10.299",
+   "new": [
+    1,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht14",
+   "dimension": "GLUE 微调学习率",
+   "paper_id": "p_62cbcc27247e",
+   "expected": [
+    0,
+    3
+   ],
+   "cell_text": "{1e-5, 2e-5, 3e-5}",
+   "new": [
+    0,
+    3
+   ],
+   "old": [
+    0,
+    3
+   ],
+   "new_ok": true,
+   "old_ok": true,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht15",
+   "dimension": "4× size 1× steps 的 GLUE",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    4,
+    1
+   ],
+   "cell_text": "85.91",
+   "new": [
+    1,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": false,
+   "old_ok": false,
+   "new_text_ok": false,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht16",
+   "dimension": "Few-Shot DROP F1",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    3,
+    2
+   ],
+   "cell_text": "36.5",
+   "new": [
+    3,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht17",
+   "dimension": "ShareProjection 参数量",
+   "paper_id": "p_e8177ae1ece9",
+   "expected": [
+    2,
+    1
+   ],
+   "cell_text": "120M",
+   "new": [
+    2,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht18",
+   "dimension": "8.3B 模型 Wikitext103 困惑度",
+   "paper_id": "p_fc5094c7c36b",
+   "expected": [
+    2,
+    1
+   ],
+   "cell_text": "10.81",
+   "new": [
+    2,
+    1
+   ],
+   "old": [
+    0,
+    1
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht19",
+   "dimension": "WebNLG 优化器",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    0,
+    2
+   ],
+   "cell_text": "Training AdamW",
+   "new": [
+    0,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": true,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht20",
+   "dimension": "ETC Large MLM 得分",
+   "paper_id": "p_5b5eeecf4c8a",
+   "expected": [
+    3,
+    2
+   ],
+   "cell_text": "1.274",
+   "new": [
+    3,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht21",
+   "dimension": "RoBERTa 的 2.0 EM",
+   "paper_id": "p_62cbcc27247e",
+   "expected": [
+    5,
+    2
+   ],
+   "cell_text": "86.8",
+   "new": [
+    5,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht22",
+   "dimension": "T5-Base 的 CNNDM 成绩",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    2,
+    2
+   ],
+   "cell_text": "20.90",
+   "new": [
+    2,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht23",
+   "dimension": "GPT-3 Few-Shot Winogrande 得分",
+   "paper_id": "p_9387136178c3",
+   "expected": [
+    3,
+    2
+   ],
+   "cell_text": "77.7",
+   "new": [
+    3,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht24",
+   "dimension": "Megatron-LM 训练时间",
+   "paper_id": "p_94db928f9476",
+   "expected": [
+    0,
+    3
+   ],
+   "cell_text": "4.7 days (1.0×)",
+   "new": [
+    0,
+    3
+   ],
+   "old": [
+    0,
+    3
+   ],
+   "new_ok": true,
+   "old_ok": true,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht25",
+   "dimension": "xxlarge 的参数量",
+   "paper_id": "p_cc0c091c450b",
+   "expected": [
+    5,
+    2
+   ],
+   "cell_text": "235M",
+   "new": [
+    5,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht26",
+   "dimension": "SQuAD 批次大小",
+   "paper_id": "p_cc1c5d1b12b0",
+   "expected": [
+    3,
+    2
+   ],
+   "cell_text": "48",
+   "new": [
+    3,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht27",
+   "dimension": "DeBERTa1.5B 的 SQuAD v2.0 结果",
+   "paper_id": "p_e8177ae1ece9",
+   "expected": [
+    11,
+    2
+   ],
+   "cell_text": "92.2/89.7",
+   "new": [
+    11,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht28",
+   "dimension": "QQP 微调训练轮数",
+   "paper_id": "p_fc5094c7c36b",
+   "expected": [
+    1,
+    4
+   ],
+   "cell_text": "12",
+   "new": [
+    1,
+    4
+   ],
+   "old": [
+    1,
+    0
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht29",
+   "dimension": "MNLI-392K 的批大小",
+   "paper_id": "p_4b97031c9294",
+   "expected": [
+    2,
+    5
+   ],
+   "cell_text": "128",
+   "new": [
+    2,
+    5
+   ],
+   "old": [
+    0,
+    5
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立；Batch Size 的行标签并进了上一行首格（LR Schedule Batch Size）"
+  },
+  {
+   "id": "ht30",
+   "dimension": "Promoter Region 训练步数",
+   "paper_id": "p_5b5eeecf4c8a",
+   "expected": [
+    15,
+    2
+   ],
+   "cell_text": "711",
+   "new": [
+    15,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht31",
+   "dimension": "RoBERTaBASE 峰值学习率",
+   "paper_id": "p_62cbcc27247e",
+   "expected": [
+    8,
+    2
+   ],
+   "cell_text": "6e-4",
+   "new": [
+    8,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  },
+  {
+   "id": "ht32",
+   "dimension": "d=128 适配器的 CNNDM",
+   "paper_id": "p_726220983df7",
+   "expected": [
+    2,
+    2
+   ],
+   "cell_text": "16.62",
+   "new": [
+    2,
+    2
+   ],
+   "old": [
+    0,
+    2
+   ],
+   "new_ok": true,
+   "old_ok": false,
+   "new_text_ok": true,
+   "label_review": "标签成立"
+  }
+ ]
+}

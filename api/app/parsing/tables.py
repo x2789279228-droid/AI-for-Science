@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import itertools
 import re
 from html.parser import HTMLParser
 
@@ -301,10 +302,13 @@ def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int
     scored: list[tuple[int, int, int, int, list[str]]] = []
     for ci, h in enumerate(header_texts):
         hl, hn = h.lower(), _norm_cell(h)
+        htoks = {_norm_cell(x) for x in _cell_tokens(h)}
         hit = []
         for t in terms:
             tn = _norm_cell(t)
-            if (len(t) >= 2 and t in hl) or (len(tn) >= 3 and tn in hn):
+            # 单个数字只认表头里的整个 token（'r =8'、'8192' 这类列），不做子串
+            if ((len(t) >= 2 and t in hl) or (len(tn) >= 3 and tn in hn)
+                    or (len(tn) == 1 and tn.isdigit() and tn in htoks)):
                 hit.append(t)
         if hit:
             scored.append((len(set(hit)), int(any(_norm_cell(t) == hn for t in hit)),
@@ -354,23 +358,38 @@ def _subject_terms(aspect: str, chosen_headers: list[str],
     return list(out.items())
 
 
-def _cell_subject_score(cell: str, subject: list[tuple[str, str]], aspect_norm: str) -> int:
-    """这一格与主体词的匹配分 → {主体词: 分}：token 归一后相等、或整格归一后等于主体词记 2 分；
+_TOKEN_PART_RE = re.compile(r"[-_+/.\s]+")
+
+
+def _cell_forms(cell: str) -> list[str]:
+    """一格里可以拿来和主体词比的归一串：每个 token、token 内部按 - _ / + . 拆开的部分
+    （'BIGBIRD-ETC' 的 ETC）、相邻两词拼接（'Peak Learning Rate' 的 learningrate）。"""
+    toks = _cell_tokens(cell)
+    forms = [_norm_cell(t) for t in toks]
+    forms += [_norm_cell(p) for t in toks for p in _TOKEN_PART_RE.split(t) if p]
+    forms += [_norm_cell(a + b) for a, b in itertools.pairwise(toks)]
+    return [f for f in forms if len(f) >= 2]
+
+
+def _cell_subject_score(cell: str, subject: list[tuple[str, str]], aspect_norm: str) -> dict[str, int]:
+    """这一格与主体词的匹配分 → {主体词: 分}：token 归一后算相等（见 _tok_eq）记 2 分；
     数字对得上（「8.3B」对格内「8.3」）记 1 分；整格文本是维度的一部分（'R + W'）另记 1 分。"""
     per_q: dict[str, int] = {}
     cn = _norm_cell(cell)
     if len(aspect_norm) >= 3 and len(cn) >= 2 and cn in aspect_norm:
         per_q["_whole_"] = 1
+    if not subject:
+        return per_q
+    forms = [cn] + _cell_forms(cell)
     for q, q_stem in subject:
-        if _tok_eq(cn, q):        # 'Learning Rates' 对 'learning rate'
+        if any(_tok_eq(f, q) for f in forms):      # 'Learning Rates' 对 'learning rate'
             per_q[q] = 2
     for tok in _cell_tokens(cell):
-        tn = _norm_cell(tok)
         m = _NUMERIC_STEM_RE.match(tok)
+        if not m:
+            continue
         for q, q_stem in subject:
-            if _tok_eq(tn, q):
-                per_q[q] = max(per_q.get(q, 0), 2)
-            elif q_stem and m and float(m.group(0)) == float(q_stem):
+            if q_stem and float(m.group(0)) == float(q_stem):
                 per_q[q] = max(per_q.get(q, 0), 1)
     return per_q
 
