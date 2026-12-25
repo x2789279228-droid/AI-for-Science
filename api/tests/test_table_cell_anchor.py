@@ -141,6 +141,25 @@ def test_strip_header_without_closing_bracket_removes_all_header():
     assert body.startswith("| A | B |")
 
 
+def test_strip_keeps_text_without_synthetic_header():
+    """没有 [表格 合成头的文本不是「头 + 表」形态：只删「上文：」行，其余原样保留。
+    这个函数也服务证据文本（verify._support_evidence_text）——无 | 行时不能剥成空串，
+    表前的说明文字也不能丢（F2 初版这两处都退化了，同旧实现保持一致）。"""
+    no_table = "Table 3: caption only\nsecond line"
+    assert strip_table_prefix(no_table) == no_table
+    noted = "Note: values in ms.\n| a | b |\n|---|---|\n| 1 | 2 |"
+    assert strip_table_prefix(noted) == noted
+    assert strip_table_prefix("上文：x\n| a |\n|---|---|\n| 1 |") == "| a |\n|---|---|\n| 1 |"
+    assert strip_table_prefix("") == ""
+
+
+def test_strip_header_after_leading_blank_lines():
+    """调用方用 lstrip().startswith("[表格") 判断是否走这里——前导空行不算「没有头」。"""
+    body = strip_table_prefix("\n\n" + MULTILINE_TABLE)
+    assert "[表格" not in body and "Table 3:" not in body
+    assert body.startswith("|  | dmodel N |")
+
+
 def test_cell_terms_chinese_dimension_matches_table_header():
     from app.agents.tools.impls import _aspect_terms, _cell_terms
     terms = _cell_terms("参数量")

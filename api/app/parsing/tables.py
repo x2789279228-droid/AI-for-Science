@@ -120,25 +120,26 @@ def strip_table_prefix(text: str) -> str:
     - 首行以 `[表格` 开头时，在头部区域里找**最后一个含 `]` 的行**，删到该行为止；
       没有任何一行含 `]` 就删掉全部头部行；
     - 再删掉所有以 `上文：` 开头的行。
-    单行表头行为与旧实现一致；`[表格` 前导空白由 lstrip 兼容。"""
+    没有 `[表格` 头的文本不是「头 + 表」的合成形态：逐行只删「上文：」行，其余原样保留
+    （同旧实现）——这个函数也服务证据文本，不能把无 `|` 行的文本剥成空串，表前的
+    说明文字也不能丢。单行表头行为与旧实现一致；`[表格` 前的空白行由首个非空行判断。"""
     lines = str(text or "").splitlines()
     start = len(lines)
     for i, ln in enumerate(lines):
-        stripped = ln.lstrip()
-        if stripped.startswith(("|", "上文：")):
+        if ln.lstrip().startswith(("|", "上文：")):
             start = i
             break
     header = lines[:start]
     body = lines[start:]
-    if header and header[0].lstrip().startswith("[表格"):
+    first = next((ln for ln in header if ln.strip()), "")
+    if first.lstrip().startswith("[表格"):
         last_close = None
         for i, ln in enumerate(header):
             if "]" in ln:
                 last_close = i
-        if last_close is not None:
-            body = header[last_close + 1:] + body
-        else:
-            body = header[len(header):] + body
+        body = header[(last_close + 1 if last_close is not None else len(header)):] + body
+    else:
+        body = header + body
     out = [l for l in body
            if l.strip() and not l.lstrip().startswith("上文：")]
     return "\n".join(out)
