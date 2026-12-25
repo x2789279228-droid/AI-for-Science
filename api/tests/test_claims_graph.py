@@ -190,7 +190,7 @@ def test_claim_id_for_raw_text_polarity():
     assert a != b
 
 
-# ---- F1 保守冲突规则（模板相同 + 单数值位不同）----
+# ---- F1 保守冲突规则（模板相同 + 单数值位不同）；修复二轮放宽：内容词框架 ----
 
 def test_conservative_conflict_rejections():
     pairs = [
@@ -202,8 +202,6 @@ def test_conservative_conflict_rejections():
         ("embedding 64 得到 10M", "embedding 128 得到 12M"),
         # 数值等价（百分号换算）
         ("模型达到 88.55% 准确率", "模型达到 0.8855 准确率"),
-        # 改了措辞（模板不同）→ 不产 contradicts
-        ("模型在 ImageNet 上达到 88.55% 的准确率", "模型在 ImageNet 上的准确率为 90.10%"),
         # 极性不同
         ("该方法降低误差 5%", "该方法未降低误差 8%"),
         # 版本/型号差异（数字紧贴字母留在模板）
@@ -235,10 +233,12 @@ def test_conservative_conflict_paraphrase_same_number_replicates():
     b = "模型在 ImageNet 上达到 88.55% 准确率"
     rel = rule_relation(a, b)
     assert rel is not None and rel["relation"] == "replicates"
-    # sim_conflict 参数保留但不再开启旧宽松口径：改述模板不同 → 不判 contradicts
-    rel_old = rule_relation("模型在 ImageNet 上的准确率为 10%",
-                            "模型在 ImageNet 上准确率达到 20%", sim_conflict=0.70)
-    assert not (rel_old and rel_old["relation"] == "contradicts")
+    # sim_conflict 参数只是签名兼容：给什么值结果都一样（放宽走的是内容词框架，不是相似度）
+    x = rule_relation("模型在 ImageNet 上的准确率为 10%", "模型在 ImageNet 上准确率达到 20%",
+                      sim_conflict=0.70)
+    y = rule_relation("模型在 ImageNet 上的准确率为 10%", "模型在 ImageNet 上准确率达到 20%",
+                      sim_conflict=0.99)
+    assert x == y
 
 
 # ---- F5 近似合并极性门控：否定句绝不合并 ----
@@ -281,3 +281,61 @@ def test_near_pool_batch_polarity_gate(fresh_db, monkeypatch):
     assert ids[0] != ids[1], "英文否定（does not）也不得与肯定句合并"
     from app import db
     assert db.query("SELECT COUNT(*) n FROM claims")[0]["n"] == 2
+
+
+# ---- 修复二轮：模板不同的改述（内容词相同只换一个值）----
+
+def test_reworded_same_content_different_value_is_conflict():
+    """模板不同但内容词相同、只换了一个值的改述 → contradicts（置信 0.9）。一轮时这类一律不判，
+    G1 召回 0.125；放宽后同主体同指标的不同值才算冲突，限定词不同仍然不判。"""
+    rel = rule_relation("模型在 ImageNet 上达到 88.55% 的准确率", "模型在 ImageNet 上的准确率为 90.10%")
+    assert rel is not None and rel["relation"] == "contradicts"
+    assert rel["relation_source"] == "rule" and rel["evidence"]["rule"] == "frame_equal"
+    assert rel["confidence"] == 0.9
+    # 中英指标词互换、语序调换
+    a = "ResNet-50 在 ImageNet 上的 top-1 准确率是 76.1%。"
+    b = "在 ImageNet 上，ResNet-50 取得 78.4% 的 top-1 accuracy。"
+    assert (rule_relation(a, b) or {}).get("relation") == "contradicts"
+    # 指标名里的数字（Recall@20）不是值：值写在名字前面也一样
+    a = "LightGCN 在 Amazon-Book 上的 Recall@20 达到 0.041。"
+    b = "LightGCN 在 Amazon-Book 上取得 0.052 的 Recall@20。"
+    assert (rule_relation(a, b) or {}).get("relation") == "contradicts"
+
+
+def test_reworded_conflict_rejections():
+    """放宽的边界：多一个限定词、指标不同、只差条件数字、值后面还有数字、单位不同——都不判。"""
+    pairs = [
+        ("GNMT + RL 在 WMT 2014 上的 BLEU 为 24.6", "GNMT + RL 集成模型在 WMT 2014 上的 BLEU 为 26.3"),
+        ("模型在 ImageNet 上的 top-1 准确率为 76.1%", "模型在 ImageNet 上的 top-5 准确率为 92.9%"),
+        ("模型在 ImageNet 上的准确率为 76.1%", "模型在 ImageNet 上的 F1 为 82.1"),
+        # 只有条件数字不同、值相同（一轮的严格路径会把它判成矛盾——修复二轮补上「不同的必须是值位」）
+        ("模型在 batch size=32 时吞吐量为 120", "模型在 batch size=64 时吞吐量为 120"),
+        # 值后面还有数字（年份）：最后一个数值不是值，按不冲突处理（宁可漏，不误报）
+        ("模型在 ImageNet 上的准确率为 76.1%（2023 年）", "模型在 ImageNet 上的准确率为 78.4%（2023 年）"),
+        # 单位不同
+        ("模型在训练集上的收敛时间为 3.5 天", "模型在训练集上的收敛时间为 84 小时"),
+        ("Whisper-small 的推理延迟为 20 ms", "Whisper-small 的推理延迟为 0.02 秒"),
+    ]
+    for a, b in pairs:
+        rel = rule_relation(a, b)
+        assert not (rel and rel["relation"] == "contradicts"), (a, b, rel)
+
+
+def test_trailing_evaluative_clause_is_conflict():
+    """一方在值之后多一段评价（「为单模型维度的新最优成绩」）：多出的内容词都在值之后且含评价词
+    → contradicts（置信 0.8）。值之后的从句不含评价词（限定测试集）→ 不判。"""
+    a = "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0"
+    b = "big Transformer在WMT 2014英译法翻译任务上取得的41.8 BLEU分数为单模型维度的新最优成绩"
+    rel = rule_relation(a, b)
+    assert rel is not None and rel["relation"] == "contradicts"
+    assert rel["evidence"]["rule"] == "trailing_eval" and rel["confidence"] == 0.8
+    c = "模型在 ImageNet 上的准确率为 90.10%（测试集）"
+    d = "模型在 ImageNet 上的准确率为 88.55%"
+    assert (rule_relation(c, d) or {}).get("relation") != "contradicts"
+
+
+def test_number_slots_ignore_partial_decimals_and_metric_names():
+    from app.rag.claims.relations import _template_and_numbers
+    assert _template_and_numbers("延迟为 0.02s 的方案")[1] == []            # 不再回溯成 0
+    assert _template_and_numbers("训练图像数为 1,281,167 张")[1] == ["1281167"]
+    assert _template_and_numbers("Recall@20 达到 0.041")[1] == ["0.041"]     # 指标名里的数字不是值

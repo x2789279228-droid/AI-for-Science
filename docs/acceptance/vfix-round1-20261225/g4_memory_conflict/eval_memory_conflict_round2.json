@@ -1,0 +1,51 @@
+{
+ "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_memory_conflict.json",
+ "label_source": "模型标注（非人工）",
+ "annotator_agreement": {
+  "n_compared": 84,
+  "raw_agreement": 0.988,
+  "kappa": 0.953
+ },
+ "n_cases": 28,
+ "n_pairs": 84,
+ "n_conflict_pairs": 13,
+ "n_cases_with_conflict": 13,
+ "conflicts_returned": 10,
+ "precision": 1.0,
+ "recall": 0.769,
+ "f1": 0.87,
+ "n_tp": 10,
+ "n_fp": 0,
+ "n_fn": 3,
+ "n_returned": 10,
+ "before_F6_label_only": {
+  "precision": null,
+  "recall": 0.0,
+  "f1": null,
+  "n_tp": 0,
+  "n_fp": 0,
+  "n_fn": 13,
+  "n_returned": 0
+ },
+ "same_as_answer_rule_on_stripped_memory": true,
+ "n_pairs_where_leadin_strip_changes_answer": 10,
+ "false_positives": [],
+ "false_negatives": [
+  {
+   "id": "mc01-1",
+   "text_a": "稀疏注意力能把长文本推理显存占用降低40%。",
+   "text_b": "稀疏注意力在长文本推理中把显存占用降低30%。"
+  },
+  {
+   "id": "mc20-1",
+   "text_a": "深度学习模型预测药物靶点的AUC为0.91。",
+   "text_b": "深度学习模型未能预测药物靶点，AUC仅为0.52。"
+  },
+  {
+   "id": "mc27-1",
+   "text_a": "GCN 在 Cora 上的准确率为 81.5%。",
+   "text_b": "在 Cora 数据集上，GCN 的节点分类准确率是 79.8%。"
+  }
+ ],
+ "reading": "记忆冲突与回答内冲突共用保守版规则：只在两句模板完全相同、恰好一个数值位不同时判定，所以「换一种说法」的冲突对抓不到，漏报里几乎都是改述。F6 之前第一人称引导语（我记录/我假设/我测得）不在剥离范围内，而记忆都是从用户原话抽的，检测器对真实记忆形同虚设（before_F6_label_only）。memory_conflict_detect 开关默认关闭。案例是模型合成的，标签是模型标注，不是人工真值。"
+}

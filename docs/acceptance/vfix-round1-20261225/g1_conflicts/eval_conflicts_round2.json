@@ -1,0 +1,492 @@
+{
+ "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_conflicts.json",
+ "label_source": "模型标注（非人工）",
+ "annotator_agreement": {
+  "n_compared": 74,
+  "raw_agreement": 1.0,
+  "kappa": 1.0
+ },
+ "n": 74,
+ "n_conflict": 24,
+ "n_conflict_template_identical": 3,
+ "after": {
+  "overall": {
+   "tp": 23,
+   "fp": 0,
+   "fn": 1,
+   "precision": 1.0,
+   "recall": 0.958,
+   "f1": 0.979
+  },
+  "positive_recall_by_template": {
+   "template_identical": {
+    "n_pos": 3,
+    "hit": 3,
+    "recall": 1.0
+   },
+   "template_different": {
+    "n_pos": 21,
+    "hit": 20,
+    "recall": 0.952
+   }
+  },
+  "by_source": {
+   "archive": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "constructed": {
+    "tp": 21,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.955,
+    "f1": 0.977
+   }
+  },
+  "by_kind": {
+   "condition_diff": {
+    "n": 15,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "cross_entity": {
+    "n": 16,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "different_metric": {
+    "n": 5,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "negation": {
+    "n": 2,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "paraphrase_same_value": {
+    "n": 3,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "same_subject_value_diff": {
+    "n": 24,
+    "gold_conflict": 24,
+    "flagged": 23
+   },
+   "unit_equiv": {
+    "n": 7,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "version_diff": {
+    "n": 2,
+    "gold_conflict": 0,
+    "flagged": 0
+   }
+  },
+  "fp": [],
+  "fn": [
+   {
+    "id": "cf122",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "GNoME 在 Materials Project 上的发现准确率为 71%。",
+    "text_b": "GNoME 在 Materials Project 上的准确率仅 65%。"
+   }
+  ]
+ },
+ "before": {
+  "overall": {
+   "tp": 18,
+   "fp": 43,
+   "fn": 6,
+   "precision": 0.295,
+   "recall": 0.75,
+   "f1": 0.424
+  },
+  "positive_recall_by_template": {
+   "template_identical": {
+    "n_pos": 3,
+    "hit": 3,
+    "recall": 1.0
+   },
+   "template_different": {
+    "n_pos": 21,
+    "hit": 15,
+    "recall": 0.714
+   }
+  },
+  "by_source": {
+   "archive": {
+    "tp": 2,
+    "fp": 30,
+    "fn": 0,
+    "precision": 0.062,
+    "recall": 1.0,
+    "f1": 0.118
+   },
+   "constructed": {
+    "tp": 16,
+    "fp": 13,
+    "fn": 6,
+    "precision": 0.552,
+    "recall": 0.727,
+    "f1": 0.627
+   }
+  },
+  "by_kind": {
+   "condition_diff": {
+    "n": 15,
+    "gold_conflict": 0,
+    "flagged": 15
+   },
+   "cross_entity": {
+    "n": 16,
+    "gold_conflict": 0,
+    "flagged": 16
+   },
+   "different_metric": {
+    "n": 5,
+    "gold_conflict": 0,
+    "flagged": 5
+   },
+   "negation": {
+    "n": 2,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "paraphrase_same_value": {
+    "n": 3,
+    "gold_conflict": 0,
+    "flagged": 0
+   },
+   "same_subject_value_diff": {
+    "n": 24,
+    "gold_conflict": 24,
+    "flagged": 18
+   },
+   "unit_equiv": {
+    "n": 7,
+    "gold_conflict": 0,
+    "flagged": 5
+   },
+   "version_diff": {
+    "n": 2,
+    "gold_conflict": 0,
+    "flagged": 2
+   }
+  },
+  "fp": [
+   {
+    "id": "cf01",
+    "kind": "condition_diff",
+    "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+    "text_b": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M"
+   },
+   {
+    "id": "cf02",
+    "kind": "condition_diff",
+    "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+    "text_b": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M"
+   },
+   {
+    "id": "cf03",
+    "kind": "condition_diff",
+    "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+    "text_b": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M"
+   },
+   {
+    "id": "cf04",
+    "kind": "cross_entity",
+    "text_a": "在WMT 2014英德（EN-DE）翻译任务（测试集为newstest2014）上，论文提出的Transformer（big）模型取得28.4的BLEU得分。",
+    "text_b": "在WMT 2014英德（EN-DE）翻译任务（测试集为newstest2014）上，论文提出的Transformer（base）模型取得27.3的BLEU得分。"
+   },
+   {
+    "id": "cf05",
+    "kind": "cross_entity",
+    "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+    "text_b": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。"
+   },
+   {
+    "id": "cf06",
+    "kind": "cross_entity",
+    "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+    "text_b": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。"
+   },
+   {
+    "id": "cf07",
+    "kind": "cross_entity",
+    "text_a": "BERT_BASE的Transformer层数为12",
+    "text_b": "BERT_LARGE的Transformer层数为24"
+   },
+   {
+    "id": "cf08",
+    "kind": "different_metric",
+    "text_a": "Vaswani等2017年提出的最大Transformer编码器层数为6",
+    "text_b": "Vaswani等2017年的最大Transformer编码器参数量为100M"
+   },
+   {
+    "id": "cf09",
+    "kind": "different_metric",
+    "text_a": "Al-Rfou等2018年提出的最大Transformer层数为64",
+    "text_b": "Al-Rfou等2018年的最大Transformer参数量为235M"
+   },
+   {
+    "id": "cf12",
+    "kind": "cross_entity",
+    "text_a": "基础版Transformer（base model）在WMT 2014英德翻译任务上的BLEU得分为27.3",
+    "text_b": "大型版Transformer（big model）在WMT 2014英德翻译任务上的BLEU得分为28.4"
+   },
+   {
+    "id": "cf13",
+    "kind": "cross_entity",
+    "text_a": "《Attention Is All You Need》提出的big版Transformer模型在WMT 2014英德翻译任务上取得28.4的BLEU分数",
+    "text_b": "《Attention Is All You Need》提出的base版Transformer模型在WMT 2014英德翻译任务上的BLEU分数为27.3"
+   },
+   {
+    "id": "cf14",
+    "kind": "cross_entity",
+    "text_a": "base模型累计完成100000步训练。",
+    "text_b": "big模型累计完成300000步训练。"
+   },
+   {
+    "id": "cf15",
+    "kind": "cross_entity",
+    "text_a": "基础版Transformer（base model）在WMT 2014英德翻译任务上的BLEU得分为27.3",
+    "text_b": "大型版Transformer（big model）在WMT 2014英德翻译任务上的BLEU得分为28.4"
+   },
+   {
+    "id": "cf16",
+    "kind": "cross_entity",
+    "text_a": "Transformer基础模型在该硬件上的总训练时长为12小时。",
+    "text_b": "Transformer大模型在该硬件上的总训练时长为3.5天。"
+   },
+   {
+    "id": "cf21",
+    "kind": "unit_equiv",
+    "text_a": "BERT-base参数量约110M（约1.1亿）。",
+    "text_b": "BERT-base参数量约1.1亿。"
+   },
+   {
+    "id": "cf22",
+    "kind": "unit_equiv",
+    "text_a": "ResNet-50单张图像推理延迟为20ms（0.02s）。",
+    "text_b": "ResNet-50单张图像推理延迟为0.02秒。"
+   },
+   {
+    "id": "cf23",
+    "kind": "version_diff",
+    "text_a": "GPT-3.5在GSM8K上准确率为57.1%（2023-06版）。",
+    "text_b": "GPT-3.5在GSM8K上准确率为74.0%（2023-11版）。"
+   },
+   {
+    "id": "cf24",
+    "kind": "version_diff",
+    "text_a": "ResNet-18在CIFAR-10上准确率为94.2%（v1权重）。",
+    "text_b": "ResNet-18在CIFAR-10上准确率为93.8%（v2权重）。"
+   },
+   {
+    "id": "cf25",
+    "kind": "condition_diff",
+    "text_a": "BERT-base在batch size=32时吞吐量为120 samples/s。",
+    "text_b": "BERT-base在batch size=64时吞吐量为210 samples/s。"
+   },
+   {
+    "id": "cf26",
+    "kind": "condition_diff",
+    "text_a": "ResNet-50在FP16下的ImageNet top-1为76.3%。",
+    "text_b": "ResNet-50在FP32下的ImageNet top-1为76.0%。"
+   },
+   {
+    "id": "cf27",
+    "kind": "cross_entity",
+    "text_a": "ResNet-50在ImageNet top-1为76.1%。",
+    "text_b": "ViT-B/16在ImageNet top-1为77.9%。"
+   },
+   {
+    "id": "cf28",
+    "kind": "cross_entity",
+    "text_a": "BERT-base在GLUE平均分为80.5。",
+    "text_b": "RoBERTa-base在GLUE平均分为84.6。"
+   },
+   {
+    "id": "cf31",
+    "kind": "different_metric",
+    "text_a": "ResNet-50在ImageNet上的top-1准确率为76.1%。",
+    "text_b": "ResNet-50在ImageNet上的top-5准确率为92.9%。"
+   },
+   {
+    "id": "cf32",
+    "kind": "different_metric",
+    "text_a": "BERT-base在GLUE上的准确率为80.5。",
+    "text_b": "BERT-base在GLUE上的F1为82.1。"
+   },
+   {
+    "id": "cf101",
+    "kind": "condition_diff",
+    "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+    "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M"
+   },
+   {
+    "id": "cf102",
+    "kind": "condition_diff",
+    "text_a": "全层参数共享策略下，embedding size为256时ALBERT-base参数量为16M",
+    "text_b": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M"
+   },
+   {
+    "id": "cf103",
+    "kind": "condition_diff",
+    "text_a": "全层参数共享策略下，embedding size为768时ALBERT-base参数量为31M",
+    "text_b": "无参数共享策略下，embedding size为128时ALBERT-base参数量为89M"
+   },
+   {
+    "id": "cf104",
+    "kind": "condition_diff",
+    "text_a": "无参数共享策略下，embedding size为64时ALBERT-base参数量为87M",
+    "text_b": "embedding size为768时，无参数共享的ALBERT-base参数量为108M"
+   },
+   {
+    "id": "cf105",
+    "kind": "condition_diff",
+    "text_a": "无参数共享策略下，embedding size为256时ALBERT-base参数量为93M",
+    "text_b": "无参数共享策略下，embedding size为768时ALBERT-base参数量为108M"
+   },
+   {
+    "id": "cf106",
+    "kind": "condition_diff",
+    "text_a": "embedding size为768时，全层参数共享的ALBERT-base参数量为31M",
+    "text_b": "embedding size为768时，仅共享前馈网络参数的ALBERT-base参数量为57M"
+   },
+   {
+    "id": "cf107",
+    "kind": "condition_diff",
+    "text_a": "embedding size为768时，仅共享注意力参数的ALBERT-base参数量为83M",
+    "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M"
+   },
+   {
+    "id": "cf108",
+    "kind": "condition_diff",
+    "text_a": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+    "text_b": "embedding size为128时，无参数共享的ALBERT-base参数量为38M、89M"
+   },
+   {
+    "id": "cf109",
+    "kind": "cross_entity",
+    "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+    "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。"
+   },
+   {
+    "id": "cf110",
+    "kind": "cross_entity",
+    "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+    "text_b": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。"
+   },
+   {
+    "id": "cf111",
+    "kind": "condition_diff",
+    "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+    "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。"
+   },
+   {
+    "id": "cf112",
+    "kind": "cross_entity",
+    "text_a": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+    "text_b": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。"
+   },
+   {
+    "id": "cf113",
+    "kind": "condition_diff",
+    "text_a": "参与对比的此前公开模型ConvS2S在WMT 2014英德翻译任务上的BLEU得分为25.16。",
+    "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。"
+   },
+   {
+    "id": "cf114",
+    "kind": "cross_entity",
+    "text_a": "参与对比的此前公开模型MoE在WMT 2014英德翻译任务上的BLEU得分为26.03。",
+    "text_b": "参与对比的此前公开ConvS2S集成模型在WMT 2014英德翻译任务上的BLEU得分为26.36。"
+   },
+   {
+    "id": "cf115",
+    "kind": "different_metric",
+    "text_a": "Attention Is All You Need中基础英德翻译模型的编码器层数N=6",
+    "text_b": "Attention Is All You Need中基础英德翻译模型的参数量为65M"
+   },
+   {
+    "id": "cf116",
+    "kind": "cross_entity",
+    "text_a": "BERT_BASE的总参数量为110M",
+    "text_b": "BERT_LARGE的总参数量为340M"
+   },
+   {
+    "id": "cf137",
+    "kind": "unit_equiv",
+    "text_a": "GNN 推荐模型在训练集上的收敛时间为 3.5 天。",
+    "text_b": "GNN 推荐模型在训练集上的收敛时间为 84 小时。"
+   },
+   {
+    "id": "cf139",
+    "kind": "unit_equiv",
+    "text_a": "Whisper-small 在单条音频上的推理延迟为 20 ms。",
+    "text_b": "Whisper-small 在单条音频上的推理延迟为 0.02 秒。"
+   },
+   {
+    "id": "cf140",
+    "kind": "unit_equiv",
+    "text_a": "该推荐系统在日活用户规模上达到 0.5 亿。",
+    "text_b": "该推荐系统在日活用户规模上达到 5000 万。"
+   }
+  ],
+  "fn": [
+   {
+    "id": "cf117",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "BERT-base 在 GLUE 验证集上的准确率为 84.2%。",
+    "text_b": "BERT-base 在 GLUE 验证集上的 accuracy 是 86.7%。"
+   },
+   {
+    "id": "cf118",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "ResNet-50 在 ImageNet 上的 top-1 准确率是 76.1%。",
+    "text_b": "在 ImageNet 上，ResNet-50 取得 78.4% 的 top-1 准确率。"
+   },
+   {
+    "id": "cf123",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "GPT-2 在 WikiText-103 上的困惑度为 18.3。",
+    "text_b": "在 WikiText-103 上，GPT-2 的 perplexity 达到 21.7。"
+   },
+   {
+    "id": "cf124",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "ViT-B/16 在 CIFAR-100 上的准确率为 91.5%。",
+    "text_b": "ViT-B/16 在 CIFAR-100 上取得 89.2% 的 accuracy。"
+   },
+   {
+    "id": "cf128",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "M3GNet 在 Materials Project 上的形成能 MAE 为 0.028 eV/atom。",
+    "text_b": "M3GNet 在 Materials Project 上取得 0.035 eV/atom 的形成能 MAE。"
+   },
+   {
+    "id": "cf135",
+    "kind": "same_subject_value_diff",
+    "template_identical": false,
+    "text_a": "RoBERTa-large 在 MNLI 验证集上的准确率为 90.2%。",
+    "text_b": "RoBERTa-large 在 MNLI 验证集上取得 88.7% 的 accuracy。"
+   }
+  ]
+ },
+ "baseline_ref": "2e210fa8^",
+ "reading": "精确率看「规则报的对里有多少是真冲突」，召回看「真冲突里有多少被报出来」。保守版规则只在两句模板完全相同、且恰好一个数值位不同时才判冲突，所以 template_different 一档的召回低是设计使然；标签来自两名模型标注员，不是人工真值。"
+}
