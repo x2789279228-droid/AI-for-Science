@@ -1,0 +1,891 @@
+[isolate] SCHOLAR_DATA_DIR → ..\docs\acceptance\phase-d-20261224-r5\_isolated
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+[32m2026-12-25 07:54:47.914[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓ r1/r10:1 How many GPUs were the base models trained
+[32m2026-12-25 07:54:54.296[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 How long did the big model train for?
+[32m2026-12-25 07:55:00.545[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What BLEU score did the big model achieve 
+[32m2026-12-25 07:55:06.785[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What attention mechanism computes in const
+[32m2026-12-25 07:55:13.005[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 Which optimizer was used?
+[32m2026-12-25 07:55:19.178[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r2/r10:2 What learning rate schedule was applied?
+[32m2026-12-25 07:55:25.426[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What is the dropout applied to the sum of 
+[32m2026-12-25 07:55:31.621[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 How many encoder and decoder layers?
+[32m2026-12-25 07:55:37.897[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✗+s r0/r10:0 What is the model dimension d_model?
+[32m2026-12-25 07:55:44.177[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r2/r10:2 Which regularization prevented overfitting
+[32m2026-12-25 07:55:50.375[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 注意力机制是怎么计算的？
+[32m2026-12-25 07:55:56.588[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 训练用了多少块 GPU？
+[32m2026-12-25 07:56:02.910[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+[32m2026-12-25 07:56:09.090[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 编码器和解码器各有几层？
+[32m2026-12-25 07:56:15.271[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 使用了什么优化器？
+  [CORE-R] ✓+s r1 [single_hop] How many GPUs were the base models trained o
+  [CORE-R] ✓+s r3 [single_hop] How long did the big model train for?
+  [CORE-R] ✓+s r2 [single_hop] What BLEU score did the big model achieve on
+  [CORE-R] ✓+s r1 [single_hop] What attention mechanism computes in constan
+  [CORE-R] ✓+s r1 [single_hop] Which optimizer was used?
+  [CORE-R] ✓+s r2 [single_hop] What learning rate schedule was applied?
+  [CORE-R] ✓+s r1 [single_hop] What is the dropout applied to the sum of em
+  [CORE-R] ✓+s r1 [single_hop] How many encoder and decoder layers?
+  [CORE-R] ✗ r0 [single_hop] What is the model dimension d_model?
+  [CORE-R] ✗ r8 [single_hop] Which regularization prevented overfitting?
+  [CORE-R] ✗ r0 [single_hop] 注意力机制是怎么计算的？
+  [CORE-R] ✓+s r1 [single_hop] 训练用了多少块 GPU？
+  [CORE-R] ✓+s r1 [single_hop] 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+  [CORE-R] ✓+s r1 [single_hop] 编码器和解码器各有几层？
+  [CORE-R] ✓+s r1 [single_hop] 使用了什么优化器？
+[32m2026-12-25 07:56:21.590[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r4 [single_hop] BERT-Base 有多少参数？
+[32m2026-12-25 07:56:27.849[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [single_hop] RoBERTa 后期实验用多大的批（序列数）训练？
+[32m2026-12-25 07:56:34.073[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] How many parameters does GPT-3 have?
+[32m2026-12-25 07:56:40.370[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Longformer 把位置嵌入扩展到支持多长的序列？
+[32m2026-12-25 07:56:46.631[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [single_hop] ViT 如何把图像输入送进 Transformer？
+[32m2026-12-25 07:56:52.811[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [table] What BLEU score did the big Transformer achi
+[32m2026-12-25 07:56:59.021[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [table] What is GPT-3's zero-shot accuracy on LAMBAD
+[32m2026-12-25 07:57:05.282[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [table] What is the SST-2 dev accuracy of BERT_BASE 
+[32m2026-12-25 07:57:11.622[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [table] RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多
+[32m2026-12-25 07:57:17.914[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [table] ALBERT-base 的参数量是多少？
+[32m2026-12-25 07:57:24.254[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [table] What is the fitted critical model size Nc in
+[32m2026-12-25 07:57:30.524[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] 论文为什么对点积注意力做缩放？不缩放会发生什么？
+[32m2026-12-25 07:57:36.695[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [multi_hop] 解码器如何防止位置看到后续位置？这保证了什么？
+[32m2026-12-25 07:57:43.038[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？
+[32m2026-12-25 07:57:49.205[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r7 [multi_hop] RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？
+[32m2026-12-25 07:57:55.364[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r4 [multi_hop] GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？
+[32m2026-12-25 07:58:01.605[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [multi_hop] ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token
+[32m2026-12-25 07:58:07.915[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少
+[32m2026-12-25 07:58:14.206[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [multi_hop] Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？
+[32m2026-12-25 07:58:20.406[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [compare] 对比这两篇论文的预训练目标与上下文表示方式的核心差异
+[32m2026-12-25 07:58:26.607[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r6 [compare] 对比 BERT 与 RoBERTa 在下一句预测（NSP）任务上的取舍
+[32m2026-12-25 07:58:32.857[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [compare] 对比 Longformer 与 BigBird 的长序列注意力机制
+[32m2026-12-25 07:58:39.067[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r4 [paraphrase] How many accelerator chips did training the 
+[32m2026-12-25 07:58:45.427[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [paraphrase] What score did the biggest model obtain on t
+[32m2026-12-25 07:58:51.689[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [paraphrase] 论文使用的那种自适应一阶优化算法叫什么名字？
+[32m2026-12-25 07:58:57.898[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [paraphrase] 模型每个位置的向量表示维度是多少？
+[32m2026-12-25 07:59:04.182[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [paraphrase] How does the step-size schedule evolve over 
+[32m2026-12-25 07:59:10.408[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [paraphrase] 编解码器各自堆叠了多少个相同的层？
+[32m2026-12-25 07:59:16.625[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Longformer 论文的图 1 对比了什么？
+[32m2026-12-25 07:59:22.869[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Longformer 图 2 展示了哪几种注意力模式的对比？
+[32m2026-12-25 07:59:29.070[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Longformer 图 3 里 LED 的效果随什么变化？
+[32m2026-12-25 07:59:35.300[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] BART 论文图 2 的噪声变换指什么？
+[32m2026-12-25 07:59:41.570[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] BART 图 3 展示了哪些下游微调方式？
+[32m2026-12-25 07:59:47.777[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [figure] ELECTRA 图 1 的结论是什么？
+[32m2026-12-25 07:59:54.112[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 2 概览了什么流程？
+[32m2026-12-25 08:00:00.301[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] ELECTRA 图 4 对比了什么？
+[32m2026-12-25 08:00:06.532[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] UDL 教材图 1.2 讲的是什么问题类型？
+[32m2026-12-25 08:00:12.868[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [figure] UDL 图 1.4 讲的是什么？
+[32m2026-12-25 08:00:19.097[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [figure] UDL 图 1.5 概览了什么模型？
+[32m2026-12-25 08:00:25.335[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.7 的 Inpainting 示例做了什么？
+[32m2026-12-25 08:00:31.583[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] UDL 图 1.9 关于人脸变化提到了什么事实？
+[32m2026-12-25 08:00:37.842[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] Attention 论文的模型架构图展示了什么结构？
+[32m2026-12-25 08:00:44.131[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure] ViT 论文的架构图展示了什么？
+[32m2026-12-25 08:00:50.334[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [figure] GPT-3 论文的图展示了什么学习形式？
+[32m2026-12-25 08:00:56.655[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] 缩放点积注意力的公式是什么？
+[32m2026-12-25 08:01:02.925[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] ELECTRA 生成器的条件概率公式怎么写？
+[32m2026-12-25 08:01:09.260[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] ELECTRA 判别器的 sigmoid 输出公式怎么定义？
+[32m2026-12-25 08:01:15.446[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [formula] ELECTRA 论文里 MIM 目标函数的损失项公式是什么？
+[32m2026-12-25 08:01:21.838[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [formula] ELECTRA 的极小极大（min-max）目标公式是什么？
+[32m2026-12-25 08:01:28.116[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] ELECTRA 判别器损失对生成器参数的梯度公式怎么近似？
+[32m2026-12-25 08:01:34.390[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] Scaling Laws 里非嵌入参数的损失函数 L(N) 公式是什么？
+[32m2026-12-25 08:01:40.825[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [formula] Longformer 复述的注意力公式是什么？
+[32m2026-12-25 08:01:46.997[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] Longformer 图 1 里 full self-attention 的运行时间具体
+[32m2026-12-25 08:01:53.248[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] UDL 图 1.9 的图注里说人脸大约有多少块肌肉？
+[32m2026-12-25 08:01:59.671[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？
+[32m2026-12-25 08:02:05.848[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [figure_trap] BART 图 2 的噪声变换一共有几种？
+[32m2026-12-25 08:02:12.144[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r6 [single_hop] Which optimizer does T5 use for fine-tuning?
+[32m2026-12-25 08:02:18.423[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [single_hop] What dataset is T5 pre-trained on before fin
+[32m2026-12-25 08:02:24.703[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [paraphrase] T5 的预训练语料叫什么名字？
+[32m2026-12-25 08:02:30.902[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [single_hop] What pre-training objective does XLNet propo
+[32m2026-12-25 08:02:37.167[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Which neural architecture does XLNet use as 
+[32m2026-12-25 08:02:43.391[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [paraphrase] XLNet 以哪个模型作为骨干网络？
+[32m2026-12-25 08:02:49.617[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r0 [single_hop] Why is the learning-rate warm-up stage essen
+[32m2026-12-25 08:02:56.238[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Can the learning-rate warm-up stage be remov
+[32m2026-12-25 08:03:02.651[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [paraphrase] Pre-LN Transformer 训练时还需要学习率 warm-up 吗？
+[32m2026-12-25 08:03:08.902[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [single_hop] Which two novel techniques does DeBERTa intr
+[32m2026-12-25 08:03:15.208[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [single_hop] How are attention weights computed among wor
+[32m2026-12-25 08:03:17.423[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [paraphrase] DeBERTa 的双向量表示把哪两种信息解耦了？
+[32m2026-12-25 08:03:23.663[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [single_hop] Up to what parameter size were GPT-2 models 
+[32m2026-12-25 08:03:29.935[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r3 [single_hop] How does Megatron-LM parallelize transformer
+[32m2026-12-25 08:03:36.153[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r5 [paraphrase] Megatron-LM 研究的 BERT 模型最大参数规模是多少？
+[32m2026-12-25 08:03:42.524[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 32ms[0m
+[32m2026-12-25 08:03:42.653[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:03:48.841[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:03:53.931[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:03:53.931[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+  [REF] ✓ 今天天气怎么样？
+[32m2026-12-25 08:04:11.957[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:04:20.739[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:04:26.944[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:04:32.032[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:04:32.032[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+  [REF] ✓ 帮我写一首诗
+[32m2026-12-25 08:04:59.547[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:04:59.553[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:05:05.754[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:05:10.853[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:05:10.853[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+  [REF] ✓ 股票代码 AAPL 现在多少钱？
+[32m2026-12-25 08:05:26.600[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:05:26.612[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:05:32.867[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:05:37.914[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:05:37.915[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+  [REF] ✓ 推荐几家好吃的餐厅
+[32m2026-12-25 08:05:51.750[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:05:51.764[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:05:58.031[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:06:03.093[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:06:03.093[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+  [REF] ✓ 1+1 等于几？
+[32m2026-12-25 08:06:19.710[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:06:24.785[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:06:24.785[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:07:11.505[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=4 · 58.5s · How many GPUs were the base models train
+[32m2026-12-25 08:07:18.244[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:07:23.344[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:07:23.345[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:08:09.939[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=3 · 58.2s · How long did the big model train for?
+[32m2026-12-25 08:08:16.459[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:08:21.577[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:08:21.577[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:08:57.191[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=3 · 47.3s · What BLEU score did the big model achiev
+[32m2026-12-25 08:09:03.721[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:09:08.828[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:09:08.828[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:10:46.507[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=8 · 109.6s · What attention mechanism computes in con
+[32m2026-12-25 08:10:53.297[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:10:58.405[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:10:58.405[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:11:42.720[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=4 · 56.7s · Which optimizer was used?
+[32m2026-12-25 08:11:50.021[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:11:55.106[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 08:11:55.106[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:12:58.525[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=5 · 75.5s · What learning rate schedule was applied?
+[32m2026-12-25 08:13:05.515[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:13:10.616[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:13:10.616[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:14:03.758[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=6 · 65.6s · What is the dropout applied to the sum o
+[32m2026-12-25 08:14:11.087[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:14:16.200[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:14:16.200[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:14:44.408[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=2 · 39.8s · How many encoder and decoder layers?
+[32m2026-12-25 08:14:50.921[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:14:56.035[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:14:56.035[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:15:37.003[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=4 · 53.1s · What is the model dimension d_model?
+[32m2026-12-25 08:15:44.014[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:15:49.107[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:15:49.108[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+  [GEN] generative · claims=0 · 76.6s · Which regularization prevented overfitti
+[32m2026-12-25 08:17:00.578[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:17:05.668[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:17:05.669[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:18:10.126[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=12 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=12 · 83.4s · 注意力机制是怎么计算的？
+[32m2026-12-25 08:18:23.987[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:18:29.083[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:18:29.083[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:18:53.523[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=1 · 36.0s · 训练用了多少块 GPU？
+[32m2026-12-25 08:19:00.024[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:19:05.118[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:19:05.119[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:19:43.837[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=4 · 50.7s · 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+[32m2026-12-25 08:19:50.747[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:19:55.847[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:19:55.847[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:20:20.069[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=2 · 35.6s · 编码器和解码器各有几层？
+[32m2026-12-25 08:20:26.379[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:20:31.485[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:20:31.485[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:21:22.324[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+  [GEN] generative · claims=7 · 62.7s · 使用了什么优化器？
+[32m2026-12-25 08:21:29.068[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:21:29.073[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_05ecbddc:1 0ms[0m
+  [REPLAY 1/10] 200 · events=4
+[32m2026-12-25 08:21:29.093[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:21:29.100[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_3cf06b7d:1 0ms[0m
+  [REPLAY 2/10] 200 · events=4
+[32m2026-12-25 08:21:29.116[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:21:29.123[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_742566b1:1 0ms[0m
+  [REPLAY 3/10] 200 · events=4
+[32m2026-12-25 08:21:29.138[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:21:29.147[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_cebb008f:1 0ms[0m
+  [REPLAY 4/10] 200 · events=4
+[32m2026-12-25 08:21:29.163[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:21:29.173[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_2752301b:1 16ms[0m
+  [REPLAY 5/10] 200 · events=4
+[32m2026-12-25 08:21:29.183[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:21:29.195[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_e83eb9eb:1 0ms[0m
+  [REPLAY 6/10] 200 · events=4
+[32m2026-12-25 08:21:29.211[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:21:29.213[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_7d52e71c:1 0ms[0m
+  [REPLAY 7/10] 200 · events=4
+[32m2026-12-25 08:21:29.233[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:21:29.243[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_2539254d:1 0ms[0m
+  [REPLAY 8/10] 200 · events=4
+[32m2026-12-25 08:21:29.253[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:21:29.263[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_ba099d83:1 0ms[0m
+  [REPLAY 9/10] 200 · events=4
+[32m2026-12-25 08:21:29.274[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:21:29.283[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/qa/gold_3e76ad28:1 0ms[0m
+  [REPLAY 10/10] 200 · events=4
+[32m2026-12-25 08:21:29.293[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/papers/p_5e84333e8e1d/translate 0ms[0m
+[32m2026-12-25 08:21:46.387[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/papers/p_5e84333e8e1d/translation 0ms[0m
+  [TRANS p0] {'done': 12, 'total': 12, 'cached': 0, 'failed': 0, 'format_bad': 0, 'stopped': False} · 17.1s · 缓存块 12
+[32m2026-12-25 08:21:46.394[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/papers/p_5e84333e8e1d/translate 16ms[0m
+[32m2026-12-25 08:22:00.525[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mGET /api/papers/p_5e84333e8e1d/translation 0ms[0m
+  [TRANS p1] {'done': 12, 'total': 12, 'cached': 0, 'failed': 0, 'format_bad': 0, 'stopped': False} · 14.1s · 缓存块 24
+[32m2026-12-25 08:22:00.545[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:22:00.545[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:22:00.555[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:22:04.999[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:22:05.126[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:22:07.586[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 4/4 条（P4）[0m
+[32m2026-12-25 08:22:07.631[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 4/4 条（P4）[0m
+[32m2026-12-25 08:22:11.455[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:22:12.709[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:22:12.710[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:22:12.757[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:22:12.757[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:22:18.152[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+[32m2026-12-25 08:22:23.217[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:22:23.218[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:23:05.384[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:23:06.898[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:23:14.102[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=16 model=doubao-embedding-vision[0m
+  [CMP] ✓ gold=2/2 rows=2 found=4/4 P1P2=True
+  [CMP] ✓ gold=2/2 rows=2 found=3/4 P1P2=True
+  [CMP] ✗ gold=1/2 rows=2 found=4/4 P1P2=True
+[32m2026-12-25 08:23:28.219[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:23:28.233[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:23:34.740[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:23:39.793[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:23:39.793[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:24:11.982[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [作者/机构] 这篇论文的作者和所属机构？
+[32m2026-12-25 08:24:25.292[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:24:25.303[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:24:31.521[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:24:36.563[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:24:36.563[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:25:00.206[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [超参数] β1、β2 设置为多少？
+[32m2026-12-25 08:25:06.976[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:25:06.981[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:25:13.282[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:25:18.323[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:25:18.323[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:26:19.771[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [训练事实] 训练用了什么 GPU、多少块、多久？
+[32m2026-12-25 08:26:26.848[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:26:34.650[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:26:41.039[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:26:46.093[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:26:46.094[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:28:04.040[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=12 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [表格数值] 在 WMT 2014 EN-DE 上 BLEU 是多少？
+[32m2026-12-25 08:28:18.312[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:28:18.320[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:28:24.749[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:28:29.790[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:28:29.790[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:29:34.107[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [论证链] 多头注意力为什么比单头好？
+[32m2026-12-25 08:29:41.030[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:29:48.917[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:29:55.341[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:30:00.396[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:30:00.396[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:30:31.903[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [引用解析] [11] 的完整引用信息？
+[32m2026-12-25 08:30:38.283[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:30:47.474[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:30:53.961[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 4/4 条（P4）[0m
+[32m2026-12-25 08:30:59.034[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:30:59.034[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:32:23.449[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [对比（BERT）] 对比这两篇论文：Attention 与 BERT 各自的预训练目标（训练
+[32m2026-12-25 08:32:30.430[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:32:30.440[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:32:36.924[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:32:41.997[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:32:41.998[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:33:46.804[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+  [RUBRIC] ✓ [语料（GPT-3）] GPT-3 的 few-shot / in-context learni
+[32m2026-12-25 08:34:00.037[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:34:08.067[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:09.324[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:11.099[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:13.345[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:15.974[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:18.986[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:34:21.426[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:22.836[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:34:24.636[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:34:26.922[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:29.024[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:34:30.647[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:34:32.916[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:34:34.586[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:34:36.698[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:34:38.787[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:34:45.007[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:34:50.062[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:34:50.062[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:35:15.877[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:35:28.912[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:35:34.008[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:35:34.009[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:36:02.703[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:36:16.426[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:36:21.531[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:36:21.531[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:36:58.626[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:37:12.989[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:37:18.069[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:37:18.069[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:38:40.220[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:38:54.431[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:38:57.101[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:39:03.453[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:39:08.509[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:39:08.510[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:40:17.298[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=11 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:40:38.483[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:40:43.568[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:40:43.569[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:41:24.389[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:41:39.207[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:41:44.325[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:41:44.325[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:42:20.893[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:42:34.303[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:42:39.415[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:42:39.415[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:43:20.242[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:43:33.710[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:43:36.150[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:43:42.352[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:43:47.404[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:43:47.404[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:44:15.816[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:44:28.569[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:44:33.651[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:44:33.651[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:45:37.203[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=17 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:46:04.516[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:46:09.628[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:46:09.628[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:47:20.229[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:47:34.780[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 08:47:37.180[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:47:43.377[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:47:48.435[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:47:48.435[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:49:08.664[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:49:30.267[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:49:33.016[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:49:39.473[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 08:49:44.510[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:49:44.511[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:50:23.929[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:50:38.624[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:50:41.611[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:50:48.062[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:50:53.126[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:50:53.126[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:51:51.396[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=15 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:52:12.101[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:52:15.405[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:52:21.862[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:52:26.914[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 08:52:26.914[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:53:28.689[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:53:43.460[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:53:46.381[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:53:53.214[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:53:58.287[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 08:53:58.287[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:55:10.606[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:55:31.645[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:55:34.178[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:55:40.625[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:55:45.693[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:55:45.694[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:56:34.760[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:56:49.098[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 08:56:53.621[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:57:00.163[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:57:05.248[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:57:05.249[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 08:58:27.204[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:58:42.411[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 08:58:45.407[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 08:58:51.661[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 08:58:56.724[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 08:58:56.724[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:00:32.501[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=30 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:01:08.510[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:01:12.559[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:01:19.001[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+[32m2026-12-25 09:01:24.107[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:01:24.107[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:02:41.520[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=14 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:03:07.621[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:03:09.516[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:03:15.722[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:03:20.764[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:03:20.764[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:04:31.546[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:04:31.553[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:04:37.750[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:04:42.809[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:04:42.810[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:05:12.602[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:05:14.458[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:05:20.813[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:05:25.867[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:05:25.867[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:05:50.045[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:05:51.930[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:05:58.327[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:06:03.377[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:06:03.378[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:07:02.949[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:07:16.599[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:07:18.566[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:07:24.899[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:07:29.954[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:07:29.955[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:07:55.452[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:07:58.227[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:08:04.479[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:08:09.533[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:08:09.534[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:08:48.834[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:08:50.449[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:08:56.725[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:09:01.783[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 09:09:01.783[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:09:30.692[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:09:32.843[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:09:39.258[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:09:44.321[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:09:44.321[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:10:09.608[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:10:11.277[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:10:12.815[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:10:14.547[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:10:15.930[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:10:17.825[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:10:17.835[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:10:24.128[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:10:29.178[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 09:10:29.178[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:11:15.833[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:11:29.339[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:11:29.341[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:11:35.501[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:11:40.561[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:11:40.562[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:12:19.758[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:12:33.806[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:12:33.812[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:12:40.207[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:12:45.259[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 09:12:45.259[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:13:23.479[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:13:37.846[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:13:37.853[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:13:44.018[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:13:49.069[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:13:49.069[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:14:52.503[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:15:13.830[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:15:13.836[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:15:20.063[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:15:25.126[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:15:25.127[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:16:22.996[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:16:37.256[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:16:39.607[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:16:45.839[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:16:50.892[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:16:50.893[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:17:14.395[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:17:27.811[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:17:29.950[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:17:36.220[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:17:41.287[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:17:41.287[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:18:33.357[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:18:47.510[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:18:49.317[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:18:55.562[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:19:00.614[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:19:00.614[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:20:24.102[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:20:29.700[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:20:32.759[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:20:38.977[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 09:20:44.041[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:20:44.041[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:21:44.234[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=7 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:21:58.822[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:21:58.828[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:22:05.353[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:22:10.396[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:22:10.397[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:23:26.349[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:23:48.153[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:23:48.160[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:23:54.412[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:23:59.441[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 09:23:59.441[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:25:17.075[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:25:32.956[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:25:32.968[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:25:39.413[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:25:44.462[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:25:44.462[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:26:20.262[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:26:35.119[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:26:35.125[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:26:41.576[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:26:46.631[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:26:46.631[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:28:10.705[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:28:25.655[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:28:28.556[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:28:35.328[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:28:40.383[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:28:40.384[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:29:50.340[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:30:04.981[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:30:04.981[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:30:11.400[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:30:16.539[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 09:30:16.539[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:31:02.955[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:31:18.044[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:31:18.050[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:31:24.480[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:31:29.556[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:31:29.557[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:32:21.439[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:32:42.843[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:32:42.850[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:32:49.224[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:32:54.367[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:32:54.367[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:33:42.993[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:33:56.954[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:33:59.705[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:34:06.094[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 09:34:11.169[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectTimeout: _ssl.c:993: The handshake operation timed out[0m
+[32m2026-12-25 09:34:11.169[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:34:59.487[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:35:14.608[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:35:14.611[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:35:21.010[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:35:26.163[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:35:26.163[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:36:29.796[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:36:46.690[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:36:46.697[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:36:53.076[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:36:58.131[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:36:58.132[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:37:45.699[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:38:00.238[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:38:00.247[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:38:06.482[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:38:11.546[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:38:11.546[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:39:49.783[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:40:03.954[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:40:03.954[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:40:10.403[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:40:15.474[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:40:15.475[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:41:09.363[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:41:28.511[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:41:28.519[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:41:34.935[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:41:39.981[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:41:39.981[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:43:15.185[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:43:29.348[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:43:29.355[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:43:35.550[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:43:40.600[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:43:40.601[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:44:10.094[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:44:23.862[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:44:25.585[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:44:31.790[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:44:36.848[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:44:36.848[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:45:12.388[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:45:27.654[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:45:31.573[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:45:37.861[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 09:45:42.921[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:45:42.921[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:46:45.676[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:47:01.887[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:47:05.158[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:47:11.677[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 09:47:16.722[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:47:16.722[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:49:06.029[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:49:29.054[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:49:29.060[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:49:35.288[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:49:40.354[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:49:40.354[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:50:59.395[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:51:15.235[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 09:51:18.072[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:51:24.454[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 09:51:29.522[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:51:29.522[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:52:11.876[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:52:26.815[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 09:52:26.826[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:52:33.230[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:52:38.271[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:52:38.271[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:53:23.608[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:53:37.882[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:53:40.170[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:53:46.597[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:53:51.641[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:53:51.642[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:54:24.600[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:54:24.608[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:54:31.033[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:54:36.177[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:54:36.177[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:55:06.924[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:55:21.355[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:55:24.095[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:55:30.772[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+[32m2026-12-25 09:55:35.835[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:55:35.835[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:56:52.610[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:57:07.711[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:57:07.721[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:57:14.136[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:57:19.225[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:57:19.225[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 09:58:41.276[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:59:04.098[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 09:59:04.107[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 09:59:10.542[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 09:59:15.606[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 09:59:15.606[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:00:19.672[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:00:33.218[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 10:00:33.225[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:00:39.706[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:00:44.765[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:00:44.765[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:01:39.839[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:01:54.827[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 10:01:54.837[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:02:01.176[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:02:06.238[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:02:06.238[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:03:03.613[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:03:18.351[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:03:18.362[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:03:24.620[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:03:29.661[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:03:29.662[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:04:29.476[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=11 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:04:51.389[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 10:04:51.397[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:04:57.660[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:05:02.724[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:05:02.725[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:05:45.730[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:06:01.614[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:06:01.621[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:06:08.128[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:06:13.174[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:06:13.174[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:07:11.884[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=4 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:07:25.745[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:07:25.749[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:07:32.015[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:07:37.064[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:07:37.064[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:08:46.483[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:09:01.261[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:09:01.261[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:09:07.465[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:09:12.509[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:09:12.510[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:10:35.936[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=9 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:10:59.007[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:11:03.244[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:11:09.715[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+[32m2026-12-25 10:11:14.780[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:11:14.781[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:12:24.792[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=5 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:12:38.615[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:12:38.623[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:12:44.872[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:12:49.930[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:12:49.931[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:13:43.074[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:13:57.405[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 10:13:57.412[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:14:03.674[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:14:08.739[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:14:08.740[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:15:23.289[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=10 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:15:44.583[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-25 10:15:44.586[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:15:50.979[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:15:56.019[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:15:56.019[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:16:34.896[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:16:49.196[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:16:49.207[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:16:55.447[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:17:00.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:17:00.512[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:19:05.955[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=8 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:19:20.686[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-25 10:19:20.695[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:19:26.973[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:19:32.015[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:19:32.016[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:21:16.832[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=21 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:21:46.555[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-25 10:21:48.961[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-25 10:21:55.479[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-25 10:22:00.556[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1mrerank[Qwen/Qwen3-Reranker-8B] 失败: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)[0m
+[32m2026-12-25 10:22:00.556[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1m深度思考重排通道失败且无兜底 → 降级融合排序[0m
+[32m2026-12-25 10:22:43.112[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=6 model=doubao-embedding-vision[0m
+
+== 金标门禁 ==
+  [PASS] refusal_out_of_domain>=0.9
+  [PASS] abstain_in_corpus>=0.8
+  [PASS] compare_missing_honest==1.0
+  [PASS] invalid_citation_count==0
+  [PASS] recall_at5>=max(0.8,base-0.03)
+  [PASS] strict_recall_at5>=max(0.7,base-0.03)
+  [PASS] core_mrr_at5>=base-0.03
+  [PASS] core_recall_at5>=base-0.03
+  [PASS] rubric8>=0.75
+  [PASS] rubric8_total==8
+  [PASS] anchor_precision>=0.80
+  [PASS] anchor_claims>=15
+  [PASS] gen_quote_unverified<=0.15
+  [FAIL] compare_ok
+  [PASS] compare_gold_cell_acc>=0.8
+  [PASS] compare_cell_quote>=0.8
+  [PASS] compare_unsupported<=0.15
+  [PASS] replay_10_10
+  [PASS] zh_top8>=0.8
+  [PASS] judge_failed<=0.10
+已写出：..\docs\acceptance\phase-d-20261224-r5\eval_gold.json
+[ASSERT] 开发库出现评测归属行（run_tag gold_*）共 1 行——隔离失效
+EXIT=3

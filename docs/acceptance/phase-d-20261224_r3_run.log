@@ -1,0 +1,53 @@
+[isolate] SCHOLAR_DATA_DIR → ..\docs\acceptance\phase-d-20261224-r3\_isolated
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+评测对象：Attention Is All You Need (p_5e84333e8e1d)（金标题组目标论文）
+[32m2026-12-25 05:18:54.235[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓ r1/r10:1 How many GPUs were the base models trained
+[32m2026-12-25 05:19:00.996[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 How long did the big model train for?
+[32m2026-12-25 05:19:07.379[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What BLEU score did the big model achieve 
+[32m2026-12-25 05:19:14.117[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What attention mechanism computes in const
+[32m2026-12-25 05:19:20.537[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 Which optimizer was used?
+[32m2026-12-25 05:19:26.918[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r2/r10:2 What learning rate schedule was applied?
+[32m2026-12-25 05:19:33.417[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 What is the dropout applied to the sum of 
+[32m2026-12-25 05:19:39.848[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r1/r10:1 How many encoder and decoder layers?
+[32m2026-12-25 05:19:46.378[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✗+s r0/r10:0 What is the model dimension d_model?
+[32m2026-12-25 05:19:52.761[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [R@5] ✓+s r2/r10:2 Which regularization prevented overfitting
+[32m2026-12-25 05:19:59.170[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 注意力机制是怎么计算的？
+[32m2026-12-25 05:20:05.539[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 训练用了多少块 GPU？
+[32m2026-12-25 05:20:11.922[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 模型在 WMT14 英德翻译上拿到了多少 BLEU？
+[32m2026-12-25 05:20:18.322[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 编码器和解码器各有几层？
+[32m2026-12-25 05:20:24.783[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [ZH] ✓ 使用了什么优化器？
+[32m2026-12-25 05:20:31.193[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r1 [compare] 对比这两篇论文的预训练目标与上下文表示方式的核心差异
+[32m2026-12-25 05:20:37.655[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✗ r6 [compare] 对比 BERT 与 RoBERTa 在下一句预测（NSP）任务上的取舍
+[32m2026-12-25 05:20:44.031[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [CORE-R] ✓+s r2 [compare] 对比 Longformer 与 BigBird 的长序列注意力机制
+
+== 金标门禁 ==
+  [PASS] compare_missing_honest==1.0
+  [PASS] invalid_citation_count==0
+  [PASS] recall_at5>=max(0.8,base-0.03)
+  [PASS] strict_recall_at5>=max(0.7,base-0.03)
+  [FAIL] core_mrr_at5>=base-0.03
+  [FAIL] core_recall_at5>=base-0.03
+  [PASS] compare_ok
+  [PASS] judge_failed<=0.10
+已写出：..\docs\acceptance\phase-d-20261224-r3\eval_gold.json
+[ASSERT] 开发库出现评测归属行（run_tag gold_*）共 1 行——隔离失效
+EXIT=3
