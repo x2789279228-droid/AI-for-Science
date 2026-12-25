@@ -59,6 +59,36 @@ _CELL_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
     (("模型尺寸", "维度", "模型维度", "尺寸"), ["size", "d_model", "dimension"]),
     (("dropout", "丢弃率", "辍学率"), ["pdrop", "dropout"]),
     (("bleu", "BLEU"), ["bleu"]),
+    # 修复二轮：论文表格里常见、维度里用中文说的量
+    (("预训练",), ["pretrain", "pre-train", "pretrained", "pre-training"]),
+    (("测试集", "测试"), ["test"]),
+    (("复杂度",), ["complexity"]),
+    (("内存", "显存"), ["memory"]),
+    (("学习率",), ["learning rate", "lr"]),
+    (("前馈层", "前馈网络"), ["feed-forward", "feedforward", "ffn"]),
+    (("轮数", "训练轮数", "轮次"), ["epoch", "epochs"]),
+    (("隐藏层", "隐藏维度"), ["hidden"]),
+    (("自注意力",), ["self-attention", "self attention"]),
+    (("批大小",), ["batch"]),
+    (("速度", "加速比"), ["speedup", "speed"]),
+    (("损失",), ["loss"]),
+    (("平均得分", "总分", "综合得分", "平均分"), ["avg", "average", "score", "overall"]),
+]
+
+# 行标签同义词：维度用中文说的「方法 / 部件」，表格第一列常以英文写（'Feed-Forward'、
+# 'Self-Attention'）。只用于选行，不参与列匹配。
+_ROW_SYNONYMS: list[tuple[tuple[str, ...], list[str]]] = [
+    (("前馈层", "前馈网络", "前馈"), ["feed-forward", "feedforward", "ffn"]),
+    (("自注意力",), ["self-attention", "self attention"]),
+    (("交叉注意力",), ["cross-attention", "cross attention"]),
+    (("编码器",), ["encoder"]),
+    (("解码器",), ["decoder"]),
+    (("卷积",), ["convolution", "conv"]),
+    (("循环",), ["recurrent"]),
+    (("语言模型",), ["language model", "lm"]),
+    (("嵌入层", "词嵌入", "嵌入"), ["embedding"]),
+    (("残差",), ["residual"]),
+    (("无预训练", "不预训练"), ["no pre-training", "no pretrain", "w/o pretrain", "without pretrain"]),
 ]
 
 
@@ -72,6 +102,16 @@ def _cell_terms(aspect: str) -> list[str]:
                 if t not in terms:
                     terms.append(t)
     return terms
+
+
+def _row_terms(aspect: str) -> list[str]:
+    """find_cell 选行用的行标签同义词（去重保序）。"""
+    low = str(aspect or "").lower()
+    out: list[str] = []
+    for zh_keys, en_terms in _ROW_SYNONYMS:
+        if any(k.lower() in low for k in zh_keys):
+            out += [t for t in en_terms if t not in out]
+    return out
 
 
 def _weak_match(hit_text: str, terms: list[str]) -> bool:
@@ -180,12 +220,13 @@ def _align_dimension(evidence: list[dict], paper_ids: list[str]) -> dict:
                 # V7 cell 引文修正：表格 chunk 的 quote 带合成前缀（[表格 t…]/上文：）
                 # 是 compare_cell_quote 门禁的败因——剥前缀 + 特征词匹配表头列取
                 # 原行文本（逐字），cell_row/cell_col 落锚点；失败回退表体并如实标
-                # cell_anchor_fallback（不假装精确）。
+                # cell_anchor_fallback（不假装精确）。修复二轮：带上维度原文选行。
                 if raw_text.lstrip().startswith("[表格"):
                     from ...parsing.tables import find_cell, parse_md_table, strip_table_prefix
                     body = strip_table_prefix(raw_text)
                     t_head, t_rows = parse_md_table(body)   # 勿覆写外层 rows（遮蔽 bug）
-                    loc = find_cell(t_head, t_rows, _cell_terms(a))
+                    loc = find_cell(t_head, t_rows, _cell_terms(a), aspect=a,
+                                    row_terms=_row_terms(a))
                     if loc:
                         ri, ci, cell_text, row_text = loc
                         quote = row_text[:200]

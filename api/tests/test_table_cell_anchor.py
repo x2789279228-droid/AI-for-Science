@@ -223,3 +223,142 @@ def test_strip_multiline_table_head():
     headers, rows = parse_md_table(body)
     loc = find_cell(headers, rows, ["bleu"])
     assert loc is not None and loc[2] == "28.4"
+
+
+# ---- V7（修复二轮）：按主体选行 / 跳过伪表头 / 列择优 / 占位符 / 行同义词 ----
+#
+# 旧 find_cell 只区分列、不区分行：特征词命中表头列后固定取「该列第一个非空的行」。行是不同
+# 模型 / 配置的表，只要问的不是第一行就取错（G2 行列全对 3/32）。下面每个用例对应一条机制。
+
+
+def _md(chunk: str) -> tuple[list[str], list[list[str]]]:
+    return parse_md_table(strip_table_prefix(chunk))
+
+
+def _locate(chunk: str, aspect: str) -> tuple[int, int, str, str] | None:
+    from app.agents.tools.impls import _cell_terms, _row_terms
+    headers, rows = _md(chunk)
+    return find_cell(headers, rows, _cell_terms(aspect), aspect=aspect, row_terms=_row_terms(aspect))
+
+
+def test_find_cell_selects_row_by_subject():
+    """维度里没被列用掉的词拿来选行：「Base 的 GLUE 分数」取 Base 那行，不是第一行。"""
+    chunk = ("[表格 t4 · 2 · Table 4: GLUE test results · §5]\n"
+             "| Model | Params | GLUE |\n|---|---|---|\n"
+             "| Tiny | 14M | 71.4 |\n| Base | 110M | 79.9 |\n| Large | 340M | 81.9 |")
+    loc = _locate(chunk, "Base 的 GLUE 分数")
+    assert loc is not None and loc[:3] == (1, 2, "79.9"), loc
+    assert loc[3] == "Base | 110M | 79.9"
+    # 没给维度原文 → 仍是第一个有值的行（旧口径，只传 terms 的调用方不受影响）
+    headers, rows = _md(chunk)
+    assert find_cell(headers, rows, ["glue"])[:3] == (0, 2, "71.4")
+
+
+def test_find_cell_skips_second_level_header_row():
+    """数据区顶部的二级表头行不是数据：并入表头文本，返回的行下标仍指原始 rows。"""
+    chunk = ("[表格 t5 · 3 · Table 5: QA results · §6]\n"
+             "| Model | SQuAD | SQuAD | WikiHop |\n|---|---|---|---|\n"
+             "| Model | EM | F1 | MCQ |\n"
+             "| RoBERTa | 74.1 | 83.6 | 72.4 |\n| Longformer | 75.8 | 84.6 | 75.0 |")
+    loc = _locate(chunk, "Longformer 的 SQuAD F1")
+    assert loc is not None and loc[:3] == (2, 2, "84.6"), loc
+    assert loc[3] == "Longformer | 75.8 | 84.6 | 75.0"
+
+
+def test_find_cell_skips_duplicated_header_row():
+    """表头行在数据区重复一遍（PDF 分页重复表头）→ 不是数据。"""
+    chunk = ("[表格 t6 · 2 · Table 6 · §7]\n"
+             "| Model | BLEU | Params |\n|---|---|---|\n| Model | BLEU | Params |\n"
+             "| Base | 27.3 | 65M |\n| Big | 28.4 | 213M |")
+    loc = _locate(chunk, "参数量")
+    assert loc is not None and loc[:3] == (1, 2, "65M"), loc
+
+
+def test_find_cell_skips_group_title_rows():
+    """跨列分组标题（整行重复同一个词）与节标题（只有第一格有值）都不是数据行。"""
+    chunk = ("[表格 t7 · 4 · Table 7 · §8]\n"
+             "| Model | MNLI | SQuAD | RACE |\n|---|---|---|---|\n"
+             "| Our implementation | Our implementation | Our implementation | Our implementation |\n"
+             "| Segment enwik8 |  |  |  |\n"
+             "| SEGMENT-PAIR | 84.0 | 90.4 | 64.2 |\n| SENTENCE-PAIR | 82.9 | 88.7 | 63.0 |\n"
+             "| Our implementation | Our implementation | Our implementation | Our implementation |\n")
+    loc = _locate(chunk, "MNLI-m 准确率")
+    assert loc is not None and loc[:3] == (2, 1, "84.0"), loc
+    from app.parsing.tables import _split_table_rows
+    headers, rows = _md(chunk)
+    assert _split_table_rows(headers, rows)[1] == [2, 3]
+
+
+def test_find_cell_prefers_metric_column_over_row_label_column():
+    """维度里的词两列都是表头时，取位置最靠后的指标列（「bsZ=8K 模型 MNLI-m 准确率」）。"""
+    chunk = ("[表格 t8 · 2 · Table 8 · §9]\n"
+             "| bsZ | steps | MNLI-m |\n|---|---|---|\n"
+             "| 256 | 1M | 84.7 |\n| 2K | 125K | 85.2 |\n| 8K | 31K | 84.6 |")
+    loc = _locate(chunk, "bsZ=8K 模型 MNLI-m 准确率")
+    assert loc is not None and loc[:3] == (2, 2, "84.6"), loc
+
+
+def test_find_cell_whole_header_wins_tie():
+    """并列命中时整列名恰是特征词的列优先（'Score' 对 'WNLI Avg.*'）。"""
+    chunk = ("[表格 t9 · 3 · Table 9 · §4]\n"
+             "| Model | WNLI | WNLI Avg.* | Score |\n|---|---|---|---|\n"
+             "| BERT | 65.1 | 79.8 | 80.5 |\n| RoBERTa | 89.0 | 88.1 | 88.1 |")
+    loc = _locate(chunk, "BERT 的 GLUE 平均得分")
+    assert loc is not None and loc[:3] == (0, 3, "80.5"), loc
+
+
+def test_find_cell_subject_by_size_with_unit():
+    """主体用带单位的数字说（「8.3B」）：格里的「8.3」算对得上；并列列里这一列是在选行，
+    取值让给另一列（层数）。"""
+    chunk = ("[表格 t10 · 3 · Table 10 · §2]\n"
+             "| Hidden Size | Layers | Params |\n|---|---|---|\n"
+             "| 1536 | 40 | 1.2 |\n| 3072 | 72 | 8.3 |")
+    loc = _locate(chunk, "8.3B 参数模型的层数")
+    assert loc is not None and loc[:3] == (1, 1, "72"), loc
+
+
+def test_find_cell_row_synonyms_select_method_row():
+    """中文说的「方法 / 部件」，表里是英文行标签：'前馈层' → Feed-Forward 行；'LM' 与
+    'Language model' 是同一个东西，两处都出现的行才是（同分的取靠前的会错）。"""
+    ops = ("[表格 t11 · 2 · Table 11 · §3]\n"
+           "| Operation | FLOPs per Token |\n|---|---|\n"
+           "| Embed | 4d |\n| Attention | 2ndl |\n| Feed-Forward | 2nd²r |")
+    loc = _locate(ops, "前馈层每token FLOPs")
+    assert loc is not None and loc[:3] == (2, 1, "2nd²r"), loc
+    arch = ("[表格 t12 · 2 · Table 12 · §3]\n"
+            "| Architecture | Objective | SQuAD |\n|---|---|---|\n"
+            "| Prefix LM | Denoising | 78.94 |\n| Language model | Denoising | 61.14 |\n"
+            "| Prefix LM | LM | 76.87 |\n| Language model | LM | 53.81 |")
+    loc = _locate(arch, "LM语言模型的SQuAD得分")
+    assert loc is not None and loc[:3] == (3, 2, "53.81"), loc
+
+
+def test_find_cell_placeholder_is_not_a_value():
+    """'-'、'N/A' 表示没报，不算有值：继续往下找有值的行。"""
+    chunk = ("[表格 t13 · 2 · Table 13 · §5]\n"
+             "| Model | SQuAD F1 | CNN/DM PPL |\n|---|---|---|\n"
+             "| BERT Base | 88.5 | - |\n| Masked LM | 90.0 | 7.06 |\n| Unilm | N/A | 5.83 |")
+    loc = _locate(chunk, "BERT Base 的 CNN/DM PPL")
+    assert loc is not None and loc[:3] == (1, 2, "7.06"), loc
+
+
+def test_cell_terms_second_round_synonyms():
+    from app.agents.tools.impls import _cell_terms, _row_terms
+    assert any(t.startswith("pretrain") for t in _cell_terms("Longformer 是否预训练"))
+    assert {"learning rate", "lr"} <= set(_cell_terms("GPT-3 XL 学习率"))
+    assert "epoch" in _cell_terms("ViT-B/16 训练轮数")
+    assert "score" in _cell_terms("GLUE 平均得分")
+    assert _cell_terms("层数") == ["layers", "#l", "layer"]      # 没提到的概念不带入
+    assert _row_terms("前馈层每token FLOPs") == ["feed-forward", "feedforward", "ffn"]
+    assert _row_terms("参数量") == []
+
+
+def test_align_dimension_passes_aspect_to_cell_anchor():
+    """生产路径：_align_dimension 的 quote 是主体那一行的原文，不是第一行。"""
+    ev = [{"aspect": "Big 的 BLEU 分数", "paper_id": "p1", "kind": "table",
+           "text": TABLE_CHUNK, "chunk_id": "c_t", "page": 5,
+           "section_path": "Exp", "block_ids": ["t3"], "bbox": [], "score": 1.0}]
+    cell = _align_dimension(ev, ["p1"])["rows"][0]["cells"][0]
+    assert cell.get("cell_anchor_fallback") is not True
+    assert cell["cell_row"] == 1 and cell["cell_col"] == 1 and cell["cell_text"] == "28.4"
+    assert cell["quote"] == "Big | 28.4"

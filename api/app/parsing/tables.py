@@ -145,27 +145,263 @@ def strip_table_prefix(text: str) -> str:
     return "\n".join(out)
 
 
-def find_cell(headers: list[str], rows: list[list[str]],
-              terms: list[str]) -> tuple[int, int, str, str] | None:
-    """表头列定位（V7 cell 级溯源）：特征词匹配**表头**列 → 命中列里第一个有值的
-    数据行。返回 (row_idx, col_idx, cell_text, row_text)——row_idx 0 基不含表头；
-    row_text 为原行「a | b」文本（quote 用：逐字子串，覆盖口径稳）；表头无命中时
-    退数据行任意 cell 匹配；仍无命中返回 None（调用方回退表体 quote 并标
-    cell_anchor_fallback，不假装精确）。"""
-    norm = [t.lower() for t in (terms or []) if t]
-    if not norm or not headers or not rows:
+_CELL_TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-./]*")
+_CELL_NORM_RE = re.compile(r"[^0-9a-z]+")
+_NUMERIC_CELL_RE = re.compile(r"[\d\s.,±+×·\-−–—:;()%/\\^eE]*")
+_NUMERIC_STEM_RE = re.compile(r"^\d+(?:\.\d+)?")
+_PLACEHOLDER_CELL_RE = re.compile(r"^(?:[-−–—_/\\]+|n/?a)$", re.IGNORECASE)
+_ASCII_LETTER_RE = re.compile(r"[A-Za-z]")
+# 维度里的英文虚词：拿去给行打分只会制造噪声
+_SUBJECT_STOPWORDS = frozenset(
+    ("the", "of", "and", "or", "for", "with", "on", "in", "at", "to", "by", "a", "an", "et", "al",
+     "our", "per", "from", "between", "versus", "vs", "is", "are", "was", "were"))
+
+
+def _norm_cell(text: str) -> str:
+    """比对用归一：小写，只留字母数字。空格 / 连字符 / 斜杠 / 点都去掉——PDF 抽出的
+    「BERT-Large」「BERTLARGE」「ViT-H/14」要能认成同一个写法。"""
+    return _CELL_NORM_RE.sub("", str(text or "").lower())
+
+
+def _cell_tokens(text: str) -> list[str]:
+    """单元格 / 维度里的拉丁与数字 token（连字符、斜杠、点留在 token 内部）。"""
+    return [t for t in (tok.rstrip(".") for tok in _CELL_TOKEN_RE.findall(str(text or ""))) if t]
+
+
+def _is_numeric_cell(cell: str) -> bool:
+    """纯数值格：含数字，其余只有标点与科学计数法的 e（'96M'、'19x' 这类带字母的不算）。"""
+    c = str(cell or "").strip()
+    return bool(c) and any(ch.isdigit() for ch in c) and bool(_NUMERIC_CELL_RE.fullmatch(c))
+
+
+def _is_word_label(cell: str) -> bool:
+    """词标签：≥2 个 ASCII 字母，且不是数值格。"""
+    c = str(cell or "").strip()
+    return len(_ASCII_LETTER_RE.findall(c)) >= 2 and not _is_numeric_cell(c)
+
+
+def _is_placeholder_cell(cell: str) -> bool:
+    """占位符：'-'、'—'、'N/A'、'/'——表里表示「没报」，不算有值。"""
+    return bool(_PLACEHOLDER_CELL_RE.fullmatch(str(cell or "").strip()))
+
+
+def _has_value(cell: str) -> bool:
+    c = str(cell or "").strip()
+    return bool(c) and not _is_placeholder_cell(c)
+
+
+def _is_quantity_cell(cell: str) -> bool:
+    """量值格：纯数值，或以数字开头、至多带 2 个字母的量级后缀（'100k'、'96M'、'335M'）。
+    'F1'、'T5' 这类字母打头的名字不是量值。"""
+    c = str(cell or "").strip()
+    return (bool(c) and c[0].isdigit() and any(ch.isdigit() for ch in c)
+            and len(_ASCII_LETTER_RE.findall(c)) <= 2)
+
+
+def _is_group_header_row(row: list[str]) -> bool:
+    """不是数据的标题行：跨列分组标题（≥3 个非空格、归一后全同——PDF 把跨列标题重复铺满一行），
+    或节标题（≥4 列的表里只有第一格有值）。"""
+    cells = [str(c or "").strip() for c in row]
+    nonempty = [i for i, c in enumerate(cells) if c]
+    if len(nonempty) >= 3:
+        vals = [_norm_cell(cells[i]) for i in nonempty]
+        return len(vals[0]) >= 4 and len(set(vals)) == 1
+    return len(nonempty) == 1 and nonempty[0] == 0 and len(cells) >= 4
+
+
+def _is_top_sub_header(row: list[str], header_norms: set[str], below: list[list[str]]) -> bool:
+    """数据区顶部的二级表头行（PDF 两级表头：md 表头是第一级，这一行是第二级列名）。
+
+    两个独立信号，任一成立即判：
+    - 同文：这一行 ≥ 半数（且 ≥2 个）非空格在上一级表头里出现过；
+    - 标签压数字：这一行从第 1 列起没有任何量值格，而「词标签列」里 ≥2/3（且 ≥2 列）
+      下方同列的非空格至少一半是量值。正常的第一个数据行要么自带数值，要么同列下面
+      还是标签（模型名列），两个条件都不满足。"""
+    cells = [str(c or "").strip() for c in row]
+    nonempty = [c for c in cells if c]
+    if len(nonempty) < 2:
+        return False
+    same = sum(1 for c in nonempty if _norm_cell(c) in header_norms)
+    if same >= 2 and same * 2 >= len(nonempty):
+        return True
+    if any(_is_quantity_cell(c) for c in cells[1:]):
+        return False
+    votes = total = 0
+    for ci in range(1, len(cells)):
+        if not cells[ci] or not _is_word_label(cells[ci]):
+            continue
+        col = [str(r[ci]).strip() if ci < len(r) else "" for r in below]
+        col = [c for c in col if c]
+        if not col:
+            continue
+        total += 1
+        if sum(1 for c in col if _is_quantity_cell(c)) * 2 >= len(col):
+            votes += 1
+    return votes >= 2 and votes * 3 >= total * 2
+
+
+def _split_table_rows(headers: list[str], rows: list[list[str]]) -> tuple[list[str], list[int]]:
+    """把伪数据行从数据区摘出来 → (按列合并后的表头文本, 数据行的原始下标)。
+
+    返回的下标仍指向传入的 rows，调用方对外的 cell_row 口径不变。跨列分组标题行在哪都跳过；
+    数据区顶部的二级表头行并入对应列的表头文本（列特征词要能在两级表头里找）。"""
+    header_texts = [str(h or "") for h in headers]
+    data = [ri for ri, row in enumerate(rows) if not _is_group_header_row(row)]
+    for _ in range(3):      # 最多连剥三级表头
+        if len(data) < 2:
+            break
+        first = rows[data[0]]
+        norms = {_norm_cell(h) for h in header_texts if _norm_cell(h)}
+        if not _is_top_sub_header(first, norms, [rows[ri] for ri in data[1:]]):
+            break
+        for ci, cell in enumerate(first):
+            while len(header_texts) <= ci:
+                header_texts.append("")
+            if str(cell or "").strip():
+                header_texts[ci] = f"{header_texts[ci]} {cell}".strip()
+        data = data[1:]
+    return header_texts, data
+
+
+def _match_columns(header_texts: list[str], terms: list[str], pos: dict[str, int]) -> list[int]:
+    """表头列匹配 → 命中列（并列最优的按原顺序都返回）。
+
+    最优 = 命中的特征词最多，其次整列名恰是一个特征词（'Score' 对 'WNLI Avg.*'），
+    再次命中词在维度里出现得最靠后——「bsZ=8K 模型 MNLI-m 准确率」里 bsZ 与 MNLI-m 都是
+    表头，指标词在后，该取 MNLI-m。"""
+    scored: list[tuple[int, int, int, int, int]] = []
+    for ci, h in enumerate(header_texts):
+        hl, hn = h.lower(), _norm_cell(h)
+        hit = []
+        for t in terms:
+            tn = _norm_cell(t)
+            if (len(t) >= 2 and t in hl) or (len(tn) >= 3 and tn in hn):
+                hit.append(t)
+        if hit:
+            scored.append((len(set(hit)), int(any(_norm_cell(t) == hn for t in hit)),
+                           max(pos.get(t, -1) for t in hit), -ci, ci))
+    if not scored:
+        return []
+    scored.sort(reverse=True)
+    best = scored[0]
+    return [c[4] for c in scored if c[:3] == best[:3]]
+
+
+def _subject_terms(aspect: str, chosen_headers: list[str],
+                   row_terms: list[str]) -> list[tuple[str, str]]:
+    """行选择用的主体词 → [(归一词, 数字词干)]。
+
+    来源：维度里的拉丁 / 数字 token，加上调用方给的行标签同义词。被选中列的表头已经用掉的
+    词不算（「ELECTRA-Base 的 GLUE 分数」里 GLUE 是列，ELECTRA-Base 才是行）。"""
+    out: dict[str, str] = {}
+    used_norm = [_norm_cell(h) for h in chosen_headers]
+    used_low = [h.lower() for h in chosen_headers]
+    for tok in _cell_tokens(aspect):
+        n = _norm_cell(tok)
+        if len(n) < 2 or n in _SUBJECT_STOPWORDS:
+            continue
+        if any(n in un for un in used_norm) or any(tok.lower() in u for u in used_low):
+            continue
+        m = _NUMERIC_STEM_RE.match(tok)
+        out[n] = m.group(0) if m else ""
+    for t in row_terms or ():
+        n = _norm_cell(t)
+        if len(n) >= 2 and n not in out and not any(n in un for un in used_norm):
+            out[n] = ""
+    return list(out.items())
+
+
+def _cell_subject_score(cell: str, subject: list[tuple[str, str]], aspect_norm: str) -> int:
+    """这一格与主体词的匹配分 → {主体词: 分}：token 归一后相等、或整格归一后等于主体词记 2 分；
+    数字对得上（「8.3B」对格内「8.3」）记 1 分；整格文本是维度的一部分（'R + W'）另记 1 分。"""
+    per_q: dict[str, int] = {}
+    cn = _norm_cell(cell)
+    if len(aspect_norm) >= 3 and len(cn) >= 2 and cn in aspect_norm:
+        per_q["_whole_"] = 1
+    for q, q_stem in subject:
+        if cn == q:
+            per_q[q] = 2
+    for tok in _cell_tokens(cell):
+        tn = _norm_cell(tok)
+        m = _NUMERIC_STEM_RE.match(tok)
+        for q, q_stem in subject:
+            if tn == q:
+                per_q[q] = max(per_q.get(q, 0), 2)
+            elif q_stem and m and float(m.group(0)) == float(q_stem):
+                per_q[q] = max(per_q.get(q, 0), 1)
+    return per_q
+
+
+def _row_subject_score(row: list[str], subject: list[tuple[str, str]], aspect_norm: str) -> int:
+    """这一行像不像维度所说的主体：每格的主体词匹配分按主体词取最大再求和（含并列命中的列——
+    主体词可能就落在其中一列的数据里，「8.3B 参数模型的层数」的参数量列）。"""
+    per_q: dict[str, int] = {}
+    for cell in row:
+        for q, v in _cell_subject_score(cell, subject, aspect_norm).items():
+            per_q[q] = max(per_q.get(q, 0), v)
+    return sum(per_q.values())
+
+
+def find_cell(headers: list[str], rows: list[list[str]], terms: list[str],
+              aspect: str = "", row_terms: list[str] | None = None
+              ) -> tuple[int, int, str, str] | None:
+    """表头列定位（V7 cell 级溯源）→ (row_idx, col_idx, cell_text, row_text)。
+
+    - 列：特征词匹配**表头**列（两级表头合并后找）；多列都命中时取命中词最多、命中词在维度里
+      位置最靠后的一列。
+    - 行：`aspect`（维度原文）里没被列用掉的词，加上 `row_terms`（行标签同义词），拿来给每一行
+      打分，取最像主体的那一行（「ELECTRA-Base 的 GLUE 分数」取 ELECTRA-Base 那行）；都不像才
+      退回第一个有值的行。占位符（'-'、'N/A'）不算有值。
+    - 跨列分组标题行与数据区顶部的二级表头行不是数据，不参与。
+    - row_idx 是传入 rows 里的原始下标（0 基，不含表头）；row_text 为原行「a | b」文本
+      （quote 用：逐字子串，覆盖口径稳）。
+    - 表头无命中时退数据行任意 cell 匹配；仍无命中返回 None（调用方回退表体 quote 并标
+      cell_anchor_fallback，不假装精确）。"""
+    low_terms = [t.lower() for t in (terms or []) if t]
+    if not headers or not rows:
         return None
-    hl = [str(h or "").lower() for h in headers]
-    matched_cols = [ci for ci, h in enumerate(hl) if any(t in h for t in norm)]
+    # 调用方给的特征词之外，再补维度原文里的 token（≥2 字符；_aspect_terms 只取 ≥3 的字母 token，
+    # 'F1'、'LM'、'Bc' 会丢），带连字符的再补连字符前的主体（'MNLI-m' 对表头 'MNLI'）
+    extra: list[str] = []
+    for tok in _cell_tokens(aspect or ""):
+        tl = tok.lower()
+        if len(tl) < 2 or tl in _SUBJECT_STOPWORDS:
+            continue
+        for cand in (tl, tl.split("-")[0]):
+            if ("-" in tl or cand == tl) and len(cand) >= 2 and cand not in low_terms and cand not in extra:
+                extra.append(cand)
+    low_terms = low_terms + extra
+    if not low_terms:
+        return None
+    header_texts, data = _split_table_rows(headers, rows)
+    pos = {t: str(aspect or "").lower().find(t) for t in low_terms}
+    matched_cols = _match_columns(header_texts, low_terms, pos)
     if matched_cols:
-        for ri, row in enumerate(rows):
-            for ci in matched_cols:
-                cell = str(row[ci]) if ci < len(row) else ""
-                if cell.strip():
-                    return ri, ci, cell, " | ".join(str(c) for c in row)
-    for ri, row in enumerate(rows):
+        subject = _subject_terms(aspect or "", [header_texts[c] for c in matched_cols],
+                                 list(row_terms or []))
+        order = list(data)
+        if aspect or row_terms:
+            aspect_norm = _norm_cell(aspect or "")
+            scored = [(_row_subject_score(rows[ri], subject, aspect_norm), -ri) for ri in data]
+            top = max(scored)
+            if top[0] > 0:
+                order = [data[scored.index(top)]] + [ri for ri in data if ri != data[scored.index(top)]]
+        for ri in order:
+            row = rows[ri]
+            cands = [ci for ci in matched_cols if ci < len(row) and _has_value(row[ci])]
+            if not cands:
+                continue
+            # 并列列里，这一格本身就是主体词（数字对得上）的列是在「选行」，不是要取的值——
+            # 让给别的列；全是就让回第一个
+            loose = [ci for ci in cands
+                     if not any(v >= 1 and q != "_whole_"
+                                for q, v in _cell_subject_score(row[ci], subject, "").items())]
+            ci = (loose or cands)[0]
+            return ri, ci, str(row[ci]), " | ".join(str(c) for c in row)
+    for ri in data:
+        row = rows[ri]
         for ci, cell in enumerate(row):
             cl = str(cell or "").lower()
-            if cl and any(t in cl for t in norm):
+            if cl and any(t in cl for t in low_terms):
                 return ri, ci, str(cell), " | ".join(str(c) for c in row)
     return None

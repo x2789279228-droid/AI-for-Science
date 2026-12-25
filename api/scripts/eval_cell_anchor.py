@@ -85,10 +85,12 @@ def main() -> int:
         "row_acc": rate(n_row_ok), "col_acc": rate(n_col_ok), "cell_exact_acc": rate(n_exact),
         "cell_text_acc": rate(n_text_ok),
         "cell_exact_acc_given_located": round(n_exact / n_cell, 3) if n_cell else None,
-        "reading": ("find_cell 按特征词匹配**表头列**，再取该列第一个有值的数据行——它区分列，"
-                    "不区分行。所以 col_acc 高、row_acc 低是这条规则的固有形态：行是不同模型/配置的表，"
-                    "只要问的不是第一行就取错。fallback 表示特征词连表头都没匹配上。"
-                    "维度由模型给出，不是人工提问。"),
+        "reading": ("find_cell 先按特征词匹配表头列（两级表头合并后找；多列命中取命中词最多、整列名恰是"
+                    "特征词、命中词在维度里最靠后的一列），再按维度原文里没被列用掉的词给每一行打分选行"
+                    "（都不像才退回第一个有值的行）；伪数据行（跨列分组标题、节标题、数据区顶部的二级表头）"
+                    "不参与。修复二轮前它只区分列、不区分行，行对 3/32。剩余未命中：维度主体是语义概括"
+                    "（「文本填充」）、伪代码不是表、回退路径取到词所在的格本身、表头与数据行列数错位、"
+                    "以及个别金标疑似错标。维度与期望格由模型给出，不是人工提问。"),
         "mismatches": [r for r in rows_out if not r["exact"]],
         "rows": rows_out,
     }
