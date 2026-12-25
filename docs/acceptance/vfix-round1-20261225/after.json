@@ -97,66 +97,99 @@
   {
    "id": "G1-recall",
    "area": "V3/V2 冲突规则",
-   "gap": "保守规则精确率 1.0 但召回 0.125（G1 金标 74 对、24 真冲突只抓 3；模板不同的 21 个全漏）；方针线 R≥0.75 未达。R4 子集真跑 64 题上有一例真实表现：answer_conflict 被标题数 3 → 0，其中 2 题是误报（已清掉），另 1 题（EN-FR BLEU 41.0 对 41.8）是真差异——新回答把两条论断各加了不同的后半句，模板不同，规则没报；回答正文自己写明了两处记载不一致，徽标没有出来。",
-   "evidence": "g1_conflicts/eval_conflicts.json；subset/r4_summary.json（answer_conflict_review）",
-   "next": "需要 LLM 语义冲突档或模板归一；本轮按计划不调规则凑线。"
+   "status": "closed_round2",
+   "gap": "一轮保守规则召回 0.125。二轮加「内容词框架」两档后 G1 P 1.0 / R 0.958（模板相同 3/3、模板不同 20/21），过线。证据等级：规则是看着这份金标改的，没有留出集；真实回答上的召回没有标注可测。R4 二轮 64 题的新回答上规则报出 1 对（修后规则在这批新回答上报出 1 对：误报 0、真差异 1、未核对 0（逐对见 after_pairs））。",
+   "evidence": "g1_conflicts/eval_conflicts_round2.json；subset_round2/r4_summary.json（conflicts_review）",
+   "next": "要无偏数字需另建一批没碰过的对并先盲审标签；剩余漏报是框架不同的改述（多出「发现」「仅」）。"
   },
   {
    "id": "G2-cell",
    "area": "V7 表格格子定位",
-   "gap": "行列全对 3/32（列对 20/32、行对 8/32）；方针线 ≥0.90 未达。find_cell 取「表头列里第一个有值的行」：二级表头被当成第 0 行，不同模型的行无法区分。",
-   "evidence": "g2_cell_anchor/eval_cell_anchor.json；r3_compare/eval_compare_cells.json（两个 compare 表格块的 cell quote 都是表头行文本）",
-   "next": "行选择改为匹配行标签（模型名/配置名），并跳过二级表头；用 goldset_cell_anchor 做前后对照。"
+   "status": "open",
+   "gap": "行列全对：开发集 27/32（看着调出来的，不作指标）；第三批留出集（定稿代码，无偏）23/32 = 0.719，方针线 ≥0.90 未达。一轮实现在同一批上 1/32。",
+   "evidence": "g2_cell_anchor/eval_cell_anchor_round2.json；g2_cell_anchor/holdout{1,2,3}/eval_holdout*.json",
+   "next": "规则法三批留出集验证到顶（13 → 25 → 23 / 32）。过线需要语义层（小模型选格或双语向量）；建第四批留出集需要新论文——前三批已把没碰过的表用完。"
   },
   {
    "id": "G3-fidelity",
    "area": "V9 译文保真检查",
-   "gap": "F3 修前→修后（同一批 50 块真实译文 + 扰动集）：删否定检出 0/7 → 3/7、删专名检出 10/22 → 21/22；代价是正常译文上的警告误报 27 → 51 条（专名 18→37、否定 0→5、数值 9→9），51 条没有一条是真的。方针线「警告精确率 ≥0.80、召回 ≥0.70」未达。",
-   "evidence": "g3a_translation_block/eval_translation_block.json（per_fact / perturbed / before_F3）",
-   "next": "误报主因：首字母大写的普通词（Conference/Learning/This）算专名、LaTeX 残留引用与上标写法算数字、中文数字不识别。警告只落库不阻断；精确率修好之前，不要把阅读器的「待核对」小标（O2）挂上去。"
+   "status": "open",
+   "gap": "二轮：自然块误报 0/49、漏报 1/1（tb26，标注有分歧）；扰动集真丢失子集检出 删数字 26/26、改数字 26/26、删专名 12/14、删否定 5/7。现行真实译文 820 块：high 告警 192 → 5，逐块复核属实 5、误报 0（模型复核，非人工）。口径缺口：自然集只有 1 个被破坏块，精确率在自然集上无法判定；扰动集是二轮自建的确定性样本，不是一轮金标的那套。",
+   "evidence": "g3a_translation_block/eval_translation_block_round2.json；g3a_translation_block/wild_translation_round2.json（+ .review.json）",
+   "next": "删专名 2 条漏报（缩写被换、中文全称还在）与删否定 2 条漏报（译文多出否定句）按设计保留；要再提需要 LLM 辅助判定，不是加规则。"
   },
   {
    "id": "G4-memory",
    "area": "V8 记忆冲突",
-   "gap": "P 1.0（过线）、R 0.54：改述类冲突漏报；一肯一否且数值不同的对（mc20-1）被极性门控放过。",
-   "evidence": "g4_memory_conflict/eval_memory_conflict.json",
-   "next": "与 G1 同因；memory_conflict_detect 是否默认开待你定。"
+   "status": "open",
+   "gap": "P 1.0（过线）、R 0.769：二轮与回答内冲突共用改述规则后从 0.538 升上来；仍漏 3 对（一肯一否按设计不合并、多出任务名、多一个「能」字且语序不同）。",
+   "evidence": "g4_memory_conflict/eval_memory_conflict_round2.json",
+   "next": "与 G1 同因、同一证据等级；memory_conflict_detect 是否默认开待你定。"
   },
   {
    "id": "R3-compare-ok",
    "area": "对比题门禁",
-   "gap": "cell_quote_provenance 1.0（过线，修前 0.80）；compare 5 个门禁里 compare_ok 未过：层数/参数量题的 BERT 格，答案与引文里没有 Base/Large 版本词。",
-   "evidence": "r3_compare/eval_compare_cells.json",
-   "next": "与 find_cell 取到表头行同源（见 G2-cell）。"
+   "status": "closed_round2",
+   "gap": "二轮 R3 真跑整题通过 3/3、金标格 6/6、cell_quote_provenance 1.0；一轮未过的那题（BERT 格）这次取到了数据格。单次运行，LLM 回答有随机性。",
+   "evidence": "r3_compare_round2/eval_compare_cells.json",
+   "next": "无；格子定位的总体准确率看 G2-cell。"
   },
   {
    "id": "S2-sufficiency-degenerate",
    "area": "V5 充分性判定",
    "gap": "sufficiency 模块对归档 138 题全部输出 sufficient，acc 0.884 等于恒判 sufficient 的基线，无判别力；eval_sufficiency 现在 acc_pass=false（S2 之前这个检查恒过）。",
    "evidence": "sufficiency/eval_sufficiency.json",
-   "next": "模块决策层改造不在本轮；30 题充分性金标轮待做。"
+   "next": "模块决策层改造不在本轮；30 题充分性金标轮待做。",
+   "status": "open"
   },
   {
    "id": "checkpointer-race",
    "area": "主线既有",
    "gap": "进程首批并发请求时 checkpointer.get_saver() 单例创建不加锁，后到的请求立刻 database is locked（R3 首跑 3 题里 2 题因此失败）。",
    "evidence": "_vfix_tmp/r3.log（已清理）；eval_compare_cells.py 里的预热注释",
-   "next": "get_saver() 加锁；不在本轮范围。"
+   "next": "get_saver() 加锁；不在本轮范围。",
+   "status": "open"
   },
   {
    "id": "abstain-no-artifact",
    "area": "V1 校验总线",
    "gap": "拒答路径不 seal 产物，final 没有 artifact_id（e2e 57 首跑发现；R4 的 64 题里 63 题 generative 各有一个 answer 产物，唯一 1 题拒答没有）。",
    "evidence": "web/e2e/vertical.spec.ts 第 57 例的注释；subset/r4_summary.json（modes）",
-   "next": "是否给拒答也出清单（证明「确实没找到」）待定。"
+   "next": "是否给拒答也出清单（证明「确实没找到」）待定。",
+   "status": "open"
   },
   {
    "id": "dev-db-stale-translations",
    "area": "开发库脏数据",
-   "gap": "dev 库 translations 有 119 行残留译文（块 id 或原文已变，src_hash 不命中）；缓存校验会拒绝它们，不影响阅读器。",
-   "evidence": "G3 金标构建时统计：939 行里 820 行 src_hash 命中",
-   "next": "跑一次文献重入库的清理即可。"
+   "status": "open",
+   "gap": "dev 库 translations 有 74 行失效译文（src_hash 与当前块原文对不上，都在 Attention 论文：重新解析后块 id 错位，存的译文是别的块的）。读侧校验会拒绝，不影响阅读器；按表做统计会碰到。",
+   "evidence": "g3a_translation_block/wild_translation_round2.json（stale_rows）",
+   "next": "删掉 src_hash 对不上的行，或把该论文重入库。"
+  },
+  {
+   "id": "F4-section-llm-calls",
+   "area": "V6 写作",
+   "status": "open",
+   "gap": "方案注意事项「每节 LLM 调用 ≤3」：实测起草 6 节，每节 [3, 9, 12, 10, 12, 10]，最多 12、均值 9.33，超过 3 次的节 5/6。现在的结构是起草 → 抽取论断 → 判卷 → 未支持句定向改写（每轮再校验），调用数随未支持句数走。只实测，没砍校验。",
+   "evidence": "f4_section_calls/f4_section_calls.json",
+   "next": "要么把口径改成「起草 + 校验的调用预算」，要么合并抽取与判卷的调用；由你定。"
+  },
+  {
+   "id": "F4-writing-unsupported-rate",
+   "area": "V6 写作",
+   "status": "open",
+   "gap": "方案验收线「自检未支持率 ≤0.05」：同一次实测里 6 节共 66 条论断，自检支持 47、未支持 17（0.258），另有 3 次改写找不到目标句（rewrite_target_missing）。只是一个题目（两篇论文）的一次运行，不是方案要求的 10 个任务；没有历史数字可比。",
+   "evidence": "f4_section_calls/f4_section_calls.json",
+   "next": "先按 10 个任务的口径测一轮再判断；二轮没有改写作模块。"
+  },
+  {
+   "id": "V9-protect-split-number",
+   "area": "V9 占位符保护",
+   "status": "open",
+   "gap": "PDF 把 15 拆成「1 5」时，保护步只把「5 %」换成占位符，「1」留在原文里，译文成了「⟦5%⟧」——真实译文 820 块里 1 块（p_726220983df7/b120）。保真检查把它报出来了（属实），保护步没修。",
+   "evidence": "g3a_translation_block/wild_translation_round2.review.json（b120）",
+   "next": "protect() 的数词正则要认「词尾粘着的数位 + 空格 + 数位」；改保护步要连 translation 单测一起看。"
   }
  ],
- "known_gaps_source": "修复一轮接手（2026-12-25）按各评测 JSON 登记；数字均来自同目录评测产物"
+ "known_gaps_source": "修复一轮接手（2026-12-25）按各评测 JSON 登记；数字均来自同目录评测产物；修复二轮收口（2026-12-25 17:01）按二轮评测 JSON 更新，status = open / closed_round2"
 }

@@ -1,0 +1,44 @@
+{
+ "time": "2026-12-25 16:51",
+ "git_head": "d80f7cb7",
+ "runtime_code_uncommitted": false,
+ "runtime_code_note": "被测的 api/app 与 web 即 d80f7cb7（先提交、后起服务）；之后只有文档与评测产物变更。二轮没有改前端代码。",
+ "command": "cd web && ./node_modules/.bin/playwright test（实际用 node 直接跑 @playwright/test 的 cli.js 真实路径，不经 .bin 的 sh 垫片；参数相同）",
+ "workers": 1,
+ "backend": "http://127.0.0.1:8117（uvicorn，独立数据目录 D:/传智杯/_vfix_tmp/e2e_data：主仓库开发库 data/ 的副本，库走 SQLite 备份接口；主仓库 .env 只注入进程环境，不落盘）",
+ "frontend": "next dev -p 3005，NEXT_PUBLIC_API_BASE=http://127.0.0.1:8117",
+ "playwright_env": "E2E_API_BASE=http://127.0.0.1:8117；SCHOLAR_DATA_DIR 与后端同一个目录（有用例经 python 往库里种数据）；TEMP / TMP / TMPDIR 指到临时工作目录下的 tmp（沙箱里 Playwright 的 transform 缓存写不进系统临时目录）",
+ "started": "16:45:46",
+ "ended": "16:50:13",
+ "rc": 0,
+ "duration": "4.4m",
+ "passed": 54,
+ "failed": 0,
+ "summary_line": "54 passed (4.4m)",
+ "by_spec": {
+  "e2e/0-preflight.spec.ts": 1,
+  "e2e/acceptance.spec.ts": 31,
+  "e2e/pages.spec.ts": 5,
+  "e2e/supplement.spec.ts": 8,
+  "e2e/theme.spec.ts": 6,
+  "e2e/vertical.spec.ts": 3
+ },
+ "preflight": {
+  "api_health": "llm=true papers=25",
+  "papers_present": "24 篇",
+  "dense_paper": "Understanding Deep Learning (541p)",
+  "attention_paper": "FlashAttention: Fast and Memory-Efficient Exact Attention",
+  "dense_blocks": "最密页 29 块（需 ≥12）",
+  "translated_blocks": "密页缓存译文 3 块（⑥⑦ 依赖；无则先跑一次双语视图）"
+ },
+ "launch_notes": "本会话里 PowerShell Start-Process 起不了进程（继承的环境里 NO_PROXY / no_proxy 各一份，.NET 枚举环境变量报重复键），服务改由 Python 起子进程；8100 / 3005 复用规则同上（8100 是另一会话的实例，未触碰）。",
+ "history": [
+  {
+   "time": "2026-12-25 09:57",
+   "code": "221738d7",
+   "passed": 54,
+   "failed": 0,
+   "note": "一轮终版（e2e_result.json）"
+  }
+ ]
+}

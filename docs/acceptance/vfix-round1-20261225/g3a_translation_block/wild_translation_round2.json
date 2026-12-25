@@ -1,19 +1,26 @@
 {
- "definition": "已存译文（源块来自 DocIR）全部重跑 check_fidelity，只读。high 级警告块 = fidelity_ok=false；「疑似错位」= 源、译没有任何共同的拉丁词或数字（早期存的一批译文整体错了 一块，报得对但不是保真问题）；outside_dev = 不在 50 块块级金标里的块。",
+ "definition": "已存译文（源块来自 DocIR）全部重跑 check_fidelity，只读。high 级警告块 = fidelity_ok=false；「失效行」= 行里的 src_hash 与当前块原文对不上（论文重新解析后块 id 错位，存的译文是别的块的；读侧校验会拒绝，阅读器看不到）；「无交集」= 源、译没有任何共同的拉丁词或数字（失效行的粗判）；outside_dev = 不在 50 块块级金标里的块。",
  "db": "D:/传智杯/scholar-agent/data/scholar.db",
  "baseline_ref": "cdbdad23",
  "n_rows": 939,
  "n_no_source": 45,
  "n": 894,
  "n_outside_dev": 844,
+ "stale_rows": 74,
  "all.high_round1": 250,
- "all.high_now": 61,
+ "all.high_now": 59,
+ "all.high_round1_current": 192,
+ "all.high_now_current": 5,
  "outside_dev.high_round1": 230,
- "outside_dev.high_now": 61,
- "both": 60,
- "old_only": 190,
- "high_now_no_overlap": 41,
- "old_only_no_overlap": 5,
+ "outside_dev.high_now": 59,
+ "outside_dev.high_round1_current": 172,
+ "outside_dev.high_now_current": 5,
+ "both": 58,
+ "old_only": 192,
+ "old_only_current": 187,
+ "high_now_stale": 54,
+ "high_now_no_overlap": 39,
+ "old_only_no_overlap": 7,
  "new_only_n": 1,
  "new_only_no_overlap": 1,
  "codes_round1": {
@@ -26,7 +33,7 @@
  },
  "codes_now": {
   "entity_missing": 259,
-  "number_missing": 114,
+  "number_missing": 112,
   "number_extra": 63,
   "citation_count": 30,
   "negation_extra": 86,
@@ -37,6 +44,7 @@
    "paper_id": "p_5e84333e8e1d",
    "block_id": "b39",
    "no_overlap": true,
+   "stale": true,
    "warnings": [
     [
      "negation_drop",
@@ -54,7 +62,7 @@
   ],
   [
    "number_missing:2",
-   23
+   25
   ],
   [
    "number_missing:5",
@@ -169,5 +177,842 @@
    2
   ]
  ],
- "reading": "自然集误报看「old_only」里非错位的块有没有被撤干净；新增告警（new_only）逐块列出，必须都能解释。剩下的 high 块以错位存量数据为主，不代表保真检查的误报率。"
+ "high_now_rows": [
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b26",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.1 Encoder and Decoder Stacks",
+   "dst_head": "2 背景"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b25",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully\nconnected layers fo",
+   "dst_head": "在本工作中，我们提出了 Transformer 模型，这是一种摒弃循环结构、完全依赖注意力机制来刻画输入与输出之间全局依赖关系的模型架构。Transformer 可实现更高程度的并行化，并且仅在 8 块 P100 GPU 上训练 12 小时"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b27",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "Encoder: The encoder is composed of a stack ofN = 6identical layers. Each layer has two\nsub-layers. The first is a multi",
+   "dst_head": "减少序列计算的目标也构成了扩展神经 GPU [16]、ByteNet [18] 和 ConvS2S [9] 的基础，所有这些都使用卷积神经网络作为基本构建块，并行计算所有输入和输出位置的隐藏表示。在这些模型中，关联来自两个任意输入或输出位置"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b28",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Decoder: The decoder is also composed of a stack ofN = 6identical layers. In addition to the two\nsub-layers in each enco",
+   "dst_head": "自注意力，有时也被称为内部注意力，是一种将单个序列的不同位置关联起来以计算该序列表示的注意力机制。自注意力已成功应用于多种任务，包括阅读理解、抽象摘要、文本蕴含以及学习与任务无关的句子表示[4, 27, 28, 22]。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b29",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.2 Attention",
+   "dst_head": "端到端记忆网络基于循环注意力机制，而非序列对齐循环，已被证明在简单语言问答和语言建模任务中表现出色[34]。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b32",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.2.1 Scaled Dot-Product Attention",
+   "dst_head": "大多数具有竞争力的神经序列转换模型都采用编码器-解码器结构[5, 2, 35]。其中，编码器将输入的符号表示序列 (x1, ..., xn) 映射为连续表示序列 z = (z1, ..., zn)。给定 z 后，解码器随后逐个元素生成符号输"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b36",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "The two most commonly used attention functions are additive attention [2], and dot-product (multi-\nplicative) attention.",
+   "dst_head": "3.1\n编码器与解码器堆叠层"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b38",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.2.2 Multi-Head Attention",
+   "dst_head": "解码器：\n解码器同样由 N = 6 个相同层堆叠而成。除每个编码器层中的两个子层外，解码器还加入了第三个子层，该子层对编码器堆叠的输出执行多头注意力机制。与编码器类似，我们在每个子层周围采用残差连接，随后进行层归一化。我们还对解码器堆叠中的"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b37",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "negation_drop"
+   ],
+   "src_head": "While for small values ofd _ { k }the two mechanisms perform similarly, additive attention outperforms\ndot product atten",
+   "dst_head": "编码器：\n编码器由 N = 6 个相同层堆叠而成。每层包含两个子层。第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。我们在两个子层周围都采用了残差连接 [11]，随后进行层归一化 [1]。也就是说，每个子层的输出为 Layer"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b39",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": false,
+   "codes": [
+    "negation_drop"
+   ],
+   "src_head": "Instead of performing a single attention function withd _ { \\mathrm { m o d e l } }-dimensional keys, values and queries",
+   "dst_head": "3.2\n注意力"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b40",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "output values. These are concatenated and once again projected, resulting in the final values, as\ndepicted in Figure 2.",
+   "dst_head": "注意力函数可描述为将一个查询和一组键值对映射到一个输出，其中查询、键、值和输出均为向量。输出被计算为加权和"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b42",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "\\begin{array} { r } { \\begin{array} { r l } & { \\mathrm { M u l t i H e a d } ( Q , K , V ) = \\mathrm { C o n c a t } ( ",
+   "dst_head": "缩放点积注意力"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b44",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "In this work we employh \\ : = \\ : 8parallel attention layers, or heads. For each of these we use\nd _ { k } = d _ { v } =",
+   "dst_head": "图2：（左）缩放点积注意力。（右）多头注意力由多个并行运行的注意力层组成。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b45",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "3.2.3 Applications of Attention in our Model",
+   "dst_head": "这些值的权重由查询与对应键的兼容性函数计算得出。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b48",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.3 Position-wise Feed-Forward Networks",
+   "dst_head": "在实践中，我们将一组查询同时计算注意力函数，并将其打包成一个矩阵 Q。键和值也被打包成矩阵 K 和 V。我们计算输出矩阵为："
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b50",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "\\mathrm { F F N } ( x ) = \\operatorname* { m a x } ( 0 , x W _ { 1 } + b _ { 1 } ) W _ { 2 } + b _ { 2 }",
+   "dst_head": "√dk"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b51",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "While the linear transformations are the same across different positions, they use different parameters\nfrom layer to la",
+   "dst_head": ")V\n(1)"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b52",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.4 Embeddings and Softmax",
+   "dst_head": "两种最常用的注意力函数是加性注意力 [2] 和点乘（乘性）注意力。点乘注意力与我们的算法相同，除了缩放因子\n1\n√dk 。加性注意力使用具有单个隐藏层的前馈网络来计算兼容性函数。虽然两者在理论复杂度上相似，但点乘注意力在实践中更快且空间效率"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b54",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "3.5 Positional Encoding",
+   "dst_head": "3.2.2\n多头注意力"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b57",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "\\begin{array} { r } { P E _ { ( p o s , 2 i ) } = s i n ( p o s / 1 0 0 0 0 ^ { 2 i / d _ { \\mathrm { m o d e l } } } ) ",
+   "dst_head": "i=1 qiki 的均值为 0，方差为 dk。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b58",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "where pos is the position andiis the dimension. That is, each dimension of the positional encoding\ncorresponds to a sinu",
+   "dst_head": "4"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b59",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "We also experimented with using learned positional embeddings [9] instead, and found that the two\nversions produced near",
+   "dst_head": "输出值。这些值被连接起来并再次投影，从而得到最终值，如图2所示。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b60",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "4 Why Self-Attention",
+   "dst_head": "多头注意力机制使模型能够在不同位置共同关注来自不同表示子空间的信息。而单一注意力头的平均操作会抑制这种能力。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b61",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "In this section we compare various aspects of self-attention layers to the recurrent and convolu-\ntional layers commonly",
+   "dst_head": "MultiHead(Q, K, V ) = Concat(head1, ..., headh)W O"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b64",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially\nexecuted opera",
+   "dst_head": "i , KW K"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b66",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "negation_drop"
+   ],
+   "src_head": "A single convolutional layer with kernel widthk < ndoes not connect all pairs of input and output\npositions. Doing so re",
+   "dst_head": "i)"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b68",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "5 Training",
+   "dst_head": "i\n∈R^{d_{model}×d_{k}}，W V"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b70",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "5.1 Training Data and Batching",
+   "dst_head": "在本工作中，我们采用 h = 8 个并行注意力层，或称注意力头。对于每个注意力头，我们设置\ndₖ = dᵥ = dmodel/h = 64。由于每个注意力头的维度降低，整体计算开销与全维度单头注意力相近。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b71",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "entity_missing"
+   ],
+   "src_head": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences wer",
+   "dst_head": "3.2.3\n注意力在我们模型中的应用"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b72",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "5.2 Hardware and Schedule",
+   "dst_head": "Transformer 以三种不同的方式使用多头注意力："
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b74",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "5.3 Optimizer",
+   "dst_head": "• 编码器包含自注意力层。在自注意力层中，所有的键、值和查询都来自同一个地方，在这种情况下，即编码器中前一层的输出。编码器中的每个位置都可以关注编码器前一层中的所有位置。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b73",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "entity_missing"
+   ],
+   "src_head": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described th",
+   "dst_head": "• 在“编码器-解码器注意力”层中，查询来自上一个解码器层，\n而记忆键和值来自编码器的输出。这使得解码器中的每个位置都能关注输入序列中的所有位置。这模仿了诸如[38, 2, 9]之类的序列到序列模型中典型的编码器-解码器注意力机制。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b76",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "l r a t e = d _ { \\mathrm { m o d e l } } ^ { - 0 . 5 } \\cdot \\mathrm { m i n } ( s t e p _ { - } n u m ^ { - 0 . 5 } , ",
+   "dst_head": "3.3\n逐位置前馈网络"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b75",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "We used the Adam optimizer [20] with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 8and\\epsilon = 1 0 ^ { - 9 }. We varied ",
+   "dst_head": "• 同样，解码器中的自注意力层允许解码器中的每个位置关注解码器中直到该位置的所有位置（包括该位置）。我们需要阻止解码器中的左向信息流，以保持自回归属性。我们在缩放点积注意力内部实现这一点，通过屏蔽 softmax 输入中所有对应于非法连接的"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b77",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "This corresponds to increasing the learning rate linearly for the first warmup_steps training steps,\nand decreasing it t",
+   "dst_head": "除了注意力子层之外，我们的编码器和解码器中的每一层都包含一个全连接的前馈网络，该网络分别且相同地应用于每个位置。这由两个线性变换组成，两个线性变换之间有一个 ReLU 激活函数。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b78",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "5.4 Regularization",
+   "dst_head": "FFN(x) = max(0, xW1 + b1)W2 + b2\n(2)"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b80",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and no",
+   "dst_head": "3.4\n嵌入与Softmax"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b82",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "6 Results",
+   "dst_head": "5"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b81",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Label Smoothing During training, we employed label smoothing of value\\epsilon _ { l s } = 0 . 1[36]. This\nhurts perplexi",
+   "dst_head": "与其他序列转换模型类似，我们使用学习到的嵌入将输入词元和输出词元转换为维度为 dmodel 的向量。我们还使用常用的学习到的线性变换和 softmax 函数将解码器输出转换为预测的下一个词元概率。在我们的模型中，我们在两个嵌入层和 soft"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b83",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "6.1 Machine Translation",
+   "dst_head": "表 1：不同层类型的最大路径长度、各层复杂度和序列操作的最小数量。n 为序列长度，d 为表示维度，k 为卷积核大小，r 为受限自注意力中邻域的大小。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b84",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "entity_missing"
+   ],
+   "src_head": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms",
+   "dst_head": "层类型\n每层复杂度\n顺序计算\n最大路径长度\n运算次数\n自注意力\nO(n2 · d)\nO(1)\nO(1)\n循环神经网络\nO(n · d2)\nO(n)\nO(n)\n卷积神经网络\nO(k · n · d2)\nO(1)\nO(logk(n))\n受限自注"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b85",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "negation_drop"
+   ],
+   "src_head": "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0,\noutperforming all of th",
+   "dst_head": "3.5\n位置编码"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b87",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "Table 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from",
+   "dst_head": "在本研究中，我们采用了不同频率的正弦和余弦函数："
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b86",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "For the base models, we used a single model obtained by averaging the last 5 checkpoints, which\nwere written at 10-minut",
+   "dst_head": "由于我们的模型不包含循环结构和卷积，为了让模型能够利用序列的顺序信息，我们必须注入一些关于序列中词元相对或绝对位置的信息。为此，我们在编码器和解码器堆叠底部的输入嵌入中添加“位置编码”。位置编码与嵌入向量具有相同的维度 dmodel，因此两"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b88",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "6.2 Model Variations",
+   "dst_head": "PE(pos,2i) = sin(pos/100002i/dmodel)"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b91",
+   "stale": true,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions,\nkeeping the amoun",
+   "dst_head": "我们还尝试了使用学习到的位置嵌入[9]，并发现这两个版本产生了几乎相同的结果（见表3行（E））。我们选择了正弦版本，因为它可能允许模型外推到比训练期间遇到的序列更长的序列长度。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b90",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "negation_drop"
+   ],
+   "src_head": "development set, newstest2013. We used beam search as described in the previous section, but no\ncheckpoint averaging. We",
+   "dst_head": "其中 pos 是位置，i 是维度。也就是说，位置编码的每个维度都对应一个正弦波。这些波长形成一个从 2π 到 10000 · 2π 的几何级数。我们选择这个函数是因为我们假设它能让模型很容易地通过相对位置来学习注意力，因为对于任何固定的偏移"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b92",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "negation_drop"
+   ],
+   "src_head": "In Table 3 rows (B), we observe that reducing the attention key sized _ { k }hurts model quality. This\nsuggests that det",
+   "dst_head": "4 为什么使用自注意力机制"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b93",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "6.3 English Constituency Parsing",
+   "dst_head": "在本节中，我们将自注意力层的各个方面与常用于将一个变长符号表示序列 (x1, ..., xn) 映射到另一个等长序列 (z1, ..., zn) 的循环层和卷积层进行比较，其中 xi, zi ∈Rd，例如隐藏层。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b94",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "negation_drop"
+   ],
+   "src_head": "To evaluate if the Transformer can generalize to other tasks we performed experiments on English\nconstituency parsing. T",
+   "dst_head": "典型序列转导编码器或解码器中的层。为了说明我们使用自注意力的动机，我们考虑三个期望。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b95",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "number_missing",
+    "entity_missing",
+    "entity_missing",
+    "entity_missing",
+    "entity_missing"
+   ],
+   "src_head": "We trained a 4-layer transformer withd _ { m o d e l } = 1 0 2 4on the Wall Street Journal (WSJ) portion of the\nPenn Tre",
+   "dst_head": "一个是每层的总计算复杂度。另一个是可并行化的计算量，以所需的最少顺序操作数来衡量。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b96",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "We performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learni",
+   "dst_head": "第三是网络中长距离依赖之间的路径长度。学习长距离依赖是许多序列转换任务中的关键挑战。影响学习此类依赖能力的一个关键因素是前向和后向信号在网络中必须遍历的路径长度。输入和输出序列中任意位置组合之间的路径越短，就越容易学习长距离依赖[12]。因"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b97",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "number_missing",
+    "number_missing"
+   ],
+   "src_head": "increased the maximum output length to input length+ 3 0 0. We used a beam size of 21 and\\alpha = 0 . 3\nfor both WSJ onl",
+   "dst_head": "如表1所示，自注意力层通过固定数量的顺序执行操作连接所有位置，而循环层需要 O(n) 次顺序操作。在计算复杂度方面，当序列长度小于表示维度时，自注意力层比循环层更快。"
+  },
+  {
+   "paper_id": "p_5e84333e8e1d",
+   "block_id": "b98",
+   "stale": true,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing",
+    "negation_drop"
+   ],
+   "src_head": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs sur-\nprisingly well, yieldi",
+   "dst_head": "6"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "block_id": "b120",
+   "stale": false,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "To begin with, we compare three techniques that are inspired by commonly-used objectives\nbut differ significantly in the",
+   "dst_head": "首先，我们比较三种受常用目标启发但方法差异显著的技术。第一种，我们采用了第3.2.3节中使用的基本“前缀语言建模”目标。该技术将一段文本拆分为两个部分，一部分作为编码器的输入，另一部分作为解码器需要预测的目标序列。第二种，我们考虑了一种受B"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "block_id": "b272",
+   "stale": false,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Sentence 1: A smaller proportion of Yugoslavia’s Italians were settled in Slovenia\n(at the 1991 national census, some 30",
+   "dst_head": "斯洛文尼亚境内的南斯拉夫意大利人占比更低（在1991年全国人口普查中，约3000名斯洛文尼亚居民申报自己为意大利族裔）。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "block_id": "b287",
+   "stale": false,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Sentence 1: We acted because we saw the existing evidence in a new light ,\nthrough the prism of our experience on 11 Sep",
+   "dst_head": "“我们采取行动，是因为我们透过9·11事件的经验棱镜，以全新视角审视了现有证据，”拉姆斯菲尔德说。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "block_id": "b314",
+   "stale": false,
+   "no_overlap": false,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Sentence 1: Representatives for Puretunes could not immediately be reached\nfor comment Wednesday.",
+   "dst_head": "Puretunes 的代表周三未能立即联系到置评。"
+  },
+  {
+   "paper_id": "p_726220983df7",
+   "block_id": "b348",
+   "stale": false,
+   "no_overlap": true,
+   "round1_high": true,
+   "codes": [
+    "number_missing"
+   ],
+   "src_head": "Sentence 1: It was the deliberation of his act that was insulting .",
+   "dst_head": "对他的行为进行深思熟虑的考量，才是真正的冒犯。"
+  }
+ ],
+ "high_now_review": {
+  "file": "wild_translation_round2.review.json",
+  "label_source": "ZCode 会话逐块复核（模型，非人工）；2026-12-25",
+  "n": 59,
+  "unreviewed": [],
+  "not_flagged": [],
+  "counts": {
+   "misaligned": 54,
+   "true": 5
+  },
+  "counts_outside_dev": {
+   "misaligned": 54,
+   "true": 5
+  },
+  "n_stale": 54,
+  "misaligned_not_stale": [],
+  "detail": [
+   {
+    "block": "p_726220983df7/b120",
+    "kind": "true",
+    "codes": [
+     "number_missing"
+    ],
+    "note": "占位符缺陷：源 15%（PDF 拆成「1 5 \\%」）→ 译文 ⟦5%⟧，真丢数字"
+   },
+   {
+    "block": "p_726220983df7/b272",
+    "kind": "true",
+    "codes": [
+     "number_missing"
+    ],
+    "note": "语料自带的标号「Sentence 1:」被译丢（数字 1）；译文本身与源对齐、内容正确"
+   },
+   {
+    "block": "p_726220983df7/b287",
+    "kind": "true",
+    "codes": [
+     "number_missing"
+    ],
+    "note": "语料自带的标号「Sentence 1:」被译丢（数字 1）；译文本身与源对齐、内容正确"
+   },
+   {
+    "block": "p_726220983df7/b314",
+    "kind": "true",
+    "codes": [
+     "number_missing"
+    ],
+    "note": "语料自带的标号「Sentence 1:」被译丢（数字 1）；译文本身与源对齐、内容正确"
+   },
+   {
+    "block": "p_726220983df7/b348",
+    "kind": "true",
+    "codes": [
+     "number_missing"
+    ],
+    "note": "语料自带的标号「Sentence 1:」被译丢（数字 1）；译文本身与源对齐、内容正确"
+   }
+  ]
+ },
+ "reading": "自然集误报看「old_only」里非失效行的块有没有被撤干净；新增告警（new_only）逐块列出，必须都能解释。失效行（src_hash 对不上）阅读器看不到，它们上面的告警不代表保真检查的误报率；要看的是未失效的行：high_now_review 里 true / false_positive 各几块。"
 }

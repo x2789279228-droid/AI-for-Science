@@ -1,0 +1,14 @@
+{
+ "time": "2026-12-25 17:00",
+ "git_head": "d80f7cb7",
+ "note": "二轮没有改前端代码；前端两项是复跑确认。数字摘自 R1_checks_round2.txt。",
+ "ruff": "All checks passed!（ruff check app scripts tests）",
+ "tsc": "exit 0（cd web && ./node_modules/.bin/tsc --noEmit）",
+ "vitest": "Test Files 32 passed (32) · Tests 234 passed (234) · 4.27s",
+ "pytest": "1540 passed, 4 skipped, 1 warning in 360.59s (0:06:00)；0 failed（含金标静态自检 6 个）",
+ "pytest_early": "实测批进行中先跑过一遍：1532 passed / 1 failed / 4 skipped——契约 import_surface 多 1 个 string_refs（新脚本注释里的点号路径），改注释后通过，金样未动",
+ "contract_golden": "未再生、未改动",
+ "goldset_static_check": "verify_goldset_vfix.py 全部通过",
+ "e2e": "54 passed / 0 failed / 0 skipped（4.4 分钟）→ e2e/e2e_result_round2.json",
+ "r0_final_head": "d80f7cb7 上复跑通过（r0/r0_smoke.json）"
+}

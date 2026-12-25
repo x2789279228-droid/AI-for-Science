@@ -1,0 +1,92 @@
+{
+ "time": "2026-12-25 16:59:01",
+ "git_head": "d80f7cb7",
+ "dirty": true,
+ "definition": "直连探测（LLM 真实 ping、重排端点最小请求）通过，且 3 道单跳题真跑：非空回答（mode=generative）、护栏串里没有 rerank_degraded / timeout / llm_call_failed。未配置 RERANK_API_KEY 时重排探测记 None、不判失败。",
+ "bad_guardrails": [
+  "rerank_degraded",
+  "timeout",
+  "llm_call_failed"
+ ],
+ "isolated_dir": "..\\docs\\acceptance\\vfix-round1-20261225\\r0\\_isolated",
+ "probes": {
+  "llm": true,
+  "rerank": true,
+  "rerank_error": null,
+  "rerank_top_score": 0.9794
+ },
+ "pass": true,
+ "n": 3,
+ "reranked_total": 3,
+ "elapsed_s": 93.6,
+ "llm_calls": 10,
+ "rows": [
+  {
+   "id": "sh_en_gpu",
+   "question": "How many GPUs were the base models trained on?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 32.1,
+   "guardrails": [
+    "fast_path_plan",
+    "number_not_in_evidence:1"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 578
+   },
+   "llm_calls": 4,
+   "prompt_tokens": 8029,
+   "completion_tokens": 2591,
+   "answer_head": "The base models were trained on 8 NVIDIA P100 GPUs.\nThe paper first states that all models developed in the study (covering both base and big Transformer variants) were trained on a single machine configured with 8 NVIDIA P100 GPUs, with th",
+   "ok": true
+  },
+  {
+   "id": "sh_en_days",
+   "question": "How long did the big model train for?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 41.3,
+   "guardrails": [
+    "fast_path_plan"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 625
+   },
+   "llm_calls": 3,
+   "prompt_tokens": 5748,
+   "completion_tokens": 3903,
+   "answer_head": "The big Transformer model with the configuration described in the bottom line of Table 3 (applied to the WMT 2014 English-to-German translation task) had a per-step training time of 1.0 second, and was trained for 300,000 steps in total, wi",
+   "ok": true
+  },
+  {
+   "id": "sh_en_bleu",
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 20.2,
+   "guardrails": [
+    "fast_path_plan"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 547
+   },
+   "llm_calls": 3,
+   "prompt_tokens": 5476,
+   "completion_tokens": 1513,
+   "answer_head": "The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E2][E3]. This result established a new state-of-the-art BLEU score on the task, outperforming all previously reported m",
+   "ok": true
+  }
+ ]
+}

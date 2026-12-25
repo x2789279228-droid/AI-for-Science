@@ -1,0 +1,516 @@
+{
+ "time": "2026-12-25 15:29:02",
+ "git_head": "9ae07f80",
+ "dirty": true,
+ "elapsed_s": 79.8,
+ "isolated_dir": "..\\docs\\acceptance\\vfix-round1-20261225\\r3_compare_round2\\_isolated",
+ "compare": {
+  "ok": true,
+  "questions": 3,
+  "rows": null,
+  "cells": 12,
+  "found": 11,
+  "coverage": 0.92,
+  "eid_coverage": 1.0,
+  "claims": 26,
+  "unsupported_ratio": 0.04,
+  "quote_unverified_rate": 0.04,
+  "gold_cell_acc": 1.0,
+  "missing_honest": 1.0,
+  "cell_quote_provenance": 1.0,
+  "cell_quote_detail": [
+   {
+    "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+    "label": "P1",
+    "chunk_id": "c_2bfb7dac0504",
+    "quote": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, ",
+    "block_text": "weemploythreetypesofregularizationduringtraining:residualdropoutweapplydropout[33]totheoutputofeachsub-layerbeforeitisaddedtothesub-layerinputandnormalized.inadditionweapplydropouttothesumsoftheembeddingsandthepositionalencodingsinboththeencoderanddecoderstacks.forthebasemodelweusearateofp_{drop}=0.1.labelsmoothingduringtrainingweemployedlabelsmoothingofvalue\\epsilon_{ls}=0.1[36].thishurtsperplexityasthemodellearnstobemoreunsurebutimprovesaccuracyandbleuscore.thiscorrespondstoincreasingthelearningratelinearlyforthefirstwarmup_stepstrainingstepsanddecreasingitthereafterproportionallytotheinversesquarerootofthestepnumber.weusedwarmup_steps=4000.5.4regularization6results6.1machinetranslation",
+    "block_text_len": 697,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+    "label": "P2",
+    "chunk_id": "c_08c40da7fa5d",
+    "quote": "word based only on its context. Unlike left-to-\nright language model pre-training, the MLM ob-\njective enables the representation to fuse the le",
+    "block_text": "wordbasedonlyonitscontext.unlikeleft-to-rightlanguagemodelpre-trainingthemlmob-jectiveenablestherepresentationtofusetheleftandtherightcontextwhichallowsustopre-trainadeepbidirectionaltransformer.inaddi-tiontothemaskedlanguagemodelwealsousea“nextsentenceprediction”taskthatjointlypre-trainstext-pairrepresentations.thecontributionsofourpaperareasfollows:•wedemonstratetheimportanceofbidirectionalpre-trainingforlanguagerepresentations.un-likeradfordetal.(2018)whichusesunidirec-tionallanguagemodelsforpre-trainingbertusesmaskedlanguagemodelstoenablepre-traineddeepbidirectionalrepresentations.thisisalsoincontrasttopetersetal.(2018a)whichusesashallowconcatenationofindependentlytrainedleft-to-rightandright-to-leftlms.•weshowthatpre-trainedrepresentationsreducetheneedformanyheavily-engineeredtask-specificarchitectures.bertisthefirstfine-tuningbasedrepresentationmodelthatachievesstate-of-the-artperformanceonalargesuiteofsentence-levelandtoken-leveltasksoutper-formingmanytask-specificarchitectures.•bertadvancesthestateoftheartforelevennlptasks.thecodeandpre-trainedmod-elsareavailableathttps://github.com/google-research/bert.wearguethatcurrenttechniquesrestrictthepowerofthepre-trainedrepresentationsespe-ciallyforthefine-tuningapproaches.thema-jorlimitationisthatstandardlanguagemodelsareunidirectionalandthislimitsthechoiceofarchi-tecturesthatcanbeusedduringpre-training.forexampleinopenaigpttheauthorsusealeft-to-rightarchitecturewhereeverytokencanonlyat-tendtoprevioustokensintheself-attentio",
+    "block_text_len": 2282,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+    "label": "P1",
+    "chunk_id": "c_ce522afc1f6a",
+    "quote": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\nde",
+    "block_text": "oneisthetotalcomputationalcomplexityperlayer.anotheristheamountofcomputationthatcanbeparallelizedasmeasuredbytheminimumnumberofsequentialoperationsrequired.thethirdisthepathlengthbetweenlong-rangedependenciesinthenetwork.learninglong-rangedependenciesisakeychallengeinmanysequencetransductiontasks.onekeyfactoraffectingtheabilitytolearnsuchdependenciesisthelengthofthepathsforwardandbackwardsignalshavetotraverseinthenetwork.theshorterthesepathsbetweenanycombinationofpositionsintheinputandoutputsequencestheeasieritistolearnlong-rangedependencies[12].hencewealsocomparethemaximumpathlengthbetweenanytwoinputandoutputpositionsinnetworkscomposedofthedifferentlayertypes.4whyself-attentioninthissectionwecomparevariousaspectsofself-attentionlayerstotherecurrentandconvolu-tionallayerscommonlyusedformappingonevariable-lengthsequenceofsymbolrepresentations(x_{1}...x_{n})toanothersequenceofequallength\\left(z_{1}...z_{n}\\right)withx_{i}z_{i}\\in\\mathbf{\\bar{\\mathbb{r}}}^{d}suchasahiddenlayerinatypicalsequencetransductionencoderordecoder.motivatingouruseofself-attentionweconsiderthreedesiderata.asnotedintable1aself-attentionlayerconnectsallpositionswithaconstantnumberofsequentiallyexecutedoperationswhereasarecurrentlayerrequireso(n)sequentialoperations.intermsofcomputationalcomplexityself-attentionlayersarefasterthanrecurrentlayerswhenthesequencelengthnissmallerthantherepresentationdimensionalitydwhichismostoftenthecasewithsentencerepresentationsusedbystate-of-the-artmodelsinmachinetranslations",
+    "block_text_len": 1844,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+    "label": "P2",
+    "chunk_id": "c_a0816169f54d",
+    "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+    "block_text": "themostcomparableexistingpre-trainingmethodtobertisopenaigptwhichtrainsaleft-to-righttransformerlmonalargetextcor-pus.infactmanyofthedesigndecisionsinbertwereintentionallymadetomakeitasclosetogptaspossiblesothatthetwomethodscouldbeminimallycompared.thecoreargumentofthisworkisthatthebi-directionalityandthetwopre-trainingtaskspresentedinsection3.1accountforthemajorityoftheempiricalimprovementsbutwedonotethatthereareseveralotherdifferencesbetweenhowbertandgptweretrained:a.4comparisonofbertelmoandopenaigptherewestudiesthedifferencesinrecentpopularrepresentationlearningmodelsincludingelmoopenaigptandbert.thecomparisonsbe-tweenthemodelarchitecturesareshownvisuallyinfigure3.notethatinadditiontothearchitec-turedifferencesbertandopenaigptarefine-tuningapproacheswhileelmoisafeature-basedapproach.•gptistrainedonthebookscorpus(800mwords);bertistrainedonthebookscor-pus(800mwords)andwikipedia(2500mwords).•gptusesasentenceseparator([sep])andclassifiertoken([cls])whichareonlyin-troducedatfine-tuningtime;bertlearns[sep][cls]andsentencea/bembed-dingsduringpre-training.•gptwastrainedfor1mstepswithabatchsizeof32000words;bertwastrainedfor1mstepswithabatchsizeof128000words.•gptusedthesamelearningrateof5e-5forallfine-tuningexperiments;bertchoosesatask-specificfine-tuninglearningratewhichperformsthebestonthedevelopmentset.toisolatetheeffectofthesedifferencesweper-formablationexperimentsinsection5.1whichdemonstratethatthemajorityoftheimprovementsareinfactcomingfromthetwopre-trainingtasksandthebidirec",
+    "block_text_len": 1520,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+    "label": "P1",
+    "chunk_id": "c_7fc8e4e0e78a",
+    "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU",
+    "block_text": "onthewmt2014english-to-germantranslationtaskthebigtransformermodel(transformer(big)intable2)outperformsthebestpreviouslyreportedmodels(includingensembles)bymorethan2.0bleuestablishinganewstate-of-the-artbleuscoreof28.4.theconfigurationofthismodelislistedinthebottomlineoftable3.trainingtook3.5dayson8p100gpus.evenourbasemodelsurpassesallpreviouslypublishedmodelsandensemblesatafractionofthetrainingcostofanyofthecompetitivemodels.onthewmt2014english-to-frenchtranslationtaskourbigmodelachievesableuscoreof41.0outperformingallofthepreviouslypublishedsinglemodelsatlessthan1/4thetrainingcostofthepreviousstate-of-the-artmodel.thetransformer(big)modeltrainedforenglish-to-frenchuseddropoutratep_{drop}=0.1insteadof0.3.6results6.1machinetranslationforthebasemodelsweusedasinglemodelobtainedbyaveragingthelast5checkpointswhichwerewrittenat10-minuteintervals.forthebigmodelsweaveragedthelast20checkpoints.weusedbeamsearchwithabeamsizeof4andlengthpenalty\\alpha=0.6[38].thesehyperparameterswerechosenafterexperimentationonthedevelopmentset.wesetthemaximumoutputlengthduringinferencetoinputlength+50butterminateearlywhenpossible[38].table2summarizesourresultsandcomparesourtranslationqualityandtrainingcoststoothermodelarchitecturesfromtheliterature.weestimatethenumberoffloatingpointoperationsusedtotrainamodelbymultiplyingthetrainingtimethenumberofgpususedandanestimateofthesustainedsingle-precisionfloating-pointcapacityofeachgpu5.",
+    "block_text_len": 1425,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+    "label": "P1",
+    "chunk_id": "c_812c5a1ebaf5",
+    "quote": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6identical layers. In addition to the two\nsub",
+    "block_text": "encoder:theencoderiscomposedofastackofn=6identicallayers.eachlayerhastwosub-layers.thefirstisamulti-headself-attentionmechanismandthesecondisasimpleposition-wisefullyconnectedfeed-forwardnetwork.weemployaresidualconnection[11]aroundeachofthetwosub-layersfollowedbylayernormalization[1].thatistheoutputofeachsub-layerislayern\\operatorname{yrm}(x+\\operatorname{sublayer}(x))wheresublayer(x)isthefunctionimplementedbythesub-layeritself.tofacilitatetheseresidualconnectionsallsub-layersinthemodelaswellastheembeddinglayersproduceoutputsofdimensiond_{\\mathrm{model}}=512.decoder:thedecoderisalsocomposedofastackofn=6identicallayers.inadditiontothetwosub-layersineachencoderlayerthedecoderinsertsathirdsub-layerwhichperformsmulti-headattentionovertheoutputoftheencoderstack.similartotheencoderweemployresidualconnectionsaroundeachofthesub-layersfollowedbylayernormalization.wealsomodifytheself-attentionsub-layerinthedecoderstacktopreventpositionsfromattendingtosubsequentpositions.thismaskingcombinedwithfactthattheoutputembeddingsareoffsetbyonepositionensuresthatthepredictionsforpositionicandependonlyontheknownoutputsatpositionslessthani.thetransformerfollowsthisoverallarchitectureusingstackedself-attentionandpoint-wisefullyconnectedlayersforboththeencoderanddecodershownintheleftandrighthalvesoffigure1respectively.3.1encoderanddecoderstacks3.2attentionanattentionfunctioncanbedescribedasmappingaqueryandasetofkey-valuepairstoanoutputwherethequerykeysvaluesandoutputareallvectors.theoutputiscomputed",
+    "block_text_len": 1514,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+    "label": "P2",
+    "chunk_id": "c_04901bbe1e59",
+    "quote": "tasks such\nas question answering, where it is crucial to incor-\nporate context from both directions.\nIn this paper, we improve the fine-tuning based\napproaches by proposing BERT: Bidirectional\nEncoder",
+    "block_text": "wearguethatcurrenttechniquesrestrictthepowerofthepre-trainedrepresentationsespe-ciallyforthefine-tuningapproaches.thema-jorlimitationisthatstandardlanguagemodelsareunidirectionalandthislimitsthechoiceofarchi-tecturesthatcanbeusedduringpre-training.forexampleinopenaigpttheauthorsusealeft-to-rightarchitecturewhereeverytokencanonlyat-tendtoprevioustokensintheself-attentionlayersofthetransformer(vaswanietal.2017).suchre-strictionsaresub-optimalforsentence-leveltasksandcouldbeveryharmfulwhenapplyingfine-tuningbasedapproachestotoken-leveltaskssuchasquestionansweringwhereitiscrucialtoincor-poratecontextfrombothdirections.inthispaperweimprovethefine-tuningbasedapproachesbyproposingbert:bidirectionalencoderrepresentationsfromtransformers.bertalleviatesthepreviouslymentionedunidi-rectionalityconstraintbyusinga“maskedlan-guagemodel”(mlm)pre-trainingobjectivein-spiredbytheclozetask(taylor1953).themaskedlanguagemodelrandomlymaskssomeofthetokensfromtheinputandtheobjectiveistopredicttheoriginalvocabularyidofthemaskedlanguagemodelpre-traininghasbeenshowntobeeffectiveforimprovingmanynaturallanguageprocessingtasks(daiandle2015;petersetal.2018a;radfordetal.2018;howardandruder2018).theseincludesentence-leveltaskssuchasnaturallanguageinference(bowmanetal.2015;williamsetal.2018)andparaphrasing(dolanandbrockett2005)whichaimtopredictthere-lationshipsbetweensentencesbyanalyzingthemholisticallyaswellastoken-leveltaskssuchasnamedentityrecognitionandquestionansweringwheremodelsarerequiredtoproducefine-g",
+    "block_text_len": 2909,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文的模型层数与参数量",
+    "label": "P1",
+    "chunk_id": "c_4e67f81e13de",
+    "quote": "base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65",
+    "block_text": "||dmodeln|dff|h|dk|dv|pdrop|∈1s|train|ppl(dev)|bleu(dev)|params×106|||---|---|---|---|---|---|---|---|---|---|---|---|---|||dmodeln|dff|h|dk|dv|pdrop|∈1s|train|ppl(dev)|bleu(dev)|params×106|steps||base|6|512|2048|8|64|64|0.10.1|100k|4.92||25.8|65||(a)|||1|512|512||||5.29||24.9|||(a)||||4|128|128||||5.00|25.5|||(a)|||1632|3216|3216||||4.915.01|25.825.4||||(b)|||||1632|||||5.165.01|25.125.4|58||(c)|248||||||||6.11||23.7|603650||(c)||||||||||5.194.88|25.325.5|80||(c)||256|||32|32||||5.75|24.5|28||(c)||1024|||128|128||||4.66|26.0|168||||1024|||||||5.12|25.4|53|||(d)||4096|||||||4.75||26.2|90||(d)|||||||0.0|||5.77|24.6|||(d)||||||0.2|0.0||4.95|25.5||||(e)||||||||0.2||4.675.47|25.325.7|||(e)|positionalembeddinginsteadofsinusoids|positionalembeddinginsteadofsinusoids|||||||4.92|||||big|6|1024|4096|16|||0.3||300k|4.33|25.726.4|213|",
+    "block_text_len": 835,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文的模型层数与参数量",
+    "label": "P2",
+    "chunk_id": "c_143f895c794e",
+    "quote": "3 | 768 12 | 77.9 | 79.8 88.4",
+    "block_text": "|hyperparams|hyperparams|devsetaccuracy|devsetaccuracy||---|---|---|---||#|#h#alm(ppl)|mnli-mmrpc|sst-2||3|76812|77.9|79.888.4||6|7683|80.6|82.290.7||6|76812|81.9|84.891.3||12|768123.99|84.4|86.792.9||121024|163.54|85.7|86.993.3||241024|163.23|86.6|87.893.7|",
+    "block_text_len": 258,
+    "coverage": 1.0,
+    "pass": true
+   },
+   {
+    "question": "对比这两篇论文的模型层数与参数量",
+    "label": "P2",
+    "chunk_id": "c_330bbe46fa11",
+    "quote": "[章节概览] 5.2\nEffect of Model Size（pp.7-7）：We demonstrate the importance of the deep bidi-\nrectionality of BERT by evaluating two pre-\ntraining objectives using exactly the same pre-\ntraining data, fine-",
+    "block_text": "wedemonstratetheimportanceofthedeepbidi-rectionalityofbertbyevaluatingtwopre-trainingobjectivesusingexactlythesamepre-trainingdatafine-tuningschemeandhyperpa-rametersasbertbase:nonsp:abidirectionalmodelwhichistrainedusingthe“maskedlm”(mlm)butwithoutthe“nextsentenceprediction”(nsp)task.ltr&nonsp:aleft-context-onlymodelwhichistrainedusingastandardleft-to-right(ltr)lmratherthananmlm.theleft-onlyconstraintwasalsoappliedatfine-tuningbecauseremovingitintroducedapre-train/fine-tunemismatchthatdegradeddownstreamperformance.additionallythismodelwaspre-trainedwithoutthensptask.thisisdirectlycomparabletoopenaigptbutusingourlargertrainingdatasetourinputrepre-sentationandourfine-tuningscheme.wefirstexaminetheimpactbroughtbythensptask.intable5weshowthatremovingnsphurtsperformancesignificantlyonqnlimnliandsquad1.1.nextweevaluatetheimpactoftrainingbidirectionalrepresentationsbycom-paring“nonsp”to“ltr&nonsp”.theltrmodelperformsworsethanthemlmmodelonalltaskswithlargedropsonmrpcandsquad.forsquaditisintuitivelyclearthataltrmodelwillperformpoorlyattokenpredictionssincethetoken-levelhiddenstateshavenoright-sidecontext.inordertomakeagoodfaithat-temptatstrengtheningtheltrsystemweaddedarandomlyinitializedbilstmontop.thisdoessignificantlyimproveresultsonsquadbuttheresultsarestillfarworsethanthoseofthepre-trainedbidirectionalmodels.thebilstmhurtsperformanceonthegluetasks.werecognizethatitwouldalsobepossibletotrainseparateltrandrtlmodelsandrepresenteachtokenastheconcatenationofthetwomod-elsaselmodoes.ho",
+    "block_text_len": 3324,
+    "coverage": 1.0,
+    "pass": true
+   }
+  ],
+  "fabrication": false,
+  "questions_detail": [
+   {
+    "question": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+    "ok": true,
+    "rows": 2,
+    "cells": 4,
+    "found": 4,
+    "elapsed_s": 65.3,
+    "p_labels": true,
+    "one_sided": false,
+    "gold_eval": {
+     "gold_cells": [
+      {
+       "label": "P1",
+       "expect": "found",
+       "pass": true,
+       "row_matched": true,
+       "cell_found": true
+      },
+      {
+       "label": "P2",
+       "expect": "found",
+       "pass": true,
+       "row_matched": true,
+       "cell_found": true
+      }
+     ],
+     "gold_pass": 2,
+     "gold_total": 2,
+     "missing_total": 0,
+     "missing_pass": 0,
+     "fabrication": false
+    },
+    "answer_full": "### 上下文表示方式核心差异\n- [P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 采用双向上下文融合的表示逻辑，区别于传统左到右的单向语言模型预训练范式，通过掩码语言模型目标让模型表示能够融合输入序列左右两侧的上下文，支撑深度双向Transformer的预训练过程[E1][E2]；同时指出此前主流的预训练应用路径（特征式的ELMo、微调式的OpenAI GPT）在预训练阶段均使用单向语言模型学习通用语言表示，存在固有的单向性约束[E6]。\n- [P2（Attention Is All You Need）] 的证据未涉及〈上下文表示方式的方向属性与设计逻辑〉，现有检索到的P2内容仅提及自注意力机制具备可并行化、缩短长程依赖信号传播路径长度的结构优势[E8]，未对其上下文表示的双向/单向特征作出说明。\n\n### 预训练目标核心差异\n- [P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 设计了两类适配双向表示的预训练目标：第一类是掩码语言模型（MLM），随机掩码部分输入token，以预测被掩码token的原始词表id为训练目标[E2]；第二类是下一句预测（NSP），构造50%真实相邻句对（标注IsNext）、50%随机拼接句对（标注NotNext）的训练样本，验证显示该任务对问答、自然语言推理类下游任务有显著增益[E5]；其实验设计上刻意对齐OpenAI GPT的训练配置，以验证双向表示能力与两类预训练任务带来的性能提升[E3]。\n- [P2（Attention Is All You Need）] 的证据未涉及〈预训练目标的设计细节与具体设置〉，现有检索到的P2内容仅提及训练阶段采用残差Dropout、标签平滑两类正则化策略[E7]，未说明其预训练阶段的目标设置。",
+    "answer_excerpt": "### 上下文表示方式核心差异\n- [P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 采用双向上下文融合的表示逻辑，区别于传统左到右的单向语言模型预训练范式，通过掩码语言模型目标让模型表示能够融合输入序列左右两侧的上下文，支撑深度双向Transformer的预训练过程[E1][E2]；同时指出此前主流的预训练应用路径（特征式的ELMo、微调式的OpenAI GPT）在预训练阶段均使用单向语言模型学习通用语言表示，存在固有的单向性约束[E6]。\n- [P2（Attention Is All You Need）] 的证据未涉及〈上下文表示方式的方向属性与设计逻辑〉，现有检索到的P2内容仅提及自注意力机制具备可并行化、缩短长程依赖信号传播路径长度的结构优势[E8]，未对其上",
+    "table_excerpt": [
+     {
+      "dimension": "对比这两篇论文的预训练目标与上下文表示方式的核心差异",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_2bfb7dac0504",
+        "page": 7,
+        "section_path": "Training",
+        "quote": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, ",
+        "block_ids": [
+         "b79",
+         "b80",
+         "b81"
+        ],
+        "bbox": [
+         0.1748,
+         0.8977,
+         0.5425,
+         0.9129
+        ],
+        "score": 0.032266,
+        "eid": "E7"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_08c40da7fa5d",
+        "page": 1,
+        "section_path": "arXiv:1810.04805v2  [cs.CL]  24 May 2019",
+        "quote": "[章节概览] arXiv:1810.04805v2  [cs.CL]  24 May 2019（pp.1-1）：word based only on its context. Unlike left-to-\nright language model pre-training, the MLM ob-\njective enables the representation to fuse the le",
+        "block_ids": [
+         "b11",
+         "b12",
+         "b13",
+         "b14"
+        ],
+        "bbox": [
+         0.1193,
+         0.0761,
+         0.4874,
+         0.2188
+        ],
+        "score": 0.032522,
+        "eid": "E1"
+       }
+      ],
+      "conflict": true
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_ce522afc1f6a",
+        "page": 6,
+        "section_path": "Why Self-Attention",
+        "quote": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\nde",
+        "block_ids": [
+         "b62",
+         "b63"
+        ],
+        "bbox": [
+         0.1732,
+         0.6553,
+         0.8252,
+         0.726
+        ],
+        "score": 0.031099,
+        "eid": "E8"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_a0816169f54d",
+        "page": 14,
+        "section_path": "B\nDetailed Experimental Setup",
+        "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+        "block_ids": [
+         "b188"
+        ],
+        "bbox": [
+         0.1193,
+         0.4126,
+         0.4874,
+         0.6029
+        ],
+        "score": 0.032787,
+        "eid": "E3"
+       }
+      ]
+     }
+    ],
+    "guardrails": [
+     "compare_conflict:1",
+     "number_not_in_evidence:2",
+     "react_aspect_backfill"
+    ]
+   },
+   {
+    "question": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+    "ok": true,
+    "rows": 2,
+    "cells": 4,
+    "found": 3,
+    "elapsed_s": 53.0,
+    "p_labels": true,
+    "one_sided": false,
+    "gold_eval": {
+     "gold_cells": [
+      {
+       "label": "P1",
+       "expect": "found",
+       "pass": true,
+       "row_matched": true,
+       "cell_found": true
+      },
+      {
+       "label": "P2",
+       "expect": "missing",
+       "pass": true,
+       "cell_found": false,
+       "honest_phrase": true,
+       "fabrication": false
+      }
+     ],
+     "gold_pass": 2,
+     "gold_total": 2,
+     "missing_total": 1,
+     "missing_pass": 1,
+     "fabrication": false
+    },
+    "answer_full": "### WMT 2014 英德翻译任务 BLEU 分数对比\n1.  P1（《Attention Is All You Need》）的相关结论：该论文提出的大尺寸Transformer（Transformer (big)）模型在WMT 2014英德翻译任务上取得28.4 BLEU的成绩，较此前已公开的最优模型（包含集成模型）高出2.0 BLEU以上，创下该任务新的最优水平[E1][E2][E4][E5]；该论文的基础版Transformer（Transformer (base)）在该任务上的BLEU分数为27.3，同样超过了此前所有已发表的模型与集成模型[E1][E4]。\n2.  [P2] 的证据未涉及〈WMT 2014 英德翻译任务上的 BLEU 分数〉，无对应维度的有效检索结果。",
+    "answer_excerpt": "### WMT 2014 英德翻译任务 BLEU 分数对比\n1.  P1（《Attention Is All You Need》）的相关结论：该论文提出的大尺寸Transformer（Transformer (big)）模型在WMT 2014英德翻译任务上取得28.4 BLEU的成绩，较此前已公开的最优模型（包含集成模型）高出2.0 BLEU以上，创下该任务新的最优水平[E1][E2][E4][E5]；该论文的基础版Transformer（Transformer (base)）在该任务上的BLEU分数为27.3，同样超过了此前所有已发表的模型与集成模型[E1][E4]。\n2.  [P2] 的证据未涉及〈WMT 2014 英德翻译任务上的 BLEU 分数〉，无对应维度的有效检索结果。",
+    "table_excerpt": [
+     {
+      "dimension": "对比这两篇论文在 WMT 2014 英德翻译任务上的 BLEU 分数",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_7fc8e4e0e78a",
+        "page": 8,
+        "section_path": "Machine Translation",
+        "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU",
+        "block_ids": [
+         "b84",
+         "b85"
+        ],
+        "bbox": [
+         0.1748,
+         0.5253,
+         0.8252,
+         0.6086
+        ],
+        "score": 0.032787,
+        "eid": "E1"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": false,
+        "reason": "weak_match"
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_812c5a1ebaf5",
+        "page": 3,
+        "section_path": "Encoder and Decoder Stacks",
+        "quote": "as well as the embedding\nlayers, produce outputs of dimensiond _ { \\mathrm { m o d e l } } = 5 1 2.\nDecoder: The decoder is also composed of a stack ofN = 6identical layers. In addition to the two\nsub",
+        "block_ids": [
+         "b27",
+         "b28"
+        ],
+        "bbox": [
+         0.1732,
+         0.6326,
+         0.8252,
+         0.7298
+        ],
+        "score": 0.032258,
+        "eid": "E7"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_04901bbe1e59",
+        "page": 1,
+        "section_path": "_front",
+        "quote": "tasks such\nas question answering, where it is crucial to incor-\nporate context from both directions.\nIn this paper, we improve the fine-tuning based\napproaches by proposing BERT: Bidirectional\nEncoder",
+        "block_ids": [
+         "b9",
+         "b10"
+        ],
+        "bbox": [
+         0.1815,
+         0.1522,
+         0.8252,
+         0.2033
+        ],
+        "score": 0.032787,
+        "eid": "E8"
+       }
+      ]
+     }
+    ],
+    "guardrails": []
+   },
+   {
+    "question": "对比这两篇论文的模型层数与参数量",
+    "ok": true,
+    "rows": 2,
+    "cells": 4,
+    "found": 4,
+    "elapsed_s": 79.7,
+    "p_labels": true,
+    "one_sided": false,
+    "gold_eval": {
+     "gold_cells": [
+      {
+       "label": "P1",
+       "expect": "found",
+       "pass": true,
+       "row_matched": true,
+       "cell_found": true
+      },
+      {
+       "label": "P2",
+       "expect": "found",
+       "pass": true,
+       "row_matched": true,
+       "cell_found": true
+      }
+     ],
+     "gold_pass": 2,
+     "gold_total": 2,
+     "missing_total": 0,
+     "missing_pass": 0,
+     "fabrication": false
+    },
+    "answer_full": "### 模型层数与参数量对比\n1.  领域模型规模参照：[P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 梳理了领域内已公开的Transformer规模：Vaswani et al.(2017)探索的最大Transformer配置为L=6、H=1024、A=16，编码器参数量100M；文献中检索到的最大Transformer配置为L=64、H=512、A=2，参数量235M；BERT自身的两个标准版本中，BERTBASE参数量为110M，BERTLARGE参数量为340M[E1]。\n2.  基础模型层数与参数量基准：[P2（Attention Is All You Need）] 面向英德翻译任务的base版Transformer模型层数为6层，对应参数量为25.8×10^6；该模型的输入输出维度d_model=512，前馈网络内层维度d_ff=2048，整体为编码器-解码器结构，包含嵌入、位置编码、多头注意力、前馈网络、残差归一化模块[E3][E6][E8]。\n3.  模型层数消融设置：[P1] 的模型规模消融实验覆盖的层数范围为3层、6层、12层、24层，搭配不同隐藏维度、注意力头数配置，其中24层配置（#L=24，#H=1024，#A=16）的掩码语言模型困惑度为3.23，在MNLI-m、MRPC、SST-2三个dev集上的准确率分别为86.6、87.8、93.7[E2]；[P2] 的架构消融实验以6层基础模型为基准，调整注意力头数、前馈网络维度、模型维度等变量，不同配置下的参数量范围为23.7×10^6到25.8×10^6不等[E3]。\n4.  规模差异并列呈现：[P2] 实验涉及的所有模型参数量最高仅为25.8×10^6[E3]，远低于[P1]提及的BERT模型110M、340M的参数量规模[E1]；[P2] 的基础模型层数为6层[E3]，而[P1]的消融实验覆盖的最高层数达到24层，其梳理的文献中最大Transformer层数达到64层[E1][E2]。",
+    "answer_excerpt": "### 模型层数与参数量对比\n1.  领域模型规模参照：[P1（BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding）] 梳理了领域内已公开的Transformer规模：Vaswani et al.(2017)探索的最大Transformer配置为L=6、H=1024、A=16，编码器参数量100M；文献中检索到的最大Transformer配置为L=64、H=512、A=2，参数量235M；BERT自身的两个标准版本中，BERTBASE参数量为110M，BERTLARGE参数量为340M[E1]。\n2.  基础模型层数与参数量基准：[P2（Attention Is All You Need）] 面向英德翻译任务的base版Transformer模型层数为6层，对应参数量为25.8×1",
+    "table_excerpt": [
+     {
+      "dimension": "对比这两篇论文的模型层数与参数量",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "cell_row": 1,
+        "cell_col": 11,
+        "cell_text": "25.8",
+        "chunk_id": "c_4e67f81e13de",
+        "page": 9,
+        "section_path": "English Constituency Parsing",
+        "quote": "base | 6 | 512 | 2048 | 8 | 64 | 64 | 0.1 0.1 | 100K | 4.92 |  | 25.8 | 65",
+        "block_ids": [
+         "t3"
+        ],
+        "bbox": [
+         0.1716,
+         0.1616,
+         0.8333,
+         0.4861
+        ],
+        "score": 0.039683,
+        "eid": "E3"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "cell_row": 1,
+        "cell_col": 0,
+        "cell_text": "3",
+        "chunk_id": "c_143f895c794e",
+        "page": 9,
+        "section_path": "6\nConclusion",
+        "quote": "3 | 768 12 | 77.9 | 79.8 88.4",
+        "block_ids": [
+         "t6"
+        ],
+        "bbox": [
+         0.1395,
+         0.7146,
+         0.4689,
+         0.8335
+        ],
+        "score": 0.039062,
+        "eid": "E2"
+       }
+      ],
+      "conflict": true
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_fa762326cf22",
+        "page": 3,
+        "section_path": "Attention",
+        "quote": "[图 1 · p2 · §Attention] Figure 1: The Transformer - model architecture.\n图说明（模型生成）：[架构图] Transformer模型架构示意图，展示编码器-解码器结构，含嵌入、位置编码、多头注意力、前馈网络、残差归一化及输出层的数据流。",
+        "block_ids": [],
+        "bbox": [
+         0.3203,
+         0.0909,
+         0.6732,
+         0.4975
+        ],
+        "score": 0.032787,
+        "eid": "E8"
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_330bbe46fa11",
+        "page": 8,
+        "section_path": "5.2\nEffect of Model Size",
+        "quote": "[章节概览] 5.2\nEffect of Model Size（pp.7-7）：We demonstrate the importance of the deep bidi-\nrectionality of BERT by evaluating two pre-\ntraining objectives using exactly the same pre-\ntraining data, fine-",
+        "block_ids": [
+         "b78",
+         "b79",
+         "b80",
+         "b81",
+         "b82",
+         "b83",
+         "b84",
+         "b86"
+        ],
+        "bbox": [
+         0.1193,
+         0.3662,
+         0.4874,
+         0.4459
+        ],
+        "score": 0.015873,
+        "eid": "E4"
+       }
+      ],
+      "conflict": true
+     }
+    ],
+    "guardrails": [
+     "compare_conflict:2",
+     "quote_unverified:1"
+    ]
+   }
+  ]
+ }
+}

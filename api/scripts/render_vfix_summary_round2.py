@@ -248,10 +248,17 @@ def _real_runs(r0, r3, r4, f4) -> list[str]:
         lines += ["- R4 子集真跑：未生成（`subset_round2/r4_summary.json`）。", ""]
     if f4:
         per = f4.get("per_section") or []
+        rows = f4.get("rows") or []
+        n_cl = sum(r.get("claims_n") or 0 for r in rows)
+        n_un = sum(r.get("unsupported_n") or 0 for r in rows)
+        n_rw = len(f4.get("draft_guardrails") or [])
         lines += [(f"- **F4 每节 LLM 调用数实测**（`f4_section_calls/f4_section_calls.json`；{f4.get('n_sections')} 节）："
                    f"每节 {per}，最多 {f4.get('max')}、均值 {_x(f4.get('mean'))}，超过 3 次的节 "
                    f"{f4.get('sections_over_3')}/{f4.get('n_sections')}（方案口径「每节 ≤3」）；提纲阶段 {f4.get('n_plan_calls')} 次，"
-                   f"合计 {f4.get('total_calls')} 次、{f4.get('elapsed_s')}s。只实测不改口径、不砍校验。"), ""]
+                   f"合计 {f4.get('total_calls')} 次、{f4.get('elapsed_s')}s。只实测不改口径、不砍校验。"
+                   + (f" 同一份产物里的自检数字：{n_cl} 条论断、未支持 {n_un}（{n_un / n_cl:.1%}），改写找不到目标句 {n_rw} 次"
+                      f"（方案 V6 的「自检未支持率 ≤0.05」）；只是一个题目的一次运行，不是方案要求的 10 个任务。"
+                      if n_cl else "")), ""]
     else:
         lines += ["- F4：未生成（`f4_section_calls/f4_section_calls.json`）。", ""]
     return lines
@@ -266,7 +273,7 @@ def _checks(ch: dict | None) -> list[str]:
     return lines + [""]
 
 
-def _verdicts(r1g1, r2g1, r2g2, r1g3, r2g3, wild, r1g4, r2g4, r3, h3) -> list[str]:
+def _verdicts(r1g1, r2g1, r2g2, r1g3, r2g3, wild, r1g4, r2g4, r3, h3, r4=None, f4=None, ch=None) -> list[str]:
     lines = ["## 5. 判定（二轮，对同一组方针线）", ""]
     o = (r2g1 or {}).get("after", {}).get("overall") if r2g1 else None
     if o:
@@ -297,6 +304,20 @@ def _verdicts(r1g1, r2g1, r2g2, r1g3, r2g3, wild, r1g4, r2g4, r3, h3) -> list[st
     if r3:
         c = (r3.get("compare") or {}).get("cell_quote_provenance")
         lines.append(f"- R3 对比 3 题：`cell_quote_provenance` {_x(c)}（线 ≥{LINES['r3_cell_quote']}，{_verdict(c, 'r3_cell_quote')}）。")
+    if r4:
+        val, gates = (r4.get("evidence_validity") or {}).get("valid"), r4.get("gates") or {}
+        rev = r4.get("conflicts_review") or {}
+        lines.append(f"- R4 子集 {r4.get('n_questions')} 题：证据{'有效' if val else '**无效**'}、门禁通过 "
+                     f"{r4.get('gates_passed')}/{len(gates)} → {'达标' if val and r4.get('gates_passed') == len(gates) else '未达标'}；"
+                     f"冲突规则在新回答上报出 {rev.get('n_after')} 对（误报 {rev.get('n_false_alarm_after')} / "
+                     f"真差异 {rev.get('n_true_after')} / 未核对 {rev.get('n_unreviewed_after')}）。")
+    if f4:
+        lines.append(f"- F4 写作每节 LLM 调用数：最多 {f4.get('max')}、均值 {_x(f4.get('mean'))}，超过 3 次的节 "
+                     f"{f4.get('sections_over_3')}/{f4.get('n_sections')}（方案口径「每节 ≤3」，未达）；只实测不改口径。")
+    if ch:
+        lines.append(f"- R1 静态与单测：ruff {ch.get('ruff')}；tsc {ch.get('tsc')}；vitest {ch.get('vitest')}；"
+                     f"pytest {ch.get('pytest')}。")
+        lines.append(f"- R2 e2e：{ch.get('e2e')}")
     lines += ["- 门禁阈值未改；`docs/acceptance/eval-spec.md` 未编辑。", ""]
     return lines
 
@@ -332,7 +353,7 @@ def main() -> int:
     lines += _g1(r1g1, r2g1) + _g2(r1g2, r2g2) + _g3(r1g3, r2g3, wild) + _g4(r1g4, r2g4)
     lines += _real_runs(r0, r3, r4, f4)
     lines += _checks(ch)
-    lines += _verdicts(r1g1, r2g1, r2g2, r1g3, r2g3, wild, r1g4, r2g4, r3, h3)
+    lines += _verdicts(r1g1, r2g1, r2g2, r1g3, r2g3, wild, r1g4, r2g4, r3, h3, r4, f4, ch)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")

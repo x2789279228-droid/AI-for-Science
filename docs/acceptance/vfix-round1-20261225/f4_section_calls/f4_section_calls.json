@@ -1,0 +1,169 @@
+{
+ "time": "2026-12-25 16:31:12",
+ "git_head": "9ae07f80",
+ "dirty": true,
+ "definition": "copilot.writing_plan + draft_verified_sections 真跑一遍，llm.chat 每次调用按「当前节」归属（progress 回调标节起点；改写轮归同一节）。per_section 只统计真正起草的节（status=done）。方案口径「每节 LLM 调用 ≤3」，这里只实测不改口径。",
+ "idea": "高效注意力机制的演进：从标准自注意力到 FlashAttention 的显存优化",
+ "paper_ids": [
+  "p_5e84333e8e1d",
+  "p_94db928f9476"
+ ],
+ "sections": [
+  "Abstract",
+  "Introduction",
+  "Related Work",
+  "Method",
+  "Experiments",
+  "Conclusion"
+ ],
+ "settings": {
+  "semantic_judge": true,
+  "verification_manifest": true,
+  "llm_model": "doubao-seed-2.1-lite"
+ },
+ "plan_guardrails": [],
+ "draft_guardrails": [
+  "rewrite_target_missing",
+  "rewrite_target_missing",
+  "rewrite_target_missing"
+ ],
+ "n_plan_calls": 2,
+ "n_unattributed_calls": 0,
+ "per_section": [
+  3,
+  9,
+  12,
+  10,
+  12,
+  10
+ ],
+ "max": 12,
+ "mean": 9.33,
+ "sections_over_3": 5,
+ "n_sections": 6,
+ "total_calls": 58,
+ "total_prompt_tokens": 103706,
+ "total_completion_tokens": 26246,
+ "elapsed_s": 277.3,
+ "rows": [
+  {
+   "title": "Abstract",
+   "status": "done",
+   "evidence_count": 6,
+   "claims_n": 8,
+   "supported_n": 4,
+   "unsupported_n": 3,
+   "llm_calls": 3,
+   "by_module": {
+    "copilot_writing_v6": 1,
+    "claims": 1,
+    "judge": 1
+   },
+   "prompt_tokens": 6531,
+   "completion_tokens": 677
+  },
+  {
+   "title": "Introduction",
+   "status": "done",
+   "evidence_count": 6,
+   "claims_n": 9,
+   "supported_n": 7,
+   "unsupported_n": 2,
+   "llm_calls": 9,
+   "by_module": {
+    "copilot_writing_v6": 1,
+    "claims": 2,
+    "quote_reextract": 3,
+    "judge": 2,
+    "copilot_writing_rewrite": 1
+   },
+   "prompt_tokens": 13240,
+   "completion_tokens": 4082
+  },
+  {
+   "title": "Related Work",
+   "status": "done",
+   "evidence_count": 8,
+   "claims_n": 12,
+   "supported_n": 10,
+   "unsupported_n": 2,
+   "llm_calls": 12,
+   "by_module": {
+    "copilot_writing_v6": 1,
+    "claims": 3,
+    "judge": 3,
+    "quote_reextract": 3,
+    "copilot_writing_rewrite": 2
+   },
+   "prompt_tokens": 25875,
+   "completion_tokens": 7064
+  },
+  {
+   "title": "Method",
+   "status": "done",
+   "evidence_count": 8,
+   "claims_n": 14,
+   "supported_n": 11,
+   "unsupported_n": 3,
+   "llm_calls": 10,
+   "by_module": {
+    "copilot_writing_v6": 1,
+    "claims": 2,
+    "judge": 2,
+    "quote_reextract": 4,
+    "copilot_writing_rewrite": 1
+   },
+   "prompt_tokens": 23647,
+   "completion_tokens": 5422
+  },
+  {
+   "title": "Experiments",
+   "status": "done",
+   "evidence_count": 8,
+   "claims_n": 15,
+   "supported_n": 10,
+   "unsupported_n": 4,
+   "llm_calls": 12,
+   "by_module": {
+    "copilot_writing_v6": 1,
+    "claims": 3,
+    "judge": 3,
+    "quote_reextract": 3,
+    "copilot_writing_rewrite": 2
+   },
+   "prompt_tokens": 22983,
+   "completion_tokens": 5956
+  },
+  {
+   "title": "Conclusion",
+   "status": "done",
+   "evidence_count": 6,
+   "claims_n": 8,
+   "supported_n": 5,
+   "unsupported_n": 3,
+   "llm_calls": 10,
+   "by_module": {
+    "copilot_writing_v6": 1,
+    "claims": 3,
+    "judge": 3,
+    "quote_reextract": 1,
+    "copilot_writing_rewrite": 2
+   },
+   "prompt_tokens": 11101,
+   "completion_tokens": 2339
+  },
+  {
+   "title": "References",
+   "status": null,
+   "evidence_count": null,
+   "claims_n": null,
+   "supported_n": null,
+   "unsupported_n": null,
+   "llm_calls": 0,
+   "by_module": {},
+   "prompt_tokens": 0,
+   "completion_tokens": 0
+  }
+ ],
+ "reading": "每节 = 起草 1 次 + 抽取论断 + 判卷 + 改写轮（每轮改写 1 次 + 重新校验）；没有未支持句的节只有前两三步。"
+}

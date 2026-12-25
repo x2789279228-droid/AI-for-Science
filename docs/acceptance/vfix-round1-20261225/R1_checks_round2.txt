@@ -1,0 +1,46 @@
+R1 静态与单测（2026-12-25 15:5x–17:0x，worktree 分支 fix/vertical-round1-20261225，代码 d80f7cb7）
+
+0) 前提：二轮没有改前端代码（cdbdad23..d80f7cb7 的 web/ 无变更），前端两项是复跑确认。
+
+1) ruff:  ./.venv/Scripts/ruff.exe check app scripts tests
+   → All checks passed!
+
+2) tsc:   cd web && ./node_modules/.bin/tsc --noEmit
+   → exit 0
+
+3) vitest: cd web && node "$(node -e "console.log(require('fs').realpathSync('node_modules/vitest'))")"/vitest.mjs run
+   → Test Files 32 passed (32) · Tests 234 passed (234) · 4.27s
+   （联接环境里必须从 vitest 的真实路径启动，原因见一轮 R1_checks.txt）
+
+4) 全量 pytest: ./.venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider
+   → 1540 passed, 4 skipped, 1 warning in 360.59s (0:06:00)；0 failed
+   - 含 tests/test_verify_goldset.py 6 个（只读 data-real DocIR 的静态自检，不联网；worktree 里有 data-real 副本）。
+   - 相对一轮终版（1493 passed / 5 skipped）多 46 个用例：
+     tests/test_table_cell_anchor.py 16 → 37（V7 格子定位）；
+     tests/test_translate_fidelity.py 18 → 38（V9 保真，其中最后一个在 d80f7cb7）；
+     tests/test_claims_graph.py 21 → 25（V3/V8 冲突召回）。
+   - 4 个 skip 是设 SCHOLAR_ENGINE_TESTS=1 才跑的密闭自证（同一轮）。
+
+   过程记录（如实）：实测批还在跑的时候先跑过一遍（排除金标静态自检）1532 passed / 1 failed / 4 skipped。
+   唯一失败 tests/contract/test_import_surface_contract.py::test_import_surface_matches_baseline：
+   新脚本 scripts/eval_f4_section_calls.py 的注释里写了带点号的模块路径，被契约扫描多算 1 个
+   string_refs（金样 22 → 当前 23）。改掉注释里的写法（不写点号路径）后 tests/contract 2 passed；
+   契约金样没有再生、没有改动。
+
+5) 契约金样：未再生、未改动（GOLDEN_REGEN 没有设）。
+
+6) 金标静态自检: python scripts/verify_goldset_vfix.py → 全部通过
+
+7) e2e: 54 passed / 0 failed / 0 skipped（4.4 分钟）→ e2e/e2e_result_round2.json
+
+8) 提交前真跑（LLM）→ SUMMARY-round2.md §3：
+   R0 冒烟在 d80f7cb7 上复跑通过（r0/r0_smoke.json）；R3、R4 64 题、F4 跑在 9ae07f80
+   （与 d80f7cb7 只差 V9 的保真规则和评测脚本，不在问答链路上）。
+
+环境注记（接手的人会踩）：
+- 本会话继承的环境里 TEMP / TMP / TMPDIR 是 /tmp。Python 的 tempfile 解析不了，静默退回当前目录，
+  测试会在 api/ 下留下 tmp* 目录（已 gitignore；本次收尾删掉了 12-25 当天生成的，夜轮的仍保留）。
+  Playwright 的 transform 缓存要写 TEMP，把 TEMP / TMP / TMPDIR 指到任意可写目录即可。
+- 环境里 NO_PROXY / no_proxy（及 HTTP_PROXY / http_proxy）大小写各一份。Windows PowerShell 的
+  Start-Process 与 Env: 枚举会对重复键报错，起不了进程；用 Python 的 subprocess 传 env 字典没有这个问题。
+- 上述两条都不影响测试结论，只影响「怎么把测试跑起来」。
