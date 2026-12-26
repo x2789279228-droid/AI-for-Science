@@ -49,6 +49,19 @@ def test_steps_sharing_their_best_chunk_are_deduped(monkeypatch):
     assert cids.count("x") == 1 and len(cids) == 8
 
 
+def test_step_whose_best_is_shared_falls_back_to_its_next_best(monkeypatch):
+    """两步最优撞同一块：第二步退取该步排名最高的未入选块（修复五轮：compare
+    层数/参数量两步都被 Table 6 占最优，参数量正文块必须补进证据包）。"""
+    shared = {"chunk_id": "a0", "paper_id": "p1", "aspect": "Q", "query": "q",
+              "step_id": "s1-2", "score": 0.99, "text": "shared"}
+    second = {"chunk_id": "b0", "paper_id": "p1", "aspect": "Q", "query": "q",
+              "step_id": "s1-2", "score": 0.05, "text": "second"}
+    results = _hits("a", 12, 1.0, "s1-1") + [shared, second]
+    cids = _fuse(results, monkeypatch)
+    assert "b0" in cids, "撞块步退取下一未入选块"
+    assert cids.count("a0") == 1 and len(cids) == 8 and len(set(cids)) == 8
+
+
 def test_hits_without_step_id_fall_back_to_aspect_floor_only(monkeypatch):
     """旧轨迹 / 没有 step_id 的命中：只按面保底，不报错。"""
     results = [{k: v for k, v in h.items() if k != "step_id"} for h in _hits("a", 12, 1.0, "s1-1")]

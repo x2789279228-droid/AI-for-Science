@@ -97,11 +97,18 @@ def fuse_node(state: AgentState, config=None) -> dict:
                 if sid:
                     by_step.setdefault(sid, []).append(h)
             for step_hits in by_step.values():
-                best = _group_best(step_hits)
-                cid = best.get("chunk_id")
-                if cid and cid not in _seen_f:
-                    _seen_f.add(cid)
-                    floor.append(fused_by_cid.get(cid) or best)
+                # 修复五轮：同一面下多步子查询若最优块撞块（如层数/参数量两步都被
+                # Table 6 表块占最优），旧逻辑整步跳过 → 参数量步的 110M/340M 正文块
+                # 进不了包（真跑：BERT 参数格答「证据未提及」）。撞块时退取该步
+                # 排名最高的未入选块（按 chunk_id 去重），保证每步都有独立证据。
+                ranked = sorted(step_hits, key=lambda h: (h.get("rrf") or h.get("score") or 0),
+                                reverse=True)
+                for best in ranked:
+                    cid = best.get("chunk_id")
+                    if cid and cid not in _seen_f:
+                        _seen_f.add(cid)
+                        floor.append(fused_by_cid.get(cid) or best)
+                        break
         if floor:
             seen_cids = {g.get("chunk_id") for g in floor}
             merged = list(floor)
@@ -175,6 +182,23 @@ def fuse_node(state: AgentState, config=None) -> dict:
             if missing:
                 fused = (fused[:max(0, 8 - len(missing))] + missing)[:8]
                 rerank_note += " · compare 组保底补位" if is_compare else " · 每面保底补位"
+        # 时间窗最终归一（修复五轮）：每面/每步保底可能把窗外 paper 的最优块重新塞回前 8，
+        # 把上一步的窗内划分抵消（真跑 temporal 证据窗内占比 0.50）。floor 之后再次稳定
+        # 划分：窗内在前；不足 8 条时从 raw results 的窗内命中年按检索分补足——窗内候选
+        # 足够时不再给窗外名额（时间窗问题的答案只用窗内证据更有据）。
+        if (state.get("plan", {}) or {}).get("time_window"):
+            _in_f = [h for h in fused if h.get("in_window") is not False]
+            _out_f = [h for h in fused if h.get("in_window") is False]
+            if _out_f:
+                _seen_tw = {h.get("chunk_id") for h in fused}
+                _extra_in = sorted(
+                    [h for h in results if h.get("in_window") is True
+                     and h.get("chunk_id") not in _seen_tw],
+                    key=lambda h: (h.get("score") or 0), reverse=True)
+                if len(_in_f) < 8 and _extra_in:
+                    _in_f = (_in_f + _extra_in)[:8]
+                fused = (_in_f + _out_f[:max(0, 8 - len(_in_f))])[:8]
+                rerank_note += " · 窗内优先归一"
     else:
         fused = []
         rerank_note = ""

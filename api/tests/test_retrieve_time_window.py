@@ -160,7 +160,8 @@ def test_fuse_rescues_in_window_from_pool(tw_papers, monkeypatch):
 
 
 def test_fuse_floor_fills_after_partition(tw_papers, monkeypatch):
-    """每面保底补位在划分之后执行：缺失面的最优块补在证据包尾部（评审 C5）。"""
+    """每面保底补位在划分之后执行；修复五轮窗内优先归一：未知年份保底块仍在包内
+    且排在窗外块之前（窗外不得先于窗内/未知）。"""
     import app.agents.nodes as nm
 
     monkeypatch.setattr(nm.indexing.settings, "rerank_mode", "on")   # 同上：显式让重排桩生效
@@ -180,7 +181,8 @@ def test_fuse_floor_fills_after_partition(tw_papers, monkeypatch):
     out = fuse_node(st)
     ev = out["evidence"]
     assert len(ev) == 8
-    assert ev[-1]["chunk_id"] == "pn_c0", "未知年份的面 b 保底块补在最后（不被窗外语义挤掉）"
+    assert ev[0]["chunk_id"] == "pn_c0", "未知年份的面 b 保底块仍在包内且排在窗外块之前"
+    assert all(h.get("in_window") is False for h in ev[1:]), "窗外块不得排在未知年份块之前"
     assert "每面保底补位" in out["trace"][0]["summary"]
 
 
