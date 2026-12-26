@@ -5,8 +5,8 @@
  * ① 搜索区：方向关键词 → arXiv+S2+OpenAlex 多源去重（断网 tool_cache 回放）；
  * ② 参考文献下钻：BibTeX/RIS/纯文本列表 → S2 batch 补全 → 勾选下载；
  * ③ 追踪订阅：关键词/作者/分类 → Sickle/Atom 定时刷新 → 新论文候选；
- * ④ 推荐流：本地库画像打分（相关性/新近/引用含金量/GitHub 复现）+ 理由 + 赞踩。
- * 卡片显示：来源徽章 · 被引 · 引用含金量（有引用句时）· 复现性 · 推荐理由。
+ * ④ 推荐流：本地库画像打分（相关性/新近/引用含金量/GitHub 复现风险分）+ 理由 + 赞踩。
+ * 卡片显示：来源徽章 · 被引 · 引用含金量（有引用句时）· 复现风险分（启发式）· 推荐理由。
  * v4 清言式设计系统：页头 page-head + tabs 标签页 + 卡片/行基元，样式见 styles/pages/discover.css。
  * R14 功能化：四区状态与动作外迁 features/discover/useDiscover；本页保留
  * tabs、结果行与四区面板组合（行为逐字保留）。
@@ -47,8 +47,8 @@ export default function DiscoverPage() {
             {e.arxiv_id && <span className="chip mono">{e.arxiv_id}</span>}
             {(d.repros[key] ?? []).map((r) => (
               <span key={r.repo} className="chip ok"
-                title={`${r.url} · stars ${r.stars} · license ${r.license || "-"}`}>
-                <GitBranch size={12} /> {r.repo} · 复现性 {r.repro_score ?? "-"}
+                title={`启发式复现风险分（stars/活跃度/许可证加权，不代表代码可复现） · ${r.url} · stars ${r.stars} · license ${r.license || "-"}`}>
+                <GitBranch size={12} /> {r.repo} · 复现风险分 {r.repro_score ?? "-"}
               </span>
             ))}
             {unresolved && <span className="chip warn">未解析（如实标注，不冒充）</span>}
@@ -64,7 +64,7 @@ export default function DiscoverPage() {
               {d.picked === key ? "已选择" : (e.arxiv_id ? "下载并解析" : "下载开放 PDF")}
             </button>
           )}
-          <button className="mini-btn" onClick={() => void d.loadRepro(key, e.title)}>查复现性</button>
+          <button className="mini-btn" onClick={() => void d.loadRepro(key, e.title)}>查复现风险</button>
         </div>
       </div>
     );

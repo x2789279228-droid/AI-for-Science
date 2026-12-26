@@ -88,7 +88,7 @@ export async function multiDownload(arxivId: string, pdfUrl?: string): Promise<{
   return r.json();
 }
 
-/** 复现性查分（github_repro 工具）。 */
+/** 复现风险分查分（github_repro 工具，启发式：stars/活跃度/许可证）。 */
 export async function fetchRepro(title: string): Promise<{ ok: boolean; repos: ReproRepo[]; source?: string }> {
   const r = await fetch(
     `${API}/api/discover/repro?title=${encodeURIComponent(title)}`, { cache: "no-store" });

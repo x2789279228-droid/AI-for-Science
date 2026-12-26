@@ -182,7 +182,7 @@ event: done        → {}
 - `POST /api/discover` — 方向一句话 SSE 自动闭环：LLM 抽英文检索词 → arXiv 检索 →（`auto:true` 时）自动下载 top1 → 等解析 → hybrid_search 出证据；事件 `status/discover_results/final/error/done`
 - `POST /api/discover/search` — 多源检索 SSE。入口四选一：`{query}`（arXiv+S2+OpenAlex 去重）/ `{title|doi|arxiv_id}`（精确解析）/ `{references_text}`（BibTeX/RIS/纯文本 → S2 batch 补全）
 - `POST /api/discover/download` — `{arxiv_id}` 或 `{pdf_url}` 二选一下载入库（`%PDF-` 魔数校验，arxiv 主源 + export 备源）
-- `GET /api/discover/repro?repo=` — GitHub 复现性懒加载（stars 档位/活跃度/许可证 → 复现分）
+- `GET /api/discover/repro?title=` — GitHub 复现风险分懒加载（启发式，不代表代码可复现）：`repro_score = 0.4×stars 档位（≥1000/≥100/≥10）+ 0.4×活跃度（pushed_at ≤90/≤365 天）+ 0.2×许可证（MIT/Apache-2.0/BSD）`，见 `api/app/agents/tools/impls.py:629-642`；在推荐总分中只占 0.15（`api/app/agents/recommend.py`）
 - `GET /api/sandbox/figure/{name}` — matplotlib 沙箱产物（文件名白名单防路径穿越）
 - `GET /api/papers/{id}/ref-quality` — 参考文献含金量（实质/背景/凑数 + 引用句明细；无引用句条目不出现=中性态）。
   支持四种正文引用样式映射：数字 `[n]`、分组 `[n, m]`、字母键 `[DGM06]`、author-year `(Surname et al., 2019)`；
