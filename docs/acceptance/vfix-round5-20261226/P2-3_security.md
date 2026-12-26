@@ -10,8 +10,8 @@
 
 ## 待人工（无法由代码完成）
 
-1. 登录阿里云百炼控制台确认曾贴出的 DASHSCOPE key **已删除/禁用并轮换**（记下日期）；若其他 key 也曾在对话/截图中出现，一并轮换。
+1. 登录阿里云百炼控制台确认曾贴出的 DASHSCOPE key **已删除/禁用并轮换**（记下日期）；若其他 key 也曾在对话/截图中出现，一并轮换。**用户 2026-12-26 确认：本轮不执行轮换，提交资料前自行完成。**
 2. 交付压缩包排除 `.env`、`cloud-caddy-password`、`backup-*/`、`data/`、`data-app/`、`data-sandbox/`、`scripts/runs/`。
-3. 不要把本机 `.env` 或 `cloud-caddy-password` 上传到 GitHub Release / 网盘公开链接。
+3. 不要把本机 `.env` 或 `cloud-caddy-password` 上传到 GitHub Release / 网盘公开链接。**本轮经用户确认不上传公开 GitHub Release（裁剪该项），本地 zip 作为交付包。**
 
 > 本轮未修改/轮换任何真实凭据；仅核查仓库卫生并登记待办。
