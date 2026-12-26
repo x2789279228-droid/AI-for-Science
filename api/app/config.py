@@ -171,7 +171,9 @@ class Settings(BaseSettings):
     vlm_api_key: str = ""          # 空 → 用 llm_api_key
     vlm_model: str = ""            # 空 → 用 llm_model
     vlm_enabled: bool = True       # 0 关闭（扫描件回退 MinerU OCR / 诚实标注）
-    # 长文档分级索引（S2）：sync_pages=上传同步建索引的正文页数（前段，秒级~分钟级）；
+    # 长文档分级索引（S2）：sync_pages=上传同步建索引的正文页数（前段；方舟嵌入限流下
+    # 前 120 页 + 全书目录层 ≈750 块 ×3 列 ≈42–46 分钟，界面按「建索引 k/M 批」逐批上报进度；
+    # 实测见 docs/acceptance/vfix-round5-20261226/ 与 tiered-index-s0/README.md §四）；
     # index_pages=全书目标覆盖页数（后段由 index_tail 后台续建作业补齐，S3；
     # ≤0 表示不限页数）。目录层块（全书 toc）随同步段一并入索引。
     long_doc_sync_pages: int = 120

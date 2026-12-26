@@ -1,0 +1,12 @@
+
+Running 8 tests using 1 worker
+
+[1/8] e2e\acceptance.spec.ts:28:1 › ① 双语对照：左栏滚动 → 右栏跟随
+[2/8] e2e\acceptance.spec.ts:145:1 › ⑥ PDF↔译文联动：点译文块 → PDF bbox 红框锚定
+[3/8] e2e\acceptance.spec.ts:225:1 › ⑦ PDF↔译文反向联动：点 PDF 块热点 → 译文定位闪高亮
+[4/8] e2e\acceptance.spec.ts:295:1 › ⑨ 双语滚动同步量化：中线块锚定一致
+[5/8] e2e\acceptance.spec.ts:364:1 › ㉜ PDF 连续滚动：滚过一页 → 工具条页码与 URL ?page= 同步
+[6/8] e2e\acceptance.spec.ts:377:1 › ㉝ PDF↔译文跨页联动：左栏滚到下一页 → 右栏换页，上一页按钮回退
+[7/8] e2e\acceptance.spec.ts:520:1 › ⑯ 标题树跨页定位：点跨页 TOC → 页码切换 + 目标块闪高亮
+[8/8] e2e\acceptance.spec.ts:591:1 › ⑲ PDF TextLayer：容器提供 --scale-factor（取词框对齐）
+  8 passed (27.5s)

@@ -88,7 +88,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 
 | 模块 | 状态 | 说明 |
 |---|---|---|
-| 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批流式解析 + 分级索引：前 120 页同步建索引 + 全书目录层，后段 index_tail 后台续建至全书)；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
+| 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批流式解析 + 分级索引：前 120 页同步建索引 + 全书目录层，后段 index_tail 后台续建至全书；**方舟嵌入限流下同步段实测约 42–46 分钟，界面逐批进度「建索引 k/M 批」可见**，见 `docs/acceptance/vfix-round5-20261226/`）；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
 | 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→按档重排（默认档跳过；深度思考档走 Qwen3-Reranker-8B；`RERANK_MODE=on` 全量开）；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验（标注式，不回写）；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
 | 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；**PDF 连续滚动（当前页 ±1 渲染 + 占位撑高）**；滚动翻页同步右栏译文；右栏可翻页定位左栏；双语 IntersectionObserver 防回环同步（页内块级）；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
 | 四 检索追踪推荐 | ✅ | **多源检索**（arXiv Atom + Semantic Scholar + OpenAlex，DOI→arXiv→title_norm 三索引去重）；**参考文献列表下钻**（BibTeX/RIS/纯文本→S2 batch 补全，未解析如实标注）；**引用含金量**（实质/背景/凑数；正文引用支持数字 `[n]`、分组 `[n, m]`、字母键 `[ABC+18]`、author-year 四种样式；默认自动剔除凑数、可逆；附 `coverage` 口径）→ References 面板可逆过滤；**arXiv 追踪**（Sickle OAI-PMH 主通道+Atom 回退、订阅表、后台 worker、last_run 水位线续跑、库内已知标记）；**个性化推荐**（本地库画像打分 local/recency/citation/github/keyword 五分量+可解释理由，👍👇 反馈重加权，X-User-Id 多用户隔离）；`/discover` 四区 UI |
@@ -135,7 +135,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **拒答策略** | 查无依据明确拒答并附「最接近的 3 条证据」；寒暄/范围外拒答；无 LLM 抽取式降级（停用词过滤防噪声命中） |
 | **页码口径** | SSE 对外统一 1 基人读页码；DB/DocIR 内部 0 基 |
 | **语义去重** | 文件 hash 精确去重 + 标题内容级匹配（官方用例：先 v7 后 v1 触发预警） |
-| **后台任务** | 解析走线程队列 + 进度条，541 页超长文档不阻塞 |
+| **后台任务** | 解析走线程队列 + 逐批进度条（建索引 第 k/M 批），541 页超长文档不阻塞请求线程；嵌入限流下同步段约 42–46 分钟（实测见 round5 证据） |
 | **透明度中心** | `/api/audit/prompts`：每次 LLM 调用的 token/耗时/guardrail 事件全落库 |
 
 ## 前端 v5「月面设计系统」（2026-12-05 落地，已并入 main）
