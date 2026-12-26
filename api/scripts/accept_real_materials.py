@@ -16,8 +16,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-V1_IMG = Path("D:/传智杯/downloads/1706.03762/1706.03762v1_img.pdf")
-UDL = Path("D:/传智杯/downloads/udl/UnderstandingDeepLearning_02_09_26_C.pdf")
+from downloads_dir import downloads_dir
+
+_DL = downloads_dir()
+V1_IMG = _DL / "1706.03762" / "1706.03762v1_img.pdf"
+UDL = _DL / "udl" / "UnderstandingDeepLearning_02_09_26_C.pdf"
 
 
 def accept_3_2a_vlm() -> None:

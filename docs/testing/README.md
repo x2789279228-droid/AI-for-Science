@@ -44,7 +44,7 @@ python scripts/accept_round.py --suite serial-all
 | `eval-calibration/` | 12-13 | **现行** | κ 校准（判卷器未激活，κ=0） |
 | `full-20261213/` | 12-13 | **现行** | 上一代基线的全量评测（18/20） |
 | `latest-verify/summary.md` | 12-19 | **现行** | 自动生成的门禁快照（唯一可引用的门禁数字源） |
-| `latest-verify/checklist.md` | 11-15 | 过时 | 旧 W1–W10 清单，仅 summary 被脚本重渲染 |
+| `round-20261115/checklist.md` | 11-15 | 过时存档 | 旧 W1–W10 清单（已移出 latest-verify；最新数字只认 latest-verify/summary.md） |
 | `tiered-index-s0/` | 12-18 ~ 19 | **现行** | 分级索引 S0–S5 全程留底（最新成文报告）；`serial-all-20261219-200057/` 为终轮串行门禁的汇总与各步日志 |
 | `round9-20261219-ab/`、`parse-matrix-reverify-20261219/` | 12-19 ~ 20 | **现行** | 记忆 A/B 复跑、解析矩阵小场景复验的原始证据（驱动脚本随证据入库） |
 | `test-round-20261220/` | 12-20 ~ 21 | **现行** | 单轮验收 `accept_round.py --suite serial-all` 两次尝试的完整日志；`attempt-010337/` 为一次全 PASS 的权威轮次（pytest `-rA`、e2e list reporter） |

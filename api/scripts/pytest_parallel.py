@@ -138,19 +138,36 @@ def parse_junit(xml: Path, files: list[str]) -> tuple[dict[str, float], dict[str
     return per_file, per_test
 
 
-def parse_log(text: str) -> tuple[int, int, float | None, list[str]]:
-    """(-q 日志) → (passed, failed, 秒数, 失败用例清单)；没有汇总行 = 进程崩了。"""
+def _summary_line(text: str) -> str | None:
     summary = None
     for line in text.splitlines():
         m = _SUMMARY_RE.search(line)
         if m and _COUNT_RE.search(line[:m.start()]):
             summary = line
+    return summary
+
+
+def parse_counts(text: str) -> dict[str, int]:
+    """(-q 日志) → {passed, failed, errors, skipped}（failed 与 errors 分开，供汇总行）。"""
+    summary = _summary_line(text)
     if summary is None:
-        return 0, 0, None, []
+        return {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
     head = summary[:_SUMMARY_RE.search(summary).start()]
     nums = {word: int(num) for num, word in _COUNT_RE.findall(head)}
-    failed = int(nums.get("failed", 0)) + int(nums.get("errors", nums.get("error", 0)))
-    return (int(nums.get("passed", 0)), failed, float(_SUMMARY_RE.search(summary).group(1)),
+    return {"passed": int(nums.get("passed", 0)),
+            "failed": int(nums.get("failed", 0)),
+            "errors": int(nums.get("errors", nums.get("error", 0))),
+            "skipped": int(nums.get("skipped", 0))}
+
+
+def parse_log(text: str) -> tuple[int, int, float | None, list[str]]:
+    """(-q 日志) → (passed, failed, 秒数, 失败用例清单)；没有汇总行 = 进程崩了。"""
+    summary = _summary_line(text)
+    if summary is None:
+        return 0, 0, None, []
+    counts = parse_counts(text)
+    failed = counts["failed"] + counts["errors"]
+    return (counts["passed"], failed, float(_SUMMARY_RE.search(summary).group(1)),
             [f"{a} {b}" for a, b in _FAILED_RE.findall(text)])
 
 
@@ -242,16 +259,24 @@ def main() -> int:
         if files_dur:
             save_durations(files_dur, tests_dur)
 
-    total_pass = sum(r[0] for r in results.values())
-    total_fail = sum(r[1] for r in results.values())
+    totals = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
+    for _p, log, _xml in procs:
+        c = parse_counts(log.read_text(encoding="utf-8", errors="replace"))
+        for k in totals:
+            totals[k] += c.get(k, 0)
+    total_pass = totals["passed"]
+    total_fail = totals["failed"]
+    total_err = totals["errors"]
+    total_skip = totals["skipped"]
     crashed = [n for n, r in results.items() if r[2] is None]
-    print(f"\n并行合计：{total_pass} passed" + (f" · {total_fail} failed" if total_fail else "")
+    print(f"\n并行合计：{total_pass} passed · {total_fail} failed · {total_err} errors · "
+          f"{total_skip} skipped"
           + (f" · {len(crashed)} 个分片异常退出" if crashed else "")
           + f" · 墙钟 {elapsed:.0f}s（{len(procs)} 进程）")
     for n in range(len(procs)):
         if n not in results:
             print(f"  [分片 {n}] 未取到结果")
-    if total_fail or crashed or len(results) < len(procs):
+    if total_fail or total_err or crashed or len(results) < len(procs):
         print("\nshort test summary info")
         for n in sorted(results):
             for line in results[n][3]:

@@ -31,6 +31,18 @@ def test_parse_pytest_empty_log_zeroes():
     assert we.parse_pytest("no summary line here")["passed"] == 0
 
 
+def test_parse_pytest_prefers_parallel_summary():
+    """并行日志里第一个 `N passed` 是分片数；必须认「并行合计：」合计行（旧日志无后缀也兼容）。"""
+    text = ("  [分片 0] 完成 · 153 passed · 116s · rc=0\n"
+            "  [分片 5] 完成 · 9 passed · 169s · rc=0\n"
+            "\n并行合计：1757 passed · 0 failed · 0 errors · 4 skipped · 墙钟 171s（6 进程）\n")
+    r = we.parse_pytest(text)
+    assert r == {"passed": 1757, "failed": 0, "errors": 0, "skipped": 4, "total": 1761}
+    old = ("  [分片 0] 完成 · 153 passed\n"
+           "\n并行合计：1757 passed · 墙钟 171s（6 进程）\n")
+    assert we.parse_pytest(old)["passed"] == 1757
+
+
 # ---------- parse_vitest ----------
 
 def test_parse_vitest_current_format():
@@ -116,6 +128,50 @@ def test_freshness_no_logs_is_not_stale(tmp_path, monkeypatch):
     monkeypatch.setattr(we, "STALE_SOURCE_DIRS", ())
     out = we.freshness(tmp_path / "a.log", tmp_path / "b.log", tmp_path / "c.log")
     assert out["stale"] is False and out["dates"] == {"pytest": "", "e2e": "", "vitest": ""}
+
+
+def _seal_fixture(tmp_path, monkeypatch):
+    import os
+    repo = tmp_path / "repo"
+    (repo / "api" / "app").mkdir(parents=True)
+    (repo / "api" / "app" / "a.py").write_text("x = 1\ny = 2\n", encoding="utf-8")
+    logs = repo / "logs"
+    logs.mkdir()
+    pl = logs / "pytest.log"; pl.write_text("并行合计：10 passed · 0 failed · 0 errors · 2 skipped\n", encoding="utf-8")
+    el = logs / "e2e.log"; el.write_text("10 passed\n", encoding="utf-8")
+    vl = logs / "vitest.log"; vl.write_text("Tests  10 passed (10)\n", encoding="utf-8")
+    monkeypatch.setattr(we, "ROOT", repo)
+    monkeypatch.setattr(we, "STALE_SOURCE_DIRS", ("api/app",))
+    monkeypatch.setattr(we, "STALE_SKIP_PREFIXES", ())
+    monkeypatch.setattr(we, "STALE_SKIP_PARTS", {"__pycache__"})
+    sp = we.write_seal(pl, el, vl, repo / "seal.json")
+    return repo, pl, el, vl, sp, os
+
+
+def test_freshness_seal_new_clone_mtime_order_no_false_stale(tmp_path, monkeypatch):
+    """内容指纹模式：模拟全新克隆检出顺序（源码 mtime 晚于日志，内容未变）不得误报 STALE。"""
+    repo, pl, el, vl, sp, os = _seal_fixture(tmp_path, monkeypatch)
+    future = pl.stat().st_mtime + 7200
+    os.utime(repo / "api" / "app" / "a.py", (future, future))
+    out = we.freshness(pl, el, vl, seal_path=sp)
+    assert out["mode"] == "seal" and out["stale"] is False and out["staleNote"] == ""
+    # CRLF 检出差异同样不算变化（哈希前统一换行符）
+    (repo / "api" / "app" / "a.py").write_bytes(b"x = 1\r\ny = 2\r\n")
+    out2 = we.freshness(pl, el, vl, seal_path=sp)
+    assert out2["stale"] is False, out2
+
+
+def test_freshness_seal_detects_source_or_log_change(tmp_path, monkeypatch):
+    repo, pl, el, vl, sp, _os = _seal_fixture(tmp_path, monkeypatch)
+    (repo / "api" / "app" / "a.py").write_text("x = 1\ny = 3\n", encoding="utf-8")
+    out = we.freshness(pl, el, vl, seal_path=sp)
+    assert out["stale"] is True and "源码" in out["staleNote"]
+    # 还原源码 → 不 stale；再改日志 → stale 且点名该日志
+    (repo / "api" / "app" / "a.py").write_text("x = 1\ny = 2\n", encoding="utf-8")
+    assert we.freshness(pl, el, vl, seal_path=sp)["stale"] is False
+    pl.write_text("并行合计：9 passed · 0 failed · 0 errors · 2 skipped\n", encoding="utf-8")
+    out2 = we.freshness(pl, el, vl, seal_path=sp)
+    assert out2["stale"] is True and "pytest 日志" in out2["staleNote"]
 
 
 # ---------- README 区块渲染 ----------

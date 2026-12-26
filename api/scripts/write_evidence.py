@@ -5,8 +5,15 @@
   python scripts/write_evidence.py \
     --pytest-log docs/acceptance/latest-verify/pytest.log \
     --e2e-log docs/acceptance/latest-verify/playwright.log \
-    --eval-json docs/acceptance/eval-20261114-r3/eval_gold.json \
-    --db data-real/scholar.db
+    --vitest-log docs/acceptance/latest-verify/vitest.log \
+    --eval-json docs/acceptance/eval-<date>-r1/full-auto/eval_gold.json \
+    --db data-real/scholar.db \
+    --seal
+
+注意：--eval-json 必须显式传。find_latest_eval() 只认 docs/acceptance/eval-*/ 下的
+eval_gold.json（round4 的 vfix-round4/.../final_eval 不在其下）——不传会静默回落旧评测。
+--seal：把源码目录内容哈希 + 三份门禁日志哈希写入 latest-verify/seal.json；之后渲染
+按内容指纹比对判 STALE（mtime 依赖检出顺序，全新克隆会误报）；无 seal.json 时沿用旧 mtime 规则。
 
 设计目的：README / /judge / /health 的数字不再手写——先跑门禁把日志落到
 docs/acceptance/latest-verify/，再由本脚本统一生成页面与摘要，杜绝口径漂移。
@@ -14,10 +21,12 @@ docs/acceptance/latest-verify/，再由本脚本统一生成页面与摘要，�
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sqlite3
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # scholar-agent/（api/scripts/ → 仓库根）
@@ -46,6 +55,20 @@ def _read(path: Path) -> str:
 
 
 def parse_pytest(text: str) -> dict:
+    """解析 pytest 日志：优先认多进程并行汇总行（分片里的首个 `N passed` 是单分片）。"""
+    m_par = re.search(
+        r"并行合计：\s*(\d+)\s+passed"
+        r"(?:\s*·\s*(\d+)\s+failed)?"
+        r"(?:\s*·\s*(\d+)\s+errors?)?"
+        r"(?:\s*·\s*(\d+)\s+skipped)?", text)
+    if m_par:
+        passed = int(m_par.group(1))
+        failed = int(m_par.group(2) or 0)
+        errors = int(m_par.group(3) or 0)
+        skipped = int(m_par.group(4) or 0)
+        return {"passed": passed, "failed": failed, "errors": errors, "skipped": skipped,
+                "total": passed + failed + errors + skipped}
+
     def _n(pat: str) -> int:
         m = re.search(pat, text)
         return int(m.group(1)) if m else 0
@@ -206,10 +229,105 @@ def _newest_source_mtime() -> float:
     return newest
 
 
-def freshness(pytest_log: Path, e2e_log: Path, vitest_log: Path) -> dict:
-    """证据新鲜度：各门禁日志日期 + 源码是否晚于全部日志（STALE 守卫）。"""
+SEAL_REL = "docs/acceptance/latest-verify/seal.json"
+
+
+def _norm_line_endings(data: bytes) -> bytes:
+    """CRLF → LF：内容指纹不随 git autocrlf / 平台检出顺序漂移。"""
+    return data.replace(b"\r\n", b"\n")
+
+
+def _source_files() -> list[tuple[str, Path]]:
+    files: list[tuple[str, Path]] = []
+    for d in STALE_SOURCE_DIRS:
+        base = ROOT / d
+        if not base.exists():
+            continue
+        for p in base.rglob("*"):
+            if not p.is_file() or p.suffix not in STALE_SOURCE_SUFFIXES:
+                continue
+            if any(part in STALE_SKIP_PARTS
+                   or any(part.startswith(pre) for pre in STALE_SKIP_PREFIXES)
+                   for part in p.parts):
+                continue
+            rel = p.relative_to(ROOT).as_posix()
+            if rel in STALE_SKIP_FILES:
+                continue
+            files.append((rel, p))
+    return sorted(files, key=lambda x: x[0])
+
+
+def source_content_hash() -> str:
+    """源码目录内容指纹（路径 + 归一化换行后的内容 sha256；不看 mtime）。"""
+    h = hashlib.sha256()
+    for rel, p in _source_files():
+        try:
+            data = _norm_line_endings(p.read_bytes())
+        except OSError:
+            data = b""
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(hashlib.sha256(data).digest())
+    return h.hexdigest()
+
+
+def _file_content_hash(p: Path) -> str:
+    try:
+        return hashlib.sha256(_norm_line_endings(p.read_bytes())).hexdigest()
+    except OSError:
+        return ""
+
+
+def build_seal(pytest_log: Path, e2e_log: Path, vitest_log: Path) -> dict:
+    return {
+        "version": 1,
+        "sealedAt": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "sources_sha256": source_content_hash(),
+        "logs": {
+            "pytest": _file_content_hash(pytest_log),
+            "e2e": _file_content_hash(e2e_log),
+            "vitest": _file_content_hash(vitest_log),
+        },
+    }
+
+
+def write_seal(pytest_log: Path, e2e_log: Path, vitest_log: Path,
+               seal_path: Path | None = None) -> Path:
+    sp = seal_path or (ROOT / SEAL_REL)
+    sp.parent.mkdir(parents=True, exist_ok=True)
+    sp.write_text(json.dumps(build_seal(pytest_log, e2e_log, vitest_log),
+                             ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return sp
+
+
+def freshness(pytest_log: Path, e2e_log: Path, vitest_log: Path,
+              seal_path: Path | None = None) -> dict:
+    """证据新鲜度：日期 + STALE 守卫。
+
+    有 seal.json（--seal 生成）→ 按内容指纹（源码 + 三份日志）比对，不看 mtime——
+    全新克隆按路径顺序检出也不会误报；无 seal.json → 沿用旧 mtime 规则。"""
     dates = {"pytest": _log_mtime(pytest_log), "e2e": _log_mtime(e2e_log),
              "vitest": _log_mtime(vitest_log)}
+    sp = seal_path if seal_path is not None else (ROOT / SEAL_REL)
+    try:
+        if sp.exists():
+            seal = json.loads(sp.read_text(encoding="utf-8"))
+            logs_now = {"pytest": _file_content_hash(pytest_log),
+                        "e2e": _file_content_hash(e2e_log),
+                        "vitest": _file_content_hash(vitest_log)}
+            changed: list[str] = []
+            if seal.get("sources_sha256") != source_content_hash():
+                changed.append("源码")
+            sealed_logs = seal.get("logs") or {}
+            for name in ("pytest", "e2e", "vitest"):
+                if sealed_logs.get(name) != logs_now[name]:
+                    changed.append(f"{name} 日志")
+            stale = bool(changed)
+            return {"dates": dates, "stale": stale, "mode": "seal",
+                    "staleNote": (f"与 seal.json 内容指纹不一致（变化：{'、'.join(changed)}）——"
+                                  "证据已过时，请重跑门禁并 --seal 再生成" if stale else "")}
+    except (OSError, ValueError):
+        pass
     mtimes = []
     for p in (pytest_log, e2e_log, vitest_log):
         try:
@@ -219,7 +337,7 @@ def freshness(pytest_log: Path, e2e_log: Path, vitest_log: Path) -> dict:
             continue
     newest_src = _newest_source_mtime()
     stale = bool(mtimes) and newest_src > max(mtimes)
-    return {"dates": dates, "stale": stale,
+    return {"dates": dates, "stale": stale, "mode": "mtime",
             "staleNote": ("有源码文件晚于全部门禁日志——证据已过时，请重跑门禁并再生成"
                           if stale else "")}
 
@@ -438,6 +556,9 @@ def main() -> int:
                     help="README 里 EVIDENCE 标记区块由本脚本渲染（深挖工程 0.7）")
     ap.add_argument("--rerank-json", default="",
                     help="rerank_ab.json 路径；缺省取 docs/acceptance/**/ 最新")
+    ap.add_argument("--seal", action="store_true",
+                    help="写 latest-verify/seal.json（源码+三份日志内容哈希）；渲染按内容指纹判 STALE")
+    ap.add_argument("--seal-path", default="docs/acceptance/latest-verify/seal.json")
     args = ap.parse_args()
 
     pytest_log = ROOT / args.pytest_log
@@ -459,7 +580,11 @@ def main() -> int:
         "eval": parse_eval(eval_path),
         "corpus": parse_corpus(ROOT / args.db),
     }
-    ev["freshness"] = freshness(pytest_log, e2e_log, vitest_log)
+    seal_path = ROOT / args.seal_path
+    if args.seal:
+        sp = write_seal(pytest_log, e2e_log, vitest_log, seal_path)
+        print(f"[evidence] seal -> {sp}")
+    ev["freshness"] = freshness(pytest_log, e2e_log, vitest_log, seal_path=seal_path)
     baseline_date, kappa = parse_baseline_and_kappa(ROOT)
     ev["eval"]["baselineDate"] = baseline_date
     ev["eval"]["kappa"] = kappa

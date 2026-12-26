@@ -164,7 +164,8 @@ def main() -> int:
 
     data_dir = Path(__file__).resolve().parents[1].parent / "data"   # scholar-agent/data
     real_dir = Path(__file__).resolve().parents[1].parent / "data-real"
-    corpus_dir = Path(__file__).resolve().parents[3] / "downloads" / "corpus"
+    from downloads_dir import downloads_dir  # 修复五轮 P0-3：路径解耦（env→仓库根→上级）
+    corpus_dir = downloads_dir() / "corpus"
     corpus_dir.mkdir(parents=True, exist_ok=True)
 
     db.init_db()

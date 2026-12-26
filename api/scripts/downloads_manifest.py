@@ -17,7 +17,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-DL = Path(__file__).resolve().parents[2].parent / "downloads"   # 传智杯/downloads/
+from downloads_dir import downloads_dir
+
+DL = downloads_dir()
 MANIFEST = DL / "MANIFEST.json"
 
 

@@ -31,7 +31,9 @@ for _k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_PROVIDER", "DEEPSEEK_API_KEY",
 
 RESULTS: list[tuple[str, str, str]] = []
 
-_DL = Path(__file__).resolve().parents[3] / "downloads"
+from downloads_dir import downloads_dir
+
+_DL = downloads_dir()
 V7 = _DL / "1706.03762" / "1706.03762v7.pdf"
 V1 = _DL / "1706.03762" / "1706.03762v1.pdf"
 V1_IMG = _DL / "1706.03762" / "1706.03762v1_img.pdf"

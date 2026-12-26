@@ -4,7 +4,7 @@
 
 SHELL := /bin/bash
 
-.PHONY: install api web dev demo test test-fast lint cases smoke corpus contrast clean verify e2e hooks gates-local eval-fast
+.PHONY: install api web dev demo demo-data test test-fast lint cases smoke corpus contrast clean verify e2e hooks gates-local eval-fast
 
 install:            ## 安装后端 + 前端依赖
 	cd api && uv sync
@@ -18,9 +18,19 @@ web:                ## 本地起前端 dev（:3005；3000 留给 Docker/compose�
 	@echo "→ http://localhost:3005  （dev；docker demo 才是 :3000）"
 
 demo:               ## 演示环境：恢复 data-real 快照（对比语料 v7/BERT/PreLN/GPT-2 + UDL）+ docker 起全栈
-	@if [ -d data-real ] && [ ! -f data/.demo_loaded ]; then mkdir -p data && cp -r data-real/. data/ && touch data/.demo_loaded; echo '已恢复 data-real 演示快照'; fi
+	@if [ ! -d data-real ] || [ ! -f data-real/scholar.db ]; then \
+		echo "✗ 缺少 data-real/ 演示快照（克隆后不含数据，不会静默空库启动）"; \
+		echo "  获取演示数据：make demo-data"; \
+		echo "  或离线 zip：  make demo-data DEMO_DATA_ZIP=/path/to/scholar-demo-data-YYYYMMDD.zip"; \
+		echo "  或自行重建：  make corpus（需 .env key，耗时长）"; \
+		exit 1; \
+	fi
+	@if [ ! -f data/.demo_loaded ]; then mkdir -p data && cp -r data-real/. data/ && touch data/.demo_loaded; echo '已恢复 data-real 演示快照'; fi
 	docker compose up --build -d
 	@echo "→ http://localhost:3000  （API http://localhost:8100/api/health）"
+
+demo-data:          ## 获取演示数据包（GitHub Release / DEMO_DATA_ZIP 本地导入）→ data-real/ + downloads/
+	cd api && uv run python scripts/fetch_demo_data.py $(if $(DEMO_DATA_ZIP),--zip "$(DEMO_DATA_ZIP)",)
 
 corpus:             ## 对比语料收录：BERT/PreLN/GPT-2 下载→入库→解析 + data-real 快照固化
 	cd api && uv run python scripts/fetch_corpus.py --snapshot

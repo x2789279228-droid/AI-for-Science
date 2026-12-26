@@ -2,6 +2,7 @@
 .env
 data/
 data-*/
+downloads/
 api/tests/_data_*/
 *.pdf
 !docs/**/*.pdf
