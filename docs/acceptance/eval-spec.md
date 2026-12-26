@@ -238,3 +238,20 @@
   分布与占位符完整性」，不是对抗挑战集的 P/R——后者是离线把扰动译文喂给 `check_fidelity` 的结果。
 - **V4 真跑基线**是 v2 金标口径；2026-12-24 的 v1 基线与它不可直接相减。真跑串行对照（`--workers 1`）与真跑
   `--diff` 本轮没跑，只有离线的串 / 并归一对比（28/28）。
+
+## 11. 修复五轮 · 金标与判卷口径变更记录（2026-12-26，docs/acceptance/vfix-round5-20261226/）
+
+> 基线 `main @ 12655ffc` → 本轮 `core-1.1.1`。只改有原文证据的条目；未列出的条目 diff 为零。
+
+| 条目 | 改前 | 改后 | 证据块 | 理由 |
+|---|---|---|---|---|
+| `twin_09` | `expect` 缺 `kind`（`mode=range, y_from=2020, y_to=2021`） | 补 `"kind": "time_window"` | `goldset_temporal.json` 并入条目；其余 10 道 temporal 均有 `time_window` | `eval_gold.core_answer_metrics` 对缺失 kind 默认按普通问答题判卷；twin_09 因此被独立判卷记 partial，导致最终报表 `temporal: 0.0`（实际 n=1）。`verify_goldset.py` 新增 kind 必填校验防复发 |
+| `fm_electra_mim` | 题问「MIM 目标函数的损失项公式」；参考答案仅一句描述、`key_points=["MIM"]` | 题问改为「生成器的掩码语言建模（MLM）损失项公式」；参考答案写完整公式 `L_MLM(x, θ_G) = E(∑_{i∈m} -log p_G(x_i \| x^masked))`；`key_points=["log p_G","i∈m"]`；引文补全 b23 全文 | `data-real/docir/p_1027fe244980.json` 块 `b23`；原 PDF 第 3 页印作 `L_MLM`，DocIR/OCR 识别为 `L_MIM` | 论文原文为 MLM，MIM 系 OCR 误读；条目只有旧描述无法区分公式对错 |
+| `fm_electra_minimax` | 题问「极小极大（min-max）目标公式」；参考答案「对生成器与判别器参数的 min-max 极小极大目标」；`key_points=["min"]` | 题问改为「生成器与判别器的联合训练目标公式」；参考答案 `min_{θG,θD} ∑_{x∈X} L_MLM(x, θG) + λ L_Disc(x, θD)`，注明生成器以最大似然而非对抗方式训练；`key_points=["min","L_MLM","L_Disc"]`；引文补全 b27 全文 | `p_1027fe244980.json` 块 `b24`（"trained with maximum likelihood rather than being trained adversarially"）、`b26`（"We minimize the combined loss"）、`b27`（公式） | 原文不是 min-max；沿用旧题会让正确回答联合最小化公式的答案被判不符 |
+| `tb_att_enfr` | 参考答案「Transformer (big) achieved 41.8 BLEU on EN-FR.」；`key_points=["41.8"]` | 参考答案补注：Table 2/Abstract 为 41.8，正文 §6.2.3 为 41.0，论文内部不一致；给出表格值 41.8（并指出不一致更佳）即覆盖；引文改为 Table 2 全文 | `data-real/docir/p_5e84333e8e1d.json` 表格 `t2`；块 `b85`（正文 41.0）、`b12`（Abstract 41.8） | 系统如实并列 41.8/41.0 被旧判卷判 partial；参考答案需承认原文矛盾 |
+
+**判卷规则（`prompts/eval_judge.yaml` 1.0.0 → 1.1.0）**
+
+- `correctness` 只由 `key_points` 覆盖与 `must_not_claim` 决定：全部覆盖且无违反 → correct；部分覆盖 → partial；核心错误/缺失关键要点/违反禁止论断 → incorrect。
+- `extra_claims` 只列示，不参与 correctness 判定（其真伪由独立未支持率指标另行判定）；公式题与参考答案语义等价即算覆盖，变量名/排版/符号写法差异不算错。
+- 统计口径：`core_answer_metrics` 新增 `correct_judged_n` 与 `small_sample`；`n < 3` 的类别在所有展示处标「样本过小，仅列示」；判卷关闭（not_judged）或 n=0 不输出比率。

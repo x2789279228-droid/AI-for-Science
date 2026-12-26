@@ -1,5 +1,5 @@
 {
- "version": "core-1.1.0",
+ "version": "core-1.1.1",
  "questions": [
   {
    "id": "sh_en_gpu",
@@ -598,7 +598,7 @@
    ],
    "expect": {
     "kind": "answer",
-    "reference_answer": "Transformer (big) achieved 41.8 BLEU on EN-FR.",
+    "reference_answer": "Transformer (big) 在 Table 2 报告 EN-FR BLEU 41.8（Abstract 亦为 41.8）；正文 §6.2.3 写作 41.0，论文内部不一致。回答给出表格值 41.8（并指出不一致更佳）即视为覆盖要点。",
     "key_points": [
      "41.8"
     ],
@@ -610,7 +610,7 @@
      "block_ids": [
       "t2"
      ],
-     "quote": "| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |"
+     "quote": "| Model | BLEU | BLEU | Training Cost (FLOPs) | Training Cost (FLOPs) |\n|---|---|---|---|---|\n| Model | EN-DE | EN-FR | EN-DE | EN-FR |\n| ByteNet [18] | 23.75 |  |  |  |\n| Deep-Att + PosUnk [39] |  | 39.2 |  | 1.0 · 1020 |\n| GNMT + RL [38] | 24.6 | 39.92 | 2.3 · 1019 | 1.4· 1020 |\n| ConvS2S [9] | 25.16 | 40.46 | 9.6 · 1018 | 1.5 ·1020 |\n| MoE [32] | 26.03 | 40.56 | 2.0 ·1019 | 1.2 · 1020 |\n| Deep-Att + PosUnk Ensemble [39] |  | 40.4 |  | 8.0·1020 |\n| GNMT + RL Ensemble [38] | 26.30 | 41.16 | 1.8· 1020 | 1.1 · 1021 |\n| ConvS2S Ensemble [9] | 26.36 | 41.29 | 7.7.1019 | 1.2· 1021 |\n| Transformer (base model) | 27.3 | 38.1 | 3.3 ·1018 |  |\n| Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 |  |\n"
     }
    ],
    "authored_by": "agent(model-prelabel)",
@@ -1413,7 +1413,8 @@
    "expect": {
     "mode": "range",
     "y_from": 2020,
-    "y_to": 2021
+    "y_to": 2021,
+    "kind": "time_window"
    },
    "evidence": [],
    "source": "goldset_temporal.json",
@@ -2388,15 +2389,16 @@
    "id": "fm_electra_mim",
    "category": "formula",
    "lang": "zh",
-   "question": "ELECTRA 论文里 MIM 目标函数的损失项公式是什么？",
+   "question": "ELECTRA 论文中生成器的掩码语言建模（MLM）损失项公式是什么？",
    "papers": [
     "p_1027fe244980"
    ],
    "expect": {
     "kind": "answer",
-    "reference_answer": "MIM 目标函数的损失项 L_MIM（对被掩码位置建模）。",
+    "reference_answer": "生成器的掩码语言建模损失为 L_MLM(x, θ_G) = E( ∑_{i∈m} -log p_G(x_i | x^masked) )，其中 m 是被掩码的位置集合。论文正文的损失记为 L_MLM；DocIR 块 b23 的 OCR 文本把下标识别成了 MIM，公式本身一致。",
     "key_points": [
-     "MIM"
+     "log p_G",
+     "i∈m"
     ],
     "must_not_claim": []
    },
@@ -2406,7 +2408,7 @@
      "block_ids": [
       "b23"
      ],
-     "quote": "\\begin{array} { r l } & { \\mathcal { L } _ { \\mathrm { M I M } } ( { \\pmb x } , \\theta _ { G } ) = \\mathbb { E } \\left( \\displaystyle \\sum _ { i \\in m } - \\log p _ { G } ( x _ { i } | { \\pmb x } ^ { \\mathrm { m a x i e d } } ) \\right) } \\\\ & { \\mathcal { L } _ { \\mathrm"
+     "quote": "\\begin{array} { r l } & { \\mathcal { L } _ { \\mathrm { M I M } } ( { \\pmb x } , \\theta _ { G } ) = \\mathbb { E } \\left( \\displaystyle \\sum _ { i \\in m } - \\log p _ { G } ( x _ { i } | { \\pmb x } ^ { \\mathrm { m a x i e d } } ) \\right) } \\\\ & { \\mathcal { L } _ { \\mathrm { D i s c } } ( { \\pmb x } , \\theta _ { D } ) = \\mathbb { E } \\left( \\displaystyle \\sum _ { t = 1 } ^ { n } - \\mathbb { 1 } ( x _ { t } ^ { \\mathrm { c o r m p t } } = x _ { t } ) \\log D ( x ^ { \\mathrm { c o r m p t } } , t ) - \\mathbb { 1 } ( x _ { t } ^ { \\mathrm { c o r m p t } } \\not = x _ { t } ) \\log ( 1 - D ( x ^ { \\mathrm { c o r m p t } } , t ) ) \\right) } \\end{array}"
     }
    ],
    "authored_by": "agent(model-prelabel)",
@@ -2417,15 +2419,17 @@
    "id": "fm_electra_minimax",
    "category": "formula",
    "lang": "zh",
-   "question": "ELECTRA 的极小极大（min-max）目标公式是什么？",
+   "question": "ELECTRA 论文中生成器与判别器的联合训练目标公式是什么？",
    "papers": [
     "p_1027fe244980"
    ],
    "expect": {
     "kind": "answer",
-    "reference_answer": "对生成器与判别器参数的 min-max 极小极大目标。",
+    "reference_answer": "min_{θG, θD} ∑_{x∈X} L_MLM(x, θG) + λ L_Disc(x, θD)；生成器以最大似然而非对抗方式训练，因此不是 min-max 极小极大目标。",
     "key_points": [
-     "min"
+     "min",
+     "L_MLM",
+     "L_Disc"
     ],
     "must_not_claim": []
    },
@@ -2435,7 +2439,7 @@
      "block_ids": [
       "b27"
      ],
-     "quote": "\\operatorname* { m i n } _ { \\theta _ { G } , \\theta _ { D } } \\sum _ { \\pmb { x } \\in \\mathcal { X } } \\mathcal { L } _ { \\mathrm { M L M } } ( \\pmb { x } , \\theta _ { G } ) + \\lambda \\mathcal { L } _ { \\mathrm { D i s c } } ( \\pmb {"
+     "quote": "\\operatorname* { m i n } _ { \\theta _ { G } , \\theta _ { D } } \\sum _ { \\pmb { x } \\in \\mathcal { X } } \\mathcal { L } _ { \\mathrm { M L M } } ( \\pmb { x } , \\theta _ { G } ) + \\lambda \\mathcal { L } _ { \\mathrm { D i s c } } ( \\pmb { x } , \\theta _ { D } )"
     }
    ],
    "authored_by": "agent(model-prelabel)",
@@ -3085,5 +3089,5 @@
    "reviewed_at": null
   }
  ],
- "note": "；core-1.1.0（2026-12-12）：补 5 篇零题语料（T5/XLNet/PreLN/DeBERTa/Megatron-LM）各 3 题，twin_09 选择器修复（jvt→vit 显式区间）"
+ "note": "；core-1.1.0（2026-12-12）：补 5 篇零题语料（T5/XLNet/PreLN/DeBERTa/Megatron-LM）各 3 题，twin_09 选择器修复（jvt→vit 显式区间）；core-1.1.1（2026-12-26，修复五轮）：twin_09 补 expect.kind=time_window（此前漏字段被当普通问答题判卷）；fm_electra_mim/fm_electra_minimax/tb_att_enfr 金标按 DocIR 原文复核（MIM 系 MLM OCR 误读；ELECTRA 实际为联合最小化非 min-max；Transformer EN-FR Table 2=41.8 与正文 41.0 不一致）"
 }

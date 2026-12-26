@@ -6,6 +6,7 @@
 校验规则（方案 0.5）：
 1. 每条 evidence.quote 必须能在所标 block_ids 的文本里逐字找到（空白与断词归一后）；
 2. 每条 expect.key_points 必须被引文或参考答案覆盖（归一后子串）；
+   expect.kind 必填；temporal 必须 time_window、compare 必须 compare；
 3. id 唯一；8 类齐全且达到最低题量；覆盖 ≥ 5 篇论文。
 变异测试见 tests/test_verify_goldset.py：故意改坏一条引文必须报错。
 """
@@ -119,6 +120,15 @@ def verify(entries: list[dict], docir_dir: Path, subset: bool = False) -> list[s
         if cat not in CATEGORY_MIN:
             errors.append(f"{eid}: 未知类别 {cat}")
         expect = e.get("expect") or {}
+        # 0b. expect.kind 必填：eval_gold 对缺失 kind 默认按普通问答题判卷（twin_09 教训）；
+        #     temporal 只能走时间窗段，compare 只能走对比段。
+        kind = expect.get("kind")
+        if not kind:
+            errors.append(f"{eid}: expect.kind 缺失（eval_gold 会按普通问答题判卷）")
+        elif cat == "temporal" and kind != "time_window":
+            errors.append(f"{eid}: temporal 的 expect.kind 必须是 time_window（实为 {kind!r}）")
+        elif cat == "compare" and kind != "compare":
+            errors.append(f"{eid}: compare 的 expect.kind 必须是 compare（实为 {kind!r}）")
         quotes = [ev.get("quote") or "" for ev in e.get("evidence") or []]
         # 0. papers 选择器必须可解析——不可解析的题会被评测静默丢弃（twin_09 教训）
         for pp in e.get("papers") or []:

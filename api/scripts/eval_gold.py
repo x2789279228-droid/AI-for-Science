@@ -1415,15 +1415,23 @@ def core_answer_metrics(client, entries: list[dict], judge_on: bool,
                 judged.setdefault(e["category"], []).append(jr["correctness"])
         else:
             judged.setdefault(e["category"], []).append("not_judged")
-    correct_judged = {
-        cat: round(sum(1 for v in vs if v == "correct") / len(vs), 3) if vs else None
-        for cat, vs in sorted(judged.items())}
+    correct_judged: dict[str, float] = {}
+    correct_judged_n: dict[str, int] = {}
+    for cat, vs in sorted(judged.items()):
+        n = len(vs)
+        correct_judged_n[cat] = n
+        # 判卷关（--skip-llm/fast 档）时 vs 全是 not_judged：不输出比率；n=0 同样不输出
+        if n and any(v != "not_judged" for v in vs):
+            correct_judged[cat] = round(sum(1 for v in vs if v == "correct") / n, 3)
     abstain_rates = {
         cat: round(sum(vs) / len(vs), 3) if vs else None
         for cat, vs in sorted(abstain.items())}
     n_judged = sum(1 for r in judge_rows if r.get("ok"))
     n_fail = sum(1 for r in judge_rows if r.get("judge_failed"))
-    return {"correct_judged": correct_judged, "abstain_rule_rates": abstain_rates,
+    return {"correct_judged": correct_judged,
+            "correct_judged_n": correct_judged_n,
+            "small_sample": sorted(cat for cat, n in correct_judged_n.items() if n < 3),
+            "abstain_rule_rates": abstain_rates,
             "judge_rows": judge_rows, "judge_calls": len(judge_rows),
             "judge_failed": n_fail, "judge_ok": n_judged,
             "judge_failed_rate": round(n_fail / len(judge_rows), 3) if judge_rows else 0.0,

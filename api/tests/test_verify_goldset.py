@@ -49,6 +49,26 @@ def test_duplicate_id_detected():
     assert any("id 重复" in e for e in errors), errors
 
 
+def test_missing_expect_kind_detected():
+    """twin_09 教训：expect.kind 缺失必须报错（否则被当普通问答题判卷）。"""
+    entries = copy.deepcopy(_load())
+    victim = next(e for e in entries if e["id"] == "twin_09")
+    victim["expect"].pop("kind", None)
+    errors = vg.verify(entries, DOCIR)
+    assert any("expect.kind 缺失" in e for e in errors), errors
+
+
+def test_temporal_and_compare_kind_enforced():
+    entries = copy.deepcopy(_load())
+    t = next(e for e in entries if e["category"] == "temporal")
+    t["expect"]["kind"] = "answer"
+    c = next(e for e in entries if e["category"] == "compare")
+    c["expect"]["kind"] = "answer"
+    errors = vg.verify(entries, DOCIR)
+    assert any("temporal 的 expect.kind 必须是 time_window" in e for e in errors), errors
+    assert any("compare 的 expect.kind 必须是 compare" in e for e in errors), errors
+
+
 def test_category_minimum_enforced():
     entries = [e for e in _load() if e["category"] != "table"]
     errors = vg.verify(entries, DOCIR)

@@ -98,3 +98,32 @@ def test_load_goldset_dict_or_list(tmp_path):
     assert eg.load_goldset(p)[0]["id"] == "x"
     p.write_text('[{"id": "y", "category": "table"}]', encoding="utf-8")
     assert eg.load_goldset(p)[0]["id"] == "y"
+
+
+def test_core_answer_metrics_reports_n_and_small_sample(monkeypatch):
+    """修复五轮（P1-1）：判对率同时输出每类 n；n<3 标 small_sample；判卷关不输出比率。"""
+    import types
+    entries = [
+        {"id": "t1", "category": "table", "question": "q1", "papers": ["p1"],
+         "expect": {"kind": "answer", "reference_answer": "r1", "key_points": ["k1"],
+                    "must_not_claim": []}},
+        *[{"id": f"f{i}", "category": "formula", "question": f"q{i}", "papers": ["p1"],
+           "expect": {"kind": "answer", "reference_answer": "r", "key_points": ["k"],
+                      "must_not_claim": []}} for i in (2, 3, 4)],
+    ]
+    monkeypatch.setattr(eg, "resolve_goldset_papers", lambda ps: ["p1"])
+    monkeypatch.setattr(eg, "qa_round",
+                        lambda client, pid, q, tag="": ({"answer": "ans", "claims": [],
+                                                         "guardrails": []}, "c", {}))
+    stub = types.ModuleType("eval_judge")
+    stub.judge_answer = lambda *a, **k: {"ok": True, "judge_failed": False,
+                                         "correctness": "correct", "missing_points": [],
+                                         "extra_claims": [], "reason": ""}
+    monkeypatch.setitem(sys.modules, "eval_judge", stub)
+    r = eg.core_answer_metrics(None, entries, True)
+    assert r["correct_judged_n"] == {"table": 1, "formula": 3}
+    assert r["small_sample"] == ["table"]
+    assert r["correct_judged"] == {"table": 1.0, "formula": 1.0}
+    r2 = eg.core_answer_metrics(None, entries, False)
+    assert r2["correct_judged_n"] == {"table": 1, "formula": 3}
+    assert r2["correct_judged"] == {}       # 判卷关：not_judged 不产出比率
