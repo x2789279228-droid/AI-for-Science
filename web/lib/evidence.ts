@@ -1,8 +1,8 @@
 // 自动生成：scripts/write_evidence.py —— 请勿手改。
 // README / /judge / /health 的数字唯一来源；更新方式见文件头说明。
 export const EVIDENCE = {
-  generatedAt: "2026-12-26 16:02 +08",
-  commit: "c57fee26",
+  generatedAt: "2026-12-26 16:05 +08",
+  commit: "d57f1653",
   branch: "main",
   pytest: { passed: 1769, failed: 0, errors: 0, skipped: 4, total: 1773 },
   e2e: { passed: 62, failed: 0, skipped: 1, total: 63 },
