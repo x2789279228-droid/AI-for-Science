@@ -6,7 +6,7 @@
 detect_memory_conflicts：规则档先行——记忆事件内容 vs 论文论断复用 V2
 rule_relation（保守版：模板完全相同 + 单数值位不一致 → contradicts）；事件 origin（user/literature）
 如实随冲突入册（「用户决定 vs 论文结论」的区分依据）；改述/数值相同不误报（replicates 不是冲突）。
-规则档一对都没检出时走 LLM 语义档（settings.memory_conflict_llm，修复四轮收口默认开）：
+规则档一对都没检出时走 LLM 语义档（settings.memory_conflict_llm，默认关、置 1 开启）：
 候选对批量送一次 relations.llm_relation_tier，source 如实标 llm；拿不准不产出。
 
 时间窗/版本：事件 t_valid_from/t_valid_to 与论断（论文版本）随冲突记录——陈旧

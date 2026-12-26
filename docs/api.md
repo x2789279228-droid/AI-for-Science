@@ -306,7 +306,7 @@ event: done        → {}
 - final 事件超集新增 `memory_conflicts`：时间线记忆×论文论断的确定性冲突对（双方文本+M#/E#+chunk_id/page 定位+事件时间戳+origin）；guardrail `memory_conflict:n`。
 - 检测为确定性规则：记忆文本先剥引导语（冒号标签 + **第一人称引导**「我记录 / 我假设 / 我测得…」，修复一轮 F6——记忆是从用户原话抽的，不剥的话规则对真实记忆永远命不中），再走与 V3 相同的保守规则（模板完全相同 + 恰好一个数值位不同）。G4 合成金标 28 案 84 对：P 1.0 / R 0.54（修复二轮放宽改述判定后同集 P 1.0 / R 0.769；规则按这份金标改过，非无偏）。开关 `MEMORY_CONFLICT_DETECT`（**修复四轮起默认开**；此前 SSE 边界漏发 `memory_conflicts`，已修）。前端「记忆与论文不一致 ×n」徽标并列双方。
 - qa.yaml 2.7.0：记忆例外条款追加「不一致时并列 [M#]/[E#] 与时间，不得静默取一边，裁决权在用户」。
-- **LLM 语义档（修复四轮收口，2026-12-26）**：规则档一对都没检出时，候选对（同主体粗筛：共享 4-gram / 拉丁词 / 两个汉字二元组，上限 40 对）批量送一次 `relations.llm_relation_tier` 判 contradicts；命中入册 `source=llm`、`confidence=null`、带 `reason`。开关 `MEMORY_CONFLICT_LLM`（**默认开**；置 0 回到纯规则档）。依据：两遍法真跑 10 个冲突规则档只检出 1 个（论文侧换个说法模板就对不上），而回答正文 9/10 已把双方并列——结构化字段落后于正文。只在带记忆的回答上多 1 次调用；无记忆 / 评测零触发。
+- **LLM 语义档（修复四轮收口，2026-12-26；默认关 — 性能优先）**：规则档一对都没检出时，候选对（同主体粗筛：共享 4-gram / 拉丁词 / 两个汉字二元组，上限 40 对）批量送一次 `relations.llm_relation_tier` 判 contradicts；命中入册 `source=llm`、`confidence=null`、带 `reason`。开关 `MEMORY_CONFLICT_LLM`（**默认关**；置 1 开启，带记忆的回答多 1 次调用）。依据：两遍法真跑 10 个冲突规则档只检出 1 个（论文侧换个说法模板就对不上），而回答正文 9/10 已把双方并列——结构化字段落后于正文。无记忆 / 评测零触发。
 
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
@@ -354,7 +354,7 @@ event: done        → {}
 | `CLAIMS_GRAPH` | 开 | 问答 claims 不入图；`/api/claims*` 仍可读历史 |
 | `ANSWER_CONFLICT_DETECT` | 开 | 不跑回答内冲突检测：final 无 `conflicts`、无 `answer_conflict:n` |
 | `MEMORY_CONFLICT_DETECT` | 开（修复四轮起） | 不跑记忆×论断检测：final 无 `memory_conflicts`、无 `memory_conflict:n` |
-| `MEMORY_CONFLICT_LLM` | 开（修复四轮收口） | 记忆×论断只剩规则档（模板相同 + 单数值不同）；规则检不出时不再送 LLM，带记忆的回答少 1 次调用 |
+| `MEMORY_CONFLICT_LLM` | 关（性能优先；置 1 开启） | 记忆×论断只剩规则档（模板相同 + 单数值不同）；规则检不出时不送 LLM，带记忆的回答少 1 次调用 |
 | `TRANSLATION_FIDELITY_CHECK` | 开 | 不算保真/对齐、不写 `fidelity_json/fidelity_ok/alignment_json` |
 | `QUOTE_LOCAL_ALIGN_V2` | 开（修复四轮） | 引文本地对齐回退 1.0（只按句窗口裁剪），模型重抽触发率回到 ~49% |
 | `OOS_SHORTCIRCUIT_ENABLED` | 开（修复四轮；金标误判 0/194 后改） | 范围外短路不生效，短输入照走 Router LLM |

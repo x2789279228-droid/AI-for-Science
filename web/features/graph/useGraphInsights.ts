@@ -52,7 +52,7 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
     setClaims([]);
     setGuardrails([]);
     island.emit({ key: "summary", kind: "progress", title: `社区 ${commId} 综述生成中`,
-      detail: "逐论断经 ClaimTrace 校验", indeterminate: true });
+      detail: "逐论断经 ClaimTrace 标注（不回写）", indeterminate: true });
     let terminal = false;   // final/error 是否到达：EOF 无终帧（后端重启/代理断流）→ busy 必须复位
     streamCommunitySummary(graphNodes, commId, {
       delta: (d) => setSummary((prev) => prev + d.text),
@@ -64,7 +64,7 @@ export function useGraphInsights(opts: GraphInsightsOpts) {
         setGuardrails(d.guardrails ?? []);
         setSummarizing(false);
         island.emit({ key: "summary", kind: "success", title: `社区 ${commId} 综述完成`,
-          detail: `${d.claims?.length ?? 0} 条论断已校验` });
+          detail: `${d.claims?.length ?? 0} 条论断已标注` });
       },
       error: (d) => { terminal = true; setSummary(`（出错：${d.message}）`); setSummarizing(false);
         island.emit({ key: "summary", kind: "error", title: "社区综述失败", detail: d.message }); },

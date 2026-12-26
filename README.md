@@ -87,7 +87,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | 模块 | 状态 | 说明 |
 |---|---|---|
 | 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批流式解析 + 分级索引：前 120 页同步建索引 + 全书目录层，后段 index_tail 后台续建至全书)；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
-| 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→Rerank；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
+| 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→Rerank；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验（标注式，不回写）；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
 | 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；双语 IntersectionObserver 防回环同步；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
 | 四 检索追踪推荐 | ✅ | **多源检索**（arXiv Atom + Semantic Scholar + OpenAlex，DOI→arXiv→title_norm 三索引去重）；**参考文献列表下钻**（BibTeX/RIS/纯文本→S2 batch 补全，未解析如实标注）；**引用含金量**（实质/背景/凑数；正文引用支持数字 `[n]`、分组 `[n, m]`、字母键 `[ABC+18]`、author-year 四种样式；默认自动剔除凑数、可逆；附 `coverage` 口径）→ References 面板可逆过滤；**arXiv 追踪**（Sickle OAI-PMH 主通道+Atom 回退、订阅表、后台 worker、last_run 水位线续跑、库内已知标记）；**个性化推荐**（本地库画像打分 local/recency/citation/github/keyword 五分量+可解释理由，👍👇 反馈重加权，X-User-Id 多用户隔离）；`/discover` 四区 UI |
 | 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱（画布下「动态分析」卡：社区演化 / 研究谱系 / 主题爆发，点主线画布高亮）+ **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
@@ -119,7 +119,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 |---|---|
 | **DocIR 统一底座** | PyMuPDF 解析 → blocks(page,bbox 锚点) / 标题树 / 表格 / 图注 / References，六大模块共用 |
 | **混合检索** | SQLite FTS5(BM25，CJK bigram 中文可命中) + 可选 Dense(OpenAI 兼容 embeddings) → RRF(k=60) → bge-reranker 全局精排（失败静默降级融合排序 + guardrail），表格单独成块支撑数值类问题 |
-| **四层防御** | ① 混合检索+Rerank（SiliconFlow bge-reranker-v2-m3，未配 RERANK_API_KEY 时降级 RRF 融合排序+guardrail 如实标注） ② Evidence Pack（块级 page/bbox/章节，显式编号 E1..En）③ 强制 `[E#]` 引用生成（无效编号剔除+定向重生成环）④ **Claim-Citation 校验器**：L1 编号存在性 / L2 引文原文覆盖率≥0.85（失败重抽）/ L3 数值·型号逐字比对（未命中标「需核对」）/ L4 语义 judge（LLM 批量判定，no→未验证，失败兜底跳过） |
+| **四层防御** | ① 混合检索+Rerank（SiliconFlow bge-reranker-v2-m3，未配 RERANK_API_KEY 时降级 RRF 融合排序+guardrail 如实标注） ② Evidence Pack（块级 page/bbox/章节，显式编号 E1..En）③ 强制 `[E#]` 引用生成（无效编号剔除+定向重生成环）④ **Claim-Citation 校验器（标注式，不回写）**：L1 编号存在性 / L2 引文原文覆盖率≥0.85（失败重抽）/ L3 数值·型号逐字比对（未命中标「需核对」）/ L4 语义 judge（LLM 批量判定，no→未验证，失败兜底跳过）；claim 不过不放回重写，只标注状态 |
 | **校验总线/证据清单（V1）** | 产物级校验经统一总线落 `artifacts` 表（answer/survey/future_check/community_summary 已接）；manifest 确定性可重放（归一化 SHA256/键排序/无时间戳/E#→chunk_id）；`GET /api/artifacts/{id}/manifest` 导出 `.evidence.json`（前端「导出证据清单」徽标）；final 超集字段 `artifact_id`；开关 `VERIFICATION_MANIFEST`（默认开） |
 | **论断图谱（V2）** | 问答 claims 沉淀可查询图（claims/claim_evidence/claim_edges/claim_aliases；确定性 ID、否定句不合并、embedding≥0.90 近似合并走 alias 账本可追溯；规则口径 contradicts/replicates）；`GET /api/claims/{id}` / `/api/claims` / `/api/claims/conflicts` 只读；**不进检索通道**（实体图四次 A/B 不过线教训）；开关 `CLAIMS_GRAPH`（默认开） |
 | **充分性与冲突（V3）** | `assess_sufficiency`（planner aspects 覆盖面→SufficiencyReport，单跳恒充分不造假不充分）+ `detect_conflicts`（回答内 claims 数值冲突，复用 V2 规则关系，source=rule 如实标，LLM 语义档未启用）；final 超集 `conflicts`/`sufficiency`；开关 `ANSWER_CONFLICT_DETECT`（默认开）；qa.yaml 2.6.0 规则 3.5（证据间冲突并列双方+各自 [E#]，不得静默取一边，新旧差异不算冲突）；前端「文献不一致 ×n / 充分性 partial」徽标。**冲突规则是保守版**（修复一轮 F1）：两句模板完全相同且恰好一个数值位不同才报——金标上 P 1.0 / R 0.125，换种说法的冲突抓不到 |
@@ -128,7 +128,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **可验证写作（V6）** | 提纲确认制：`writing_plan`（LLM 视角+子问题→证据池去重，status=planned 不起草）→ `POST /writing/{id}/draft`（[E#] 生成→V1 总线 llm_claims/verify_claims→未支持句定向改写 1-2 轮，只动未支持句）→ 跨节重复/冲突只标记不合并；`/resume` 断点续跑（已完成节字节不变+0 次 LLM）；writing_drafts 迁移 status/steps/claims/coverage；旧一次性框架路径原样保留 |
 | **多模态证据（V7）** | 表格 cell 级引文修正（剥 `[表格 t…]` 合成前缀——compare_cell_quote 败因口径；quote=原行文本逐字）+ cell_row/cell_col/cell_text 溯源（表头列定位，回退如实标 cell_anchor_fallback）+ L2 按 cell 文本校验 + 读数护栏 `figure_readout_guard`（VLM 读数未经佐证不得进入答案，命中降 needs_check，纯规则零 LLM）；**不做视觉检索**（四次 A/B 不过线教训）。**格子定位实测**（修复一轮 G2，32 条金标）：列对 20、行对 8、行列全对 3——`find_cell` 只区分列不区分行，`cell_row` 不可信 |
 | **译文保真（V9）** | `check_fidelity`（数字多重集/否定出现性/实体集合/引用计数/术语覆盖 → warnings+fidelity_ok，纯规则零 LLM ≤20ms/块，引用标记数字排除；**不阻断交付**，format_ok 口径不动）+ `align_sentences`（句级对齐不强行 1:1，多余句落 unmatched）+ `check_term_consistency`（术语覆盖率）；translations 迁移 fidelity_json/fidelity_ok/alignment_json；读侧字段 `fidelity_ok`/`fidelity_warnings`；开关 `TRANSLATION_FIDELITY_CHECK`（默认开）。**实测**（修复一轮 G3）：删/改数字检出 0.92，但正常译文上专名误报 37/50、数值误报 9/50——警告只供「待核对」，不代表译文有错；句级对齐 F1 0.90。修复二轮后自然块误报 0/49、现行真实译文 high 块 5/5 属实。**修复三轮（O2）**阅读器双语右栏 / PDF↔译文右栏 / 悬停浮窗显示「待核对」小标（只在 fidelity_ok=false），导出附保真报告；SSE t_delta 服务端下发时带 fidelity 字段 |
-| **记忆冲突（V8）** | `detect_memory_conflicts`（时间线记忆×论文论断确定性冲突：剥引导语后走与 V3 相同的保守规则，M#/E# 定位+时间戳+origin 如实入册；改述同数值结构性不误报）；final 超集 `memory_conflicts` + 徽标「记忆与论文不一致 ×n」；开关 `MEMORY_CONFLICT_DETECT`（**默认关**）；qa.yaml 2.7.0 记忆例外条款追加冲突并列规则——**裁决权在用户，不静默取一边**；LLM 语义档未启用。合成金标 P 1.0 / R 0.54 |
+| **记忆冲突（V8）** | `detect_memory_conflicts`（时间线记忆×论文论断确定性冲突：剥引导语后走与 V3 相同的保守规则，M#/E# 定位+时间戳+origin 如实入册；改述同数值结构性不误报）；final 超集 `memory_conflicts` + 徽标「记忆与论文不一致 ×n」；开关 `MEMORY_CONFLICT_DETECT`（**默认开**）；qa.yaml 2.7.0 记忆例外条款追加冲突并列规则——**裁决权在用户，不静默取一边**；LLM 语义档已实现、`MEMORY_CONFLICT_LLM` **默认关**（开启后规则未检出时对候选对多 1 次 LLM 调用，置 1 启用）。合成金标 P 1.0 / R 0.54 |
 | **ClaimTrace 四态** | 已验证（绿）/ 需核对（黄：数值或引文待人工核对）/ 未验证（红）/ 缺失声明 absent（诚实负向，不计失败）；`final.anchors` 携带 E#→块级锚点，前端点击弹 PDF 对应页 + bbox 红框高亮 |
 | **拒答策略** | 查无依据明确拒答并附「最接近的 3 条证据」；寒暄/范围外拒答；无 LLM 抽取式降级（停用词过滤防噪声命中） |
 | **页码口径** | SSE 对外统一 1 基人读页码；DB/DocIR 内部 0 基 |
@@ -136,7 +136,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | **后台任务** | 解析走线程队列 + 进度条，541 页超长文档不阻塞 |
 | **透明度中心** | `/api/audit/prompts`：每次 LLM 调用的 token/耗时/guardrail 事件全落库 |
 
-## 前端 v5「月面设计系统」（2026-12-05 落地，分支 redesign/v5-moon，未提交）
+## 前端 v5「月面设计系统」（2026-12-05 落地，已并入 main）
 
 > 落地记录：`docs/前端重构方案-v5.md`；设计令牌 v4.0：`docs/design-tokens.md`；
 > 设计稿：`../原型/方向C-月面/Meridian-方向C-月面.html`；
@@ -276,7 +276,7 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **1354 passed** · vitest **234/2
   按论文卡片签名缓存）；名字 / 别名回到原文做词边界匹配才算数（接地），关系边带证据块。
   20 篇评测快照：437 个实体（种子 147 / 规则 137 / 模型抽取 153）、7748 条边
 - **文献关系**：引用 / 共引 / 共享实体 / 同社区四类近邻落 `graph_adj`，供论文先验使用
-- **实体社区与摘要**：Louvain 划分；社区摘要走现有抗幻觉链（`[E#]` 强制引用 + claim 校验），
+- **实体社区与摘要**：Louvain 划分；社区摘要走现有抗幻觉链（`[E#]` 强制引用 + 逐论断标注校验，标注式不回写），
   落 `kg_communities`，状态如实（LLM 未配置 = `unavailable`）；LLM 句子不进综述 prompt
 - **四通道融合**：`rrf_fuse` 通道列表参数化，图 / 视觉各带开关与权重；开关全关时与原行为
   逐字节一致。视觉向量独立成表（`media_vecs`）与独立查询向量；文本 / 视觉嵌入引擎配置分开，

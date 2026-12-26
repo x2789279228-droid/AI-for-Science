@@ -262,7 +262,7 @@ function RowView({ row, open, toggle }: {
             <b>{laterRound ? `${react ? "模型复盘" : "补检索"} · 第 ${row.plan.round} 轮计划` : "检索计划"}</b>
             {laterRound && (react
               ? <span className="badge ok">模型自主追加</span>
-              : <span className="badge warn">Verifier 打回</span>)}
+              : <span className="badge warn">证据不足→补检索</span>)}
             {/* 复盘轮不再加「模型规划」芯片：抽屉仅 380px 宽，两枚标记会把标题行挤成两行 */}
             {row.plan.source === "model" && <span className="chip accent">模型规划</span>}
             {/* 时序生态（第 2 步）：规划卡时间窗（无窗问题不下发，行自动隐藏） */}

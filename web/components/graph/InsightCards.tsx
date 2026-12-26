@@ -1,7 +1,7 @@
 "use client";
 
 /** 图谱洞察卡组（R14 自 app/graph/page.tsx 逐字迁出）：
- *  领域综述（五节结构）/ 外部进展核查 / 社区综述（论断校验）/ 研究缝隙。 */
+ *  领域综述（五节结构）/ 外部进展核查 / 社区综述（论断标注，标注式不回写）/ 研究缝隙。 */
 import { Check, X } from "@/components/icons";
 import { EvidenceText } from "@/features/graph/labels";
 import type { FutureCheckItem, IdeaItem, SurveySection } from "@/lib/api";
@@ -81,14 +81,14 @@ export function SummaryCard({ commId, summary, anchors, guardrails, claims }: {
 }) {
   return (
     <div className="card card-in" style={{ ["--i" as string]: 2 }}>
-      <h2>社区 {commId} 演进综述 <span className="chip">逐论断经 ClaimTrace 校验</span></h2>
+      <h2>社区 {commId} 演进综述 <span className="chip">逐论断经 ClaimTrace 标注（不回写）</span></h2>
       <EvidenceText text={summary} anchors={anchors} />
       {guardrails.length > 0 && (
         <p className="kv gp-guardrails">guardrails: {guardrails.join(" · ")}</p>
       )}
       {claims.length > 0 && (
         <div className="gp-claims">
-          <b className="kv">论断校验（{claims.length} 条）</b>
+          <b className="kv">论断标注（{claims.length} 条，仅标注不回写）</b>
           {claims.map((c, i) => (
             <p key={i} className="gp-claim">
               <span className={`chip ${c.status === "supported" ? "ok" : c.status === "unsupported" ? "warn" : ""}`}>

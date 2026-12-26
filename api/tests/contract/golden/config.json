@@ -359,7 +359,7 @@
    "type": "<class 'bool'>"
   },
   "memory_conflict_llm": {
-   "default": true,
+   "default": false,
    "type": "<class 'bool'>"
   },
   "memory_event_warm_enabled": {

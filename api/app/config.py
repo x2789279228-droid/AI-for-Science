@@ -232,12 +232,12 @@ class Settings(BaseSettings):
     # 召回 0.54——只抓得到「模板完全相同、恰好一个数值不同」的冲突对，换种说法的抓不到
     # （召回缺口如实登记在 known_gaps）。关=不调 detect_memory_conflicts、无 guardrail/字段。
     memory_conflict_detect: bool = True
-    # V8 修复四轮收口：记忆×论文冲突的 LLM 语义档（**默认开**）。规则档只抓「模板相同、单数值
-    # 不同」——两遍法真跑 10 个冲突只检出 1 个（论文侧换个说法就命不中，而回答正文其实已把
-    # 双方并列）。开着时：规则档没检出、且既有记忆锚点又有 supported 论断，才把候选对批量送
-    # 一次 LLM 判 contradicts（不可用 / 失败 / 拿不准 → 不产出，回退规则档口径）。只在带记忆的
-    # 回答上多 1 次调用；评测与无记忆问答零触发。
-    memory_conflict_llm: bool = True
+    # V8 修复四轮收口：记忆×论文冲突的 LLM 语义档（**默认关 — 性能优先/与 README 口径一致**）。
+    # 规则档只抓「模板相同、单数值不同」——两遍法真跑 10 个冲突只检出 1 个（论文侧换个说法就
+    # 命不中，而回答正文其实已把双方并列）。置 MEMORY_CONFLICT_LLM=1 打开：规则档没检出、且既有
+    # 记忆锚点又有 supported 论断，才把候选对批量送一次 LLM 判 contradicts（不可用 / 失败 / 拿不准
+    # → 不产出，回退规则档口径）。只在带记忆的回答上多 1 次调用；评测与无记忆问答零触发。
+    memory_conflict_llm: bool = False
     # V9 译文保真检查（修复一轮 F3）：关 = 不算 check_fidelity/align_sentences、不写
     # fidelity_json / fidelity_ok / alignment_json 三列（旧行口径 null）。
     translation_fidelity_check: bool = True

@@ -92,6 +92,11 @@ def test_memory_conflict_detect_default_on():
     assert Settings.model_fields["answer_conflict_detect"].default is True
 
 
+def test_memory_conflict_llm_default_off():
+    """性能优先：LLM 语义档默认关（避免带记忆回答多 1 次调用）；显式置 1 才启用。"""
+    assert Settings.model_fields["memory_conflict_llm"].default is False
+
+
 def test_switches_default_on_after_round4():
     """范围外短路（金标误判 0 后）与事件驱动预热（接线 + 兜底 tick 齐）默认开。"""
     assert Settings.model_fields["oos_shortcircuit_enabled"].default is True

@@ -71,7 +71,7 @@ export interface SummaryHandlers {
   done?: () => void;
 }
 
-/** 社区综述 SSE（每句带 [E#]，经 ClaimTrace 校验）。 */
+/** 社区综述 SSE（每句带 [E#]，经 ClaimTrace 标注，标注式不回写）。 */
 export async function streamCommunitySummary(
   paperIds: string[], communityId: number, on: SummaryHandlers
 ): Promise<void> {
