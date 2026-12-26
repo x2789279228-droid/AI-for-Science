@@ -132,7 +132,9 @@ def _run(passes: list[list[str]], max_batches: int) -> dict:
     elapsed = time.time() - t0
     per_batch_eff = elapsed / max(ran, 1)
     return {"batches_run": ran, "batches_planned_total": total_planned,
+            "batch_size": BATCH,
             "ok": n_ok, "rate_429": n429, "errors": n_err, "retries": n_retry,
+            "effective_items_per_min": round(n_ok * BATCH / elapsed * 60, 1) if elapsed else 0.0,
             "elapsed_s": round(elapsed, 1),
             "latency_mean_s": round(statistics.mean(lat), 3) if lat else None,
             "latency_p50_s": round(statistics.median(lat), 3) if lat else None,
@@ -148,12 +150,16 @@ def main() -> int:
     from_page = int(argv[argv.index("--from-page") + 1]) if "--from-page" in argv else 120
     max_batches = int(argv[argv.index("--max-batches") + 1]) if "--max-batches" in argv else 250
     out = argv[argv.index("--out") + 1] if "--out" in argv else ""
+    batch = int(argv[argv.index("--batch") + 1]) if "--batch" in argv else 8
 
     from app.config import settings
 
+    global BATCH
+    BATCH = max(1, batch)
     passes, meta = _build_passes(pid, from_page)
     meta["model"] = settings.embedding_model
     meta["backend_mode"] = settings.embedding_backend
+    meta["batch_size"] = BATCH
     print(f"paper={pid} 全书 {meta['n_all_chunks']} 块 · 后段(≥p{from_page}) "
           f"{meta['n_tail_chunks']} 块 · 三套文本字符 {meta['chars_per_pass']} · "
           f"计划批数 {meta['batches_planned']}（实测上限 {max_batches}）", flush=True)

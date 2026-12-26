@@ -99,7 +99,8 @@ def reembed_paper(dry: bool, paper_id: str) -> tuple[int, int, int]:
     if dry:
         return 0, n, 0
     done = fail = 0
-    B = 16
+    # 批大小随引擎配置（EMBED_BATCH_SIZE；旧默认 8/16，换大上限端点可一次多嵌）
+    B = max(1, int(settings.embed_batch_size or 16))
     for col, src in _COLS:
         for b0 in range(0, len(rows), B):
             batch = rows[b0:b0 + B]

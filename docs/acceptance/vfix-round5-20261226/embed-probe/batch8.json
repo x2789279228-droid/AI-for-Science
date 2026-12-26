@@ -1,0 +1,40 @@
+{
+ "paper_id": "p_1264458b503d",
+ "from_page": 120,
+ "max_batches": 20,
+ "n_all_chunks": 2507,
+ "n_tail_chunks": 1889,
+ "tail_pages": [
+  120,
+  "…",
+  540
+ ],
+ "chars_per_pass": [
+  1294954,
+  1431165,
+  1507252
+ ],
+ "batches_planned": [
+  161870,
+  178896,
+  188407
+ ],
+ "model": "qwen3.7-text-embedding-flash",
+ "backend_mode": "api",
+ "batch_size": 8,
+ "batches_run": 20,
+ "batches_planned_total": 711,
+ "ok": 20,
+ "rate_429": 0,
+ "errors": 0,
+ "retries": 0,
+ "effective_items_per_min": 234.9,
+ "elapsed_s": 40.9,
+ "latency_mean_s": 1.743,
+ "latency_p50_s": 1.531,
+ "latency_p95_s": 2.485,
+ "per_batch_effective_s": 2.044,
+ "extrapolated_total_batches": 711,
+ "extrapolated_total_s": 1453.1,
+ "generated_at": "2026-12-26 12:00:09"
+}
