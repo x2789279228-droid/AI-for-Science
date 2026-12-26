@@ -1,0 +1,53 @@
+# 修复五轮 · HANDOFF（2026-12-26）
+
+> 对照方案：`docs/评审整改方案-扣分点修复-20261226.md`。本文记录本轮改了什么、决策依据、证据位置、
+> 未做/需人工的事项；测试数字以 `docs/acceptance/latest-verify/summary.md`（自动生成）为准。
+
+## 1. 决策记录（用户授权「自主决策、性能优先」）
+
+| 决策点 | 决定 | 依据 |
+|---|---|---|
+| `MEMORY_CONFLICT_LLM` 默认开/关 | **默认关**（`MEMORY_CONFLICT_LLM=1` 显式开启） | 性能优先：带记忆回答多少 1 次 LLM 调用；与 README 既有「默认关」口径一致。round4 曾临时默认开，本轮回退并同步 `config.py`/`.env.example`/`docs/api.md`/契约金样/单测 |
+| 嵌入平台切换（第 05 项） | **不切换**，保留现方舟 `doubao-embedding-vision`（2048 维）；执行第 06 项 | 阿里云百炼 compatible-mode 初测 `qwen3.7-text-embedding-flash`（1024 维）批 20 达 536 条/分钟，但随后账户 `Arrearage`（欠费）全部 400，无法完成稳定性与检索 A/B；本地 fastembed `multilingual-e5-large` CPU 实测 ≈0.9 条/秒（≈54 条/分钟），不更快。详见 `embed-ab/DECISION.md`、`embed-probe/*.json` |
+| eval deep 档 | **本轮不跑**（≈101 分钟），只跑 auto 全量 + 离线复判 | 方案 §2 可裁剪项；P1-1 的口径/金标影响用 `P1-1_rejudge.*`（auto/deep 归档答案、旧/新判卷×旧/新金标）验证 |
+| 官方 3.2b 真素材 | 本轮按时完成门槛内**暂缓重跑**（旧引擎同步段 42–46 分钟）；`latest-verify/official_cases.log` 归档最新真素材 3/3 记录（`tiered-index-s0/official_cases_s5b.log`，2790s，2026-12-19） | 用户要求保证修复速度、赛前会再做一轮完整测试；真实重跑命令不变（`cd api && uv run python scripts/run_official_cases.py`），预期同步段仍约 42–46 分钟（第 06 项已让进度可见） |
+| 数据包 Release | 本地已打包 `scripts/runs/scholar-demo-data-20261226.zip`（183.1MB，sha256 见 `.sha256` 文件）；**是否上传公开 GitHub Release 见 §4** | 仓库 public；`downloads/` 含官方真素材与 UDL 教材，公开再分发需确认版权/授权（方案 §5-3 未答） |
+
+## 2. 逐项改动与证据
+
+| 序号 | 扣分点 | 处理 | 证据 |
+|---|---|---|---|
+| 01 | P1-4 校验叙事 | 统一「标注式不回写」：Verifier 只判证据充分性；claim L1-L4 只标注、仅引用格式非法才回环重生成；graph 走元数据不做 claim 校验；同步 README / 架构图 / 落地架构 / TracePanel / InsightCards / useGraphInsights / insights API 注释 | `P1-4_wording.md`；`api/app/agents/nodes/verifier.py:50-51`、`responder.py`、`verification/bus.py:21-42` |
+| 02 | P1-3 重排/外部工具 | 文档按档写明：默认 `RERANK_MODE=deep` 仅深度思考档走 Qwen3-Reranker-8B，普通档跳过；`RERANK_MODE=on` 可全量；`SCHOLAR_REACT_EXTERNAL` 默认 0；fuse trace 补 `rerank_model/rerank_candidates/rerank_ms` 与摘要；演示脚本新增「检索全链路」节并去掉手写测试数字 | `README.md`、`docs/agent-graph.md`、`docs/演示脚本-纵向拓展.md`、`api/app/agents/nodes/fuse.py:138-190`、`.env.example` |
+| 03 | P2-1 GitHub 复现分 | 界面/文档统一为「复现风险分（启发式）」，写明 0.4×stars 档位 + 0.4×活跃度 + 0.2×许可证、仅占推荐总分 0.15；不改工具 prompt | `web/app/discover/page.tsx`、`web/lib/api/discover.ts`、`docs/api.md` |
+| 04 | P1-1 eval | `goldset_core.json` `core-1.1.1`：`twin_09` 补 `kind=time_window`；`fm_electra_mim/minimax`、`tb_att_enfr` 按 DocIR 原文复核（MIM 系 MLM OCR 误读；ELECTRA 为联合最小化非 min-max；Transformer EN-FR 表 41.8 vs 正文 41.0）；`verify_goldset.py` 加 `expect.kind` 必填/temporal/compare 校验 + 单测；`eval_gold.py` 输出 `correct_judged_n`/`small_sample`；`prompts/eval_judge.yaml` 1.1.0（correctness 只看 key_points 覆盖与 must_not_claim，extra_claims 仅列示，公式语义等价即覆盖）；新增 `rejudge_archive.py` 离线复判 | `api/scripts/goldset_core.json`、`eval_gold.py`、`eval_judge.py`、`verify_goldset.py`、`api/app/prompts/eval_judge.yaml`、`api/tests/test_eval_core.py`、`api/tests/test_verify_goldset.py`、`P1-1_rejudge.md/json`、`docs/acceptance/eval-spec.md` §11 |
+| 05 | P1-2 嵌入平台 | 探针与决策见 §1；保留旧引擎；`measure_embed_throughput.py --batch`、`backfill_embeddings.py` 批大小随 `EMBED_BATCH_SIZE`；`.env.example` 补 compatible-mode / fastembed 示例与坑 | `embed-ab/DECISION.md`、`embed-probe/batch8.json`、`embed-probe/batch20.json` |
+| 06 | P1-2 长书进度（条件项） | 同步段嵌入每 24 条更新 `jobs.progress/message`（0.92→0.97，「建索引 第 k/M 批（done/total 条）」）；`_embed_texts` 支持可选 `progress(done,total)`；`_embed_columns` 兼容测试 stub；前端既有 `useLibrary` 轮询直接显示 | `api/app/library/pipeline.py:245-265`、`api/app/rag/indexing/embeddings.py:199-266`、`api/app/rag/indexing/indexer.py:151-222` |
+| 07 | P2-2 PDF 连续滚动/跨页联动 | 新增 `PdfScroller`（全页占位撑高、当前页 ±1 渲染、中线页判定 IO+scroll rAF、宽高比校正防竞态、imperative `scrollToPage`）；pdf/pdf-bilingual 左栏替换；右栏译文标题加「上一页/下一页」并回定位首个可定位块；URL `?page=` 同步；纯函数单测 + 2 条新 e2e（㉜/㉝） | `web/components/reader/PdfScroller.tsx`、`web/features/reader/pdf-scroller.ts`、`Panes.tsx`、`ReaderView.tsx`、`PdfAnchored.tsx`（新增可选 onSize）、`web/features/reader/__tests__/pdf-scroller.test.ts`、`web/e2e/acceptance.spec.ts`、`e2e_reader_subset.log`（8/8） |
+| 08 | P0-3 克隆可演示 | `Makefile demo` 缺 data-real 非 0 退出并打印指引；新增 `demo-data` 目标；`api/scripts/downloads_dir.py`（env→仓库根→上级）解耦 4 个脚本硬编码；`fetch_demo_data.py`（Release latest 资产 / 本地 zip，sha256 校验、路径穿越护栏）；`scripts/pack_demo_data.py`（zip+sha256+manifest，剔除 backups/log/shm/wal）；`.gitignore` 加 `downloads/`；文档补「获取演示数据」 | `Makefile`、`api/scripts/downloads_dir.py`、`fetch_demo_data.py`、`scripts/pack_demo_data.py`、`api/scripts/{run_official_cases,fetch_corpus,downloads_manifest,accept_real_materials}.py`、`docs/如何运行.md`、`README.md`、`api/tests/test_downloads_dir.py`；本地包 `scripts/runs/scholar-demo-data-20261226.{zip,sha256,manifest.json}` |
+| 09 | P0-2 证据脚本 | `parse_pytest` 优先认「并行合计：」；`pytest_parallel` 汇总带 failed/errors/skipped；`--seal` 内容指纹（源码+3 日志，CRLF→LF）+ 无 seal 回退 mtime；`test_no_handwritten_test_counts.py` 守卫四入口；`latest-verify` 清掉 11-15 checklist/png/旧 web 日志；`如何运行.md` 去掉 509 与虚假 4/6min；`--eval-json` 必须显式（文件头说明） | `api/scripts/write_evidence.py`、`pytest_parallel.py`、`api/tests/test_write_evidence.py`、`api/tests/test_no_handwritten_test_counts.py`、`docs/acceptance/round-20261115/checklist.md` |
+| 10 | 终轮门禁 | 见 §3 | `docs/acceptance/latest-verify/` 全量日志 + `docs/acceptance/eval-20261226-r1/full-auto/` |
+| 11 | 推送/复验/发布 | 见 §4 | 推送后 `origin/main` 核对；`clone-test-r5` 复验记录 |
+| 12 | 密钥 | 仓库卫生核查（`.env` 未入库、无 sk- 命中）；待人工轮换 | `P2-3_security.md` |
+
+## 3. 终轮门禁（本轮代码基线）
+
+- `ruff check .`：0 error（`latest-verify/ruff.log`）
+- `pytest_parallel.py`：**1768 passed / 0 failed / 0 errors / 4 skipped**，墙钟 195s（6 进程；`latest-verify/pytest.log`）
+  - 修复并行收集竞态：`api/pyproject.toml` 的 `norecursedirs` 排除 `_ses_*`/`pytest-of-*` 运行期目录
+  - 两个微基准测试改用 `time.process_time()` 取 3 次最快值（阈值仍 20ms；并行分片抢占不再误报）
+- `pnpm lint` / `npx tsc --noEmit` / `pnpm test:unit`（**269 passed**）/ `pnpm build`：全绿（`eslint.log`/`tsc.log`/`vitest.log`/`build.log`）
+- Playwright e2e：**62 passed / 1 skipped**（total 63；跳过为 57「真实后端 /api/chat」——密闭后端未配 LLM key，`health.llm.available=false`；`latest-verify/playwright.log` + `.last-run.json`）；阅读器专项 8/8（`e2e_reader_subset.log`）
+- 对比度门禁：`FAIL=0 · PASS`（`latest-verify/contrast.log`）
+- `eval_gold.py --profile full --thinking-effort auto --goldset scripts/goldset_temporal.json`：见 `docs/acceptance/eval-20261226-r1/full-auto/eval_gold.json` 与 `latest-verify/summary.md`（`write_evidence.py --eval-json` 生成）
+- `write_evidence.py --seal --eval-json ...`：见 `latest-verify/summary.md` / `seal.json` / `web/lib/evidence.ts`（README EVIDENCE 区块同步）
+
+## 4. 未做 / 人工 / 环境事实
+
+- **官方 3.2b 真素材重跑**：本轮暂缓（旧方舟嵌入 42–46 分钟）；`latest-verify/official_cases.log` 暂归档 12-19 最新真素材 3/3 记录（2790s），赛前全量测试请按 `cd api && uv run python scripts/run_official_cases.py` 复跑并覆盖该日志。
+- **eval deep 档**：未重跑（约 101 分钟）；离线复判 `P1-1_rejudge.md` 已覆盖 auto/deep 归档答案。
+- **阿里云 key**：用户提供的 key 在 `cn-beijing.maas.qianwenaiapi.com/apps/anthropic` 仅支持 Anthropic Chat（无 embeddings）；同 host `/compatible-mode/v1` 初测成功后账户进入 `Arrearage`（欠费 400），无法继续使用；未写入仓库。
+- **Release**：本地 zip 已按 `pack_demo_data.py` 打好并校验（183.1MB，sha256 `20ba555c…`）；仓库为 public，`downloads/` 含官方素材/UDL 教材，公开上传前请确认再分发授权（或改传私有/交付包）；`fetch_demo_data.py --zip` 已验证可离线解压并校验。
+- **密钥轮换**：`.env` 未入 git；`DASHSCOPE_API_KEY` 当前空；round4 文档记载其曾在对话贴出 → 请在阿里云百炼控制台确认删除/禁用并轮换；详见 `P2-3_security.md`。
+- **环境**：本机 Git Bash 无 `make` / `uv` 可执行；本轮用等价 `api/.venv/Scripts/python.exe` / `ruff.exe` / `pnpm` 直接跑命令，Makefile 配方按同一逻辑维护；赛前在带 `make`/`uv` 的机器上可直接 `make test-fast` / `make verify` / `make demo-data`。
+- **GitHub Release 上传**：若在自动化环境无法完成（无 gh/凭据），请手动上传 `scripts/runs/scholar-demo-data-20261226.{zip,sha256,manifest.json}` 到 Release；正文写解压到仓库根、`make demo` 即可。
