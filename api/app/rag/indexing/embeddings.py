@@ -196,8 +196,9 @@ def last_embed_error() -> str:
     return globals().get("_EMBED_LAST_ERROR") or ""
 
 
-def _embed_texts(texts: list[str], kind: str = "text") -> list[list[float]] | None:
+def _embed_texts(texts: list[str], kind: str = "text", progress=None) -> list[list[float]] | None:
     """按后端编码文本；结果与 texts 逐位对齐，失败批的位为 None（逐批降级）。
+    progress(done, total)：可选进度回调（同步段建索引用，每批完成后调用一次）。
 
     kind="vision"（视觉通道的查询向量）：用视觉引擎编码文本——图像向量与查询向量必须同源
     才可比；未单独配置视觉引擎时与文本引擎同一端点（逐字节同旧行为）。
@@ -217,7 +218,10 @@ def _embed_texts(texts: list[str], kind: str = "text") -> list[list[float]] | No
     if mode == "local":
         try:
             model = _local_model()
-            return [list(v) for v in model.embed(texts)]
+            out = [list(v) for v in model.embed(texts)]
+            if progress is not None:
+                progress(len(texts), len(texts))
+            return out
         except Exception as e:  # noqa: BLE001 —— 本地模型故障降级记录
             _EMBED_LAST_ERROR = f"local:{type(e).__name__}: {e}"
             return None
@@ -259,5 +263,7 @@ def _embed_texts(texts: list[str], kind: str = "text") -> list[list[float]] | No
                 logger.warning(f"embed batch {i // bs} 三次重试仍败 → 该批 {len(batch)} 条无向量",
                                module="embed")
             time.sleep(0.3)  # 批间隔，避开连发限流
+            if progress is not None:
+                progress(min(i + len(batch), len(texts)), len(texts))
         return out
     return None

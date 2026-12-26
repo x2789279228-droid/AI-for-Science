@@ -149,26 +149,45 @@ def _embed_segmented(texts: list[str], *, seg: int = 200,
 
 
 def _embed_columns(texts: list[str], index_texts: list[str], llm_texts: list[str],
-                   build_title: bool, build_llm: bool):
+                   build_title: bool, build_llm: bool, progress=None):
     """P10#3（性能优化方针 12-23）：三列嵌入跨列去重。flag 关 = 既往逐列独立调用
     （逐字不变）；flag 开 = text/text_index/llm_text 三列相同文本只嵌一次再映射回各列。
 
     嵌入是文本的纯函数（同 text 同模型同向量），去重无损；none 档三列大量同文，收益
     最大。后端整体不可用（`_embed_texts` 返回 None）时三列一致回 None（与旧口径同）。
+    progress(done, total)：可选（同步段建索引进度；三列合计口径）。
     """
     if not texts:
         return None, None, None
+
+    def _embed(lst: list[str], cb=None):
+        # 兼容既有测试 stub（_embed_texts(texts) 单参）：不走进度时保持既不传额外 kwarg
+        return _pkg._embed_texts(lst, progress=cb) if cb is not None else _pkg._embed_texts(lst)
+
     if not settings.embed_dedup_enabled:
-        vecs = _pkg._embed_texts(texts)
-        vecs_ctx = _pkg._embed_texts(index_texts) if build_title else None
-        vecs_ctx_llm = _pkg._embed_texts(llm_texts) if build_llm else None
-        return vecs, vecs_ctx, vecs_ctx_llm
+        seq = [(texts, True), (index_texts, build_title), (llm_texts, build_llm)]
+        total = sum(len(lst) for lst, on in seq if on)
+        base = 0
+        out: list = []
+        for lst, on in seq:
+            if not on:
+                out.append(None)
+                continue
+            start = base
+
+            def _cb(done: int, _n: int, start=start) -> None:
+                if progress is not None:
+                    progress(min(start + done, total), total)
+
+            out.append(_embed(lst, _cb if progress is not None else None))
+            base += len(lst)
+        return out[0], out[1], out[2]
     cols: list[list[str]] = [texts] + ([index_texts] if build_title else []) \
         + ([llm_texts] if build_llm else [])
     uniq = list(dict.fromkeys(x for lst in cols for x in lst if x))
     if not uniq:
         return None, None, None
-    res = _pkg._embed_texts(uniq)
+    res = _embed(uniq, progress)
     if res is None:   # 后端不可用：与旧口径一致整体 None（洞由 backfill 补）
         return None, None, None
     vmap = dict(zip(uniq, res))
@@ -178,8 +197,9 @@ def _embed_columns(texts: list[str], index_texts: list[str], llm_texts: list[str
     return vecs, vecs_ctx, vecs_ctx_llm
 
 
-def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) -> int:
-    """落库 + 双索引（深挖工程 2.1）。
+def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False,
+                 progress=None) -> int:
+    """落库 + 双索引（深挖工程 2.1）。progress(done,total) 可选：嵌入进度（同步段进度可见）。
 
     展示文本 text 只管展示与引文核对；检索文本 text_index 按 chunk_context_mode
     组成（none=与 text 一致；title_section=「论文标题 › 层级章节」前缀；llm=再加
@@ -192,16 +212,17 @@ def index_chunks(paper_id: str, chunks: list[dict], with_context: bool = False) 
     默认关 = 既往「全删全插」逐字不变。
     """
     if settings.stable_chunk_keys_enabled:
-        return _index_chunks_incremental(paper_id, chunks, with_context)
-    return _index_chunks_full(paper_id, chunks, with_context)
+        return _index_chunks_incremental(paper_id, chunks, with_context, progress=progress)
+    return _index_chunks_full(paper_id, chunks, with_context, progress=progress)
 
 
-def _index_chunks_full(paper_id: str, chunks: list[dict], with_context: bool) -> int:
+def _index_chunks_full(paper_id: str, chunks: list[dict], with_context: bool,
+                       progress=None) -> int:
     """既往全量口径（flag 关时的行为；增量路径的引擎不一致回退也走这里）。"""
     texts, index_texts, llm_texts, build_title, build_llm = (
         _prepare_texts(paper_id, chunks, with_context))
     vecs, vecs_ctx, vecs_ctx_llm = _embed_columns(
-        texts, index_texts, llm_texts, build_title, build_llm) if chunks \
+        texts, index_texts, llm_texts, build_title, build_llm, progress=progress) if chunks \
         else (None, None, None)
     with db.tx() as c:
         c.execute("DELETE FROM chunks WHERE paper_id=?", (paper_id,))
@@ -215,7 +236,8 @@ def _index_chunks_full(paper_id: str, chunks: list[dict], with_context: bool) ->
     return len(chunks)
 
 
-def _index_chunks_incremental(paper_id: str, chunks: list[dict], with_context: bool) -> int:
+def _index_chunks_incremental(paper_id: str, chunks: list[dict], with_context: bool,
+                              progress=None) -> int:
     """P10②：按稳定键增量 upsert（方针：「index_chunks 从全删全插改成按 key upsert +
     删除消失的 key」）。核心收益：541 页书重索引时未变块**不重嵌**（嵌入是限速大头）、
     锚点/翻译/批注所依赖的 chunk id 不漂。
@@ -254,7 +276,8 @@ def _index_chunks_incremental(paper_id: str, chunks: list[dict], with_context: b
         return [seq_list[i] for i in ins_idx]
     if ins_idx:
         vecs, vecs_ctx, vecs_ctx_llm = _embed_columns(
-            _sub(texts), _sub(index_texts), _sub(llm_texts), build_title, build_llm)
+            _sub(texts), _sub(index_texts), _sub(llm_texts), build_title, build_llm,
+            progress=progress)
     else:
         vecs = vecs_ctx = vecs_ctx_llm = None
 

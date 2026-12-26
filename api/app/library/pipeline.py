@@ -243,7 +243,26 @@ def _run_parse(job_id: str, paper_id: str) -> None:
             sync_cap = max(int(settings.long_doc_sync_pages or 0), 1)
             long_note = f"（长文档：前 {sync_cap} 页同步索引 + 全书目录层）"
         chunks = build_index_chunks(docir, cap=sync_cap)
-        n = indexing.index_chunks(paper_id, chunks)
+        # 修复五轮（P1-2 条件项）：同步段嵌入进度可见——每 24 条更新作业进度 0.92→0.97，
+        # 长书受嵌入限流时前端进度条/文案不再长时间停在「切块与索引」不动。
+        _last_bucket = [-1]
+
+        def _index_progress(done: int, total: int) -> None:
+            total = max(int(total or 0), 1)
+            done = max(0, min(int(done or 0), total))
+            n_batches = max(1, (total + 23) // 24)
+            k = min(n_batches, max(1, (done + 23) // 24))
+            if k == _last_bucket[0]:
+                return
+            _last_bucket[0] = k
+            try:
+                db.update_job(job_id, progress=round(0.92 + 0.05 * done / total, 4),
+                              message=f"建索引 第 {k}/{n_batches} 批（{done}/{total} 条）")
+            except Exception as e:  # noqa: BLE001 —— 进度更新是旁路，失败不影响索引
+                logger.debug(f"建索引进度更新失败（不影响索引）: {type(e).__name__}: {e}",
+                             module="jobs")
+
+        n = indexing.index_chunks(paper_id, chunks, progress=_index_progress)
         vec_rows = db.query("SELECT COUNT(*) c FROM chunks WHERE paper_id=? AND vec IS NOT NULL",
                             (paper_id,))
         if indexing._backend_mode() != "off":
