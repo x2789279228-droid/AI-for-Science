@@ -46,6 +46,9 @@ target-version = "py311"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# 并行分片各自在 tests/ 下建会话目录（_ses_*，含 pytest-of-*）；收集期别的分片清理旧会话目录
+# 会让递归扫描 lstat 失败（FileNotFoundError: tests/_ses_xxx）——禁止 pytest 进入这些运行期目录。
+norecursedirs = ["_ses_*", "pytest-of-*", "_cases_*", "_agt_*", "_data_*", "_dbg_*"]
 
 [build-system]
 requires = ["hatchling"]
