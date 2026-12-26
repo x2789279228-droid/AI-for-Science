@@ -1,12 +1,12 @@
 # 最近一次可复跑证据（自动生成）
 
-- 生成时间：2026-12-26 16:05 +08
-- 代码基线：`main` @ `d57f1653`
+- 生成时间：2026-12-26 17:10 +08
+- 代码基线：`main` @ `ca031216`
 - 工作区状态：干净
 
 | 门禁 | 结果 |
 |---|---|
-| pytest | 1769 passed / 0 failed / 0 errors （total 1773，2026-12-26 16:01） |
+| pytest | 1769 passed / 0 failed / 0 errors （total 1773，2026-12-26 17:09） |
 | vitest 前端单测 | 269 passed / 0 failed / 0 skipped （total 269，2026-12-26 13:21） |
 | Playwright e2e | 62 passed / 0 failed / 1 skipped （total 63，2026-12-26 13:20） |
 | 诚实评测 eval | 23/23 gates（compare_ok=True；round full-auto；profile full） |
