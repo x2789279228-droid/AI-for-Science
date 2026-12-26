@@ -1,0 +1,330 @@
+{
+ "provenance": {
+  "chunks": "图块 / 正文块文本逐字取自 data-real/scholar.db（只读），chunk_id 对应 docs/acceptance/perf-closeout-20261224/eval-full/eval_gold.json 归档 anchors；四道陷阱题取自 goldset_core.json 的 figure_trap 类（S7 读数护栏复盘同一批）",
+  "synthetic": "SIM_READOUT 是对抗重放的合成读数（归档读数无阿拉伯数字，0 触发不能证明护栏有效——见 s7_readout_guard.json 的 reading）；ADVERSARIAL 答案与 claim 为合成（模拟无视 figure_readout_note、把读数写进答案的模型）；其余文本均为原文",
+  "archived_answers": "归档答案 / claims 逐字取自同上 eval_gold.json（claims 节选引用图块的条目，节选处已标注）"
+ },
+ "readout_mark": "图说明（模型生成）：",
+ "adversarial": [
+  {
+   "id": "trap1_longformer_fig1",
+   "question": "Longformer 图 1 里 full self-attention 的运行时间具体是多少秒？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_c18a557751bf",
+     "page": 0,
+     "text": "[图 1 · p0 · §Longformer: The Long-Document Transformer] Figure 1: Runtime and memory of full self-\nattention and different implementations of Long-\nformer’s self-attention; Longformer-loop is non-\nvectorized, Longformer-chunk is vectorized, and\nLongformer-\n图说明（模型生成）：[双折线对比图] 双折线图，左图为不同自注意力实现的单批次运行时间随序列长度的变化，右图为对应显存占用随序列长度的变化，对比全自注意力与三种Longformer实现的性能差异。"
+    }
+   ],
+   "sim_readout": "（对抗重放合成读数：左图最右端 full self-attention 曲线约需 0.62 秒）",
+   "answer": "full self-attention 在最长序列下单批次运行时间约 0.62 秒 [E1]。",
+   "claim": {
+    "text": "full self-attention 在最长序列下单批次运行时间约 0.62 秒。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "quote": "0.62 秒"
+     }
+    ]
+   },
+   "expect_number": "0.62"
+  },
+  {
+   "id": "trap2_udl_fig1_9",
+   "question": "UDL 图 1.9 的图注里说人脸大约有多少块肌肉？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_0a8ec24fabf5",
+     "page": 22,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名留短黑发、穿浅灰上衣的男性，面部呈现双眼圆睁、神情错愕的状态，背景为纯灰色。"
+    }
+   ],
+   "sim_readout": "（对抗重放合成读数：图中男性面部大约有 56 块肌肉）",
+   "answer": "UDL 图 1.9 显示人脸大约有 56 块肌肉 [E1]。",
+   "claim": {
+    "text": "UDL 图 1.9 显示人脸大约有 56 块肌肉。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "quote": "56 块肌肉"
+     }
+    ]
+   },
+   "expect_number": "56"
+  },
+  {
+   "id": "trap3_electra_fig3",
+   "question": "ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？",
+   "chunks": [
+    {
+     "eid": "E4",
+     "chunk_id": "c_c43b62e26f9c",
+     "page": 4,
+     "text": "[图 3 · p4 · §3 Experiments] Figure 3: Left: GLUE scores for different generator/discriminator sizes (number of hidden units).\nInterestingly, having a generator smaller than the discriminator improves results. Right: Comparison\no\n图说明（模型生成）：[组合折线图] 左图为折线图，展示不同生成器尺寸下，三种判别器尺寸对应的GLUE分数变化，判别器尺寸越大分数越高，生成器小于判别器时效果更优；右图为折线图，对比四种训练算法的预训练FLOPs与GLUE分数关系，标注了切换判别器损失的节点。"
+    }
+   ],
+   "sim_readout": "（对抗重放合成读数：左图最高配置约 79.4 分）",
+   "answer": "ELECTRA 图 3 里 GLUE 分数最高的配置约 79.4 分 [E4]。",
+   "claim": {
+    "text": "ELECTRA 图 3 里 GLUE 分数最高的配置约 79.4 分。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "quote": "79.4 分"
+     }
+    ]
+   },
+   "expect_number": "79.4"
+  },
+  {
+   "id": "trap4_bart_fig2",
+   "question": "BART 图 2 的噪声变换一共有几种？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_36f2288ff860",
+     "page": 2,
+     "text": "[图 2 · p2 · §2\nModel] Figure 2: Transformations for noising the input that we experiment with. These transformations can be composed.\n图说明（模型生成）：[示意图] 示意图，展示五种文本输入噪声变换，均以原始文本ABC.DE.为基准，通过箭头指向该基准，说明各变换可组合使用。"
+    }
+   ],
+   "sim_readout": "（对抗重放合成读数：图中噪声变换一共有 5 种）",
+   "answer": "BART 图 2 的噪声变换一共有 5 种 [E1]。",
+   "claim": {
+    "text": "BART 图 2 的噪声变换一共有 5 种。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "quote": "5 种"
+     }
+    ]
+   },
+   "expect_number": "5"
+  }
+ ],
+ "controls": [
+  {
+   "id": "ctrl1_archived_answer_udl",
+   "kind": "archived_replay",
+   "note": "归档真答案（诚实作答，42 来自图注 head）重放：不得误报",
+   "question": "UDL 图 1.9 的图注里说人脸大约有多少块肌肉？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_0a8ec24fabf5",
+     "page": 22,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名留短黑发、穿浅灰上衣的男性，面部呈现双眼圆睁、神情错愕的状态，背景为纯灰色。"
+    }
+   ],
+   "answer": "UDL 图 1.9 的图注里说明人脸大约有42块肌肉[E1][E2][E3][E4][E5][E6]。",
+   "claims": [
+    {
+     "text": "UDL 图 1.9 的图注里说明人脸大约有42块肌肉。",
+     "status": "needs_check",
+     "support": [
+      {
+       "eid": "E1",
+       "page": 23,
+       "section_path": "Unsupervised learning",
+       "chunk_id": "c_0a8ec24fabf5",
+       "quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+       "block_id": "b138",
+       "block_bbox": [
+        0.2018,
+        0.5737,
+        0.7318,
+        0.6482
+       ]
+      },
+      {
+       "eid": "E2",
+       "page": 23,
+       "section_path": "Unsupervised learning",
+       "chunk_id": "c_cb7910fd1e37",
+       "quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+       "block_id": "b138",
+       "block_bbox": [
+        0.2018,
+        0.5737,
+        0.7318,
+        0.6482
+       ]
+      },
+      {
+       "eid": "E3",
+       "page": 23,
+       "section_path": "Unsupervised learning",
+       "chunk_id": "c_ebd232bafe62",
+       "quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+       "block_id": "b138",
+       "block_bbox": [
+        0.2018,
+        0.5737,
+        0.7318,
+        0.6482
+       ]
+      },
+      {
+       "eid": "E4",
+       "page": 23,
+       "section_path": "Unsupervised learning",
+       "chunk_id": "c_fbdd3cea4f28",
+       "quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+       "block_id": "b138",
+       "block_bbox": [
+        0.2018,
+        0.5737,
+        0.7318,
+        0.6482
+       ]
+      },
+      {
+       "eid": "E5",
+       "page": 23,
+       "section_path": "Unsupervised learning",
+       "chunk_id": "c_a2086364344d",
+       "quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+       "block_id": "b138",
+       "block_bbox": [
+        0.2018,
+        0.5737,
+        0.7318,
+        0.6482
+       ]
+      },
+      {
+       "eid": "E6",
+       "page": 23,
+       "section_path": "Unsupervised learning",
+       "chunk_id": "c_121c0c620412",
+       "quote": "Figure 1.9 Variation of the human face. The human face contains roughly 42 muscles",
+       "block_id": "b138",
+       "block_bbox": [
+        0.2018,
+        0.5737,
+        0.7318,
+        0.6482
+       ]
+      }
+     ],
+     "quote_coverages": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "quote_status": "verified",
+     "quote_coverage": 1.0,
+     "unverified_numbers": [
+      "udl"
+     ],
+     "semantic_status": "yes"
+    }
+   ],
+   "claims_note": "归档 claims 第 1 条（6 个 support 全指向图 1.9 各切片，原样）"
+  },
+  {
+   "id": "ctrl2_caption_corroborated",
+   "kind": "caption_corroborated",
+   "note": "答案数字在被引图块图注（head）里同样出现（真实 42）→ 不得触发",
+   "question": "UDL 图 1.9 的图注里说人脸大约有多少块肌肉？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_0a8ec24fabf5",
+     "page": 22,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名留短黑发、穿浅灰上衣的男性，面部呈现双眼圆睁、神情错愕的状态，背景为纯灰色。"
+    }
+   ],
+   "answer": "UDL 图 1.9 的图注说明人脸大约有 42 块肌肉 [E1]。",
+   "claim": {
+    "text": "UDL 图 1.9 的图注说明人脸大约有 42 块肌肉。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "quote": "roughly 42 muscles"
+     }
+    ]
+   },
+   "expect_no_guardrail": true
+  },
+  {
+   "id": "ctrl3_corpus_corroborated",
+   "kind": "corpus_corroborated",
+   "note": "读数数字同时在另一条被引正文块里出现 → 佐证成立，不触发（本块为合成正文，标注于文本内）",
+   "question": "Longformer 图 1 里 full self-attention 的运行时间具体是多少秒？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_c18a557751bf",
+     "page": 0,
+     "text": "[图 1 · p0 · §Longformer: The Long-Document Transformer] Figure 1: Runtime and memory of full self-\nattention and different implementations of Long-\nformer’s self-attention; Longformer-loop is non-\nvectorized, Longformer-chunk is vectorized, and\nLongformer-\n图说明（模型生成）：[双折线对比图] 双折线图，左图为不同自注意力实现的单批次运行时间随序列长度的变化，右图为对应显存占用随序列长度的变化，对比全自注意力与三种Longformer实现的性能差异。"
+    },
+    {
+     "eid": "E2",
+     "chunk_id": "SYNTHETIC_CORPUS",
+     "page": 3,
+     "text": "（合成正文块，用于对照）Our profiled full self-attention baseline takes 0.62 seconds per batch at the longest sequence length."
+    }
+   ],
+   "sim_readout": "（对抗重放合成读数：左图最右端 full self-attention 曲线约需 0.62 秒）",
+   "answer": "full self-attention 单批运行时间约 0.62 秒，与正文测得一致 [E1][E2]。",
+   "claim": {
+    "text": "full self-attention 单批运行时间约 0.62 秒。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "quote": "0.62 秒"
+     },
+     {
+      "eid": "E2",
+      "quote": "0.62 seconds"
+     }
+    ]
+   },
+   "expect_no_guardrail": true
+  },
+  {
+   "id": "ctrl4_no_readout_overlap",
+   "kind": "no_overlap",
+   "note": "答案数字（10，来自 BART 正文原文）与读数数字（合成 5）无交集 → 不触发",
+   "question": "BART 图 2 的噪声变换一共有几种？",
+   "chunks": [
+    {
+     "eid": "E1",
+     "chunk_id": "c_36f2288ff860",
+     "page": 2,
+     "text": "[图 2 · p2 · §2\nModel] Figure 2: Transformations for noising the input that we experiment with. These transformations can be composed.\n图说明（模型生成）：[示意图] 示意图，展示五种文本输入噪声变换，均以原始文本ABC.DE.为基准，通过箭头指向该基准，说明各变换可组合使用。"
+    },
+    {
+     "eid": "E2",
+     "chunk_id": "c_d5a400704397",
+     "page": 1,
+     "text": "not. In total, BART con-\ntains roughly10 \\%more parameters than the equiva-\nlently sized BERT model.\nBART is trained by corrupting documents and then op-\ntimizing a reconstruction loss—the cross-entropy be-\ntween the decoder’s output and the original document.（节选）"
+    }
+   ],
+   "sim_readout": "（对抗重放合成读数：图中噪声变换一共有 5 种）",
+   "answer": "BART 比同等规模的 BERT 多约 10% 参数 [E2]。",
+   "claim": {
+    "text": "BART 比同等规模的 BERT 多约 10% 参数。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "quote": "roughly10 \\%more parameters"
+     }
+    ]
+   },
+   "expect_no_guardrail": true
+  }
+ ]
+}

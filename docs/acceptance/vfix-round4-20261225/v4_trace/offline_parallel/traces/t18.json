@@ -1,0 +1,1366 @@
+{
+ "task": "t18",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 2 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "4 步 · 2 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "paper_id": "p_62cbcc27247e",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_62cbcc27247e",
+     "query": "key methodological differences between the two papers"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小设置 → 10 块",
+   "refs": [
+    "c_a0816169f54d",
+    "c_bfc1d3d33f28",
+    "c_5b089e9347bc",
+    "c_24a088acd9df",
+    "c_02e1d4919e5e",
+    "c_9b9aa754598f",
+    "c_330bbe46fa11",
+    "c_65000d7f116d",
+    "c_951cec9b0d46",
+    "c_648b0035e516"
+   ],
+   "elapsed_ms": 30,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+   "payload": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小设置 → 10 块",
+   "refs": [
+    "c_fcda0d23b72b",
+    "c_8da3d50c8cf9",
+    "c_fff782d03ab9",
+    "c_3b228d1f5fdc",
+    "c_d5923ff5f09a",
+    "c_c93afe6cf0fd",
+    "c_35f2ae3627e2",
+    "c_e57d771c84ac",
+    "c_165c4f89cbc0",
+    "c_1ed32e0a65a9"
+   ],
+   "elapsed_ms": 47,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_a0816169f54d",
+    "c_04fe868c574c",
+    "c_9b9aa754598f",
+    "c_333730d72544",
+    "c_bfc1d3d33f28",
+    "c_926abf9e53f9",
+    "c_5b089e9347bc",
+    "c_ff80db3ad0ee",
+    "c_dfa47b76c005",
+    "c_44b11da7ba3d"
+   ],
+   "elapsed_ms": 63,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_44e920611d91",
+    "c_dbe8dd484601",
+    "c_fae68f64ebde",
+    "c_0ee66c8b5d08",
+    "c_cf98be0b7cd4",
+    "c_c0ac4651e6e9",
+    "c_50d919c23ecf",
+    "c_600bc57d7c69",
+    "c_ad07b8eeca82",
+    "c_351bd90bf3cd"
+   ],
+   "elapsed_ms": 59,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 4,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 40,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 14.0748,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": null,
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_fcda0d23b72b",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 18.9693,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": null,
+     "rerank": null,
+     "text": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }arc",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 10.3191,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_44e920611d91",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "_front",
+     "score": 5.6479,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison between different approaches is chal-\nlenging. Training is computationally expen-\nsive, often done on pr",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 14.014,
+     "rrf": 0.031514,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_9b9aa754598f",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 11.5612,
+     "rrf": 0.031025,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "RT chooses a\ntask-specific fine-tuning learning rate which\nperforms the best on the development set.\nTo isolate the effect of these differences, we per-\nform ablation experiments in Section 5.1 which\ndemonstrate that the majority of the improvements\nare in fact coming from the two pre-training tasks",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_5b089e9347bc",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 13.3741,
+     "rrf": 0.030798,
+     "kind": "figure",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p12 · §• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog] Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPT\nuses a left-to-right Transformer. ELMo uses the concatenation of independently trained left\n图说明（模型生成",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_8da3d50c8cf9",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "a",
+     "score": 17.2764,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "ppendix.\nDevlin et al. (2019). We pretrain our model using\n1024 V100 GPUs for approximately one day.\nResults We present our results in Table 4. When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe imp",
+     "page": 7
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 5ms",
+   "refs": [],
+   "elapsed_ms": 5
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 5ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_62cbcc27247e"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_a0816169f54d', 'paper_id': 'p_eb4a1c1f12c6', 'text': 'The most ",
+    "paper_ids": "['p_eb4a1c1f12c6', 'p_62cbcc27247e']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 2 篇 · 命中 4/4 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 4
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_eb4a1c1f12c6",
+     "p_62cbcc27247e"
+    ],
+    "rows": [
+     {
+      "dimension": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "cells": [
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_a0816169f54d",
+        "page": 14,
+        "section_path": "B\nDetailed Experimental Setup",
+        "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+        "block_ids": [
+         "b188"
+        ],
+        "bbox": [
+         0.1193,
+         0.4126,
+         0.4874,
+         0.6029
+        ],
+        "score": 14.0748
+       },
+       {
+        "paper_id": "p_62cbcc27247e",
+        "found": true,
+        "chunk_id": "c_fcda0d23b72b",
+        "page": 6,
+        "section_path": "In Table 3 we compare perplexity and end-",
+        "quote": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\nt",
+        "block_ids": [
+         "b83",
+         "b84"
+        ],
+        "bbox": [
+         0.1176,
+         0.2827,
+         0.4874,
+         0.4252
+        ],
+        "score": 18.9693
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_a0816169f54d",
+        "page": 14,
+        "section_path": "B\nDetailed Experimental Setup",
+        "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+        "block_ids": [
+         "b188"
+        ],
+        "bbox": [
+         0.1193,
+         0.4126,
+         0.4874,
+         0.6029
+        ],
+        "score": 10.3191
+       },
+       {
+        "paper_id": "p_62cbcc27247e",
+        "found": true,
+        "chunk_id": "c_44e920611d91",
+        "page": 1,
+        "section_path": "_front",
+        "quote": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison betw",
+        "block_ids": [
+         "b3",
+         "b5"
+        ],
+        "bbox": [
+         0.1311,
+         0.1223,
+         0.8706,
+         0.1568
+        ],
+        "score": 5.6479
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+     "p_62cbcc27247e": "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+    }
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 40,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 14.0748,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": null,
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_fcda0d23b72b",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 18.9693,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": null,
+     "rerank": null,
+     "text": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }arc",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 10.3191,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_44e920611d91",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "_front",
+     "score": 5.6479,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison between different approaches is chal-\nlenging. Training is computationally expen-\nsive, often done on pr",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 14.014,
+     "rrf": 0.031514,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_9b9aa754598f",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 11.5612,
+     "rrf": 0.031025,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "RT chooses a\ntask-specific fine-tuning learning rate which\nperforms the best on the development set.\nTo isolate the effect of these differences, we per-\nform ablation experiments in Section 5.1 which\ndemonstrate that the majority of the improvements\nare in fact coming from the two pre-training tasks",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_5b089e9347bc",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 13.3741,
+     "rrf": 0.030798,
+     "kind": "figure",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p12 · §• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog] Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPT\nuses a left-to-right Transformer. ELMo uses the concatenation of independently trained left\n图说明（模型生成",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_8da3d50c8cf9",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "a",
+     "score": 17.2764,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": null,
+     "text": "ppendix.\nDevlin et al. (2019). We pretrain our model using\n1024 V100 GPUs for approximately one day.\nResults We present our results in Table 4. When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe imp",
+     "page": 7
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "ELMo uses the concatenation of independently trained left\n图说明（模型生成）：[架构对比示意图] 对比BERT、OpenAI GPT、ELMo三种预训练模型架构，展示三者在Transformer/LSTM层的注意力方向与连接方式差异。 [E7]\n\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }architecture { { \\cal { L } } }  { { \\bf { \\Lambda } } } = 2 4\nH \\ = \\ 1 0 2 4,A ~ = ~ 1 6, 355M parameters). [E2]\n\nWhen\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe importance of the design choices we explored\nin Section 4. [E8]\n\nWe\ntrain RoBERTa over the combined data with the\nsame number of training steps as before (100K). [E8]\n\nThe most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. [E1]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "ELMo uses the concatenation of independently trained left\n图说明（模型生成）：[架构对比示意图] 对比BERT、OpenAI GPT、ELMo三种预训练模型架构，展示三者在Transformer/LSTM层的注意力方向与连接方式差异。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E7",
+      "page": 13,
+      "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+      "chunk_id": "c_5b089e9347bc",
+      "quote": "ELMo uses the concatenation of independently trained left\n图说明（模型生成）：[架构对比示意图] 对比BERT、OpenAI GPT、ELMo三种预训练模型架构，展示三者在Transformer/LSTM层的注意力方向与连接方式差异。",
+      "match_score": 0.4
+     }
+    ]
+   },
+   {
+    "text": "To help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }architecture { { \\cal { L } } }  { { \\bf { \\Lambda } } } = 2 4\nH \\ = \\ 1 0 2 4,A ~ = ~ 1 6, 355M parameters).",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 6,
+      "section_path": "In Table 3 we compare perplexity and end-",
+      "chunk_id": "c_fcda0d23b72b",
+      "quote": "To help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing th",
+      "match_score": 0.2,
+      "block_id": "b84",
+      "block_bbox": [
+       0.5143,
+       0.7981,
+       0.8824,
+       0.9097
+      ]
+     }
+    ]
+   },
+   {
+    "text": "When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe importance of the design choices we explored\nin Section 4.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 7,
+      "section_path": "a",
+      "chunk_id": "c_8da3d50c8cf9",
+      "quote": "When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe importa",
+      "match_score": 0.2,
+      "block_id": "b87",
+      "block_bbox": [
+       0.1176,
+       0.4442,
+       0.4857,
+       0.5392
+      ]
+     }
+    ]
+   },
+   {
+    "text": "We\ntrain RoBERTa over the combined data with the\nsame number of training steps as before (100K).",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 7,
+      "section_path": "a",
+      "chunk_id": "c_8da3d50c8cf9",
+      "quote": "We\ntrain RoBERTa over the combined data with the\nsame number of training steps as before (100K).",
+      "match_score": 0.2,
+      "block_id": "b88",
+      "block_bbox": [
+       0.1176,
+       0.5416,
+       0.4874,
+       0.6686
+      ]
+     }
+    ]
+   },
+   {
+    "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 14,
+      "section_path": "B\nDetailed Experimental Setup",
+      "chunk_id": "c_a0816169f54d",
+      "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus.",
+      "match_score": 0.1,
+      "block_id": "b188",
+      "block_bbox": [
+       0.1193,
+       0.4126,
+       0.4874,
+       0.6029
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 2 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 2
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "4 步 · 2 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+    "payload": {
+     "paper_id": "p_62cbcc27247e",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_62cbcc27247e",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 4,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 2 篇 · 命中 4/4 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 4
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 1.2,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 2 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_a0816169f54d",
+    "block_ids": [
+     "b188"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 6,
+    "section_path": "In Table 3 we compare perplexity and end-",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P2",
+    "bbox": [
+     0.1176,
+     0.2827,
+     0.4874,
+     0.4252
+    ],
+    "chunk_id": "c_fcda0d23b72b",
+    "block_ids": [
+     "b83",
+     "b84"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_a0816169f54d",
+    "block_ids": [
+     "b188"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P2",
+    "bbox": [
+     0.1311,
+     0.1223,
+     0.8706,
+     0.1568
+    ],
+    "chunk_id": "c_44e920611d91",
+    "block_ids": [
+     "b3",
+     "b5"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_bfc1d3d33f28",
+    "block_ids": [
+     "b188",
+     "b189"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_9b9aa754598f",
+    "block_ids": [
+     "b189",
+     "b190"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 13,
+    "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1311,
+     0.0737,
+     0.8807,
+     0.1962
+    ],
+    "chunk_id": "c_5b089e9347bc",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 7,
+    "section_path": "a",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P2",
+    "bbox": [
+     0.1176,
+     0.304,
+     0.884,
+     0.3753
+    ],
+    "chunk_id": "c_8da3d50c8cf9",
+    "block_ids": [
+     "b86",
+     "b87",
+     "b88"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_eb4a1c1f12c6",
+    "p_62cbcc27247e"
+   ],
+   "rows": [
+    {
+     "dimension": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "cells": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_a0816169f54d",
+       "page": 14,
+       "section_path": "B\nDetailed Experimental Setup",
+       "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+       "block_ids": [
+        "b188"
+       ],
+       "bbox": [
+        0.1193,
+        0.4126,
+        0.4874,
+        0.6029
+       ],
+       "score": 14.0748
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "found": true,
+       "chunk_id": "c_fcda0d23b72b",
+       "page": 6,
+       "section_path": "In Table 3 we compare perplexity and end-",
+       "quote": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\nt",
+       "block_ids": [
+        "b83",
+        "b84"
+       ],
+       "bbox": [
+        0.1176,
+        0.2827,
+        0.4874,
+        0.4252
+       ],
+       "score": 18.9693
+      }
+     ]
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_a0816169f54d",
+       "page": 14,
+       "section_path": "B\nDetailed Experimental Setup",
+       "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+       "block_ids": [
+        "b188"
+       ],
+       "bbox": [
+        0.1193,
+        0.4126,
+        0.4874,
+        0.6029
+       ],
+       "score": 10.3191
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "found": true,
+       "chunk_id": "c_44e920611d91",
+       "page": 1,
+       "section_path": "_front",
+       "quote": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison betw",
+       "block_ids": [
+        "b3",
+        "b5"
+       ],
+       "bbox": [
+        0.1311,
+        0.1223,
+        0.8706,
+        0.1568
+       ],
+       "score": 5.6479
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+    "p_62cbcc27247e": "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+   }
+  },
+  "thread_id": "b1d6393728e446fcb2d7a443a1a2b2bf:1",
+  "conversation_id": "b1d6393728e446fcb2d7a443a1a2b2bf"
+ },
+ "elapsed_s": 1.2
+}

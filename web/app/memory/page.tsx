@@ -6,7 +6,8 @@
  * 筛选框接后端 timeparse：自然语言时间表达式（上季度/最近两周/last month）直接作为查询参数。
  * 数据源：GET /api/memory/timeline + GET /api/memory/hypotheses（只读）。
  */
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   fetchMemoryHypotheses, fetchMemoryTimeline,
   HypothesisItem, MemoryEvent, TimelineResp,
@@ -48,11 +49,24 @@ function OriginBadge({ e }: { e: MemoryEvent }) {
 }
 
 export default function MemoryPage() {
+  return (
+    // ?event= 深链读取 useSearchParams，需在客户端 Suspense 内（同 reader 页薄壳口径）
+    <Suspense fallback={<div className="page"><div className="page-inner"><p className="kv">加载中…</p></div></div>}>
+      <MemoryTimeline />
+    </Suspense>
+  );
+}
+
+function MemoryTimeline() {
   const [tl, setTl] = useState<TimelineResp | null>(null);
   const [hyps, setHyps] = useState<HypothesisItem[]>([]);
   const [expr, setExpr] = useState("");
   const [applied, setApplied] = useState<{ expr: string; kind: string }>({ expr: "", kind: "" });
   const [failed, setFailed] = useState(false);
+  // V8 方针：记忆冲突徽标深链（/memory?event=<memory_id>）→ 滚动定位 + 约 2s 高亮
+  const search = useSearchParams();
+  const eventParam = search.get("event");
+  const [flashId, setFlashId] = useState<string | null>(null);
 
   const load = useCallback((f: { expr: string; kind: string }) => {
     setFailed(false);
@@ -62,6 +76,17 @@ export default function MemoryPage() {
   }, []);
 
   useEffect(() => { load({ expr: "", kind: "" }); }, [load]);
+
+  // V8 深链消费：事件流到达后定位目标记忆（无参数/查无此 id 时静默，默认行为不变）
+  useEffect(() => {
+    if (!tl || !eventParam) return;
+    const el = document.querySelector(`[data-event-id="${CSS.escape(eventParam)}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    setFlashId(eventParam);
+    const timer = window.setTimeout(() => setFlashId(null), 2000);
+    return () => { window.clearTimeout(timer); };
+  }, [tl, eventParam]);
 
   const apply = () => {
     setApplied({ expr: expr.trim(), kind: applied.kind });
@@ -137,7 +162,8 @@ export default function MemoryPage() {
                   e.source === "llm" ? "抽取" : e.source === "rule" ? "规则" : e.source,
                 ].filter(Boolean).join(" · ");
                 return (
-                  <div key={e.id} className="row-item" data-testid="memory-event-item"
+                  <div key={e.id} className={`row-item${flashId === e.id ? " mm-event-flash" : ""}`}
+                    data-testid="memory-event-item" data-event-id={e.id}
                     title={`source=${e.source} · importance=${e.importance} · strength=${e.strength}`}>
                     <div className="row-main">
                       <div className="row-title mm-row-title">

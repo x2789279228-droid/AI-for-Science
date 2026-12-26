@@ -62,16 +62,23 @@ def fresh_db(monkeypatch):
     _rt._local = threading.local()
 
 
-def _stub_llm_chat(monkeypatch, *, fail_section: str = "", draft_text=None):
-    """按 module 分派桩：起草/抽取/判卷/改写。真实 llm_claims→verify_claims 跑起来。"""
+def _stub_llm_chat(monkeypatch, *, fail_section: str = "", draft_text=None,
+                   capture: dict | None = None):
+    """按 module 分派桩：起草(copilot_writing_v6) / 合并校验(copilot_writing_check) /
+    改写(copilot_writing_rewrite)。合并校验桩把草稿逐句拆成论断并全部判 yes——
+    真实的本地复核层（L2/L3）照常跑。capture 传 dict 时记录起草提示词。返回调用计数。"""
+    import re as _re
+
     import app.agents.copilot as cp
-    calls = {"draft": 0, "sections": []}
+    calls = {"draft": 0, "sections": [], "check": 0}
 
     def fake_chat(messages, **kwargs):
         module = kwargs.get("module", "")
         content = messages[-1]["content"]
         if module == "copilot_writing_v6":
             calls["draft"] += 1
+            if capture is not None:
+                capture.setdefault("prompts", []).append(content)
             # 从 prompt 里取章节名（"章节：X\n"）
             sec = ""
             for ln in content.splitlines():
@@ -86,19 +93,19 @@ def _stub_llm_chat(monkeypatch, *, fail_section: str = "", draft_text=None):
             else:
                 txt = f"{sec} 章节正文：transformer attention works [E1]."
             return {"text": txt}
-        if module == "claims":
-            # 从答案文本抽一条 claim（只要含 [E1] 就支持）
-            text = content.split("<answer>", 1)[-1].split("</answer>", 1)[0] if "<answer>" in content else content
-            line = next((ln.strip() for ln in text.splitlines() if ln.strip()), "claim")
-            line = line.replace("[E1]", "").replace("\n", " ")[:60]
-            return {"text": json.dumps(
-                {"claims": [{"text": line or "claim", "evidence_ids": [1],
-                             "quote": (line or "claim")[:30]}]})}
-        if module == "judge":
-            import re as _re
-            ids = [int(m) for m in _re.findall(r'"id":(\d+)', content)]
-            return {"text": json.dumps(
-                {"verdicts": [{"id": i, "verdict": "yes"} for i in ids]})}
+        if module == "copilot_writing_check":
+            calls["check"] += 1
+            # 从 <draft> 里逐句抽论断：句内带 [E#] 就判 yes（桩口径：引了就算支撑）
+            draft = content.split("<draft>", 1)[-1].split("</draft>", 1)[0]
+            specs = []
+            for sent in _re.split(r"(?<=[。！？.!?])\s*", draft):
+                sent = sent.strip()
+                if not sent:
+                    continue
+                txt = _re.sub(r"\[E\d+\]", "", sent).strip() or sent
+                specs.append({"text": txt, "evidence_ids": [1],
+                              "quote": "transformer attention", "support": "yes"})
+            return {"text": json.dumps({"claims": specs}, ensure_ascii=False)}
         if module == "copilot_writing_rewrite":
             return {"text": "- 保守表述 [E1]."}
         return {"text": ""}
@@ -169,11 +176,11 @@ def test_plan_route_persists_planned(fresh_db, monkeypatch):
     import app.agents.copilot as cp
     calls = _stub_llm_chat(monkeypatch)
     monkeypatch.setattr(cp, "writing_plan",
-                        lambda idea, paper_ids, sections=None: {
+                        lambda idea, paper_ids, sections=None, target_words=None: {
                             "idea": idea, "perspectives": ["p"],
                             "sections": [{"title": "Method", "questions": ["q"],
                                           "evidence": [], "evidence_count": 0}],
-                            "guardrails": []})
+                            "guardrails": [], "target_words": target_words})
     from app import db
     from app.main import app
     client = TestClient(app)
@@ -261,3 +268,43 @@ def test_stale_drafting_lease_resumable(fresh_db, monkeypatch):
     row = dict(db.query("SELECT status FROM writing_drafts WHERE id=?",
                         (draft_id,))[0])
     assert row["status"] == "done"
+
+
+
+def test_target_words_persisted_and_in_prompt(fresh_db, monkeypatch):
+    """V6 只增字段 target_words：plan 落库进 outline；draft 提示词带按节均摊的
+    篇幅目标；不传时提示词无篇幅句（旧口径逐字节不变）。"""
+    import app.agents.copilot as cp
+    monkeypatch.setattr(cp, "hybrid_search",
+                        lambda pids, q, top_k=3: {"hits": HITS})   # 让 plan 证据池 ≥3
+    capture: dict = {}
+    _stub_llm_chat(monkeypatch, draft_text=lambda sec: f"{sec} 草稿 [E1]。",
+                   capture=capture)
+    from app import db
+    from app.main import app
+    client = TestClient(app)
+    r = client.post("/api/copilot/writing/plan",
+                    json={"idea": "篇幅目标测试", "paper_ids": ["p1"],
+                          "sections": ["Introduction", "Method"],
+                          "target_words": 600})
+    assert r.status_code == 200
+    draft_id = r.json()["draft_id"]
+    row = dict(db.query("SELECT outline, status FROM writing_drafts WHERE id=?",
+                        (draft_id,))[0])
+    assert json.loads(row["outline"]).get("target_words") == 600, "篇幅目标落库"
+    r2 = client.post(f"/api/copilot/writing/{draft_id}/draft")
+    assert r2.status_code == 200
+    assert _parse_final_sse(r2.text), "起草应完成"
+    prompts = "".join(capture.get("prompts", []))
+    assert "篇幅目标：本节约 300 字" in prompts, "600 字 / 2 节 = 每节 300 字进提示词"
+    # 不传 target_words：提示词不出现篇幅句（旧行为不变）
+    capture2: dict = {}
+    _stub_llm_chat(monkeypatch, draft_text=lambda sec: f"{sec} 草稿 [E1]。",
+                   capture=capture2)
+    r3 = client.post("/api/copilot/writing/plan",
+                     json={"idea": "无长度要求测试", "paper_ids": ["p1"],
+                           "sections": ["Introduction"]})
+    draft_id2 = r3.json()["draft_id"]
+    client.post(f"/api/copilot/writing/{draft_id2}/draft")
+    assert all("篇幅目标" not in p for p in capture2.get("prompts", [])), \
+        "不传 target_words 时提示词与旧版一致"

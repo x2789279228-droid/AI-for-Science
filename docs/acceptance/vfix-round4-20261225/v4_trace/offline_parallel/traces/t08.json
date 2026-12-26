@@ -1,0 +1,795 @@
+{
+ "task": "t08",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_00771102f400",
+      "query": "Longformer 用什么注意力模式处理长文档？",
+      "aspect": "Longformer 用什么注意力模式处理长文档？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Longformer 用什么注意力模式处理长文档？",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "paper_id": "p_00771102f400",
+     "query": "Longformer 用什么注意力模式处理长文档？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_00771102f400",
+    "query": "Longformer 用什么注意力模式处理长文档？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Longformer 用什么注意力模式处理长文档？ → 10 块",
+   "payload": {
+    "paper_id": "p_00771102f400",
+    "query": "Longformer 用什么注意力模式处理长文档？",
+    "aspect": "Longformer 用什么注意力模式处理长文档？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Longformer 用什么注意力模式处理长文档？ → 10 块",
+   "refs": [
+    "c_0ec194a15552",
+    "c_12c39633b1ea",
+    "c_557c4173d17b",
+    "c_e18930dd3462",
+    "c_d605d4dd65d1",
+    "c_ac5a7a16a9a1",
+    "c_767b7079687e",
+    "c_adc53e3e3c6f",
+    "c_3b16e46046ec",
+    "c_3ec90edbc148"
+   ],
+   "elapsed_ms": 9,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_0ec194a15552",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 31.4256,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.\n图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_12c39633b1ea",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 28.0746,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "on. We\ndemonstrate the effectiveness of LED on the arXiv\nsummarization dataset (Cohan et al., 2018).\nLong-Document Transformers Tab. 1 summa-\nrizes recent prior work on long documents. Two\ntypes of self-attention approaches have been ex-\nplored. The first is a left-to-right (ltr) approach that\nproce",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_557c4173d17b",
+     "paper_id": "p_00771102f400",
+     "section_path": "Longformer: The Long-Document Transformer",
+     "score": 23.9838,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "atically with sequence length, making it infea-\nsible (or very expensive) to process long sequences.\nTo address this limitation, we present Long-\nformer, a modified Transformer architecture with\na self-attention operation that scales linearly with\nthe sequence length, making it versatile for pro-\nce",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_e18930dd3462",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 22.53,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "ches suffer from information\nloss due to truncation or cascading errors from\nthe two stage approach.\nIn contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the available context and\nprocesses it in a single ",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_d605d4dd65d1",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 22.357,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "versal approximators of sequence\nfunctions and preserve these properties of the full\nself-attention.\nThe original Transformer model has a self-attention\ncomponent withO ( n ^ { 2 } )time and memory complex-\nity wherenis the input sequence length. To address\nthis challenge, we sparsify the full self-",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_ac5a7a16a9a1",
+     "paper_id": "p_00771102f400",
+     "section_path": "4\nAutoregressive Language Modeling",
+     "score": 21.6364,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "r (Rae\net al., 2020) are not good fit for the pretraining-\nfinetuning paradigm as discussed in\\ S 2.\nTo show the importance of the design choices of\nour attention patterns, we tried different variants\nand report their controlled experiment results. To\nmake the ablation study more manageable, we trai",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_767b7079687e",
+     "paper_id": "p_00771102f400",
+     "section_path": "6\nTasks",
+     "score": 18.411,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 6\nTasks（pp.6-6）：We apply Longformer to multiple long document\ntasks, including QA, coreference resolution and\nclassification. Tab. 6 shows the evaluation datasets\nhave contexts significantly longer than 512 word-\npieces. Our primary goal is to evaluate whether\nour attention mechanism can act ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_adc53e3e3c6f",
+     "paper_id": "p_00771102f400",
+     "section_path": "5\nPretraining and Finetuning",
+     "score": 17.6775,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 5\nPretraining and Finetuning（pp.5-5）：Current state-of-the-art systems for many NLP\ntasks finetune a pretrained model with task super-\nvision (e.g. BERT). One of our main motivations\nis to develop such a model suitable for long docu-\nment tasks. To do so, we pretrained Longformer\non a document",
+     "page": 6
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_0ec194a15552",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 31.4256,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.\n图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_12c39633b1ea",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 28.0746,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "on. We\ndemonstrate the effectiveness of LED on the arXiv\nsummarization dataset (Cohan et al., 2018).\nLong-Document Transformers Tab. 1 summa-\nrizes recent prior work on long documents. Two\ntypes of self-attention approaches have been ex-\nplored. The first is a left-to-right (ltr) approach that\nproce",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_557c4173d17b",
+     "paper_id": "p_00771102f400",
+     "section_path": "Longformer: The Long-Document Transformer",
+     "score": 23.9838,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "atically with sequence length, making it infea-\nsible (or very expensive) to process long sequences.\nTo address this limitation, we present Long-\nformer, a modified Transformer architecture with\na self-attention operation that scales linearly with\nthe sequence length, making it versatile for pro-\nce",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_e18930dd3462",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 22.53,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "ches suffer from information\nloss due to truncation or cascading errors from\nthe two stage approach.\nIn contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the available context and\nprocesses it in a single ",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_d605d4dd65d1",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 22.357,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "versal approximators of sequence\nfunctions and preserve these properties of the full\nself-attention.\nThe original Transformer model has a self-attention\ncomponent withO ( n ^ { 2 } )time and memory complex-\nity wherenis the input sequence length. To address\nthis challenge, we sparsify the full self-",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_ac5a7a16a9a1",
+     "paper_id": "p_00771102f400",
+     "section_path": "4\nAutoregressive Language Modeling",
+     "score": 21.6364,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "r (Rae\net al., 2020) are not good fit for the pretraining-\nfinetuning paradigm as discussed in\\ S 2.\nTo show the importance of the design choices of\nour attention patterns, we tried different variants\nand report their controlled experiment results. To\nmake the ablation study more manageable, we trai",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_767b7079687e",
+     "paper_id": "p_00771102f400",
+     "section_path": "6\nTasks",
+     "score": 18.411,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 6\nTasks（pp.6-6）：We apply Longformer to multiple long document\ntasks, including QA, coreference resolution and\nclassification. Tab. 6 shows the evaluation datasets\nhave contexts significantly longer than 512 word-\npieces. Our primary goal is to evaluate whether\nour attention mechanism can act ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_adc53e3e3c6f",
+     "paper_id": "p_00771102f400",
+     "section_path": "5\nPretraining and Finetuning",
+     "score": 17.6775,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 5\nPretraining and Finetuning（pp.5-5）：Current state-of-the-art systems for many NLP\ntasks finetune a pretrained model with task super-\nvision (e.g. BERT). One of our main motivations\nis to develop such a model suitable for long docu-\nment tasks. To do so, we pretrained Longformer\non a document",
+     "page": 6
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。 [E1]\n\n[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer. [E1]\n\nIn contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the available context and\nprocesses it in a single pass. [E4]\n\nA few contemporaneous works3 have explored\nsimilar ideas to Longformer using local^ +global\nattention in Transformers, and pre-training it for\nlong document natural language tasks. [E4]\n\nDifferent\nfrom Longformer, ETC uses relative position em- [E4]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_0ec194a15552",
+      "quote": "图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+      "match_score": 0.417
+     }
+    ]
+   },
+   {
+    "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_0ec194a15552",
+      "quote": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.",
+      "match_score": 0.083
+     }
+    ]
+   },
+   {
+    "text": "In contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the available context and\nprocesses it in a single pass.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 2,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_e18930dd3462",
+      "quote": "In contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the availabl",
+      "match_score": 0.083,
+      "block_id": "b21",
+      "block_bbox": [
+       0.1176,
+       0.3734,
+       0.4891,
+       0.7265
+      ]
+     }
+    ]
+   },
+   {
+    "text": "A few contemporaneous works3 have explored\nsimilar ideas to Longformer using local^ +global\nattention in Transformers, and pre-training it for\nlong document natural language tasks.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 2,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_e18930dd3462",
+      "quote": "A few contemporaneous works3 have explored\nsimilar ideas to Longformer using local^ +global\nattention in Transformers, and pre-training it for\nlong document nat",
+      "match_score": 0.083,
+      "block_id": "b22",
+      "block_bbox": [
+       0.1176,
+       0.7289,
+       0.4891,
+       0.8573
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Different\nfrom Longformer, ETC uses relative position em-",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 2,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_e18930dd3462",
+      "quote": "Different\nfrom Longformer, ETC uses relative position em-",
+      "match_score": 0.083,
+      "block_id": "b22",
+      "block_bbox": [
+       0.1176,
+       0.7289,
+       0.4891,
+       0.8573
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Longformer 用什么注意力模式处理长文档？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_00771102f400",
+       "query": "Longformer 用什么注意力模式处理长文档？",
+       "aspect": "Longformer 用什么注意力模式处理长文档？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Longformer 用什么注意力模式处理长文档？ → 10 块",
+    "payload": {
+     "paper_id": "p_00771102f400",
+     "query": "Longformer 用什么注意力模式处理长文档？",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.3,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 3,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1496,
+     0.0725,
+     0.8672,
+     0.1784
+    ],
+    "chunk_id": "c_0ec194a15552",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E2": {
+    "page": 2,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.4542,
+     0.4891,
+     0.5826
+    ],
+    "chunk_id": "c_12c39633b1ea",
+    "block_ids": [
+     "b15",
+     "b17"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "Longformer: The Long-Document Transformer",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.2655,
+     0.1403,
+     0.7479,
+     0.1902
+    ],
+    "chunk_id": "c_557c4173d17b",
+    "block_ids": [
+     "b7",
+     "b8"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 2,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.4542,
+     0.4891,
+     0.5826
+    ],
+    "chunk_id": "c_e18930dd3462",
+    "block_ids": [
+     "b21",
+     "b22"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 2,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.4542,
+     0.4891,
+     0.5826
+    ],
+    "chunk_id": "c_d605d4dd65d1",
+    "block_ids": [
+     "b23",
+     "b25"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 4,
+    "section_path": "4\nAutoregressive Language Modeling",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.5143,
+     0.799,
+     0.8857,
+     0.9108
+    ],
+    "chunk_id": "c_ac5a7a16a9a1",
+    "block_ids": [
+     "b51",
+     "b53"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 7,
+    "section_path": "6\nTasks",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.7182,
+     0.4891,
+     0.9096
+    ],
+    "chunk_id": "c_767b7079687e",
+    "block_ids": [
+     "b66",
+     "b67",
+     "b68",
+     "b70",
+     "b71",
+     "b72",
+     "b74",
+     "t6"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 6,
+    "section_path": "5\nPretraining and Finetuning",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.6052,
+     0.4891,
+     0.7491
+    ],
+    "chunk_id": "c_adc53e3e3c6f",
+    "block_ids": [
+     "b59",
+     "b60",
+     "b61"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "ccf82b2cdad24a4b9c2ac993b7a49bd4:1",
+  "conversation_id": "ccf82b2cdad24a4b9c2ac993b7a49bd4"
+ },
+ "elapsed_s": 0.5
+}

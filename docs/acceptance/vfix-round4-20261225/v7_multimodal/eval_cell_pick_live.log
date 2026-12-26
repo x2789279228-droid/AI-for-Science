@@ -1,0 +1,33 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+n 96（标签自检不过剔除 0）· 规则 exact 89（0.9271） · 规则+LLM exact 90（0.9375） · 触发 23（0.2396）· 候选含金标 20 · LLM 实调 23（缓存 0，生效 20） · 触发时延 p50 1063ms / p95 1483ms
+  [x] ho03 第4章起始页码 → 金标 [21, 2] | 规则 [5, 1] | 终 (5, 1) (rule) | 候选缺金标
+  [x] ho18 TinyBERT 参数量 → 金标 [0, 2] | 规则 [0, 1] | 终 (0, 1) (rule) | 候选缺金标
+  [x] ho19 GPT-2 Medium 的 BLEU → 金标 [0, 2] | 规则 [1, 2] | 终 (1, 2) (rule) | 候选缺金标
+  [x] ho26 XLNet 的 RACE 准确率 → 金标 [3, 3] | 规则 [3, 2] | 终 (3, 2) (rule) | 候选缺金标
+  [x] hu02 ETC 全局token数 → 金标 [1, 2] | 规则 [1, 2] | 终 (0, 2) (llm)
+  [x] hu10 BitFit 可训练参数量 → 金标 [1, 1] | 规则 [1, 1] | 终 (0, 1) (llm)
+已写出 ..\docs\acceptance\vfix-round4-20261225\v7_multimodal\eval_cell_pick_live.json

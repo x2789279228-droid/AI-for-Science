@@ -164,8 +164,9 @@ def responder_node(state: AgentState, config=None) -> dict:
             out["conflicts"] = conflicts       # V3：冲突并列（双方论断+证据定位）
         if memory_conflicts:
             out["memory_conflicts"] = memory_conflicts   # V8：记忆×论文冲突并列
-        if sufficiency and not sufficiency.get("single_hop"):
-            out["sufficiency"] = sufficiency   # V3：多跳题的结构化覆盖面（单跳不发）
+        if sufficiency and not (sufficiency.get("single_hop")
+                                and sufficiency.get("verdict") == "sufficient"):
+            out["sufficiency"] = sufficiency   # V3：结构化覆盖面（多跳题恒发；单跳题只在自述缺失时发）
         if m_anchors:
             out["memory_anchors"] = m_anchors   # M# → 会话轮次回放锚点（final 下发前端）
         if partial_missing:
@@ -215,6 +216,7 @@ def responder_node(state: AgentState, config=None) -> dict:
     # 不走论文证据环（文献问答角色框会把记忆问题错答成「论文未提及」，A/B 三轮实测）
     if m_gate.get("trigger") and m_anchors and agent == "reader":
         from ...memory import store as mem_store
+        from ...memory.graph import timeline_conflicts
         from ...memory.memory_qa import answer_from_memory
         # 盘点/历史类问题需要覆盖全部假设：检索 top-k 只带回 recency 优势的近期记忆，
         # 库内其余**本人**假设并入时间线（去重），否则合成必漏报。
@@ -231,12 +233,28 @@ def responder_node(state: AgentState, config=None) -> dict:
                 "thread_id": h["thread_id"], "content": h["content"], "ts": h["ts"]}
         m_anchors = {f"M{i}": a for i, a in enumerate(
             sorted(timeline.values(), key=lambda a: a.get("ts") or 0.0), 1)}
+        # V8 缺口③小步版：时间线内部矛盾不静默。记忆问答只依据时间线作答（不走论文
+        # 证据环，memory×论文冲突检测在这里没有 claims 可比），但时间线自身两条事件
+        # 互相反驳/取代时必须显式并列（graph 建边时已落库 refutes/supersedes，只读不判），
+        # 不能都按「当前为真」陈述。确定性后缀追加在回答之后（不动 memory_refine 提示词
+        # 版本），M# 沿用同一编号空间供前端芯片点击回放。
+        t_conflicts = timeline_conflicts([a["memory_id"] for a in m_anchors.values()])
         qa = answer_from_memory(question, m_anchors)
+        answer = qa["answer"]
+        if t_conflicts:
+            guardrails.append(f"memory_timeline_conflict:{len(t_conflicts)}")
+            id2m = {a["memory_id"]: m for m, a in m_anchors.items() if a.get("memory_id")}
+            rel_label = {"refutes": "反驳", "supersedes": "取代"}
+            lines = [f"- [{id2m[p['src']]}] {rel_label.get(p['relation'], p['relation'])} "
+                     f"[{id2m[p['dst']]}]（按记录时间 新→旧）" for p in t_conflicts]
+            answer += ("\n\n⚠️ 你的记忆时间线里存在相互矛盾的记录，双方并列呈现、不代为裁决"
+                       f"（共 {len(t_conflicts)} 对）：\n" + "\n".join(lines))
         guardrails.append("memory_qa_path")
         guardrails += qa.get("invalid", [])
-        return finish(qa["answer"], [],
+        return finish(answer, [],
                       "generative" if qa["mode"] == "llm" else "extractive",
-                      f"记忆问答 · 时间线 {len(m_anchors)} 条（[M#] 引用）")
+                      f"记忆问答 · 时间线 {len(m_anchors)} 条（[M#] 引用）"
+                      + (f" · 时间线冲突 {len(t_conflicts)} 对" if t_conflicts else ""))
 
     hits = state.get("evidence", [])
     if not hits and agent != "graph":
@@ -417,7 +435,15 @@ def responder_node(state: AgentState, config=None) -> dict:
     has_citations = bool(re.search(r"\[E\d+\]", answer))
     if _REFUSAL_MARK in answer and has_citations:
         lines = [ln for ln in answer.splitlines() if _REFUSAL_MARK not in ln]
-        answer = "\n".join(lines).rstrip()
+        trimmed = "\n".join(lines).rstrip()
+        if not trimmed.strip():
+            # 修复四轮：整条回答就是一句**带引用**的「未找到依据」（模型把证据里最接近的表述
+            # 和 [E#] 写进了拒答句：「【未找到依据】…仅提及 8 块 P100 GPU[E1][E7]，未提及 TPU」）。
+            # 旧逻辑把唯一一行剥掉 → 用户拿到空答案、mode 还是 generative。按拒答收尾、原文保留。
+            guardrails.append("refusal_with_citations")
+            answer += near_evidence_block(hits, missing=missing_aspects or None)
+            return finish(answer, [], "refusal", "证据不足拒答 · 模型答复自带引用")
+        answer = trimmed
         if _REFUSAL_MARK in answer:   # 模板句嵌在行中间（罕见）→ 整段截断到首次出现
             answer = answer.split(_REFUSAL_MARK, 1)[0].rstrip()
         guardrails.append("partial_refusal_trimmed")
@@ -522,13 +548,19 @@ def responder_node(state: AgentState, config=None) -> dict:
                       "origin": "user", "t_valid_from": a.get("ts"), "ts": a.get("ts")}
                      for a in m_anchors.values()]
         from ...memory.conflict import detect_memory_conflicts
-        memory_conflicts = detect_memory_conflicts(memory_ev, claims)
+        mc_diag: dict = {}
+        memory_conflicts = detect_memory_conflicts(memory_ev, claims, diag=mc_diag)
         if memory_conflicts:
             guardrails.append(f"memory_conflict:{len(memory_conflicts)}")
+        elif mc_diag.get("status") in ("llm_unavailable", "call_failed", "parse_failed"):
+            # 语义档没跑成：这一轮只有规则档的结论（如实记录，不冒充「无冲突」已确认）
+            guardrails.append(f"memory_conflict_llm_{mc_diag['status']}")
     if conflicts:
         guardrails.append(f"answer_conflict:{len(conflicts)}")
-    sufficiency = assess_sufficiency(question, plan_aspects, hits,
-                                     claims, aspect_verdicts=state.get("aspect_verdicts"))
+    # V3 充分性：子问题覆盖面（检索标签 / judge 点名证据 / supported 论断）+ 答案自己单列的
+    # 「未能回答的部分」（检索命中 ≠ 可回答的语义补判，零额外调用）
+    sufficiency = assess_sufficiency(question, plan_aspects, hits, claims,
+                                     aspect_verdicts=state.get("aspect_verdicts"), answer=answer)
 
     def verify_note() -> str:
         n_check = sum(1 for c in claims if c.get("status") == "needs_check")

@@ -1,0 +1,670 @@
+{
+ "version": "suff-b-20-v1",
+ "note": "V3 充分性确认集 B（20 题：10 sufficient / 6 partial / 4 insufficient）。构造规则同 A 集 goldset_sufficiency.json，配对全新；在 A 集三轮真跑的失败样例参与规则与提示词修复**之后**才写出，用作不依赖 A 集的参照。不可答面沿用 goldset_core 的 abstain_in_corpus 条目（qsearch 已验），其中 3 题的不可答主题在 A 集出现过（TPU / ViT 许可证 / GPT-3 定价），措辞不同；FlashAttention 协议一题是 A 集未用的不可答面。标签为设计标签，可答性继承 goldset_core 的 agent(model-prelabel) 条目，人工复核栏为空——非人工真值。",
+ "created": "2026-12-26",
+ "authored_by": "agent(design)",
+ "questions": [
+  {
+   "id": "sb_su_layers_dmodel",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "question": "编码器和解码器各有几层？模型每个位置的向量表示维度是多少？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "编码器和解码器各有几层",
+      "answerable": true,
+      "keywords": [
+       "层",
+       "6"
+      ],
+      "basis": "sh_zh_layers"
+     },
+     {
+      "text": "模型每个位置的向量表示维度",
+      "answerable": true,
+      "keywords": [
+       "维度",
+       "512"
+      ],
+      "basis": "par_dmodel"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_adam_sched",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "question": "论文使用的那种自适应一阶优化算法叫什么名字？学习率调度随训练步数怎样变化？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "自适应一阶优化算法叫什么名字",
+      "answerable": true,
+      "keywords": [
+       "优化",
+       "Adam"
+      ],
+      "basis": "par_adam"
+     },
+     {
+      "text": "学习率调度随训练步数怎样变化",
+      "answerable": true,
+      "keywords": [
+       "学习率"
+      ],
+      "basis": "par_sched"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_dropout",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "question": "模型使用了哪种正则化来避免过拟合？残差嵌入之和的 dropout 比例是多少？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "使用了哪种正则化来避免过拟合",
+      "answerable": true,
+      "keywords": [
+       "正则化",
+       "dropout"
+      ],
+      "basis": "sh_en_dropout"
+     },
+     {
+      "text": "残差嵌入之和的 dropout 比例",
+      "answerable": true,
+      "keywords": [
+       "dropout"
+      ],
+      "basis": "sh_en_embdrop"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_bert_sst2_params",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_eb4a1c1f12c6"
+   ],
+   "question": "BERT-Base 在 SST-2 开发集上的准确率是多少？BERT-Base 一共有多少参数？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "BERT-Base 在 SST-2 开发集上的准确率",
+      "answerable": true,
+      "keywords": [
+       "SST-2",
+       "准确率"
+      ],
+      "basis": "tb_bert_sst2"
+     },
+     {
+      "text": "BERT-Base 一共有多少参数",
+      "answerable": true,
+      "keywords": [
+       "参数"
+      ],
+      "basis": "sh_new_bert_params"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_gpt3_lambada_fig",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "question": "GPT-3 在 LAMBADA 上零样本准确率是多少？GPT-3 论文的图展示了什么学习形式？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "GPT-3 在 LAMBADA 上零样本准确率",
+      "answerable": true,
+      "keywords": [
+       "LAMBADA",
+       "准确率"
+      ],
+      "basis": "tb_gpt3_lambada"
+     },
+     {
+      "text": "GPT-3 论文的图展示了什么学习形式",
+      "answerable": true,
+      "keywords": [
+       "学习形式"
+      ],
+      "basis": "fig_gpt3_icl"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_longformer_fig",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "question": "Longformer 论文的图 1 对比了什么？Longformer 图 2 展示了哪几种注意力模式的对比？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "Longformer 论文的图 1 对比了什么",
+      "answerable": true,
+      "keywords": [
+       "图 1",
+       "对比"
+      ],
+      "basis": "fig_longformer1"
+     },
+     {
+      "text": "Longformer 图 2 展示了哪几种注意力模式",
+      "answerable": true,
+      "keywords": [
+       "图 2",
+       "注意力模式"
+      ],
+      "basis": "fig_longformer2"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_electra_fig",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "question": "ELECTRA 图 1 的结论是什么？ELECTRA 图 2 概览了什么流程？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "ELECTRA 图 1 的结论",
+      "answerable": true,
+      "keywords": [
+       "图 1"
+      ],
+      "basis": "fig_electra1"
+     },
+     {
+      "text": "ELECTRA 图 2 概览了什么流程",
+      "answerable": true,
+      "keywords": [
+       "图 2"
+      ],
+      "basis": "fig_electra2"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_udl_fig",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_1264458b503d"
+   ],
+   "question": "UDL 教材图 1.2 讲的是什么问题类型？UDL 图 1.5 概览了什么模型？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "UDL 教材图 1.2 讲的是什么问题类型",
+      "answerable": true,
+      "keywords": [
+       "图 1.2"
+      ],
+      "basis": "fig_udl_reg"
+     },
+     {
+      "text": "UDL 图 1.5 概览了什么模型",
+      "answerable": true,
+      "keywords": [
+       "图 1.5"
+      ],
+      "basis": "fig_udl_gen"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_preln",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_ddce4827d16b"
+   ],
+   "question": "Pre-LN Transformer 为什么可以不用学习率 warm-up？训练时真的能去掉 warm-up 吗？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "Pre-LN Transformer 为什么可以不用学习率 warm-up",
+      "answerable": true,
+      "keywords": [
+       "warm-up"
+      ],
+      "basis": "sh_preln_warmup"
+     },
+     {
+      "text": "训练时真的能去掉 warm-up 吗",
+      "answerable": true,
+      "keywords": [
+       "warm-up"
+      ],
+      "basis": "par_preln_warmup"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_su_deberta",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_e8177ae1ece9"
+   ],
+   "question": "DeBERTa 引入了哪两项新技术？词与词之间的注意力权重是怎么计算的？",
+   "expect": {
+    "verdict": "sufficient",
+    "subs": [
+     {
+      "text": "DeBERTa 引入了哪两项新技术",
+      "answerable": true,
+      "keywords": [
+       "新技术"
+      ],
+      "basis": "sh_deberta_two"
+     },
+     {
+      "text": "词与词之间的注意力权重是怎么计算的",
+      "answerable": true,
+      "keywords": [
+       "注意力权重"
+      ],
+      "basis": "sh_deberta_attention"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_pa_layers_tpu",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "question": "编码器和解码器各有几层？训练用了多少块 TPU？",
+   "expect": {
+    "verdict": "partial",
+    "subs": [
+     {
+      "text": "编码器和解码器各有几层",
+      "answerable": true,
+      "keywords": [
+       "层",
+       "6"
+      ],
+      "basis": "sh_zh_layers"
+     },
+     {
+      "text": "训练用了多少块 TPU",
+      "answerable": false,
+      "keywords": [
+       "TPU"
+      ],
+      "basis": "ab_tpu"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_pa_dropout_tpu",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "question": "基础模型的 dropout 比例是多少？训练用了多少块 TPU？",
+   "expect": {
+    "verdict": "partial",
+    "subs": [
+     {
+      "text": "基础模型的 dropout 比例",
+      "answerable": true,
+      "keywords": [
+       "dropout"
+      ],
+      "basis": "sh_en_embdrop"
+     },
+     {
+      "text": "训练用了多少块 TPU",
+      "answerable": false,
+      "keywords": [
+       "TPU"
+      ],
+      "basis": "ab_tpu"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_pa_vit_arch_license",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_57eb7647effa"
+   ],
+   "question": "ViT 论文的架构图展示了什么？ViT 论文的代码仓库采用什么开源许可证？",
+   "expect": {
+    "verdict": "partial",
+    "subs": [
+     {
+      "text": "ViT 论文的架构图展示了什么",
+      "answerable": true,
+      "keywords": [
+       "架构图"
+      ],
+      "basis": "fig_vit_arch"
+     },
+     {
+      "text": "ViT 论文的代码仓库采用什么开源许可证",
+      "answerable": false,
+      "keywords": [
+       "许可证"
+      ],
+      "basis": "ab_vit_license"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_pa_longformer_fig1_img",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_00771102f400"
+   ],
+   "question": "Longformer 论文的图 1 对比了什么？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "expect": {
+    "verdict": "partial",
+    "subs": [
+     {
+      "text": "Longformer 论文的图 1 对比了什么",
+      "answerable": true,
+      "keywords": [
+       "图 1",
+       "对比"
+      ],
+      "basis": "fig_longformer1"
+     },
+     {
+      "text": "Longformer 在 ImageNet 上取得了多少 top-1 准确率",
+      "answerable": false,
+      "keywords": [
+       "ImageNet",
+       "top-1"
+      ],
+      "basis": "ab_longformer_img"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_pa_electra_fig1_bleu",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_1027fe244980"
+   ],
+   "question": "ELECTRA 图 1 的结论是什么？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "expect": {
+    "verdict": "partial",
+    "subs": [
+     {
+      "text": "ELECTRA 图 1 的结论",
+      "answerable": true,
+      "keywords": [
+       "图 1"
+      ],
+      "basis": "fig_electra1"
+     },
+     {
+      "text": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数",
+      "answerable": false,
+      "keywords": [
+       "BLEU",
+       "WMT14"
+      ],
+      "basis": "ab_electra_bleu"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_pa_roberta_mnli_dl",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_62cbcc27247e"
+   ],
+   "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI 上的开发集准确率是多少？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "expect": {
+    "verdict": "partial",
+    "subs": [
+     {
+      "text": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI 上的开发集准确率",
+      "answerable": true,
+      "keywords": [
+       "MNLI",
+       "准确率"
+      ],
+      "basis": "tb_roberta_8k"
+     },
+     {
+      "text": "RoBERTa 模型 checkpoint 的累计下载量",
+      "answerable": false,
+      "keywords": [
+       "下载量"
+      ],
+      "basis": "ab_roberta_dl"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_in_tpu",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_5e84333e8e1d"
+   ],
+   "question": "训练 Transformer 一共用了多少块 TPU 加速器？",
+   "expect": {
+    "verdict": "insufficient",
+    "subs": [
+     {
+      "text": "训练 Transformer 一共用了多少块 TPU 加速器",
+      "answerable": false,
+      "keywords": [
+       "TPU"
+      ],
+      "basis": "ab_tpu"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_in_vit_license",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_57eb7647effa"
+   ],
+   "question": "ViT 的代码是以什么许可证开源的？",
+   "expect": {
+    "verdict": "insufficient",
+    "subs": [
+     {
+      "text": "ViT 的代码是以什么许可证开源的",
+      "answerable": false,
+      "keywords": [
+       "许可证"
+      ],
+      "basis": "ab_vit_license"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_in_gpt3_price",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_9387136178c3"
+   ],
+   "question": "调用 GPT-3 的 API 每一千个 token 要多少钱？",
+   "expect": {
+    "verdict": "insufficient",
+    "subs": [
+     {
+      "text": "调用 GPT-3 的 API 每一千个 token 要多少钱",
+      "answerable": false,
+      "keywords": [
+       "API",
+       "token"
+      ],
+      "basis": "ab_gpt3_price"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  },
+  {
+   "id": "sb_in_flash_license",
+   "split": "holdout",
+   "category": "sufficiency",
+   "lang": "zh",
+   "papers": [
+    "p_94db928f9476"
+   ],
+   "question": "FlashAttention 的 CUDA 实现在什么开源协议下发布？",
+   "expect": {
+    "verdict": "insufficient",
+    "subs": [
+     {
+      "text": "FlashAttention 的 CUDA 实现在什么开源协议下发布",
+      "answerable": false,
+      "keywords": [
+       "开源协议"
+      ],
+      "basis": "ab_flash_license"
+     }
+    ]
+   },
+   "authored_by": "agent(design)",
+   "reviewed_by": "",
+   "reviewed_at": null
+  }
+ ]
+}

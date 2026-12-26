@@ -1,0 +1,785 @@
+{
+ "task": "t05",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_4b97031c9294",
+      "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+      "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "paper_id": "p_4b97031c9294",
+     "query": "LoRA 适配注意力时检查点大小能压缩到多少？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_4b97031c9294",
+    "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "LoRA 适配注意力时检查点大小能压缩到多少？ → 10 块",
+   "payload": {
+    "paper_id": "p_4b97031c9294",
+    "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+    "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "LoRA 适配注意力时检查点大小能压缩到多少？ → 10 块",
+   "refs": [
+    "c_41aa013f653c",
+    "c_d59896012ecc",
+    "c_55aeb17eb61e",
+    "c_3971fad6a278",
+    "c_05c26ae9886c",
+    "c_c1f97aa9c2d0",
+    "c_35862442f2fc",
+    "c_3b8ed83ff8d8",
+    "c_a40210f7fa7a",
+    "c_b8f7fc84dcbe"
+   ],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_41aa013f653c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "C Dataset Details",
+     "score": 13.6364,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "[图 5 · p16 · §C Dataset Details] Figure 5: Percentage slow-down of inference latency compared to the no-adapter( r = 0) baseline.\nThe top row shows the result for AdapterH and the bottom row AdapterL. Larger batch size and\nsequence l\n图说明（模型生成）：[热力图] 这是一组热力图，对比不同配置下推理延迟相对无适配器基线的减速百分比。横轴为批量大小，纵轴为适配器秩，",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_d59896012ecc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "6 Related Works",
+     "score": 11.3692,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p7 · §6 Related Works] Figure 2: GPT-3 175B validation accuracy vs. number of trainable parameters of several adaptation\nmethods on WikiSQL and MNLI-matched. LoRA exhibits better scalability and task performance.\nSee Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、Mu",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_55aeb17eb61e",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "8 Conclusion and Future Work",
+     "score": 11.122,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 8 Conclusion and Future Work（pp.11-11）：Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required\nand the storage/switching cost for hosting independent instances for different tasks. We propose\nLoRA, an efficient adaptation strategy that neither introdu",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_3971fad6a278",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "D.4 GPT-3",
+     "score": 10.6492,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "For all GPT-3 experiments, we train using AdamW (Loshchilov & Hutter, 2017) for 2 epochs with\na batch size of 128 samples and a weight decay factor of 0.1. We use a sequence length of 384 for",
+     "page": 19
+    },
+    {
+     "chunk_id": "c_05c26ae9886c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 10.3599,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "h as 12,288, making LoRA both storage- and compute-efficient.\nLoRA possesses several key advantages.\n• A pre-trained model can be shared and used to build many small LoRA modules for dif-\nferent tasks. We can freeze the shared model and efficiently switch tasks by replacing the\nmatricesAandBin Figur",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_c1f97aa9c2d0",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "F.3 Low-Data Regime",
+     "score": 10.0751,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "ples, which might suggest that prefix-based approaches are not\nsuitable for low-data tasks in GPT-3.\nLoRA achieves better performance than fine-tuning on both\nMNLI-100 and MNLI-Full, and comparable results on MNLI-1k and MNLI-10K considering the\n\\left( \\pm 0 . 3 \\right)variance due to random seeds.\n",
+     "page": 22
+    },
+    {
+     "chunk_id": "c_35862442f2fc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 9.9076,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "en fail to\nmatch the fine-tuning baselines, posing a trade-off between efficiency and model quality.\nWe take inspiration from Li et al. (2018a); Aghajanyan et al. (2020) which show that the learned\nover-parametrized models in fact reside on a low intrinsic dimension. We hypothesize that the\nchange i",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_3b8ed83ff8d8",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "F.2 Additional Experiments on GPT-3",
+     "score": 9.7257,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "We present additional runs on GPT-3 with different adaptation methods in Table 15. The focus is on\nidentifying the trade-off between performance and the number of trainable parameters.",
+     "page": 22
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_41aa013f653c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "C Dataset Details",
+     "score": 13.6364,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "[图 5 · p16 · §C Dataset Details] Figure 5: Percentage slow-down of inference latency compared to the no-adapter( r = 0) baseline.\nThe top row shows the result for AdapterH and the bottom row AdapterL. Larger batch size and\nsequence l\n图说明（模型生成）：[热力图] 这是一组热力图，对比不同配置下推理延迟相对无适配器基线的减速百分比。横轴为批量大小，纵轴为适配器秩，",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_d59896012ecc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "6 Related Works",
+     "score": 11.3692,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p7 · §6 Related Works] Figure 2: GPT-3 175B validation accuracy vs. number of trainable parameters of several adaptation\nmethods on WikiSQL and MNLI-matched. LoRA exhibits better scalability and task performance.\nSee Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、Mu",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_55aeb17eb61e",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "8 Conclusion and Future Work",
+     "score": 11.122,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 8 Conclusion and Future Work（pp.11-11）：Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required\nand the storage/switching cost for hosting independent instances for different tasks. We propose\nLoRA, an efficient adaptation strategy that neither introdu",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_3971fad6a278",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "D.4 GPT-3",
+     "score": 10.6492,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "For all GPT-3 experiments, we train using AdamW (Loshchilov & Hutter, 2017) for 2 epochs with\na batch size of 128 samples and a weight decay factor of 0.1. We use a sequence length of 384 for",
+     "page": 19
+    },
+    {
+     "chunk_id": "c_05c26ae9886c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 10.3599,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "h as 12,288, making LoRA both storage- and compute-efficient.\nLoRA possesses several key advantages.\n• A pre-trained model can be shared and used to build many small LoRA modules for dif-\nferent tasks. We can freeze the shared model and efficiently switch tasks by replacing the\nmatricesAandBin Figur",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_c1f97aa9c2d0",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "F.3 Low-Data Regime",
+     "score": 10.0751,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "ples, which might suggest that prefix-based approaches are not\nsuitable for low-data tasks in GPT-3.\nLoRA achieves better performance than fine-tuning on both\nMNLI-100 and MNLI-Full, and comparable results on MNLI-1k and MNLI-10K considering the\n\\left( \\pm 0 . 3 \\right)variance due to random seeds.\n",
+     "page": 22
+    },
+    {
+     "chunk_id": "c_35862442f2fc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 9.9076,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "en fail to\nmatch the fine-tuning baselines, posing a trade-off between efficiency and model quality.\nWe take inspiration from Li et al. (2018a); Aghajanyan et al. (2020) which show that the learned\nover-parametrized models in fact reside on a low intrinsic dimension. We hypothesize that the\nchange i",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_3b8ed83ff8d8",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "F.2 Additional Experiments on GPT-3",
+     "score": 9.7257,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": null,
+     "text": "We present additional runs on GPT-3 with different adaptation methods in Table 15. The focus is on\nidentifying the trade-off between performance and the number of trainable parameters.",
+     "page": 22
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "横轴为批量大小，纵轴为适配器秩，按序列长度分为三列，上排为AdapterH、下排为AdapterL，右侧色标表示减速百分比。 [E1]\n\nLarger batch size and\nsequence l\n图说明（模型生成）：[热力图] 这是一组热力图，对比不同配置下推理延迟相对无适配器基线的减速百分比。 [E1]\n\nLoRA exhibits better scalability and task performance. [E2]\n\nSee Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、MultiNLI-matched两个数据集上5种适配方法的性能随参数量的变化趋势。 [E2]\n\nWe propose\nLoRA, an efficient adaptation strategy that neither introduces inference latency nor reduces input\nsequen [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "横轴为批量大小，纵轴为适配器秩，按序列长度分为三列，上排为AdapterH、下排为AdapterL，右侧色标表示减速百分比。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 17,
+      "section_path": "C Dataset Details",
+      "chunk_id": "c_41aa013f653c",
+      "quote": "横轴为批量大小，纵轴为适配器秩，按序列长度分为三列，上排为AdapterH、下排为AdapterL，右侧色标表示减速百分比。",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "Larger batch size and\nsequence l\n图说明（模型生成）：[热力图] 这是一组热力图，对比不同配置下推理延迟相对无适配器基线的减速百分比。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 17,
+      "section_path": "C Dataset Details",
+      "chunk_id": "c_41aa013f653c",
+      "quote": "Larger batch size and\nsequence l\n图说明（模型生成）：[热力图] 这是一组热力图，对比不同配置下推理延迟相对无适配器基线的减速百分比。",
+      "match_score": 0.083
+     }
+    ]
+   },
+   {
+    "text": "LoRA exhibits better scalability and task performance.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "6 Related Works",
+      "chunk_id": "c_d59896012ecc",
+      "quote": "LoRA exhibits better scalability and task performance.",
+      "match_score": 0.083,
+      "block_id": "b62",
+      "block_bbox": [
+       0.1748,
+       0.8535,
+       0.8252,
+       0.9242
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "See Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、MultiNLI-matched两个数据集上5种适配方法的性能随参数量的变化趋势。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "6 Related Works",
+      "chunk_id": "c_d59896012ecc",
+      "quote": "See Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、MultiNLI-matched两个数据集上5种适配方法的性能随参数量的变化趋势。",
+      "match_score": 0.083
+     }
+    ]
+   },
+   {
+    "text": "We propose\nLoRA, an efficient adaptation strategy that neither introduces inference latency nor reduces input\nsequen",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 12,
+      "section_path": "8 Conclusion and Future Work",
+      "chunk_id": "c_55aeb17eb61e",
+      "quote": "We propose\nLoRA, an efficient adaptation strategy that neither introduces inference latency nor reduces input\nsequen",
+      "match_score": 0.083,
+      "block_id": "b96",
+      "block_bbox": [
+       0.1748,
+       0.7626,
+       0.8252,
+       0.8611
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "LoRA 适配注意力时检查点大小能压缩到多少？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_4b97031c9294",
+       "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+       "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "LoRA 适配注意力时检查点大小能压缩到多少？ → 10 块",
+    "payload": {
+     "paper_id": "p_4b97031c9294",
+     "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.2,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 17,
+    "section_path": "C Dataset Details",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.201,
+     0.4583,
+     0.799,
+     0.7121
+    ],
+    "chunk_id": "c_41aa013f653c",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f5",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E2": {
+    "page": 8,
+    "section_path": "6 Related Works",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1814,
+     0.5732,
+     0.817,
+     0.7311
+    ],
+    "chunk_id": "c_d59896012ecc",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 12,
+    "section_path": "8 Conclusion and Future Work",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.7626,
+     0.8252,
+     0.8611
+    ],
+    "chunk_id": "c_55aeb17eb61e",
+    "block_ids": [
+     "b96",
+     "b97",
+     "b98",
+     "b100",
+     "b101",
+     "b102",
+     "b103",
+     "b104"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 19,
+    "section_path": "D.4 GPT-3",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.8952,
+     0.8235,
+     0.9242
+    ],
+    "chunk_id": "c_3971fad6a278",
+    "block_ids": [
+     "b184"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6465,
+     0.6193,
+     0.7854
+    ],
+    "chunk_id": "c_05c26ae9886c",
+    "block_ids": [
+     "b11",
+     "b12"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 22,
+    "section_path": "F.3 Low-Data Regime",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.5694,
+     0.8252,
+     0.7222
+    ],
+    "chunk_id": "c_c1f97aa9c2d0",
+    "block_ids": [
+     "b198",
+     "b199"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6465,
+     0.6193,
+     0.7854
+    ],
+    "chunk_id": "c_35862442f2fc",
+    "block_ids": [
+     "b9",
+     "b10"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 22,
+    "section_path": "F.2 Additional Experiments on GPT-3",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4773,
+     0.8235,
+     0.5063
+    ],
+    "chunk_id": "c_3b8ed83ff8d8",
+    "block_ids": [
+     "b196"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "f426cb13c7d0433caa60a2f21d897f91:1",
+  "conversation_id": "f426cb13c7d0433caa60a2f21d897f91"
+ },
+ "elapsed_s": 0.5
+}

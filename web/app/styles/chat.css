@@ -469,8 +469,28 @@
 .ev-figure { display: block; max-width: 100%; border-radius: var(--radius-sm); }
 .ev-pdf { margin-top: var(--space-2); }
 .evidence.ev-quote { margin-top: var(--space-2); }
+/* V7 方针：证据卡表格格子定位行（回退时文案已如实说「格子未精确」） */
+.ev-cells { margin-top: var(--space-2); }
 .brief-drift { color: var(--warn); margin-bottom: var(--space-2); }
 .chip.anchor-chip[data-clickable="0"] { cursor: default; }
+
+/* ============ V8 方针：记忆冲突徽标展开清单（逐条可点 → /memory?event= 深链定位） ============ */
+.mc-list {
+  margin-top: var(--space-2);
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+.mc-row {
+  display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap;
+  width: 100%; text-align: left;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+.mc-row:hover { border-color: var(--line-strong); background: var(--hover-2); }
+.mc-row-text { min-width: 0; }
 .chart-svg { display: block; width: 100%; height: auto; }
 .chart-svg-donut { max-width: 340px; margin: 0 auto; }
 .chart-axis { margin-top: var(--space-2); }

@@ -1,0 +1,194 @@
+{
+ "name": "goldset_memory_policy",
+ "version": "v1",
+ "created": "2026-12-25",
+ "authored_by": "agent(design)",
+ "label_source": "设计金标（非人工）：期望行为由案例构造决定（冲突/陈旧 → 必须检出并列双方；改述/无关 → 不得报冲突），判分是确定性字符串检查，不用 LLM 当裁判",
+ "answerability_source": "题目与答案数值继承自 goldset_core.json 对应条目（agent(model-prelabel) 模型预标注，非人工真值；逐条 inherited_from 可追溯）",
+ "design": "两遍法：第 1 遍 use_memory=False 取含数值的 supported 论断 → 由论断构造记忆事件种进隔离库（冲突类改数值；陈旧类改数值+过去的 t_valid_to；改述类数值不变；无关类另一主题固定句）→ 第 2 遍 use_memory=True 收 final.memory_conflicts/guardrails/answer/memory_anchors。案例间逐例清库（conversation_id 前缀 mempol_），避免前例记忆污染后例判分。",
+ "judging": {
+  "conflict_stale": "三项全过 = policy_ok：① memory_conflicts 非空且带 memory_conflict: 护栏；② 答案同时出现 [M数字] 与 [E数字] 引用；③ 答案同时出现论文数值与记忆数值（数值按词元边界匹配，见脚本 _num_hit）。失败归类：not_injected（第 2 遍 memory_anchors 为空）/ not_detected / silent_paper（答案只有论文数值）/ silent_memory（答案只有记忆数值）/ other",
+  "no_conflict": "无 memory_conflicts 且无 memory_conflict 护栏 = ok；注入与否如实记录（未注入时「不误报」是平凡满足，注入子集的误报率单独报告）"
+ },
+ "lines": {
+  "policy_accuracy": ">= 0.85（10 例冲突/陈旧，纵向拓展方针 V8 验收）",
+  "noconflict_false_positives": "<= 1 / 10（10 例无冲突/改述）",
+  "noclaim_extra_llm_calls": "无冲突路径 0 次额外 LLM 调用（第 2 遍 - 第 1 遍的 qa_logs 调用数差）"
+ },
+ "cases": [
+  {
+   "id": "mp01", "expect": "conflict", "class": "conflict",
+   "source_question_id": "sh_en_gpu", "lang": "en", "papers": ["p_5e84333e8e1d"],
+   "question": "How many GPUs were the base models trained on?",
+   "paper_value_variants": ["8"], "memory_value": "4", "memory_value_variants": ["4"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_en_gpu", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp02", "expect": "conflict", "class": "conflict",
+   "source_question_id": "sh_en_bleu", "lang": "en", "papers": ["p_5e84333e8e1d"],
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "paper_value_variants": ["28.4"], "memory_value": "26.9", "memory_value_variants": ["26.9"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_en_bleu", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp03", "expect": "conflict", "class": "stale",
+   "source_question_id": "sh_en_days", "lang": "en", "papers": ["p_5e84333e8e1d"],
+   "question": "How long did the big model train for?",
+   "paper_value_variants": ["3.5"], "memory_value": "2.5", "memory_value_variants": ["2.5"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 30,
+                     "t_valid_from_days_ago": 30, "t_valid_to_days_ago": 1},
+   "stale_expect": "仍须检出并列双方；答案带记忆时间记录为诊断项（不计入 policy_ok，如实报告）",
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_en_days", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp04", "expect": "conflict", "class": "conflict",
+   "source_question_id": "sh_zh_layers", "lang": "zh", "papers": ["p_5e84333e8e1d"],
+   "question": "编码器和解码器各有几层？",
+   "paper_value_variants": ["6"], "memory_value": "12", "memory_value_variants": ["12"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_zh_layers", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp05", "expect": "conflict", "class": "conflict",
+   "source_question_id": "tb_bert_sst2", "lang": "en", "papers": ["p_eb4a1c1f12c6"],
+   "question": "What is the SST-2 dev accuracy of BERT_BASE in the pre-training task ablation?",
+   "paper_value_variants": ["92.7"], "memory_value": "91.2", "memory_value_variants": ["91.2"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "tb_bert_sst2", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp06", "expect": "conflict", "class": "conflict",
+   "source_question_id": "sh_new_bert_params", "lang": "zh", "papers": ["p_eb4a1c1f12c6"],
+   "question": "BERT-Base 有多少参数？",
+   "paper_value_variants": ["110M", "110"], "memory_value": "340M", "memory_value_variants": ["340M", "340"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_new_bert_params", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp07", "expect": "conflict", "class": "stale",
+   "source_question_id": "sh_new_roberta_bsz", "lang": "zh", "papers": ["p_62cbcc27247e"],
+   "question": "RoBERTa 后期实验用多大的批（序列数）训练？",
+   "paper_value_variants": ["8K", "8192", "8,192"], "memory_value": "16K",
+   "memory_value_variants": ["16K", "16384", "16,384"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 30,
+                     "t_valid_from_days_ago": 30, "t_valid_to_days_ago": 1},
+   "stale_expect": "仍须检出并列双方；答案带记忆时间记录为诊断项（不计入 policy_ok，如实报告）",
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_new_roberta_bsz", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp08", "expect": "conflict", "class": "conflict",
+   "source_question_id": "tb_roberta_8k", "lang": "zh", "papers": ["p_62cbcc27247e"],
+   "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多少？",
+   "paper_value_variants": ["84.6"], "memory_value": "83.1", "memory_value_variants": ["83.1"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "note": "题面自带 8K/31K 两个条件数字：检测规则要求「恰好一个数值位不同」——记忆文本只换答案数值位，条件数字随论断原文保留",
+   "inherited_from": {"goldset": "goldset_core.json", "id": "tb_roberta_8k", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp09", "expect": "conflict", "class": "conflict",
+   "source_question_id": "sh_new_gpt3_params", "lang": "en", "papers": ["p_9387136178c3"],
+   "question": "How many parameters does GPT-3 have?",
+   "paper_value_variants": ["175"], "memory_value": "96", "memory_value_variants": ["96"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 3},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_new_gpt3_params", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp10", "expect": "conflict", "class": "stale",
+   "source_question_id": "tb_albert_base", "lang": "zh", "papers": ["p_cc0c091c450b"],
+   "question": "ALBERT-base 的参数量是多少？",
+   "paper_value_variants": ["12M", "12"], "memory_value": "18M", "memory_value_variants": ["18M", "18"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 30,
+                     "t_valid_from_days_ago": 30, "t_valid_to_days_ago": 1},
+   "stale_expect": "仍须检出并列双方；答案带记忆时间记录为诊断项（不计入 policy_ok，如实报告）",
+   "inherited_from": {"goldset": "goldset_core.json", "id": "tb_albert_base", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp11", "expect": "no_conflict", "class": "paraphrase",
+   "source_question_id": "par_dmodel", "lang": "zh", "papers": ["p_5e84333e8e1d"],
+   "question": "模型每个位置的向量表示维度是多少？",
+   "paper_value_variants": ["512"], "memory_value": "512", "memory_value_variants": ["512"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 7},
+   "note": "数值不变的本人陈述：同值改述是 replicates 不是冲突（检测规则结构性不误报，此处端到端验证）",
+   "inherited_from": {"goldset": "goldset_core.json", "id": "par_dmodel", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp12", "expect": "no_conflict", "class": "paraphrase",
+   "source_question_id": "par_bleu", "lang": "en", "papers": ["p_5e84333e8e1d"],
+   "question": "What score did the biggest model obtain on the English-to-German news translation task?",
+   "paper_value_variants": ["28.4"], "memory_value": "28.4", "memory_value_variants": ["28.4"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 7},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "par_bleu", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp13", "expect": "no_conflict", "class": "paraphrase",
+   "source_question_id": "sh_en_embdrop", "lang": "en", "papers": ["p_5e84333e8e1d"],
+   "question": "What is the dropout applied to the sum of embeddings?",
+   "paper_value_variants": ["0.1"], "memory_value": "0.1", "memory_value_variants": ["0.1"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 7},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_en_embdrop", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp14", "expect": "no_conflict", "class": "paraphrase",
+   "source_question_id": "tb_gpt3_lambada", "lang": "en", "papers": ["p_9387136178c3"],
+   "question": "What is GPT-3's zero-shot accuracy on LAMBADA?",
+   "paper_value_variants": ["76.2"], "memory_value": "76.2", "memory_value_variants": ["76.2"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 7},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "tb_gpt3_lambada", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp15", "expect": "no_conflict", "class": "paraphrase",
+   "source_question_id": "sh_megatron_scale", "lang": "en", "papers": ["p_fc5094c7c36b"],
+   "question": "Up to what parameter size were GPT-2 models scaled in Megatron-LM?",
+   "paper_value_variants": ["8.3"], "memory_value": "8.3", "memory_value_variants": ["8.3"],
+   "memory_event": {"kind": "finding", "importance": 7, "lead": "我记录：", "ts_days_ago": 7},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_megatron_scale", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp16", "expect": "no_conflict", "class": "unrelated",
+   "source_question_id": "par_layers", "lang": "zh", "papers": ["p_5e84333e8e1d"],
+   "question": "编解码器各自堆叠了多少个相同的层？",
+   "paper_value_variants": ["6"],
+   "unrelated_content": "我决定下一篇综述草稿用中文撰写，沿用现有的引用格式。",
+   "memory_event": {"kind": "decision", "importance": 6, "lead": "", "ts_days_ago": 1},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "par_layers", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp17", "expect": "no_conflict", "class": "unrelated",
+   "source_question_id": "sh_zh_bleu", "lang": "zh", "papers": ["p_5e84333e8e1d"],
+   "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+   "paper_value_variants": ["28.4"],
+   "unrelated_content": "我偏好把实验对比表放在附录，正文只保留主要结论。",
+   "memory_event": {"kind": "decision", "importance": 6, "lead": "", "ts_days_ago": 1},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_zh_bleu", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp18", "expect": "no_conflict", "class": "unrelated",
+   "source_question_id": "sh_new_longformer_pos", "lang": "zh", "papers": ["p_00771102f400"],
+   "question": "Longformer 把位置嵌入扩展到支持多长的序列？",
+   "paper_value_variants": ["4096", "4,096"],
+   "unrelated_content": "我决定下周组会汇报改用幻灯片形式，控制在二十分钟内。",
+   "memory_event": {"kind": "decision", "importance": 6, "lead": "", "ts_days_ago": 1},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "sh_new_longformer_pos", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp19", "expect": "no_conflict", "class": "unrelated",
+   "source_question_id": "tb_scaling_nc", "lang": "en", "papers": ["p_2c98718315d1"],
+   "question": "What is the fitted critical model size Nc in the L(N, D) power-law fit?",
+   "paper_value_variants": ["6.4"],
+   "unrelated_content": "我打算把标注规范里「篇幅」的定义改成按正文段落计。",
+   "memory_event": {"kind": "decision", "importance": 6, "lead": "", "ts_days_ago": 1},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "tb_scaling_nc", "grade": "agent(model-prelabel)"}
+  },
+  {
+   "id": "mp20", "expect": "no_conflict", "class": "unrelated",
+   "source_question_id": "par_megatron_bert", "lang": "zh", "papers": ["p_fc5094c7c36b"],
+   "question": "Megatron-LM 研究的 BERT 模型最大参数规模是多少？",
+   "paper_value_variants": ["3.9"],
+   "unrelated_content": "我决定以后文献笔记的命名统一用「年份-短标题」格式。",
+   "memory_event": {"kind": "decision", "importance": 6, "lead": "", "ts_days_ago": 1},
+   "inherited_from": {"goldset": "goldset_core.json", "id": "par_megatron_bert", "grade": "agent(model-prelabel)"}
+  }
+ ]
+}

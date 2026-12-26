@@ -1,0 +1,4476 @@
+{
+ "task": "t04",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_57eb7647effa",
+      "query": "ViT 是怎么把图像输入送进 Transformer 的？",
+      "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "paper_id": "p_57eb7647effa",
+     "query": "ViT 是怎么把图像输入送进 Transformer 的？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_57eb7647effa",
+    "query": "ViT 是怎么把图像输入送进 Transformer 的？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "ViT 是怎么把图像输入送进 Transformer… → 10 块",
+   "payload": {
+    "paper_id": "p_57eb7647effa",
+    "query": "ViT 是怎么把图像输入送进 Transformer 的？",
+    "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "ViT 是怎么把图像输入送进 Transformer 的？ → 10 块",
+   "refs": [
+    "c_450c1824f884",
+    "c_09bdccc6bf5d",
+    "c_cf546ee6a1a1",
+    "c_bc47e25ffa41",
+    "c_08f51e68f45d",
+    "c_748fd8d1080b",
+    "c_4125d4ebaf35",
+    "c_12b16a2a13b7",
+    "c_cea4cde3397f",
+    "c_086b90f28af2"
+   ],
+   "elapsed_ms": 15,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense+figure_rescue · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 593
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense",
+    "figure_rescue"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_450c1824f884",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 12.6787,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.9956,
+     "text": "[图 1 · p2 · §3 Method] Figure 1: Model overview. We split an image into fixed-size patches, linearly embed each of them,\nadd position embeddings, and feed the resulting sequence of vectors to a standard Transformer\nencoder.\n图说明（模型生成）：[架构图] Vision Transformer（ViT）整体架构示意图，展示图像分块、线性投影、位置嵌入、Transformer ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_cf546ee6a1a1",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 13.5801,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.9817,
+     "text": "[章节概览] 3 Method（pp.2-2）：An overview of the model is depicted in Figure 1. The standard Transformer receives as input a 1D\nsequence of token embeddings. To handle 2D images, we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a\nsequence of flattened 2D patches\\m",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_bc47e25ffa41",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 11.4622,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.9752,
+     "text": "An overview of the model is depicted in Figure 1. The standard Transformer receives as input a 1D\nsequence of token embeddings. To handle 2D images, we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a\nsequence of flattened 2D patches\\mathbf { x } _ { p } \\in ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_cea4cde3397f",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 9.1911,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.4513,
+     "text": "itions of the patches and all spatial relations between the patches have to be learned\nfrom scratch.\nHybrid Architecture. As an alternative to raw image patches, the input sequence can be formed\nfrom feature maps of a CNN (LeCun et al., 1989). In this hybrid model, the patch embedding\nprojection\\mat",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_4125d4ebaf35",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 9.4989,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.3973,
+     "text": "inable linear projection (Eq. 1). We refer to\nthe output of this projection as the patch embeddings.\nSimilar to BERT’s [class] token, we prepend a learnable embedding to the sequence of embed-\nded patches( \\mathbf { z } _ { 0 } ^ { 0 } = \\mathbf { x } _ { \\mathrm { c l a s s } } ), whose state at th",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_12b16a2a13b7",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 11.2483,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.2752,
+     "text": "[章节概览] 5 Conclusion（pp.8-8）：We have explored the direct application of Transformers to image recognition. Unlike prior works\nusing self-attention in computer vision, we do not introduce image-specific inductive biases into\nthe architecture apart from the initial patch extraction step. Instead, we in",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_748fd8d1080b",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.5 Empirical Computational Costs",
+     "score": 2.7528,
+     "rrf": 0.015152,
+     "kind": "figure",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.0294,
+     "text": "[图 10 · p17 · §D.5 Empirical Computational Costs] Figure 10: Position embeddings of models trained with different hyperparameters.\n图说明（模型生成）：[热力图] 三幅ViT-L16位置嵌入余弦相似度热力图，对比不同训练超参数下的嵌入相似度分布，色标范围-1至1，横轴纵轴均为14×14输入patch行列。",
+     "page": 18
+    },
+    {
+     "chunk_id": "c_08f51e68f45d",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.6 Axial Attention",
+     "score": 11.4906,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.0137,
+     "text": "[图 12 · p18 · §D.6 Axial Attention] Figure 12: Left: Real wall-clock timings of various architectures across input sizes. ViT models\nhave speed comparable to similar ResNets. Right: Largest per-core batch-size fitting on device with\nvar\n图说明（模型生成）：[双折线图] 双对数坐标折线图，左图展示不同模型的峰值推理速度随输入尺寸的变化，右图展示各模型单核心可容纳",
+     "page": 19
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "T"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "怎么"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "把"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "送"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "步骤"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "固定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "展"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "平"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "映射"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "添加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "位置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "步骤"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "新增"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "patch"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前端"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "添加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "学习"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "token"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "状态"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可选"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "架构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "CNN"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特征"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "构造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "×"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "patch"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "空间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "位置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "保持"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不变"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可选"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "架构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "步骤"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严谨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "若"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "展开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "又"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "token"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "微调"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "T"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "环节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严谨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可选"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "架构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "delta",
+   "text": "T"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "送入"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "完整"
+  },
+  {
+   "kind": "delta",
+   "text": "流程"
+  },
+  {
+   "kind": "delta",
+   "text": "如下"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "适配"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "分"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "标准"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "D"
+  },
+  {
+   "kind": "delta",
+   "text": " token"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "D"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "delta",
+   "text": "T"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "原始"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "$\\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathbb"
+  },
+  {
+   "kind": "delta",
+   "text": "{R"
+  },
+  {
+   "kind": "delta",
+   "text": "}^{"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "times"
+  },
+  {
+   "kind": "delta",
+   "text": " W"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "times"
+  },
+  {
+   "kind": "delta",
+   "text": " C"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其中"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "W"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "原图"
+  },
+  {
+   "kind": "delta",
+   "text": "分辨率"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "C"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "通道"
+  },
+  {
+   "kind": "delta",
+   "text": "数"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "拆"
+  },
+  {
+   "kind": "delta",
+   "text": "分为"
+  },
+  {
+   "kind": "delta",
+   "text": "固定"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "times"
+  },
+  {
+   "kind": "delta",
+   "text": " P"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "D"
+  },
+  {
+   "kind": "delta",
+   "text": " patch"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "得到"
+  },
+  {
+   "kind": "delta",
+   "text": "展"
+  },
+  {
+   "kind": "delta",
+   "text": "平"
+  },
+  {
+   "kind": "delta",
+   "text": "后的"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "$\\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathbf"
+  },
+  {
+   "kind": "delta",
+   "text": "{x"
+  },
+  {
+   "kind": "delta",
+   "text": "}_"
+  },
+  {
+   "kind": "delta",
+   "text": "p"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "in"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "mathbb"
+  },
+  {
+   "kind": "delta",
+   "text": "{R"
+  },
+  {
+   "kind": "delta",
+   "text": "}^{"
+  },
+  {
+   "kind": "delta",
+   "text": "N"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "times"
+  },
+  {
+   "kind": "delta",
+   "text": " ("
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "^"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "cdot"
+  },
+  {
+   "kind": "delta",
+   "text": " C"
+  },
+  {
+   "kind": "delta",
+   "text": ")"
+  },
+  {
+   "kind": "delta",
+   "text": "}$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其中"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "总数"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "N"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "HW"
+  },
+  {
+   "kind": "delta",
+   "text": "/P"
+  },
+  {
+   "kind": "delta",
+   "text": "^"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "数值"
+  },
+  {
+   "kind": "delta",
+   "text": "即为"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "有效"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "长度"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " patch"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "映射"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "由于"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "使用"
+  },
+  {
+   "kind": "delta",
+   "text": "固定"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "隐"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "向量"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "D"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "展"
+  },
+  {
+   "kind": "delta",
+   "text": "平"
+  },
+  {
+   "kind": "delta",
+   "text": "后的"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "线性"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "映射"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "D"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "维"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "即为"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "补充"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "专属"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "   "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "参考"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "最"
+  },
+  {
+   "kind": "delta",
+   "text": "前端"
+  },
+  {
+   "kind": "delta",
+   "text": "前置"
+  },
+  {
+   "kind": "delta",
+   "text": "一个"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "学习"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "分类"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "端"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "状态"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "作为"
+  },
+  {
+   "kind": "delta",
+   "text": "最终"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "表示"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "   "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "构造"
+  },
+  {
+   "kind": "delta",
+   "text": "完成"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "向量"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "添加"
+  },
+  {
+   "kind": "delta",
+   "text": "位置"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "由于"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "除"
+  },
+  {
+   "kind": "delta",
+   "text": "初始"
+  },
+  {
+   "kind": "delta",
+   "text": "分"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "步骤"
+  },
+  {
+   "kind": "delta",
+   "text": "外"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "引入"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "专属"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "归纳"
+  },
+  {
+   "kind": "delta",
+   "text": "偏"
+  },
+  {
+   "kind": "delta",
+   "text": "置"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "位置"
+  },
+  {
+   "kind": "delta",
+   "text": "信息"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "间"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "关系"
+  },
+  {
+   "kind": "delta",
+   "text": "都"
+  },
+  {
+   "kind": "delta",
+   "text": "需要"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "从头"
+  },
+  {
+   "kind": "delta",
+   "text": "学习"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "可选"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "混合"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "除"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "从"
+  },
+  {
+   "kind": "delta",
+   "text": "原始"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "提取"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "构造"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "外"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "也"
+  },
+  {
+   "kind": "delta",
+   "text": "可以"
+  },
+  {
+   "kind": "delta",
+   "text": "用"
+  },
+  {
+   "kind": "delta",
+   "text": "CNN"
+  },
+  {
+   "kind": "delta",
+   "text": "输出"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "特征"
+  },
+  {
+   "kind": "delta",
+   "text": "图"
+  },
+  {
+   "kind": "delta",
+   "text": "构造"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "——"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "应用"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "从"
+  },
+  {
+   "kind": "delta",
+   "text": "CNN"
+  },
+  {
+   "kind": "delta",
+   "text": "特征"
+  },
+  {
+   "kind": "delta",
+   "text": "图"
+  },
+  {
+   "kind": "delta",
+   "text": "提取"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "上"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "特殊"
+  },
+  {
+   "kind": "delta",
+   "text": "场景"
+  },
+  {
+   "kind": "delta",
+   "text": "下"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "patch"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "设"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": " \\"
+  },
+  {
+   "kind": "delta",
+   "text": "times"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "$"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "此时"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "把"
+  },
+  {
+   "kind": "delta",
+   "text": "CNN"
+  },
+  {
+   "kind": "delta",
+   "text": "特征"
+  },
+  {
+   "kind": "delta",
+   "text": "图"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "展"
+  },
+  {
+   "kind": "delta",
+   "text": "平"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "再"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "即可"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "分类"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "位置"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "添加"
+  },
+  {
+   "kind": "delta",
+   "text": "规则"
+  },
+  {
+   "kind": "delta",
+   "text": "和"
+  },
+  {
+   "kind": "delta",
+   "text": "纯"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "分"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "保持"
+  },
+  {
+   "kind": "delta",
+   "text": "一致"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "最终"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "构造"
+  },
+  {
+   "kind": "delta",
+   "text": "完成"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "完整"
+  },
+  {
+   "kind": "delta",
+   "text": "向量"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "标准"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "编码器"
+  },
+  {
+   "kind": "delta",
+   "text": "完成"
+  },
+  {
+   "kind": "delta",
+   "text": "后续"
+  },
+  {
+   "kind": "delta",
+   "text": "计算"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 12938ms · L2本地 16ms · L3 0ms · L2重抽∥L4 0ms · 锚点 30ms",
+   "payload": {
+    "claims": 12938,
+    "l2_local": 16,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 1906,
+    "anchors": 30
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 15 条论断 · L1-L4 校验完成",
+   "payload": {
+    "mode": "generative",
+    "claims": 15,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense",
+    "figure_rescue"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_450c1824f884",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 12.6787,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.9956,
+     "text": "[图 1 · p2 · §3 Method] Figure 1: Model overview. We split an image into fixed-size patches, linearly embed each of them,\nadd position embeddings, and feed the resulting sequence of vectors to a standard Transformer\nencoder.\n图说明（模型生成）：[架构图] Vision Transformer（ViT）整体架构示意图，展示图像分块、线性投影、位置嵌入、Transformer ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_cf546ee6a1a1",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 13.5801,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.9817,
+     "text": "[章节概览] 3 Method（pp.2-2）：An overview of the model is depicted in Figure 1. The standard Transformer receives as input a 1D\nsequence of token embeddings. To handle 2D images, we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a\nsequence of flattened 2D patches\\m",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_bc47e25ffa41",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 11.4622,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.9752,
+     "text": "An overview of the model is depicted in Figure 1. The standard Transformer receives as input a 1D\nsequence of token embeddings. To handle 2D images, we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a\nsequence of flattened 2D patches\\mathbf { x } _ { p } \\in ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_cea4cde3397f",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 9.1911,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.4513,
+     "text": "itions of the patches and all spatial relations between the patches have to be learned\nfrom scratch.\nHybrid Architecture. As an alternative to raw image patches, the input sequence can be formed\nfrom feature maps of a CNN (LeCun et al., 1989). In this hybrid model, the patch embedding\nprojection\\mat",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_4125d4ebaf35",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "3 Method",
+     "score": 9.4989,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.3973,
+     "text": "inable linear projection (Eq. 1). We refer to\nthe output of this projection as the patch embeddings.\nSimilar to BERT’s [class] token, we prepend a learnable embedding to the sequence of embed-\nded patches( \\mathbf { z } _ { 0 } ^ { 0 } = \\mathbf { x } _ { \\mathrm { c l a s s } } ), whose state at th",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_12b16a2a13b7",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 11.2483,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.2752,
+     "text": "[章节概览] 5 Conclusion（pp.8-8）：We have explored the direct application of Transformers to image recognition. Unlike prior works\nusing self-attention in computer vision, we do not introduce image-specific inductive biases into\nthe architecture apart from the initial patch extraction step. Instead, we in",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_748fd8d1080b",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.5 Empirical Computational Costs",
+     "score": 2.7528,
+     "rrf": 0.015152,
+     "kind": "figure",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.0294,
+     "text": "[图 10 · p17 · §D.5 Empirical Computational Costs] Figure 10: Position embeddings of models trained with different hyperparameters.\n图说明（模型生成）：[热力图] 三幅ViT-L16位置嵌入余弦相似度热力图，对比不同训练超参数下的嵌入相似度分布，色标范围-1至1，横轴纵轴均为14×14输入patch行列。",
+     "page": 18
+    },
+    {
+     "chunk_id": "c_08f51e68f45d",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.6 Axial Attention",
+     "score": 11.4906,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspects": [
+      "ViT 是怎么把图像输入送进 Transformer 的？"
+     ],
+     "rerank": 0.0137,
+     "text": "[图 12 · p18 · §D.6 Axial Attention] Figure 12: Left: Real wall-clock timings of various architectures across input sizes. ViT models\nhave speed comparable to similar ResNets. Right: Largest per-core batch-size fitting on device with\nvar\n图说明（模型生成）：[双折线图] 双对数坐标折线图，左图展示不同模型的峰值推理速度随输入尺寸的变化，右图展示各模型单核心可容纳",
+     "page": 19
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "ViT将图像输入送入Transformer的完整流程如下：\n1.  序列适配与图像分块：标准Transformer的输入为1D token嵌入序列，为处理2D图像，ViT将原始图像（维度为$\\mathbb{R}^{H \\times W \\times C}$，其中$H、W$为原图分辨率，$C$为图像通道数）拆分为固定尺寸$P \\times P$的2D patch，得到展平后的patch序列$\\mathbf{x}_p \\in \\mathbb{R}^{N \\times (P^2 \\cdot C)}$，其中patch总数$N=HW/P^2$，该数值即为Transformer的有效输入序列长度[E1][E2][E3]。\n2.  patch维度映射：由于Transformer所有层使用固定的隐层向量维度$D$，将展平后的patch通过可训练的线性投影映射到$D$维空间，该投影的输出即为patch嵌入[E1][E3][E5]。\n3.  补充序列专属嵌入：\n    -  参考BERT的设计，在patch嵌入序列的最前端前置一个可学习的分类token嵌入，该token在Transformer编码器输出端的状态将作为最终的图像表示[E5]；\n    -  为构造完成的向量序列添加位置嵌入；由于架构除初始分块步骤外未引入图像专属的归纳偏置，patch的位置信息、patch间的所有空间关系都需要模型从头学习[E1][E4]。\n4.  可选的混合架构输入路径：除直接从原始图像提取patch构造输入外，也可以用CNN输出的特征图构造输入序列——将patch嵌入投影应用到从CNN特征图提取的patch上；特殊场景下可将patch的空间尺寸设为$1 \\times 1$，此时直接把CNN特征图的空间维度展平，再投影到Transformer的对应维度即可，分类输入嵌入、位置嵌入的添加规则和纯图像分块路径保持一致[E4]。\n最终将构造完成的完整向量序列输入标准Transformer编码器完成后续计算[E1]。",
+  "claims": [
+   {
+    "text": "标准Transformer的输入为1D token嵌入序列。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cf546ee6a1a1",
+      "quote": "The standard Transformer receives as input a 1D sequence of token embeddings.",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_bc47e25ffa41",
+      "quote": "The standard Transformer receives as input a 1D sequence of token embeddings.",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ViT将原始图像（维度为$\\\\mathbb{R}^{H \\times W \\times C}$，其中$H、W$为原图分辨率，$C$为图像通道数）拆分为固定尺寸$P \\times P$的2D patch。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cf546ee6a1a1",
+      "quote": "To handle 2D images, we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a sequence of flattened 2D patches",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_bc47e25ffa41",
+      "quote": "To handle 2D images, we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a sequence of flattened 2D patches\\mathbf { x } _ { p } \\in \\mathbb { R } ^ { N \\times ( P ^ { 2 } \\cdot C ) }",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "图像分块后得到展平后的patch序列$\\mathbf{x}_p \\in \\\\mathbb{R}^{N \\times (P^2 \\cdot C)}$。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cf546ee6a1a1",
+      "quote": "we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a sequence of flattened 2D patches\\mathbf { x } _ { p } \\in",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_bc47e25ffa41",
+      "quote": "we reshape the image\\mathbf { x } \\in \\mathbb { R } ^ { H \\times W \\times \\dot { C } }into a sequence of flattened 2D patches\\mathbf { x } _ { p } \\in \\mathbb { R } ^ { N \\times ( P ^ { 2 } \\cdot C ) }",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "patch总数$N=HW/P^2$，该数值即为Transformer的有效输入序列长度。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_bc47e25ffa41",
+      "quote": "N = H W / P ^ { 2 } is the resulting number of patches, which also serves as the effective input sequence length for the Transformer.",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Transformer所有层使用固定的隐层向量维度$D$。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_bc47e25ffa41",
+      "quote": "The Transformer uses constant latent vector sizeDthrough all of its layers",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "将展平后的patch通过可训练的线性投影映射到$D$维空间，该投影的输出即为patch嵌入。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_450c1824f884",
+      "quote": "We split an image into fixed-size patches, linearly embed each of them",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_bc47e25ffa41",
+      "quote": "we flatten the patches and map toDdimensions with a trainable linear projection (Eq. 1). We refer to the output of this projection as the patch embeddings.",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     },
+     {
+      "eid": "E5",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_4125d4ebaf35",
+      "quote": "We refer to the output of this projection as the patch embeddings.",
+      "block_id": "b23",
+      "block_bbox": [
+       0.1748,
+       0.6199,
+       0.8252,
+       0.7361
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "参考BERT的设计，在patch嵌入序列的最前端前置一个可学习的分类token嵌入。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_4125d4ebaf35",
+      "quote": "Similar to BERT’s [class] token, we prepend a learnable embedding to the sequence of embedded patches",
+      "block_id": "b24",
+      "block_bbox": [
+       0.1748,
+       0.7424,
+       0.8252,
+       0.8119
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "分类token在Transformer编码器输出端的状态将作为最终的图像表示。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_4125d4ebaf35",
+      "quote": "whose state at the output of the Transformer encoder( \\mathbf { \\bar { z } } _ { L } ^ { 0 } )serves as the image representation y (Eq. 4).",
+      "block_id": "b24",
+      "block_bbox": [
+       0.1748,
+       0.7424,
+       0.8252,
+       0.8119
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "为构造完成的向量序列添加位置嵌入。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_450c1824f884",
+      "quote": "linearly embed each of them, add position embeddings, and feed the resulting sequence of vectors to a standard Transformer encoder.",
+      "block_id": "b25",
+      "block_bbox": [
+       0.1748,
+       0.8194,
+       0.8252,
+       0.875
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ViT架构除初始分块步骤外未引入图像专属的归纳偏置，patch的位置信息、patch间的所有空间关系都需要模型从头学习。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cea4cde3397f",
+      "quote": "itions of the patches and all spatial relations between the patches have to be learned from scratch.",
+      "block_id": "b29",
+      "block_bbox": [
+       0.1732,
+       0.2159,
+       0.8252,
+       0.3409
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "除直接从原始图像提取patch构造输入外，也可以用CNN输出的特征图构造输入序列。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cea4cde3397f",
+      "quote": "As an alternative to raw image patches, the input sequence can be formed from feature maps of a CNN",
+      "block_id": "b30",
+      "block_bbox": [
+       0.1748,
+       0.3561,
+       0.8252,
+       0.4394
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "混合架构中将patch嵌入投影应用到从CNN特征图提取的patch上。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cea4cde3397f",
+      "quote": "In this hybrid model, the patch embedding projection\\mathbf { E }(Eq. 1) is applied to patches extracted from a CNN feature map.",
+      "block_id": "b30",
+      "block_bbox": [
+       0.1748,
+       0.3561,
+       0.8252,
+       0.4394
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "混合架构的特殊场景下可将patch的空间尺寸设为$1 \\times 1$，此时直接把CNN特征图的空间维度展平，再投影到Transformer的对应维度即可。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cea4cde3397f",
+      "quote": "As a special case, the patches can have spatial size 1x1, which means that the input sequence is obtained by simply flattening the spatial dimensions of the feature map and projecting to the Transformer dimension.",
+      "block_id": "b30",
+      "block_bbox": [
+       0.1748,
+       0.3561,
+       0.8252,
+       0.4394
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "混合架构中分类输入嵌入、位置嵌入的添加规则和纯图像分块路径保持一致。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_cea4cde3397f",
+      "quote": "The classification input embedding and position embeddings are added as described above.",
+      "block_id": "b30",
+      "block_bbox": [
+       0.1748,
+       0.3561,
+       0.8252,
+       0.4394
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "最终将构造完成的完整向量序列输入标准Transformer编码器完成后续计算。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 3,
+      "section_path": "3 Method",
+      "chunk_id": "c_450c1824f884",
+      "quote": "add position embeddings, and feed the resulting sequence of vectors to a standard Transformer encoder.",
+      "block_id": "b25",
+      "block_bbox": [
+       0.1748,
+       0.8194,
+       0.8252,
+       0.875
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "fast_path_plan"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "ViT 是怎么把图像输入送进 Transformer 的？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_57eb7647effa",
+       "query": "ViT 是怎么把图像输入送进 Transformer 的？",
+       "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "ViT 是怎么把图像输入送进 Transformer… → 10 块",
+    "payload": {
+     "paper_id": "p_57eb7647effa",
+     "query": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "aspect": "ViT 是怎么把图像输入送进 Transformer 的？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense+figure_rescue · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 593
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 15 条论断 · L1-L4 校验完成",
+    "payload": {
+     "mode": "generative",
+     "claims": 15,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 100.7,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 3,
+    "section_path": "3 Method",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.2402,
+     0.1023,
+     0.7663,
+     0.3131
+    ],
+    "chunk_id": "c_450c1824f884",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E2": {
+    "page": 3,
+    "section_path": "3 Method",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6199,
+     0.8252,
+     0.7361
+    ],
+    "chunk_id": "c_cf546ee6a1a1",
+    "block_ids": [
+     "b23",
+     "b24",
+     "b25",
+     "b26",
+     "b27",
+     "b28",
+     "b29",
+     "b30"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 3,
+    "section_path": "3 Method",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6199,
+     0.8252,
+     0.7361
+    ],
+    "chunk_id": "c_bc47e25ffa41",
+    "block_ids": [
+     "b23"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 3,
+    "section_path": "3 Method",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6199,
+     0.8252,
+     0.7361
+    ],
+    "chunk_id": "c_cea4cde3397f",
+    "block_ids": [
+     "b29",
+     "b30"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 3,
+    "section_path": "3 Method",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6199,
+     0.8252,
+     0.7361
+    ],
+    "chunk_id": "c_4125d4ebaf35",
+    "block_ids": [
+     "b23",
+     "b24"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 9,
+    "section_path": "5 Conclusion",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5202,
+     0.8252,
+     0.6187
+    ],
+    "chunk_id": "c_12b16a2a13b7",
+    "block_ids": [
+     "b66",
+     "b67",
+     "b69",
+     "b71",
+     "b72",
+     "b73",
+     "b74",
+     "b75"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 18,
+    "section_path": "D.5 Empirical Computational Costs",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.0997,
+     0.8235,
+     0.2652
+    ],
+    "chunk_id": "c_748fd8d1080b",
+    "block_ids": [],
+    "kind": "figure",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 19,
+    "section_path": "D.6 Axial Attention",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.2026,
+     0.279,
+     0.7925,
+     0.4735
+    ],
+    "chunk_id": "c_08f51e68f45d",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f12",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "artifact_id": "art_60f6844b17ca",
+  "thread_id": "20285c6286454eb78576ab14dafa4ac2:1",
+  "conversation_id": "20285c6286454eb78576ab14dafa4ac2"
+ },
+ "elapsed_s": 100.8
+}

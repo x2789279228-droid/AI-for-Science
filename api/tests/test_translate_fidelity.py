@@ -459,6 +459,20 @@ def test_caps_heading_compound_and_year_suffix():
     assert "2026b" not in ents, ents
 
 
+def test_common_hyphen_compounds_are_not_entities():
+    """每段都是普通英文词的连字符复合修饰语（Follow-up / fine-tuning / cross-entropy）译成汉字不算专名
+    丢失；复合名里带非普通词的段（Longformer-large）照查；全大写复合词在正文里照查（见上一条）。"""
+    for src, dst in [("Prior work [1] used dropout. Follow-up work [2] added layer norm.",
+                      "先前工作[1]使用了 dropout。后续工作[2]加入了层归一化。"),
+                     ("We perform fine-tuning on the GLUE benchmark with cross-entropy loss.",
+                      "我们在 GLUE 基准上用交叉熵损失进行微调。"),
+                     ("The state-of-the-art result is a trade-off between bias and variance.",
+                      "这一最先进结果是偏差与方差之间的权衡。")]:
+        assert not _missing_entities(src, dst), (src, _missing_entities(src, dst))
+    assert "Longformer-large" in _missing_entities(
+        "We evaluate Longformer-large on the QA task.", "我们在问答任务上评估了大号长文档模型。")
+
+
 def test_heading_words_are_not_entities():
     """标题这类短块（没有句末标点；'3.4' 里的小数点不算）每个词都首字母大写，大写不等于专名。"""
     ents = _missing_entities("3.4 Measuring and Preventing Memorization Of Benchmarks",
@@ -582,3 +596,98 @@ def test_translate_sse_t_delta_carries_fidelity_fields(monkeypatch):
     assert settings.translation_fidelity_check is True
     with db.tx() as c:
         c.execute("DELETE FROM translations WHERE paper_id=?", (pid,))
+
+
+# ---- V9 句级对齐（修复四轮）：带字符区间的序列对齐 + 读侧/流式下发 ----
+
+def test_align_dp_spans_are_verbatim_substrings():
+    """pairs 的 src/dst 是原文/译文的逐字子串，区间可直接切片（阅读器高亮用）。"""
+    src = ("Self-attention computes attention in constant memory. FlashAttention "
+           "achieves 2.7x speedup on GPT-2 [3]. It is exact.")
+    dst = "自注意力以常数内存计算注意力。FlashAttention 在 GPT-2 上取得 2.7 倍加速 [3]。它是精确的。"
+    out = align_sentences(src, dst)
+    assert out["method"] == "dp"
+    assert len(out["pairs"]) == 3 and all(p["n_src"] == 1 and p["n_dst"] == 1 for p in out["pairs"])
+    for p in out["pairs"]:
+        assert src[p["src_span"][0]:p["src_span"][1]] == p["src"]
+        assert dst[p["dst_span"][0]:p["dst_span"][1]] == p["dst"]
+    assert out["unmatched_src"] == [] and out["unmatched_dst"] == []
+
+
+def test_align_dp_merges_split_sentence():
+    """译文把一句拆成两句 → 1↔2 并组（区间覆盖两句），不强行 1:1。"""
+    src = "The base model has 65M parameters and was trained for 100k steps. It is exact."
+    dst = "基础模型有 6500 万参数。它训练了 10 万步。它是精确的。"
+    out = align_sentences(src, dst)
+    assert out["n_src"] == 2 and out["n_dst"] == 3
+    assert [(p["n_src"], p["n_dst"]) for p in out["pairs"]] == [(1, 2), (1, 1)]
+    first = out["pairs"][0]
+    assert first["dst_span"][0] == 0 and dst[:first["dst_span"][1]] == first["dst"]
+    assert out["unmatched_src"] == [] and out["unmatched_dst"] == []
+
+
+def test_align_dp_skips_untranslated_middle_sentence():
+    """中间一句漏译 → 该句留空，其余各归其位，不错位（旧实现按序号贪心会把后半段全部错配）。"""
+    src = ("The encoder has 6 layers. The decoder was removed entirely. "
+           "Training took 3.5 days on 8 GPUs.")
+    dst = "编码器有 6 层。训练在 8 块 GPU 上进行了 3.5 天。"
+    out = align_sentences(src, dst)
+    assert [p["src"] for p in out["pairs"]] == ["The encoder has 6 layers.",
+                                                "Training took 3.5 days on 8 GPUs."]
+    assert [p["dst"] for p in out["pairs"]] == ["编码器有 6 层。", "训练在 8 块 GPU 上进行了 3.5 天。"]
+    assert out["unmatched_src"] == ["The decoder was removed entirely."]
+
+
+def test_align_dp_tie_break_aligns_from_start():
+    """等长、无锚点时「留空首句」与「留空末句」代价相同：从头对齐，留空留给靠后的句。"""
+    out = align_sentences("第一句。第二句。第三句。", "First sentence. Second sentence.")
+    assert out["unmatched_src"] == ["第三句。"] and out["unmatched_src_spans"] == [[8, 12]]
+    assert [p["src"] for p in out["pairs"]] == ["第一句。", "第二句。"]
+
+
+def test_alignment_from_row_and_cached_view(monkeypatch):
+    """缓存行的 alignment_json → 读侧 alignment；旧行/空值为 None；兼容 sqlite3.Row 与 dict。"""
+    import json as _json
+
+    from app import db, translate
+    db.init_db()
+    al = {"pairs": [{"src": "a", "dst": "b", "confidence": 1.0, "src_span": [0, 1],
+                     "dst_span": [0, 1]}], "unmatched_src": [], "unmatched_dst": [],
+          "n_src": 1, "n_dst": 1}
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id IN ('p_al','p_al_old')")
+        c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
+                  "fidelity_json,fidelity_ok,alignment_json,created_at) VALUES("
+                  "'p_al','b1','zh|academic','译文','h',1,NULL,NULL,?,0)",
+                  (_json.dumps(al, ensure_ascii=False),))
+        c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
+                  "created_at) VALUES('p_al_old','b1','zh|academic','旧译文','h',1,0)")
+    row = db.query("SELECT block_id, alignment_json FROM translations WHERE paper_id='p_al'")[0]
+    assert translate._alignment_from_row(row)["pairs"][0]["dst"] == "b"     # sqlite3.Row
+    assert translate._alignment_from_row(dict(row))["n_src"] == 1          # dict
+    assert translate._alignment_from_row({"alignment_json": None}) is None
+    assert translate.cached_translations("p_al", "zh", "academic")["b1"]["alignment"]["n_src"] == 1
+    assert translate.cached_translations("p_al_old", "zh", "academic")["b1"]["alignment"] is None
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id IN ('p_al','p_al_old')")
+
+
+def test_translate_blocks_on_alignment_callback_fresh_and_cached(monkeypatch):
+    """on_alignment 旁路回调：新译块拿到对齐结果；缓存命中从库里读回同一结果。"""
+    from app import db, translate
+    db.init_db()
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id='p_o2b'")
+    docir = {"blocks": [{"id": "b1", "type": "paragraph",
+                         "text": "The model has 110M parameters. It is exact.", "page": 0,
+                         "section_path": "1"}]}
+    monkeypatch.setattr(translate, "load_blocks", lambda pid: docir)
+    monkeypatch.setattr(translate, "_llm_translate", lambda *a, **k: "该模型有 110M 参数。它是精确的。")
+    got: list[tuple[str, dict | None]] = []
+    translate.translate_blocks("p_o2b", ["b1"], on_alignment=lambda bid, a: got.append((bid, a)))
+    assert len(got) == 1 and got[0][0] == "b1" and got[0][1]["n_src"] == 2
+    got2: list[tuple[str, dict | None]] = []
+    translate.translate_blocks("p_o2b", ["b1"], on_alignment=lambda bid, a: got2.append((bid, a)))
+    assert got2[0][1] and got2[0][1]["pairs"] == got[0][1]["pairs"]   # 缓存命中回放同一对齐
+    with db.tx() as c:
+        c.execute("DELETE FROM translations WHERE paper_id='p_o2b'")

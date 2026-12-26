@@ -18,10 +18,13 @@ claim 最终三态：supported（绿）/ needs_check（黄，数值或引文待�
 from __future__ import annotations
 
 import difflib
+import itertools
 import json
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from typing import NamedTuple
 
 from ..config import settings
 from ..llm import client as llm
@@ -93,14 +96,191 @@ def extract_claims_numbers(claim_text: str) -> list[str]:
     return list(dict.fromkeys(_norm(f) for f in found if _norm(f)))
 
 
+# ---------- P3 本地对齐 2.0（性能优化方针 · 修复四轮） ----------
+# 探针归因（docs/acceptance/vfix-round4-20261225/p3_probe_v1/align_probe.jsonl，59 条残余）：按句
+# 窗口一条都修不了；93% 的残余出自「一条论断挂多个出处」——模型把几处原文（常跨证据）用省略号
+# 拼成一句引文，或一句引文只来自其中一个出处，其余出处必然对不上。配套改动：论断拆解改成按
+# 出处各要一句引文（prompts/claims.yaml 2.2.0 的 quotes[E#]）。这里补三条零 API 的本地修复，
+# 产物一律是**本证据原文的逐字片段**（是把拼接/近似引文矫正回原文引文，不是放宽校验）：
+#   a. 拼接拆分（stitch）：按省略号拆片段，各片段在本证据里逐字定位（≥85%），按原文顺序以「 … 」相连；
+#   b. 主体片段（core）：引文在本证据里最长的一段连续公共片段（容忍断词、连字符、引号变体这类小间隙）。
+#      多出处论断的每个出处只需承载引文的一部分（≥1/3 且 ≥30 字，其余部分在别的出处）；
+#      单出处论断须 ≥75%（与 v1 按句窗口同口径）且保留引文的全部数字/实体；
+#   c. 跨证据重指向（repoint）：引文逐字来自同篇**另一条**证据、且它不是本论断已有的出处（编号写错）。
+_CORE_MIN_MULTI = 0.34     # 多出处：主体片段至少占引文的比例
+_CORE_MIN_SINGLE = 0.75    # 单出处：主体片段至少占引文的比例
+_CORE_MIN_CHARS = 30       # 主体片段最短长度（归一化字符）
+_CORE_FILL_MIN = 0.90      # 主体片段 ↔ 引文：片段至少 90% 被引文覆盖（没顺手多带原文）
+_MIN_BLOCK = 3             # 并簇只认 ≥3 字符的公共块（1~2 字符的偶然相同是噪声，不能拿来越过无关文本）
+_PIECE_MIN = 0.85          # 拼接拆分：单个片段在本证据里的最低占比
+_GAP_Q, _GAP_T = 12, 24    # 同簇相邻公共块在引文 / 证据里的最大间隙（归一化字符）
+_ALIGN_REPOINT_MIN = 0.85  # 跨证据重指向：另一条证据的最低覆盖率
+_ALIGN_REPOINT_MARGIN = 0.05   # 最佳与次佳的最低差（唯一命中才改指向）
+_FW_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_ASCII_WORD = re.compile(r"[A-Za-z0-9]")
+_ELLIPSIS_SPLIT = re.compile(r"\s*(?:…+|\.{3,}|\[\s*(?:…+|\.{3,}|……)\s*\])\s*")
+
+
+def _norm_map(text: str) -> tuple[str, list[int]]:
+    """与 _norm 等价的归一化，同时给出每个归一化字符在原文里的下标（定位→原文切片用）。"""
+    chars: list[str] = []
+    idx: list[int] = []
+    for i, ch in enumerate(str(text or "")):
+        ch2 = ch.translate(_FW_DIGITS)
+        if ch2 == "," or ch2.isspace():
+            continue
+        low = ch2.lower()
+        chars.append(low if len(low) == 1 else ch2)   # 个别字符小写会展开成多个，保持原样防错位
+        idx.append(i)
+    return "".join(chars), idx
+
+
+def _numbers_kept(quote: str, replacement: str) -> bool:
+    """替换后的引文必须保留原引文的全部数字/实体——数值不一致不能被「对齐掉」。"""
+    return set(extract_claims_numbers(quote)) <= set(extract_claims_numbers(replacement))
+
+
+class _Span(NamedTuple):
+    """主体片段：text=证据原文逐字切片；matched/n=簇覆盖的归一化字符数 / 引文归一化长度；
+    t0/t1=簇在证据归一化文本里的起止；q0/q1=簇在引文归一化文本里的起止；qn=引文归一化文本。"""
+    text: str
+    matched: int
+    n: int
+    t0: int
+    t1: int
+    q0: int
+    q1: int
+    qn: str
+
+    @property
+    def share(self) -> float:
+        return self.matched / self.n
+
+
+def _core_span(quote: str, ev_text: str) -> _Span | None:
+    """引文在本证据里的主体片段：归一化后把「双向间隙都小」的公共块并成一簇，取最大簇。
+
+    没有公共块返回 None。切片只在「切在 ASCII 词中间」时外扩到词边界（中日文没有词间空白，
+    不按空白外扩——否则会把整段顺带进来）。"""
+    qn, _ = _norm_map(quote)
+    tn, tmap = _norm_map(ev_text)
+    if len(qn) < 8 or len(tn) < 8:
+        return None
+    best: list[int] | None = None     # [matched, q_start, q_end, t_start, t_end]
+    cur: list[int] | None = None
+    for b in difflib.SequenceMatcher(None, qn, tn, autojunk=False).get_matching_blocks():
+        if b.size < _MIN_BLOCK:
+            continue
+        if cur is not None and b.a - cur[2] <= _GAP_Q and b.b - cur[4] <= _GAP_T:
+            cur[0] += b.size
+            cur[2] = b.a + b.size
+            cur[4] = b.b + b.size
+        else:
+            cur = [b.size, b.a, b.a + b.size, b.b, b.b + b.size]
+        if best is None or cur[0] > best[0]:
+            best = list(cur)
+    if best is None:
+        return None
+    matched, q0, q1, t0, t1 = best
+    s0, e0 = tmap[t0], tmap[t1 - 1] + 1
+    while s0 > 0 and _ASCII_WORD.match(ev_text[s0]) and _ASCII_WORD.match(ev_text[s0 - 1]):
+        s0 -= 1
+    while e0 < len(ev_text) and _ASCII_WORD.match(ev_text[e0 - 1]) and _ASCII_WORD.match(ev_text[e0]):
+        e0 += 1
+    return _Span(ev_text[s0:e0], matched, len(qn), t0, t1, q0, q1, qn)
+
+
+def _span_numbers_kept(span: _Span) -> bool:
+    """簇对应的那段引文里的数字/实体必须都出现在主体片段里——被小间隙「桥」过去的数值差异
+    （如 300,000 对 100,000）不能被对齐掉；簇外的数字可能在别的出处，不要求。"""
+    return set(extract_claims_numbers(span.qn[span.q0:span.q1])) <= set(
+        extract_claims_numbers(span.text))
+
+
+def _stitch_spans(quote: str, ev_text: str) -> str | None:
+    """省略号拼接的引文（A…B…C）：各片段分别在本证据里逐字定位，按原文顺序以「 … 」拼回。
+    任一片段对不上、或两个片段落到同一段原文（近似句误配，如 encoder / decoder 句式相同）
+    就整体放弃（不硬凑）。"""
+    parts = [p for p in _ELLIPSIS_SPLIT.split(quote) if p and p.strip()]
+    if not 2 <= len(parts) <= 4:
+        return None
+    hits: list[_Span] = []
+    for p in parts:
+        hit = _core_span(p, ev_text)
+        if not hit or hit.matched < 8 or hit.share < _PIECE_MIN or not _numbers_kept(p, hit.text):
+            return None
+        hits.append(hit)
+    hits.sort(key=lambda h: h.t0)
+    if any(later.t0 < earlier.t1 for earlier, later in itertools.pairwise(hits)):
+        return None
+    return " … ".join(h.text.strip() for h in hits)
+
+
+def _repoint_target(s: dict, claim: dict, eid_map: dict[int, dict]) -> int | None:
+    """跨证据重指向：引文在同一篇论文的另一条证据里唯一最佳地逐字命中，且那条证据不是本论断
+    已有的出处（已是出处 = 一句引文被复制到多个出处，归主体片段处理）→ 返回其编号。"""
+    quote = str(s.get("quote") or "")
+    eid = str(s.get("eid", ""))
+    idx = int(eid[1:]) if eid[1:].isdigit() else None
+    if idx is None or len(quote) < 8:
+        return None
+    cited = {int(str(x.get("eid", ""))[1:]) for x in claim.get("support", [])
+             if str(x.get("eid", ""))[1:].isdigit()}
+    paper = (eid_map.get(idx) or {}).get("paper_id")
+    scored = sorted(
+        [(quote_coverage(quote, _effective_text(h)), i) for i, h in eid_map.items()
+         if i not in cited and (paper is None or h.get("paper_id") == paper)],
+        reverse=True)
+    if not scored or scored[0][0] < _ALIGN_REPOINT_MIN:
+        return None
+    if len(scored) > 1 and scored[0][0] - scored[1][0] < _ALIGN_REPOINT_MARGIN:
+        return None
+    return scored[0][1]
+
+
+def _bump(stats: dict | None, key: str) -> None:
+    if stats is not None:
+        stats[key] = stats.get(key, 0) + 1
+
+
+# 探针（仅评测用）：设了 SCHOLAR_QUOTE_ALIGN_DEBUG=<jsonl 路径> 才写——逐条记录初始没过线的
+# 引文及其在各步的去向，用来归因「本地修不了、只能交给模型重抽」的残余长什么样。
+_ALIGN_DEBUG = os.environ.get("SCHOLAR_QUOTE_ALIGN_DEBUG", "")
+
+
+def _debug_align(row: dict) -> None:
+    if not _ALIGN_DEBUG:
+        return
+    try:
+        with open(_ALIGN_DEBUG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def _probe_fixed(probe: dict | None, new_quote: str, cov: float, **extra) -> None:
+    """探针：记录一条「本地就地修好」的行。probe 为 None（未开探针）时零开销——
+    展开必须在守卫之后，`{**None}` 会把整条回答链路炸成 graph_error。"""
+    if probe is None:
+        return
+    _debug_align({**probe, **extra, "new_quote": new_quote[:600], "fixed_cov": cov})
+
 # ---------- L2 引文子串 ----------
+
+def _effective_text(h: dict) -> str:
+    """证据块参与 L2 比对的文本：表格 chunk 剥掉合成前缀（[表格 t…]/上文：行）——
+    quote 若来自表体，覆盖率会被前缀稀释。"""
+    text = str(h.get("text") or "")
+    if text.lstrip().startswith("[表格"):
+        from ..parsing.tables import strip_table_prefix
+        return strip_table_prefix(text)
+    return text
+
 
 def _support_evidence_text(s: dict, eid_map: dict[int, dict]) -> str:
     """单个 support 引用的证据文本（按 s.eid 精确对位——quote 必须来自它引用的那条）。
-
-    V7：表格 chunk 的文本带合成前缀（[表格 t…]/上文：行），quote 若来自表体则
-    覆盖率会被前缀稀释——剥离后再算覆盖；support 自带 cell_text（compare 格级）
-    时优先按 cell 文本校验（cell 级 L2）。"""
+    support 自带 cell_text（compare 格级）时优先按 cell 文本校验（cell 级 L2）。"""
     eid = str(s.get("eid", ""))
     idx = int(eid[1:]) if eid[1:].isdigit() else None
     if idx is None or idx not in eid_map:
@@ -108,11 +288,7 @@ def _support_evidence_text(s: dict, eid_map: dict[int, dict]) -> str:
     cell_text = str(s.get("cell_text") or "")
     if cell_text:
         return cell_text
-    text = eid_map[idx].get("text", "")
-    if text.lstrip().startswith("[表格"):
-        from ..parsing.tables import strip_table_prefix
-        return strip_table_prefix(text)
-    return text
+    return _effective_text(eid_map[idx])
 
 
 def _rescore_claim_quotes(c: dict, eid_map: dict[int, dict]) -> None:
@@ -127,14 +303,67 @@ def _rescore_claim_quotes(c: dict, eid_map: dict[int, dict]) -> None:
     c["quote_coverage"] = round(min_cov, 3)
 
 
-def _local_align_pass(claims: list[dict], eid_map: dict[int, dict]) -> None:
+def _cjk_ratio(text: str) -> float:
+    """CJK 字符占比（探针用：判断引文是不是被译成了中文）。"""
+    t = str(text or "")
+    return round(len(_CJK_RE.findall(t)) / max(len(t), 1), 3) if t else 0.0
+
+
+def _fix_support(claim: dict, s: dict, old: float, ev_text: str, eid_map: dict[int, dict],
+                 v2: bool, allow_repoint: bool = True) -> tuple[str, str, float, int | None] | None:
+    """就地修一条没过线的 support：返回 (去向, 修后引文, 修后覆盖率, 重指向的证据编号)。
+
+    顺序：① 按句窗口（v1）→ ② 拼接拆分 → ③ 主体片段 → ④ 跨证据重指向（后三步是 v2）。
+    修后引文一律是证据原文的逐字片段，覆盖率由 quote_coverage 如实重算；修不了返回 None。
+    v1 沿用旧口径「覆盖率变好即采用」；v2 三步只在修后达到过线覆盖率时采用（不产半成品）。"""
+    quote = s.get("quote", "") or ""
+    multi = len(claim.get("support", [])) > 1
+
+    def _better(how: str, new_quote: str, cov: float, tgt: int | None = None
+                ) -> tuple[str, str, float, int | None] | None:
+        cov = round(cov, 3)
+        ok = cov > old if how == "trim" else cov >= QUOTE_COVERAGE_MIN
+        return (how, new_quote, cov, tgt) if new_quote and ok else None
+
+    trimmed = trim_quote_to_evidence(quote, ev_text)
+    if trimmed:
+        fixed = _better("trim", trimmed, quote_coverage(trimmed, ev_text))
+        if fixed:
+            return fixed
+    if not v2:
+        return None
+    stitched = _stitch_spans(quote, ev_text)
+    if stitched:
+        fixed = _better("stitch", stitched, quote_coverage(stitched, ev_text))
+        if fixed:
+            return fixed
+    hit = _core_span(quote, ev_text)
+    if hit:
+        # 多出处：每个出处只需承载引文的一部分（≥1/3 且 ≥30 字）；单出处：≥75% 且保留全部数字/实体
+        ok = (hit.share >= (_CORE_MIN_MULTI if multi else _CORE_MIN_SINGLE)
+              and hit.matched >= _CORE_MIN_CHARS and _span_numbers_kept(hit)
+              and quote_coverage(hit.text, quote) >= _CORE_FILL_MIN
+              and (multi or _numbers_kept(quote, hit.text)))
+        fixed = _better("core", hit.text, quote_coverage(hit.text, ev_text)) if ok else None
+        if fixed:
+            return fixed
+    tgt = _repoint_target(s, claim, eid_map) if allow_repoint else None
+    if tgt is not None:
+        fixed = _better("repoint", quote, quote_coverage(quote, _effective_text(eid_map[tgt])), tgt)
+        if fixed:
+            return fixed
+    return None
+
+
+def _local_align_pass(claims: list[dict], eid_map: dict[int, dict],
+                      stats: dict | None = None) -> None:
     """L2 本地对齐（零 API 成本，P3 提前到最前）：逐 support 初算覆盖率后，对未达标者
-    在证据原文里做连续片段对齐（trim_quote_to_evidence，≥0.90 匹配），引文仍为逐字子串。
+    在证据原文里就地矫正（_fix_support），引文仍为逐字片段。
 
     P3（性能优化方针 12-23）核心顺序修正：旧实现「先跑 2 轮 LLM 重抽、最后才 trim」，
     把便宜的本地对齐放在昂贵调用之后 → 重抽触发率 89%。改成本地对齐先行，能就地修的
-    转述型失配根本不进重抽，残余才交模型。
-    """
+    根本不进重抽，残余才交模型。stats 逐 support 记各步去向（进 verify 计时卡）。"""
+    v2 = settings.quote_local_align_v2
     for c in claims:
         if not c.get("support"):
             continue  # 无出处论断（unsupported）不做 L2 quote 校验
@@ -148,14 +377,42 @@ def _local_align_pass(claims: list[dict], eid_map: dict[int, dict]) -> None:
             if covs and k < len(covs) and covs[k] >= QUOTE_COVERAGE_MIN:
                 continue
             ev_text = _support_evidence_text(s, eid_map)
-            trimmed = trim_quote_to_evidence(s.get("quote", "") or "", ev_text)
-            if not trimmed:
-                continue
-            cov = round(quote_coverage(trimmed, ev_text), 3)
-            if cov > (covs[k] if k < len(covs) else 0.0):
-                s["quote"] = trimmed
+            quote = s.get("quote", "") or ""
+            old = covs[k] if k < len(covs) else 0.0
+            old_eid = s.get("eid")
+            probe = None
+            if _ALIGN_DEBUG:
+                oi = int(str(old_eid or "")[1:]) if str(old_eid or "")[1:].isdigit() else None
+                probe = {"quote": quote, "eid": old_eid, "initial_cov": old,
+                         "kind": (eid_map.get(oi) or {}).get("kind"), "n_support": len(c["support"]),
+                         "ev_len": len(ev_text), "ev_lang": _cjk_ratio(ev_text),
+                         "quote_lang": _cjk_ratio(quote), "claim": str(c.get("text") or "")[:300],
+                         "ev_text": ev_text[:3000]}
+            fixed = _fix_support(c, s, old, ev_text, eid_map, v2)
+            if fixed:
+                how, new_quote, cov, tgt = fixed
+                s["quote"] = new_quote
+                if tgt is not None:          # 跨证据重指向：出处信息跟着换到真正含引文的那条
+                    h = eid_map[tgt]
+                    s["eid"] = f"E{tgt}"
+                    s["page"] = h.get("page", 0) + 1
+                    s["section_path"] = h.get("section_path")
+                    s["chunk_id"] = h.get("chunk_id")
                 if k < len(covs):
                     covs[k] = cov
+                _bump(stats, f"align_{how}")
+                _probe_fixed(probe, new_quote, cov, fixed_by=how,
+                             **({"to_eid": f"E{tgt}"} if tgt is not None else {}))
+                continue
+            # 本地修不了 → 留给模型重抽
+            _bump(stats, "align_residual")
+            if probe is not None:
+                others = [(quote_coverage(quote, _effective_text(h)), i)
+                          for i, h in eid_map.items() if f"E{i}" != old_eid]
+                best_other = max(others) if others else None
+                _debug_align({**probe, "fixed_by": "residual", "n_ev": len(eid_map),
+                              "best_other_cov": round(best_other[0], 3) if best_other else None,
+                              "best_other_eid": f"E{best_other[1]}" if best_other else None})
         _rescore_claim_quotes(c, eid_map)
 
 
@@ -188,25 +445,26 @@ def _reextract_pass(claims: list[dict], eid_map: dict[int, dict]) -> bool:
             _rescore_claim_quotes(c, eid_map)
         if not applied:
             break
-    # 重抽产物若仍非逐字子串，最后再本地 trim 一轮（转述型失配的兜底矫正）
+    # 重抽产物若仍非逐字子串，最后再本地矫正一轮（v1 按句窗口 + v2 拼接/主体片段；
+    # 不做跨证据重指向——重抽本来就是冲着这个 E# 要的）
     for c in claims:
         if not c.get("support") or c.get("quote_status") == "verified":
             continue
         covs = c.get("quote_coverages") or []
         changed = False
         for k, s in enumerate(c["support"]):
-            if covs and k < len(covs) and covs[k] >= QUOTE_COVERAGE_MIN:
+            old = covs[k] if k < len(covs) else 0.0
+            if old >= QUOTE_COVERAGE_MIN:
                 continue
-            ev_text = _support_evidence_text(s, eid_map)
-            trimmed = trim_quote_to_evidence(s.get("quote", "") or "", ev_text)
-            if not trimmed:
+            fixed = _fix_support(c, s, old, _support_evidence_text(s, eid_map), eid_map,
+                                 v2=True, allow_repoint=False)
+            if not fixed:
                 continue
-            cov = round(quote_coverage(trimmed, ev_text), 3)
-            if cov > (covs[k] if k < len(covs) else 0.0):
-                s["quote"] = trimmed
-                if k < len(covs):
-                    covs[k] = cov
-                changed = True
+            _how, new_quote, cov, _tgt = fixed
+            s["quote"] = new_quote
+            if k < len(covs):
+                covs[k] = cov
+            changed = True
         if changed:
             _rescore_claim_quotes(c, eid_map)
     return triggered
@@ -301,13 +559,21 @@ def check_numbers(claims: list[dict], eid_map: dict[int, dict]) -> tuple[list[di
 _ABSENCE_CLAIM = re.compile(
     r"未检索到|未涉及|未提及|未找到|未提供|未报告|没有报告|未给出|not report|"
     r"no reported|not mention|did not|doesn't report|未明确给出|无法找到|暂未")
+# 缺失声明的展开句（修复四轮收口）：对侧没有这一维度的证据时，模型在「未涉及〈X〉」后面会接一句
+# 「给定的证据片段仅围绕 A、B、C 展开」——这是对证据范围的如实说明，judge 判 no 只是因为排他性
+# 陈述没法由证据文本本身证明；它不是编造的论文内容。只认「证据 / 片段 / 文档 … 仅（只）围绕 /
+# 说明 / 涉及 …」这一种句式。真跑对照：compare 三题 52 条论断里 8 条 unsupported，全是这一句式。
+_ABSENCE_SCOPE = re.compile(
+    r"(?:证据|片段|文档|材料|资料)[^。；;]{0,20}(?:仅|只)(?:围绕|说明|涉及|讨论|包含|给出|介绍|描述|提及)")
 
 
 def _mark_absence_claims(claims: list[dict]) -> int:
-    """judge 判 no 且声明文本即缺失声明 → status=absent（诚实负向发现）。"""
+    """judge 判 no 且声明文本是缺失声明（或其对证据范围的展开句）→ status=absent（诚实负向发现）。"""
     n = 0
     for c in claims:
-        if c.get("status") == "unsupported" and _ABSENCE_CLAIM.search(c.get("text", "")):
+        text = c.get("text", "")
+        if c.get("status") == "unsupported" and (_ABSENCE_CLAIM.search(text)
+                                                 or _ABSENCE_SCOPE.search(text)):
             c["status"] = "absent"
             n += 1
     return n
@@ -417,9 +683,13 @@ def verify_claims(claims: list[dict], eid_map: dict[int, dict],
 
     # L2 本地对齐（便宜、零成本，先行）
     t_local = _clock()
-    _local_align_pass(claims, eid_map)
+    align_stats: dict[str, int] = {}
+    _local_align_pass(claims, eid_map, align_stats)
     if timings is not None:
         timings["l2_local"] = int((_clock() - t_local) * 1000)
+        # 本地对齐去向（逐 support）：trim 按句窗口 / window 字符窗口 / repoint 跨证据
+        # 重指向 / residual 本地修不了（= 进模型重抽的候选）
+        timings.update({f"align_{k}": v for k, v in align_stats.items()})
 
     # L3 数值/实体（纯规则，无 LLM）——须在 L4 之前跑（judge 读 status）
     t_num = _clock()

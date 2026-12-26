@@ -1,0 +1,341 @@
+{
+ "time": "2026-12-26 00:38:42",
+ "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_relations.json",
+ "label_source": "模型标注（非人工）。contradicts/replicates/none 共 27 条复用 goldset_conflicts.json 的双评种子（模型标注双评 raw_agreement=1.0，如实注明非人工）；supports/extends 及部分 none 负例为 GLM 模型构建的合成对（单标注、无人工复核、无第二标注员——不冒充双评）。仅作规则档回归基线与 LLM 档评测输入，不能替代方案 V2 要求的人工金标验收。",
+ "n": 48,
+ "relation_counts": {
+  "contradicts": 12,
+  "replicates": 5,
+  "none": 19,
+  "supports": 7,
+  "extends": 5
+ },
+ "rule": {
+  "per_relation": {
+   "supports": {
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833,
+    "tp": 5,
+    "fp": 0,
+    "fn": 2,
+    "n_gold": 7,
+    "n_pred": 5
+   },
+   "extends": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "n_gold": 5,
+    "n_pred": 5
+   },
+   "contradicts": {
+    "precision": 0.917,
+    "recall": 0.917,
+    "f1": 0.917,
+    "tp": 11,
+    "fp": 1,
+    "fn": 1,
+    "n_gold": 12,
+    "n_pred": 12
+   },
+   "replicates": {
+    "precision": 1.0,
+    "recall": 0.4,
+    "f1": 0.571,
+    "tp": 2,
+    "fp": 0,
+    "fn": 3,
+    "n_gold": 5,
+    "n_pred": 2
+   },
+   "none": {
+    "precision": 0.792,
+    "recall": 1.0,
+    "f1": 0.884,
+    "tp": 19,
+    "fp": 5,
+    "fn": 0,
+    "n_gold": 19,
+    "n_pred": 24
+   }
+  },
+  "macro_f1": 0.841,
+  "accuracy": 0.875,
+  "pred_distribution": {
+   "contradicts": 12,
+   "none": 24,
+   "replicates": 2,
+   "supports": 5,
+   "extends": 5
+  },
+  "confusions": [
+   {
+    "gold": "replicates",
+    "pred": "none",
+    "n": 3,
+    "ids": [
+     "gr013",
+     "gr014",
+     "gr015"
+    ]
+   },
+   {
+    "gold": "contradicts",
+    "pred": "none",
+    "n": 1,
+    "ids": [
+     "gr010"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "none",
+    "n": 1,
+    "ids": [
+     "gr038"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "contradicts",
+    "n": 1,
+    "ids": [
+     "gr039"
+    ]
+   }
+  ],
+  "judge_seconds": 0.0096
+ },
+ "llm": {
+  "per_relation": {
+   "supports": {
+    "precision": 0.857,
+    "recall": 0.857,
+    "f1": 0.857,
+    "tp": 6,
+    "fp": 1,
+    "fn": 1,
+    "n_gold": 7,
+    "n_pred": 7
+   },
+   "extends": {
+    "precision": 0.714,
+    "recall": 1.0,
+    "f1": 0.833,
+    "tp": 5,
+    "fp": 2,
+    "fn": 0,
+    "n_gold": 5,
+    "n_pred": 7
+   },
+   "contradicts": {
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1": 0.889,
+    "tp": 12,
+    "fp": 3,
+    "fn": 0,
+    "n_gold": 12,
+    "n_pred": 15
+   },
+   "replicates": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "n_gold": 5,
+    "n_pred": 5
+   },
+   "none": {
+    "precision": 1.0,
+    "recall": 0.737,
+    "f1": 0.849,
+    "tp": 14,
+    "fp": 0,
+    "fn": 5,
+    "n_gold": 19,
+    "n_pred": 14
+   }
+  },
+  "macro_f1": 0.886,
+  "accuracy": 0.875,
+  "pred_distribution": {
+   "contradicts": 15,
+   "replicates": 5,
+   "none": 14,
+   "supports": 7,
+   "extends": 7
+  },
+  "confusions": [
+   {
+    "gold": "none",
+    "pred": "contradicts",
+    "n": 2,
+    "ids": [
+     "gr026",
+     "gr046"
+    ]
+   },
+   {
+    "gold": "none",
+    "pred": "extends",
+    "n": 2,
+    "ids": [
+     "gr047",
+     "gr048"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "contradicts",
+    "n": 1,
+    "ids": [
+     "gr039"
+    ]
+   },
+   {
+    "gold": "none",
+    "pred": "supports",
+    "n": 1,
+    "ids": [
+     "gr045"
+    ]
+   }
+  ],
+  "requested": true,
+  "gate_on": true,
+  "candidate_pairs_rule_none": 24,
+  "llm_verdicts": 24,
+  "llm_calls_note": "批量调用（每批 ≤20 对）判定 24/24 个候选对，未返回的对 = LLM 不可用/解析失败/非法值，按 None 回退",
+  "judge_seconds": 10.5453,
+  "verdicts_detail": [
+   {
+    "id": "gr010",
+    "relation": "contradicts",
+    "reason": "同主体同指标准确率数值不一致，71%与65%存在冲突"
+   },
+   {
+    "id": "gr013",
+    "relation": "replicates",
+    "reason": "同主体同指标同数值，仅表述语序不同，为结论改述"
+   },
+   {
+    "id": "gr014",
+    "relation": "replicates",
+    "reason": "同主体同指标同数值，仅表述语序不同，为结论改述"
+   },
+   {
+    "id": "gr015",
+    "relation": "replicates",
+    "reason": "同主体同指标同数值，仅表述语序不同，为结论改述"
+   },
+   {
+    "id": "gr016",
+    "relation": "none",
+    "reason": "同主体同策略但embedding size取值不同，无对应关系"
+   },
+   {
+    "id": "gr017",
+    "relation": "none",
+    "reason": "主体为不同规模BERT，层数指标不同，无对应关系"
+   },
+   {
+    "id": "gr018",
+    "relation": "none",
+    "reason": "同主体但指标不同，分别为编码器层数与参数量，无对应关系"
+   },
+   {
+    "id": "gr019",
+    "relation": "none",
+    "reason": "主体为不同规模Transformer模型，训练步数指标不同，无对应关系"
+   },
+   {
+    "id": "gr020",
+    "relation": "none",
+    "reason": "主体为不同规模Transformer模型，训练时长指标不同，无对应关系"
+   },
+   {
+    "id": "gr021",
+    "relation": "none",
+    "reason": "同主体同指标但版本不同，准确率数值差异无对应关系"
+   },
+   {
+    "id": "gr022",
+    "relation": "none",
+    "reason": "同主体同指标但权重版本不同，准确率数值差异无对应关系"
+   },
+   {
+    "id": "gr023",
+    "relation": "none",
+    "reason": "同主体但batch size取值不同，吞吐量指标不同，无对应关系"
+   },
+   {
+    "id": "gr024",
+    "relation": "none",
+    "reason": "同主体同指标但精度格式不同，准确率数值差异无对应关系"
+   },
+   {
+    "id": "gr025",
+    "relation": "none",
+    "reason": "主体为不同模型，同指标数值不同，无对应关系"
+   },
+   {
+    "id": "gr026",
+    "relation": "contradicts",
+    "reason": "同主体同指标下dropout对准确率的影响方向完全相反"
+   },
+   {
+    "id": "gr027",
+    "relation": "none",
+    "reason": "同主体同数据集但指标不同，分别为top-1与top-5准确率"
+   },
+   {
+    "id": "gr028",
+    "relation": "none",
+    "reason": "同主体同策略但embedding size取值不同，无对应关系"
+   },
+   {
+    "id": "gr029",
+    "relation": "none",
+    "reason": "主体为不同对比模型，同任务BLEU分数不同，无对应关系"
+   },
+   {
+    "id": "gr030",
+    "relation": "none",
+    "reason": "同主体同任务但BLEU分数数值不同，无对应关系"
+   },
+   {
+    "id": "gr038",
+    "relation": "supports",
+    "reason": "同主体同指标，77.0%处于76.5%-78.5%区间内，数值互相印证"
+   },
+   {
+    "id": "gr045",
+    "relation": "supports",
+    "reason": "同主体同任务同指标，数值完全一致，仅补充配置说明"
+   },
+   {
+    "id": "gr046",
+    "relation": "contradicts",
+    "reason": "同主体同任务同指标，单模型与集成配置准确率数值不一致"
+   },
+   {
+    "id": "gr047",
+    "relation": "extends",
+    "reason": "同主体同指标，在原ImageNet基础上扩展到CIFAR-100场景"
+   },
+   {
+    "id": "gr048",
+    "relation": "extends",
+    "reason": "同主体同指标，在原7B模型基础上扩展到13B模型场景"
+   }
+  ]
+ },
+ "reading": "规则档：supports/extends 是修复四轮新增的保守档（只接原先判 None 的对），contradicts/replicates 行为与既往冻结口径一致。金标为模型标注/合成对（非人工），且 supports/extends 规则参照这些对设计——数字是回归基线不是无偏验收。已知诚实漏报：supports 里「与…之间」区间、同帧约等（被冻结的 contradicts 契约先判）两对记 FN；replicates 里语序改述三对（difflib<0.90）记 FN——正是 LLM 档的目标场景。"
+}

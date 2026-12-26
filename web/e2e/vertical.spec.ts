@@ -9,6 +9,12 @@
  * 57 真实后端契约（不拦桩，要库内有论文 + LLM 可用，否则如实跳过）：
  *    POST /api/chat 带 eval_run=true → SSE 正常收尾，final 带 artifact_id；
  *    GET /api/artifacts/{id}/manifest 200 且带指纹。
+ * 58 阅读器译文保真「待核对」小标 / 59 V6 写作页（拦桩）。
+ * 60-62（方针 V7/V9/V8，2026-12-25，拦桩，0 次 LLM）：
+ *    60 证据卡来源标签（图注/模型读数/表格/公式/正文）+ 含读数醒目标记 + 表格格子定位行；
+ *    61 阅读器句级悬停/点击联动（alignment 区间 → 组对整组高亮 / 低置信更淡 / 未对齐弱化 /
+ *       无 alignment 静默关闭，且不打扰既有「待核对」小标）；
+ *    62 记忆冲突徽标展开 → 逐条点击跳 /memory?event= 深链（滚动定位 + 约 2s 高亮）。
  */
 import { expect, test, type Route } from "@playwright/test";
 import { readFileSync } from "fs";
@@ -162,9 +168,12 @@ test("57 真实后端：/api/chat 带 eval_run=true → final 带 artifact_id，
 
   // 问题带一个短随机后缀：库是从开发库拷来的，原题可能命中旧答案缓存——缓存里的 final
   // 是 V1 之前存的，没有 artifact_id，验不了这一条
+  // 限流按 X-User-Id / 对端地址分桶（默认 30 次 / 分钟）：前面六十来个用例的聊天请求都在 127.0.0.1
+  // 这一个桶里，轮到这里常常已经被限成 429——直连后端的这一发单独占一个桶（限流本身照常生效）
   const res = await request.post(`${API}/api/chat`, {
     data: { question: `What BLEU score did the big Transformer achieve on EN-FR? (e2e ${Date.now().toString(36)})`,
       paper_ids: [pid], agent: "auto", doc_mode: "paper", eval_run: true },
+    headers: { "X-User-Id": `e2e-manifest-${Date.now().toString(36)}` },
     timeout: 280_000,
   });
   expect(res.status(), await res.text().catch(() => "")).toBe(200);
@@ -296,4 +305,186 @@ test("59 V6 写作页：提纲 → 确认起草 → 每节状态/覆盖 → 导�
     v6.getByRole("button", { name: "导出 MD" }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("draft.md");
+});
+
+/** 60（方针 V7，拦桩）：证据卡来源标签 + 表格格子定位。
+ *  - 表格锚点（source_label=table + cell_row/cell_col/cell_text）→ 卡片出「表格」标签与
+ *    「第 3 行 · 第 2 列：41.0」定位行（0 基行列按人读 +1，与单测口径一致）；
+ *  - 含模型读数（vlm_readout + has_readout）→ 醒目标记 + 方针口径悬停提示；
+ *  - 普通锚点不冒出读数标记与格子行（不假装精确）。 */
+test("60 证据卡来源标签：表格锚点出格子定位；vlm_readout 出含读数标记；普通锚点无新元素", async ({ page }) => {
+  test.setTimeout(120_000);
+  const tableAnchor = {
+    page: 5, section_path: "3 Results", paper_id: "p1", paper_label: "P1",
+    bbox: [0.1, 0.2, 0.6, 0.4], chunk_id: "c1", block_ids: ["b1"],
+    kind: "table", source_label: "table", cell_row: 2, cell_col: 1, cell_text: "41.0",
+  };
+  await page.route("**/api/chat**", routeChat({ anchors: { E1: tableAnchor } }));
+  // 证据卡的标签/格子行不依赖 PDF 画布：拉不到就让 404 快速失败（旧行为本就有失败文案）
+  await page.route("**/api/papers/p1/pdf**", (route) =>
+    route.fulfill({ status: 404, contentType: "text/plain", body: "no pdf in stub" }));
+
+  await page.goto("/chat");
+  await askViaDemoCard(page);
+  await page.locator(".md-body .anchor-chip", { hasText: "[E1]" }).first().click();
+  const modal = page.locator(".ev-modal");
+  await expect(modal).toBeVisible({ timeout: 10_000 });
+  await expect(modal.getByTestId("ev-source-label")).toHaveText("表格");
+  await expect(modal.getByTestId("ev-cell-loc")).toContainText("第 3 行 · 第 2 列：41.0");
+  await expect(modal.getByTestId("ev-readout-mark")).toHaveCount(0);
+
+  // 含模型读数的图块锚点：来源标签「模型读数」+ 醒目标记（title 带方针原文口径）
+  await page.unroute("**/api/chat**");
+  await page.route("**/api/chat**", routeChat({ anchors: { E1: {
+    page: 4, section_path: "2 Method", paper_id: "p1", paper_label: "P1",
+    bbox: [0.1, 0.1, 0.5, 0.4], chunk_id: "c2", block_ids: ["b2"],
+    kind: "figure", source_label: "vlm_readout", has_readout: true,
+  } } }));
+  await page.reload();
+  await askViaDemoCard(page);
+  await page.locator(".md-body .anchor-chip", { hasText: "[E1]" }).first().click();
+  const modal2 = page.locator(".ev-modal");
+  await expect(modal2).toBeVisible({ timeout: 10_000 });
+  await expect(modal2.getByTestId("ev-source-label")).toHaveText("模型读数");
+  const mark = modal2.getByTestId("ev-readout-mark");
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute("title", /含模型读数：数值由模型从图上读出/);
+  await expect(modal2.getByTestId("ev-cell-loc")).toHaveCount(0);   // 非表格锚点不出格子行
+});
+
+/** 61（方针 V9，拦桩 docir + 带 alignment 的译文）：双语视图句级悬停/点击联动。
+ *  悬停原文句 → 组对译文句整组高亮（反之亦然）；置信度 <0.5 更淡；未对齐句悬停弱化；
+ *  无 alignment 的旧行不冒句段（静默关闭），且不打扰既有「待核对」小标。 */
+test("61 阅读器句级联动：悬停组对高亮、低置信更淡、未对齐弱化、旧行静默关闭", async ({ page }) => {
+  test.setTimeout(120_000);
+  const pid = "p_v9_demo";
+  const s1 = "The model has 110M parameters.";
+  const s2 = " It was trained on 8 GPUs.";
+  const d1 = "该模型有110M参数。";
+  const d2 = "它在8块GPU上训练。";
+  const outline = {
+    meta: { title: "V9 对齐演示论文", arxiv_id: "", page_count: 1, parse_engine: "pymupdf" },
+    toc: [{ level: 1, title: "Intro", page: 0 }],
+    references: [], figures: [], pages: [0], block_count: 4, tables_count: 0,
+  };
+  const pageData = { blocks: [
+    { id: "b1", type: "paragraph", text: s1 + s2, page: 0, bbox: [], section_path: "1 Intro" },
+    { id: "b2", type: "paragraph", text: "Orphan sentence here.", page: 0, bbox: [], section_path: "1 Intro" },
+    { id: "b3", type: "paragraph", text: "Low confidence pair.", page: 0, bbox: [], section_path: "1 Intro" },
+    { id: "b4", type: "paragraph", text: "No alignment block.", page: 0, bbox: [], section_path: "1 Intro" },
+  ], tables: [], figures: [] };
+  const pair = (src: string, dst: string, sSpan: [number, number], dSpan: [number, number],
+    confidence: number) => ({
+    src, dst, confidence, src_span: sSpan, dst_span: dSpan, n_src: 1, n_dst: 1 });
+  const translations = { blocks: {
+    b1: { text: d1 + d2, format_ok: true,
+      fidelity_ok: false,  // 与句级联动共存：小标必须照常出现
+      fidelity_warnings: [{ code: "number_missing", detail: "8（源出现 1 次）", severity: "high" }],
+      alignment: {
+        pairs: [
+          pair(s1, d1, [0, s1.length], [0, d1.length], 0.9),
+          pair(s2, d2, [s1.length, s1.length + s2.length], [d1.length, d1.length + d2.length], 0.3),
+        ],
+        unmatched_src: [], unmatched_dst: [],
+        unmatched_src_spans: [], unmatched_dst_spans: [],
+        n_src: 2, n_dst: 2, method: "dp",
+      } },
+    b2: { text: "没有对齐的句子。", format_ok: true, alignment: {
+      pairs: [],
+      unmatched_src: ["Orphan sentence here."], unmatched_dst: ["没有对齐的句子。"],
+      unmatched_src_spans: [[0, "Orphan sentence here.".length]],
+      unmatched_dst_spans: [[0, "没有对齐的句子。".length]],
+      n_src: 1, n_dst: 1, method: "dp",
+    } },
+    b3: { text: "低置信配对。", format_ok: true, alignment: {
+      pairs: [pair("Low confidence pair.", "低置信配对。", [0, 21], [0, 6], 0.3)],
+      unmatched_src: [], unmatched_dst: [], unmatched_src_spans: [], unmatched_dst_spans: [],
+      n_src: 1, n_dst: 1, method: "dp",
+    } },
+    // b4 不带 alignment 键（旧行/开关关口径）→ 句级联动静默关闭
+    b4: { text: "无对齐载荷的旧行。", format_ok: true },
+  } };
+  const paper = { id: pid, title: "V9 对齐演示论文", status: "active", parsed: true,
+    page_count: 1, arxiv_id: "", doc_type: "paper" };
+  await page.route(`**/api/papers/${pid}/docir?outline=1`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(outline) }));
+  await page.route(`**/api/papers/${pid}/docir?page=*`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(pageData) }));
+  await page.route(`**/api/papers/${pid}/translation?**`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(translations) }));
+  await page.route(`**/api/papers/${pid}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(paper) }));
+
+  await page.goto(`/reader/${pid}?page=1`);
+  await page.getByRole("button", { name: "双语" }).click();
+  await expect(page.getByText("译文（block 级对齐）")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-bid="b1"] [data-align-seg]')).toHaveCount(4, { timeout: 15_000 });
+
+  // 悬停原文第一句 → 组 0 两侧同亮；第二组不受牵连
+  await page.locator('[data-bid="b1"] [data-align-seg="src0"]').hover();
+  await expect(page.locator('[data-bid="b1"] [data-align-seg="src0"]')).toHaveClass(/rd-align-on/);
+  await expect(page.locator('[data-bid="b1"] [data-align-seg="dst0"]')).toHaveClass(/rd-align-on/);
+  await expect(page.locator('[data-bid="b1"] [data-align-seg="dst1"]')).not.toHaveClass(/rd-align-on/);
+  // 悬停译文第二句（置信度 0.3 → 更淡档），反之亦然
+  await page.locator('[data-bid="b1"] [data-align-seg="dst1"]').hover();
+  await expect(page.locator('[data-bid="b1"] [data-align-seg="src1"]')).toHaveClass(/rd-align-low/);
+  // 「待核对」小标与句段共存（V9 渲染不得破坏 O2 小标）
+  const fid = page.locator('[data-bid="b1"] .rd-fidelity-badge');
+  await expect(fid).toHaveCount(1);
+  await expect(fid).toContainText("待核对");
+  await expect(fid).toHaveAttribute("title", /8（源出现 1 次）/);
+
+  // 未对齐句：悬停只弱化它自己，另一侧不连带
+  await page.locator('[data-bid="b2"] [data-align-seg="src0"]').hover();
+  await expect(page.locator('[data-bid="b2"] [data-align-seg="src0"]')).toHaveClass(/rd-align-unmatched/);
+  await expect(page.locator('[data-bid="b2"] [data-align-seg="dst0"]')).not.toHaveClass(/rd-align-unmatched/);
+  // 低置信块单独落在淡档
+  await page.locator('[data-bid="b3"] [data-align-seg="src0"]').hover();
+  await expect(page.locator('[data-bid="b3"] [data-align-seg="dst0"]')).toHaveClass(/rd-align-low/);
+  // 旧行（无 alignment 键）：不冒句段
+  await expect(page.locator('[data-bid="b4"] [data-align-seg]')).toHaveCount(0);
+});
+
+/** 62（方针 V8，拦桩）：记忆冲突徽标展开 → 逐条点击跳 /memory?event= 深链定位。
+ *  默认收起；展开后每条冲突可点；目标事件行滚动定位并高亮约 2s 后自清。 */
+test("62 记忆冲突点击跳时间线：徽标展开逐条可点 → /memory?event= 定位 + 2s 高亮", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.route("**/api/chat**", routeChat({
+    memory_conflicts: [{
+      memory_id: "M62", memory_text: "我记录英译法 BLEU 为 41.8。", memory_origin: "user",
+      memory_time: "2026-12-01", claim_index: 0, claim_text: "…取得 41.0 BLEU",
+      evidence: { eid: "E1", chunk_id: "c1", page: 5 }, relation: "contradicts",
+      confidence: 1.0, source: "rule",
+    }],
+  }));
+  const timeline = { events: [{
+    id: "M62", kind: "preference", content: "我记录英译法 BLEU 为 41.8。", subject: "BLEU",
+    conversation_id: "c62", turn: 1, thread_id: "c62:1", ts_iso: "2026-12-01T00:00:00Z",
+    status: "active", importance: 1, strength: 1, layer: "SML", source: "llm", origin: "user",
+    entities: [], meta: {}, t_valid_from_iso: null, t_valid_to_iso: null,
+  }], edges: [], meta: { n_events: 1, n_edges: 0, time_range: null } };
+  await page.route("**/api/memory/timeline**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(timeline) }));
+  await page.route("**/api/memory/hypotheses**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json",
+      body: JSON.stringify({ hypotheses: [] }) }));
+
+  await page.goto("/chat");
+  await askViaDemoCard(page);
+  const badge = page.getByTestId("mc-conflict-badge");
+  await expect(badge).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId("mc-conflict-list")).toHaveCount(0);   // 默认收起：不冒清单
+
+  await badge.click();
+  const item = page.getByTestId("mc-conflict-item");
+  await expect(item).toBeVisible();
+  await expect(item).toContainText("41.8");
+  await item.click();
+  await expect(page).toHaveURL(/\/memory\?event=M62$/);
+
+  // 事件流到达后：目标行滚动定位 + 高亮，约 2s 自清（与 reader flash 同口径）
+  const row = page.locator('[data-event-id="M62"]');
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await expect(row).toHaveClass(/mm-event-flash/, { timeout: 5_000 });
+  await expect(row).not.toHaveClass(/mm-event-flash/, { timeout: 6_000 });
 });

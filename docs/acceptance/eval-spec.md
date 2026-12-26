@@ -192,3 +192,49 @@
 - 全量门禁复算：`docs/acceptance/phase-d-20261224/`（跑批完成后回填结果与对照）；
 - 证据快照：`docs/acceptance/phase-d-20261224/SNAPSHOT.md`（V1–V9 逐条索引）；
 - 各条人工金标缺口（V2/V3/V9/V8）合并登记为金标轮待办，不冒充自动指标。
+
+## 10. 修复四轮新增评测与口径（2026-12-26，docs/acceptance/vfix-round4-20261225/）
+
+数字一律见 `api/scripts/render_vfix_summary_round4.py` 渲染出的 `SUMMARY.md`，这里只登记口径与线。
+
+- **V3 充分性**（`api/scripts/eval_sufficiency.py`，30 题 A 集 `goldset_sufficiency.json` + 20 题确认集 B
+  `goldset_sufficiency_b.json`，`--thinking-effort auto`）：verdict 准确率 ≥0.80、缺失子问题召回 ≥0.85、
+  假「不充分」≤0.10——**口径在首跑前定下：金标 sufficient 的题被判 partial 或 insufficient 的比例**。
+  §8 的「acc 0.877 / 假不充分 0.0」是离线代理口径，已由真跑数字取代。评测脚本把 LLM 不可用 / 调用失败
+  （抽取式兜底）的轮次标 `invalid_run`、退出码 3，不计入结果。修复参考了 A 集全部失败样例（含留出集），
+  A 集数字不是无偏留出估计；B 集在修复之后写出。金标为设计标签（可答性继承 goldset_core 的
+  agent(model-prelabel) 条目），非人工。
+- **V8 回答策略**（`eval_memory_policy.py --live`，20 例）：检出冲突且答案同时引用 `[M#]` 与 `[E#]`、
+  两个数值都出现 = 并列双方；线 策略准确率 ≥0.85、无冲突 10 例误报 ≤1、无冲突路径 0 次额外 LLM 调用。
+  判分为字符串规则，不用模型当裁判。写入精度审计（`audit_memory_write.py`）是**人工**审计：真实库
+  memory_events 为 0 条时三项（精度 / 重复率 / origin 纪律）不可测，不用合成数字顶替。
+- **V4 轨迹**（`eval_trace.py --workers 8`）：串行与并发的归一对比（`--diff`）必须逐任务一致；
+  金标 graph 家族 `expected_tools` 按分发代码推导（`expected_tools_basis`），不照抄观测轨迹。
+- **V6 写作**（`eval_writing.py --live`，10 任务）：独立判卷未支持率 ≤0.10、自检未支持率 ≤0.05、
+  引用覆盖 ≥0.90、无效引用 0、每节证据 ≥3 比例 100%、篇幅 ±20%、每节 ≤30s / ≤3 次调用、整篇 ≤5 分钟。
+- **V7 选格**（`eval_cell_pick.py --live`，96 条留出）：规则层 vs 规则 + LLM 的 cell_exact；留出 = 三批
+  冻结副本，其中前两批对规则层是开发集数字（三轮已登记），干净留出只有第三批。
+- **V2 关系**（`eval_relations.py [--with-llm]`，48 对）与 **V9 译文**（`eval_translation_v9.py`）：金标为
+  模型标注 / agent 构造，作回归基线，不替代人工金标。
+- **时延 A/B**（`eval_latency_ab.py`，默认配置 `LLM_THINKING_DISABLED=0`）：同题逐对、只翻一个变量、
+  顺序执行；P1 / P2 / P4 各臂 p50 与配对差，V3 开销按「规则耗时每答毫秒 + 开关两臂调用数相等」判。
+
+**修复四轮收口时补登记的口径（2026-12-26）**
+
+- **轮次全部留档**：V3 充分性 A 集 9 轮、B 集 5 轮，作废轮（基础设施故障）与代码中间态的轮次都并列在
+  `SUMMARY.md`，不只报终版。达标与否看终版代码那一轮，但必须连同相邻轮次一起读——同一份代码相邻两轮
+  B 集出过 0.75 / 0.90 / 0.30（分母只有 10 道 sufficient 题）。
+- **并发纪律**：验收数字取低并发（≤3 路 LLM）那一轮。V4 轨迹 8 worker 与别的评测同时跑时 provider 回 429、
+  客户端熔断，后续调用秒失败；同一时段的 V8 / V6 / e2e 结果留档为「负载下」，不计数。
+- **V8 回答策略**：`detected` = `final.memory_conflicts` 非空且带 `memory_conflict:n` 护栏。检测分两档：规则档
+  （模板相同 + 单数值不同）先行；一对都没检出且 `MEMORY_CONFLICT_LLM` 开着时，候选对批量送一次 LLM 判
+  contradicts（`source=llm`、`confidence=null`，拿不准不产出）。LLM 档没跑成时护栏
+  `memory_conflict_llm_call_failed` 等如实记录。正文并列 `[M#]`/`[E#]` 与数值是另两项检查，不计入 `detected`。
+- **V6 独立判卷**：未改动的 V1 校验总线（`llm_claims → verify_claims`）对每节终稿重判，证据取该节计划里的
+  evidence。**这把尺子本身噪声大**：两轮真跑同一任务（终稿相近）未支持率在 0.02–0.50 之间来回，按论断微平均
+  0.19 / 0.22；同一份终稿单独复判，抽取成功的小节里未支持为 0。线（≤0.10）按两轮读数都是未过，但在判卷器
+  稳定之前，这个数字既不能证明达标也不能精确定位缺口——先修尺子（V5）。
+- **V9 真跑**（`--live`）先建隔离库再跑（`protect → hit_terms` 要读术语表）。真跑测的是「真实模型输出上的告警
+  分布与占位符完整性」，不是对抗挑战集的 P/R——后者是离线把扰动译文喂给 `check_fidelity` 的结果。
+- **V4 真跑基线**是 v2 金标口径；2026-12-24 的 v1 基线与它不可直接相减。真跑串行对照（`--workers 1`）与真跑
+  `--diff` 本轮没跑，只有离线的串 / 并归一对比（28/28）。

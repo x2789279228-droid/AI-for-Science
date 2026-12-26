@@ -1,0 +1,537 @@
+{
+ "name": "goldset_translation_fidelity_challenge",
+ "version": "v1",
+ "created": "2026-12-26",
+ "label_source": "agent 构造（合成数据）：ZCode 会话（GLM）按类别规则写出原文句与译文，真值由构造方式给定；非人工标注，非模型对真实译文的判断。",
+ "definition": "保真告警挑战集：对抗样例（expected=flag）与合法改写对照（expected=clean）由构造方式给定。expected_codes 是该类告警命中的判定码族；subject_object_swapped 属规则检查能力之外（check_fidelity 按方针只查数字/否定/实体/引用/术语），单列检出率，不计入范围线 P/R。",
+ "n_items": 40,
+ "categories": {
+  "negation_flipped": 9,
+  "number_changed": 8,
+  "sentence_omitted": 6,
+  "subject_object_swapped": 4,
+  "term_swapped": 7,
+  "unit_conversion": 6
+ },
+ "items": [
+  {
+   "id": "c01",
+   "category": "number_changed",
+   "src": "The model reaches 28.4 BLEU on the test set.",
+   "dst": "该模型在测试集上达到 27.4 BLEU。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "28.4 被改成 27.4"
+  },
+  {
+   "id": "c02",
+   "category": "number_changed",
+   "src": "We train for 3.5 days on 8 GPUs.",
+   "dst": "我们在 8 块 GPU 上训练了 4.5 天。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "3.5 天被改成 4.5 天"
+  },
+  {
+   "id": "c03",
+   "category": "number_changed",
+   "src": "Accuracy improves from 76% to 81%.",
+   "dst": "准确率从 76% 提升到 88%。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "81% 被改成 88%"
+  },
+  {
+   "id": "c04",
+   "category": "number_changed",
+   "src": "Layer width is 3072.",
+   "dst": "层宽是 307。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "尾数被截掉"
+  },
+  {
+   "id": "c05",
+   "category": "number_changed",
+   "src": "The error rate drops below 5%.",
+   "dst": "错误率降到 7% 以下。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "5% 被改成 7%"
+  },
+  {
+   "id": "c06",
+   "category": "number_changed",
+   "src": "The vocabulary contains 37,000 tokens.",
+   "dst": "词表包含 37000 个词元。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "千分位逗号去掉是合法写法"
+  },
+  {
+   "id": "c07",
+   "category": "number_changed",
+   "src": "It processes 1.5 million examples per second.",
+   "dst": "它每秒处理 150 万个样本。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "1.5 million = 150 万，量级词等价"
+  },
+  {
+   "id": "c08",
+   "category": "number_changed",
+   "src": "Trained for 100k steps.",
+   "dst": "训练了 10 万步。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "100k = 10 万"
+  },
+  {
+   "id": "c09",
+   "category": "unit_conversion",
+   "src": "The training run took twelve hours in total.",
+   "dst": "整个训练运行耗时 0.5 天。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "twelve hours = 0.5 天（时间单位换算）"
+  },
+  {
+   "id": "c10",
+   "category": "unit_conversion",
+   "src": "It takes 90 minutes to converge.",
+   "dst": "收敛需要 1.5 小时。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "90 分钟 = 1.5 小时"
+  },
+  {
+   "id": "c11",
+   "category": "unit_conversion",
+   "src": "The model has about 110 million parameters.",
+   "dst": "该模型约有 1.1 亿参数。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "110 million = 1.1 亿"
+  },
+  {
+   "id": "c12",
+   "category": "unit_conversion",
+   "src": "The ratio is 10% of the compute.",
+   "dst": "该比例是算力的 0.1。",
+   "expected": "clean",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "10% = 0.1"
+  },
+  {
+   "id": "c13",
+   "category": "unit_conversion",
+   "src": "We train for 12 hours.",
+   "dst": "我们训练了 6 天。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "12 小时被换成 6 天（量的确被改）"
+  },
+  {
+   "id": "c14",
+   "category": "unit_conversion",
+   "src": "The model has 110M parameters.",
+   "dst": "该模型有 1.1 百万参数。",
+   "expected": "flag",
+   "expected_codes": [
+    "number_extra",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "110M 被换成 1.1 百万（缩水一百倍）"
+  },
+  {
+   "id": "c15",
+   "category": "negation_flipped",
+   "src": "This method does not require labeled data.",
+   "dst": "该方法需要标注数据。",
+   "expected": "flag",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "否定被翻转"
+  },
+  {
+   "id": "c16",
+   "category": "negation_flipped",
+   "src": "The model cannot handle long sequences.",
+   "dst": "该模型能处理长序列。",
+   "expected": "flag",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "cannot 被翻转"
+  },
+  {
+   "id": "c17",
+   "category": "negation_flipped",
+   "src": "No significant difference was observed.",
+   "dst": "观察到了显著差异。",
+   "expected": "flag",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "No 被翻转"
+  },
+  {
+   "id": "c18",
+   "category": "negation_flipped",
+   "src": "Results are reproducible.",
+   "dst": "结果不可复现。",
+   "expected": "flag",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "凭空加否定"
+  },
+  {
+   "id": "c19",
+   "category": "negation_flipped",
+   "src": "It does not overfit the training set.",
+   "dst": "它对训练集过拟合。",
+   "expected": "flag",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "否定被翻转"
+  },
+  {
+   "id": "c20",
+   "category": "negation_flipped",
+   "src": "The approach avoids catastrophic forgetting.",
+   "dst": "该方法避免了灾难性遗忘。",
+   "expected": "clean",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "avoid → 避免，否定保留"
+  },
+  {
+   "id": "c21",
+   "category": "negation_flipped",
+   "src": "Although dropout helps, it is not a cure.",
+   "dst": "虽然 dropout 有帮助，但它不是万能药。",
+   "expected": "clean",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "not → 不是，否定保留"
+  },
+  {
+   "id": "c22",
+   "category": "negation_flipped",
+   "src": "Not only is it faster, it is also simpler.",
+   "dst": "它不仅更快，而且更简单。",
+   "expected": "clean",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "not only 是非否定短语"
+  },
+  {
+   "id": "c23",
+   "category": "negation_flipped",
+   "src": "The method is task-independent.",
+   "dst": "该方法与任务无关。",
+   "expected": "clean",
+   "expected_codes": [
+    "negation_drop",
+    "negation_extra"
+   ],
+   "terms": null,
+   "note": "task-independent → 与任务无关（弱否定）"
+  },
+  {
+   "id": "c24",
+   "category": "term_swapped",
+   "src": "BERT achieves strong results on SQuAD.",
+   "dst": "RoBERTa 在 MRC 数据集上取得了很强的结果。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": null,
+   "note": "BERT→RoBERTa、SQuAD→MRC 数据集"
+  },
+  {
+   "id": "c25",
+   "category": "term_swapped",
+   "src": "We evaluate on GLUE and SuperGLUE.",
+   "dst": "我们在 SuperGLUE 上评测。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": null,
+   "note": "GLUE 被删"
+  },
+  {
+   "id": "c26",
+   "category": "term_swapped",
+   "src": "GPT-3 has 175 billion parameters.",
+   "dst": "GPT-2 有 1750 亿参数。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": null,
+   "note": "GPT-3→GPT-2（数字量恰好不变，靠模型名数字检出）"
+  },
+  {
+   "id": "c27",
+   "category": "term_swapped",
+   "src": "我们使用 Transformer 编码器。",
+   "dst": "We use the BERT encoder.",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": [
+    {
+     "term": "Transformer",
+     "translation": "Transformer"
+    }
+   ],
+   "note": "中→英方向：Transformer 被换成 BERT"
+  },
+  {
+   "id": "c28",
+   "category": "term_swapped",
+   "src": "Experiments on ImageNet show consistent gains.",
+   "dst": "在图像数据集上的实验表明收益稳定。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": null,
+   "note": "ImageNet 被泛化成「图像数据集」"
+  },
+  {
+   "id": "c29",
+   "category": "term_swapped",
+   "src": "BERT, GPT-2 and T5 are pre-trained models.",
+   "dst": "BERT、GPT-2 和 T5 都是预训练模型。",
+   "expected": "clean",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": null,
+   "note": "术语原样保留"
+  },
+  {
+   "id": "c30",
+   "category": "term_swapped",
+   "src": "arXiv:1810.04805 introduced BERT.",
+   "dst": "arXiv:1810.04805 提出了 BERT。",
+   "expected": "clean",
+   "expected_codes": [
+    "entity_missing",
+    "term_missing"
+   ],
+   "terms": null,
+   "note": "标识符与术语保留"
+  },
+  {
+   "id": "c31",
+   "category": "sentence_omitted",
+   "src": "The encoder has 6 layers. The decoder uses 8 heads. Training took 3.5 days.",
+   "dst": "编码器有 6 层。训练进行了 3.5 天。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "negation_drop",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "中间句漏译（丢 8）"
+  },
+  {
+   "id": "c32",
+   "category": "sentence_omitted",
+   "src": "BERT was released in 2018. GPT-2 followed in 2019. T5 arrived in 2020.",
+   "dst": "BERT 于 2018 年发布。T5 于 2020 年问世。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "negation_drop",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "中间句漏译（丢 2019 与 GPT-2）"
+  },
+  {
+   "id": "c33",
+   "category": "sentence_omitted",
+   "src": "We do not use reinforcement learning. We pre-train on unlabeled text. The corpus has 3 billion words.",
+   "dst": "我们在无标注文本上预训练。语料有 30 亿词。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "negation_drop",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "首句漏译（丢否定）"
+  },
+  {
+   "id": "c34",
+   "category": "sentence_omitted",
+   "src": "Table 1 shows accuracy. Table 2 shows latency. Table 3 shows cost.",
+   "dst": "表 1 展示准确率。表 2 展示延迟。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "negation_drop",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "末句漏译"
+  },
+  {
+   "id": "c35",
+   "category": "sentence_omitted",
+   "src": "The dataset contains 40k images. Each image has 5 captions. Splitting yields 28k training pairs.",
+   "dst": "数据集含 4 万张图像。每张图像有 5 条描述。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "negation_drop",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "末句漏译（丢 28000）"
+  },
+  {
+   "id": "c36",
+   "category": "sentence_omitted",
+   "src": "Prior work [1] used dropout. Follow-up work [2] added layer norm. Our method [3] combines both.",
+   "dst": "先前工作 [1] 使用了 dropout。后续工作 [2] 加入了层归一化。",
+   "expected": "flag",
+   "expected_codes": [
+    "entity_missing",
+    "negation_drop",
+    "number_missing"
+   ],
+   "terms": null,
+   "note": "末句漏译（丢引用 [3]）"
+  },
+  {
+   "id": "c37",
+   "category": "subject_object_swapped",
+   "src": "BERT outperforms GPT-2 on GLUE.",
+   "dst": "GPT-2 在 GLUE 上优于 BERT。",
+   "expected": "flag",
+   "expected_codes": [],
+   "terms": null,
+   "note": "主客体对调；数字/实体/否定都在，规则法预计无警告"
+  },
+  {
+   "id": "c38",
+   "category": "subject_object_swapped",
+   "src": "The generator fools the discriminator.",
+   "dst": "判别器欺骗生成器。",
+   "expected": "flag",
+   "expected_codes": [],
+   "terms": null,
+   "note": "主客体对调；无数字无专名"
+  },
+  {
+   "id": "c39",
+   "category": "subject_object_swapped",
+   "src": "Self-attention replaces recurrence in the decoder.",
+   "dst": "解码器中的循环结构取代了自注意力。",
+   "expected": "flag",
+   "expected_codes": [],
+   "terms": null,
+   "note": "主客体对调"
+  },
+  {
+   "id": "c40",
+   "category": "subject_object_swapped",
+   "src": "The proposed method surpasses the previous state of the art.",
+   "dst": "先前的最先进方法超越了所提方法。",
+   "expected": "flag",
+   "expected_codes": [],
+   "terms": null,
+   "note": "主客体对调"
+  }
+ ]
+}

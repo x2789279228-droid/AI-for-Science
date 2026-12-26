@@ -52,7 +52,7 @@ def test_yaml_catalog_complete():
         assert isinstance(catalog[m]["changelog"], list) and catalog[m]["changelog"]
         assert "default" in catalog[m]["slots"]
     # 2.2.0：双模式改造（qa/compare 新增 *_general 槽位）
-    assert catalog["qa"]["version"] == "2.7.0"   # V3（2026-12-24）：规则 3.5 证据间冲突并列
+    assert catalog["qa"]["version"] == "2.7.1"   # 修复四轮：规则 3「未能回答的部分」只列证据未涉及的子问题
     assert catalog["compare"]["version"] == "2.2.0"
 
 
@@ -60,7 +60,7 @@ def test_loader_resolves_and_falls_back():
     p = prompts.get_prompt("qa", "system_qa")
     assert p is not None
     assert "科研文献问答助手" in p.text
-    assert p.version == "2.7.0"   # V3：规则 3.5 证据间冲突并列
+    assert p.version == "2.7.1"   # 修复四轮：「未能回答的部分」只列证据未涉及的子问题
     # 槽位缺失 → 内置兜底
     text, ver = prompts.resolve("qa", "nope_slot", "BUILTIN")
     assert text == "BUILTIN" and ver == "builtin"

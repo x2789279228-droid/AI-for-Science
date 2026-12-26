@@ -10,7 +10,8 @@ import type { GraphMode } from "@/features/graph/kgProject";
 import { hasDynamics, trendText } from "@/features/graph/dynamics";
 import { nodeLabel } from "@/features/graph/labels";
 
-/** 「引用图｜实体图」视图切换（GraphRAG 段 6）：两种视图的工具条共用的唯一新增控件；默认引用图。 */
+/** 「引用图｜实体图｜论断图」视图切换（GraphRAG 段 6 起步，论断图为 V2 增补）：
+ *  三种视图的工具条共用的唯一新增控件；默认引用图。 */
 export function GraphModeSwitch({ mode, onChange }: { mode: GraphMode; onChange: (m: GraphMode) => void }) {
   return (
     <div className="gp-mode-switch" role="group" aria-label="图谱视图切换" data-testid="graph-mode-switch">
@@ -20,6 +21,9 @@ export function GraphModeSwitch({ mode, onChange }: { mode: GraphMode; onChange:
       <button className={`mini-btn${mode === "kg" ? " on" : ""}`} data-testid="graph-mode-kg"
         aria-pressed={mode === "kg"} onClick={() => onChange("kg")}
         title="实体图：方法 / 模型 / 数据集 / 任务 / 指标为节点，共现与类型化关系为边">实体图</button>
+      <button className={`mini-btn${mode === "claims" ? " on" : ""}`} data-testid="graph-mode-claims"
+        aria-pressed={mode === "claims"} onClick={() => onChange("claims")}
+        title="论断图：论断为节点，支持 / 矛盾 / 扩展 / 复现关系为边；点节点看证据、关系与冲突">论断</button>
     </div>
   );
 }

@@ -1,0 +1,781 @@
+{
+ "task": "t13",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "GPT-3 的 API 每千 token 定价是多少？",
+      "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "paper_id": "p_9387136178c3",
+     "query": "GPT-3 的 API 每千 token 定价是多少？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "GPT-3 的 API 每千 token 定价是多少？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "GPT-3 的 API 每千 token 定价是多少… → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "GPT-3 的 API 每千 token 定价是多少？",
+    "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "GPT-3 的 API 每千 token 定价是多少？ → 10 块",
+   "refs": [
+    "c_446841578d8a",
+    "c_3a7a7b95f60b",
+    "c_f12e8da5122e",
+    "c_c7ae527e0d91",
+    "c_cffccdd54971",
+    "c_1321abc7dde3",
+    "c_3d4b5094e6f3",
+    "c_64d5aa212fb9",
+    "c_b88aaa84a3c8",
+    "c_4d47e0df4b3f"
+   ],
+   "elapsed_ms": 9,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_446841578d8a",
+     "paper_id": "p_9387136178c3",
+     "section_path": "E Human Quality Assessment of Synthetic News Articles",
+     "score": 10.6397,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t20 · §E Human Quality Assessment of Synthetic News Articles]\n上文：for each model with the\nexception of the removal of the intentionally bad control model, as described in the main text.\n| Model | Total train compute (PF-days) (fops) | Total train compute Params (M) | Training tokens |  | Flops pe",
+     "page": 46
+    },
+    {
+     "chunk_id": "c_3a7a7b95f60b",
+     "paper_id": "p_9387136178c3",
+     "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+     "score": 10.0941,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a deduplicated validation\nsplit of our training distribution. Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理",
+     "page": 31
+    },
+    {
+     "chunk_id": "c_f12e8da5122e",
+     "paper_id": "p_9387136178c3",
+     "section_path": "D Total Compute Used to Train Language Models",
+     "score": 8.8767,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "we are analyzing.\nCalculations can be seen in Table D.1 and are explained within the table caption.\nTable D.1: Starting from the right hand side and moving left, we begin with the number of training tokens that each\nmodel was trained with. Next we note that since T5 uses an encoder-decoder model, on",
+     "page": 46
+    },
+    {
+     "chunk_id": "c_c7ae527e0d91",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.2 Training Dataset",
+     "score": 7.0622,
+     "rrf": 0.015625,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality training data.\n| Model Name | nparams | nlayers | dmodel | nheads | dhead | Batch Size | Learning Rate |\n|---|---|---|---|---|---|---|---|\n| GPT-3 Small | 125M ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_cffccdd54971",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.8391,
+     "rrf": 0.015385,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t13 · §3.9 Synthetic and Qualitative Tasks]\n上文：3.11.\nTask performance tends to grow smoothly with model size, with the full GPT-3 model achieving6 6 . 9 \\%on removing\n| Setting | CL | A1 | A2 | RI | RW |\n|---|---|---|---|---|---|\n| GPT-3 Zero-shot | 3.66 | 2.28 | 8.91 | 8.26 | 0.09 |\n| GPT-3 One",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_1321abc7dde3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "E Human Quality Assessment of Synthetic News Articles",
+     "score": 6.7797,
+     "rrf": 0.015152,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t21 · §E Human Quality Assessment of Synthetic News Articles]\n上文：the\naverage time spent for a given set of questions increases as the model size increases, as shown in Figure E.1. Lower\n| Model | Participants Recruited | Participants Excluded | Genders (m:f:other) | Mean Age | Average Word Count",
+     "page": 47
+    },
+    {
+     "chunk_id": "c_3d4b5094e6f3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.7773,
+     "rrf": 0.014925,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t14 · 3 · Table 3.11: Human accuracy in identifying whether short{ \\bf \\sim } 2 0 0word) news articles are model generated. We\nfind that human accuracy (measured by the ratio of correct assignments to non-neutr · §3.9 Synthetic and Qualitative Tasks]\n上文：d,\nsuch as “Gigamuru”, and then ask it to ",
+     "page": 26
+    },
+    {
+     "chunk_id": "c_64d5aa212fb9",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.7724,
+     "rrf": 0.014706,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[图 3.15 · p27 · §3.9 Synthetic and Qualitative Tasks] Figure 3.15: The GPT-3 generated news article that humans found the easiest to distinguish from a human written\narticle (accuracy:6 1 \\%).\n图说明（模型生成）：[文本示意图] 展示GPT-3生成的新闻文章，人类最易将其与人类撰写文章区分，区分准确率61%。",
+     "page": 28
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_446841578d8a",
+     "paper_id": "p_9387136178c3",
+     "section_path": "E Human Quality Assessment of Synthetic News Articles",
+     "score": 10.6397,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t20 · §E Human Quality Assessment of Synthetic News Articles]\n上文：for each model with the\nexception of the removal of the intentionally bad control model, as described in the main text.\n| Model | Total train compute (PF-days) (fops) | Total train compute Params (M) | Training tokens |  | Flops pe",
+     "page": 46
+    },
+    {
+     "chunk_id": "c_3a7a7b95f60b",
+     "paper_id": "p_9387136178c3",
+     "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+     "score": 10.0941,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a deduplicated validation\nsplit of our training distribution. Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理",
+     "page": 31
+    },
+    {
+     "chunk_id": "c_f12e8da5122e",
+     "paper_id": "p_9387136178c3",
+     "section_path": "D Total Compute Used to Train Language Models",
+     "score": 8.8767,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "we are analyzing.\nCalculations can be seen in Table D.1 and are explained within the table caption.\nTable D.1: Starting from the right hand side and moving left, we begin with the number of training tokens that each\nmodel was trained with. Next we note that since T5 uses an encoder-decoder model, on",
+     "page": 46
+    },
+    {
+     "chunk_id": "c_c7ae527e0d91",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.2 Training Dataset",
+     "score": 7.0622,
+     "rrf": 0.015625,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality training data.\n| Model Name | nparams | nlayers | dmodel | nheads | dhead | Batch Size | Learning Rate |\n|---|---|---|---|---|---|---|---|\n| GPT-3 Small | 125M ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_cffccdd54971",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.8391,
+     "rrf": 0.015385,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t13 · §3.9 Synthetic and Qualitative Tasks]\n上文：3.11.\nTask performance tends to grow smoothly with model size, with the full GPT-3 model achieving6 6 . 9 \\%on removing\n| Setting | CL | A1 | A2 | RI | RW |\n|---|---|---|---|---|---|\n| GPT-3 Zero-shot | 3.66 | 2.28 | 8.91 | 8.26 | 0.09 |\n| GPT-3 One",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_1321abc7dde3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "E Human Quality Assessment of Synthetic News Articles",
+     "score": 6.7797,
+     "rrf": 0.015152,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t21 · §E Human Quality Assessment of Synthetic News Articles]\n上文：the\naverage time spent for a given set of questions increases as the model size increases, as shown in Figure E.1. Lower\n| Model | Participants Recruited | Participants Excluded | Genders (m:f:other) | Mean Age | Average Word Count",
+     "page": 47
+    },
+    {
+     "chunk_id": "c_3d4b5094e6f3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.7773,
+     "rrf": 0.014925,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[表格 t14 · 3 · Table 3.11: Human accuracy in identifying whether short{ \\bf \\sim } 2 0 0word) news articles are model generated. We\nfind that human accuracy (measured by the ratio of correct assignments to non-neutr · §3.9 Synthetic and Qualitative Tasks]\n上文：d,\nsuch as “Gigamuru”, and then ask it to ",
+     "page": 26
+    },
+    {
+     "chunk_id": "c_64d5aa212fb9",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.7724,
+     "rrf": 0.014706,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": null,
+     "text": "[图 3.15 · p27 · §3.9 Synthetic and Qualitative Tasks] Figure 3.15: The GPT-3 generated news article that humans found the easiest to distinguish from a human written\narticle (accuracy:6 1 \\%).\n图说明（模型生成）：[文本示意图] 展示GPT-3生成的新闻文章，人类最易将其与人类撰写文章区分，区分准确率61%。",
+     "page": 28
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理token量（十亿），纵轴为平滑交叉熵损失，实线为验证损失、虚线为训练损失，颜色映射模型参数量，展示不同规模GPT-3模型训练过程中损失随token量的变化趋势。 [E2]\n\n[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a deduplicated validation\nsplit of our training distribution. [E2]\n\nTable D.1: Starting from the right hand side and moving left, we begin with the number of training tokens that each\nmodel was trained with. [E3]\n\nNext we note that since T5 uses an encoder-decoder model, only half of the parameters are\nactive for each token during a forward or backwards pass. [E3]\n\nWe then note that each token is involved in a single addition\nand a single multiply for each active parameter in the forward pass (ignoring attention). [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理token量（十亿），纵轴为平滑交叉熵损失，实线为验证损失、虚线为训练损失，颜色映射模型参数量，展示不同规模GPT-3模型训练过程中损失随token量的变化趋势。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 31,
+      "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+      "chunk_id": "c_3a7a7b95f60b",
+      "quote": "Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理token量（十亿），纵轴为平滑交叉熵损失，实线为验证损失、虚线为训练损失，颜色映射模型参数量，展示不同规模GPT-3模型训练过程中损失随token量",
+      "match_score": 0.333
+     }
+    ]
+   },
+   {
+    "text": "[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a deduplicated validation\nsplit of our training distribution.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 31,
+      "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+      "chunk_id": "c_3a7a7b95f60b",
+      "quote": "[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a dedup",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "Table D.1: Starting from the right hand side and moving left, we begin with the number of training tokens that each\nmodel was trained with.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 46,
+      "section_path": "D Total Compute Used to Train Language Models",
+      "chunk_id": "c_f12e8da5122e",
+      "quote": "Table D.1: Starting from the right hand side and moving left, we begin with the number of training tokens that each\nmodel was trained with.",
+      "match_score": 0.167,
+      "block_id": "b320",
+      "block_bbox": [
+       0.1144,
+       0.4899,
+       0.884,
+       0.6035
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Next we note that since T5 uses an encoder-decoder model, only half of the parameters are\nactive for each token during a forward or backwards pass.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 46,
+      "section_path": "D Total Compute Used to Train Language Models",
+      "chunk_id": "c_f12e8da5122e",
+      "quote": "Next we note that since T5 uses an encoder-decoder model, only half of the parameters are\nactive for each token during a forward or backwards pass.",
+      "match_score": 0.167,
+      "block_id": "b320",
+      "block_bbox": [
+       0.1144,
+       0.4899,
+       0.884,
+       0.6035
+      ]
+     }
+    ]
+   },
+   {
+    "text": "We then note that each token is involved in a single addition\nand a single multiply for each active parameter in the forward pass (ignoring attention).",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 46,
+      "section_path": "D Total Compute Used to Train Language Models",
+      "chunk_id": "c_f12e8da5122e",
+      "quote": "We then note that each token is involved in a single addition\nand a single multiply for each active parameter in the forward pass (ignoring attention).",
+      "match_score": 0.167,
+      "block_id": "b320",
+      "block_bbox": [
+       0.1144,
+       0.4899,
+       0.884,
+       0.6035
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "GPT-3 的 API 每千 token 定价是多少？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "GPT-3 的 API 每千 token 定价是多少？",
+       "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "GPT-3 的 API 每千 token 定价是多少… → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 46,
+    "section_path": "E Human Quality Assessment of Synthetic News Articles",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.2033,
+     0.9085,
+     0.4785
+    ],
+    "chunk_id": "c_446841578d8a",
+    "block_ids": [
+     "t20"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E2": {
+    "page": 31,
+    "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1912,
+     0.0871,
+     0.8088,
+     0.3523
+    ],
+    "chunk_id": "c_3a7a7b95f60b",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f27",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 46,
+    "section_path": "D Total Compute Used to Train Language Models",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1144,
+     0.1225,
+     0.884,
+     0.1641
+    ],
+    "chunk_id": "c_f12e8da5122e",
+    "block_ids": [
+     "b319",
+     "b320"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 8,
+    "section_path": "2.2 Training Dataset",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1487,
+     0.0884,
+     0.848,
+     0.2336
+    ],
+    "chunk_id": "c_c7ae527e0d91",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E5": {
+    "page": 23,
+    "section_path": "3.9 Synthetic and Qualitative Tasks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.3105,
+     0.2361,
+     0.6863,
+     0.3081
+    ],
+    "chunk_id": "c_cffccdd54971",
+    "block_ids": [
+     "t13"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E6": {
+    "page": 47,
+    "section_path": "E Human Quality Assessment of Synthetic News Articles",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.2059,
+     0.0884,
+     0.7925,
+     0.2689
+    ],
+    "chunk_id": "c_1321abc7dde3",
+    "block_ids": [
+     "t21"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E7": {
+    "page": 26,
+    "section_path": "3.9 Synthetic and Qualitative Tasks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.134,
+     0.0884,
+     0.8644,
+     0.2576
+    ],
+    "chunk_id": "c_3d4b5094e6f3",
+    "block_ids": [
+     "t14"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E8": {
+    "page": 28,
+    "section_path": "3.9 Synthetic and Qualitative Tasks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1487,
+     0.548,
+     0.8448,
+     0.8434
+    ],
+    "chunk_id": "c_64d5aa212fb9",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f24",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "thread_id": "e640e4ba477d44fb900acffce810b01d:1",
+  "conversation_id": "e640e4ba477d44fb900acffce810b01d"
+ },
+ "elapsed_s": 0.1
+}

@@ -1,0 +1,1611 @@
+{
+ "task": "t20",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 3 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 3
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "6 步 · 3 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_00771102f400",
+      "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_5b5eeecf4c8a",
+      "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_f33df402c407",
+      "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_00771102f400",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-4"
+     },
+     {
+      "paper_id": "p_5b5eeecf4c8a",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-5"
+     },
+     {
+      "paper_id": "p_f33df402c407",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-6"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "paper_id": "p_00771102f400",
+     "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "paper_id": "p_f33df402c407",
+     "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_00771102f400",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-5",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-6",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_f33df402c407",
+     "query": "key methodological differences between the two papers"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_00771102f400",
+    "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_f33df402c407",
+    "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_00771102f400",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-5",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-6",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_f33df402c407",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 Longformer、BigBird、Refo… → 10 块",
+   "payload": {
+    "paper_id": "p_00771102f400",
+    "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计 → 10 块",
+   "refs": [
+    "c_d605d4dd65d1",
+    "c_4d9e5126177f",
+    "c_ca12e1d2175e",
+    "c_e18930dd3462",
+    "c_5bcb871caf15",
+    "c_24d71404e33e",
+    "c_0ec194a15552",
+    "c_3b16e46046ec",
+    "c_c18a557751bf",
+    "c_0bf0079fa293"
+   ],
+   "elapsed_ms": 40,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 Longformer、BigBird、Refo… → 10 块",
+   "payload": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计 → 10 块",
+   "refs": [
+    "c_f0209e87e0c4",
+    "c_0981426aa85b",
+    "c_02bcb3f16b5b",
+    "c_fb29007c71ab",
+    "c_ccb6932e5a93",
+    "c_69b2efaed1eb",
+    "c_c9d5463b2391",
+    "c_35db44474316",
+    "c_b853bf5ee6cf",
+    "c_f9121524318b"
+   ],
+   "elapsed_ms": 54,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 Longformer、BigBird、Refo… → 10 块",
+   "payload": {
+    "paper_id": "p_f33df402c407",
+    "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计 → 10 块",
+   "refs": [
+    "c_870964cf58e2",
+    "c_1ffdf9847e8f",
+    "c_cc16d3d784a0",
+    "c_e3a133f77fc7",
+    "c_58b3b6c94aaf",
+    "c_fb96b6231ec3",
+    "c_44362286539f",
+    "c_c5c9fa3016da",
+    "c_a3e155a404c0",
+    "c_6c4cbe678c4c"
+   ],
+   "elapsed_ms": 50,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_00771102f400",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_78ab22d167ec",
+    "c_1b996e040aa0",
+    "c_a8a440f1dde6",
+    "c_5232055a8b51",
+    "c_5ae8e784d1d8",
+    "c_e201d7c5fceb",
+    "c_24d71404e33e",
+    "c_8c948f05e744",
+    "c_5ee7309324d1",
+    "c_17b01b7f2ef9"
+   ],
+   "elapsed_ms": 59,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_f33df402c407",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-6",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_ba78131f23be",
+    "c_7832690bb934",
+    "c_22b66bdb10f1",
+    "c_9848a21df82f",
+    "c_602e13ec7f90",
+    "c_2b358a409d90",
+    "c_8fbc536b6cae",
+    "c_2d63d716357e",
+    "c_89977f102d59",
+    "c_44362286539f"
+   ],
+   "elapsed_ms": 59,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_5b5eeecf4c8a",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-5"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-5",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_6b43e85c1092",
+    "c_e8f48a8e3bd1",
+    "c_9d4a2cf4f42e",
+    "c_b1700274ac58",
+    "c_23f46f4e141e",
+    "c_2073d1c6ea84",
+    "c_7ca540ba8d48",
+    "c_c9d5463b2391",
+    "c_3c26d580a5b1",
+    "c_b03432e5ee91"
+   ],
+   "elapsed_ms": 59,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 60 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 6,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 60,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_d605d4dd65d1",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 33.4733,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": null,
+     "rerank": null,
+     "text": "versal approximators of sequence\nfunctions and preserve these properties of the full\nself-attention.\nThe original Transformer model has a self-attention\ncomponent withO ( n ^ { 2 } )time and memory complex-\nity wherenis the input sequence length. To address\nthis challenge, we sparsify the full self-",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_f0209e87e0c4",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "1 Introduction",
+     "score": 26.7893,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": null,
+     "rerank": null,
+     "text": "these sparse attention mechanisms preserve the expressivity\nand flexibility of the original network?\nIn this paper, we address both the above questions and produce a sparse attention mechanism that\nimproves performance on a multitude of tasks that require long contexts. We systematically develop\nBIG",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_870964cf58e2",
+     "paper_id": "p_f33df402c407",
+     "section_path": "3 Reversible Transformer",
+     "score": 31.028,
+     "rrf": null,
+     "kind": "summary",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": null,
+     "rerank": null,
+     "text": "[章节概览] 3 Reversible Transformer（pp.5-5）：As the above section shows, the complexity of attention can be reduced from square in length to\nlinear, provided an approximation is acceptable. But it is clear from Table 1 that each field starts\nwith ab \\cdot n _ { h } \\cdot lterm: theb \\cdot n _ { h } \\cdot",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_78ab22d167ec",
+     "paper_id": "p_00771102f400",
+     "section_path": "model from Joshi et al. (2019), a modiﬁcation of",
+     "score": 4.7856,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "test for Longformer’s ability to adapt\nto limited data. We use global attention on the\n[CLS] token.\nfound that the distance between any two mentions\nis typically quite small so that a baseline that pro-\ncesses smaller chunks separately is able to stitch\ntogether mentions into coreference chains with",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_6b43e85c1092",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "E.3 Relationship to Contemporary Work",
+     "score": 17.4919,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently by Longofrmer[8]. Although BIGBIRD contains additional random tokens, there are\nalso differences in t",
+     "page": 35
+    },
+    {
+     "chunk_id": "c_ba78131f23be",
+     "paper_id": "p_f33df402c407",
+     "section_path": "4 Related Work",
+     "score": 6.2099,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "rmer model’s\nself-attention mechanism (Sukhbaatar et al., 2019a;b) have also recently been explored.\nIn particular, leveraging sparsity in the attention layers has proved fruitful. OpenAI introduced the\nsparse Transformer (Child et al., 2019) which exploits a factorized sparse representation of atte",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_24d71404e33e",
+     "paper_id": "p_00771102f400",
+     "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+     "score": 22.1039,
+     "rrf": 0.030077,
+     "kind": "summary",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),（pp.3-3）：which scales linearly with input sequence lengthn\nIn a transformer with\\elllayers, the receptive field\nsize at the top layer is\\ell \\times w(assumingwis fixed\nfor all layers). Depending on the ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_c9d5463b2391",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "D Implementation details",
+     "score": 16.4823,
+     "rrf": 0.029631,
+     "kind": "figure",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": null,
+     "text": "[图 f6 · p30 · §D Implementation details] （无图注）\n图说明（模型生成）：[注意力计算示意图] 这是注意力计算示意图，展示Query张量与多组Key张量相乘，生成分块带纹理的注意力矩阵，行列分别标注序列编号与特征分组标签。",
+     "page": 31
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_00771102f400"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5b5eeecf4c8a"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-3",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_f33df402c407"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-3",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_d605d4dd65d1', 'paper_id': 'p_00771102f400', 'text': 'versal ap",
+    "paper_ids": "['p_00771102f400', 'p_5b5eeecf4c8a', 'p_f33df402c407']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 3 篇 · 命中 4/6 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 6
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_00771102f400",
+     "p_5b5eeecf4c8a",
+     "p_f33df402c407"
+    ],
+    "rows": [
+     {
+      "dimension": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+      "cells": [
+       {
+        "paper_id": "p_00771102f400",
+        "found": false,
+        "reason": "weak_match"
+       },
+       {
+        "paper_id": "p_5b5eeecf4c8a",
+        "found": true,
+        "chunk_id": "c_f0209e87e0c4",
+        "page": 1,
+        "section_path": "1 Introduction",
+        "quote": "these sparse attention mechanisms preserve the expressivity\nand flexibility of the original network?\nIn this paper, we address both the above questions and produce a sparse attention mechanism that\nim",
+        "block_ids": [
+         "b9",
+         "b10"
+        ],
+        "bbox": [
+         0.1748,
+         0.5909,
+         0.8252,
+         0.8093
+        ],
+        "score": 26.7893
+       },
+       {
+        "paper_id": "p_f33df402c407",
+        "found": false,
+        "reason": "weak_match"
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_00771102f400",
+        "found": true,
+        "chunk_id": "c_78ab22d167ec",
+        "page": 8,
+        "section_path": "model from Joshi et al. (2019), a modiﬁcation of",
+        "quote": "test for Longformer’s ability to adapt\nto limited data. We use global attention on the\n[CLS] token.\nfound that the distance between any two mentions\nis typically quite small so that a baseline that pr",
+        "block_ids": [
+         "b77",
+         "b78"
+        ],
+        "bbox": [
+         0.1176,
+         0.2212,
+         0.4891,
+         0.3163
+        ],
+        "score": 4.7856
+       },
+       {
+        "paper_id": "p_5b5eeecf4c8a",
+        "found": true,
+        "chunk_id": "c_6b43e85c1092",
+        "page": 35,
+        "section_path": "E.3 Relationship to Contemporary Work",
+        "quote": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently b",
+        "block_ids": [
+         "b327"
+        ],
+        "bbox": [
+         0.1748,
+         0.6578,
+         0.8252,
+         0.7412
+        ],
+        "score": 17.4919
+       },
+       {
+        "paper_id": "p_f33df402c407",
+        "found": true,
+        "chunk_id": "c_ba78131f23be",
+        "page": 7,
+        "section_path": "4 Related Work",
+        "quote": "rmer model’s\nself-attention mechanism (Sukhbaatar et al., 2019a;b) have also recently been explored.\nIn particular, leveraging sparsity in the attention layers has proved fruitful. OpenAI introduced t",
+        "block_ids": [
+         "b62",
+         "b63"
+        ],
+        "bbox": [
+         0.1748,
+         0.3194,
+         0.8252,
+         0.3889
+        ],
+        "score": 6.2099
+       }
+      ],
+      "conflict": true
+     }
+    ],
+    "titles": {
+     "p_00771102f400": "Longformer: The Long-Document Transformer",
+     "p_5b5eeecf4c8a": "Big Bird: Transformers for Longer Sequences",
+     "p_f33df402c407": "REFORMER: THE EFFICIENT TRANSFORMER"
+    }
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 60,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_d605d4dd65d1",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 33.4733,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": null,
+     "rerank": null,
+     "text": "versal approximators of sequence\nfunctions and preserve these properties of the full\nself-attention.\nThe original Transformer model has a self-attention\ncomponent withO ( n ^ { 2 } )time and memory complex-\nity wherenis the input sequence length. To address\nthis challenge, we sparsify the full self-",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_f0209e87e0c4",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "1 Introduction",
+     "score": 26.7893,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": null,
+     "rerank": null,
+     "text": "these sparse attention mechanisms preserve the expressivity\nand flexibility of the original network?\nIn this paper, we address both the above questions and produce a sparse attention mechanism that\nimproves performance on a multitude of tasks that require long contexts. We systematically develop\nBIG",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_870964cf58e2",
+     "paper_id": "p_f33df402c407",
+     "section_path": "3 Reversible Transformer",
+     "score": 31.028,
+     "rrf": null,
+     "kind": "summary",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": null,
+     "rerank": null,
+     "text": "[章节概览] 3 Reversible Transformer（pp.5-5）：As the above section shows, the complexity of attention can be reduced from square in length to\nlinear, provided an approximation is acceptable. But it is clear from Table 1 that each field starts\nwith ab \\cdot n _ { h } \\cdot lterm: theb \\cdot n _ { h } \\cdot",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_78ab22d167ec",
+     "paper_id": "p_00771102f400",
+     "section_path": "model from Joshi et al. (2019), a modiﬁcation of",
+     "score": 4.7856,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "test for Longformer’s ability to adapt\nto limited data. We use global attention on the\n[CLS] token.\nfound that the distance between any two mentions\nis typically quite small so that a baseline that pro-\ncesses smaller chunks separately is able to stitch\ntogether mentions into coreference chains with",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_6b43e85c1092",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "E.3 Relationship to Contemporary Work",
+     "score": 17.4919,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently by Longofrmer[8]. Although BIGBIRD contains additional random tokens, there are\nalso differences in t",
+     "page": 35
+    },
+    {
+     "chunk_id": "c_ba78131f23be",
+     "paper_id": "p_f33df402c407",
+     "section_path": "4 Related Work",
+     "score": 6.2099,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "rmer model’s\nself-attention mechanism (Sukhbaatar et al., 2019a;b) have also recently been explored.\nIn particular, leveraging sparsity in the attention layers has proved fruitful. OpenAI introduced the\nsparse Transformer (Child et al., 2019) which exploits a factorized sparse representation of atte",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_24d71404e33e",
+     "paper_id": "p_00771102f400",
+     "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+     "score": 22.1039,
+     "rrf": 0.030077,
+     "kind": "summary",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),（pp.3-3）：which scales linearly with input sequence lengthn\nIn a transformer with\\elllayers, the receptive field\nsize at the top layer is\\ell \\times w(assumingwis fixed\nfor all layers). Depending on the ",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_c9d5463b2391",
+     "paper_id": "p_5b5eeecf4c8a",
+     "section_path": "D Implementation details",
+     "score": 16.4823,
+     "rrf": 0.029631,
+     "kind": "figure",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+     ],
+     "rerank": null,
+     "text": "[图 f6 · p30 · §D Implementation details] （无图注）\n图说明（模型生成）：[注意力计算示意图] 这是注意力计算示意图，展示Query张量与多组Key张量相乘，生成分块带纹理的注意力矩阵，行列分别标注序列编号与特征分组标签。",
+     "page": 31
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "In particular even when there is no\nrandom token, as used to get SoTA in question answering, there are two key differences between\nLongformer and BIGBIRD-etc (see [4]): [E5]\n\n[图 f6 · p30 · §D Implementation details] （无图注）\n图说明（模型生成）：[注意力计算示意图] 这是注意力计算示意图，展示Query张量与多组Key张量相乘，生成分块带纹理的注意力矩阵，行列分别标注序列编号与特征分组标签。 [E8]\n\nWe systematically develop\nBIGBIRD, an attention mechanism whose complexity is linear in the number of tokens (Sec. [E2]\n\nThis understanding helped us develop BIGBIRD, which is theoretically as expressive and also\nempirically useful. [E2]\n\nIn particular, our BIGBIRD consists of three main part: [E2]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "In particular even when there is no\nrandom token, as used to get SoTA in question answering, there are two key differences between\nLongformer and BIGBIRD-etc (see [4]):",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 35,
+      "section_path": "E.3 Relationship to Contemporary Work",
+      "chunk_id": "c_6b43e85c1092",
+      "quote": "In particular even when there is no\nrandom token, as used to get SoTA in question answering, there are two key differences between\nLongformer and BIGBIRD-etc (s",
+      "match_score": 0.167,
+      "block_id": "b327",
+      "block_bbox": [
+       0.1748,
+       0.6578,
+       0.8252,
+       0.7412
+      ]
+     }
+    ]
+   },
+   {
+    "text": "[图 f6 · p30 · §D Implementation details] （无图注）\n图说明（模型生成）：[注意力计算示意图] 这是注意力计算示意图，展示Query张量与多组Key张量相乘，生成分块带纹理的注意力矩阵，行列分别标注序列编号与特征分组标签。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 31,
+      "section_path": "D Implementation details",
+      "chunk_id": "c_c9d5463b2391",
+      "quote": "[图 f6 · p30 · §D Implementation details] （无图注）\n图说明（模型生成）：[注意力计算示意图] 这是注意力计算示意图，展示Query张量与多组Key张量相乘，生成分块带纹理的注意力矩阵，行列分别标注序列编号与特征分组标签。",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "We systematically develop\nBIGBIRD, an attention mechanism whose complexity is linear in the number of tokens (Sec.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_f0209e87e0c4",
+      "quote": "We systematically develop\nBIGBIRD, an attention mechanism whose complexity is linear in the number of tokens (Sec.",
+      "match_score": 0.083,
+      "block_id": "b10",
+      "block_bbox": [
+       0.1748,
+       0.2828,
+       0.8252,
+       0.3788
+      ]
+     }
+    ]
+   },
+   {
+    "text": "This understanding helped us develop BIGBIRD, which is theoretically as expressive and also\nempirically useful.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_f0209e87e0c4",
+      "quote": "This understanding helped us develop BIGBIRD, which is theoretically as expressive and also\nempirically useful.",
+      "match_score": 0.083,
+      "block_id": "b10",
+      "block_bbox": [
+       0.1748,
+       0.2828,
+       0.8252,
+       0.3788
+      ]
+     }
+    ]
+   },
+   {
+    "text": "In particular, our BIGBIRD consists of three main part:",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_f0209e87e0c4",
+      "quote": "In particular, our BIGBIRD consists of three main part:",
+      "match_score": 0.083,
+      "block_id": "b10",
+      "block_bbox": [
+       0.1748,
+       0.2828,
+       0.8252,
+       0.3788
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 3 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 3
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "6 步 · 3 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_00771102f400",
+       "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_00771102f400",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-4"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-5"
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-6"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 Longformer、BigBird、Refo… → 10 块",
+    "payload": {
+     "paper_id": "p_00771102f400",
+     "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 Longformer、BigBird、Refo… → 10 块",
+    "payload": {
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 Longformer、BigBird、Refo… → 10 块",
+    "payload": {
+     "paper_id": "p_f33df402c407",
+     "query": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "aspect": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_00771102f400",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_5b5eeecf4c8a",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-5"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_f33df402c407",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-6"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 60 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 6,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 3 篇 · 命中 4/6 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 6
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.4,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 3 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 2,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.4542,
+     0.4891,
+     0.5826
+    ],
+    "chunk_id": "c_d605d4dd65d1",
+    "block_ids": [
+     "b23",
+     "b25"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_5b5eeecf4c8a",
+    "paper_label": "P2",
+    "bbox": [
+     0.1748,
+     0.5909,
+     0.8252,
+     0.8093
+    ],
+    "chunk_id": "c_f0209e87e0c4",
+    "block_ids": [
+     "b9",
+     "b10"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 6,
+    "section_path": "3 Reversible Transformer",
+    "paper_id": "p_f33df402c407",
+    "paper_label": "P3",
+    "bbox": [
+     0.1732,
+     0.1338,
+     0.8252,
+     0.2336
+    ],
+    "chunk_id": "c_870964cf58e2",
+    "block_ids": [
+     "b47",
+     "b48",
+     "b49",
+     "b50",
+     "b51",
+     "b52",
+     "b53",
+     "b54"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 8,
+    "section_path": "model from Joshi et al. (2019), a modiﬁcation of",
+    "paper_id": "p_00771102f400",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.2212,
+     0.4891,
+     0.3163
+    ],
+    "chunk_id": "c_78ab22d167ec",
+    "block_ids": [
+     "b77",
+     "b78"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 35,
+    "section_path": "E.3 Relationship to Contemporary Work",
+    "paper_id": "p_5b5eeecf4c8a",
+    "paper_label": "P2",
+    "bbox": [
+     0.1748,
+     0.6578,
+     0.8252,
+     0.7412
+    ],
+    "chunk_id": "c_6b43e85c1092",
+    "block_ids": [
+     "b327"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 7,
+    "section_path": "4 Related Work",
+    "paper_id": "p_f33df402c407",
+    "paper_label": "P3",
+    "bbox": [
+     0.1748,
+     0.3194,
+     0.8252,
+     0.3889
+    ],
+    "chunk_id": "c_ba78131f23be",
+    "block_ids": [
+     "b62",
+     "b63"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 3,
+    "section_path": "2w tokens on each side (Fig. 2b). The com-\nputation complexity of this pattern is O(n × w),",
+    "paper_id": "p_00771102f400",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.0749,
+     0.4891,
+     0.1879
+    ],
+    "chunk_id": "c_24d71404e33e",
+    "block_ids": [
+     "b28",
+     "b29",
+     "b30",
+     "b31",
+     "b32",
+     "b33",
+     "b34",
+     "b35"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 31,
+    "section_path": "D Implementation details",
+    "paper_id": "p_5b5eeecf4c8a",
+    "paper_label": "P2",
+    "bbox": [
+     0.232,
+     0.4066,
+     0.7712,
+     0.5997
+    ],
+    "chunk_id": "c_c9d5463b2391",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f6",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_00771102f400",
+    "p_5b5eeecf4c8a",
+    "p_f33df402c407"
+   ],
+   "rows": [
+    {
+     "dimension": "对比 Longformer、BigBird、Reformer 三篇论文的注意力复杂度设计",
+     "cells": [
+      {
+       "paper_id": "p_00771102f400",
+       "found": false,
+       "reason": "weak_match"
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "found": true,
+       "chunk_id": "c_f0209e87e0c4",
+       "page": 1,
+       "section_path": "1 Introduction",
+       "quote": "these sparse attention mechanisms preserve the expressivity\nand flexibility of the original network?\nIn this paper, we address both the above questions and produce a sparse attention mechanism that\nim",
+       "block_ids": [
+        "b9",
+        "b10"
+       ],
+       "bbox": [
+        0.1748,
+        0.5909,
+        0.8252,
+        0.8093
+       ],
+       "score": 26.7893
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "found": false,
+       "reason": "weak_match"
+      }
+     ]
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_00771102f400",
+       "found": true,
+       "chunk_id": "c_78ab22d167ec",
+       "page": 8,
+       "section_path": "model from Joshi et al. (2019), a modiﬁcation of",
+       "quote": "test for Longformer’s ability to adapt\nto limited data. We use global attention on the\n[CLS] token.\nfound that the distance between any two mentions\nis typically quite small so that a baseline that pr",
+       "block_ids": [
+        "b77",
+        "b78"
+       ],
+       "bbox": [
+        0.1176,
+        0.2212,
+        0.4891,
+        0.3163
+       ],
+       "score": 4.7856
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "found": true,
+       "chunk_id": "c_6b43e85c1092",
+       "page": 35,
+       "section_path": "E.3 Relationship to Contemporary Work",
+       "quote": "Longformer Child et al. [16] introduced localized sliding window to reduce computation. A\nmore recent version, which includes localized sliding windows and global tokens was introduced\nindependently b",
+       "block_ids": [
+        "b327"
+       ],
+       "bbox": [
+        0.1748,
+        0.6578,
+        0.8252,
+        0.7412
+       ],
+       "score": 17.4919
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "found": true,
+       "chunk_id": "c_ba78131f23be",
+       "page": 7,
+       "section_path": "4 Related Work",
+       "quote": "rmer model’s\nself-attention mechanism (Sukhbaatar et al., 2019a;b) have also recently been explored.\nIn particular, leveraging sparsity in the attention layers has proved fruitful. OpenAI introduced t",
+       "block_ids": [
+        "b62",
+        "b63"
+       ],
+       "bbox": [
+        0.1748,
+        0.3194,
+        0.8252,
+        0.3889
+       ],
+       "score": 6.2099
+      }
+     ],
+     "conflict": true
+    }
+   ],
+   "titles": {
+    "p_00771102f400": "Longformer: The Long-Document Transformer",
+    "p_5b5eeecf4c8a": "Big Bird: Transformers for Longer Sequences",
+    "p_f33df402c407": "REFORMER: THE EFFICIENT TRANSFORMER"
+   }
+  },
+  "thread_id": "2691749eae6545a98612c619ec312c4a:1",
+  "conversation_id": "2691749eae6545a98612c619ec312c4a"
+ },
+ "elapsed_s": 0.4
+}

@@ -47,6 +47,7 @@
   "app.memory.briefing",
   "app.memory.conflict",
   "app.memory.extract",
+  "app.memory.graph",
   "app.memory.retrieve",
   "app.memory.store",
   "app.memory.timeparse",
@@ -81,14 +82,15 @@
   "app.ratelimit",
   "app.services",
   "app.services.chat",
+  "app.textutil",
   "app.translate",
   "app.verification",
   "app.verification.light",
   "app.verification.manifest",
   "app.verification.models"
  ],
- "n_imports": 86,
- "n_string_refs": 22,
+ "n_imports": 88,
+ "n_string_refs": 27,
  "string_refs": [
   "app.agents.graph:build_graph",
   "app.agents.insights.common",
@@ -102,6 +104,8 @@
   "app.llm.client.chat_json_validated",
   "app.main",
   "app.main:app",
+  "app.memory.extract._bigrams",
+  "app.memory.store.add_event",
   "app.rag.claims.extract",
   "app.rag.discovery._tool_cache_read",
   "app.rag.discovery._tool_cache_write",
@@ -111,6 +115,9 @@
   "app.rag.media_desc.ensure_formula_reads",
   "app.rag.sufficiency.detect_conflicts",
   "app.rag.version_diff.load_docir_for",
-  "app.ratelimit.time.monotonic"
+  "app.ratelimit.time.monotonic",
+  "app.translate.align_sentences",
+  "app.translate.check_fidelity",
+  "app.verification.light"
  ]
 }

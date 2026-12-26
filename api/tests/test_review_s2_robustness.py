@@ -296,14 +296,18 @@ def test_sse_heartbeat_keeps_idle_stream_alive_without_changing_timeout_semantic
 
 
 def test_sse_event_resets_idle_budget_and_heartbeats_are_comments_only(monkeypatch):
-    """事件到达后空闲额度从头计；心跳帧只有注释行——只认 event:/data: 的解析器读不出任何事件。"""
+    """事件到达后空闲额度从头计；心跳帧只有注释行——只认 event:/data: 的解析器读不出任何事件。
+
+    事件安排在 0.5s 而不是紧贴首个心跳窗口（原 0.08s）：并行跑全量（make test-fast，6 进程）
+    时 50ms 的窗口可能被 CPU 争用整段挤掉，帧序列里就少一个心跳——那是调度抖动，不是回归。"""
     from app import sse as sse_mod
 
     monkeypatch.setattr(sse_mod, "HEARTBEAT_S", 0.05)
     q = sse_mod.new_queue()
-    threading.Timer(0.08, lambda: q.put(("done", {}))).start()
-    frames = _collect(sse_mod.sse_response(q, timeout_s=0.2, on_timeout="chat"))
-    assert frames == [": keep-alive\n\n", "event: done\ndata: {}\n\n"]
+    threading.Timer(0.5, lambda: q.put(("done", {}))).start()
+    frames = _collect(sse_mod.sse_response(q, timeout_s=1.5, on_timeout="chat"))
+    assert frames[-1] == "event: done\ndata: {}\n\n"
+    assert len(frames) > 1 and set(frames[:-1]) == {": keep-alive\n\n"}
     for f in frames:
         for line in f.split("\n"):
             if line:

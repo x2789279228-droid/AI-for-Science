@@ -1,0 +1,4502 @@
+{
+ "task": "t18",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 2 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "4 步 · 2 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "paper_id": "p_62cbcc27247e",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_62cbcc27247e",
+     "query": "key methodological differences between the two papers"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小设置 → 10 块",
+   "refs": [
+    "c_bfc1d3d33f28",
+    "c_a0816169f54d",
+    "c_330bbe46fa11",
+    "c_648b0035e516",
+    "c_1d980e288f16",
+    "c_5b089e9347bc",
+    "c_14fbd9749858",
+    "c_24a088acd9df",
+    "c_7525c4d57aad",
+    "c_02e1d4919e5e"
+   ],
+   "elapsed_ms": 564,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+   "payload": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "对比 BERT 和 RoBERTa 预训练时的批大小设置 → 10 块",
+   "refs": [
+    "c_fcda0d23b72b",
+    "c_8da3d50c8cf9",
+    "c_3b228d1f5fdc",
+    "c_b744e2ac682f",
+    "c_2ca2c78cc63a",
+    "c_fff782d03ab9",
+    "c_2eafb4d64f2f",
+    "c_d5923ff5f09a",
+    "c_c93afe6cf0fd",
+    "c_597ca2327229"
+   ],
+   "elapsed_ms": 564,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_44e920611d91",
+    "c_50d919c23ecf",
+    "c_8ad03bea5101",
+    "c_dbe8dd484601",
+    "c_b375d445ff15",
+    "c_fae68f64ebde",
+    "c_b744e2ac682f",
+    "c_0ee66c8b5d08",
+    "c_746516456612",
+    "c_cf98be0b7cd4"
+   ],
+   "elapsed_ms": 2918,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_a0816169f54d",
+    "c_9b9aa754598f",
+    "c_04fe868c574c",
+    "c_44b11da7ba3d",
+    "c_bfc1d3d33f28",
+    "c_648b0035e516",
+    "c_89ae43bf6cbd",
+    "c_333730d72544",
+    "c_926abf9e53f9",
+    "c_5c53e85e7491"
+   ],
+   "elapsed_ms": 2951,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · compare 组保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 4,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 750
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_2ca2c78cc63a",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "_front",
+     "score": 0.7124,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.9961,
+     "text": "raining data of varying sizes, limiting\nour ability to measure the effects of the modeling\nadvances.\nWe present a replication study of BERT pre-\ntraining (Devlin et al., 2019), which includes a\ncareful evaluation of the effects of hyperparmeter\ntuning and training set size. We find that BERT\nwas sig",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_fcda0d23b72b",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 18.9693,
+     "rrf": 0.032018,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [],
+     "rerank": 0.988,
+     "text": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }arc",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_3b228d1f5fdc",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 13.7801,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.987,
+     "text": "ainder of our experiments. A more de-\ntailed comparison of these encodings is left to fu-\nture work.\nIn the previous section we propose modifications\nto the BERT pretraining procedure that improve\nend-task performance. We now aggregate these\nimprovements and evaluate their combined im-\npact. We call",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 14.014,
+     "rrf": 0.032522,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [],
+     "rerank": 0.9169,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_8da3d50c8cf9",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "a",
+     "score": 17.2764,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.8281,
+     "text": "ppendix.\nDevlin et al. (2019). We pretrain our model using\n1024 V100 GPUs for approximately one day.\nResults We present our results in Table 4. When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe imp",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_b744e2ac682f",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 0.7222,
+     "rrf": 0.03055,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.7732,
+     "text": "NSP\nloss (Section 4.2), large mini-batches (Section 4.3)\nand a larger byte-level BPE (Section 4.4).\nAdditionally, we investigate two other impor-\ntant factors that have been under-emphasized in\nprevious work: (1) the data used for pretraining,\nand (2) the number of training passes through the\ndata. ",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 10.3191,
+     "rrf": 0.032787,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_44e920611d91",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "_front",
+     "score": 5.6479,
+     "rrf": 0.031545,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison between different approaches is chal-\nlenging. Training is computationally expen-\nsive, often done on pr",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_62cbcc27247e"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_2ca2c78cc63a', 'paper_id': 'p_62cbcc27247e', 'text': 'raining d",
+    "paper_ids": "['p_eb4a1c1f12c6', 'p_62cbcc27247e']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 2 篇 · 命中 4/4 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 4
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_eb4a1c1f12c6",
+     "p_62cbcc27247e"
+    ],
+    "rows": [
+     {
+      "dimension": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+      "cells": [
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_bfc1d3d33f28",
+        "page": 14,
+        "section_path": "B\nDetailed Experimental Setup",
+        "quote": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words)",
+        "block_ids": [
+         "b188",
+         "b189"
+        ],
+        "bbox": [
+         0.1193,
+         0.4126,
+         0.4874,
+         0.6029
+        ],
+        "score": 0.032522,
+        "eid": "E4"
+       },
+       {
+        "paper_id": "p_62cbcc27247e",
+        "found": true,
+        "chunk_id": "c_fcda0d23b72b",
+        "page": 6,
+        "section_path": "In Table 3 we compare perplexity and end-",
+        "quote": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\nt",
+        "block_ids": [
+         "b83",
+         "b84"
+        ],
+        "bbox": [
+         0.1176,
+         0.2827,
+         0.4874,
+         0.4252
+        ],
+        "score": 0.032018,
+        "eid": "E2"
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_a0816169f54d",
+        "page": 14,
+        "section_path": "B\nDetailed Experimental Setup",
+        "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+        "block_ids": [
+         "b188"
+        ],
+        "bbox": [
+         0.1193,
+         0.4126,
+         0.4874,
+         0.6029
+        ],
+        "score": 0.032787,
+        "eid": "E7"
+       },
+       {
+        "paper_id": "p_62cbcc27247e",
+        "found": true,
+        "chunk_id": "c_44e920611d91",
+        "page": 1,
+        "section_path": "_front",
+        "quote": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison betw",
+        "block_ids": [
+         "b3",
+         "b5"
+        ],
+        "bbox": [
+         0.1311,
+         0.1223,
+         0.8706,
+         0.1568
+        ],
+        "score": 0.031545,
+        "eid": "E8"
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+     "p_62cbcc27247e": "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+    }
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "材料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开展"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "材料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提取"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "mini"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-b"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "atch"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "倍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "而非"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "权威"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "更大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "设计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "倍数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "倍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "过程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "遵循"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "没有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完毕"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "片段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "mini"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-b"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "atch"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "权威"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混淆"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对照"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "校验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "材料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "权威"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "添加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "清晰"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "材料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "片段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "批"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "###"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "原"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "预"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": ":"
+  },
+  {
+   "kind": "delta",
+   "text": " Pre"
+  },
+  {
+   "kind": "delta",
+   "text": "-training"
+  },
+  {
+   "kind": "delta",
+   "text": " of"
+  },
+  {
+   "kind": "delta",
+   "text": " Deep"
+  },
+  {
+   "kind": "delta",
+   "text": " Bid"
+  },
+  {
+   "kind": "delta",
+   "text": "irectional"
+  },
+  {
+   "kind": "delta",
+   "text": " Transformers"
+  },
+  {
+   "kind": "delta",
+   "text": " for"
+  },
+  {
+   "kind": "delta",
+   "text": " Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Understanding"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "记载"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "预"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "阶段"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": ","
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": " words"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " 的"
+  },
+  {
+   "kind": "delta",
+   "text": "证据"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "delta",
+   "text": "〈"
+  },
+  {
+   "kind": "delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "a"
+  },
+  {
+   "kind": "delta",
+   "text": "预"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "设置"
+  },
+  {
+   "kind": "delta",
+   "text": "〉"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "无"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "对比"
+  },
+  {
+   "kind": "delta",
+   "text": "内容"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "###"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "维度"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "a"
+  },
+  {
+   "kind": "delta",
+   "text": "预"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "a"
+  },
+  {
+   "kind": "delta",
+   "text": ":"
+  },
+  {
+   "kind": "delta",
+   "text": " A"
+  },
+  {
+   "kind": "delta",
+   "text": " Rob"
+  },
+  {
+   "kind": "delta",
+   "text": "ust"
+  },
+  {
+   "kind": "delta",
+   "text": "ly"
+  },
+  {
+   "kind": "delta",
+   "text": " Optim"
+  },
+  {
+   "kind": "delta",
+   "text": "ized"
+  },
+  {
+   "kind": "delta",
+   "text": " B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": " Pret"
+  },
+  {
+   "kind": "delta",
+   "text": "raining"
+  },
+  {
+   "kind": "delta",
+   "text": " Approach"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "提出"
+  },
+  {
+   "kind": "delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "a"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "原"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "流程"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "修改"
+  },
+  {
+   "kind": "delta",
+   "text": "包含"
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "更大"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "批次"
+  },
+  {
+   "kind": "delta",
+   "text": "开展"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "正式"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "配置"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "delta",
+   "text": "了"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "mini"
+  },
+  {
+   "kind": "delta",
+   "text": "-b"
+  },
+  {
+   "kind": "delta",
+   "text": "atch"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "设计"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " 的"
+  },
+  {
+   "kind": "delta",
+   "text": "现有"
+  },
+  {
+   "kind": "delta",
+   "text": "证据"
+  },
+  {
+   "kind": "delta",
+   "text": "片段"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "给出"
+  },
+  {
+   "kind": "delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "a"
+  },
+  {
+   "kind": "delta",
+   "text": "预"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "时"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "具体"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "数值"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "也"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "量化"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "批"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "相对"
+  },
+  {
+   "kind": "delta",
+   "text": "原"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "倍数"
+  },
+  {
+   "kind": "delta",
+   "text": "关系"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 3922ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 15ms",
+   "payload": {
+    "claims": 3922,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 1702,
+    "anchors": 15
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "对比合成 · 6 条论断 · L1-L4 校验完成 · 1 条无支撑 · 维度表已下发",
+   "payload": {
+    "mode": "generative",
+    "claims": 6,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_2ca2c78cc63a",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "_front",
+     "score": 0.7124,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.9961,
+     "text": "raining data of varying sizes, limiting\nour ability to measure the effects of the modeling\nadvances.\nWe present a replication study of BERT pre-\ntraining (Devlin et al., 2019), which includes a\ncareful evaluation of the effects of hyperparmeter\ntuning and training set size. We find that BERT\nwas sig",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_fcda0d23b72b",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 18.9693,
+     "rrf": 0.032018,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [],
+     "rerank": 0.988,
+     "text": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }arc",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_3b228d1f5fdc",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 13.7801,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.987,
+     "text": "ainder of our experiments. A more de-\ntailed comparison of these encodings is left to fu-\nture work.\nIn the previous section we propose modifications\nto the BERT pretraining procedure that improve\nend-task performance. We now aggregate these\nimprovements and evaluate their combined im-\npact. We call",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 14.014,
+     "rrf": 0.032522,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [],
+     "rerank": 0.9169,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_8da3d50c8cf9",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "a",
+     "score": 17.2764,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.8281,
+     "text": "ppendix.\nDevlin et al. (2019). We pretrain our model using\n1024 V100 GPUs for approximately one day.\nResults We present our results in Table 4. When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe imp",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_b744e2ac682f",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "In Table 3 we compare perplexity and end-",
+     "score": 0.7222,
+     "rrf": 0.03055,
+     "kind": "detail",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+     ],
+     "rerank": 0.7732,
+     "text": "NSP\nloss (Section 4.2), large mini-batches (Section 4.3)\nand a larger byte-level BPE (Section 4.4).\nAdditionally, we investigate two other impor-\ntant factors that have been under-emphasized in\nprevious work: (1) the data used for pretraining,\nand (2) the number of training passes through the\ndata. ",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 10.3191,
+     "rrf": 0.032787,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_44e920611d91",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "_front",
+     "score": 5.6479,
+     "rrf": 0.031545,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison between different approaches is chal-\nlenging. Training is computationally expen-\nsive, often done on pr",
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "### 维度1：原BERT预训练的批大小参数\n[P2（《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》）] 明确记载BERT预训练阶段的批大小为128,000 words[E4]；[P2] 的证据未涉及〈RoBERTa预训练的批大小设置〉，无相关对比内容。\n### 维度2：RoBERTa预训练的批大小设计\n[P1（《RoBERTa: A Robustly Optimized BERT Pretraining Approach》）] 提出RoBERTa对原BERT训练流程的核心修改包含采用更大的批次开展训练[E1]，其正式训练配置中纳入了大尺寸mini-batch的设计[E3]；[P1] 的现有证据片段未给出RoBERTa预训练时的具体批大小数值，也未直接量化其批大小相对原BERT的倍数关系。",
+  "claims": [
+   {
+    "text": "原BERT预训练阶段的批大小为128,000 words。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 14,
+      "section_path": "B\nDetailed Experimental Setup",
+      "chunk_id": "c_bfc1d3d33f28",
+      "quote": "BERT was trained for 1M steps with a batch size of 128,000 words.",
+      "block_id": "b189",
+      "block_bbox": [
+       0.1378,
+       0.6171,
+       0.4891,
+       0.9108
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "P2的证据未涉及RoBERTa预训练的批大小设置，无相关对比内容。",
+    "status": "absent",
+    "support": []
+   },
+   {
+    "text": "RoBERTa对原BERT训练流程的核心修改包含采用更大的批次开展训练。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_2ca2c78cc63a",
+      "quote": "Our modifications are simple, they include: (1) training the model longer, with bigger batches, over more data;",
+      "block_id": "b8",
+      "block_bbox": [
+       0.5143,
+       0.3112,
+       0.8824,
+       0.5831
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "RoBERTa的正式训练配置中纳入了大尺寸mini-batch的设计。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 6,
+      "section_path": "In Table 3 we compare perplexity and end-",
+      "chunk_id": "c_3b228d1f5fdc",
+      "quote": "RoBERTa is trained with dynamic masking (Section 4.1), FULL-SENTENCES without NSP loss (Section 4.2), large mini-batches (Section 4.3) and a larger byte-level BPE (Section 4.4).",
+      "block_id": "b82",
+      "block_bbox": [
+       0.5143,
+       0.4572,
+       0.8824,
+       0.6164
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "P1的现有证据片段未给出RoBERTa预训练时的具体批大小数值。",
+    "status": "absent",
+    "support": []
+   },
+   {
+    "text": "P1的现有证据片段未直接量化RoBERTa批大小相对原BERT的倍数关系。",
+    "status": "unsupported",
+    "support": []
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "absence_claims:2",
+   "react_no_tool_calls"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比 BERT 和 RoBERTa 预训练时的批大小设置"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 2 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 2
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "4 步 · 2 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 BERT 和 RoBERTa 预训练时的批大小… → 10 块",
+    "payload": {
+     "paper_id": "p_62cbcc27247e",
+     "query": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "aspect": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_62cbcc27247e",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · compare 组保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 4,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 750
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 2 篇 · 命中 4/4 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 4
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "对比合成 · 6 条论断 · L1-L4 校验完成 · 1 条无支撑 · 维度表已下发",
+    "payload": {
+     "mode": "generative",
+     "claims": 6,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 92.6,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 2 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P1",
+    "bbox": [
+     0.1311,
+     0.1223,
+     0.8706,
+     0.1568
+    ],
+    "chunk_id": "c_2ca2c78cc63a",
+    "block_ids": [
+     "b7",
+     "b8"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 6,
+    "section_path": "In Table 3 we compare perplexity and end-",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.2827,
+     0.4874,
+     0.4252
+    ],
+    "chunk_id": "c_fcda0d23b72b",
+    "block_ids": [
+     "b83",
+     "b84"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 6,
+    "section_path": "In Table 3 we compare perplexity and end-",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.2827,
+     0.4874,
+     0.4252
+    ],
+    "chunk_id": "c_3b228d1f5fdc",
+    "block_ids": [
+     "b80",
+     "b82"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P2",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_bfc1d3d33f28",
+    "block_ids": [
+     "b188",
+     "b189"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 7,
+    "section_path": "a",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.304,
+     0.884,
+     0.3753
+    ],
+    "chunk_id": "c_8da3d50c8cf9",
+    "block_ids": [
+     "b86",
+     "b87",
+     "b88"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 6,
+    "section_path": "In Table 3 we compare perplexity and end-",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P1",
+    "bbox": [
+     0.1176,
+     0.2827,
+     0.4874,
+     0.4252
+    ],
+    "chunk_id": "c_b744e2ac682f",
+    "block_ids": [
+     "b82",
+     "b83"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P2",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_a0816169f54d",
+    "block_ids": [
+     "b188"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P1",
+    "bbox": [
+     0.1311,
+     0.1223,
+     0.8706,
+     0.1568
+    ],
+    "chunk_id": "c_44e920611d91",
+    "block_ids": [
+     "b3",
+     "b5"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_eb4a1c1f12c6",
+    "p_62cbcc27247e"
+   ],
+   "rows": [
+    {
+     "dimension": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+     "cells": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_bfc1d3d33f28",
+       "page": 14,
+       "section_path": "B\nDetailed Experimental Setup",
+       "quote": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words)",
+       "block_ids": [
+        "b188",
+        "b189"
+       ],
+       "bbox": [
+        0.1193,
+        0.4126,
+        0.4874,
+        0.6029
+       ],
+       "score": 0.032522,
+       "eid": "E4"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "found": true,
+       "chunk_id": "c_fcda0d23b72b",
+       "page": 6,
+       "section_path": "In Table 3 we compare perplexity and end-",
+       "quote": "many op-\ntimization steps, thus seeing four times as many\nsequences in pretraining compared to BERT.\nTo help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\nt",
+       "block_ids": [
+        "b83",
+        "b84"
+       ],
+       "bbox": [
+        0.1176,
+        0.2827,
+        0.4874,
+        0.4252
+       ],
+       "score": 0.032018,
+       "eid": "E2"
+      }
+     ]
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_a0816169f54d",
+       "page": 14,
+       "section_path": "B\nDetailed Experimental Setup",
+       "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+       "block_ids": [
+        "b188"
+       ],
+       "bbox": [
+        0.1193,
+        0.4126,
+        0.4874,
+        0.6029
+       ],
+       "score": 0.032787,
+       "eid": "E7"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "found": true,
+       "chunk_id": "c_44e920611d91",
+       "page": 1,
+       "section_path": "_front",
+       "quote": "ngton.edu\n§ Facebook AI\n{yinhanliu,myleott,naman,jingfeidu,\ndanqi,omerlevy,mikelewis,lsz,ves}@fb.com\nLanguage model pretraining has led to sig-\nnificant performance gains but careful com-\nparison betw",
+       "block_ids": [
+        "b3",
+        "b5"
+       ],
+       "bbox": [
+        0.1311,
+        0.1223,
+        0.8706,
+        0.1568
+       ],
+       "score": 0.031545,
+       "eid": "E8"
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+    "p_62cbcc27247e": "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+   }
+  },
+  "artifact_id": "art_87505db072e6",
+  "sufficiency": {
+   "question": "对比 BERT 和 RoBERTa 预训练时的批大小设置",
+   "verdict": "sufficient",
+   "covered": [
+    "key methodological differences between the two papers"
+   ],
+   "missing": [],
+   "confidence": 1.0,
+   "single_hop": false
+  },
+  "thread_id": "f2809e0744a64bbc8e71ed0fe862784b:1",
+  "conversation_id": "f2809e0744a64bbc8e71ed0fe862784b"
+ },
+ "elapsed_s": 92.6
+}

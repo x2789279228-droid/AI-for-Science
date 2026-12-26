@@ -116,12 +116,14 @@ export {
   translateSelection,
 } from "./translate";
 export type {
+  AlignPair,
   FidelityWarning,
   RefEntry,
   SelectionResult,
   TermEntry,
   TermHit,
   TranslateHandlers,
+  TranslationAlignment,
   TranslationEntry,
 } from "./translate";
 
@@ -184,6 +186,21 @@ export type {
   KgStats,
   KgSummaryStatus,
 } from "./kg";
+
+// ---- claims：论断图（V2 论断图谱）——清单/节点详情/冲突面，只读 ----
+export { fetchClaim, fetchClaimConflicts, fetchClaims } from "./claims";
+export type {
+  ClaimConflict,
+  ClaimDetail,
+  ClaimEdgeIn,
+  ClaimEdgeOut,
+  ClaimEvidence,
+  ClaimEvidenceStatus,
+  ClaimItem,
+  ClaimPolarity,
+  ClaimRelation,
+  ClaimRelationSource,
+} from "./claims";
 
 // ---- insights：综述/进展核查/社区综述/FutureWork ----
 export {

@@ -1,0 +1,93 @@
+{
+ "time": "2026-12-25 22:17:45",
+ "git_head": "90c679f3",
+ "dirty": true,
+ "definition": "直连探测（LLM 真实 ping、重排端点最小请求）通过，且 3 道单跳题真跑：非空回答（mode=generative）、护栏串里没有 rerank_degraded / timeout / llm_call_failed。未配置 RERANK_API_KEY 时重排探测记 None、不判失败。",
+ "bad_guardrails": [
+  "rerank_degraded",
+  "timeout",
+  "llm_call_failed"
+ ],
+ "isolated_dir": "..\\docs\\acceptance\\vfix-round4-20261225\\r0\\_isolated",
+ "probes": {
+  "llm": true,
+  "rerank": true,
+  "rerank_error": null,
+  "rerank_top_score": 0.9794
+ },
+ "pass": true,
+ "n": 3,
+ "reranked_total": 3,
+ "elapsed_s": 141.8,
+ "llm_calls": 12,
+ "rows": [
+  {
+   "id": "sh_en_gpu",
+   "question": "How many GPUs were the base models trained on?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 58.2,
+   "guardrails": [
+    "fast_path_plan",
+    "number_not_in_evidence:2"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 672
+   },
+   "llm_calls": 4,
+   "prompt_tokens": 8070,
+   "completion_tokens": 3965,
+   "answer_head": "基础模型是在8块NVIDIA P100 GPU上完成训练的，相关依据如下：\n1. 文献在硬件与训练安排章节开篇明确说明，其所有用于实验的模型（包括后续分别介绍的基础模型、大模型）均在搭载8块NVIDIA P100 GPU的单台机器上开展训练[E1]。\n2. 文献记载基础模型的总训练时长为12小时[E1]，这与引言部分提到的“Transformer仅需在8块P100 GPU上训练12小时即可达到翻译质量的新最优水平”的表述完全对应，进一步印证了基础模型的训练GPU配置[E4]。",
+   "ok": true
+  },
+  {
+   "id": "sh_en_days",
+   "question": "How long did the big model train for?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 56.5,
+   "guardrails": [
+    "fast_path_plan"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 1032
+   },
+   "llm_calls": 4,
+   "prompt_tokens": 8604,
+   "completion_tokens": 4107,
+   "answer_head": "根据提供的文献证据，可确认的big模型训练时长相关内容如下：\n1.  论文中对应表3最后一行配置的通用big模型，训练硬件为搭载8块NVIDIA P100 GPU的单机，单步训练耗时1.0秒，总训练步数为300,000步，累计训练时长为3.5天[E1]。\n2.  面向WMT 2014英德翻译任务的big Transformer模型（配置与表3最后一行一致），在8块P100 GPU上的训练总耗时为3.5天[E3]。\n\n未能回答的部分：\n- 文档未明确说明：面向WMT 2014英",
+   "ok": true
+  },
+  {
+   "id": "sh_en_bleu",
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 27.0,
+   "guardrails": [
+    "fast_path_plan",
+    "number_not_in_evidence:1"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 546
+   },
+   "llm_calls": 4,
+   "prompt_tokens": 7952,
+   "completion_tokens": 1195,
+   "answer_head": "The Transformer (big) model achieved a BLEU score of 28.4 on the WMT 2014 English-to-German (EN-DE) translation task[E1][E2][E3].",
+   "ok": true
+  }
+ ]
+}

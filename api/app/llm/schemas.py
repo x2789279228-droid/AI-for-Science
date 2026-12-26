@@ -29,6 +29,10 @@ class Claim(BaseModel):
     text: str = Field(min_length=1)
     evidence_ids: list[int] = Field(default_factory=list)
     quote: str = ""
+    # P3 修复四轮：按出处分列的逐字引文（出处编号 → 该证据内的原文片段）。
+    # 旧 schema 一条论断只有一句 quote，却可以挂多个 evidence_ids——代码把它复制到每个
+    # 出处，L2 逐出处校验时除真正来源那条外必然不过线（探针 59 条残余里 93% 是这种）。
+    quotes: dict[int, str] = Field(default_factory=dict)
 
     @field_validator("evidence_ids", mode="before")
     @classmethod
@@ -41,6 +45,24 @@ class Claim(BaseModel):
             if n is not None and n not in seen:
                 seen.add(n)
                 out.append(n)
+        return out
+
+    @field_validator("quotes", mode="before")
+    @classmethod
+    def _coerce_quotes(cls, v: object) -> dict[int, str]:
+        """{"E1": "…", "2": "…"} 或 [{"eid": 1, "quote": "…"}] → {1: "…"}；空引文丢弃。"""
+        items: list[tuple[object, object]] = []
+        if isinstance(v, dict):
+            items = list(v.items())
+        elif isinstance(v, list):
+            items = [(it.get("eid", it.get("evidence_id", it.get("id"))), it.get("quote"))
+                     for it in v if isinstance(it, dict)]
+        out: dict[int, str] = {}
+        for key, text in items:
+            n = _coerce_eid(key)
+            s = str(text or "").strip()
+            if n is not None and s:
+                out[n] = s
         return out
 
 

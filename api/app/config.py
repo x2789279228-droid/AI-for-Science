@@ -57,8 +57,11 @@ class Settings(BaseSettings):
     # 每路 retrieve 不再各自串行调嵌入 API）。嵌入后端 off/失败时自动降级为无操作。
     query_prefetch_enabled: bool = True
     # P4#3：范围外确定性短路（你好/算术/写诗类 → 直接 chitchat 拒答，不检索不思考）。
-    # 默认关——方针要求先用金标验证误判率再改默认（误杀短问题比省几秒贵得多）。
-    oos_shortcircuit_enabled: bool = False
+    # **默认开（修复四轮产品决策）**：开默认前的金标误判检查已做——scripts/check_oos_shortcircuit.py
+    # 对 194 道库内金标题（goldset_* + ab_probe）过规则，误判 0；真跑 5 道范围外输入
+    # 0 次 LLM、全部 refusal（产物 docs/acceptance/vfix-round4-20261225/d4_oos_check/）。
+    # 置 0 回退（短路不参与，链路逐字节如旧）。
+    oos_shortcircuit_enabled: bool = True
     # P4#1：中文快路径（短中文单跳题规则直判 qa_single，跳过 Router/Planner LLM）。
     # 已由 `scripts/eval_zh_fastpath.py` 对 goldset_core.json（112 题）离线校验：收紧
     # 多子句（≥2 问号）后**危险误判率 0/112**（复杂题被误判单跳），达到方针门禁 →
@@ -66,8 +69,10 @@ class Settings(BaseSettings):
     zh_fastpath_enabled: bool = True
     # P7#2（性能优化方针 12-23）：简报预热从固定 600s 全量改事件驱动——新论文入库/
     # 新记忆写入触发 schedule_warm（防抖合并），worker 轮只按 fallback_ticks 低频兜底。
-    # 默认关（既往每轮全量预热行为逐字不变）；开的前提是接线点覆盖全触发源 + 兜底防陈旧。
-    memory_event_warm_enabled: bool = False
+    # **默认开（修复四轮产品决策）**：接线点两处（memory.store.add_event / library.pipeline
+    # 解析完成）+ 兜底 tick（每 6 轮全量扫描防陈旧），防抖/冷却/兜底由 test_perf_plan
+    # P7#2 四条确定性用例钉住。置 0 回到「每轮全量预热」旧行为。
+    memory_event_warm_enabled: bool = True
     memory_warm_debounce_s: float = 1.0     # 触发合并窗（一次问答连写多条事件只热一次）
     memory_warm_cooldown_s: int = 120       # 同 key 两次真实预热的最小间隔
     memory_warm_fallback_ticks: int = 6     # 事件模式下每 N 轮仍做一次全量兜底扫描
@@ -196,6 +201,9 @@ class Settings(BaseSettings):
     api_port: int = 8000
     # L4 语义支持 judge（verify.py）：批量一次调用判 claim 能否被证据推出；0 关闭
     semantic_judge: bool = True
+    # P3 本地对齐 2.0（性能优化方针 · 修复四轮）：按句窗口修不了的引文，再试同证据字符
+    # 窗口对齐 + 同篇跨证据重指向（都是零 API，引文仍为原文逐字子串）；0 = 只做按句窗口。
+    quote_local_align_v2: bool = True
     # 检索面可答性 judge（v2.3.0 分级作答）：verifier 规则判缺时 LLM 逐面复核
     # 「证据能否真正回答该面」（表格命中≠可回答）；关闭则纯标签口径。0 关闭
     aspect_judge: bool = True
@@ -210,15 +218,33 @@ class Settings(BaseSettings):
     # V2（纵向拓展方针）：论断图谱沉淀开关。answer 产物校验完成后把 claims 写入
     # claims/claim_evidence/claim_edges（只做展示/审计/冲突，不进检索）；关=零写入。
     claims_graph: bool = True
+    # V2 修复四轮：惰性 LLM 关系档总闸（**默认关**）。仅当调用方显式传
+    # use_llm=True（如 eval_relations.py --with-llm / 未来显式回填作业）且本开关
+    # 开启时，才对「规则判不出（None）」的候选对批量调一次 LLM 判语义关系
+    # （relations.llm_relation_tier）；问答链路（verify/sufficiency/responder/
+    # 记忆冲突）从不传 use_llm，故默认零触发、零新增 LLM 调用。
+    claims_relation_llm: bool = False
     # V3 回答内冲突检测（F1 修复一轮）：保守规则（模板相同 + 单数值位不同）；关=不调
     # detect_conflicts、无对应 guardrail、final 无 conflicts 字段。
     answer_conflict_detect: bool = True
-    # V8 记忆×论文冲突检测（F1/G4）：本轮默认关（记忆文本措辞自由，模板完全相同几乎不
-    # 触发；G4 金标过线才改默认）——关=不调 detect_memory_conflicts、无 guardrail/字段。
-    memory_conflict_detect: bool = False
+    # V8 记忆×论文冲突检测（F1/G4）：**默认开（修复四轮产品决策）**。检测是保守的确定性规则
+    # （记忆文本与论断模板相同、恰好一个数值不同），G4 合成金标 28 案 84 对：精确率 1.0 /
+    # 召回 0.54——只抓得到「模板完全相同、恰好一个数值不同」的冲突对，换种说法的抓不到
+    # （召回缺口如实登记在 known_gaps）。关=不调 detect_memory_conflicts、无 guardrail/字段。
+    memory_conflict_detect: bool = True
+    # V8 修复四轮收口：记忆×论文冲突的 LLM 语义档（**默认开**）。规则档只抓「模板相同、单数值
+    # 不同」——两遍法真跑 10 个冲突只检出 1 个（论文侧换个说法就命不中，而回答正文其实已把
+    # 双方并列）。开着时：规则档没检出、且既有记忆锚点又有 supported 论断，才把候选对批量送
+    # 一次 LLM 判 contradicts（不可用 / 失败 / 拿不准 → 不产出，回退规则档口径）。只在带记忆的
+    # 回答上多 1 次调用；评测与无记忆问答零触发。
+    memory_conflict_llm: bool = True
     # V9 译文保真检查（修复一轮 F3）：关 = 不算 check_fidelity/align_sentences、不写
     # fidelity_json / fidelity_ok / alignment_json 三列（旧行口径 null）。
     translation_fidelity_check: bool = True
+    # V7 LLM 选格层（修复四轮 D2 决策，默认关）：compare 选格规则层不确定（多列平票 /
+    # 行主体零分或平票 / 表头无命中）时才调一次 LLM 从候选格挑选；关 = 纯规则零新增调用。
+    # 96 条留出上的真跑数字出来之前不默认开（eval_cell_pick.py --live 出证）。
+    cell_pick_llm: bool = False
     # 深挖工程 1a.3：参考文献连边消歧档位（legacy=旧规则 / strict=基id+归一标题 /
     # fuzzy=strict+唯一最优相似度）；默认 fuzzy，legacy 可回退复现旧边集
     citation_match_mode: str = "fuzzy"

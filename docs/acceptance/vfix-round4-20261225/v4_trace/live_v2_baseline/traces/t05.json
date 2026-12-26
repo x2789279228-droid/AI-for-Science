@@ -1,0 +1,4019 @@
+{
+ "task": "t05",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_4b97031c9294",
+      "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+      "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "paper_id": "p_4b97031c9294",
+     "query": "LoRA 适配注意力时检查点大小能压缩到多少？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_4b97031c9294",
+    "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "LoRA 适配注意力时检查点大小能压缩到多少？ → 10 块",
+   "payload": {
+    "paper_id": "p_4b97031c9294",
+    "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+    "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "LoRA 适配注意力时检查点大小能压缩到多少？ → 10 块",
+   "refs": [
+    "c_05c26ae9886c",
+    "c_35862442f2fc",
+    "c_41aa013f653c",
+    "c_c75835ee5a65",
+    "c_d59896012ecc",
+    "c_010a40c2f96c",
+    "c_55aeb17eb61e",
+    "c_3971fad6a278",
+    "c_58a2e5a31cee",
+    "c_865717f89ef6"
+   ],
+   "elapsed_ms": 16,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 625
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_010a40c2f96c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "4.2 Applying LoRA to Transformer",
+     "score": 0.604,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.9745,
+     "text": "e empirical investigation of adapting the MLP\nlayers, LayerNorm layers, and biases to a future work.\nPractical Benefits and Limitations. The most significant benefit comes from the reduction in\nmemory and storage usage. For a large Transformer trained with Adam, we reduce that VRAM\nusage by up to2 /",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_c75835ee5a65",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "_front",
+     "score": 0.6279,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.663,
+     "text": "reduce the number of trainable parameters by 10,000 times and the\nGPU memory requirement by 3 times.\nLoRA performs on-par or better than fine-\ntuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite hav-\ning fewer trainable parameters, a higher training throughput, and, unlike adapter",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_35862442f2fc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 9.9076,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.4921,
+     "text": "en fail to\nmatch the fine-tuning baselines, posing a trade-off between efficiency and model quality.\nWe take inspiration from Li et al. (2018a); Aghajanyan et al. (2020) which show that the learned\nover-parametrized models in fact reside on a low intrinsic dimension. We hypothesize that the\nchange i",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_58a2e5a31cee",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "_front",
+     "score": 0.59,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.4821,
+     "text": ", phwallis, zeyuana,\nyuanzhil, swang, luw, wzchen}@microsoft.com\nyuanzhil@andrew.cmu.edu\n(Version 2)\nAn important paradigm of natural language processing consists of large-scale pre-\ntraining on general domain data and adaptation to particular tasks or domains. As\nwe pre-train larger models, full fi",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_05c26ae9886c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 10.3599,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.2887,
+     "text": "h as 12,288, making LoRA both storage- and compute-efficient.\nLoRA possesses several key advantages.\n• A pre-trained model can be shared and used to build many small LoRA modules for dif-\nferent tasks. We can freeze the shared model and efficiently switch tasks by replacing the\nmatricesAandBin Figur",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_55aeb17eb61e",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "8 Conclusion and Future Work",
+     "score": 11.122,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.2079,
+     "text": "[章节概览] 8 Conclusion and Future Work（pp.11-11）：Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required\nand the storage/switching cost for hosting independent instances for different tasks. We propose\nLoRA, an efficient adaptation strategy that neither introdu",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_865717f89ef6",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "4.2 Applying LoRA to Transformer",
+     "score": 0.5826,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.1047,
+     "text": "In principle, we can apply LoRA to any subset of weight matrices in a neural network to reduce the\nnumber of trainable parameters. In the Transformer architecture, there are four weight matrices in\nthe self-attention module( W _ { q } , W _ { k } , W _ { v } , W _ { o } )and two in the MLP module. W",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_d59896012ecc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "6 Related Works",
+     "score": 11.3692,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.0308,
+     "text": "[图 2 · p7 · §6 Related Works] Figure 2: GPT-3 175B validation accuracy vs. number of trainable parameters of several adaptation\nmethods on WikiSQL and MNLI-matched. LoRA exhibits better scalability and task performance.\nSee Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、Mu",
+     "page": 8
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Lo"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "RA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的时候"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多少"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "秩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "r"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "="
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "投影"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Lo"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "RA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "倍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "从"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GB"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "降至"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "MB"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比例"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "投影"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比例"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "阶段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "VR"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "工作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前提"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比例"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敲定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "秩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "r"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "="
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "投影"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "秩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比例"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "告知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标准"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涵盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "询问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "机制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Lo"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "RA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敲定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "秩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "r"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "="
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "投影"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条件"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "区分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "概念"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "混淆"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按照"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "避免"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "产生"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "误解"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "由"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "理清"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主动"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "询问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "秩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比例"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "才"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Lo"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "RA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内存"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "秩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "r"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "="
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "投影"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条件"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条件"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "权重"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "足够"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "适用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "当"
+  },
+  {
+   "kind": "delta",
+   "text": "Lo"
+  },
+  {
+   "kind": "delta",
+   "text": "RA"
+  },
+  {
+   "kind": "delta",
+   "text": "设置"
+  },
+  {
+   "kind": "delta",
+   "text": "秩"
+  },
+  {
+   "kind": "delta",
+   "text": "r"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "适配"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "模块"
+  },
+  {
+   "kind": "delta",
+   "text": "中的"
+  },
+  {
+   "kind": "delta",
+   "text": "查询"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "query"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "和"
+  },
+  {
+   "kind": "delta",
+   "text": "值"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "value"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "delta",
+   "text": "时"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "检查"
+  },
+  {
+   "kind": "delta",
+   "text": "点"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "约"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "倍"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "从"
+  },
+  {
+   "kind": "delta",
+   "text": "原本"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "GB"
+  },
+  {
+   "kind": "delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "delta",
+   "text": "至"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "MB"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 1953ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 16ms",
+   "payload": {
+    "claims": 1953,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 1093,
+    "anchors": 16
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 1 条论断 · L1-L4 校验完成 · 1 条需核对",
+   "payload": {
+    "mode": "generative",
+    "claims": 1,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_010a40c2f96c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "4.2 Applying LoRA to Transformer",
+     "score": 0.604,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.9745,
+     "text": "e empirical investigation of adapting the MLP\nlayers, LayerNorm layers, and biases to a future work.\nPractical Benefits and Limitations. The most significant benefit comes from the reduction in\nmemory and storage usage. For a large Transformer trained with Adam, we reduce that VRAM\nusage by up to2 /",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_c75835ee5a65",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "_front",
+     "score": 0.6279,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.663,
+     "text": "reduce the number of trainable parameters by 10,000 times and the\nGPU memory requirement by 3 times.\nLoRA performs on-par or better than fine-\ntuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite hav-\ning fewer trainable parameters, a higher training throughput, and, unlike adapter",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_35862442f2fc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 9.9076,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.4921,
+     "text": "en fail to\nmatch the fine-tuning baselines, posing a trade-off between efficiency and model quality.\nWe take inspiration from Li et al. (2018a); Aghajanyan et al. (2020) which show that the learned\nover-parametrized models in fact reside on a low intrinsic dimension. We hypothesize that the\nchange i",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_58a2e5a31cee",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "_front",
+     "score": 0.59,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.4821,
+     "text": ", phwallis, zeyuana,\nyuanzhil, swang, luw, wzchen}@microsoft.com\nyuanzhil@andrew.cmu.edu\n(Version 2)\nAn important paradigm of natural language processing consists of large-scale pre-\ntraining on general domain data and adaptation to particular tasks or domains. As\nwe pre-train larger models, full fi",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_05c26ae9886c",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "1 Introduction",
+     "score": 10.3599,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.2887,
+     "text": "h as 12,288, making LoRA both storage- and compute-efficient.\nLoRA possesses several key advantages.\n• A pre-trained model can be shared and used to build many small LoRA modules for dif-\nferent tasks. We can freeze the shared model and efficiently switch tasks by replacing the\nmatricesAandBin Figur",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_55aeb17eb61e",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "8 Conclusion and Future Work",
+     "score": 11.122,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.2079,
+     "text": "[章节概览] 8 Conclusion and Future Work（pp.11-11）：Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required\nand the storage/switching cost for hosting independent instances for different tasks. We propose\nLoRA, an efficient adaptation strategy that neither introdu",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_865717f89ef6",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "4.2 Applying LoRA to Transformer",
+     "score": 0.5826,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.1047,
+     "text": "In principle, we can apply LoRA to any subset of weight matrices in a neural network to reduce the\nnumber of trainable parameters. In the Transformer architecture, there are four weight matrices in\nthe self-attention module( W _ { q } , W _ { k } , W _ { v } , W _ { o } )and two in the MLP module. W",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_d59896012ecc",
+     "paper_id": "p_4b97031c9294",
+     "section_path": "6 Related Works",
+     "score": 11.3692,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspects": [
+      "LoRA 适配注意力时检查点大小能压缩到多少？"
+     ],
+     "rerank": 0.0308,
+     "text": "[图 2 · p7 · §6 Related Works] Figure 2: GPT-3 175B validation accuracy vs. number of trainable parameters of several adaptation\nmethods on WikiSQL and MNLI-matched. LoRA exhibits better scalability and task performance.\nSee Sectio\n图说明（模型生成）：[折线散点组合图] 双面板折线散点组合图，横轴为可训练参数量的log10值，纵轴为验证准确率，对比WikiSQL、Mu",
+     "page": 8
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "当LoRA设置秩r=4、仅适配注意力模块中的查询（query）和值（value）投影矩阵时，检查点大小可实现约10000倍的压缩，从原本的350GB缩减至35MB[E1]。",
+  "claims": [
+   {
+    "text": "当LoRA设置秩r=4、仅适配注意力模块中的查询（query）和值（value）投影矩阵时，检查点大小可实现约10000倍的压缩，从原本的350GB缩减至35MB。",
+    "status": "needs_check",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 5,
+      "section_path": "4.2 Applying LoRA to Transformer",
+      "chunk_id": "c_010a40c2f96c",
+      "quote": "With r = 4 and only the query and value projection matrices being adapted, the checkpoint size is reduced by roughly 10,000× (from 350GB to 35MB)",
+      "block_id": "b40",
+      "block_bbox": [
+       0.1748,
+       0.3157,
+       0.8252,
+       0.4836
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.992
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.992,
+    "unverified_numbers": [
+     "10000"
+    ],
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "fast_path_plan",
+   "number_not_in_evidence:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "LoRA 适配注意力时检查点大小能压缩到多少？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_4b97031c9294",
+       "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+       "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "LoRA 适配注意力时检查点大小能压缩到多少？ → 10 块",
+    "payload": {
+     "paper_id": "p_4b97031c9294",
+     "query": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "aspect": "LoRA 适配注意力时检查点大小能压缩到多少？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 625
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 1 条论断 · L1-L4 校验完成 · 1 条需核对",
+    "payload": {
+     "mode": "generative",
+     "claims": 1,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 69.9,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 5,
+    "section_path": "4.2 Applying LoRA to Transformer",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1755,
+     0.8252,
+     0.3005
+    ],
+    "chunk_id": "c_010a40c2f96c",
+    "block_ids": [
+     "b39",
+     "b40"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.183,
+     0.1705,
+     0.6944,
+     0.1995
+    ],
+    "chunk_id": "c_c75835ee5a65",
+    "block_ids": [
+     "b5"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6465,
+     0.6193,
+     0.7854
+    ],
+    "chunk_id": "c_35862442f2fc",
+    "block_ids": [
+     "b9",
+     "b10"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.183,
+     0.1705,
+     0.6944,
+     0.1995
+    ],
+    "chunk_id": "c_58a2e5a31cee",
+    "block_ids": [
+     "b3",
+     "b5"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.6465,
+     0.6193,
+     0.7854
+    ],
+    "chunk_id": "c_05c26ae9886c",
+    "block_ids": [
+     "b11",
+     "b12"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 12,
+    "section_path": "8 Conclusion and Future Work",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.7626,
+     0.8252,
+     0.8611
+    ],
+    "chunk_id": "c_55aeb17eb61e",
+    "block_ids": [
+     "b96",
+     "b97",
+     "b98",
+     "b100",
+     "b101",
+     "b102",
+     "b103",
+     "b104"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 5,
+    "section_path": "4.2 Applying LoRA to Transformer",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1755,
+     0.8252,
+     0.3005
+    ],
+    "chunk_id": "c_865717f89ef6",
+    "block_ids": [
+     "b39"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 8,
+    "section_path": "6 Related Works",
+    "paper_id": "p_4b97031c9294",
+    "paper_label": "",
+    "bbox": [
+     0.1814,
+     0.5732,
+     0.817,
+     0.7311
+    ],
+    "chunk_id": "c_d59896012ecc",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "artifact_id": "art_bdf4544dc63f",
+  "thread_id": "494ddf3a9bcf464e8df204fcb83801bd:1",
+  "conversation_id": "494ddf3a9bcf464e8df204fcb83801bd"
+ },
+ "elapsed_s": 70.1
+}

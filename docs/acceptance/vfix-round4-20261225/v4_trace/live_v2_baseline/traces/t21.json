@@ -1,0 +1,6217 @@
+{
+ "task": "t21",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "graph_query → Graph Agent · 图谱综述 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "graph_query",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "graph",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "graph_entry",
+   "title": "Graph Agent 接手",
+   "summary": "引用图谱 · 4 篇在册 · 证据=references 元数据",
+   "payload": {
+    "agent": "graph",
+    "paper_count": 4
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 4 步 · 4 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "构建库内引用图并指出哪些论文是核心节点",
+      "aspect": "构建库内引用图并指出哪些论文是核心节点",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "构建库内引用图并指出哪些论文是核心节点",
+      "aspect": "构建库内引用图并指出哪些论文是核心节点",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "构建库内引用图并指出哪些论文是核心节点",
+      "aspect": "构建库内引用图并指出哪些论文是核心节点",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_57eb7647effa",
+      "query": "构建库内引用图并指出哪些论文是核心节点",
+      "aspect": "构建库内引用图并指出哪些论文是核心节点",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我将对这 4 篇论文构建库内引用图，以识别核心节点。",
+    "tool_calls": [
+     {
+      "name": "citation_graph",
+      "arguments": {
+       "paper_ids": [
+        "p_5e84333e8e1d",
+        "p_eb4a1c1f12c6",
+        "p_9387136178c3",
+        "p_57eb7647effa"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "构建库内引用图并指出哪些论文是核心节点"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "构建库内引用图并指出哪些论文是核心节点"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "paper_id": "p_9387136178c3",
+     "query": "构建库内引用图并指出哪些论文是核心节点"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "paper_id": "p_57eb7647effa",
+     "query": "构建库内引用图并指出哪些论文是核心节点"
+    }
+   ],
+   "source": "model",
+   "thought": "我将对这 4 篇论文构建库内引用图，以识别核心节点。"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r1-citation_graph-1",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "args": {
+    "paper_ids": [
+     "p_5e84333e8e1d",
+     "p_eb4a1c1f12c6",
+     "p_9387136178c3",
+     "p_57eb7647effa"
+    ]
+   },
+   "decision": "model",
+   "call_id": "call_osf4neiaiuvb87bgpc543aas"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r1-citation_graph-1",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "ok": true,
+   "summary": "20 个节点 · 10 条引用边",
+   "refs": [],
+   "elapsed_ms": 393,
+   "payload": {
+    "result": {
+     "nodes": 20,
+     "edges": 10,
+     "external_count": 262,
+     "titles": [
+      "Longformer: The Long-Document Transformer",
+      "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+      "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+      "Understanding Deep Learning",
+      "Scaling Laws for Neural Language Models",
+      "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+      "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+      "Big Bird: Transformers for Longer Sequences"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_57eb7647effa",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "aspect": "构建库内引用图并指出哪些论文是核心节点",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "refs": [
+    "c_3c7f01a5d900",
+    "c_d160416d5659",
+    "c_65000d7f116d",
+    "c_615320550e5c",
+    "c_951cec9b0d46",
+    "c_0d73a3555302",
+    "c_6442d09684c0",
+    "c_ed23e9c3cc42",
+    "c_22dc42560eef",
+    "c_9c2c46996d23"
+   ],
+   "elapsed_ms": 15,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "aspect": "构建库内引用图并指出哪些论文是核心节点",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "refs": [
+    "c_49204aef859f",
+    "c_f799d59f12ee",
+    "c_ba94d35e73a7",
+    "c_fa762326cf22",
+    "c_4b18ece8da05",
+    "c_301253d52e45",
+    "c_66f07907023f",
+    "c_bf683f2d4d98",
+    "c_7a353c60708b",
+    "c_fe9cbdf30ccb"
+   ],
+   "elapsed_ms": 20,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "payload": {
+    "paper_id": "p_57eb7647effa",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "aspect": "构建库内引用图并指出哪些论文是核心节点",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "refs": [
+    "c_4cc2a753e007",
+    "c_c1c53a14fc66",
+    "c_97608dc44309",
+    "c_09bdccc6bf5d",
+    "c_08f51e68f45d",
+    "c_9362ae800b0c",
+    "c_5b3b92c3c4bc",
+    "c_12b16a2a13b7",
+    "c_0c96d0800695",
+    "c_a014bc6b4b1f"
+   ],
+   "elapsed_ms": 23,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "构建库内引用图并指出哪些论文是核心节点",
+    "aspect": "构建库内引用图并指出哪些论文是核心节点",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+   "refs": [
+    "c_72a38769e0ce",
+    "c_d08856e1131a",
+    "c_3268b5082cea",
+    "c_36beb6d2cfc9",
+    "c_78c90f849b18",
+    "c_970bcfda6723",
+    "c_a9885328d406",
+    "c_9c3b38b76e03",
+    "c_00bbde2cc971",
+    "c_e73ba3e41893"
+   ],
+   "elapsed_ms": 48,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense+figure_rescue · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense",
+     "figure_rescue"
+    ],
+    "branch_count": 4,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 750
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense",
+    "figure_rescue"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_d160416d5659",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 4.9789,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.1186,
+     "text": "or. 1953. Cloze procedure: A new\ntool for measuring readability. Journalism Bulletin,\n30(4):415–433.\nErik F Tjong Kim Sang and Fien De Meulder.\n2003. Introduction to the conll-2003 shared task:\nLanguage-independent named entity recognition. In\nCoNLL.\nJoseph Turian, Lev Ratinov, and Yoshua Bengio. 20",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_49204aef859f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 4.5124,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0596,
+     "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv preprint\narXiv:1308.0850, 2013. [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for im-\nage recognition. ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_3c7f01a5d900",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 5.1815,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0579,
+     "text": "Attention is all\nyou need. In Advances in Neural Information Pro-\ncessing Systems, pages 6000–6010.\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and\ncomposing robust features with denoising autoen-\ncoders. In Proceedings of the 25th international\nconf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_c1c53a14fc66",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 4.6176,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0445,
+     "text": "and Ross Girshick. Momentum contrast for\nunsupervised visual representation learning. In CVPR, 2020.\nJonathan Ho, Nal Kalchbrenner, Dirk Weissenborn, and Tim Salimans. Axial attention in multidi-\nmensional transformers. arXiv, 2019.\nHan Hu, Jiayuan Gu, Zheng Zhang, Jifeng Dai, and Yichen Wei. Relati",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_72a38769e0ce",
+     "paper_id": "p_9387136178c3",
+     "section_path": "前言",
+     "score": 4.7425,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0145,
+     "text": "[表格 t1 · §前言]\n上文：inguishing from articles written by humans. We discuss broader societal impacts of this finding\nand of GPT-3 in general.\n| Tom B. Brown* | Tom B. Brown* | Benjamin Mann* | Benjamin Mann* | Nick Ryder* | Nick Ryder* |\n|---|---|---|---|---|---|\n| Jared Kaplan† | Prafulla Dhariwal | Ar",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_4cc2a753e007",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "_front",
+     "score": 5.8077,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0041,
+     "text": "Alexey Dosovitskiy∗,†, Lucas Beyer∗, Alexander Kolesnikov∗, Dirk Weissenborn∗,\nXiaohua Zhai∗, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer,\nGeorg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby∗,†\n∗equal technical contribution, †equal advising\nGoogle Research, Brain Team\n{adosovitsk",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_09bdccc6bf5d",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4.6 Self-supervision",
+     "score": 3.0404,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0007,
+     "text": "[图 6 · p7 · §4.6 Self-supervision] Figure 6: Representative ex-\namples of attention from the\noutput token to the input\nspace. See Appendix D.7 for\ndetails.\n图说明（模型生成）：[对比示意图] 三行两列对比图，左列为输入图像，右列为对应注意力可视化结果，展示输出token对输入空间的注意力分布，高亮区域对应图像核心目标。",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_97608dc44309",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "1 Introduction",
+     "score": 4.2878,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0005,
+     "text": "ctures are still state of the art (Mahajan et al., 2018; Xie et al., 2020; Kolesnikov et al.,\n2020).\nInspired by the Transformer scaling successes in NLP, we experiment with applying a standard\nTransformer directly to images, with the fewest possible modifications. To do so, we split an image\ninto p",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划（ReAct 复盘）",
+   "summary": "模型查看 1 条工具结果 · 判定证据充分，不再追加调用",
+   "payload": {
+    "source": "react",
+    "thought": "引用图已基于 4 篇论文的真实参考文献数据构建完成，包含 20 个节点、10 条库内边及 262 个外部引用节点，核心节点可直接依据图中边的连接度判定，证据已足够，无需追加检索。",
+    "round": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "graph-build",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "args": {
+    "paper_ids": "['p_5e84333e8e1d', 'p_eb4a1c1f12c6', 'p_9387136178c3', 'p_57eb7647effa']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "graph-build",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "ok": true,
+   "summary": "graph 调用成功 · 369ms",
+   "refs": [],
+   "elapsed_ms": 369
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·citation_graph",
+   "summary": "graph 调用成功 · 369ms",
+   "payload": {
+    "tool": "citation_graph",
+    "agent": "graph"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "graph-metrics",
+   "tool": "graph_metrics",
+   "agent": "graph",
+   "args": {
+    "graph": "{'nodes': [{'id': 'p_00771102f400', 'title': 'Longformer: The Long-Document Tran"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "graph-metrics",
+   "tool": "graph_metrics",
+   "agent": "graph",
+   "ok": true,
+   "summary": "graph 调用成功 · 141ms",
+   "refs": [],
+   "elapsed_ms": 141
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·graph_metrics",
+   "summary": "graph 调用成功 · 141ms",
+   "payload": {
+    "tool": "graph_metrics",
+    "agent": "graph"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "graph-dynamics",
+   "tool": "graph_dynamics",
+   "agent": "graph",
+   "args": {
+    "paper_ids": "['p_5e84333e8e1d', 'p_eb4a1c1f12c6', 'p_9387136178c3', 'p_57eb7647effa']",
+    "graph": "{'nodes': [{'id': 'p_00771102f400', 'title': 'Longformer: The Long-Document Tran"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "graph-dynamics",
+   "tool": "graph_dynamics",
+   "agent": "graph",
+   "ok": true,
+   "summary": "graph 调用成功 · 8ms",
+   "refs": [],
+   "elapsed_ms": 8
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·graph_dynamics",
+   "summary": "graph 调用成功 · 8ms",
+   "payload": {
+    "tool": "graph_dynamics",
+    "agent": "graph"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "graph_build",
+   "title": "图谱构建",
+   "summary": "节点 20 · 引用边 10 · 外部引用 262 条 · 指标 backend=networkx_betweenness_pagerank_py · Top: Attention Is A… · 主线 0 条 · 爆发主题 0 个",
+   "payload": {
+    "backend": "networkx_betweenness_pagerank_py",
+    "top": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "title": "Attention Is All You Need",
+      "pagerank": 0.1031,
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "title": "Language Models are Few-Shot Learners",
+      "pagerank": 0.0557,
+      "in_degree": 1,
+      "out_degree": 6,
+      "betweenness": 0.0175
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+      "pagerank": 0.0557,
+      "in_degree": 1,
+      "out_degree": 1,
+      "betweenness": 0.0
+     }
+    ],
+    "dynamics": {
+     "status": "ok",
+     "sub_status": {
+      "evolution": "ok",
+      "lineage": "sparse",
+      "bursts": "ok"
+     },
+     "caveats": [
+      "3 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 10 篇，社区演化为示意性结果",
+      "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+      "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "citation_graph",
+   "graph": {
+    "nodes": [
+     {
+      "id": "p_00771102f400",
+      "title": "Longformer: The Long-Document Transformer",
+      "arxiv_id": "2004.05150"
+     },
+     {
+      "id": "p_07f89969ed4f",
+      "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+      "arxiv_id": "1910.13461"
+     },
+     {
+      "id": "p_1027fe244980",
+      "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+      "arxiv_id": "2003.10555"
+     },
+     {
+      "id": "p_1264458b503d",
+      "title": "Understanding Deep Learning",
+      "arxiv_id": ""
+     },
+     {
+      "id": "p_2c98718315d1",
+      "title": "Scaling Laws for Neural Language Models",
+      "arxiv_id": "2001.08361"
+     },
+     {
+      "id": "p_4b97031c9294",
+      "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+      "arxiv_id": "2106.09685"
+     },
+     {
+      "id": "p_57eb7647effa",
+      "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+      "arxiv_id": "2010.11929"
+     },
+     {
+      "id": "p_5b5eeecf4c8a",
+      "title": "Big Bird: Transformers for Longer Sequences",
+      "arxiv_id": "2007.14062"
+     },
+     {
+      "id": "p_5e84333e8e1d",
+      "title": "Attention Is All You Need",
+      "arxiv_id": "1706.03762"
+     },
+     {
+      "id": "p_62cbcc27247e",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "arxiv_id": "1907.11692"
+     },
+     {
+      "id": "p_726220983df7",
+      "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+      "arxiv_id": "1910.10683"
+     },
+     {
+      "id": "p_9387136178c3",
+      "title": "Language Models are Few-Shot Learners",
+      "arxiv_id": "2005.14165"
+     },
+     {
+      "id": "p_94db928f9476",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+      "arxiv_id": "2205.14135"
+     },
+     {
+      "id": "p_cc0c091c450b",
+      "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+      "arxiv_id": "1909.11942"
+     },
+     {
+      "id": "p_cc1c5d1b12b0",
+      "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+      "arxiv_id": "1906.08237"
+     },
+     {
+      "id": "p_ddce4827d16b",
+      "title": "On Layer Normalization in the Transformer Architecture",
+      "arxiv_id": "2002.04745"
+     },
+     {
+      "id": "p_e8177ae1ece9",
+      "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+      "arxiv_id": "2006.03654"
+     },
+     {
+      "id": "p_eb4a1c1f12c6",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+      "arxiv_id": "1810.04805"
+     },
+     {
+      "id": "p_f33df402c407",
+      "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+      "arxiv_id": "2001.04451"
+     },
+     {
+      "id": "p_fc5094c7c36b",
+      "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+      "arxiv_id": "1909.08053"
+     }
+    ],
+    "edges": [
+     {
+      "source": "p_eb4a1c1f12c6",
+      "target": "p_5e84333e8e1d",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_cc0c091c450b",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_07f89969ed4f",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_62cbcc27247e",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_726220983df7",
+      "match": {
+       "kind": "fuzzy",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_fc5094c7c36b",
+      "match": {
+       "kind": "fuzzy",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_cc1c5d1b12b0",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_57eb7647effa",
+      "target": "p_9387136178c3",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_57eb7647effa",
+      "target": "p_eb4a1c1f12c6",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_57eb7647effa",
+      "target": "p_5e84333e8e1d",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     }
+    ],
+    "metrics": {
+     "backend": "networkx_betweenness_pagerank_py",
+     "nodes": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "title": "Attention Is All You Need",
+       "pagerank": 0.1031,
+       "in_degree": 2,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "title": "Language Models are Few-Shot Learners",
+       "pagerank": 0.0557,
+       "in_degree": 1,
+       "out_degree": 6,
+       "betweenness": 0.0175
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+       "pagerank": 0.0557,
+       "in_degree": 1,
+       "out_degree": 1,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_07f89969ed4f",
+       "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+       "pagerank": 0.0513,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+       "pagerank": 0.0513,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_726220983df7",
+       "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+       "pagerank": 0.0513,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_cc0c091c450b",
+       "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+       "pagerank": 0.0513,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_cc1c5d1b12b0",
+       "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+       "pagerank": 0.0513,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+       "pagerank": 0.0513,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_00771102f400",
+       "title": "Longformer: The Long-Document Transformer",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_1027fe244980",
+       "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_1264458b503d",
+       "title": "Understanding Deep Learning",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "title": "Scaling Laws for Neural Language Models",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_4b97031c9294",
+       "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_57eb7647effa",
+       "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 3,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "title": "Big Bird: Transformers for Longer Sequences",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_94db928f9476",
+       "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_ddce4827d16b",
+       "title": "On Layer Normalization in the Transformer Architecture",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_e8177ae1ece9",
+       "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+       "pagerank": 0.0434,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      }
+     ],
+     "edge_count": 10
+    },
+    "dynamics": {
+     "status": "ok",
+     "caveats": [
+      "3 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 10 篇，社区演化为示意性结果",
+      "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+      "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+     ],
+     "evolution": {
+      "status": "ok",
+      "years": [
+       2017,
+       2020
+      ],
+      "n_insufficient": 3,
+      "threads": [
+       {
+        "id": 0,
+        "first_year": 2017,
+        "last_year": 2020,
+        "peak": 3,
+        "size": 3,
+        "color_index": 1,
+        "final_community": 1,
+        "terms": [
+         "transformer",
+         "bidirectional",
+         "image"
+        ]
+       },
+       {
+        "id": 1,
+        "first_year": 2019,
+        "last_year": 2020,
+        "peak": 7,
+        "size": 7,
+        "color_index": 0,
+        "final_community": 0,
+        "terms": [
+         "pretraining",
+         "bert",
+         "albert"
+        ]
+       },
+       {
+        "id": 2,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 2,
+        "final_community": null,
+        "terms": [
+         "optimized",
+         "roberta",
+         "robustly"
+        ]
+       },
+       {
+        "id": 3,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 3,
+        "final_community": null,
+        "terms": [
+         "exploring",
+         "limit",
+         "text-to-text"
+        ]
+       },
+       {
+        "id": 4,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 4,
+        "final_community": null,
+        "terms": [
+         "albert",
+         "lite",
+         "self-supervised"
+        ]
+       },
+       {
+        "id": 5,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 5,
+        "final_community": null,
+        "terms": [
+         "autoregressive",
+         "generalized",
+         "xlnet"
+        ]
+       },
+       {
+        "id": 6,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 6,
+        "final_community": null,
+        "terms": [
+         "megatron-lm",
+         "multi-billion",
+         "parallelism"
+        ]
+       }
+      ],
+      "events": [
+       {
+        "year": 2017,
+        "type": "birth",
+        "thread": 0,
+        "papers": [
+         "p_5e84333e8e1d"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 1,
+        "papers": [
+         "p_07f89969ed4f"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 2,
+        "papers": [
+         "p_62cbcc27247e"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 3,
+        "papers": [
+         "p_726220983df7"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 4,
+        "papers": [
+         "p_cc0c091c450b"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 5,
+        "papers": [
+         "p_cc1c5d1b12b0"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 6,
+        "papers": [
+         "p_fc5094c7c36b"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 0,
+        "papers": [
+         "p_57eb7647effa"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_cc0c091c450b"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_cc1c5d1b12b0"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_fc5094c7c36b"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_9387136178c3"
+        ]
+       }
+      ],
+      "trend_counts": {
+       "stable": 5,
+       "rising": 1,
+       "declining": 2,
+       "new": 2
+      }
+     },
+     "lineage": {
+      "status": "sparse",
+      "edge_count": 10,
+      "cycles_removed": 0,
+      "max_generation": 0,
+      "paths": [],
+      "front": []
+     },
+     "bursts": {
+      "status": "ok",
+      "corpus": {
+       "docs": 182,
+       "years": [
+        2016,
+        2020
+       ],
+       "terms": 77
+      },
+      "items": [],
+      "timeline": [
+       {
+        "year": 2016,
+        "docs": 25,
+        "terms": [
+         "neural",
+         "recurrent",
+         "machine translation"
+        ]
+       },
+       {
+        "year": 2017,
+        "docs": 24,
+        "terms": [
+         "page",
+         "network",
+         "attention"
+        ]
+       },
+       {
+        "year": 2018,
+        "docs": 43,
+        "terms": [
+         "reading comprehension",
+         "commonsense",
+         "question"
+        ]
+       },
+       {
+        "year": 2019,
+        "docs": 51,
+        "terms": [
+         "bert",
+         "benchmark",
+         "pretraining"
+        ]
+       },
+       {
+        "year": 2020,
+        "docs": 39,
+        "terms": [
+         "visual",
+         "transformer",
+         "image"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "写"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "综述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "综述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图谱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "取值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "综述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有限"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇幅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "控制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排序"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前三"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分别"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "MA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "应用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Page"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Rank"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排序"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前三"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分别"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "MA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "应用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脉络"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完毕"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不足"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "邻居"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做主"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分析"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快照"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不足"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原始"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "擅自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "淡化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关键"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "综述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "轴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇幅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "控制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排序"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脉络"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Vi"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "MA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "团队"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "成果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "受"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "N"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "LP"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "领域"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "成功"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "启发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标准"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "应用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图像"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任务"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "综述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "板块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "9"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇幅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图谱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Page"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Rank"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原始"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篡改"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "新增"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "样本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "转述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "external"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "_count"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "夸大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图谱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "压缩"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "综述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不足"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "轴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三位"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排序"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脉络"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "简化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "违规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇幅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "本次"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "图"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "含"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "节点"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "条"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "因"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "数"
+  },
+  {
+   "kind": "delta",
+   "text": "<"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "列"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "邻居"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "做主"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "分析"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "个"
+  },
+  {
+   "kind": "delta",
+   "text": "年份"
+  },
+  {
+   "kind": "delta",
+   "text": "快照"
+  },
+  {
+   "kind": "delta",
+   "text": "节点"
+  },
+  {
+   "kind": "delta",
+   "text": "或"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "不足"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "有"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "关系"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "社区"
+  },
+  {
+   "kind": "delta",
+   "text": "演"
+  },
+  {
+   "kind": "delta",
+   "text": "化为"
+  },
+  {
+   "kind": "delta",
+   "text": "示意"
+  },
+  {
+   "kind": "delta",
+   "text": "性"
+  },
+  {
+   "kind": "delta",
+   "text": "结果"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "时间"
+  },
+  {
+   "kind": "delta",
+   "text": "轴"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "年"
+  },
+  {
+   "kind": "delta",
+   "text": "起"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "此前"
+  },
+  {
+   "kind": "delta",
+   "text": "年"
+  },
+  {
+   "kind": "delta",
+   "text": "文献"
+  },
+  {
+   "kind": "delta",
+   "text": "量"
+  },
+  {
+   "kind": "delta",
+   "text": "不足"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "指标"
+  },
+  {
+   "kind": "delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "delta",
+   "text": "参考"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "节点"
+  },
+  {
+   "kind": "delta",
+   "text": "按"
+  },
+  {
+   "kind": "delta",
+   "text": "Page"
+  },
+  {
+   "kind": "delta",
+   "text": "Rank"
+  },
+  {
+   "kind": "delta",
+   "text": "排序"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": " Is"
+  },
+  {
+   "kind": "delta",
+   "text": " All"
+  },
+  {
+   "kind": "delta",
+   "text": " You"
+  },
+  {
+   "kind": "delta",
+   "text": " Need"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "p"
+  },
+  {
+   "kind": "delta",
+   "text": "ager"
+  },
+  {
+   "kind": "delta",
+   "text": "ank"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "入"
+  },
+  {
+   "kind": "delta",
+   "text": "度"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "是"
+  },
+  {
+   "kind": "delta",
+   "text": "被"
+  },
+  {
+   "kind": "delta",
+   "text": "多篇"
+  },
+  {
+   "kind": "delta",
+   "text": "文献"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "领域"
+  },
+  {
+   "kind": "delta",
+   "text": "基础"
+  },
+  {
+   "kind": "delta",
+   "text": "文献"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "其次"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Models"
+  },
+  {
+   "kind": "delta",
+   "text": " are"
+  },
+  {
+   "kind": "delta",
+   "text": " Few"
+  },
+  {
+   "kind": "delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "delta",
+   "text": "ot"
+  },
+  {
+   "kind": "delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "delta",
+   "text": "ners"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "p"
+  },
+  {
+   "kind": "delta",
+   "text": "ager"
+  },
+  {
+   "kind": "delta",
+   "text": "ank"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "出"
+  },
+  {
+   "kind": "delta",
+   "text": "度"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "介"
+  },
+  {
+   "kind": "delta",
+   "text": "数"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": ":"
+  },
+  {
+   "kind": "delta",
+   "text": " Pre"
+  },
+  {
+   "kind": "delta",
+   "text": "-training"
+  },
+  {
+   "kind": "delta",
+   "text": " of"
+  },
+  {
+   "kind": "delta",
+   "text": " Deep"
+  },
+  {
+   "kind": "delta",
+   "text": " Bid"
+  },
+  {
+   "kind": "delta",
+   "text": "irectional"
+  },
+  {
+   "kind": "delta",
+   "text": " Transformers"
+  },
+  {
+   "kind": "delta",
+   "text": " for"
+  },
+  {
+   "kind": "delta",
+   "text": " Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Understanding"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "p"
+  },
+  {
+   "kind": "delta",
+   "text": "ager"
+  },
+  {
+   "kind": "delta",
+   "text": "ank"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "入"
+  },
+  {
+   "kind": "delta",
+   "text": "度"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "社区"
+  },
+  {
+   "kind": "delta",
+   "text": "演化"
+  },
+  {
+   "kind": "delta",
+   "text": "脉络"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "年"
+  },
+  {
+   "kind": "delta",
+   "text": "社区"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "诞生"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "9"
+  },
+  {
+   "kind": "delta",
+   "text": "年"
+  },
+  {
+   "kind": "delta",
+   "text": "社区"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "分支"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "-"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "相继"
+  },
+  {
+   "kind": "delta",
+   "text": "诞生"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "各"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "年"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "加入"
+  },
+  {
+   "kind": "delta",
+   "text": "社区"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "其中"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "AN"
+  },
+  {
+   "kind": "delta",
+   "text": " IM"
+  },
+  {
+   "kind": "delta",
+   "text": "AGE"
+  },
+  {
+   "kind": "delta",
+   "text": " IS"
+  },
+  {
+   "kind": "delta",
+   "text": " WOR"
+  },
+  {
+   "kind": "delta",
+   "text": "TH"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "X"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": " WOR"
+  },
+  {
+   "kind": "delta",
+   "text": "DS"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "受"
+  },
+  {
+   "kind": "delta",
+   "text": "N"
+  },
+  {
+   "kind": "delta",
+   "text": "LP"
+  },
+  {
+   "kind": "delta",
+   "text": "领域"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "规模化"
+  },
+  {
+   "kind": "delta",
+   "text": "成功"
+  },
+  {
+   "kind": "delta",
+   "text": "启发"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "标准"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "应用"
+  },
+  {
+   "kind": "delta",
+   "text": "于"
+  },
+  {
+   "kind": "delta",
+   "text": "图像"
+  },
+  {
+   "kind": "delta",
+   "text": "分类"
+  },
+  {
+   "kind": "delta",
+   "text": "任务"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 6266ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 16ms",
+   "payload": {
+    "claims": 6266,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 2389,
+    "anchors": 16
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "图谱综述 · 指标来自 references 元数据真实计算",
+   "payload": {
+    "mode": "generative",
+    "claims": 0,
+    "agent": "graph",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense",
+    "figure_rescue"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_d160416d5659",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 4.9789,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.1186,
+     "text": "or. 1953. Cloze procedure: A new\ntool for measuring readability. Journalism Bulletin,\n30(4):415–433.\nErik F Tjong Kim Sang and Fien De Meulder.\n2003. Introduction to the conll-2003 shared task:\nLanguage-independent named entity recognition. In\nCoNLL.\nJoseph Turian, Lev Ratinov, and Yoshua Bengio. 20",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_49204aef859f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 4.5124,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0596,
+     "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv preprint\narXiv:1308.0850, 2013. [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for im-\nage recognition. ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_3c7f01a5d900",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 5.1815,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0579,
+     "text": "Attention is all\nyou need. In Advances in Neural Information Pro-\ncessing Systems, pages 6000–6010.\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and\ncomposing robust features with denoising autoen-\ncoders. In Proceedings of the 25th international\nconf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_c1c53a14fc66",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 4.6176,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0445,
+     "text": "and Ross Girshick. Momentum contrast for\nunsupervised visual representation learning. In CVPR, 2020.\nJonathan Ho, Nal Kalchbrenner, Dirk Weissenborn, and Tim Salimans. Axial attention in multidi-\nmensional transformers. arXiv, 2019.\nHan Hu, Jiayuan Gu, Zheng Zhang, Jifeng Dai, and Yichen Wei. Relati",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_72a38769e0ce",
+     "paper_id": "p_9387136178c3",
+     "section_path": "前言",
+     "score": 4.7425,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0145,
+     "text": "[表格 t1 · §前言]\n上文：inguishing from articles written by humans. We discuss broader societal impacts of this finding\nand of GPT-3 in general.\n| Tom B. Brown* | Tom B. Brown* | Benjamin Mann* | Benjamin Mann* | Nick Ryder* | Nick Ryder* |\n|---|---|---|---|---|---|\n| Jared Kaplan† | Prafulla Dhariwal | Ar",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_4cc2a753e007",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "_front",
+     "score": 5.8077,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0041,
+     "text": "Alexey Dosovitskiy∗,†, Lucas Beyer∗, Alexander Kolesnikov∗, Dirk Weissenborn∗,\nXiaohua Zhai∗, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer,\nGeorg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby∗,†\n∗equal technical contribution, †equal advising\nGoogle Research, Brain Team\n{adosovitsk",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_09bdccc6bf5d",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4.6 Self-supervision",
+     "score": 3.0404,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0007,
+     "text": "[图 6 · p7 · §4.6 Self-supervision] Figure 6: Representative ex-\namples of attention from the\noutput token to the input\nspace. See Appendix D.7 for\ndetails.\n图说明（模型生成）：[对比示意图] 三行两列对比图，左列为输入图像，右列为对应注意力可视化结果，展示输出token对输入空间的注意力分布，高亮区域对应图像核心目标。",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_97608dc44309",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "1 Introduction",
+     "score": 4.2878,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "aspects": [
+      "构建库内引用图并指出哪些论文是核心节点"
+     ],
+     "rerank": 0.0005,
+     "text": "ctures are still state of the art (Mahajan et al., 2018; Xie et al., 2020; Kolesnikov et al.,\n2020).\nInspired by the Transformer scaling successes in NLP, we experiment with applying a standard\nTransformer directly to images, with the fewest possible modifications. To do so, we split an image\ninto p",
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "本次引用图共含20篇节点论文，引用边10条，因边数<15，仅列直接邻居不做主路径分析；3个年份快照节点或边不足，库内有引用关系的论文仅10篇，社区演化为示意性结果，时间轴自2016年起（此前年文献量不足20篇），指标仅供参考。\n核心节点按PageRank排序：《Attention Is All You Need》pagerank=0.1031、入度2，是被多篇文献引用的Transformer领域基础文献[E1][E3]；其次为《Language Models are Few-Shot Learners》（pagerank=0.0557，出度6，介数0.0175）、《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》（pagerank=0.0557，入度1）。\n社区演化脉络：2017年社区1诞生（1篇）；2019年社区0、分支2-6相继诞生（各1篇）；2020年共4篇论文加入社区0。其中《AN IMAGE IS WORTH 16X16 WORDS》受NLP领域Transformer规模化成功启发，将标准Transformer直接应用于图像分类任务[E8]。",
+  "claims": [],
+  "mode": "generative",
+  "guardrails": [
+   "number_not_in_evidence:2",
+   "react_aspect_backfill",
+   "react_refine_stop:2"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "graph_query → Graph Agent · 图谱综述 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "graph_query",
+      "aspects": [
+       "构建库内引用图并指出哪些论文是核心节点"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "graph",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "graph_entry",
+    "title": "Graph Agent 接手",
+    "summary": "引用图谱 · 4 篇在册 · 证据=references 元数据",
+    "payload": {
+     "agent": "graph",
+     "paper_count": 4
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 4 步 · 4 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "构建库内引用图并指出哪些论文是核心节点",
+       "aspect": "构建库内引用图并指出哪些论文是核心节点",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "构建库内引用图并指出哪些论文是核心节点",
+       "aspect": "构建库内引用图并指出哪些论文是核心节点",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "构建库内引用图并指出哪些论文是核心节点",
+       "aspect": "构建库内引用图并指出哪些论文是核心节点",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_57eb7647effa",
+       "query": "构建库内引用图并指出哪些论文是核心节点",
+       "aspect": "构建库内引用图并指出哪些论文是核心节点",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我将对这 4 篇论文构建库内引用图，以识别核心节点。",
+     "tool_calls": [
+      {
+       "name": "citation_graph",
+       "arguments": {
+        "paper_ids": [
+         "p_5e84333e8e1d",
+         "p_eb4a1c1f12c6",
+         "p_9387136178c3",
+         "p_57eb7647effa"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·citation_graph",
+    "summary": "graph 调用成功 · 393ms",
+    "payload": {
+     "tool": "citation_graph",
+     "agent": "graph"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "构建库内引用图并指出哪些论文是核心节点 → 10 块",
+    "payload": {
+     "paper_id": "p_57eb7647effa",
+     "query": "构建库内引用图并指出哪些论文是核心节点",
+     "aspect": "构建库内引用图并指出哪些论文是核心节点",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense+figure_rescue · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense",
+      "figure_rescue"
+     ],
+     "branch_count": 4,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 750
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划（ReAct 复盘）",
+    "summary": "模型查看 1 条工具结果 · 判定证据充分，不再追加调用",
+    "payload": {
+     "source": "react",
+     "thought": "引用图已基于 4 篇论文的真实参考文献数据构建完成，包含 20 个节点、10 条库内边及 262 个外部引用节点，核心节点可直接依据图中边的连接度判定，证据已足够，无需追加检索。",
+     "round": 2
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "graph_build",
+    "title": "图谱构建",
+    "summary": "节点 20 · 引用边 10 · 外部引用 262 条 · 指标 backend=networkx_betweenness_pagerank_py · Top: Attention Is A… · 主线 0 条 · 爆发主题 0 个",
+    "payload": {
+     "backend": "networkx_betweenness_pagerank_py",
+     "top": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "title": "Attention Is All You Need",
+       "pagerank": 0.1031,
+       "in_degree": 2,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "title": "Language Models are Few-Shot Learners",
+       "pagerank": 0.0557,
+       "in_degree": 1,
+       "out_degree": 6,
+       "betweenness": 0.0175
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+       "pagerank": 0.0557,
+       "in_degree": 1,
+       "out_degree": 1,
+       "betweenness": 0.0
+      }
+     ],
+     "dynamics": {
+      "status": "ok",
+      "sub_status": {
+       "evolution": "ok",
+       "lineage": "sparse",
+       "bursts": "ok"
+      },
+      "caveats": [
+       "3 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 10 篇，社区演化为示意性结果",
+       "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+       "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+      ]
+     }
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "图谱综述 · 指标来自 references 元数据真实计算",
+    "payload": {
+     "mode": "generative",
+     "claims": 0,
+     "agent": "graph",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 128.5,
+  "agent": "graph",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "graph",
+    "note": "graph_query → Graph Agent · 图谱综述（UI 强制指定）"
+   },
+   {
+    "to": "graph",
+    "note": "引用图谱分析 · 4 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.1011,
+     0.4874,
+     0.1653
+    ],
+    "chunk_id": "c_d160416d5659",
+    "block_ids": [
+     "b141",
+     "b142",
+     "b143",
+     "b144"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P2",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_49204aef859f",
+    "block_ids": [
+     "b108"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.1011,
+     0.4874,
+     0.1653
+    ],
+    "chunk_id": "c_3c7f01a5d900",
+    "block_ids": [
+     "b144",
+     "b145",
+     "b146",
+     "b147"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 9,
+    "section_path": "5 Conclusion",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "P3",
+    "bbox": [
+     0.1748,
+     0.5202,
+     0.8252,
+     0.6187
+    ],
+    "chunk_id": "c_c1c53a14fc66",
+    "block_ids": [
+     "b87",
+     "b88",
+     "b89",
+     "b90",
+     "b91",
+     "b92"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "前言",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P4",
+    "bbox": [
+     0.1356,
+     0.197,
+     0.8644,
+     0.4697
+    ],
+    "chunk_id": "c_72a38769e0ce",
+    "block_ids": [
+     "t1"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E6": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "P3",
+    "bbox": [
+     0.2288,
+     0.1705,
+     0.799,
+     0.2184
+    ],
+    "chunk_id": "c_4cc2a753e007",
+    "block_ids": [
+     "b2",
+     "b3"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 8,
+    "section_path": "4.6 Self-supervision",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "P3",
+    "bbox": [
+     0.6536,
+     0.4331,
+     0.8105,
+     0.6452
+    ],
+    "chunk_id": "c_09bdccc6bf5d",
+    "block_ids": [],
+    "kind": "figure",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "P3",
+    "bbox": [
+     0.1748,
+     0.5556,
+     0.8252,
+     0.6389
+    ],
+    "chunk_id": "c_97608dc44309",
+    "block_ids": [
+     "b8",
+     "b9",
+     "b10"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "graph_data": {
+   "nodes": [
+    {
+     "id": "p_00771102f400",
+     "title": "Longformer: The Long-Document Transformer",
+     "arxiv_id": "2004.05150"
+    },
+    {
+     "id": "p_07f89969ed4f",
+     "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+     "arxiv_id": "1910.13461"
+    },
+    {
+     "id": "p_1027fe244980",
+     "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+     "arxiv_id": "2003.10555"
+    },
+    {
+     "id": "p_1264458b503d",
+     "title": "Understanding Deep Learning",
+     "arxiv_id": ""
+    },
+    {
+     "id": "p_2c98718315d1",
+     "title": "Scaling Laws for Neural Language Models",
+     "arxiv_id": "2001.08361"
+    },
+    {
+     "id": "p_4b97031c9294",
+     "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+     "arxiv_id": "2106.09685"
+    },
+    {
+     "id": "p_57eb7647effa",
+     "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+     "arxiv_id": "2010.11929"
+    },
+    {
+     "id": "p_5b5eeecf4c8a",
+     "title": "Big Bird: Transformers for Longer Sequences",
+     "arxiv_id": "2007.14062"
+    },
+    {
+     "id": "p_5e84333e8e1d",
+     "title": "Attention Is All You Need",
+     "arxiv_id": "1706.03762"
+    },
+    {
+     "id": "p_62cbcc27247e",
+     "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+     "arxiv_id": "1907.11692"
+    },
+    {
+     "id": "p_726220983df7",
+     "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+     "arxiv_id": "1910.10683"
+    },
+    {
+     "id": "p_9387136178c3",
+     "title": "Language Models are Few-Shot Learners",
+     "arxiv_id": "2005.14165"
+    },
+    {
+     "id": "p_94db928f9476",
+     "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+     "arxiv_id": "2205.14135"
+    },
+    {
+     "id": "p_cc0c091c450b",
+     "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+     "arxiv_id": "1909.11942"
+    },
+    {
+     "id": "p_cc1c5d1b12b0",
+     "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+     "arxiv_id": "1906.08237"
+    },
+    {
+     "id": "p_ddce4827d16b",
+     "title": "On Layer Normalization in the Transformer Architecture",
+     "arxiv_id": "2002.04745"
+    },
+    {
+     "id": "p_e8177ae1ece9",
+     "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+     "arxiv_id": "2006.03654"
+    },
+    {
+     "id": "p_eb4a1c1f12c6",
+     "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+     "arxiv_id": "1810.04805"
+    },
+    {
+     "id": "p_f33df402c407",
+     "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+     "arxiv_id": "2001.04451"
+    },
+    {
+     "id": "p_fc5094c7c36b",
+     "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+     "arxiv_id": "1909.08053"
+    }
+   ],
+   "edges": [
+    {
+     "source": "p_eb4a1c1f12c6",
+     "target": "p_5e84333e8e1d",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_cc0c091c450b",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_07f89969ed4f",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_62cbcc27247e",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_726220983df7",
+     "match": {
+      "kind": "fuzzy",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_fc5094c7c36b",
+     "match": {
+      "kind": "fuzzy",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_cc1c5d1b12b0",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_57eb7647effa",
+     "target": "p_9387136178c3",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_57eb7647effa",
+     "target": "p_eb4a1c1f12c6",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_57eb7647effa",
+     "target": "p_5e84333e8e1d",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    }
+   ],
+   "external_count": 262,
+   "source_papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6",
+    "p_9387136178c3",
+    "p_57eb7647effa"
+   ],
+   "metrics": {
+    "backend": "networkx_betweenness_pagerank_py",
+    "nodes": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "title": "Attention Is All You Need",
+      "pagerank": 0.1031,
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "title": "Language Models are Few-Shot Learners",
+      "pagerank": 0.0557,
+      "in_degree": 1,
+      "out_degree": 6,
+      "betweenness": 0.0175
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+      "pagerank": 0.0557,
+      "in_degree": 1,
+      "out_degree": 1,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_07f89969ed4f",
+      "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+      "pagerank": 0.0513,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "pagerank": 0.0513,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_726220983df7",
+      "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+      "pagerank": 0.0513,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_cc0c091c450b",
+      "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+      "pagerank": 0.0513,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_cc1c5d1b12b0",
+      "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+      "pagerank": 0.0513,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+      "pagerank": 0.0513,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_00771102f400",
+      "title": "Longformer: The Long-Document Transformer",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_1027fe244980",
+      "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_1264458b503d",
+      "title": "Understanding Deep Learning",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_2c98718315d1",
+      "title": "Scaling Laws for Neural Language Models",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_4b97031c9294",
+      "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_57eb7647effa",
+      "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 3,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_5b5eeecf4c8a",
+      "title": "Big Bird: Transformers for Longer Sequences",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_94db928f9476",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_ddce4827d16b",
+      "title": "On Layer Normalization in the Transformer Architecture",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_e8177ae1ece9",
+      "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_f33df402c407",
+      "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+      "pagerank": 0.0434,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     }
+    ],
+    "edge_count": 10
+   },
+   "titles": {
+    "p_00771102f400": "Longformer: The Long-Document Transformer",
+    "p_07f89969ed4f": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+    "p_1027fe244980": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+    "p_1264458b503d": "Understanding Deep Learning",
+    "p_2c98718315d1": "Scaling Laws for Neural Language Models",
+    "p_4b97031c9294": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+    "p_57eb7647effa": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+    "p_5b5eeecf4c8a": "Big Bird: Transformers for Longer Sequences",
+    "p_5e84333e8e1d": "Attention Is All You Need",
+    "p_62cbcc27247e": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+    "p_726220983df7": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+    "p_9387136178c3": "Language Models are Few-Shot Learners",
+    "p_94db928f9476": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+    "p_cc0c091c450b": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+    "p_cc1c5d1b12b0": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+    "p_ddce4827d16b": "On Layer Normalization in the Transformer Architecture",
+    "p_e8177ae1ece9": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+    "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+    "p_f33df402c407": "REFORMER: THE EFFICIENT TRANSFORMER",
+    "p_fc5094c7c36b": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism"
+   },
+   "dynamics": {
+    "status": "ok",
+    "caveats": [
+     "3 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 10 篇，社区演化为示意性结果",
+     "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+     "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+    ],
+    "evolution": {
+     "status": "ok",
+     "years": [
+      2017,
+      2020
+     ],
+     "n_insufficient": 3,
+     "threads": [
+      {
+       "id": 0,
+       "first_year": 2017,
+       "last_year": 2020,
+       "peak": 3,
+       "size": 3,
+       "color_index": 1,
+       "final_community": 1,
+       "terms": [
+        "transformer",
+        "bidirectional",
+        "image"
+       ]
+      },
+      {
+       "id": 1,
+       "first_year": 2019,
+       "last_year": 2020,
+       "peak": 7,
+       "size": 7,
+       "color_index": 0,
+       "final_community": 0,
+       "terms": [
+        "pretraining",
+        "bert",
+        "albert"
+       ]
+      },
+      {
+       "id": 2,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 2,
+       "final_community": null,
+       "terms": [
+        "optimized",
+        "roberta",
+        "robustly"
+       ]
+      },
+      {
+       "id": 3,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 3,
+       "final_community": null,
+       "terms": [
+        "exploring",
+        "limit",
+        "text-to-text"
+       ]
+      },
+      {
+       "id": 4,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 4,
+       "final_community": null,
+       "terms": [
+        "albert",
+        "lite",
+        "self-supervised"
+       ]
+      },
+      {
+       "id": 5,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 5,
+       "final_community": null,
+       "terms": [
+        "autoregressive",
+        "generalized",
+        "xlnet"
+       ]
+      },
+      {
+       "id": 6,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 6,
+       "final_community": null,
+       "terms": [
+        "megatron-lm",
+        "multi-billion",
+        "parallelism"
+       ]
+      }
+     ],
+     "events": [
+      {
+       "year": 2017,
+       "type": "birth",
+       "thread": 0,
+       "papers": [
+        "p_5e84333e8e1d"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 1,
+       "papers": [
+        "p_07f89969ed4f"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 2,
+       "papers": [
+        "p_62cbcc27247e"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 3,
+       "papers": [
+        "p_726220983df7"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 4,
+       "papers": [
+        "p_cc0c091c450b"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 5,
+       "papers": [
+        "p_cc1c5d1b12b0"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 6,
+       "papers": [
+        "p_fc5094c7c36b"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 0,
+       "papers": [
+        "p_57eb7647effa"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_cc0c091c450b"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_cc1c5d1b12b0"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_fc5094c7c36b"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_9387136178c3"
+       ]
+      }
+     ],
+     "trend_counts": {
+      "stable": 5,
+      "rising": 1,
+      "declining": 2,
+      "new": 2
+     }
+    },
+    "lineage": {
+     "status": "sparse",
+     "edge_count": 10,
+     "cycles_removed": 0,
+     "max_generation": 0,
+     "paths": [],
+     "front": []
+    },
+    "bursts": {
+     "status": "ok",
+     "corpus": {
+      "docs": 182,
+      "years": [
+       2016,
+       2020
+      ],
+      "terms": 77
+     },
+     "items": [],
+     "timeline": [
+      {
+       "year": 2016,
+       "docs": 25,
+       "terms": [
+        "neural",
+        "recurrent",
+        "machine translation"
+       ]
+      },
+      {
+       "year": 2017,
+       "docs": 24,
+       "terms": [
+        "page",
+        "network",
+        "attention"
+       ]
+      },
+      {
+       "year": 2018,
+       "docs": 43,
+       "terms": [
+        "reading comprehension",
+        "commonsense",
+        "question"
+       ]
+      },
+      {
+       "year": 2019,
+       "docs": 51,
+       "terms": [
+        "bert",
+        "benchmark",
+        "pretraining"
+       ]
+      },
+      {
+       "year": 2020,
+       "docs": 39,
+       "terms": [
+        "visual",
+        "transformer",
+        "image"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "artifact_id": "art_dbbfa36274b0",
+  "thread_id": "078ce7d9e12c499e8d5fa0ccbe266e20:1",
+  "conversation_id": "078ce7d9e12c499e8d5fa0ccbe266e20"
+ },
+ "elapsed_s": 128.5
+}

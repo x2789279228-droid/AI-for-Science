@@ -14,21 +14,37 @@
 
 复现（方案验收：缓存 trace 重算数字一致）：
 - 实跑：每任务全事件流落 out/traces/{id}.json；
-- --fast：只从缓存 trace 重算指标，0 次 LLM——两次输出指标段逐字节一致。
+- --fast：只从缓存 trace 重算指标，0 次 LLM——两次输出指标段逐字节一致；
+- --workers N：线程池并发跑批（1=串行，0=min(8,CPU)）。并发安全依据（共享状态清点，
+  2026-12-25 收口）：每任务 thread_id/conversation_id 由 uuid 独立生成（runner.run_stream），
+  chat_threads / qa_logs / trace_events / checkpoints 按各自 thread_id 写互不覆盖；SQLite
+  侧 WAL + busy_timeout（30s）+ db._write_lock 串行写、checkpoints 单连接内锁
+  （agents/checkpointer.py AsyncCheckpointSaver，P9 已验 10 并发）；LLM ping 缓存单飞锁；
+  tool_cache 按 (工具, key) 落盘、键不同不竞争。任务级并发不改变任何任务的工具序列
+  ——串行/并发逐任务对比用 --diff（事件多集归一化，时序字段剔除）。
+
+离线模式（--offline）：清空 LLM/重排凭据、embedding off——0 次真实 LLM/embedding 调用，
+管线走规则规划 + 抽取式降级；用于 harness 验证（并发一致性、指标口径）与耗时测量，
+答案类验收数字仍以真实 LLM 跑批为准（如实标注）。
 
 用法：
   cd api
   SCHOLAR_REACT_EXTERNAL=1 python scripts/eval_trace.py --out ../docs/acceptance/v4-trace-20261224
   python scripts/eval_trace.py --fast --out ../docs/acceptance/v4-trace-20261224   # 重算
+  python scripts/eval_trace.py --offline --workers 4 --out <dir>                   # 离线并发
+  python scripts/eval_trace.py --diff <串行dir>,<并发dir> --out <dir>              # 逐任务一致性对比
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import os
 import queue
+import re
 import statistics
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -39,6 +55,32 @@ ROOT = Path(__file__).resolve().parents[2]
 GOLDSET = Path(__file__).resolve().parent / "goldset_trace.json"
 # get_meta 是元信息查询，不计入主工具选择（rubric：first-tool 排除）
 META_TOOLS = {"get_meta"}
+# 离线模式的凭据密闭（与 tests/conftest.py 同一动机：全局 env/.env 泄漏史——
+# 必须**直接赋值**清空，setdefault 对已存在的全局 key 无效）。在 app.config 首次
+# 导入前设置：pydantic-settings 的进程 env 优先级高于 .env 文件。
+_OFFLINE_ENV = {
+    "LLM_API_KEY": "", "LLM_BASE_URL": "", "DEEPSEEK_API_KEY": "",
+    "MINIMAX_API_KEY": "", "DASHSCOPE_API_KEY": "", "RERANK_API_KEY": "",
+    "EMBEDDING_BACKEND": "off",
+}
+_PRINT_LOCK = threading.Lock()
+
+
+def _print(line: str) -> None:
+    """并发跑批下的进度输出（print 自身原子性依赖实现，加锁保证整行不交错）。"""
+    with _PRINT_LOCK:
+        print(line, flush=True)
+
+
+def _default_workers() -> int:
+    """默认并发度：min(8, CPU 核数)，至少 1。"""
+    return max(1, min(8, os.cpu_count() or 1))
+
+
+def _apply_offline_env() -> None:
+    """离线模式凭据密闭：在 app.config 首次导入前调用（进程 env 优先于 .env）。"""
+    for k, v in _OFFLINE_ENV.items():
+        os.environ[k] = v          # 直接赋值（同 conftest 凭据密闭：setdefault 无效）
 
 
 # ---------------------------------------------------------------- 采集
@@ -109,8 +151,10 @@ def parse_run(run: dict, task: dict) -> dict:
         first_tool_ok = bool(main_seq) and main_seq[0] in expected
     # recovery：failure → recover → 非空交付（abstain 期望=拒答即正确）
     rec_exp = task.get("recovery_expected") or ""
+    # abstained 恒为 bool（修复：partial_missing 缺省时旧写法 `False or None` 得 None，
+    # 报告里「未按期望拒答」被显示成 null，语义含混）
     abstained = (final.get("mode") in ("refusal", "none") or "未找到依据" in answer
-                 or final.get("partial_missing"))
+                 or bool(final.get("partial_missing")))
     if rec_exp == "abstain":
         recovered = abstained
     elif rec_exp in ("re_retrieve", "degrade", "regen"):
@@ -194,7 +238,179 @@ def compute_report(rows: list[dict], runs_meta: dict | None = None) -> dict:
     return rep
 
 
+# ---------------------------------------------------------------- 串行 vs 并发对比
+# 口径（如实标注）：Send 并行扇出的分支完成序、以及 RRF 平分时融合序的 tie 翻转，
+# 使**事件流顺序**天然不保证逐字节一致（串行重跑两遍也一样）——这是管线固有性质，
+# 不是并发污染。因此对比分两层：
+# - 归一层（判断标准）：事件多集（剔除时序内容后按规范 JSON 排序）+ final 核心字段
+#   + claims 多集 + 工具多集，四项全同 = 一致；
+# - 原始层（参考）：事件列表逐条顺序对比，差异只报告不判负。
+# 时序内容出现在三处：专用字段（elapsed_ms/…）、call_tool 卡片摘要里的「· 123ms」、
+# 以及 final 的 thread_id/conversation_id（uuid 每轮不同，与任务内容无关）。
+_TIMING_KEYS = {"elapsed_ms", "elapsed_s", "elapsed", "latency_ms", "ttft_ms",
+                "rerank_ms", "ts", "wall_s", "thread_id", "conversation_id"}
+_MS_RE = re.compile(r"· \d+ms")
+
+
+def _scrub(s: str) -> str:
+    """摘要字符串里内嵌的耗时（call_tool 卡片「compare 调用成功 · 10ms」）归一化。"""
+    return _MS_RE.sub("· <ms>", s)
+
+
+def _strip_timing(obj):
+    """递归剔除时序字段与内嵌耗时（两次跑批之间允许不同的全部内容）。"""
+    if isinstance(obj, dict):
+        return {k: _strip_timing(v) for k, v in obj.items() if k not in _TIMING_KEYS}
+    if isinstance(obj, list):
+        return [_strip_timing(v) for v in obj]
+    if isinstance(obj, str):
+        return _scrub(obj)
+    return obj
+
+
+def _norm(obj) -> str:
+    return json.dumps(_strip_timing(obj), ensure_ascii=False, sort_keys=True)
+
+
+def normalize_events(events: list[dict]) -> list[str]:
+    """事件流 → 规范多集（排序后的规范 JSON 串列表）：顺序不敏感、时序内容剔除。"""
+    return sorted(_norm(e) for e in events)
+
+
+def _core_final(final: dict) -> dict:
+    """final 的可比核心：剔除 trace 卡（顺序随分支完成序漂移）、claims（单独按多集比）、
+    时序字段与 uuid 派生的 thread_id/conversation_id；guardrails 排序（集合语义）。"""
+    out = {k: _strip_timing(v) for k, v in (final or {}).items()
+           if k not in {"trace", "claims", "guardrails"} | _TIMING_KEYS}
+    out["guardrails"] = sorted(set(final.get("guardrails") or []))
+    return out
+
+
+def _claims_multiset(final: dict) -> list[str]:
+    return sorted(_norm(c) for c in (final or {}).get("claims") or [])
+
+
+def diff_run(run_a: dict, run_b: dict) -> dict:
+    """单任务两份 trace dump → 一致性判定（详见节首注释的口径）。"""
+    ev_a, ev_b = run_a.get("events") or [], run_b.get("events") or []
+    fin_a, fin_b = run_a.get("final") or {}, run_b.get("final") or {}
+    norm_a, norm_b = normalize_events(ev_a), normalize_events(ev_b)
+    core_a, core_b = _norm(_core_final(fin_a)), _norm(_core_final(fin_b))
+    cm_a, cm_b = _claims_multiset(fin_a), _claims_multiset(fin_b)
+    steps_a = sorted(_norm({"tool": e.get("tool"), "step_id": e.get("step_id"),
+                            "args": e.get("args")})
+                     for e in ev_a if e.get("kind") == "tool_call")
+    steps_b = sorted(_norm({"tool": e.get("tool"), "step_id": e.get("step_id"),
+                            "args": e.get("args")})
+                     for e in ev_b if e.get("kind") == "tool_call")
+    identical = (norm_a == norm_b and core_a == core_b
+                 and cm_a == cm_b and steps_a == steps_b)
+    return {"events_norm_equal": norm_a == norm_b,
+            "final_core_equal": core_a == core_b,
+            "claims_multiset_equal": cm_a == cm_b,
+            "steps_multiset_equal": steps_a == steps_b,
+            "events_raw_equal": [_norm(e) for e in ev_a] == [_norm(e) for e in ev_b],
+            "n_events_a": len(ev_a), "n_events_b": len(ev_b),
+            "elapsed_a_s": run_a.get("elapsed_s"), "elapsed_b_s": run_b.get("elapsed_s"),
+            "identical": identical}
+
+
+def run_diff(dir_a: Path, dir_b: Path, tasks: list[dict]) -> dict:
+    """两份跑批产物（各含 traces/{id}.json）逐任务对比，返回 diff 报告。"""
+    per_task: list[dict] = []
+    diffs: list[dict] = []
+    for t in tasks:
+        fa, fb = dir_a / "traces" / f"{t['id']}.json", dir_b / "traces" / f"{t['id']}.json"
+        if not fa.exists() or not fb.exists():
+            per_task.append({"id": t["id"], "missing": True, "identical": False})
+            diffs.append({"id": t["id"], "reason": "trace 缺失",
+                          "a": str(fa), "b": str(fb)})
+            continue
+        d = diff_run(load_dump(fa), load_dump(fb))
+        d = {"id": t["id"], **d}
+        per_task.append(d)
+        if not d["identical"]:
+            # 给出第一处归一化差异的样本（定位用；时序字段已剔除）
+            na, nb = normalize_events(load_dump(fa).get("events") or []), \
+                normalize_events(load_dump(fb).get("events") or [])
+            sample = next(((x, y) for x, y in zip(na, nb) if x != y),
+                          (na[-1] if na else "", nb[-1] if nb else ""))
+            diffs.append({"id": t["id"],
+                          "events_norm_equal": d["events_norm_equal"],
+                          "final_core_equal": d["final_core_equal"],
+                          "claims_multiset_equal": d["claims_multiset_equal"],
+                          "steps_multiset_equal": d["steps_multiset_equal"],
+                          "sample_diff": {"a": sample[0][:400], "b": sample[1][:400]}})
+    n_id = sum(1 for r in per_task if r.get("identical"))
+    return {"n_tasks": len(tasks), "n_identical": n_id, "n_diff": len(per_task) - n_id,
+            "口径": "归一层（事件多集+final 核心+claims 多集+工具步多集，时序字段剔除）；"
+                   "Send 并行扇出分支完成序与 RRF tie 翻转属管线固有顺序非确定性，"
+                   "不作为不一致判据（原始层差异单独报告）",
+            "per_task": per_task, "diffs": diffs}
+
+
 # ---------------------------------------------------------------- 主流程
+
+def _run_one(t: dict, traces_dir: Path, timeout_s: int) -> tuple[dict, bool]:
+    """单任务采集 + dump + 解析行（串行/并发共用）。返回 (row, 是否采集成功)。
+
+    采集失败（timeout/queue.Empty/图级异常）不抛出——落一份空事件 dump（与旧串行
+    版同构，失败可从 dump 复现），行由 parse_run 从空 run 推导，计数 n_collect_failed。"""
+    t0 = time.monotonic()
+    try:
+        run = run_task_live(t, timeout_s=timeout_s)
+        ok = True
+    except Exception as e:  # noqa: BLE001 —— 单任务失败不拖垮整轮（timeout/queue.Empty）
+        with _PRINT_LOCK:
+            print(f"    {t['id']} 采集失败：{type(e).__name__}: {e}", flush=True)
+        run = {"task": t["id"], "events": [], "final": {},
+               "elapsed_s": round(time.monotonic() - t0, 1)}
+        ok = False
+    (traces_dir / f"{t['id']}.json").write_text(
+        json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
+    return parse_run(run, t), ok
+
+
+def _execute_tasks(tasks: list[dict], traces_dir: Path, *, workers: int,
+                   timeout_s: int) -> tuple[list[dict], int]:
+    """跑全部任务，返回 (按金标顺序的 rows, 采集失败数)。
+
+    workers=1 走串行（与旧版逐字节同序的进度输出）；workers>1 线程池并发——每任务
+    独立 thread_id/queue/trace 文件（共享状态清点见模块 docstring），rows 按金标顺序
+    回填，报告结构与串行一致（顺序确定性不依赖完成序）。"""
+    if workers <= 1:
+        rows: list[dict] = []
+        fails = 0
+        for i, t in enumerate(tasks, 1):
+            row, ok = _run_one(t, traces_dir, timeout_s)
+            fails += 0 if ok else 1
+            rows.append(row)
+            _print(f"[{i}/{len(tasks)}] {t['id']} · calls={row['n_calls']} "
+                   f"(meta {row['n_meta']}) · seen={row['seen']} · "
+                   f"F1行: hits {row['n_hits']}/{row['n_expected']} · "
+                   f"recover={row['recovery_expected'] or '-'}:{row['recovered']} · "
+                   f"{row['elapsed_s']}s")
+        return rows, fails
+    rows: list[dict | None] = [None] * len(tasks)
+    fails = 0
+    t_start = time.monotonic()
+    done = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        futs = {pool.submit(_run_one, t, traces_dir, timeout_s): (i, t)
+                for i, t in enumerate(tasks)}
+        for fut in concurrent.futures.as_completed(futs):
+            i, t = futs[fut]
+            row, ok = fut.result()   # _run_one 不抛（内部兜底），异常只可能是脚本自身 bug
+            fails += 0 if ok else 1
+            rows[i] = row
+            done += 1
+            _print(f"[{done}/{len(tasks)}] {t['id']} · calls={row['n_calls']} "
+                   f"(meta {row['n_meta']}) · seen={row['seen']} · "
+                   f"F1行: hits {row['n_hits']}/{row['n_expected']} · "
+                   f"recover={row['recovery_expected'] or '-'}:{row['recovered']} · "
+                   f"{row['elapsed_s']}s · wall {round(time.monotonic() - t_start, 1)}s")
+    return [r for r in rows if r is not None], fails
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="V4 轨迹评测")
@@ -208,12 +424,18 @@ def main() -> int:
                     help="开放外部工具（SCHOLAR_REACT_EXTERNAL=1，t26/t27 需要）")
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--fresh", action="store_true", help="重建隔离语料副本")
+    ap.add_argument("--workers", type=int, default=0,
+                    help="并发 worker 数：0=min(8,CPU)（默认），1=串行，>1 线程池并发")
+    ap.add_argument("--offline", action="store_true",
+                    help="离线模式：清空 LLM/重排凭据 + embedding off（0 次真实调用，"
+                         "规则规划 + 抽取式降级；harness 验证/耗时测量用）")
+    ap.add_argument("--diff", default="",
+                    help="对比模式：\"串行产物目录,并发产物目录\"（各含 traces/），"
+                         "逐任务归一化对比并写 serial_parallel_diff.json，0 次 LLM")
     args = ap.parse_args()
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    traces_dir = out / "traces"
-    traces_dir.mkdir(exist_ok=True)
     goldset = json.loads(Path(args.goldset).read_text(encoding="utf-8"))
     tasks = goldset.get("tasks") or []
     if args.tasks:
@@ -222,6 +444,33 @@ def main() -> int:
         if not tasks:
             print("没有命中的任务 id")
             return 1
+
+    # ---- 对比模式（纯 JSON 处理，不导入 app、0 次 LLM）----
+    if args.diff:
+        try:
+            dir_a, dir_b = (Path(p) for p in args.diff.split(",", 1))
+        except ValueError:
+            print("--diff 需要两个目录，逗号分隔")
+            return 1
+        for d in (dir_a, dir_b):
+            if not (d / "traces").is_dir():
+                print(f"{d} 下没有 traces/ 目录")
+                return 1
+        report = run_diff(dir_a, dir_b, tasks)
+        dest = out / "serial_parallel_diff.json"
+        dest.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"逐任务一致性：{report['n_identical']}/{report['n_tasks']} 一致 · "
+              f"{report['n_diff']} 差异")
+        for d in report["diffs"]:
+            print(f"  - {d['id']}: "
+                  + ", ".join(f"{k}={v}" for k, v in d.items()
+                              if k.endswith("_equal") and v is False))
+        print(f"已写出 {dest}")
+        return 0
+
+    traces_dir = out / "traces"
+    traces_dir.mkdir(exist_ok=True)
+    workers = args.workers if args.workers > 0 else _default_workers()
 
     if args.fast:
         rows = [parse_run(load_dump(traces_dir / f"{t['id']}.json"), t) for t in tasks]
@@ -232,14 +481,20 @@ def main() -> int:
         print(f"已写出 {dest}")
         return 0
 
-    # ---- 实跑：SCHOLAR_DATA_DIR 必须在 app 导入前就位（config 首次导入时读）----
+    # ---- 实跑：SCHOLAR_DATA_DIR / 离线凭据必须在 app 导入前就位（config 首次导入时读）----
+    if args.offline:
+        _apply_offline_env()
+        if args.external:
+            print("警告：--offline 与 --external 同时给出；离线模式不开放外部工具")
+        args.external = False
     cand = Path(args.data_dir)
     data_dir = (cand if cand.is_absolute()
                 else ROOT / cand if (ROOT / cand).exists()
                 else Path.cwd() / cand if (Path.cwd() / cand).exists()
                 else cand.resolve())
     # 一次性隔离副本（同 eval_gold 的隔离动机）：评测写入（qa_logs/threads）不进
-    # data-real 演示快照；副本跨轮复用，--fresh 重建
+    # data-real 演示快照；副本跨轮复用，--fresh 重建。串行/并发对比时各用各的副本，
+    # 保证两次跑批都从同一干净语料状态出发（记忆抽取等任务间写入不串场）。
     iso_dir = out / "_corpus"
     if getattr(args, "fresh", False) and iso_dir.exists():
         import shutil
@@ -255,37 +510,23 @@ def main() -> int:
     os.environ["SCHOLAR_DATA_DIR"] = str(data_dir)
     from app import db
     db.init_db()
-    runs_meta: dict = {"mode": "live", "data_dir": str(data_dir),
+    runs_meta: dict = {"mode": "offline（0 次 LLM/embedding：规则规划 + 抽取式降级）"
+                       if args.offline else "live",
+                       "data_dir": str(data_dir), "workers": workers,
+                       "cpu_count": os.cpu_count() or 0,
                        "external_tools": bool(args.external)}
     if args.external:
         os.environ["SCHOLAR_REACT_EXTERNAL"] = "1"
-    fails = 0
-    rows: list[dict] = []
-    for i, t in enumerate(tasks, 1):
-        t0 = time.monotonic()
-        try:
-            run = run_task_live(t, timeout_s=args.timeout)
-        except Exception as e:  # noqa: BLE001 —— 单任务失败不拖垮整轮（timeout/queue.Empty）
-            print(f"[{i}/{len(tasks)}] {t['id']} 采集失败：{type(e).__name__}: {e}")
-            fails += 1
-            run = {"task": t["id"], "events": [], "final": {},
-                   "elapsed_s": round(time.monotonic() - t0, 1)}
-        (traces_dir / f"{t['id']}.json").write_text(
-            json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
-        row = parse_run(run, t)
-        rows.append(row)
-        print(f"[{i}/{len(tasks)}] {t['id']} · calls={row['n_calls']} "
-              f"(meta {row['n_meta']}) · seen={row['seen']} · "
-              f"F1行: hits {row['n_hits']}/{row['n_expected']} · "
-              f"recover={row['recovery_expected'] or '-'}:{row['recovered']} · "
-              f"{row['elapsed_s']}s")
-    report = compute_report(rows, runs_meta)
+    t_wall = time.monotonic()
+    rows, fails = _execute_tasks(tasks, traces_dir, workers=workers, timeout_s=args.timeout)
+    report = compute_report(rows, {**runs_meta,
+                                   "wall_s": round(time.monotonic() - t_wall, 1)})
     if fails:
         report["n_collect_failed"] = fails
     dest = out / "eval_trace.json"
     dest.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     _print_report(report)
-    print(f"已写出 {dest} + {traces_dir}/")
+    print(f"总耗时 {report['wall_s']}s（{workers} worker）· 已写出 {dest} + {traces_dir}/")
     return 0
 
 

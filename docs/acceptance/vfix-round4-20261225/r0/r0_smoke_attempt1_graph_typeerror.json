@@ -1,0 +1,81 @@
+{
+ "time": "2026-12-25 22:12:05",
+ "git_head": "90c679f3",
+ "dirty": true,
+ "definition": "直连探测（LLM 真实 ping、重排端点最小请求）通过，且 3 道单跳题真跑：非空回答（mode=generative）、护栏串里没有 rerank_degraded / timeout / llm_call_failed。未配置 RERANK_API_KEY 时重排探测记 None、不判失败。",
+ "bad_guardrails": [
+  "rerank_degraded",
+  "timeout",
+  "llm_call_failed"
+ ],
+ "isolated_dir": "D:\\传智杯\\scholar-agent-perf-closeout\\docs\\acceptance\\vfix-round1-20261225\\r0\\_isolated",
+ "probes": {
+  "llm": true,
+  "rerank": true,
+  "rerank_error": null,
+  "rerank_top_score": 0.9786
+ },
+ "pass": false,
+ "n": 3,
+ "reranked_total": 1,
+ "elapsed_s": 120.5,
+ "llm_calls": 8,
+ "rows": [
+  {
+   "id": "sh_en_gpu",
+   "question": "How many GPUs were the base models trained on?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "none",
+   "elapsed_s": 42.2,
+   "guardrails": [
+    "graph_error:TypeError"
+   ],
+   "bad_guardrails": [],
+   "rerank": null,
+   "llm_calls": 2,
+   "prompt_tokens": 5331,
+   "completion_tokens": 2675,
+   "answer_head": "[执行失败：TypeError: 'NoneType' object is not a mapping]",
+   "ok": false
+  },
+  {
+   "id": "sh_en_days",
+   "question": "How long did the big model train for?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "generative",
+   "elapsed_s": 56.9,
+   "guardrails": [
+    "fast_path_plan"
+   ],
+   "bad_guardrails": [],
+   "rerank": {
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "reranked": true,
+    "rerank_ms": 516
+   },
+   "llm_calls": 4,
+   "prompt_tokens": 8570,
+   "completion_tokens": 3903,
+   "answer_head": "根据检索到的文献片段，big模型的训练时长相关信息如下：\n1. 论文中所述的big模型（配置对应表3最后一行）在搭载8块NVIDIA P100 GPU的机器上开展训练，单步训练耗时1.0秒，累计训练300000步，总训练时长为3.5天[E1]。\n2. 面向WMT 2014英德翻译任务的big Transformer模型，在配备8块NVIDIA P100 GPU的设备上完成训练，总训练耗时为3.5天[E3]。\n\n未能回答的部分：\n- 文档未明确说明面向WMT 2014英法翻译任",
+   "ok": true
+  },
+  {
+   "id": "sh_en_bleu",
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "paper_id": "p_5e84333e8e1d",
+   "mode": "none",
+   "elapsed_s": 21.3,
+   "guardrails": [
+    "graph_error:TypeError"
+   ],
+   "bad_guardrails": [],
+   "rerank": null,
+   "llm_calls": 2,
+   "prompt_tokens": 5471,
+   "completion_tokens": 1435,
+   "answer_head": "[执行失败：TypeError: 'NoneType' object is not a mapping]",
+   "ok": false
+  }
+ ]
+}

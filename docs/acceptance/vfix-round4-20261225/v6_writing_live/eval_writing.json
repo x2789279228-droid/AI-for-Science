@@ -1,0 +1,1263 @@
+{
+ "time": "2026-12-26 02:10:58",
+ "mode": "live",
+ "goldset": "writing-10-v1",
+ "evidence_level": "真实跑批（隔离库）：流水指标来自 qa_logs 审计与产物统计；独立判卷复用未改动的 V1 总线路径——goldset 证据等级 agent(design)（设计标签，人工复核栏为空）",
+ "n_tasks": 10,
+ "n_ok": 10,
+ "n_error": 0,
+ "llm_calls_total": 80,
+ "latency": {
+  "task_p50_s": 61.9,
+  "task_max_s": 73.5,
+  "section_p50_s": 10.4,
+  "section_max_s": 23.7
+ },
+ "agg": {
+  "support_rate_body_avg": 0.952,
+  "unsupported_rate_body_avg": 0.0,
+  "unsupported_rate_indep_avg": 0.231,
+  "citation_coverage_avg": 1.0,
+  "sentence_cited_rate_avg": 0.731,
+  "must_cover_rate_avg": 0.967,
+  "pending_review_total": 60,
+  "pending_removed_total": 37,
+  "words_dev_avg": 0.15,
+  "evidence_ge3_ratio": 1.0
+ },
+ "lines": {
+  "unsupported_rate_indep_max": 0.1,
+  "unsupported_rate_self_max": 0.05,
+  "citation_coverage_min": 0.9,
+  "invalid_citations_max": 0,
+  "evidence_ge3_ratio_min": 1.0,
+  "words_dev_max": 0.2,
+  "section_calls_max": 3,
+  "section_latency_s_max": 30,
+  "task_latency_s_max": 300
+ },
+ "rows": [
+  {
+   "id": "wr_attn_efficient",
+   "idea": "高效注意力机制：从缩放点积到长序列稀疏注意力",
+   "papers": [
+    "p_5e84333e8e1d",
+    "p_00771102f400",
+    "p_5b5eeecf4c8a",
+    "p_94db928f9476"
+   ],
+   "mode": "live",
+   "plan_s": 18.1,
+   "draft_s": 48.5,
+   "total_s": 66.6,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "pending_review:1",
+    "pending_review:2",
+    "pending_remove_missing:1",
+    "rewrite_target_missing",
+    "pending_review:3",
+    "pending_remove_missing:2"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 16,
+   "supported_body": 16,
+   "unsupported_body": 0,
+   "support_rate_body": 1.0,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.765,
+   "pending_review_n": 6,
+   "pending_removed_n": 3,
+   "words": 781,
+   "target_words": 600,
+   "words_dev": 0.302,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 5,
+     "supported_n": 4,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 9.9
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 6,
+     "claims_n": 5,
+     "supported_n": 3,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 10.3
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 5,
+     "supported_n": 5,
+     "unsupported_n": 0,
+     "needs_check_n": 0,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 11.1
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 7,
+     "supported_n": 4,
+     "unsupported_n": 3,
+     "needs_check_n": 0,
+     "pending_review_n": 3,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 17.3
+    }
+   ],
+   "unsupported_rate_indep": 0.476,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_bert_pretrain",
+   "idea": "BERT 系预训练模型的目标函数对比",
+   "papers": [
+    "p_eb4a1c1f12c6",
+    "p_cc1c5d1b12b0",
+    "p_1027fe244980",
+    "p_e8177ae1ece9"
+   ],
+   "mode": "live",
+   "plan_s": 18.7,
+   "draft_s": 46.6,
+   "total_s": 65.3,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "quote_unverified:1",
+    "number_not_in_evidence:1",
+    "pending_review:6",
+    "pending_remove_missing:4",
+    "pending_review:1",
+    "pending_remove_missing:1",
+    "quote_unverified:1",
+    "pending_review:4",
+    "pending_remove_missing:1"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 19,
+   "supported_body": 18,
+   "unsupported_body": 0,
+   "support_rate_body": 0.947,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.786,
+   "pending_review_n": 11,
+   "pending_removed_n": 5,
+   "words": 664,
+   "target_words": 600,
+   "words_dev": 0.107,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 10,
+     "supported_n": 3,
+     "unsupported_n": 6,
+     "needs_check_n": 1,
+     "pending_review_n": 6,
+     "rewritten_n": 2,
+     "llm_calls": 0,
+     "latency_s": 16.1
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 8,
+     "supported_n": 7,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 10.1
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 3,
+     "supported_n": 3,
+     "unsupported_n": 0,
+     "needs_check_n": 0,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 9.2
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 9,
+     "supported_n": 5,
+     "unsupported_n": 4,
+     "needs_check_n": 0,
+     "pending_review_n": 4,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 11.1
+    }
+   ],
+   "unsupported_rate_indep": 0.36,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_scale_gpt3",
+   "idea": "大规模自回归语言模型的参数规模与少样本学习",
+   "papers": [
+    "p_9387136178c3",
+    "p_fc5094c7c36b",
+    "p_2c98718315d1"
+   ],
+   "mode": "live",
+   "plan_s": 19.8,
+   "draft_s": 40.8,
+   "total_s": 60.6,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "quote_unverified:1",
+    "number_not_in_evidence:1",
+    "pending_review:2",
+    "pending_remove_missing:1",
+    "pending_review:1",
+    "pending_review:2",
+    "pending_remove_missing:1",
+    "number_not_in_evidence:1",
+    "pending_review:1",
+    "pending_remove_missing:1"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 18,
+   "supported_body": 16,
+   "unsupported_body": 0,
+   "support_rate_body": 0.889,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.917,
+   "pending_review_n": 6,
+   "pending_removed_n": 3,
+   "words": 716,
+   "target_words": 600,
+   "words_dev": 0.193,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 7,
+     "supported_n": 4,
+     "unsupported_n": 2,
+     "needs_check_n": 1,
+     "pending_review_n": 2,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 11.9
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 6,
+     "claims_n": 3,
+     "supported_n": 2,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 9.3
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 6,
+     "supported_n": 4,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 8.8
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 8,
+     "supported_n": 6,
+     "unsupported_n": 1,
+     "needs_check_n": 1,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 10.7
+    }
+   ],
+   "unsupported_rate_indep": 0.2,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_lora_peft",
+   "idea": "参数高效微调：LoRA 的低秩适配思路",
+   "papers": [
+    "p_4b97031c9294",
+    "p_9387136178c3"
+   ],
+   "mode": "live",
+   "plan_s": 20.2,
+   "draft_s": 43.8,
+   "total_s": 64.0,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "quote_unverified:1",
+    "rewrite_target_missing",
+    "pending_review:3",
+    "pending_remove_missing:2",
+    "quote_unverified:2",
+    "pending_review:2",
+    "number_not_in_evidence:1",
+    "quote_unverified:1",
+    "pending_review:1",
+    "cross_section_marks:3"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 26,
+   "supported_body": 25,
+   "unsupported_body": 0,
+   "support_rate_body": 0.962,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.643,
+   "pending_review_n": 6,
+   "pending_removed_n": 4,
+   "words": 459,
+   "target_words": 500,
+   "words_dev": 0.082,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 3,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 12,
+     "supported_n": 9,
+     "unsupported_n": 3,
+     "needs_check_n": 0,
+     "pending_review_n": 3,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 14.0
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 6,
+     "supported_n": 4,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 2,
+     "llm_calls": 0,
+     "latency_s": 9.4
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 4,
+     "supported_n": 3,
+     "unsupported_n": 0,
+     "needs_check_n": 1,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 7.4
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 10,
+     "supported_n": 9,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 13.1
+    }
+   ],
+   "unsupported_rate_indep": 0.24,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_vit_patch",
+   "idea": "视觉 Transformer 如何用图像块序列做分类",
+   "papers": [
+    "p_57eb7647effa",
+    "p_5e84333e8e1d"
+   ],
+   "mode": "live",
+   "plan_s": 18.3,
+   "draft_s": 34.5,
+   "total_s": 52.8,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "pending_review:1",
+    "pending_remove_missing:1",
+    "quote_unverified:1",
+    "rewrite_shape_mismatch",
+    "pending_review:1",
+    "quote_unverified:2",
+    "pending_review:2"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 18,
+   "supported_body": 18,
+   "unsupported_body": 0,
+   "support_rate_body": 1.0,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.846,
+   "pending_review_n": 4,
+   "pending_removed_n": 3,
+   "words": 554,
+   "target_words": 500,
+   "words_dev": 0.108,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 5,
+     "supported_n": 5,
+     "unsupported_n": 0,
+     "needs_check_n": 0,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 7.5
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 7,
+     "supported_n": 6,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 6.7
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 6,
+     "supported_n": 5,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 9.2
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 4,
+     "supported_n": 2,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 2,
+     "llm_calls": 0,
+     "latency_s": 11.0
+    }
+   ],
+   "unsupported_rate_indep": 0.174,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_bart_denoise",
+   "idea": "去噪预训练：BART 的文本破坏与重建",
+   "papers": [
+    "p_07f89969ed4f",
+    "p_eb4a1c1f12c6"
+   ],
+   "mode": "live",
+   "plan_s": 20.8,
+   "draft_s": 42.4,
+   "total_s": 63.2,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "pending_review:1",
+    "pending_remove_missing:1",
+    "quote_unverified:1",
+    "rewrite_shape_mismatch",
+    "pending_review:2",
+    "pending_remove_missing:1",
+    "pending_review:1",
+    "pending_remove_missing:1",
+    "pending_review:1"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 31,
+   "supported_body": 31,
+   "unsupported_body": 0,
+   "support_rate_body": 1.0,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.714,
+   "pending_review_n": 5,
+   "pending_removed_n": 2,
+   "words": 668,
+   "target_words": 500,
+   "words_dev": 0.336,
+   "must_cover_hit": 2,
+   "must_cover_total": 3,
+   "must_cover_rate": 0.667,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 13,
+     "supported_n": 12,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 11.9
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 13,
+     "supported_n": 11,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 12.0
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 6,
+     "supported_n": 5,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 9.2
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 4,
+     "supported_n": 3,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 9.3
+    }
+   ],
+   "unsupported_rate_indep": 0.114,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_longformer_window",
+   "idea": "长文档建模：Longformer 的注意力模式与位置嵌入",
+   "papers": [
+    "p_00771102f400",
+    "p_5b5eeecf4c8a"
+   ],
+   "mode": "live",
+   "plan_s": 18.2,
+   "draft_s": 38.2,
+   "total_s": 56.4,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "rewrite_shape_mismatch",
+    "pending_review:1",
+    "quote_unverified:1",
+    "pending_review:1",
+    "pending_remove_missing:1",
+    "quote_unverified:1",
+    "number_not_in_evidence:1",
+    "pending_review:2",
+    "quote_unverified:2",
+    "pending_review:2"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 17,
+   "supported_body": 16,
+   "unsupported_body": 0,
+   "support_rate_body": 0.941,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.714,
+   "pending_review_n": 6,
+   "pending_removed_n": 5,
+   "words": 492,
+   "target_words": 500,
+   "words_dev": 0.016,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 4,
+     "supported_n": 3,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 9.2
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 10,
+     "supported_n": 9,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 12.6
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 5,
+     "supported_n": 2,
+     "unsupported_n": 2,
+     "needs_check_n": 1,
+     "pending_review_n": 2,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 8.8
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 6,
+     "claims_n": 4,
+     "supported_n": 2,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 2,
+     "llm_calls": 0,
+     "latency_s": 7.7
+    }
+   ],
+   "unsupported_rate_indep": 0.167,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_roberta_albert",
+   "idea": "BERT 之后：RoBERTa 的训练策略与 ALBERT 的参数共享",
+   "papers": [
+    "p_62cbcc27247e",
+    "p_cc0c091c450b",
+    "p_eb4a1c1f12c6"
+   ],
+   "mode": "live",
+   "plan_s": 16.2,
+   "draft_s": 57.3,
+   "total_s": 73.5,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "pending_review:1",
+    "quote_unverified:2",
+    "pending_review:2",
+    "section_check_failed",
+    "quote_unverified:2",
+    "pending_review:5",
+    "pending_remove_missing:1"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 9,
+   "supported_body": 9,
+   "unsupported_body": 0,
+   "support_rate_body": 1.0,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.375,
+   "pending_review_n": 8,
+   "pending_removed_n": 7,
+   "words": 377,
+   "target_words": 500,
+   "words_dev": 0.246,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 7,
+     "supported_n": 6,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 9.7
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 4,
+     "supported_n": 2,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 2,
+     "llm_calls": 0,
+     "latency_s": 12.8
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 0,
+     "supported_n": 0,
+     "unsupported_n": 0,
+     "needs_check_n": 0,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 23.7
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 6,
+     "supported_n": 1,
+     "unsupported_n": 5,
+     "needs_check_n": 0,
+     "pending_review_n": 5,
+     "rewritten_n": 4,
+     "llm_calls": 0,
+     "latency_s": 11.1
+    }
+   ],
+   "unsupported_rate_indep": 0.375,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_train_stability",
+   "idea": "Transformer 训练稳定性：学习率预热与归一化位置",
+   "papers": [
+    "p_ddce4827d16b",
+    "p_5e84333e8e1d"
+   ],
+   "mode": "live",
+   "plan_s": 17.7,
+   "draft_s": 42.8,
+   "total_s": 60.5,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "rewrite_shape_mismatch",
+    "pending_review:1",
+    "quote_unverified:1",
+    "pending_review:1",
+    "quote_unverified:1",
+    "pending_review:1"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 25,
+   "supported_body": 25,
+   "unsupported_body": 0,
+   "support_rate_body": 1.0,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.765,
+   "pending_review_n": 3,
+   "pending_removed_n": 3,
+   "words": 533,
+   "target_words": 500,
+   "words_dev": 0.066,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 6,
+     "supported_n": 5,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 11.7
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 7,
+     "claims_n": 5,
+     "supported_n": 4,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 9.3
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 7,
+     "supported_n": 7,
+     "unsupported_n": 0,
+     "needs_check_n": 0,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 9.1
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 10,
+     "supported_n": 9,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 1,
+     "llm_calls": 0,
+     "latency_s": 12.8
+    }
+   ],
+   "unsupported_rate_indep": 0.08,
+   "llm_calls_indep": 8
+  },
+  {
+   "id": "wr_t5_encode_decode",
+   "idea": "统一文本到文本框架：T5 的预训练与微调范式",
+   "papers": [
+    "p_726220983df7",
+    "p_9387136178c3",
+    "p_eb4a1c1f12c6"
+   ],
+   "mode": "live",
+   "plan_s": 16.4,
+   "draft_s": 42.7,
+   "total_s": 59.1,
+   "llm_calls_total": 0,
+   "llm_calls_by_module": {
+    "total_via_qa_logs": 0
+   },
+   "guardrails": [
+    "number_not_in_evidence:2",
+    "number_not_in_evidence:2",
+    "pending_review:2",
+    "pending_remove_missing:2",
+    "pending_review:1",
+    "pending_remove_missing:1",
+    "pending_review:2"
+   ],
+   "n_sections": 4,
+   "section_status": {
+    "Introduction": "done",
+    "Method": "done",
+    "Experiments": "done",
+    "Conclusion": "done"
+   },
+   "evidence_ge3": 4,
+   "claims_body": 18,
+   "supported_body": 14,
+   "unsupported_body": 0,
+   "support_rate_body": 0.778,
+   "unsupported_rate_body": 0.0,
+   "citation_coverage": 1.0,
+   "sentence_cited_rate": 0.786,
+   "pending_review_n": 5,
+   "pending_removed_n": 2,
+   "words": 625,
+   "target_words": 600,
+   "words_dev": 0.042,
+   "must_cover_hit": 3,
+   "must_cover_total": 3,
+   "must_cover_rate": 1.0,
+   "invalid_citations": 0,
+   "cross_section_marks": 0,
+   "sections": [
+    {
+     "title": "Introduction",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 5,
+     "supported_n": 3,
+     "unsupported_n": 0,
+     "needs_check_n": 2,
+     "pending_review_n": 0,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 10.5
+    },
+    {
+     "title": "Method",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 8,
+     "supported_n": 4,
+     "unsupported_n": 2,
+     "needs_check_n": 2,
+     "pending_review_n": 2,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 8.8
+    },
+    {
+     "title": "Experiments",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 6,
+     "supported_n": 5,
+     "unsupported_n": 1,
+     "needs_check_n": 0,
+     "pending_review_n": 1,
+     "rewritten_n": 0,
+     "llm_calls": 0,
+     "latency_s": 10.5
+    },
+    {
+     "title": "Conclusion",
+     "status": "done",
+     "evidence_count": 8,
+     "claims_n": 4,
+     "supported_n": 2,
+     "unsupported_n": 2,
+     "needs_check_n": 0,
+     "pending_review_n": 2,
+     "rewritten_n": 2,
+     "llm_calls": 0,
+     "latency_s": 12.9
+    }
+   ],
+   "unsupported_rate_indep": 0.12,
+   "llm_calls_indep": 8
+  }
+ ],
+ "independent_judge": [
+  {
+   "task": "wr_attn_efficient",
+   "claims": 21,
+   "unsupported": 10,
+   "unsupported_rate": 0.476,
+   "per_section": {
+    "Introduction": 0.333,
+    "Method": 0.5,
+    "Experiments": 0.25,
+    "Conclusion": 0.833
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_bert_pretrain",
+   "claims": 25,
+   "unsupported": 9,
+   "unsupported_rate": 0.36,
+   "per_section": {
+    "Introduction": 0.286,
+    "Method": 0.222,
+    "Experiments": 0.667,
+    "Conclusion": 0.5
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_scale_gpt3",
+   "claims": 25,
+   "unsupported": 5,
+   "unsupported_rate": 0.2,
+   "per_section": {
+    "Introduction": 0.0,
+    "Method": 1.0,
+    "Experiments": 0.286,
+    "Conclusion": 0.091
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_lora_peft",
+   "claims": 25,
+   "unsupported": 6,
+   "unsupported_rate": 0.24,
+   "per_section": {
+    "Introduction": 0.0,
+    "Method": 0.667,
+    "Experiments": 0.5,
+    "Conclusion": 0.0
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_vit_patch",
+   "claims": 23,
+   "unsupported": 4,
+   "unsupported_rate": 0.174,
+   "per_section": {
+    "Introduction": 0.167,
+    "Method": 0.286,
+    "Experiments": 0.0,
+    "Conclusion": 0.167
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_bart_denoise",
+   "claims": 35,
+   "unsupported": 4,
+   "unsupported_rate": 0.114,
+   "per_section": {
+    "Introduction": 0.0,
+    "Method": 0.062,
+    "Experiments": 0.0,
+    "Conclusion": 0.6
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_longformer_window",
+   "claims": 24,
+   "unsupported": 4,
+   "unsupported_rate": 0.167,
+   "per_section": {
+    "Introduction": 0.0,
+    "Method": 0.214,
+    "Experiments": 0.0,
+    "Conclusion": 0.2
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_roberta_albert",
+   "claims": 24,
+   "unsupported": 9,
+   "unsupported_rate": 0.375,
+   "per_section": {
+    "Introduction": 0.667,
+    "Method": 0.0,
+    "Experiments": 0.455,
+    "Conclusion": null
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_train_stability",
+   "claims": 25,
+   "unsupported": 2,
+   "unsupported_rate": 0.08,
+   "per_section": {
+    "Introduction": 0.0,
+    "Method": 0.4,
+    "Experiments": 0.0,
+    "Conclusion": 0.0
+   },
+   "llm_calls": 8
+  },
+  {
+   "task": "wr_t5_encode_decode",
+   "claims": 25,
+   "unsupported": 3,
+   "unsupported_rate": 0.12,
+   "per_section": {
+    "Introduction": 0.0,
+    "Method": 0.25,
+    "Experiments": 0.167,
+    "Conclusion": 0.333
+   },
+   "llm_calls": 8
+  }
+ ],
+ "line_self_unsupported_le_0.05": "达标",
+ "line_citation_coverage_ge_0.90": "达标",
+ "line_invalid_citations_eq_0": "达标",
+ "line_evidence_ge3_ratio_eq_1.0": "达标",
+ "line_words_within_20pct": "达标",
+ "line_must_cover": "0.967（设计要点命中率，参考项非门禁）",
+ "line_section_calls_le_3": "达标",
+ "line_section_latency_le_30s": "达标",
+ "line_task_latency_le_300s": "达标",
+ "line_indep_unsupported_le_0.10": "未达标",
+ "resume_line": "断点续跑（字节一致 + 已完成节 0 次 LLM）由单测覆盖：tests/test_writing_resume.py::test_kill_at_section3_resume_keeps_first_two_sections（本地执行，非本脚本口径）",
+ "human_review_line": "人工看 3 份产出（结构/连贯/有据/有用 ≥3/5）：待人工——draft_*.md 已存档供评阅"
+}

@@ -1,0 +1,15 @@
+{
+  "time": "2026-12-26 00:04:55",
+  "judge_in_gates": false,
+  "reason": "无人工标注（或不足 20 条）——模型预标不可作为授权依据，判卷器不进门禁",
+  "kappa_claim_judge_vs_labels": null,
+  "ci95": [
+    null,
+    null
+  ],
+  "line": "κ(判卷,人工) ≥0.60 且 95%CI 下界 ≥0.40 且人工标注 ≥20 条",
+  "n_human": 0,
+  "label_source": "模型预标（无人工）",
+  "annotators": 0,
+  "degenerate": []
+}

@@ -1,0 +1,703 @@
+{
+ "task": "t13",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "GPT-3 的 API 每千 token 定价是多少？",
+      "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "paper_id": "p_9387136178c3",
+     "query": "GPT-3 的 API 每千 token 定价是多少？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "GPT-3 的 API 每千 token 定价是多少？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "GPT-3 的 API 每千 token 定价是多少… → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "GPT-3 的 API 每千 token 定价是多少？",
+    "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "GPT-3 的 API 每千 token 定价是多少？ → 10 块",
+   "refs": [
+    "c_c7ae527e0d91",
+    "c_446841578d8a",
+    "c_3a7a7b95f60b",
+    "c_526b54b4a8ea",
+    "c_f12e8da5122e",
+    "c_f8257f97e02b",
+    "c_2fd667f2fd6d",
+    "c_cffccdd54971",
+    "c_803cc81c971d",
+    "c_1321abc7dde3"
+   ],
+   "elapsed_ms": 18,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 641
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_c7ae527e0d91",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.2 Training Dataset",
+     "score": 7.0622,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.017,
+     "text": "[表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality training data.\n| Model Name | nparams | nlayers | dmodel | nheads | dhead | Batch Size | Learning Rate |\n|---|---|---|---|---|---|---|---|\n| GPT-3 Small | 125M ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_cffccdd54971",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.8391,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0126,
+     "text": "[表格 t13 · §3.9 Synthetic and Qualitative Tasks]\n上文：3.11.\nTask performance tends to grow smoothly with model size, with the full GPT-3 model achieving6 6 . 9 \\%on removing\n| Setting | CL | A1 | A2 | RI | RW |\n|---|---|---|---|---|---|\n| GPT-3 Zero-shot | 3.66 | 2.28 | 8.91 | 8.26 | 0.09 |\n| GPT-3 One",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_1321abc7dde3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "E Human Quality Assessment of Synthetic News Articles",
+     "score": 6.7797,
+     "rrf": 0.014286,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.004,
+     "text": "[表格 t21 · §E Human Quality Assessment of Synthetic News Articles]\n上文：the\naverage time spent for a given set of questions increases as the model size increases, as shown in Figure E.1. Lower\n| Model | Participants Recruited | Participants Excluded | Genders (m:f:other) | Mean Age | Average Word Count",
+     "page": 47
+    },
+    {
+     "chunk_id": "c_803cc81c971d",
+     "paper_id": "p_9387136178c3",
+     "section_path": "1 Introduction",
+     "score": 0.3936,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0038,
+     "text": "el, it is plausible that in-context learning abilities might show similarly strong\ngains with scale.\nIn this paper, we test this hypothesis by training a 175 billion parameter autoregressive language model, which we call\nGPT-3, and measuring its in-context learning abilities. Specifically, we evalua",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_f8257f97e02b",
+     "paper_id": "p_9387136178c3",
+     "section_path": "B Details of Model Training",
+     "score": 0.4073,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0036,
+     "text": "To train all versions of GPT-3, we use Adam with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 5, and\\epsilon = 1 0 ^ { - 8 }, we clip the global norm of the\ngradient at 1.0, and we use cosine decay for learning rate down to10 \\%of its value, over 260 billion tokens (after 260\nbillion tokens, training ",
+     "page": 43
+    },
+    {
+     "chunk_id": "c_2fd667f2fd6d",
+     "paper_id": "p_9387136178c3",
+     "section_path": "_front",
+     "score": 0.4027,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0021,
+     "text": "rmance, sometimes even reaching competitiveness with prior state-of-the-art fine-\ntuning approaches.\nSpecifically, we train GPT-3, an autoregressive language model with 175 billion\nparameters,1 0 \\mathrm { x }more than any previous non-sparse language model, and test its performance in\nthe few-shot ",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_3a7a7b95f60b",
+     "paper_id": "p_9387136178c3",
+     "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+     "score": 10.0941,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0007,
+     "text": "[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a deduplicated validation\nsplit of our training distribution. Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理",
+     "page": 31
+    },
+    {
+     "chunk_id": "c_526b54b4a8ea",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.3 Training Process",
+     "score": 0.414,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0005,
+     "text": "[图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much larger models on many fewer tokens than\n图说明（模型生成）：[柱状图] 对数纵轴柱状图，展示BERT、RoBERTa、T5、GPT-3系列不同规模模型的训练算力消耗，",
+     "page": 9
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "delta",
+   "text": "【未找到依据】检索到的片段无法回答该问题。\n\n建议：换关键词「pricing」「cost」「API」「token price」重新检索，或指定包含定价信息的论文/文档。"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "证据不足拒答 · 已附最近证据供人工判断",
+   "payload": {
+    "mode": "refusal",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_c7ae527e0d91",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.2 Training Dataset",
+     "score": 7.0622,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.017,
+     "text": "[表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality training data.\n| Model Name | nparams | nlayers | dmodel | nheads | dhead | Batch Size | Learning Rate |\n|---|---|---|---|---|---|---|---|\n| GPT-3 Small | 125M ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_cffccdd54971",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 6.8391,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0126,
+     "text": "[表格 t13 · §3.9 Synthetic and Qualitative Tasks]\n上文：3.11.\nTask performance tends to grow smoothly with model size, with the full GPT-3 model achieving6 6 . 9 \\%on removing\n| Setting | CL | A1 | A2 | RI | RW |\n|---|---|---|---|---|---|\n| GPT-3 Zero-shot | 3.66 | 2.28 | 8.91 | 8.26 | 0.09 |\n| GPT-3 One",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_1321abc7dde3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "E Human Quality Assessment of Synthetic News Articles",
+     "score": 6.7797,
+     "rrf": 0.014286,
+     "kind": "table",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.004,
+     "text": "[表格 t21 · §E Human Quality Assessment of Synthetic News Articles]\n上文：the\naverage time spent for a given set of questions increases as the model size increases, as shown in Figure E.1. Lower\n| Model | Participants Recruited | Participants Excluded | Genders (m:f:other) | Mean Age | Average Word Count",
+     "page": 47
+    },
+    {
+     "chunk_id": "c_803cc81c971d",
+     "paper_id": "p_9387136178c3",
+     "section_path": "1 Introduction",
+     "score": 0.3936,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0038,
+     "text": "el, it is plausible that in-context learning abilities might show similarly strong\ngains with scale.\nIn this paper, we test this hypothesis by training a 175 billion parameter autoregressive language model, which we call\nGPT-3, and measuring its in-context learning abilities. Specifically, we evalua",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_f8257f97e02b",
+     "paper_id": "p_9387136178c3",
+     "section_path": "B Details of Model Training",
+     "score": 0.4073,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0036,
+     "text": "To train all versions of GPT-3, we use Adam with\\beta _ { 1 } = 0 . 9,\\beta _ { 2 } = 0 . 9 5, and\\epsilon = 1 0 ^ { - 8 }, we clip the global norm of the\ngradient at 1.0, and we use cosine decay for learning rate down to10 \\%of its value, over 260 billion tokens (after 260\nbillion tokens, training ",
+     "page": 43
+    },
+    {
+     "chunk_id": "c_2fd667f2fd6d",
+     "paper_id": "p_9387136178c3",
+     "section_path": "_front",
+     "score": 0.4027,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0021,
+     "text": "rmance, sometimes even reaching competitiveness with prior state-of-the-art fine-\ntuning approaches.\nSpecifically, we train GPT-3, an autoregressive language model with 175 billion\nparameters,1 0 \\mathrm { x }more than any previous non-sparse language model, and test its performance in\nthe few-shot ",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_3a7a7b95f60b",
+     "paper_id": "p_9387136178c3",
+     "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+     "score": 10.0941,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0007,
+     "text": "[图 4.1 · p30 · §4 Measuring and Preventing Memorization Of Benchmarks] Figure 4.1: GPT-3 Training Curves We measure model performance during training on a deduplicated validation\nsplit of our training distribution. Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理",
+     "page": 31
+    },
+    {
+     "chunk_id": "c_526b54b4a8ea",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.3 Training Process",
+     "score": 0.414,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspects": [
+      "GPT-3 的 API 每千 token 定价是多少？"
+     ],
+     "rerank": 0.0005,
+     "text": "[图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much larger models on many fewer tokens than\n图说明（模型生成）：[柱状图] 对数纵轴柱状图，展示BERT、RoBERTa、T5、GPT-3系列不同规模模型的训练算力消耗，",
+     "page": 9
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "【未找到依据】检索到的片段无法回答该问题。\n\n建议：换关键词「pricing」「cost」「API」「token price」重新检索，或指定包含定价信息的论文/文档。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p8 · §2.2 Training Dataset · [表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality…\n> 2. [E2] p23 · §3.9 Synthetic and Qualitative Tasks · [表格 t13 · §3.9 Synthetic and Qualitative Tasks]\n上文：3.11.\nTask performance tends to grow smoothly with model size, with the full GPT-3 model…\n> 3. [E3] p47 · §E Human Quality Assessment of Synthetic News Articles · [表格 t21 · §E Human Quality Assessment of Synthetic News Articles]\n上文：the\naverage time spent for a given set of questions increases as the mo…",
+  "claims": [],
+  "mode": "refusal",
+  "guardrails": [
+   "no_citation_found",
+   "react_no_tool_calls"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "GPT-3 的 API 每千 token 定价是多少？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "GPT-3 的 API 每千 token 定价是多少？",
+       "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "GPT-3 的 API 每千 token 定价是多少… → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "GPT-3 的 API 每千 token 定价是多少？",
+     "aspect": "GPT-3 的 API 每千 token 定价是多少？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 641
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "证据不足拒答 · 已附最近证据供人工判断",
+    "payload": {
+     "mode": "refusal",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 8.7,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 8,
+    "section_path": "2.2 Training Dataset",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1487,
+     0.0884,
+     0.848,
+     0.2336
+    ],
+    "chunk_id": "c_c7ae527e0d91",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E2": {
+    "page": 23,
+    "section_path": "3.9 Synthetic and Qualitative Tasks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.3105,
+     0.2361,
+     0.6863,
+     0.3081
+    ],
+    "chunk_id": "c_cffccdd54971",
+    "block_ids": [
+     "t13"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E3": {
+    "page": 47,
+    "section_path": "E Human Quality Assessment of Synthetic News Articles",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.2059,
+     0.0884,
+     0.7925,
+     0.2689
+    ],
+    "chunk_id": "c_1321abc7dde3",
+    "block_ids": [
+     "t21"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E4": {
+    "page": 3,
+    "section_path": "1 Introduction",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1144,
+     0.1237,
+     0.8824,
+     0.2071
+    ],
+    "chunk_id": "c_803cc81c971d",
+    "block_ids": [
+     "b36",
+     "b37"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 43,
+    "section_path": "B Details of Model Training",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.5354,
+     0.884,
+     0.6326
+    ],
+    "chunk_id": "c_f8257f97e02b",
+    "block_ids": [
+     "b305"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.4657,
+     0.4634,
+     0.531,
+     0.4798
+    ],
+    "chunk_id": "c_2fd667f2fd6d",
+    "block_ids": [
+     "b4"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 31,
+    "section_path": "4 Measuring and Preventing Memorization Of Benchmarks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.1912,
+     0.0871,
+     0.8088,
+     0.3523
+    ],
+    "chunk_id": "c_3a7a7b95f60b",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f27",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 9,
+    "section_path": "2.3 Training Process",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "",
+    "bbox": [
+     0.152,
+     0.1174,
+     0.8497,
+     0.3851
+    ],
+    "chunk_id": "c_526b54b4a8ea",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f8",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "thread_id": "7dc136b9ce754f5da5aec38557a002a0:1",
+  "conversation_id": "7dc136b9ce754f5da5aec38557a002a0"
+ },
+ "elapsed_s": 8.7
+}

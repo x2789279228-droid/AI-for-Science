@@ -123,6 +123,13 @@
 .rd-tr-warn { color: var(--warn); }
 .rd-tr-chip { margin-left: var(--space-2); }
 
+/* V9 方针：句级悬停/点击联动（双语视图）——组对整组高亮（--sel 与跳转 flash 同色）；
+   置信度 <0.5 更淡（透明度降档）；未对齐句悬停弱化（灰底淡字，如实说「不齐」） */
+[data-align-seg] { cursor: pointer; border-radius: 2px; }
+[data-align-seg].rd-align-on { background: var(--sel); }
+[data-align-seg].rd-align-low { background: color-mix(in srgb, var(--sel) 40%, transparent); }
+[data-align-seg].rd-align-unmatched { background: var(--hover-2); color: var(--ink-3); }
+
 /* 阅读顺序开关（文本视图顶部） */
 .rd-order-toggle { margin-bottom: var(--space-2); }
 

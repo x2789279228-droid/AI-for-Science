@@ -127,11 +127,20 @@ def router_node(state: AgentState, config=None) -> dict:
 
     intent: dict | None = None
     fast_path = False
+    # P4#3：范围外短路——算术/寒暄/写诗这类明确无关输入直接 chitchat，不检索、不思考、不进
+    # Router LLM。排在**所有确定性分支之前**：中文快路径靠「有疑问信号」判单跳，「今天星期几」
+    # 这类带疑问信号的范围外输入会被它抢判 qa_single（修复四轮真跑实测：仍走 4 次 LLM、6s）；
+    # reader 是默认阅读代理，手动选了 reader 再输入「写一首诗」同样该直返（原先排在 forced
+    # 分支之后，agent=reader 时永远轮不到）。开默认前的金标误判检查见
+    # scripts/check_oos_shortcircuit.py（194 道库内金标题误判 0）。
+    if (settings.oos_shortcircuit_enabled and (not forced_agent or forced_agent == "reader")
+            and _is_out_of_scope(question)):
+        intent = {"type": "chitchat", "aspects": [], "language": "zh", "source": "rule-oos"}
     # TTFT 快路径：英文短事实题 + auto/reader → 规则意图直判 qa_single，
     # 跳过 Router LLM（实测省 ~3.0s）；Planner 侧同步跳过改写（见 planner_node）。
     # 复用 _rule_intent 全部规则语义（寒暄/综述词不进快路径），检索/Verifier/
     # 引用校验/拒答链路全部保留——只裁前置 LLM，不裁质量防线。
-    if (not forced_agent or forced_agent == "reader") and (
+    if intent is None and (not forced_agent or forced_agent == "reader") and (
             _is_fast_question(question)
             # 修复一轮#4：中文快路径必须**单篇**——用户选多篇问「这两篇的方法是什么」
             # 这类无对比字样的句子，金标 compare/multi_hop 类别覆盖不到（对抗性说法），
@@ -148,12 +157,6 @@ def router_node(state: AgentState, config=None) -> dict:
         if is_general and itype not in GENERAL_INTENTS:
             itype = "qa_single"   # 纵深防御：白名单已拦，此处兜 checkpoint 异常路径
         intent = {"type": itype, "aspects": [question], "language": "zh", "source": "forced"}
-    # P4#3：范围外短路（flag 默认关）——算术/寒暄/写诗这类明确无关输入直接 chitchat，
-    # 不检索、不思考、不进 Router LLM。开前必须金标抽检误判率（方针 P4 验收）。
-    if (intent is None and settings.oos_shortcircuit_enabled
-            and (not forced_agent or forced_agent == "reader")
-            and _is_out_of_scope(question)):
-        intent = {"type": "chitchat", "aspects": [], "language": "zh", "source": "rule-oos"}
     if intent is None and llm.available():
         router_prompt = \
             ("你是意图路由器。把用户问题分类为以下之一：qa_single(单文档细节问答)、"

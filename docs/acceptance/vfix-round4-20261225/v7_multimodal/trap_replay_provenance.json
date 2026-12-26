@@ -1,0 +1,7 @@
+{
+ "check": "fixtures_v7_trap_replay.json 图块文本 vs data-real/scholar.db 逐字比对",
+ "n_real_chunks": 9,
+ "mismatches": 0,
+ "synthetic_parts": "SIM_READOUT 四句（串内自带标注）+ 对抗答案/claim + ctrl3 合成正文块 + ctrl4 节选标注",
+ "ok": true
+}

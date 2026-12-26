@@ -1,0 +1,1929 @@
+{
+ "task": "t02",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "BERT-Base 的总参数量是多少？",
+      "aspect": "BERT-Base 的总参数量是多少？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "BERT-Base 的总参数量是多少？",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "BERT-Base 的总参数量是多少？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "BERT-Base 的总参数量是多少？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "BERT-Base 的总参数量是多少？ → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "BERT-Base 的总参数量是多少？",
+    "aspect": "BERT-Base 的总参数量是多少？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "BERT-Base 的总参数量是多少？ → 10 块",
+   "refs": [
+    "c_07c45b3b7e20",
+    "c_bfc1d3d33f28",
+    "c_dd4f641cbd9b",
+    "c_02e1d4919e5e",
+    "c_7525c4d57aad",
+    "c_a9ee0d526eec",
+    "c_1d980e288f16",
+    "c_a12e0df75dec",
+    "c_14fbd9749858",
+    "c_2086d8ce3bb9"
+   ],
+   "elapsed_ms": 21,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense+table_rescue · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense",
+     "table_rescue"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 500
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense",
+    "table_rescue"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_dd4f641cbd9b",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+     "score": 0.5411,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.9967,
+     "text": "r readers to\nVaswani et al. (2017) as well as excellent guides\nsuch as “The Annotated Transformer.”2\nIn this work, we denote the number of layers\n(i.e., Transformer blocks) asL, the hidden size as\nH, and the number of self-attention heads asA.3\nWe primarily report results on two model sizes:\nBERTBAS",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_7525c4d57aad",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.5304,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.9927,
+     "text": "relative to the existing literature. For example, the largest Transformer explored in\nVaswani et al.\n(2017) is\\mathrm { L } { = } 6,_ { \\mathrm { H } = 1 0 2 4 },_ { \\mathrm { A } = 1 6 }\nwith 100M parameters for the encoder, and the\nlargest Transformer we have found in the literature\nis\\mathrm { L ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_2086d8ce3bb9",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5\nAblation Studies",
+     "score": 2.6335,
+     "rrf": 0.014286,
+     "kind": "table",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0731,
+     "text": "[表格 t2 · 2 · Table 2: SQuAD 1.1 results. The BERT ensemble\nis7 \\mathbf { x }systems which use different pre-training check-\npoints and fine-tuning seeds. · §5\nAblation Studies]\n上文：ablation experiments\nover a number of facets of BERT in order to better\nunderstand their relative importance. Additional",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_02e1d4919e5e",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "C.2\nAblation for Different Masking\nProcedures",
+     "score": 5.8493,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0198,
+     "text": "[图 5 · p15 · §C.2\nAblation for Different Masking\nProcedures] Figure 5: Ablation over number of training steps. This\nshows the MNLI accuracy after fine-tuning, starting\nfrom model parameters that have been pre-trained for\nksteps. The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MN",
+     "page": 16
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 3.2521,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0032,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_1d980e288f16",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.4886,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0024,
+     "text": "werful\nthan a deep bidirectional model, since it can use\nboth left and right context at every layer.\nIn this section, we explore the effect of model size\non fine-tuning task accuracy. We trained a number\nof BERT models with a differing number of layers,\nhidden units, and attention heads, while other",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_14fbd9749858",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "4.1\nGLUE",
+     "score": 0.4878,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0021,
+     "text": "We find that BERTLARGE significantly outper-\nforms BERTBASE across all tasks, especially those\nwith very little training data. The effect of model\nsize is explored more thoroughly in Section 5.2.",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a12e0df75dec",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 4.3979,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0009,
+     "text": "with a uni-\nform masking rate of15 \\%, and no special consid-\neration given to partial word pieces.\nWe train with batch size of 256 sequences (256\nsequences* \\ 5 1 2tokens= 1 2 8 { , } 0 0 0tokens/batch)\nfor 1,000,000 steps, which is approximately 40\nepochs over the 3.3 billion word corpus. We\nuse A",
+     "page": 13
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ase"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多少"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ase"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "M"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ase"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "头"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "求助"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "字"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "BASE"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ase"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "版本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "敲定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "配置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "-B"
+  },
+  {
+   "kind": "delta",
+   "text": "ase"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "即"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "_BASE"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "总"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "M"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "配置"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "层数"
+  },
+  {
+   "kind": "delta",
+   "text": "L"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "头"
+  },
+  {
+   "kind": "delta",
+   "text": "数"
+  },
+  {
+   "kind": "delta",
+   "text": "A"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 4625ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 0ms",
+   "payload": {
+    "claims": 4625,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 1233,
+    "anchors": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 4 条论断 · L1-L4 校验完成 · 1 条需核对",
+   "payload": {
+    "mode": "generative",
+    "claims": 4,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense",
+    "table_rescue"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_dd4f641cbd9b",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+     "score": 0.5411,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.9967,
+     "text": "r readers to\nVaswani et al. (2017) as well as excellent guides\nsuch as “The Annotated Transformer.”2\nIn this work, we denote the number of layers\n(i.e., Transformer blocks) asL, the hidden size as\nH, and the number of self-attention heads asA.3\nWe primarily report results on two model sizes:\nBERTBAS",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_7525c4d57aad",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.5304,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.9927,
+     "text": "relative to the existing literature. For example, the largest Transformer explored in\nVaswani et al.\n(2017) is\\mathrm { L } { = } 6,_ { \\mathrm { H } = 1 0 2 4 },_ { \\mathrm { A } = 1 6 }\nwith 100M parameters for the encoder, and the\nlargest Transformer we have found in the literature\nis\\mathrm { L ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_2086d8ce3bb9",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5\nAblation Studies",
+     "score": 2.6335,
+     "rrf": 0.014286,
+     "kind": "table",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0731,
+     "text": "[表格 t2 · 2 · Table 2: SQuAD 1.1 results. The BERT ensemble\nis7 \\mathbf { x }systems which use different pre-training check-\npoints and fine-tuning seeds. · §5\nAblation Studies]\n上文：ablation experiments\nover a number of facets of BERT in order to better\nunderstand their relative importance. Additional",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_02e1d4919e5e",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "C.2\nAblation for Different Masking\nProcedures",
+     "score": 5.8493,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0198,
+     "text": "[图 5 · p15 · §C.2\nAblation for Different Masking\nProcedures] Figure 5: Ablation over number of training steps. This\nshows the MNLI accuracy after fine-tuning, starting\nfrom model parameters that have been pre-trained for\nksteps. The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MN",
+     "page": 16
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 3.2521,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0032,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_1d980e288f16",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.2\nEffect of Model Size",
+     "score": 0.4886,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0024,
+     "text": "werful\nthan a deep bidirectional model, since it can use\nboth left and right context at every layer.\nIn this section, we explore the effect of model size\non fine-tuning task accuracy. We trained a number\nof BERT models with a differing number of layers,\nhidden units, and attention heads, while other",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_14fbd9749858",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "4.1\nGLUE",
+     "score": 0.4878,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0021,
+     "text": "We find that BERTLARGE significantly outper-\nforms BERTBASE across all tasks, especially those\nwith very little training data. The effect of model\nsize is explored more thoroughly in Section 5.2.",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a12e0df75dec",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 4.3979,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": 0.0009,
+     "text": "with a uni-\nform masking rate of15 \\%, and no special consid-\neration given to partial word pieces.\nWe train with batch size of 256 sequences (256\nsequences* \\ 5 1 2tokens= 1 2 8 { , } 0 0 0tokens/batch)\nfor 1,000,000 steps, which is approximately 40\nepochs over the 3.3 billion word corpus. We\nuse A",
+     "page": 13
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "BERT-Base（即BERT_BASE）的总参数量为110M[E1][E2]，其对应模型配置为：Transformer块层数L=12，隐藏大小H=768，自注意力头数A=12[E1]。",
+  "claims": [
+   {
+    "text": "BERT-Base（即BERT_BASE）的总参数量为110M",
+    "status": "needs_check",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 2,
+      "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+      "chunk_id": "c_dd4f641cbd9b",
+      "quote": "BERTBASE_ { \\mathrm { L } = 1 2 },_ { \\mathrm { H } = 7 6 8 },_ { \\mathrm { A } = 1 2 }, Total Param-eters\\scriptstyle = 1 1 0 \\mathbf { M })",
+      "block_id": "b32",
+      "block_bbox": [
+       0.5143,
+       0.6243,
+       0.8824,
+       0.736
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "5.2\nEffect of Model Size",
+      "chunk_id": "c_7525c4d57aad",
+      "quote": "By contrast, BERTBASE contains 110M parameters and BERTLARGE con-tains 340M parameters.",
+      "block_id": "b87",
+      "block_bbox": [
+       0.5143,
+       0.4257,
+       0.8824,
+       0.7313
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "unverified_numbers": [
+     "bert-base"
+    ],
+    "semantic_status": "yes"
+   },
+   {
+    "text": "BERT-Base对应的Transformer块层数L=12",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 2,
+      "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+      "chunk_id": "c_dd4f641cbd9b",
+      "quote": "BERTBASE_ { \\mathrm { L } = 1 2 },_ { \\mathrm { H } = 7 6 8 },_ { \\mathrm { A } = 1 2 }, Total Param-eters\\scriptstyle = 1 1 0 \\mathbf { M })",
+      "block_id": "b32",
+      "block_bbox": [
+       0.5143,
+       0.6243,
+       0.8824,
+       0.736
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "BERT-Base对应的隐藏大小H=768",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 2,
+      "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+      "chunk_id": "c_dd4f641cbd9b",
+      "quote": "BERTBASE_ { \\mathrm { L } = 1 2 },_ { \\mathrm { H } = 7 6 8 },_ { \\mathrm { A } = 1 2 }, Total Param-eters\\scriptstyle = 1 1 0 \\mathbf { M })",
+      "block_id": "b32",
+      "block_bbox": [
+       0.5143,
+       0.6243,
+       0.8824,
+       0.736
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "BERT-Base对应的自注意力头数A=12",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 2,
+      "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+      "chunk_id": "c_dd4f641cbd9b",
+      "quote": "BERTBASE_ { \\mathrm { L } = 1 2 },_ { \\mathrm { H } = 7 6 8 },_ { \\mathrm { A } = 1 2 }, Total Param-eters\\scriptstyle = 1 1 0 \\mathbf { M })",
+      "block_id": "b32",
+      "block_bbox": [
+       0.5143,
+       0.6243,
+       0.8824,
+       0.736
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "fast_path_plan",
+   "number_not_in_evidence:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "BERT-Base 的总参数量是多少？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "BERT-Base 的总参数量是多少？",
+       "aspect": "BERT-Base 的总参数量是多少？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "BERT-Base 的总参数量是多少？ → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "BERT-Base 的总参数量是多少？",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "table_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense+table_rescue · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense",
+      "table_rescue"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 500
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 4 条论断 · L1-L4 校验完成 · 1 条需核对",
+    "payload": {
+     "mode": "generative",
+     "claims": 4,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 27.7,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 2,
+    "section_path": "2.2\nUnsupervised Fine-tuning Approaches",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.6861,
+     0.4874,
+     0.9096
+    ],
+    "chunk_id": "c_dd4f641cbd9b",
+    "block_ids": [
+     "b31",
+     "b32",
+     "b33"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 8,
+    "section_path": "5.2\nEffect of Model Size",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.3662,
+     0.4874,
+     0.4459
+    ],
+    "chunk_id": "c_7525c4d57aad",
+    "block_ids": [
+     "b87"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 7,
+    "section_path": "5\nAblation Studies",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1361,
+     0.0725,
+     0.4723,
+     0.2794
+    ],
+    "chunk_id": "c_2086d8ce3bb9",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E4": {
+    "page": 16,
+    "section_path": "C.2\nAblation for Different Masking\nProcedures",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1227,
+     0.6766,
+     0.4504,
+     0.8347
+    ],
+    "chunk_id": "c_02e1d4919e5e",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f5",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E5": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_bfc1d3d33f28",
+    "block_ids": [
+     "b188",
+     "b189"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 8,
+    "section_path": "5.2\nEffect of Model Size",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.3662,
+     0.4874,
+     0.4459
+    ],
+    "chunk_id": "c_1d980e288f16",
+    "block_ids": [
+     "b84",
+     "b86"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 6,
+    "section_path": "4.1\nGLUE",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.6849,
+     0.4874,
+     0.7479
+    ],
+    "chunk_id": "c_14fbd9749858",
+    "block_ids": [
+     "b57"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 13,
+    "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.3127,
+     0.4874,
+     0.3924
+    ],
+    "chunk_id": "c_a12e0df75dec",
+    "block_ids": [
+     "b176",
+     "b177",
+     "b178"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "artifact_id": "art_2724a5efd710",
+  "thread_id": "c21327db4ba44ae0b3c3e3262f91a738:1",
+  "conversation_id": "c21327db4ba44ae0b3c3e3262f91a738"
+ },
+ "elapsed_s": 27.9
+}

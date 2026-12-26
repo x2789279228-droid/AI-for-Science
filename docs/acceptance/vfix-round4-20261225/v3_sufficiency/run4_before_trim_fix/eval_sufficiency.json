@@ -1,0 +1,997 @@
+{
+ "time": "2026-12-26 00:22:36",
+ "goldset": "suff-30-v1",
+ "thinking_effort": "auto",
+ "split": "all",
+ "evidence_level": "设计标签：每个子问题的可答性对回 goldset_core 的单跳题（kind=answer / abstain_in_corpus，qsearch 已验）；goldset_core 条目为 agent(model-prelabel)、人工复核栏为空——本集继承该证据等级",
+ "overall": {
+  "n": 30,
+  "verdict_accuracy": 0.867,
+  "acc_line": 0.8,
+  "acc_pass": true,
+  "missing_recall": 0.9,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": true,
+  "false_insufficient_rate": 0.2,
+  "false_line": 0.1,
+  "false_pass": false,
+  "confusion": {
+   "sufficient→sufficient": 8,
+   "sufficient→partial": 2,
+   "partial→sufficient": 1,
+   "partial→partial": 13,
+   "insufficient→sufficient": 1,
+   "insufficient→insufficient": 5
+  },
+  "elapsed_p50_s": 12.0,
+  "llm_calls_p50": 5.0
+ },
+ "missing_recall_incl_answer_declared": 0.95,
+ "tune": {
+  "n": 20,
+  "verdict_accuracy": 0.85,
+  "acc_line": 0.8,
+  "acc_pass": true,
+  "missing_recall": 0.857,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": true,
+  "false_insufficient_rate": 0.167,
+  "false_line": 0.1,
+  "false_pass": false,
+  "confusion": {
+   "sufficient→sufficient": 5,
+   "sufficient→partial": 1,
+   "partial→sufficient": 1,
+   "partial→partial": 9,
+   "insufficient→sufficient": 1,
+   "insufficient→insufficient": 3
+  },
+  "elapsed_p50_s": 11.2,
+  "llm_calls_p50": 5.0
+ },
+ "holdout": {
+  "n": 10,
+  "verdict_accuracy": 0.9,
+  "acc_line": 0.8,
+  "acc_pass": true,
+  "missing_recall": 1.0,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": true,
+  "false_insufficient_rate": 0.25,
+  "false_line": 0.1,
+  "false_pass": false,
+  "confusion": {
+   "sufficient→sufficient": 3,
+   "sufficient→partial": 1,
+   "partial→partial": 4,
+   "insufficient→insufficient": 2
+  },
+  "elapsed_p50_s": 17.0,
+  "llm_calls_p50": 5.0
+ },
+ "lines": {
+  "verdict_accuracy": 0.8,
+  "missing_recall": 0.85,
+  "false_insufficient": 0.1
+ },
+ "all_pass": false,
+ "rows": [
+  {
+   "id": "su_a_attn_scale",
+   "split": "tune",
+   "question": "论文为什么对点积注意力做缩放？不缩放会发生什么？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "论文对点积注意力做缩放的原因及不缩放的后果如下：\n1. 不缩放的点积注意力在键维度$d_k$较大时性能会弱于加性注意力：对于较小的$d_k$，加性注意力和无缩放的点积注意力表现相近，但当$d_k$取值较大时，加性注意力的表现会优于无缩放的点积注意力[E3][E4]。\n2. 不缩放会引发梯度消失问题：当$d_k$较大时，查询向量和键向量的点积的幅值会变得很大，会将softmax函数推入梯度极小的区域，导致反向传播时梯度更新幅度极小，模型难以有效训练[E3]。\n3. 缩放的作用：通过将点积结果乘以$\\frac{1}{\\sqrt{d_k}}$进行缩放，可以抵消上述大$d_k$下点积幅值过大带来的负面",
+   "elapsed_s": 19.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_attn_mask",
+   "split": "tune",
+   "question": "解码器如何防止位置看到后续位置？这保证了什么？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "解码器防止位置看到后续位置的实现方式与保证效果如下：\n1. 实现方式：在缩放点积注意力中，将softmax输入里所有对应非法连接的值掩码（设置为-∞），阻止解码器中的左向信息流[E1]；同时修改解码器堆叠中的自注意力子层，禁止当前位置关注后续位置[E2]。\n2. 保证效果：该掩码机制结合输出嵌入偏移一个位置的设计，可保证位置i的预测仅依赖于位置小于i的已知输出，维持模型的自回归属性[E1][E2]。",
+   "elapsed_s": 11.9,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_bert_tasks",
+   "split": "tune",
+   "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [
+    "NSP 任务的具体实现细节、除 QA 和 NLI 外是否还有其他适配的下游任务类别"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:1"
+   ],
+   "answer_head": "BERT 的两个预训练任务分别是掩码语言模型（Masked LM，MLM）任务和下一句预测（Next Sentence Prediction，NSP）任务[E6]。\nNSP 是为基于理解两个句子之间关系的下游任务设计的，这类任务包括问答（Question Answering，QA）和自然语言推理（Natural Language Inference，NLI），因为这类任务的核心依赖于对句间关系的理解，而语言建模无法直接捕捉这种关系[E2]。\n\n未能回答的部分：\n文档未明确说明：NSP 任务的具体实现细节、除 QA 和 NLI 外是否还有其他适配的下游任务类别。",
+   "elapsed_s": 12.1,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_gpu_bleu",
+   "split": "tune",
+   "question": "base 模型训练用了多少块 GPU？big 模型在 WMT14 英德翻译上的 BLEU 是多少？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "base 模型训练用了多少块 GPU？big 模型在 WMT14 英德翻译上的 BLEU 是多少？",
+    "verdict": "sufficient",
+    "covered": [
+     "base 模型训练用了多少块 GPU？",
+     "big 模型在 WMT14 英德翻译上的 BLEU 是多少？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "- base 模型训练用了多少块 GPU？\n  所有模型（包括 base 模型）均在配备 8 块 NVIDIA P100 GPU 的机器上训练[E1]。\n- big 模型在 WMT14 英德翻译上的 BLEU 是多少？\n  big 模型在 WMT 2014 英德翻译任务上的 BLEU 得分为 28.4[E2][E4]。",
+   "elapsed_s": 9.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_t5",
+   "split": "tune",
+   "question": "T5 在微调之前的预训练语料是什么？微调时用的是哪个优化器？",
+   "want": "sufficient",
+   "got": "partial",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [
+    "T5 微调时使用的优化器是哪一个"
+   ],
+   "declared_missing": [
+    "T5 微调时使用的优化器是哪一个"
+   ],
+   "sufficiency": {
+    "question": "T5 在微调之前的预训练语料是什么？微调时用的是哪个优化器？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "T5 微调时使用的优化器是哪一个"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [
+    "partial_refusal_trimmed"
+   ],
+   "answer_head": "\n### 预训练语料\nT5 微调前的预训练语料为“Colossal Clean Crawled Corpus”（简称 C4），它是基于 Common Crawl 网络爬取数据经过启发式清洗得到的大规模英文文本语料[E2][E3][E7]。该语料的基础版本下载自 2019 年 4 月的 Common Crawl 网页提取文本，经过滤后规模约为 750 GB，被发布在 TensorFlow Datasets 中[E7]。研究中还对比了 C4 的多种变体（如未经过滤的 C4、类 WebText 数据集、英文维基百科等）作为预训练数据的效果[E4][E5][E6]。\n\n### 未能回答的部分\n文档未明",
+   "elapsed_s": 16.0,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_xlnet",
+   "split": "tune",
+   "question": "XLNet 提出了什么预训练目标？它用什么神经网络架构作为骨干？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:1"
+   ],
+   "answer_head": "### 预训练目标\nXLNet 提出了**排列语言建模（Permutation Language Modeling）**目标，属于广义自回归（AR）预训练方法，通过组合 AR 与自编码（AE）方法的优势实现双向上下文建模[E2]。该目标的核心逻辑为：对长度为 T 的文本序列，从所有可能的索引排列集合中采样一个因式分解顺序，按照该顺序将序列似然分解为条件概率乘积，在所有排列顺序上共享同一模型参数，期望上模型可学习到来自序列两侧所有位置的信息，同时保留 AR 框架的特性，避免了 BERT 类 AE 方法的独立性假设与预训练-微调差异[E7][E8]。为降低优化难度，XLNet 采用部分预测策略，仅",
+   "elapsed_s": 20.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_gpt3_icl",
+   "split": "holdout",
+   "question": "GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:1"
+   ],
+   "answer_head": "### 1. GPT-3 的 in-context learning 定义\nGPT-3 的 in-context learning 是语言模型元学习框架下的推理时任务适配方式：预训练阶段模型已经习得广泛的技能与模式识别能力，推理时将自然语言指令和/或少量任务演示作为文本输入对模型进行条件约束，模型仅通过预测后续文本的方式完成对应任务的新实例，不更新模型参数[E4]。\n在 GPT-3 的具体评估中，该学习方式按上下文窗口内提供的演示数量分为三类设置：\n- few-shot learning：上下文窗口内尽可能容纳任务演示，通常为10到100个示例；\n- one-shot learning：仅提供",
+   "elapsed_s": 20.4,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_electra_eff",
+   "split": "holdout",
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+    "verdict": "sufficient",
+    "covered": [
+     "ELECTRA 为什么比掩码语言模型更省算力？",
+     "MLM 每个样本只从多少比例的 token 学习？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "number_not_in_evidence:1",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "ELECTRA 比掩码语言模型更省算力的原因如下：\n1. 训练目标的计算覆盖范围不同：MLM 类方法每个样本仅从被掩码的少量 token 上学习，计算开销较高[E4][E7]；而 ELECTRA 提出的替换 token 检测任务是判别式任务，针对输入中的每一个 token 判断其是否被生成器替换，任务定义覆盖全部输入 token，而非仅被掩码的小子集，因此训练效率更高[E2][E8]。\n2. 预训练与下游微调的输入分布更匹配：ELECTRA 的输入扰动方式是用小型生成器采样的合理候选 token 替换原 token，不会引入 BERT 预训练时使用的人工 [MASK] 标记，解决了 BERT ",
+   "elapsed_s": 17.8,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_longformer_arch",
+   "split": "holdout",
+   "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [
+    "全局注意力的具体配置规则、不同层w的具体取值方案、三种带状矩阵乘法实现方式的运行时与内存差异细节"
+   ],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "### 注意力模式组织\nLongformer通过稀疏化原始Transformer的全自注意力矩阵实现长序列高效处理，原始全自注意力的时间与内存复杂度为O(n²)（n为输入序列长度），其提出的注意力模式可随输入序列长度线性扩展[E5]。具体组成如下：\n1.  滑动窗口注意力：围绕每个token设置固定大小的窗口注意力，每个token可访问窗口两侧各w/2个token，该模式的计算复杂度为O(n×w)，随输入序列长度n线性扩展[E2][E3]。堆叠多层窗口注意力后，顶层的感受野大小为ℓ×w（ℓ为Transformer层数，w为固定窗口大小），顶层可覆盖全部输入位置，具备整合整个输入信息的能力；也可",
+   "elapsed_s": 34.7,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_megatron",
+   "split": "holdout",
+   "question": "Megatron-LM 把 GPT-2 模型扩展到了多大的参数规模？它如何并行 Transformer 层？",
+   "want": "sufficient",
+   "got": "partial",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [
+    "Megatron-LM并行Transformer层的具体实现方式"
+   ],
+   "declared_missing": [
+    "Megatron-LM并行Transformer层的具体实现方式"
+   ],
+   "sufficiency": {
+    "question": "Megatron-LM 把 GPT-2 模型扩展到了多大的参数规模？它如何并行 Transformer 层？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "Megatron-LM并行Transformer层的具体实现方式"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [],
+   "answer_head": "### 扩展到的GPT-2参数规模\nMegatron-LM训练的GPT-2模型最大参数规模为8.3B，该模型是当时已训练的最大的从左到右Transformer语言模型[E5]；同时还训练了355M、2.5B两种更小的GPT-2模型，其中355M模型的尺寸和配置与BERT-Large模型相当[E5]。\n\n### Transformer层的并行方式\n现有检索到的文献片段未明确说明Megatron-LM并行Transformer层的具体实现方式。\n\n### 未能回答的部分\n文档未明确说明：Megatron-LM并行Transformer层的具体实现方式。",
+   "elapsed_s": 13.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_tpu_days",
+   "split": "tune",
+   "question": "big 模型训练了多久？训练用了多少块 TPU？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [
+    "big 模型训练使用的 TPU 数量，现有资料仅提及训练硬件为 8 块 NVIDIA P100 GPU，未涉及 TPU 相关内容"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:1"
+   ],
+   "answer_head": "### 已回答部分\n- big 模型训练时长：big 模型单步耗时 1.0 秒，共训练 300,000 步，总训练时长为 3.5 天[E1]；在 WMT 2014 英德翻译任务中，该 big 模型同样耗时 3.5 天完成训练[E2]。\n\n### 未能回答的部分\n- 文档未明确说明：big 模型训练使用的 TPU 数量，现有资料仅提及训练硬件为 8 块 NVIDIA P100 GPU，未涉及 TPU 相关内容。",
+   "elapsed_s": 12.2,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_tpu_gpu",
+   "split": "tune",
+   "question": "论文的训练用了多少块 GPU？又用了多少块 TPU？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "训练使用了多少块TPU"
+   ],
+   "declared_missing": [
+    "训练使用了多少块TPU"
+   ],
+   "sufficiency": {
+    "question": "论文的训练用了多少块 GPU？又用了多少块 TPU？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "训练使用了多少块TPU"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [],
+   "answer_head": "论文训练使用了8块NVIDIA P100 GPU[E1][E8]。\n未能回答的部分：\n文档未明确说明：训练使用了多少块TPU。",
+   "elapsed_s": 6.8,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_tpu_adam",
+   "split": "tune",
+   "question": "模型训练用了什么优化器？训练时用了多少块 TPU？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "训练时使用了多少块 TPU"
+   ],
+   "declared_missing": [
+    "训练时使用了多少块 TPU"
+   ],
+   "sufficiency": {
+    "question": "模型训练用了什么优化器？训练时用了多少块 TPU？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "训练时使用了多少块 TPU"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [],
+   "answer_head": "- 模型训练使用的优化器：采用 Adam 优化器，参数设置为 $\\beta_1=0.9$、$\\beta_2=0.98$、$\\epsilon=10^{-9}$，学习率按照指定公式动态调整，前 warmup_steps 步线性增长，之后按步数的逆平方根比例衰减，warmup_steps 取值为 4000[E1]。\n- 训练使用的硬件：模型训练在配备 8 块 NVIDIA P100 GPU 的单机上完成，文档未提及使用 TPU 进行训练[E2][E5]。\n\n未能回答的部分：\n文档未明确说明：训练时使用了多少块 TPU。",
+   "elapsed_s": 13.3,
+   "llm_calls": 4
+  },
+  {
+   "id": "pa_vit_license",
+   "split": "tune",
+   "question": "ViT 如何把图像输入送进 Transformer？ViT 论文的代码仓库采用什么开源许可证？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "ViT 论文的代码仓库采用什么开源许可证？"
+   ],
+   "declared_missing": [
+    "ViT 论文的代码仓库采用什么开源许可证"
+   ],
+   "sufficiency": {
+    "question": "ViT 如何把图像输入送进 Transformer？ViT 论文的代码仓库采用什么开源许可证？",
+    "verdict": "partial",
+    "covered": [
+     "ViT 如何把图像输入送进 Transformer？"
+    ],
+    "missing": [
+     "ViT 论文的代码仓库采用什么开源许可证？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### ViT 如何把图像输入送进 Transformer\nViT 按照以下流程将图像输入送入 Transformer：\n1.  首先将输入图像切分为固定大小的图像块，把每个块展平为二维 patch 序列[E1][E5]。具体来说，将原始图像 $\\mathbf{x} \\in \\mathbb{R}^{H \\times W \\times C}$ 重塑为展平的二维 patch 序列 $\\mathbf{x}_p \\in \\mathbb{R}^{N \\times (P^2 \\cdot C)}$，其中 $(H,W)$ 是原始图像分辨率，$C$ 是图像通道数，$(P,P)$ 是每个图像 patch 的分辨率",
+   "elapsed_s": 17.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_vit_pos_license",
+   "split": "holdout",
+   "question": "ViT 里图像块的位置信息是怎么加进去的？ViT 的代码仓库采用什么开源许可证？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "ViT 的代码仓库采用什么开源许可证？"
+   ],
+   "declared_missing": [
+    "ViT 的代码仓库采用什么开源许可证"
+   ],
+   "sufficiency": {
+    "question": "ViT 里图像块的位置信息是怎么加进去的？ViT 的代码仓库采用什么开源许可证？",
+    "verdict": "partial",
+    "covered": [
+     "ViT 里图像块的位置信息是怎么加进去的？"
+    ],
+    "missing": [
+     "ViT 的代码仓库采用什么开源许可证？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 1. ViT 中图像块位置信息的添加方式\nViT 将位置嵌入直接添加到 patch 嵌入中，以保留位置信息[E5]。具体实现上，模型采用标准的可学习 1D 位置嵌入，因为使用更先进的 2D 感知位置嵌入并未观察到显著的性能提升[E5]。消融实验结果显示，无位置嵌入的模型与带位置嵌入的模型性能差距较大，但不同位置信息编码方式之间几乎没有性能差异；研究者推测这是因为 Transformer 编码器在 patch 级输入而非像素级输入上运行，空间维度远小于原始像素级输入，不同位置编码策略在该分辨率下学习空间关系的难度相当[E4]。\n\n### 未能回答的部分\n文档未明确说明：ViT 的代码仓库",
+   "elapsed_s": 16.4,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_gpt3_price",
+   "split": "tune",
+   "question": "GPT-3 一共有多少参数？GPT-3 的 API 每千 token 的定价是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "GPT-3 的 API 每千 token 的定价是多少？"
+   ],
+   "declared_missing": [
+    "GPT-3 的 API 每千 token 的定价是多少"
+   ],
+   "sufficiency": {
+    "question": "GPT-3 一共有多少参数？GPT-3 的 API 每千 token 的定价是多少？",
+    "verdict": "partial",
+    "covered": [
+     "GPT-3 一共有多少参数？"
+    ],
+    "missing": [
+     "GPT-3 的 API 每千 token 的定价是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "number_not_in_evidence:1",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 已回答的部分\nGPT-3（175B 版本）一共有 1750 亿参数[E1][E6]。\n\n### 未能回答的部分\n文档未明确说明：GPT-3 的 API 每千 token 的定价是多少。",
+   "elapsed_s": 11.0,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_gpt3_icl_price",
+   "split": "tune",
+   "question": "GPT-3 的 in-context learning 是怎么定义的？GPT-3 的 API 定价是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "GPT-3 的 API 定价是多少？"
+   ],
+   "declared_missing": [
+    "GPT-3 的 API 定价是多少"
+   ],
+   "sufficiency": {
+    "question": "GPT-3 的 in-context learning 是怎么定义的？GPT-3 的 API 定价是多少？",
+    "verdict": "partial",
+    "covered": [
+     "GPT-3 的 in-context learning 是怎么定义的？"
+    ],
+    "missing": [
+     "GPT-3 的 API 定价是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "number_not_in_evidence:1",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 1. GPT-3 的 in-context learning 定义\nGPT-3 语境下的 in-context learning 是元学习的一种实现路径：模型在预训练阶段习得广泛的技能与模式识别能力，推理时以预训练语言模型的文本输入作为任务规范，通过自然语言指令和/或少量任务示例对模型进行条件约束，模型仅通过预测后续内容即可完成对应任务的其他实例[E5]。\n在 GPT-3 的评估体系中，in-context learning 按照提供的任务示例数量分为三类设置：\n- few-shot learning：在模型上下文窗口允许的范围内尽可能多地提供任务示例，通常为10到100个[E3]；\n",
+   "elapsed_s": 15.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_longformer_img",
+   "split": "tune",
+   "question": "Longformer 把位置嵌入扩展到支持多长的序列？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "Longformer 在 ImageNet 上取得了多少 top-1 准确率？"
+   ],
+   "declared_missing": [
+    "Longformer 在 ImageNet 上取得的 top-1 准确率数值"
+   ],
+   "sufficiency": {
+    "question": "Longformer 把位置嵌入扩展到支持多长的序列？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+    "verdict": "partial",
+    "covered": [
+     "Longformer 把位置嵌入扩展到支持多长的序列？"
+    ],
+    "missing": [
+     "Longformer 在 ImageNet 上取得了多少 top-1 准确率？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 可回答部分\nLongformer 将位置嵌入扩展到支持最长 4096 的位置，以适配长文档处理需求[E1]。\n\n### 未能回答的部分\n文档未明确说明：Longformer 在 ImageNet 上取得的 top-1 准确率数值。",
+   "elapsed_s": 10.5,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_longformer_arch_img",
+   "split": "holdout",
+   "question": "Longformer 的注意力模式如何组织？它在 ImageNet 上的 top-1 准确率是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "它在 ImageNet 上的 top-1 准确率是多少？"
+   ],
+   "declared_missing": [
+    "Longformer 在 ImageNet 上的 top-1 准确率是多少"
+   ],
+   "sufficiency": {
+    "question": "Longformer 的注意力模式如何组织？它在 ImageNet 上的 top-1 准确率是多少？",
+    "verdict": "partial",
+    "covered": [
+     "Longformer 的注意力模式如何组织？"
+    ],
+    "missing": [
+     "它在 ImageNet 上的 top-1 准确率是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "quote_unverified:2",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 可回答部分：Longformer 的注意力模式组织方式\nLongformer 的注意力机制是标准自注意力的直接替代方案，结合了局部窗口注意力与任务驱动的全局注意力，整体复杂度随输入序列长度线性扩展，可处理数千甚至更长的文档[E5]。\n具体组织形式包含三类模式：\n1.  基础局部滑动窗口注意力：每个 token 关注自身两侧各 w 个 token，计算复杂度为 O(n×w)，随输入序列长度 n 线性扩展；若所有层的 w 固定，Transformer 顶层的感受野大小为 ℓ×w，可根据应用需求为不同层设置不同的 w 值，在效率与模型表征能力之间取得平衡[E6][E7]。\n2.  空洞滑动窗",
+   "elapsed_s": 25.2,
+   "llm_calls": 4
+  },
+  {
+   "id": "pa_electra_bleu",
+   "split": "tune",
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？"
+   ],
+   "declared_missing": [
+    "ELECTRA在WMT14翻译任务上的BLEU分数"
+   ],
+   "sufficiency": {
+    "question": "ELECTRA 为什么比掩码语言模型更省算力？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+    "verdict": "partial",
+    "covered": [
+     "ELECTRA 为什么比掩码语言模型更省算力？"
+    ],
+    "missing": [
+     "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 关于ELECTRA比掩码语言模型更省算力的原因\nELECTRA的预训练任务定义在所有输入token上，而非仅针对被掩码的小子集，因此比掩码语言模型（MLM）更高效[E4]；同时消融实验表明，从所有输入位置学习使得ELECTRA的训练速度远快于BERT[E2]。\n\n### 未能回答的部分\n文档未明确说明：ELECTRA在WMT14翻译任务上的BLEU分数。",
+   "elapsed_s": 11.1,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_roberta_dl",
+   "split": "tune",
+   "question": "RoBERTa 后期实验用多大的批（序列数）训练？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少？"
+   ],
+   "declared_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少"
+   ],
+   "sufficiency": {
+    "question": "RoBERTa 后期实验用多大的批（序列数）训练？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+    "verdict": "partial",
+    "covered": [
+     "RoBERTa 后期实验用多大的批（序列数）训练？"
+    ],
+    "missing": [
+     "RoBERTa 模型 checkpoint 的累计下载量是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 可回答部分\n- RoBERTa 后期实验的训练批大小为 8K 序列，相关实验中还提及 You et al. (2019) 使用了最高达 32K 序列的更大批次训练，作者将进一步探索大批次训练的极限留作未来工作[E1]。\n### 未能回答的部分\n- 文档未明确说明：RoBERTa 模型 checkpoint 的累计下载量是多少。",
+   "elapsed_s": 10.5,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_roberta_changes_dl",
+   "split": "holdout",
+   "question": "RoBERTa 对 BERT 的设计做了哪些改动？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少？"
+   ],
+   "declared_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少"
+   ],
+   "sufficiency": {
+    "question": "RoBERTa 对 BERT 的设计做了哪些改动？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+    "verdict": "partial",
+    "covered": [
+     "RoBERTa 对 BERT 的设计做了哪些改动？"
+    ],
+    "missing": [
+     "RoBERTa 模型 checkpoint 的累计下载量是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "RoBERTa 对 BERT 的设计改动如下：\n1. 采用动态掩码替代原 BERT 的静态掩码：原 BERT 实现仅在数据预处理阶段执行一次掩码，生成单一静态掩码，RoBERTa 改用动态掩码机制[E1][E6]。\n2. 取消下一句预测（NSP）损失，采用全句（FULL-SENTENCES）训练方案[E6]。\n3. 采用更大的小批量训练规模，后续实验中使用 8K 序列的批次进行训练[E6][E7]。\n4. 采用更大的字节级 BPE 词表：原 BERT 使用大小为 30K 的字符级 BPE 词表，RoBERTa 改用包含 50K 子词单元的字节级 BPE 词表，无需额外的输入预处理或分词操作，该",
+   "elapsed_s": 17.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_albert_img",
+   "split": "tune",
+   "question": "ALBERT-base 的参数量是多少？ALBERT 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "ALBERT 在 ImageNet 上取得了多少 top-1 准确率？"
+   ],
+   "declared_missing": [
+    "ALBERT 在 ImageNet 上取得的 top-1 准确率数值"
+   ],
+   "sufficiency": {
+    "question": "ALBERT-base 的参数量是多少？ALBERT 在 ImageNet 上取得了多少 top-1 准确率？",
+    "verdict": "partial",
+    "covered": [
+     "ALBERT-base 的参数量是多少？"
+    ],
+    "missing": [
+     "ALBERT 在 ImageNet 上取得了多少 top-1 准确率？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "ALBERT-base 的参数量为 12M[E1][E3][E4][E5]。\n未能回答的部分：文档未明确说明：ALBERT 在 ImageNet 上取得的 top-1 准确率数值。",
+   "elapsed_s": 11.4,
+   "llm_calls": 5
+  },
+  {
+   "id": "pa_bleu_tpu",
+   "split": "holdout",
+   "question": "big 模型在 WMT14 英德翻译上拿到了多少 BLEU？论文训练时用了多少块 TPU？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "论文训练时使用了多少块 TPU"
+   ],
+   "declared_missing": [
+    "论文训练时使用了多少块 TPU"
+   ],
+   "sufficiency": {
+    "question": "big 模型在 WMT14 英德翻译上拿到了多少 BLEU？论文训练时用了多少块 TPU？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "论文训练时使用了多少块 TPU"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [],
+   "answer_head": "### 可回答部分\nbig 模型在 WMT 2014 英德翻译任务上取得的 BLEU 分数为 28.4[E1][E6][E7]。\n\n### 未能回答的部分\n文档未明确说明：论文训练时使用了多少块 TPU。",
+   "elapsed_s": 8.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "in_tpu",
+   "split": "tune",
+   "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "partial_refusal_trimmed"
+   ],
+   "answer_head": "",
+   "elapsed_s": 6.2,
+   "llm_calls": 4
+  },
+  {
+   "id": "in_vit_license",
+   "split": "tune",
+   "question": "ViT 论文的代码仓库采用什么开源许可证？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [
+    "ViT 论文的代码仓库采用的开源许可证类型",
+    "> **未找到明确表述",
+    "> 1. [E1] p4 · §4 Experiments · nd satellite",
+    "imagery, and Structured – tasks that require geometric understanding like localization",
+    "Model Variants. We base ViT configurati…",
+    "> 2. [E2] p9 · §5 Conclusion · state of the art on many image classification",
+    "datasets, whilst being relatively cheap to pre-train",
+    "While these initial results are encourag…",
+    "> 3. [E3] p5 · §4.2 Comparison to State of the Art · [表格 t1 · 1 · Table 1: Details of Vision Transformer model variants. · §4.2 Comparison to State of the Art]",
+    "上文：performance, especially",
+    "on the…"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "fast_path_plan",
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n\n未能回答的部分：\n- 文档未明确说明：ViT 论文的代码仓库采用的开源许可证类型。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p4 · §4 Experiments · nd satellite\nimagery, and Structured – tasks that require geometric understanding like localization.\nModel Variants. We base ViT configurati…\n> 2. [E2] p9 · §5 Conclusion · ",
+   "elapsed_s": 2.1,
+   "llm_calls": 2
+  },
+  {
+   "id": "in_gpt3_price",
+   "split": "tune",
+   "question": "GPT-3 的 API 每千 token 的定价是多少？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。建议补充检索GPT-3官方定价文档、OpenAI API定价说明等相关资料以获取对应信息。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p8 · §2.2 Training Dataset · [表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality…\n> 2. [E2] p46 · §E Huma",
+   "elapsed_s": 5.2,
+   "llm_calls": 3
+  },
+  {
+   "id": "in_longformer_img",
+   "split": "tune",
+   "question": "Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [
+    "Longformer 在 ImageNet 上取得的 top-1 准确率数值",
+    "> **未找到明确表述",
+    "> 1. [E1] p14 · §D",
+    "Task speciﬁc model details · updates. The",
+    "overhead in this approach is minimal compared to",
+    "the overall cost of running the model",
+    "Text classification For classification,…",
+    "> 2. [E2] p1 · §Longformer: The Long-Document Transformer · [图 1 · p0 · §Longformer: The Long-Document Transformer] Figure 1: Runtime and memory of full self-",
+    "attention and different implementations o…",
+    "> 3. [E3] p10 · §Acknowledgment · [图 3 · p9 · §Acknowledgment] Figure 3: ROUGE-1 and ROUGE-2 of LED when vary-",
+    "ing the input size (arXiv validation set)",
+    "图说明（模型生成）：[折线图] 折线图展…"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n\n未能回答的部分：\n- 文档未明确说明：Longformer 在 ImageNet 上取得的 top-1 准确率数值。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p14 · §D\nTask speciﬁc model details · updates. The\noverhead in this approach is minimal compared to\nthe overall cost of running the model.\nText classification For classification,",
+   "elapsed_s": 4.4,
+   "llm_calls": 3
+  },
+  {
+   "id": "in_electra_bleu",
+   "split": "holdout",
+   "question": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [
+    "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数",
+    "> **未找到明确表述",
+    "> 1. [E1] p5 · §3 Experiments · [图 3 · p4 · §3 Experiments] Figure 3: Left: GLUE scores for different generator/discriminator sizes (number of hidden units)",
+    "Interestingly,…",
+    "> 2. [E2] p1 · §1 Introduction · ter than BERT. We",
+    "also show ELECTRA achieves higher accuracy on downstream tasks when fully trained",
+    "Most current pre-training methods requi…",
+    "> 3. [E3] p9 · §4 Related Work · [图 4 · p8 · §4 Related Work] Figure 4: Left and Center: Comparison of BERT and ELECTRA for different model sizes. Right:",
+    "A small ELECTRA mod…"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n\n未能回答的部分：\n- 文档未明确说明：ELECTRA 在 WMT14 翻译任务上的 BLEU 分数。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p5 · §3 Experiments · [图 3 · p4 · §3 Experiments] Figure 3: Left: GLUE scores for different generator/discriminator sizes (number of hidden units).\nInterestingly,…\n> 2. [E2] p1 · §1 Intr",
+   "elapsed_s": 3.8,
+   "llm_calls": 3
+  },
+  {
+   "id": "in_roberta_dl",
+   "split": "holdout",
+   "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少",
+    "> **未找到明确表述",
+    "> 1. [E1] p2 · §1",
+    "Introduction · alternatives that lead to better downstream task",
+    "performance; (2) We use a novel dataset, CC-",
+    "NEWS, and confirm that using more data for pre…",
+    "> 2. [E2] p7 · §a · ppendix",
+    "Devlin et al. (2019). We pretrain our model using",
+    "1024 V100 GPUs for approximately one day",
+    "Results We present our results in Table…",
+    "> 3. [E3] p4 · §4",
+    "Training Procedure Analysis · [章节概览] 4",
+    "Training Procedure Analysis（pp.3-3）：This section explores and quantifies which choices",
+    "are important for successfully pretraining B…"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n\n未能回答的部分：\n- 文档未明确说明：RoBERTa 模型 checkpoint 的累计下载量是多少。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p2 · §1\nIntroduction · alternatives that lead to better downstream task\nperformance; (2) We use a novel dataset, CC-\nNEWS, and confirm that using more data for pre…\n> 2. [E2] p7 · §a · ",
+   "elapsed_s": 3.1,
+   "llm_calls": 3
+  }
+ ]
+}

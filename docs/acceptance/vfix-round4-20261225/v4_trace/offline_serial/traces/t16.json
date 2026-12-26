@@ -1,0 +1,719 @@
+{
+ "task": "t16",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_ddce4827d16b",
+      "query": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+      "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "paper_id": "p_ddce4827d16b",
+     "query": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_ddce4827d16b",
+    "query": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "LayerNorm 论文建议把偏置项放在残差分支的什… → 10 块",
+   "payload": {
+    "paper_id": "p_ddce4827d16b",
+    "query": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+    "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？ → 10 块",
+   "refs": [
+    "c_8c0b7d7c1a3b",
+    "c_89f3e0eeffbf",
+    "c_3d033431f732",
+    "c_e3defec5943b",
+    "c_fc0221974936",
+    "c_f4c1e8eca5b4",
+    "c_7b9d6f7d66f8",
+    "c_605b45d51602",
+    "c_97d5afff4b12",
+    "c_5533c28daf1f"
+   ],
+   "elapsed_ms": 6,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_8c0b7d7c1a3b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 7.3159,
+     "rrf": 0.016393,
+     "kind": "summary",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 3. Optimization for the Transformer（pp.2-3）：The Transformer architecture usually consists of stacked\nTransformer layers (Vaswani et al., 2017; Devlin et al.,\n2018), each of which takes a sequence of vectors as input\nand outputs a new sequence of vectors with the same shape.\nA Transformer laye",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_89f3e0eeffbf",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 5.4675,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "=\nMulti-head( x _ { i } , [ x _ { 1 } , \\ldots , x _ { n } ],[ x _ { 1 } , \\ldots , x _ { n } ] ,).\nPosition-wise FFN sub-layer In addition to the self-\nattention sub-layer, each Transformer layer contains a fully\nconnected network, which is applied to each position sep-\narately and identically. Thi",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_3d033431f732",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "2. Related work",
+     "score": 5.3911,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "[图 1 · p1 · §2. Related work] Figure 1. (a) Post-LN Transformer layer; (b) Pre-LN Transformer\nlayer.\n图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_e3defec5943b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 4.6014,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "} } { \\partial x _ { j } ^ { p r e } } .\nThe Jacobian matrices of the Pre-LN Transformer layers\nare:\n\\begin{array} { r l } & { \\frac { \\partial x _ { j + 1 } ^ { p e c } } { \\partial x _ { j } ^ { p e c , 3 } } = \\left( \\begin{array} { l l l } { I } & & \\\\ & { \\ddots } & \\\\ & & { I } \\end{array} \\ri",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_fc0221974936",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 3.4203,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "thbf { J } _ { L N } ( x _ { j , n } ^ { p e c , 3 } ) } \\end{array} \\right) \\ ( 6 3 ) } \\end{array}\n\\begin{array} { r l r } { \\frac { \\partial x _ { j } ^ { p r e , 3 } } { \\partial x _ { j } ^ { p r e } } = \\left( \\begin{array} { c c c } { I } \\\\ & { \\ddots } \\\\ & & { I } \\end{array} \\right) + \\le",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_f4c1e8eca5b4",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 3.2181,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "artial x _ { j } ^ { p o s t , 2 } } { \\partial x _ { j } ^ { p o s t } } \\| _ { 2 } ] } \\end{array}\n\\leq \\sqrt { \\mathbb { E } \\left[ \\| \\frac { \\partial x _ { j + 1 } } { \\partial x _ { j } ^ { p o s t , 5 } } \\| _ { 2 } ^ { 2 } \\right] } \\mathbb { E } \\left[ \\| \\frac { \\partial x _ { j } ^ { p o ",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_7b9d6f7d66f8",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "E. Proof of Theorem 1",
+     "score": 3.1108,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "\\begin{array} { r l } & { \\operatorname* { P r } [ \\| x _ { L , i } ^ { p o s t , 5 } \\| _ { 2 } ^ { 2 } { \\le } \\alpha _ { 0 } \\mathbb { E } \\| x _ { L , i } ^ { p o s t , 5 } \\| _ { 2 } ^ { 2 } ] } \\\\ & { \\qquad { \\le } \\frac { ( 1 + \\epsilon ) \\mathbb { E } \\| x _ { L , i } ^ { p o s t , 5 } \\| _",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_605b45d51602",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "References",
+     "score": 2.365,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "You, Y., Zhang, Z., Hsieh, C.-J., Demmel, J., and Keutzer,\nK. Imagenet training in minutes. In Proceedings of the\n47th International Conference on Parallel Processing, pp.",
+     "page": 10
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 1 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 1,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_8c0b7d7c1a3b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 7.3159,
+     "rrf": 0.016393,
+     "kind": "summary",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 3. Optimization for the Transformer（pp.2-3）：The Transformer architecture usually consists of stacked\nTransformer layers (Vaswani et al., 2017; Devlin et al.,\n2018), each of which takes a sequence of vectors as input\nand outputs a new sequence of vectors with the same shape.\nA Transformer laye",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_89f3e0eeffbf",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "3. Optimization for the Transformer",
+     "score": 5.4675,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "=\nMulti-head( x _ { i } , [ x _ { 1 } , \\ldots , x _ { n } ],[ x _ { 1 } , \\ldots , x _ { n } ] ,).\nPosition-wise FFN sub-layer In addition to the self-\nattention sub-layer, each Transformer layer contains a fully\nconnected network, which is applied to each position sep-\narately and identically. Thi",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_3d033431f732",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "2. Related work",
+     "score": 5.3911,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "[图 1 · p1 · §2. Related work] Figure 1. (a) Post-LN Transformer layer; (b) Pre-LN Transformer\nlayer.\n图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_e3defec5943b",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 4.6014,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "} } { \\partial x _ { j } ^ { p r e } } .\nThe Jacobian matrices of the Pre-LN Transformer layers\nare:\n\\begin{array} { r l } & { \\frac { \\partial x _ { j + 1 } ^ { p e c } } { \\partial x _ { j } ^ { p e c , 3 } } = \\left( \\begin{array} { l l l } { I } & & \\\\ & { \\ddots } & \\\\ & & { I } \\end{array} \\ri",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_fc0221974936",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 3.4203,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "thbf { J } _ { L N } ( x _ { j , n } ^ { p e c , 3 } ) } \\end{array} \\right) \\ ( 6 3 ) } \\end{array}\n\\begin{array} { r l r } { \\frac { \\partial x _ { j } ^ { p r e , 3 } } { \\partial x _ { j } ^ { p r e } } = \\left( \\begin{array} { c c c } { I } \\\\ & { \\ddots } \\\\ & & { I } \\end{array} \\right) + \\le",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_f4c1e8eca5b4",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "F. Extension to other layers",
+     "score": 3.2181,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "artial x _ { j } ^ { p o s t , 2 } } { \\partial x _ { j } ^ { p o s t } } \\| _ { 2 } ] } \\end{array}\n\\leq \\sqrt { \\mathbb { E } \\left[ \\| \\frac { \\partial x _ { j + 1 } } { \\partial x _ { j } ^ { p o s t , 5 } } \\| _ { 2 } ^ { 2 } \\right] } \\mathbb { E } \\left[ \\| \\frac { \\partial x _ { j } ^ { p o ",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_7b9d6f7d66f8",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "E. Proof of Theorem 1",
+     "score": 3.1108,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "\\begin{array} { r l } & { \\operatorname* { P r } [ \\| x _ { L , i } ^ { p o s t , 5 } \\| _ { 2 } ^ { 2 } { \\le } \\alpha _ { 0 } \\mathbb { E } \\| x _ { L , i } ^ { p o s t , 5 } \\| _ { 2 } ^ { 2 } ] } \\\\ & { \\qquad { \\le } \\frac { ( 1 + \\epsilon ) \\mathbb { E } \\| x _ { L , i } ^ { p o s t , 5 } \\| _",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_605b45d51602",
+     "paper_id": "p_ddce4827d16b",
+     "section_path": "References",
+     "score": 2.365,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspects": [
+      "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+     ],
+     "rerank": null,
+     "text": "You, Y., Zhang, Z., Hsieh, C.-J., Demmel, J., and Keutzer,\nK. Imagenet training in minutes. In Proceedings of the\n47th International Conference on Parallel Processing, pp.",
+     "page": 10
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。 [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 2,
+      "section_path": "2. Related work",
+      "chunk_id": "c_3d033431f732",
+      "quote": "图说明（模型生成）：[架构对比示意图] 对比两类Transformer层架构：左为后归一化结构，右为预归一化结构，展示多头注意力、前馈网络、残差加法与层归一化的排布差异。",
+      "match_score": 0.083
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "LayerNorm 论文建议把偏置项放在残差分支的什么位置？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_ddce4827d16b",
+       "query": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+       "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "LayerNorm 论文建议把偏置项放在残差分支的什… → 10 块",
+    "payload": {
+     "paper_id": "p_ddce4827d16b",
+     "query": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "aspect": "LayerNorm 论文建议把偏置项放在残差分支的什么位置？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 1 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 1,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 3,
+    "section_path": "3. Optimization for the Transformer",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0899,
+     0.1338,
+     0.4739,
+     0.298
+    ],
+    "chunk_id": "c_8c0b7d7c1a3b",
+    "block_ids": [
+     "b22",
+     "b23",
+     "b24",
+     "b25",
+     "b26",
+     "b27",
+     "b28",
+     "b29"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 3,
+    "section_path": "3. Optimization for the Transformer",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0899,
+     0.1338,
+     0.4739,
+     0.298
+    ],
+    "chunk_id": "c_89f3e0eeffbf",
+    "block_ids": [
+     "b25",
+     "b26",
+     "b27",
+     "b28",
+     "b29"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 2,
+    "section_path": "2. Related work",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.1552,
+     0.0846,
+     0.4052,
+     0.3194
+    ],
+    "chunk_id": "c_3d033431f732",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E4": {
+    "page": 15,
+    "section_path": "F. Extension to other layers",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3447,
+     0.4755,
+     0.4205
+    ],
+    "chunk_id": "c_e3defec5943b",
+    "block_ids": [
+     "b261",
+     "b262"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 15,
+    "section_path": "F. Extension to other layers",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3447,
+     0.4755,
+     0.4205
+    ],
+    "chunk_id": "c_fc0221974936",
+    "block_ids": [
+     "b262",
+     "b263"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 15,
+    "section_path": "F. Extension to other layers",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3447,
+     0.4755,
+     0.4205
+    ],
+    "chunk_id": "c_f4c1e8eca5b4",
+    "block_ids": [
+     "b255",
+     "b256"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 14,
+    "section_path": "E. Proof of Theorem 1",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.0997,
+     0.3371,
+     0.4314,
+     0.4356
+    ],
+    "chunk_id": "c_7b9d6f7d66f8",
+    "block_ids": [
+     "b216",
+     "b217",
+     "b218"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_ddce4827d16b",
+    "paper_label": "",
+    "bbox": [
+     0.5,
+     0.6326,
+     0.8856,
+     0.6919
+    ],
+    "chunk_id": "c_605b45d51602",
+    "block_ids": [
+     "b142"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "7e1d021dfd6e40ea9b620c5ac5ded441:1",
+  "conversation_id": "7e1d021dfd6e40ea9b620c5ac5ded441"
+ },
+ "elapsed_s": 0.1
+}

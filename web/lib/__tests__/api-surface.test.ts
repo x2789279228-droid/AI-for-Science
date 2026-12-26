@@ -6,7 +6,8 @@
  * 逐名核对桶导出——多导出（内部实现泄漏）与少导出（消费方断裂）都算回归。
  * 基线扩展在此登记：2026-12-22 实体图域 +2 个值（fetchKg / fetchKgEntity）与 14 个类型（Kg*）；
  * 2026-12-25 O1 V6 写作页 +3 个值（planWriting / streamWritingDraft / getWritingDraft）与 5 个类型
- * （WritingPlanOut / WritingPlanSection / WritingDraftOut / WritingDraftSection / WritingCoverage）。
+ * （WritingPlanOut / WritingPlanSection / WritingDraftOut / WritingDraftSection / WritingCoverage）；
+ * 2026-12-25 论断图域 +3 个值（fetchClaims / fetchClaim / fetchClaimConflicts）与 10 个类型（Claim*）。
  *
  * 运行：cd web && pnpm test:unit
  */
@@ -44,6 +45,8 @@ const EXPECTED_VALUES = [
   "fetchGraph", "fetchGraphSky",
   // kg（实体图 / GraphRAG，四通道检索——2026-12-22 基线扩展：只读两个端点）
   "fetchKg", "fetchKgEntity",
+  // claims（论断图 / V2 论断图谱——2026-12-25 基线扩展：清单 / 详情 / 冲突面，只读三个端点）
+  "fetchClaims", "fetchClaim", "fetchClaimConflicts",
   // insights
   "streamSurvey", "streamFutureChecks", "streamCommunitySummary", "streamIdeas",
   // copilot（2026-12-25 O1 +3：V6 写作页 plan / draft / resume）
@@ -70,8 +73,9 @@ const EXPECTED_TYPES = [
   "ConversationInfo", "TurnRecord",
   // trace
   "HealthScore", "HealthReport", "QaRecentItem",
-  // translate
+  // translate（V7/V9 方针：证据卡与句级对齐载荷类型 +2）
   "TranslationEntry", "TermHit", "SelectionResult", "TermEntry", "RefEntry", "TranslateHandlers",
+  "AlignPair", "TranslationAlignment",
   // discover
   "ArxivEntry", "ReproRepo", "DiscoverHandlers", "MultiEntry",
   "TrackingSub", "TrackedItem", "Recommendation",
@@ -81,6 +85,9 @@ const EXPECTED_TYPES = [
   "KgAnchor", "KgCommunity", "KgEdge", "KgEdgeEvidence", "KgEntityChunk", "KgEntityDetail",
   "KgEntityPaper", "KgEntitySource", "KgEntityType", "KgNeighbor", "KgNode", "KgPayload",
   "KgStats", "KgSummaryStatus",
+  // claims（论断图，2026-12-25 基线扩展）
+  "ClaimConflict", "ClaimDetail", "ClaimEdgeIn", "ClaimEdgeOut", "ClaimEvidence",
+  "ClaimEvidenceStatus", "ClaimItem", "ClaimPolarity", "ClaimRelation", "ClaimRelationSource",
   // insights
   "SurveySection", "SurveyOut", "FutureCheckItem", "SummaryHandlers", "IdeaItem", "IdeasHandlers",
   // copilot（2026-12-25 O1 +5：V6 写作页类型）

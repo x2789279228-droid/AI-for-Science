@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Anchor, API, BriefItem, Claim, CompareCell, CompareTable, FinalEvent, GraphData, Hit, MemoryAnchor,
   MemoryBriefEvent, Outline, TraceCard,
@@ -15,6 +16,7 @@ import {
 import PdfAnchored from "@/components/PdfAnchored";
 import GraphConstellation from "@/components/chat/GraphConstellation";
 import { AlertCircle, Check, ChevronRight, X } from "@/components/icons";
+import { cellLocText, cellLocTip, READOUT_TIP, sourceLabelOf } from "@/features/chat/anchor-labels";
 import { guardLabel, secName } from "./chat-shared";
 
 type EvidenceHandler = (eid?: string, anchor?: Anchor, quote?: string) => void;
@@ -78,6 +80,9 @@ export function Pipeline({ cards }: { cards: TraceCard[] }) {
 }
 
 export function FinalMeta({ final }: { final: FinalEvent }) {
+  // V8 方针：记忆冲突徽标可展开，逐条点击 → /memory?event=<memory_id> 深链定位
+  const router = useRouter();
+  const [mcOpen, setMcOpen] = useState(false);
   const guards = final.guardrails
     .map((g) => [g, guardLabel(g)] as const)
     .filter(([, label]) => label);
@@ -106,6 +111,7 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
     } catch { /* 导出失败静默（按钮只是便利入口，溯源链路不受影响） */ }
   };
   return (
+    <>
     <p className="final-meta">
       {final.handoffs && final.handoffs.length > 0 && (
         <span className="badge" title={final.handoffs.map((h) => `${h.from} → ${h.to}：${h.note}`)
@@ -136,9 +142,14 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
         </span>
       )}
       {(final.memory_conflicts?.length ?? 0) > 0 && (
-        <span className="badge warn" title={`记忆与论文证据不一致（并列呈现，未取一边，裁决权在用户）：\n${
-          final.memory_conflicts!.map((c) => `· [${c.memory_id ?? "M"}] ${c.memory_text ?? ""}（${c.memory_origin ?? "user"}）\n  vs ${c.claim_text ?? ""} [${c.evidence?.eid ?? ""}]`).join("\n")
-        }`}>
+        <span className="badge warn" role="button" tabIndex={0} style={{ cursor: "pointer" }}
+          aria-expanded={mcOpen}
+          data-testid="mc-conflict-badge"
+          title={`记忆与论文证据不一致（并列呈现，未取一边，裁决权在用户）：\n${
+            final.memory_conflicts!.map((c) => `· [${c.memory_id ?? "M"}] ${c.memory_text ?? ""}（${c.memory_origin ?? "user"}）\n  vs ${c.claim_text ?? ""} [${c.evidence?.eid ?? ""}]`).join("\n")
+          }`}
+          onClick={() => setMcOpen((v) => !v)}
+          onKeyDown={keyActivate(() => setMcOpen((v) => !v))}>
           <AlertCircle size={12} />记忆与论文不一致 ×{final.memory_conflicts!.length}
         </span>
       )}
@@ -149,6 +160,32 @@ export function FinalMeta({ final }: { final: FinalEvent }) {
         </span>
       )}
     </p>
+    {/* V8：徽标展开的冲突清单（并列呈现不裁决）；有 memory_id 的条目可点 → 记忆页深链定位 */}
+    {mcOpen && (final.memory_conflicts?.length ?? 0) > 0 && (
+      <div className="mc-list" data-testid="mc-conflict-list">
+        {final.memory_conflicts!.map((c, i) => {
+          const mid = c.memory_id ?? "";
+          const gotoMemory = () => {
+            if (mid) router.push(`/memory?event=${encodeURIComponent(mid)}`);
+          };
+          return (
+            <span key={i} className="mc-row" role={mid ? "button" : undefined}
+              tabIndex={mid ? 0 : undefined}
+              data-testid="mc-conflict-item" data-memory-id={mid || undefined}
+              title={mid ? "点击到记忆页时间线定位这条记忆" : "该冲突缺记忆 id，无法跳转"}
+              onClick={gotoMemory}
+              onKeyDown={mid ? keyActivate(gotoMemory) : undefined}>
+              <span className="chip num">{mid || "M"}</span>
+              <span className="mc-row-text">{c.memory_text ?? ""}</span>
+              <span className="kv">vs</span>
+              <span className="mc-row-text">{c.claim_text ?? ""}</span>
+              {c.evidence?.eid && <span className="chip accent">{c.evidence.eid}</span>}
+            </span>
+          );
+        })}
+      </div>
+    )}
+    </>
   );
 }
 
@@ -390,10 +427,14 @@ function useDialogA11y(onClose: () => void) {
   return ref;
 }
 
-/** 原文溯源浮层：PDF 画布渲染对应页 + bbox 红框高亮；无 PDF 数据时回退引文卡片。 */
+/** 原文溯源浮层（证据卡）：PDF 画布渲染对应页 + bbox 红框高亮；无 PDF 数据时回退引文卡片。
+ *  V7 方针：头部带来源标签（图注/模型读数/表格/公式/正文）；含模型读数段加醒目标记
+ *  （读数不作数值依据）；表格锚点带格子级定位（回退时如实说「格子未精确」）。 */
 export function EvidenceModal({ loc, onClose }: { loc: EvidenceLoc; onClose: () => void }) {
   const { anchor: a, quote, eid } = loc;
   const dialogRef = useDialogA11y(onClose);
+  const srcLabel = sourceLabelOf(a);   // 显式 source_label 优先，旧锚点按 kind 兜底
+  const cellLine = cellLocText(a);
   return (
     <div className="ev-overlay" onClick={onClose}>
       <div className="ev-modal" role="dialog" aria-modal="true"
@@ -404,11 +445,26 @@ export function EvidenceModal({ loc, onClose }: { loc: EvidenceLoc; onClose: () 
           <b>{eid ? `${eid} · ` : ""}原文溯源</b>
           <span className="chip accent">p{a.page} · §{secName(a.section_path)}</span>
           {a.paper_label && <span className="chip">{a.paper_label}</span>}
+          {srcLabel && (
+            <span className="chip" data-testid="ev-source-label" title="证据来源类型（V7 方针：界面标明来源）">
+              {srcLabel}
+            </span>
+          )}
+          {a.has_readout && (
+            <span className="chip warn" data-testid="ev-readout-mark" title={READOUT_TIP}>
+              <AlertCircle size={12} />含模型读数
+            </span>
+          )}
           <span className="ev-head-spacer" />
           <button type="button" className="icon-btn sm" onClick={onClose} aria-label="关闭" title="关闭">
             <X size={16} />
           </button>
         </div>
+        {cellLine && (
+          <div className="kv ev-cells" data-testid="ev-cell-loc" title={cellLocTip(a)}>
+            {cellLine}
+          </div>
+        )}
         {a.paper_id && a.page > 0 ? (
           a.kind === "figure" && a.figure_id ? (
             <div>

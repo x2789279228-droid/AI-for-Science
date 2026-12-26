@@ -1,0 +1,1283 @@
+{
+ "task": "t17",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 2 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "4 步 · 2 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "对比这两篇论文的模型层数与参数量",
+      "aspect": "对比这两篇论文的模型层数与参数量",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "对比这两篇论文的模型层数与参数量",
+      "aspect": "对比这两篇论文的模型层数与参数量",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "对比这两篇论文的模型层数与参数量",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "对比这两篇论文的模型层数与参数量"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "对比这两篇论文的模型层数与参数量",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "对比这两篇论文的模型层数与参数量"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "key methodological differences between the two papers"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "对比这两篇论文的模型层数与参数量",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "对比这两篇论文的模型层数与参数量",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比这两篇论文的模型层数与参数量 → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "对比这两篇论文的模型层数与参数量",
+    "aspect": "对比这两篇论文的模型层数与参数量",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "对比这两篇论文的模型层数与参数量 → 10 块",
+   "refs": [
+    "c_f83c58777fa0",
+    "c_da3172c70854",
+    "c_0ccd33d959d4",
+    "c_f81a43290069",
+    "c_cb3cc422d593",
+    "c_748384a8fa4f",
+    "c_8deb4de82a4f",
+    "c_fcfaed0d639e",
+    "c_e1c9d7895407",
+    "c_38365fb28d41"
+   ],
+   "elapsed_ms": 30,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比这两篇论文的模型层数与参数量 → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "对比这两篇论文的模型层数与参数量",
+    "aspect": "对比这两篇论文的模型层数与参数量",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "对比这两篇论文的模型层数与参数量 → 10 块",
+   "refs": [
+    "c_8f4326fe75bf",
+    "c_1a396fd7307d",
+    "c_5b089e9347bc",
+    "c_14fbd9749858",
+    "c_a9ee0d526eec",
+    "c_42d8933e31f7",
+    "c_330bbe46fa11",
+    "c_333730d72544",
+    "c_02e1d4919e5e",
+    "c_65000d7f116d"
+   ],
+   "elapsed_ms": 40,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_ce522afc1f6a",
+    "c_ba94d35e73a7",
+    "c_7a353c60708b",
+    "c_f799d59f12ee",
+    "c_a1b192b58254",
+    "c_fcfaed0d639e",
+    "c_f4c77584e4a0",
+    "c_301253d52e45",
+    "c_e1c9d7895407",
+    "c_40193e98ba5f"
+   ],
+   "elapsed_ms": 54,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_a0816169f54d",
+    "c_04fe868c574c",
+    "c_9b9aa754598f",
+    "c_333730d72544",
+    "c_bfc1d3d33f28",
+    "c_926abf9e53f9",
+    "c_5b089e9347bc",
+    "c_ff80db3ad0ee",
+    "c_dfa47b76c005",
+    "c_44b11da7ba3d"
+   ],
+   "elapsed_ms": 54,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 4,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 40,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_f83c58777fa0",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Results",
+     "score": 7.624,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": null,
+     "rerank": null,
+     "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2014 tests at a fraction of the training cost. · §Results]\n上文：we varied our base model\nin different ways, measuring the change in performance",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_8f4326fe75bf",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5\nAblation Studies",
+     "score": 9.0065,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": null,
+     "rerank": null,
+     "text": "[表格 t4 · 4 · Table 4: SWAG Dev and Test accuracies. †Human per-\nformance is measured with 100 samples, as reported in\nthe SWAG paper. · §5\nAblation Studies]\n上文：ablation experiments\nover a number of facets of BERT in order to better\nunderstand their relative importance. Additional\n| System | Dev | Te",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_ce522afc1f6a",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Why Self-Attention",
+     "score": 10.7404,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\ndependencies is a key challenge in many sequence transduction tasks. One key factor affecting the\nabil",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 10.3191,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_5b089e9347bc",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 5.5605,
+     "rrf": 0.030798,
+     "kind": "figure",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p12 · §• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog] Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPT\nuses a left-to-right Transformer. ELMo uses the concatenation of independently trained left\n图说明（模型生成",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_333730d72544",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "A.5\nIllustrations of Fine-tuning on Different\nTasks",
+     "score": 3.9992,
+     "rrf": 0.030331,
+     "kind": "summary",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "[章节概览] A.5\nIllustrations of Fine-tuning on Different\nTasks（pp.13-13）：Here we studies the differences in recent popular\nrepresentation learning models including ELMo,\nOpenAI GPT and BERT. The comparisons be-\ntween the model architectures are shown visually\nin Figure 3. Note that in addition to the ar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_fcfaed0d639e",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 3.4747,
+     "rrf": 0.029857,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these model",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_e1c9d7895407",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Position-wise Feed-Forward Networks",
+     "score": 3.3506,
+     "rrf": 0.028986,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each position separately and identically. This\nconsists of two linear transformations with a ReLU activation in between.\n\\mathrm { F F N } ( x ) = \\",
+     "page": 5
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_5e84333e8e1d"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_f83c58777fa0', 'paper_id': 'p_5e84333e8e1d', 'text': '[表格 t2 · ",
+    "paper_ids": "['p_5e84333e8e1d', 'p_eb4a1c1f12c6']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 2 篇 · 命中 4/4 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 4
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_5e84333e8e1d",
+     "p_eb4a1c1f12c6"
+    ],
+    "rows": [
+     {
+      "dimension": "对比这两篇论文的模型层数与参数量",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "cell_anchor_fallback": true,
+        "chunk_id": "c_f83c58777fa0",
+        "page": 8,
+        "section_path": "Results",
+        "quote": "in different ways, measuring the change in performance on English-to-German translation on the\n| Model | BLEU | BLEU | Training Cost (FLOPs) | Training Cost (FLOPs) |\n|---|---|---|---|---|\n| Model | E",
+        "block_ids": [
+         "t2"
+        ],
+        "bbox": [
+         0.2092,
+         0.1174,
+         0.7892,
+         0.3081
+        ],
+        "score": 7.624
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "cell_anchor_fallback": true,
+        "chunk_id": "c_8f4326fe75bf",
+        "page": 7,
+        "section_path": "5\nAblation Studies",
+        "quote": "over a number of facets of BERT in order to better\nunderstand their relative importance. Additional\n| System | Dev | Test |\n|---|---|---|\n| ESIM+GloVe ESIM+ELMo | 51.9 59.1 | 52.7 59.2 78.0 - |\n| Open",
+        "block_ids": [
+         "t4"
+        ],
+        "bbox": [
+         0.5782,
+         0.0725,
+         0.8168,
+         0.1998
+        ],
+        "score": 9.0065
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_5e84333e8e1d",
+        "found": true,
+        "chunk_id": "c_ce522afc1f6a",
+        "page": 6,
+        "section_path": "Why Self-Attention",
+        "quote": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\nde",
+        "block_ids": [
+         "b62",
+         "b63"
+        ],
+        "bbox": [
+         0.1732,
+         0.6553,
+         0.8252,
+         0.726
+        ],
+        "score": 10.7404
+       },
+       {
+        "paper_id": "p_eb4a1c1f12c6",
+        "found": true,
+        "chunk_id": "c_a0816169f54d",
+        "page": 14,
+        "section_path": "B\nDetailed Experimental Setup",
+        "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+        "block_ids": [
+         "b188"
+        ],
+        "bbox": [
+         0.1193,
+         0.4126,
+         0.4874,
+         0.6029
+        ],
+        "score": 10.3191
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_5e84333e8e1d": "Attention Is All You Need",
+     "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding"
+    }
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 1 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 1,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 40,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_f83c58777fa0",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Results",
+     "score": 7.624,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": null,
+     "rerank": null,
+     "text": "[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2014 tests at a fraction of the training cost. · §Results]\n上文：we varied our base model\nin different ways, measuring the change in performance",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_8f4326fe75bf",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5\nAblation Studies",
+     "score": 9.0065,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": null,
+     "rerank": null,
+     "text": "[表格 t4 · 4 · Table 4: SWAG Dev and Test accuracies. †Human per-\nformance is measured with 100 samples, as reported in\nthe SWAG paper. · §5\nAblation Studies]\n上文：ablation experiments\nover a number of facets of BERT in order to better\nunderstand their relative importance. Additional\n| System | Dev | Te",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_ce522afc1f6a",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Why Self-Attention",
+     "score": 10.7404,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\ndependencies is a key challenge in many sequence transduction tasks. One key factor affecting the\nabil",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_a0816169f54d",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 10.3191,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intentionally made to make it as close to\nGPT as possible so that the two methods could be\nminimally compar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_5b089e9347bc",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 5.5605,
+     "rrf": 0.030798,
+     "kind": "figure",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p12 · §• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog] Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPT\nuses a left-to-right Transformer. ELMo uses the concatenation of independently trained left\n图说明（模型生成",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_333730d72544",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "A.5\nIllustrations of Fine-tuning on Different\nTasks",
+     "score": 3.9992,
+     "rrf": 0.030331,
+     "kind": "summary",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "[章节概览] A.5\nIllustrations of Fine-tuning on Different\nTasks（pp.13-13）：Here we studies the differences in recent popular\nrepresentation learning models including ELMo,\nOpenAI GPT and BERT. The comparisons be-\ntween the model architectures are shown visually\nin Figure 3. Note that in addition to the ar",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_fcfaed0d639e",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 3.4747,
+     "rrf": 0.029857,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these model",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_e1c9d7895407",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Position-wise Feed-Forward Networks",
+     "score": 3.3506,
+     "rrf": 0.028986,
+     "kind": "detail",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比这两篇论文的模型层数与参数量"
+     ],
+     "rerank": null,
+     "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each position separately and identically. This\nconsists of two linear transformations with a ReLU activation in between.\n\\mathrm { F F N } ( x ) = \\",
+     "page": 5
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "ELMo uses the concatenation of independently trained left\n图说明（模型生成）：[架构对比示意图] 对比BERT、OpenAI GPT、ELMo三种预训练模型架构，展示三者在Transformer/LSTM层的注意力方向与连接方式差异。 [E5]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "ELMo uses the concatenation of independently trained left\n图说明（模型生成）：[架构对比示意图] 对比BERT、OpenAI GPT、ELMo三种预训练模型架构，展示三者在Transformer/LSTM层的注意力方向与连接方式差异。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 13,
+      "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+      "chunk_id": "c_5b089e9347bc",
+      "quote": "ELMo uses the concatenation of independently trained left\n图说明（模型生成）：[架构对比示意图] 对比BERT、OpenAI GPT、ELMo三种预训练模型架构，展示三者在Transformer/LSTM层的注意力方向与连接方式差异。",
+      "match_score": 0.222
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比这两篇论文的模型层数与参数量"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 2 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 2
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "4 步 · 2 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "对比这两篇论文的模型层数与参数量",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "对比这两篇论文的模型层数与参数量",
+       "aspect": "对比这两篇论文的模型层数与参数量",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比这两篇论文的模型层数与参数量 → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "对比这两篇论文的模型层数与参数量",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比这两篇论文的模型层数与参数量 → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "对比这两篇论文的模型层数与参数量",
+     "aspect": "对比这两篇论文的模型层数与参数量",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 4,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 2 篇 · 命中 4/4 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 4
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 1 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 1,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.4,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 2 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 8,
+    "section_path": "Results",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.2092,
+     0.1174,
+     0.7892,
+     0.3081
+    ],
+    "chunk_id": "c_f83c58777fa0",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E2": {
+    "page": 7,
+    "section_path": "5\nAblation Studies",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P2",
+    "bbox": [
+     0.5782,
+     0.0725,
+     0.8168,
+     0.1998
+    ],
+    "chunk_id": "c_8f4326fe75bf",
+    "block_ids": [
+     "t4"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E3": {
+    "page": 6,
+    "section_path": "Why Self-Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.1732,
+     0.6553,
+     0.8252,
+     0.726
+    ],
+    "chunk_id": "c_ce522afc1f6a",
+    "block_ids": [
+     "b62",
+     "b63"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P2",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_a0816169f54d",
+    "block_ids": [
+     "b188"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 13,
+    "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P2",
+    "bbox": [
+     0.1311,
+     0.0737,
+     0.8807,
+     0.1962
+    ],
+    "chunk_id": "c_5b089e9347bc",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 14,
+    "section_path": "A.5\nIllustrations of Fine-tuning on Different\nTasks",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P2",
+    "bbox": [
+     0.1176,
+     0.283,
+     0.4874,
+     0.4102
+    ],
+    "chunk_id": "c_333730d72544",
+    "block_ids": [
+     "b187"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 2,
+    "section_path": "Background",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.6136
+    ],
+    "chunk_id": "c_fcfaed0d639e",
+    "block_ids": [
+     "b19"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 5,
+    "section_path": "Position-wise Feed-Forward Networks",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.1765,
+     0.6515,
+     0.8268,
+     0.6932
+    ],
+    "chunk_id": "c_e1c9d7895407",
+    "block_ids": [
+     "b49",
+     "b50",
+     "b51"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6"
+   ],
+   "rows": [
+    {
+     "dimension": "对比这两篇论文的模型层数与参数量",
+     "cells": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "found": true,
+       "cell_anchor_fallback": true,
+       "chunk_id": "c_f83c58777fa0",
+       "page": 8,
+       "section_path": "Results",
+       "quote": "in different ways, measuring the change in performance on English-to-German translation on the\n| Model | BLEU | BLEU | Training Cost (FLOPs) | Training Cost (FLOPs) |\n|---|---|---|---|---|\n| Model | E",
+       "block_ids": [
+        "t2"
+       ],
+       "bbox": [
+        0.2092,
+        0.1174,
+        0.7892,
+        0.3081
+       ],
+       "score": 7.624
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "cell_anchor_fallback": true,
+       "chunk_id": "c_8f4326fe75bf",
+       "page": 7,
+       "section_path": "5\nAblation Studies",
+       "quote": "over a number of facets of BERT in order to better\nunderstand their relative importance. Additional\n| System | Dev | Test |\n|---|---|---|\n| ESIM+GloVe ESIM+ELMo | 51.9 59.1 | 52.7 59.2 78.0 - |\n| Open",
+       "block_ids": [
+        "t4"
+       ],
+       "bbox": [
+        0.5782,
+        0.0725,
+        0.8168,
+        0.1998
+       ],
+       "score": 9.0065
+      }
+     ]
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "found": true,
+       "chunk_id": "c_ce522afc1f6a",
+       "page": 6,
+       "section_path": "Why Self-Attention",
+       "quote": "ation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\nde",
+       "block_ids": [
+        "b62",
+        "b63"
+       ],
+       "bbox": [
+        0.1732,
+        0.6553,
+        0.8252,
+        0.726
+       ],
+       "score": 10.7404
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "found": true,
+       "chunk_id": "c_a0816169f54d",
+       "page": 14,
+       "section_path": "B\nDetailed Experimental Setup",
+       "quote": "The most comparable existing pre-training\nmethod to BERT is OpenAI GPT, which trains a\nleft-to-right Transformer LM on a large text cor-\npus. In fact, many of the design decisions in BERT\nwere intenti",
+       "block_ids": [
+        "b188"
+       ],
+       "bbox": [
+        0.1193,
+        0.4126,
+        0.4874,
+        0.6029
+       ],
+       "score": 10.3191
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_5e84333e8e1d": "Attention Is All You Need",
+    "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding"
+   }
+  },
+  "thread_id": "eeb243b79b294ac7b5ae98a619a40bdc:1",
+  "conversation_id": "eeb243b79b294ac7b5ae98a619a40bdc"
+ },
+ "elapsed_s": 0.4
+}

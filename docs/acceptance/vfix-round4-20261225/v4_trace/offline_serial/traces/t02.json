@@ -1,0 +1,804 @@
+{
+ "task": "t02",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "BERT-Base 的总参数量是多少？",
+      "aspect": "BERT-Base 的总参数量是多少？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "BERT-Base 的总参数量是多少？",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "BERT-Base 的总参数量是多少？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "BERT-Base 的总参数量是多少？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "BERT-Base 的总参数量是多少？ → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "BERT-Base 的总参数量是多少？",
+    "aspect": "BERT-Base 的总参数量是多少？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "BERT-Base 的总参数量是多少？ → 10 块",
+   "refs": [
+    "c_07c45b3b7e20",
+    "c_02e1d4919e5e",
+    "c_a9ee0d526eec",
+    "c_a12e0df75dec",
+    "c_6f720a5d2f34",
+    "c_c24f3ad62aa9",
+    "c_bfc1d3d33f28",
+    "c_3f4a987a97e3",
+    "c_8df0aaa87745",
+    "c_2086d8ce3bb9"
+   ],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+table_rescue · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25",
+     "table_rescue"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "table_rescue"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_07c45b3b7e20",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+     "score": 6.1473,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "We also observed that large data sets (e.g.,\n1 0 0 \\mathrm { k } +labeled training examples) were far less\nsensitive to hyperparameter choice than small data\nsets. Fine-tuning is typically very fast, so it is rea-\nsonable to simply run an exhaustive search over\nthe above parameters and choose the mo",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_02e1d4919e5e",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "C.2\nAblation for Different Masking\nProcedures",
+     "score": 5.8493,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[图 5 · p15 · §C.2\nAblation for Different Masking\nProcedures] Figure 5: Ablation over number of training steps. This\nshows the MNLI accuracy after fine-tuning, starting\nfrom model parameters that have been pre-trained for\nksteps. The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MN",
+     "page": 16
+    },
+    {
+     "chunk_id": "c_a9ee0d526eec",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+     "score": 5.1265,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] • Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4（pp.13-13）：We also observed that large data sets (e.g.,\n1 0 0 \\mathrm { k } +labeled training examples) were far less\nsensitive to hyperparameter choice than small data\nsets. Fine-tuning is typically very fast, so it is rea-\n",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_a12e0df75dec",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 4.3979,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "with a uni-\nform masking rate of15 \\%, and no special consid-\neration given to partial word pieces.\nWe train with batch size of 256 sequences (256\nsequences* \\ 5 1 2tokens= 1 2 8 { , } 0 0 0tokens/batch)\nfor 1,000,000 steps, which is approximately 40\nepochs over the 3.3 billion word corpus. We\nuse A",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_6f720a5d2f34",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "3.1\nPre-training BERT",
+     "score": 3.3352,
+     "rrf": 0.015385,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 3.1\nPre-training BERT（pp.3-3）：Unlike Peters et al. (2018a) and Radford et al.\n(2018), we do not use traditional left-to-right or\nright-to-left language models to pre-train BERT.\nInstead, we pre-train BERT using two unsuper-\nvised tasks, described in this section. This step\nis presented in the",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_c24f3ad62aa9",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.3\nFeature-based Approach with BERT",
+     "score": 3.2555,
+     "rrf": 0.015152,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 5.3\nFeature-based Approach with BERT（pp.8-8）：All of the BERT results presented so far have used\nthe fine-tuning approach, where a simple classifi-\ncation layer is added to the pre-trained model, and\nall parameters are jointly fine-tuned on a down-\nstream task. However, the feature-based appro",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 3.2521,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_3f4a987a97e3",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "A distinctive feature of BERT is its uniﬁed ar-\nchitecture across different tasks. There is mini-",
+     "score": 3.1962,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] A distinctive feature of BERT is its uniﬁed ar-\nchitecture across different tasks. There is mini-（pp.3-3）：Input/Output Representations To make BERT\nhandle a variety of down-stream tasks, our input\nrepresentation is able to unambiguously represent\nboth a single sentence and a pair of sentences",
+     "page": 3
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "table_rescue"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_07c45b3b7e20",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+     "score": 6.1473,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "We also observed that large data sets (e.g.,\n1 0 0 \\mathrm { k } +labeled training examples) were far less\nsensitive to hyperparameter choice than small data\nsets. Fine-tuning is typically very fast, so it is rea-\nsonable to simply run an exhaustive search over\nthe above parameters and choose the mo",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_02e1d4919e5e",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "C.2\nAblation for Different Masking\nProcedures",
+     "score": 5.8493,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[图 5 · p15 · §C.2\nAblation for Different Masking\nProcedures] Figure 5: Ablation over number of training steps. This\nshows the MNLI accuracy after fine-tuning, starting\nfrom model parameters that have been pre-trained for\nksteps. The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MN",
+     "page": 16
+    },
+    {
+     "chunk_id": "c_a9ee0d526eec",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+     "score": 5.1265,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] • Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4（pp.13-13）：We also observed that large data sets (e.g.,\n1 0 0 \\mathrm { k } +labeled training examples) were far less\nsensitive to hyperparameter choice than small data\nsets. Fine-tuning is typically very fast, so it is rea-\n",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_a12e0df75dec",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+     "score": 4.3979,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "with a uni-\nform masking rate of15 \\%, and no special consid-\neration given to partial word pieces.\nWe train with batch size of 256 sequences (256\nsequences* \\ 5 1 2tokens= 1 2 8 { , } 0 0 0tokens/batch)\nfor 1,000,000 steps, which is approximately 40\nepochs over the 3.3 billion word corpus. We\nuse A",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_6f720a5d2f34",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "3.1\nPre-training BERT",
+     "score": 3.3352,
+     "rrf": 0.015385,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 3.1\nPre-training BERT（pp.3-3）：Unlike Peters et al. (2018a) and Radford et al.\n(2018), we do not use traditional left-to-right or\nright-to-left language models to pre-train BERT.\nInstead, we pre-train BERT using two unsuper-\nvised tasks, described in this section. This step\nis presented in the",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_c24f3ad62aa9",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "5.3\nFeature-based Approach with BERT",
+     "score": 3.2555,
+     "rrf": 0.015152,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 5.3\nFeature-based Approach with BERT（pp.8-8）：All of the BERT results presented so far have used\nthe fine-tuning approach, where a simple classifi-\ncation layer is added to the pre-trained model, and\nall parameters are jointly fine-tuned on a down-\nstream task. However, the feature-based appro",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_bfc1d3d33f28",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "B\nDetailed Experimental Setup",
+     "score": 3.2521,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "ents, but\nwe do note that there are several other differences\nbetween how BERT and GPT were trained:\n• GPT is trained on the BooksCorpus (800M\nwords); BERT is trained on the BooksCor-\npus (800M words) and Wikipedia (2,500M\nwords).\n• GPT uses a sentence separator ([SEP]) and\nclassifier token ([CLS]) ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_3f4a987a97e3",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "A distinctive feature of BERT is its uniﬁed ar-\nchitecture across different tasks. There is mini-",
+     "score": 3.1962,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "aspects": [
+      "BERT-Base 的总参数量是多少？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] A distinctive feature of BERT is its uniﬁed ar-\nchitecture across different tasks. There is mini-（pp.3-3）：Input/Output Representations To make BERT\nhandle a variety of down-stream tasks, our input\nrepresentation is able to unambiguously represent\nboth a single sentence and a pair of sentences",
+     "page": 3
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MNLI开发集准确率，对比两种BERT_base模型的准确率随预训练步数的变化趋势。 [E2]\n\n[章节概览] 5.3\nFeature-based Approach with BERT（pp.8-8）：All of the BERT results presented so far have used\nthe fine-tuning approach, where a simple classifi-\ncation layer is added to the pre-trained model, and\nall parameters are jointly fine-tuned on a down-\nstream task. [E6]\n\n[章节概览] 3.1\nPre-training BERT（pp.3-3）：Unlike Peters et al. [E5]\n\n(2018), we do not use traditional left-to-right or\nright-to-left language models to pre-train BERT. [E5]\n\nInstead, we pre-train BERT using two unsuper-\nvised tasks, described in this section. [E5]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MNLI开发集准确率，对比两种BERT_base模型的准确率随预训练步数的变化趋势。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 16,
+      "section_path": "C.2\nAblation for Different Masking\nProcedures",
+      "chunk_id": "c_02e1d4919e5e",
+      "quote": "The\\mathbf { X }-axis is the val\n图说明（模型生成）：[折线图] 折线图，横轴为预训练步数（千步），纵轴为MNLI开发集准确率，对比两种BERT_base模型的准确率随预训练步数的变化趋势。",
+      "match_score": 0.333
+     }
+    ]
+   },
+   {
+    "text": "[章节概览] 5.3\nFeature-based Approach with BERT（pp.8-8）：All of the BERT results presented so far have used\nthe fine-tuning approach, where a simple classifi-\ncation layer is added to the pre-trained model, and\nall parameters are jointly fine-tuned on a down-\nstream task.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 9,
+      "section_path": "5.3\nFeature-based Approach with BERT",
+      "chunk_id": "c_c24f3ad62aa9",
+      "quote": "[章节概览] 5.3\nFeature-based Approach with BERT（pp.8-8）：All of the BERT results presented so far have used\nthe fine-tuning approach, where a simple classifi-\ncation",
+      "match_score": 0.333,
+      "block_id": "b91",
+      "block_bbox": [
+       0.1176,
+       0.3377,
+       0.4874,
+       0.5612
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "[章节概览] 3.1\nPre-training BERT（pp.3-3）：Unlike Peters et al.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 4,
+      "section_path": "3.1\nPre-training BERT",
+      "chunk_id": "c_6f720a5d2f34",
+      "quote": "[章节概览] 3.1\nPre-training BERT（pp.3-3）：Unlike Peters et al.",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "(2018), we do not use traditional left-to-right or\nright-to-left language models to pre-train BERT.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 4,
+      "section_path": "3.1\nPre-training BERT",
+      "chunk_id": "c_6f720a5d2f34",
+      "quote": "(2018), we do not use traditional left-to-right or\nright-to-left language models to pre-train BERT.",
+      "match_score": 0.167,
+      "block_id": "b38",
+      "block_bbox": [
+       0.1193,
+       0.5945,
+       0.4874,
+       0.6908
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Instead, we pre-train BERT using two unsuper-\nvised tasks, described in this section.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 4,
+      "section_path": "3.1\nPre-training BERT",
+      "chunk_id": "c_6f720a5d2f34",
+      "quote": "Instead, we pre-train BERT using two unsuper-\nvised tasks, described in this section.",
+      "match_score": 0.167,
+      "block_id": "b38",
+      "block_bbox": [
+       0.1193,
+       0.5945,
+       0.4874,
+       0.6908
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "BERT-Base 的总参数量是多少？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "BERT-Base 的总参数量是多少？",
+       "aspect": "BERT-Base 的总参数量是多少？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "BERT-Base 的总参数量是多少？ → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "BERT-Base 的总参数量是多少？",
+     "aspect": "BERT-Base 的总参数量是多少？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "table_rescue"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+table_rescue · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25",
+      "table_rescue"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 14,
+    "section_path": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.1213,
+     0.4874,
+     0.2319
+    ],
+    "chunk_id": "c_07c45b3b7e20",
+    "block_ids": [
+     "b185"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 16,
+    "section_path": "C.2\nAblation for Different Masking\nProcedures",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1227,
+     0.6766,
+     0.4504,
+     0.8347
+    ],
+    "chunk_id": "c_02e1d4919e5e",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f5",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 14,
+    "section_path": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.1213,
+     0.4874,
+     0.2319
+    ],
+    "chunk_id": "c_a9ee0d526eec",
+    "block_ids": [
+     "b185"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 13,
+    "section_path": "• 10% of the time:\nKeep the word un-\nchanged, e.g., my dog is hairy →my dog",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.3127,
+     0.4874,
+     0.3924
+    ],
+    "chunk_id": "c_a12e0df75dec",
+    "block_ids": [
+     "b176",
+     "b177",
+     "b178"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 4,
+    "section_path": "3.1\nPre-training BERT",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.5945,
+     0.4874,
+     0.6908
+    ],
+    "chunk_id": "c_6f720a5d2f34",
+    "block_ids": [
+     "b38",
+     "b39",
+     "b40",
+     "b41",
+     "b42",
+     "b43",
+     "b44"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 9,
+    "section_path": "5.3\nFeature-based Approach with BERT",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.3377,
+     0.4874,
+     0.5612
+    ],
+    "chunk_id": "c_c24f3ad62aa9",
+    "block_ids": [
+     "b91",
+     "b92",
+     "b93",
+     "b94",
+     "b95"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 14,
+    "section_path": "B\nDetailed Experimental Setup",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.4126,
+     0.4874,
+     0.6029
+    ],
+    "chunk_id": "c_bfc1d3d33f28",
+    "block_ids": [
+     "b188",
+     "b189"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 3,
+    "section_path": "A distinctive feature of BERT is its uniﬁed ar-\nchitecture across different tasks. There is mini-",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.0761,
+     0.4874,
+     0.2354
+    ],
+    "chunk_id": "c_3f4a987a97e3",
+    "block_ids": [
+     "b34",
+     "b35",
+     "b36"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "2df5822e86cc4e83af131cbf4e051508:1",
+  "conversation_id": "2df5822e86cc4e83af131cbf4e051508"
+ },
+ "elapsed_s": 0.1
+}

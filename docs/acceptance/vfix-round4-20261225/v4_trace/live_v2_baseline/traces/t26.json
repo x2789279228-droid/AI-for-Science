@@ -1,0 +1,1160 @@
+{
+ "task": "t26",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+      "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我先确认这篇论文的标题与元信息，再用它的核心架构术语去 arXiv 检索后续工作。",
+    "tool_calls": [
+     {
+      "name": "get_meta",
+      "arguments": {
+       "paper_id": "p_5e84333e8e1d"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+    }
+   ],
+   "source": "model",
+   "thought": "我先确认这篇论文的标题与元信息，再用它的核心架构术语去 arXiv 检索后续工作。"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r1-get_meta-1",
+   "tool": "get_meta",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d"
+   },
+   "decision": "model",
+   "call_id": "call_9trbz7y5v77w3nlbkbxev672"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r1-get_meta-1",
+   "tool": "get_meta",
+   "agent": "reader",
+   "ok": true,
+   "summary": "《Attention Is All You Need》 · 1706.03762 · 15 页",
+   "refs": [],
+   "elapsed_ms": 0,
+   "payload": {
+    "result": {
+     "id": "p_5e84333e8e1d",
+     "title": "Attention Is All You Need",
+     "arxiv_id": "1706.03762",
+     "page_count": 15,
+     "version": "v7"
+    }
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "这篇论文提出的架构后来在 arXiv 上有哪些后续工… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+    "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下 → 10 块",
+   "refs": [
+    "c_fbb60938fbc9",
+    "c_49204aef859f",
+    "c_980f1e7a23c8",
+    "c_4b18ece8da05",
+    "c_91f5d53592b9",
+    "c_12bee5e662cb",
+    "c_0de5e80a1658",
+    "c_1fe814824ecb",
+    "c_b25c4b96f717",
+    "c_fa762326cf22"
+   ],
+   "elapsed_ms": 7,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 625
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_12bee5e662cb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 10.9318,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.4085,
+     "text": "eful to Nal Kalchbrenner and Stephan Gouws for their fruitful\ncomments, corrections and inspiration.\n[1] Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint\narXiv:1607.06450, 2016.\n[2] Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translati",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_49204aef859f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.2803,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.2628,
+     "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv preprint\narXiv:1308.0850, 2013. [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for im-\nage recognition. ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_980f1e7a23c8",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.3517,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.1637,
+     "text": "ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeling. arXiv preprint arXiv:1602.02410, 2016. [16] Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural\nInformation Processing",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_1fe814824ecb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.0171,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.1597,
+     "text": "on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.\narXiv preprint\narXiv:1703.10722, 2017. [22] Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen\nZhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arX",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_fbb60938fbc9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 4.7369,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0459,
+     "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder an",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_0de5e80a1658",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 6.4418,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0074,
+     "text": "to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].\nRecurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstat",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 0.3891,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0073,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_b25c4b96f717",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 0.3742,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0007,
+     "text": "te of the art. In the former task our best\nmodel outperforms even all previously reported ensembles.\nWe are excited about the future of attention-based models and plan to apply them to other tasks. We\nplan to extend the Transformer to problems involving input and output modalities other than text an",
+     "page": 10
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划（ReAct 复盘）",
+   "summary": "模型查看 1 条工具结果后追加 2 次工具调用",
+   "payload": {
+    "source": "react",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "arxiv_search",
+      "arguments": {
+       "query": "Transformer architecture follow-up improvements attention mechanism",
+       "max_results": 10
+      }
+     },
+     {
+      "name": "arxiv_search",
+      "arguments": {
+       "query": "Transformer variants BERT GPT pre-training language model",
+       "max_results": 10
+      }
+     }
+    ],
+    "steps": []
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r2-arxiv_search-1",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "args": {
+    "query": "Transformer architecture follow-up improvements attention mechanism",
+    "max_results": 10
+   },
+   "decision": "model",
+   "call_id": "call_o4ign8fbcona9b07ngofy9ee"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r2-arxiv_search-1",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "ok": true,
+   "summary": "10 篇 · 来源 live",
+   "refs": [],
+   "elapsed_ms": 1091,
+   "payload": {
+    "result": {
+     "ok": true,
+     "source": "live",
+     "entries": [
+      {
+       "arxiv_id": "2612.41456v1",
+       "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+       "published": "2026-12-24",
+       "abstract": "Answering spatial questions about a video stream requires understanding its geometry, and recovering depth and camera pose makes this understanding explicit. Yet 3D reconstruction models only recover geometry without reasoning, whereas multimodal large language models (MLLMs) output no or only partial geometry, or rely on a separate 3D module. We present Uspace, a native MLLM that unifies streamin"
+      },
+      {
+       "arxiv_id": "2612.41455v1",
+       "title": "WorldShop: Training-Free Scene Editing for Interactive World Models",
+       "published": "2026-12-24",
+       "abstract": "Autoregressive world models turn a single reference image into an explorable environment, generating unseen content chunk by chunk as the user navigates. However, while these models allow users to control how a world is explored, revising content that has already been generated remains challenging. Existing approaches either require specialized training or rely on offline editing pipelines that di"
+      },
+      {
+       "arxiv_id": "2612.41453v1",
+       "title": "StreamFork: Ultra-Fast Parallel Streaming Video Reasoning",
+       "published": "2026-12-24",
+       "abstract": "Streaming video assistants decide at every update whether to stay silent, record or reply, but replies are rare, so their cost is dominated by waiting. Common proactive designs call the answer generator for each waiting decision, and separate monitors for concurrent requests re-encode the same frames. We present StreamFork, a dual-system framework for parallel streaming video reasoning. A lightwei"
+      },
+      {
+       "arxiv_id": "2612.41450v1",
+       "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+       "published": "2026-12-24",
+       "abstract": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? "
+      },
+      {
+       "arxiv_id": "2612.41448v1",
+       "title": "Motion World Models for Robot Control",
+       "published": "2026-12-24",
+       "abstract": "We introduce Motion World Models (MWMs), a framework for language-conditioned robot control that jointly predicts future RGB frames, dense pixel motion, and relative depth with RGB-only visual conditioning. MWMs adapt a pretrained image-text-to-video diffusion model into a Motion Dreamer. Given the current RGB observation and a language instruction, the Motion Dreamer predicts a video using view t"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r2-arxiv_search-2",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "args": {
+    "query": "Transformer variants BERT GPT pre-training language model",
+    "max_results": 10
+   },
+   "decision": "model",
+   "call_id": "call_6k42zj9xp8qgkdsaqnmeg5ni"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r2-arxiv_search-2",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "ok": true,
+   "summary": "10 篇 · 来源 live",
+   "refs": [],
+   "elapsed_ms": 1424,
+   "payload": {
+    "result": {
+     "ok": true,
+     "source": "live",
+     "entries": [
+      {
+       "arxiv_id": "2612.41457v1",
+       "title": "Rethinking Scene Graphs in the Foundation Model Era: From Visual Relations to World-State Abstractions",
+       "published": "2026-12-24",
+       "abstract": "Scene graphs were introduced to describe the objects in an image and the relations between them. Researchers have since extended them to environments observed from many viewpoints, to scenes that change over time, and to states over which embodied agents plan and act. Multimodal foundation models are trained to answer questions about objects, their attributes, and their relations without explicit "
+      },
+      {
+       "arxiv_id": "2612.41456v1",
+       "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+       "published": "2026-12-24",
+       "abstract": "Answering spatial questions about a video stream requires understanding its geometry, and recovering depth and camera pose makes this understanding explicit. Yet 3D reconstruction models only recover geometry without reasoning, whereas multimodal large language models (MLLMs) output no or only partial geometry, or rely on a separate 3D module. We present Uspace, a native MLLM that unifies streamin"
+      },
+      {
+       "arxiv_id": "2612.41455v1",
+       "title": "WorldShop: Training-Free Scene Editing for Interactive World Models",
+       "published": "2026-12-24",
+       "abstract": "Autoregressive world models turn a single reference image into an explorable environment, generating unseen content chunk by chunk as the user navigates. However, while these models allow users to control how a world is explored, revising content that has already been generated remains challenging. Existing approaches either require specialized training or rely on offline editing pipelines that di"
+      },
+      {
+       "arxiv_id": "2612.41454v1",
+       "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+       "published": "2026-12-24",
+       "abstract": "Comparisons between vision-language-action models (VLAs) and world action models (WAMs) usually conflate differences in pretrained backbones, action experts, and training data. We present a controlled comparison built on two pretrained backbones of comparable scale: Qwen3-VL-8B, and Wan2.2-TI2V-5B with its frozen 5.7B UMT5-XXL text encoder. We pair each backbone with an independently trained 638M-"
+      },
+      {
+       "arxiv_id": "2612.41452v1",
+       "title": "Spherical reduction of five-dimensional torsionless Chern-Simons gravity: eternal and evaporating BTZ black holes",
+       "published": "2026-12-24",
+       "abstract": "We perform a dimensional reduction of five-dimensional $SO(4,2)$ Chern-Simons theory of gravity in the torsionless (Riemannian) sector over the 3-sphere and obtain an effective two-dimensional dilaton gravity theory. We derive the reduced field equations and show that they have two vacuum branches, one containing the static two-dimensional BTZ black hole family and the other admitting nonstatic so"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划（ReAct 复盘）",
+   "summary": "模型查看 2 条工具结果后追加 2 次工具调用",
+   "payload": {
+    "source": "react",
+    "thought": "刚才的 arXiv 检索返回的是最新论文，与 Transformer 后续工作不相关。我换用更精确的关键词重新检索。",
+    "tool_calls": [
+     {
+      "name": "arxiv_search",
+      "arguments": {
+       "query": "Transformer attention is all you need",
+       "max_results": 15
+      }
+     },
+     {
+      "name": "arxiv_search",
+      "arguments": {
+       "query": "BERT GPT Transformer pre-training",
+       "max_results": 15
+      }
+     }
+    ],
+    "steps": []
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r3-arxiv_search-1",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "args": {
+    "query": "Transformer attention is all you need",
+    "max_results": 15
+   },
+   "decision": "model",
+   "call_id": "call_446n92gon1hsp6mur2086fy2"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r3-arxiv_search-1",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "ok": true,
+   "summary": "15 篇 · 来源 live",
+   "refs": [],
+   "elapsed_ms": 1304,
+   "payload": {
+    "result": {
+     "ok": true,
+     "source": "live",
+     "entries": [
+      {
+       "arxiv_id": "2612.41457v1",
+       "title": "Rethinking Scene Graphs in the Foundation Model Era: From Visual Relations to World-State Abstractions",
+       "published": "2026-12-24",
+       "abstract": "Scene graphs were introduced to describe the objects in an image and the relations between them. Researchers have since extended them to environments observed from many viewpoints, to scenes that change over time, and to states over which embodied agents plan and act. Multimodal foundation models are trained to answer questions about objects, their attributes, and their relations without explicit "
+      },
+      {
+       "arxiv_id": "2612.41454v1",
+       "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+       "published": "2026-12-24",
+       "abstract": "Comparisons between vision-language-action models (VLAs) and world action models (WAMs) usually conflate differences in pretrained backbones, action experts, and training data. We present a controlled comparison built on two pretrained backbones of comparable scale: Qwen3-VL-8B, and Wan2.2-TI2V-5B with its frozen 5.7B UMT5-XXL text encoder. We pair each backbone with an independently trained 638M-"
+      },
+      {
+       "arxiv_id": "2612.41453v1",
+       "title": "StreamFork: Ultra-Fast Parallel Streaming Video Reasoning",
+       "published": "2026-12-24",
+       "abstract": "Streaming video assistants decide at every update whether to stay silent, record or reply, but replies are rare, so their cost is dominated by waiting. Common proactive designs call the answer generator for each waiting decision, and separate monitors for concurrent requests re-encode the same frames. We present StreamFork, a dual-system framework for parallel streaming video reasoning. A lightwei"
+      },
+      {
+       "arxiv_id": "2612.41450v1",
+       "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+       "published": "2026-12-24",
+       "abstract": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? "
+      },
+      {
+       "arxiv_id": "2612.41448v1",
+       "title": "Motion World Models for Robot Control",
+       "published": "2026-12-24",
+       "abstract": "We introduce Motion World Models (MWMs), a framework for language-conditioned robot control that jointly predicts future RGB frames, dense pixel motion, and relative depth with RGB-only visual conditioning. MWMs adapt a pretrained image-text-to-video diffusion model into a Motion Dreamer. Given the current RGB observation and a language instruction, the Motion Dreamer predicts a video using view t"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r3-arxiv_search-2",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "args": {
+    "query": "BERT GPT Transformer pre-training",
+    "max_results": 15
+   },
+   "decision": "model",
+   "call_id": "call_hkoijgcyb406otqch6kkfztb"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r3-arxiv_search-2",
+   "tool": "arxiv_search",
+   "agent": "reader",
+   "ok": true,
+   "summary": "15 篇 · 来源 live",
+   "refs": [],
+   "elapsed_ms": 1161,
+   "payload": {
+    "result": {
+     "ok": true,
+     "source": "live",
+     "entries": [
+      {
+       "arxiv_id": "2612.41450v1",
+       "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+       "published": "2026-12-24",
+       "abstract": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? "
+      },
+      {
+       "arxiv_id": "2612.41448v1",
+       "title": "Motion World Models for Robot Control",
+       "published": "2026-12-24",
+       "abstract": "We introduce Motion World Models (MWMs), a framework for language-conditioned robot control that jointly predicts future RGB frames, dense pixel motion, and relative depth with RGB-only visual conditioning. MWMs adapt a pretrained image-text-to-video diffusion model into a Motion Dreamer. Given the current RGB observation and a language instruction, the Motion Dreamer predicts a video using view t"
+      },
+      {
+       "arxiv_id": "2612.41437v1",
+       "title": "RUA-R1: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents",
+       "published": "2026-12-24",
+       "abstract": "Recent advances in robot-use agents (RUAs) show that vision-language models can learn manipulation via online reinforcement learning (RL) without costly teacher demonstrations. Yet scaling tasks within a single simulator still shares one physical model; training across simulators introduces variations in appearance, dynamics, and embodiment that complicate exploration and training, but can improve"
+      },
+      {
+       "arxiv_id": "2612.41432v1",
+       "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+       "published": "2026-12-24",
+       "abstract": "Large language models (LLMs) can explain an algorithm far better than they can execute it themselves in text. Instead, we ask the LLM to write a single step of the algorithm into the weights of a block, and a looped transformer repeats the block as many times as the input needs. We call this looped weight-space programming. On Maze-Hard, a written transformer with 20K weights solves 100% of the te"
+      },
+      {
+       "arxiv_id": "2612.41427v1",
+       "title": "Eikonals, Saddles and Observables",
+       "published": "2026-12-24",
+       "abstract": "We revisit the subject of eikonal exponentiation. We show that the exponentiation achieved using worldline quantum field theory (WQFT) rules has a subtle point. The Fourier transform of the scattering amplitude cannot simply be written as the exponentiation of the eikonal phase computed according to WQFT rules which naturally introduce a dependence on the averaged momentum of a given scattering pa"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "delta",
+   "text": "【未找到依据】检索到的论文原文片段仅包含Transformer架构的原始提出内容、实验结果、参考文献列表与未来研究计划，未提及该架构后续在arXiv上的相关后续工作。\n相关新论文（来自arXiv检索）：\n本次检索「Transformer architecture follow-up improvements attention mechanism」「Transformer variants BERT GPT pre-training language model」返回的2026年arXiv论文包括：\n1. One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction（2026-12-24，arXiv:2612.41456v1），面向视频流空间推理与3D重建任务[工具检索结果]\n2. WorldShop: Training-Free Scene Editing for Interactive World Models（2026-12-24，arXiv:2612.41455v1），面向交互式世界模型的免训练场景编辑[工具检索结果]\n3. StreamFork: Ultra-Fast Parallel Streaming Video Reasoning（2026-12-24，arXiv:2612.41453v1），面向流式视频推理的超快速并行方案[工具检索结果]\n4. RSIBench: Can AI Agents Improve Their Own Harnesses?（2026-12-24，arXiv:2612.41450v1），面向AI智能体递归自我改进的基准测试[工具检索结果]\n5. Motion World Models for Robot Control（2026-12-24，arXiv:2612.41448v1），面向机器人控制的运动世界模型框架[工具检索结果]\n上述检索结果未明确标注与Transformer架构的直接继承或改进关系，也未检索到BERT、GPT等经典Transformer变体的相关条目。\n未能回答的部分：\n文档未明确说明：这篇论文提出的Transformer架构后续在arXiv上的具体后续工作列表、各后续工作与原架构的改进关联。"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "证据不足拒答 · 已附最近证据供人工判断",
+   "payload": {
+    "mode": "refusal",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_12bee5e662cb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 10.9318,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.4085,
+     "text": "eful to Nal Kalchbrenner and Stephan Gouws for their fruitful\ncomments, corrections and inspiration.\n[1] Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint\narXiv:1607.06450, 2016.\n[2] Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translati",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_49204aef859f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.2803,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.2628,
+     "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv preprint\narXiv:1308.0850, 2013. [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for im-\nage recognition. ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_980f1e7a23c8",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.3517,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.1637,
+     "text": "ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeling. arXiv preprint arXiv:1602.02410, 2016. [16] Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural\nInformation Processing",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_1fe814824ecb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.0171,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.1597,
+     "text": "on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.\narXiv preprint\narXiv:1703.10722, 2017. [22] Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen\nZhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arX",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_fbb60938fbc9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 4.7369,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0459,
+     "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder an",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_0de5e80a1658",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 6.4418,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0074,
+     "text": "to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].\nRecurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstat",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 0.3891,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0073,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_b25c4b96f717",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 0.3742,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": 0.0007,
+     "text": "te of the art. In the former task our best\nmodel outperforms even all previously reported ensembles.\nWe are excited about the future of attention-based models and plan to apply them to other tasks. We\nplan to extend the Transformer to problems involving input and output modalities other than text an",
+     "page": 10
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "【未找到依据】检索到的论文原文片段仅包含Transformer架构的原始提出内容、实验结果、参考文献列表与未来研究计划，未提及该架构后续在arXiv上的相关后续工作。\n相关新论文（来自arXiv检索）：\n本次检索「Transformer architecture follow-up improvements attention mechanism」「Transformer variants BERT GPT pre-training language model」返回的2026年arXiv论文包括：\n1. One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction（2026-12-24，arXiv:2612.41456v1），面向视频流空间推理与3D重建任务[工具检索结果]\n2. WorldShop: Training-Free Scene Editing for Interactive World Models（2026-12-24，arXiv:2612.41455v1），面向交互式世界模型的免训练场景编辑[工具检索结果]\n3. StreamFork: Ultra-Fast Parallel Streaming Video Reasoning（2026-12-24，arXiv:2612.41453v1），面向流式视频推理的超快速并行方案[工具检索结果]\n4. RSIBench: Can AI Agents Improve Their Own Harnesses?（2026-12-24，arXiv:2612.41450v1），面向AI智能体递归自我改进的基准测试[工具检索结果]\n5. Motion World Models for Robot Control（2026-12-24，arXiv:2612.41448v1），面向机器人控制的运动世界模型框架[工具检索结果]\n上述检索结果未明确标注与Transformer架构的直接继承或改进关系，也未检索到BERT、GPT等经典Transformer变体的相关条目。\n未能回答的部分：\n文档未明确说明：这篇论文提出的Transformer架构后续在arXiv上的具体后续工作列表、各后续工作与原架构的改进关联。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p10 · §Conclusion · eful to Nal Kalchbrenner and Stephan Gouws for their fruitful\ncomments, corrections and inspiration.\n[1] Jimmy Lei Ba, Jamie Ryan Kiros, and…\n> 2. [E2] p10 · §Conclusion · lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neu…\n> 3. [E3] p10 · §Conclusion · ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeli…",
+  "claims": [],
+  "mode": "refusal",
+  "guardrails": [
+   "no_citation_found",
+   "react_aspect_backfill",
+   "react_refine:2",
+   "react_refine:3"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+       "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我先确认这篇论文的标题与元信息，再用它的核心架构术语去 arXiv 检索后续工作。",
+     "tool_calls": [
+      {
+       "name": "get_meta",
+       "arguments": {
+        "paper_id": "p_5e84333e8e1d"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·get_meta",
+    "summary": "reader 调用成功 · 0ms",
+    "payload": {
+     "tool": "get_meta",
+     "agent": "reader"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "这篇论文提出的架构后来在 arXiv 上有哪些后续工… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 625
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划（ReAct 复盘）",
+    "summary": "模型查看 1 条工具结果后追加 2 次工具调用",
+    "payload": {
+     "source": "react",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "arxiv_search",
+       "arguments": {
+        "query": "Transformer architecture follow-up improvements attention mechanism",
+        "max_results": 10
+       }
+      },
+      {
+       "name": "arxiv_search",
+       "arguments": {
+        "query": "Transformer variants BERT GPT pre-training language model",
+        "max_results": 10
+       }
+      }
+     ],
+     "steps": []
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·arxiv_search",
+    "summary": "reader 调用成功 · 1091ms",
+    "payload": {
+     "tool": "arxiv_search",
+     "agent": "reader"
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·arxiv_search",
+    "summary": "reader 调用成功 · 1424ms",
+    "payload": {
+     "tool": "arxiv_search",
+     "agent": "reader"
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划（ReAct 复盘）",
+    "summary": "模型查看 2 条工具结果后追加 2 次工具调用",
+    "payload": {
+     "source": "react",
+     "thought": "刚才的 arXiv 检索返回的是最新论文，与 Transformer 后续工作不相关。我换用更精确的关键词重新检索。",
+     "tool_calls": [
+      {
+       "name": "arxiv_search",
+       "arguments": {
+        "query": "Transformer attention is all you need",
+        "max_results": 15
+       }
+      },
+      {
+       "name": "arxiv_search",
+       "arguments": {
+        "query": "BERT GPT Transformer pre-training",
+        "max_results": 15
+       }
+      }
+     ],
+     "steps": []
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·arxiv_search",
+    "summary": "reader 调用成功 · 1304ms",
+    "payload": {
+     "tool": "arxiv_search",
+     "agent": "reader"
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·arxiv_search",
+    "summary": "reader 调用成功 · 1161ms",
+    "payload": {
+     "tool": "arxiv_search",
+     "agent": "reader"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "证据不足拒答 · 已附最近证据供人工判断",
+    "payload": {
+     "mode": "refusal",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 24.4,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_12bee5e662cb",
+    "block_ids": [
+     "b105",
+     "b107"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_49204aef859f",
+    "block_ids": [
+     "b108"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_980f1e7a23c8",
+    "block_ids": [
+     "b108"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_1fe814824ecb",
+    "block_ids": [
+     "b108",
+     "b109"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1993,
+     0.0896,
+     0.799,
+     0.1427
+    ],
+    "chunk_id": "c_fbb60938fbc9",
+    "block_ids": [
+     "b10",
+     "b12"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_0de5e80a1658",
+    "block_ids": [
+     "b14",
+     "b15"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_91f5d53592b9",
+    "block_ids": [
+     "b15",
+     "b16",
+     "b17"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_b25c4b96f717",
+    "block_ids": [
+     "b102",
+     "b103",
+     "b104",
+     "b105"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "c70ff9308c2b40ec95c76193621ae5b6:1",
+  "conversation_id": "c70ff9308c2b40ec95c76193621ae5b6"
+ },
+ "elapsed_s": 24.4
+}

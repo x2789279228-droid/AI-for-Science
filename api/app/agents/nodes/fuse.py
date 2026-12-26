@@ -84,6 +84,22 @@ def fuse_node(state: AgentState, config=None) -> dict:
                     _seen_f.add(cid)
                     # 优先用融合后同块（aspects 已多面归并），不在 top-20 时回退原始块
                     floor.append(fused_by_cid.get(cid) or best)
+            # 修复四轮：同一面下规划出多步子查询时（强制 reader / 单面复合题——两步的
+            # aspect 都是原问题），按面保底只剩一组；第二步子查询（top_k 常只有 1~2）的
+            # 命中被第一步整组挤出证据包，模型只能如实答「证据未提及」（真跑：BERT 的
+            # SST-2 + 参数量两问，参数量一步的命中没进包 → 判 partial）。每个规划步的
+            # 最优命中同样先进包，chunk 去重。
+            by_step: dict[str, list[dict]] = {}
+            for h in results:
+                sid = h.get("step_id") or ""
+                if sid:
+                    by_step.setdefault(sid, []).append(h)
+            for step_hits in by_step.values():
+                best = _group_best(step_hits)
+                cid = best.get("chunk_id")
+                if cid and cid not in _seen_f:
+                    _seen_f.add(cid)
+                    floor.append(fused_by_cid.get(cid) or best)
         if floor:
             seen_cids = {g.get("chunk_id") for g in floor}
             merged = list(floor)

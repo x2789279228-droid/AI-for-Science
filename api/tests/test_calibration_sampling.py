@@ -116,3 +116,32 @@ def test_cross_family_pairs():
 
 def test_load_annotator2_missing(tmp_path):
     assert ek.load_annotator2(tmp_path) == ({}, {})
+
+
+# ---------------------------------------------------------------- activation / 标注表
+
+def test_write_activation_never_opens_gate_without_human_labels(tmp_path, monkeypatch):
+    """--write-activation 把判定落盘；无人工标注时 judge_in_gates 必须是 False
+    （模型预标不构成授权）——写了文件不等于开了门禁。--write-sheet 出并排标注表。"""
+    import csv
+    import json
+
+    calib = tmp_path / "calib"
+    calib.mkdir()
+    (calib / "key.json").write_text(json.dumps(
+        {"keys": [{"id": "c001", "type": "claim", "pipeline_status": "supported"}]}), encoding="utf-8")
+    (calib / "prelabels.json").write_text(json.dumps(
+        {"prelabels": [{"id": "c001", "label": "supported"}]}), encoding="utf-8")
+    (calib / "labels.csv").write_text("id,human_label,notes,annotator,annotated_at,label_source\n",
+                                      encoding="utf-8")
+    (calib / "items.csv").write_text("id,type,tag,question,text,evidence\nc001,claim,gen,q,t,e\n",
+                                     encoding="utf-8-sig")
+    monkeypatch.setattr(sys, "argv", ["eval_kappa.py", "--calib", str(calib),
+                                      "--write-activation", "--write-sheet"])
+    assert ek.main() == 0
+    act = json.loads((calib / "activation.json").read_text(encoding="utf-8"))
+    assert act["judge_in_gates"] is False and act["n_human"] == 0 and act["annotators"] == 0
+    with (calib / "labeling_sheet.csv").open(encoding="utf-8-sig") as f:
+        sheet = list(csv.DictReader(f))
+    assert len(sheet) == 1 and sheet[0]["text"] == "t"
+    assert sheet[0]["label_options"] == "supported / partial / unsupported"

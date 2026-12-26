@@ -31,6 +31,9 @@ class WritingBody(BaseModel):
     idea: str
     paper_ids: list[str] = Field(max_length=64)   # 与问答同上限：每篇都会触发检索与 LLM 调用
     sections: list[str] | None = None
+    # V6 只增字段：全篇目标字数（可选）——按节均摊进起草提示词，评测篇幅线用；
+    # 不传时行为与旧版一致（前端不必感知）
+    target_words: int | None = Field(default=None, ge=100, le=20000)
 
 
 @router.post("/writing")
@@ -85,7 +88,8 @@ def writing_plan_route(body: WritingBody):
     if not body.paper_ids:
         raise HTTPException(400, "paper_ids 为空（框架必须基于库内证据）")
     out = copilot_agent.writing_plan(body.idea.strip(), body.paper_ids,
-                                     sections=body.sections)
+                                     sections=body.sections,
+                                     target_words=body.target_words)
     draft_id = db.new_id("wd_")
     with db.tx() as c:
         c.execute("INSERT INTO writing_drafts(id,idea,paper_ids,outline,sections,"
@@ -95,7 +99,8 @@ def writing_plan_route(body: WritingBody):
                   (draft_id, body.idea[:300], json.dumps(body.paper_ids),
                    json.dumps({"idea": body.idea[:300],
                                "sections": [s["title"] for s in out["sections"]],
-                               "perspectives": out["perspectives"]}),
+                               "perspectives": out["perspectives"],
+                               "target_words": body.target_words}),
                    json.dumps(out["sections"]), "[]", json.dumps(out["guardrails"]),
                    "planned", json.dumps([{"title": s["title"], "status": "pending",
                                             "questions": s.get("questions") or [],
@@ -201,6 +206,12 @@ def _run_writing_sse(draft_row, *, resume: bool):
                              else json.loads(draft_row["sections"] or "[]"))
             idea = draft_row["idea"]
             paper_ids = json.loads(draft_row["paper_ids"] or "[]")
+            # 篇幅目标从计划 outline 带回（plan 时落库；旧行无该键 → None，行为不变）
+            try:
+                target_words = (json.loads(draft_row["outline"] or "{}")
+                                or {}).get("target_words")
+            except (ValueError, TypeError):
+                target_words = None
             drafted_prev = json.loads(draft_row["claims_json"] or "{}")
             prior: dict = {}
             done_titles: set[str] = set()
@@ -239,7 +250,7 @@ def _run_writing_sse(draft_row, *, resume: bool):
                 idea, paper_ids, plan_sections, progress=prog,
                 done_titles=done_titles, claims_by_section=prior,
                 guardrails_all=guard_prev, draft_id=draft_id,
-                on_section=on_section)
+                on_section=on_section, target_words=target_words)
             if out.get("error"):
                 with db.tx() as c:
                     c.execute("UPDATE writing_drafts SET status='partial', updated_at=?"

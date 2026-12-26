@@ -1,0 +1,791 @@
+{
+ "task": "t26",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+      "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "这篇论文提出的架构后来在 arXiv 上有哪些后续工… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+    "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下 → 10 块",
+   "refs": [
+    "c_4b18ece8da05",
+    "c_12bee5e662cb",
+    "c_0de5e80a1658",
+    "c_1fe814824ecb",
+    "c_fa762326cf22",
+    "c_980f1e7a23c8",
+    "c_49204aef859f",
+    "c_fbb60938fbc9",
+    "c_7a353c60708b",
+    "c_fa91b802aed0"
+   ],
+   "elapsed_ms": 26,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_4b18ece8da05",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Multi-Head Attention",
+     "score": 11.3054,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_12bee5e662cb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 10.9318,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "eful to Nal Kalchbrenner and Stephan Gouws for their fruitful\ncomments, corrections and inspiration.\n[1] Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint\narXiv:1607.06450, 2016.\n[2] Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translati",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_0de5e80a1658",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 6.4418,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].\nRecurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstat",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_1fe814824ecb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.0171,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.\narXiv preprint\narXiv:1703.10722, 2017. [22] Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen\nZhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arX",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_fa762326cf22",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Attention",
+     "score": 5.9218,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "[图 1 · p2 · §Attention] Figure 1: The Transformer - model architecture.\n图说明（模型生成）：[架构图] Transformer模型架构示意图，展示编码器-解码器结构，含嵌入、位置编码、多头注意力、前馈网络、残差归一化及输出层的数据流。",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_980f1e7a23c8",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.3517,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeling. arXiv preprint arXiv:1602.02410, 2016. [16] Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural\nInformation Processing",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_49204aef859f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.2803,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv preprint\narXiv:1308.0850, 2013. [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for im-\nage recognition. ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_fbb60938fbc9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 4.7369,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder an",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_4b18ece8da05",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Multi-Head Attention",
+     "score": 11.3054,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_12bee5e662cb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 10.9318,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "eful to Nal Kalchbrenner and Stephan Gouws for their fruitful\ncomments, corrections and inspiration.\n[1] Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint\narXiv:1607.06450, 2016.\n[2] Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translati",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_0de5e80a1658",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 6.4418,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].\nRecurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstat",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_1fe814824ecb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.0171,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "on. In ICLR, 2015. [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks.\narXiv preprint\narXiv:1703.10722, 2017. [22] Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen\nZhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arX",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_fa762326cf22",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Attention",
+     "score": 5.9218,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "[图 1 · p2 · §Attention] Figure 1: The Transformer - model architecture.\n图说明（模型生成）：[架构图] Transformer模型架构示意图，展示编码器-解码器结构，含嵌入、位置编码、多头注意力、前馈网络、残差归一化及输出层的数据流。",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_980f1e7a23c8",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.3517,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "ACL, August 2009. [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu.\nExploring\nthe limits of language modeling. arXiv preprint arXiv:1602.02410, 2016. [16] Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural\nInformation Processing",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_49204aef859f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.2803,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "lu-\ntional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017. [10] Alex Graves.\nGenerating sequences with recurrent neural networks. arXiv preprint\narXiv:1308.0850, 2013. [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for im-\nage recognition. ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_fbb60938fbc9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 4.7369,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspects": [
+      "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+     ],
+     "rerank": null,
+     "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder an",
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。 [E1]\n\narXiv preprint\narXiv:1607.06450, 2016. [E2]\n\narXiv preprint arXiv:1601.06733, 2016. [E2]\n\narXiv preprint\narXiv:1703.10722, 2017. [E4]\n\narXiv preprint\narXiv:1703.03130, 2017. [E4]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 4,
+      "section_path": "Multi-Head Attention",
+      "chunk_id": "c_4b18ece8da05",
+      "quote": "图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+      "match_score": 0.083
+     }
+    ]
+   },
+   {
+    "text": "arXiv preprint\narXiv:1607.06450, 2016.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_12bee5e662cb",
+      "quote": "arXiv preprint\narXiv:1607.06450, 2016.",
+      "match_score": 0.083,
+      "block_id": "b107",
+      "block_bbox": [
+       0.1781,
+       0.774,
+       0.8268,
+       0.9116
+      ]
+     }
+    ]
+   },
+   {
+    "text": "arXiv preprint arXiv:1601.06733, 2016.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_12bee5e662cb",
+      "quote": "arXiv preprint arXiv:1601.06733, 2016.",
+      "match_score": 0.083,
+      "block_id": "b107",
+      "block_bbox": [
+       0.1781,
+       0.774,
+       0.8268,
+       0.9116
+      ]
+     }
+    ]
+   },
+   {
+    "text": "arXiv preprint\narXiv:1703.10722, 2017.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_1fe814824ecb",
+      "quote": "arXiv preprint\narXiv:1703.10722, 2017.",
+      "match_score": 0.083,
+      "block_id": "b108",
+      "block_bbox": [
+       0.1699,
+       0.0556,
+       0.8284,
+       0.9179
+      ]
+     }
+    ]
+   },
+   {
+    "text": "arXiv preprint\narXiv:1703.03130, 2017.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_1fe814824ecb",
+      "quote": "arXiv preprint\narXiv:1703.03130, 2017.",
+      "match_score": 0.083,
+      "block_id": "b108",
+      "block_bbox": [
+       0.1699,
+       0.0556,
+       0.8284,
+       0.9179
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+       "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "这篇论文提出的架构后来在 arXiv 上有哪些后续工… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "aspect": "这篇论文提出的架构后来在 arXiv 上有哪些后续工作？帮我搜一下",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.7,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 4,
+    "section_path": "Multi-Head Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.2402,
+     0.0884,
+     0.7663,
+     0.3068
+    ],
+    "chunk_id": "c_4b18ece8da05",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E2": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_12bee5e662cb",
+    "block_ids": [
+     "b105",
+     "b107"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_0de5e80a1658",
+    "block_ids": [
+     "b14",
+     "b15"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_1fe814824ecb",
+    "block_ids": [
+     "b108",
+     "b109"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 3,
+    "section_path": "Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.3203,
+     0.0909,
+     0.6732,
+     0.4975
+    ],
+    "chunk_id": "c_fa762326cf22",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f1",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_980f1e7a23c8",
+    "block_ids": [
+     "b108"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_49204aef859f",
+    "block_ids": [
+     "b108"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1993,
+     0.0896,
+     0.799,
+     0.1427
+    ],
+    "chunk_id": "c_fbb60938fbc9",
+    "block_ids": [
+     "b10",
+     "b12"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "0edc387919a84ff5a12c0c79bd80e901:1",
+  "conversation_id": "0edc387919a84ff5a12c0c79bd80e901"
+ },
+ "elapsed_s": 1.5
+}

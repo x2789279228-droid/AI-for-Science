@@ -1,0 +1,127 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m2026-12-26 00:38:44.236[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 46ms[0m
+[32m2026-12-26 00:38:49.046[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:38:49.643[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [tune   ] su_a_attn_scale          期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 16.1s
+[32m2026-12-26 00:39:00.325[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:39:03.471[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:39:04.014[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [tune   ] su_a_attn_mask           期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 12.9s
+[32m2026-12-26 00:39:13.226[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:39:16.576[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:39:17.352[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [tune   ] su_a_bert_tasks          期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 9.6s
+[32m2026-12-26 00:39:22.811[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:39:25.371[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:39:25.950[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] su_a_gpu_bleu            期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 9.0s
+[32m2026-12-26 00:39:31.827[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:39:35.587[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:39:36.238[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] su_a_t5                  期望 sufficient  → 实得 partial     ✗ · 缺失面 0/0 · 13.5s
+[32m2026-12-26 00:39:45.332[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:39:48.839[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:39:49.457[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [tune   ] su_a_xlnet               期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 22.2s
+[32m2026-12-26 00:40:07.548[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:40:10.300[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:40:10.882[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] su_a_gpt3_icl            期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 20.1s
+[32m2026-12-26 00:40:27.630[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:40:31.063[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:40:31.573[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] su_a_electra_eff         期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 11.3s
+[32m2026-12-26 00:40:38.960[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:40:41.702[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:40:42.571[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] su_a_longformer_arch     期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 17.3s
+[32m2026-12-26 00:40:56.261[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:41:00.986[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:41:01.523[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] su_a_megatron            期望 sufficient  → 实得 insufficient ✗ · 缺失面 0/0 · 7.8s
+[32m2026-12-26 00:41:04.072[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:41:07.037[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:41:07.624[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [tune   ] pa_tpu_days              期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 8.8s
+[32m2026-12-26 00:41:12.854[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:41:14.995[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:41:15.965[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [tune   ] pa_tpu_gpu               期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 8.4s
+[32m2026-12-26 00:41:21.213[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:41:24.389[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:41:24.927[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [tune   ] pa_tpu_adam              期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 11.6s
+[32m2026-12-26 00:41:32.773[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:41:37.618[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:41:38.200[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_vit_license           期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 15.0s
+[32m2026-12-26 00:41:47.744[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:41:51.145[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:41:51.864[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] pa_vit_pos_license       期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 15.4s
+[32m2026-12-26 00:42:03.110[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 00:42:06.586[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:42:07.170[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_gpt3_price            期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 11.8s
+[32m2026-12-26 00:42:14.916[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:42:17.146[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:42:17.771[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_gpt3_icl_price        期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 17.0s
+[32m2026-12-26 00:42:31.893[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:42:35.427[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:42:36.068[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_longformer_img        期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 8.8s
+[32m2026-12-26 00:42:40.687[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:42:45.042[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:42:45.603[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] pa_longformer_arch_img   期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 23.9s
+[32m2026-12-26 00:43:04.548[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:43:08.273[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:43:09.412[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_electra_bleu          期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 12.2s
+[32m2026-12-26 00:43:16.749[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:43:19.865[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:43:20.573[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_roberta_dl            期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 12.0s
+[32m2026-12-26 00:43:28.720[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:43:33.048[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:43:33.629[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] pa_roberta_changes_dl    期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 24.2s
+[32m2026-12-26 00:43:52.961[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:43:56.892[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:43:58.074[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [tune   ] pa_albert_img            期望 partial     → 实得 partial     ✓ · 缺失面 1/1 · 12.4s
+[32m2026-12-26 00:44:05.342[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:44:09.163[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:09.973[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] pa_bleu_tpu              期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 11.7s
+[32m2026-12-26 00:44:17.056[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:44:18.873[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:20.524[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [tune   ] in_tpu                   期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 5.0s
+[32m2026-12-26 00:44:22.063[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:44:22.067[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:22.723[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [tune   ] in_vit_license           期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 2.6s
+[32m2026-12-26 00:44:24.614[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 00:44:26.445[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:27.032[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [tune   ] in_gpt3_price            期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 4.5s
+[32m2026-12-26 00:44:29.073[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:44:30.854[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:31.402[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [tune   ] in_longformer_img        期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 4.7s
+[32m2026-12-26 00:44:33.783[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:44:35.874[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:36.450[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] in_electra_bleu          期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 5.2s
+[32m2026-12-26 00:44:38.964[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:44:40.844[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:44:41.511[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] in_roberta_dl            期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 4.3s
+
+充分性 30 题（all）：verdict 准确率 0.9（线 0.8：True） · 缺失子问题召回 0.95（线 0.85：True） · 假不充分 0.2（线 0.1：False） · 混淆 {'sufficient→sufficient': 8, 'sufficient→partial': 1, 'sufficient→insufficient': 1, 'partial→partial': 13, 'partial→sufficient': 1, 'insufficient→insufficient': 6} · 单题 p50 11.8s
+  tune    n=20 acc=0.95 recall=1.0 false=0.167 {'sufficient→sufficient': 5, 'sufficient→partial': 1, 'partial→partial': 10, 'insufficient→insufficient': 4}
+  holdout n=10 acc=0.8 recall=0.833 false=0.25 {'sufficient→sufficient': 3, 'sufficient→insufficient': 1, 'partial→partial': 3, 'partial→sufficient': 1, 'insufficient→insufficient': 2}
+已写出 ..\docs\acceptance\vfix-round4-20261225\v3_sufficiency\eval_sufficiency.json

@@ -1,0 +1,70 @@
+{
+ "time": "2026-12-25 23:39:55",
+ "sources": [
+  "ab_probe_questions.json",
+  "goldset_conflicts.json",
+  "goldset_core.json",
+  "goldset_kg.json",
+  "goldset_longdoc.json",
+  "goldset_sufficiency.json",
+  "goldset_temporal.json",
+  "goldset_trace.json"
+ ],
+ "n_questions": 194,
+ "n_misjudged": 0,
+ "misjudged": [],
+ "line": "库内金标题误判数 = 0",
+ "pass": true,
+ "live": {
+  "rows": [
+   {
+    "question": "写一首诗",
+    "mode": "refusal",
+    "llm_calls": 0,
+    "llm_modules": [],
+    "elapsed_s": 0.23,
+    "guardrails": [],
+    "answer_head": "我是 Meridian 文献问答助手，只回答与库内论文相关的问题。\n请先在文献库上传 PDF，然后就该论文内容向我提问。"
+   },
+   {
+    "question": "1+1=?",
+    "mode": "refusal",
+    "llm_calls": 0,
+    "llm_modules": [],
+    "elapsed_s": 0.07,
+    "guardrails": [],
+    "answer_head": "我是 Meridian 文献问答助手，只回答与库内论文相关的问题。\n请先在文献库上传 PDF，然后就该论文内容向我提问。"
+   },
+   {
+    "question": "你好",
+    "mode": "refusal",
+    "llm_calls": 0,
+    "llm_modules": [],
+    "elapsed_s": 0.08,
+    "guardrails": [],
+    "answer_head": "我是 Meridian 文献问答助手，只回答与库内论文相关的问题。\n请先在文献库上传 PDF，然后就该论文内容向我提问。"
+   },
+   {
+    "question": "讲个笑话",
+    "mode": "refusal",
+    "llm_calls": 0,
+    "llm_modules": [],
+    "elapsed_s": 0.08,
+    "guardrails": [],
+    "answer_head": "我是 Meridian 文献问答助手，只回答与库内论文相关的问题。\n请先在文献库上传 PDF，然后就该论文内容向我提问。"
+   },
+   {
+    "question": "今天星期几",
+    "mode": "refusal",
+    "llm_calls": 0,
+    "llm_modules": [],
+    "elapsed_s": 0.06,
+    "guardrails": [],
+    "answer_head": "我是 Meridian 文献问答助手，只回答与库内论文相关的问题。\n请先在文献库上传 PDF，然后就该论文内容向我提问。"
+   }
+  ],
+  "max_elapsed_s": 0.23,
+  "line": "全部 refusal、0 次 LLM、≤2s",
+  "pass": true
+ }
+}

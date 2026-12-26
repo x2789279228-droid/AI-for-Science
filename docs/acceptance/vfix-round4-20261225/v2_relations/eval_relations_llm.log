@@ -1,0 +1,11 @@
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+LLM 审计落库失败（不影响本次调用）: OperationalError: no such table: qa_logs
+已写 ..\docs\acceptance\vfix-round4-20261225\v2_relations\eval_relations_llm.json
+金标 48 对 · label_source=模型标注（非人工）。contradicts/replicates/non…
+[规则/supports   ] P 1.0 · R 0.714 · F1 0.833 (gold 7 / pred 5)
+[规则/extends    ] P 1.0 · R 1.0 · F1 1.0 (gold 5 / pred 5)
+[规则/contradicts] P 0.917 · R 0.917 · F1 0.917 (gold 12 / pred 12)
+[规则/replicates ] P 1.0 · R 0.4 · F1 0.571 (gold 5 / pred 2)
+[规则/none       ] P 0.792 · R 1.0 · F1 0.884 (gold 19 / pred 24)
+[规则/整体] macro-F1 0.841 · accuracy 0.875 · 0.01s
+[LLM 档] gate_on=True · 候选(规则None) 24 · LLM 判定 24 · macro-F1 0.886 · accuracy 0.875

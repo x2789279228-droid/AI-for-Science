@@ -6,7 +6,7 @@
 import type { CanvasLayoutOpts } from "./useGraphCanvas";
 import type { FullGraph, GraphEdgeW, GraphNode, KgEdge, KgEntityType, KgNode, KgPayload } from "@/lib/api";
 
-export type GraphMode = "citation" | "kg";
+export type GraphMode = "citation" | "kg" | "claims";
 
 export const KG_TYPE_LABEL: Record<KgEntityType, string> = {
   method: "方法", model: "模型", dataset: "数据集", task: "任务", metric: "指标", other: "其他",

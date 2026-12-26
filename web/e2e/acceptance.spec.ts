@@ -565,6 +565,10 @@ import { resolve as resolvePath } from "path";
  *  借跑 e2e 之名把线上库迁到新结构，而正在运行的 API 还是旧代码。 */
 const MEM_API_DIR = resolvePath(import.meta.dirname, "../../api");
 
+/** 种子脚本的解释器：默认后端工程目录里的 venv（主仓库布局）；worktree 里没有 api/.venv 时用
+ *  E2E_PYTHON 指定。种子要写进被测后端正在用的那个库——SCHOLAR_DATA_DIR 随 Playwright 进程环境传下去。 */
+const MEM_PYTHON = process.env.E2E_PYTHON ?? resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe");
+
 /** LibreOffice 等自带 python 的宿主会向自身进程注入 PYTHONHOME/PYTHONPATH——
  *  继承给 venv 子进程会加载错版本 stdlib（20261219-194736 实证：seed import json 崩）。
  *  spawnSync 一律剥离这两个变量。 */
@@ -601,7 +605,7 @@ ev = store.add_event("experiment_result", "对抗攻击实验显示端到端种�
 graph.link_event(ev["id"], user_id="local")
 print(json.dumps({"conv": conv}))
 `;
-  const out = spawnSync(resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe"),
+  const out = spawnSync(MEM_PYTHON,
     ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000,
       env: cleanPythonEnv() });
   const line = (out.stdout || "").trim().split("\n").pop() || "{}";
@@ -625,7 +629,7 @@ with db.tx() as c:
             c.execute("DELETE FROM memory_edges WHERE src=? OR dst=?", (i, i))
         c.execute("DELETE FROM memory_events WHERE content LIKE ?", (like,))
 `;
-  const out = spawnSync(resolvePath(MEM_API_DIR, ".venv/Scripts/python.exe"),
+  const out = spawnSync(MEM_PYTHON,
     ["-c", script], { cwd: MEM_API_DIR, encoding: "utf8", timeout: 60_000,
       env: cleanPythonEnv() });
   if (out.status !== 0) throw new Error(`清理记忆种子失败：${out.stderr?.slice(0, 300)}`);

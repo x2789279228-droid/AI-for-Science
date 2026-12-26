@@ -1,0 +1,1315 @@
+{
+ "summary": {
+  "arm": "prompt=new v2=1",
+  "questions": 84,
+  "trigger_rate": 0.024,
+  "claims_ms_p50": 3586.0,
+  "n_claims": 426,
+  "n_support": 491,
+  "n_no_support": 40,
+  "n_multi": 74,
+  "n_multi_distinct_quotes": 59,
+  "n_resid_claims": 4,
+  "multi_distinct_quote_share": 0.797,
+  "resid_support_rows": 4,
+  "align": {
+   "align_residual": 4
+  }
+ },
+ "questions": [
+  {
+   "question": "How many GPUs were the base models trained on?",
+   "ms": 2313,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How long did the big model train for?",
+   "ms": 2452,
+   "n_claims": 4,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What BLEU score did the big model achieve on EN-DE?",
+   "ms": 2282,
+   "n_claims": 1,
+   "n_support": 3,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What attention mechanism computes in constant memory?",
+   "ms": 5530,
+   "n_claims": 6,
+   "n_support": 3,
+   "n_no_support": 3,
+   "no_support": [
+    "检索到的所有片段均无法回答用户提出的问题。",
+    "建议使用“constant memory”“memory complexity”等关键词重新检索，或指定具体论文以获取相关信息。",
+    "当前检索结果中未找到与用户问题直接相关的明确表述。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Which optimizer was used?",
+   "ms": 3750,
+   "n_claims": 7,
+   "n_support": 7,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {
+    "align_residual": 3
+   },
+   "n_resid_claims": 3,
+   "trigger": true,
+   "resid": [
+    {
+     "text": "The Adam optimizer was configured with β₁ = 0.9.",
+     "support": [
+      {
+       "eid": "E1",
+       "cov": 0.8,
+       "quote": "with β₁ = 0.9"
+      }
+     ]
+    },
+    {
+     "text": "The Adam optimizer was configured with β₂ = 0.98.",
+     "support": [
+      {
+       "eid": "E1",
+       "cov": 0.714,
+       "quote": "β₂ = 0.98"
+      }
+     ]
+    },
+    {
+     "text": "The Adam optimizer was configured with ε = 10⁻⁹.",
+     "support": [
+      {
+       "eid": "E1",
+       "cov": 0.667,
+       "quote": "and ε = 10⁻⁹"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question": "What learning rate schedule was applied?",
+   "ms": 4063,
+   "n_claims": 4,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What is the dropout applied to the sum of embeddings?",
+   "ms": 2625,
+   "n_claims": 3,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How many encoder and decoder layers?",
+   "ms": 6000,
+   "n_claims": 14,
+   "n_support": 14,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What is the model dimension d_model?",
+   "ms": 1954,
+   "n_claims": 2,
+   "n_support": 1,
+   "n_no_support": 1,
+   "no_support": [
+    "The document does not explicitly state other relevant definitions or value basis for d_model."
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Which regularization prevented overfitting?",
+   "ms": 4561,
+   "n_claims": 9,
+   "n_support": 8,
+   "n_no_support": 1,
+   "no_support": [
+    "The document does not explicitly state whether there are other unmentioned regularization methods that can also prevent "
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "注意力机制是怎么计算的？",
+   "ms": 8733,
+   "n_claims": 11,
+   "n_support": 11,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "训练用了多少块 GPU？",
+   "ms": 1983,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "模型在 WMT14 英德翻译上拿到了多少 BLEU？",
+   "ms": 3125,
+   "n_claims": 2,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "编码器和解码器各有几层？",
+   "ms": 1859,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "使用了什么优化器？",
+   "ms": 3125,
+   "n_claims": 4,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {
+    "align_residual": 1
+   },
+   "n_resid_claims": 1,
+   "trigger": true,
+   "resid": [
+    {
+     "text": "该Adam优化器的参数设置为β₁=0.9、β₂=0.98、ε=10⁻⁹。",
+     "support": [
+      {
+       "eid": "E1",
+       "cov": 0.731,
+       "quote": "with β₁=0.9, β₂=0.98 and ε=10⁻⁹"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question": "BERT-Base 有多少参数？",
+   "ms": 3016,
+   "n_claims": 1,
+   "n_support": 3,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "RoBERTa 后期实验用多大的批（序列数）训练？",
+   "ms": 1218,
+   "n_claims": 1,
+   "n_support": 1,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How many parameters does GPT-3 have?",
+   "ms": 2843,
+   "n_claims": 3,
+   "n_support": 3,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 把位置嵌入扩展到支持多长的序列？",
+   "ms": 1406,
+   "n_claims": 1,
+   "n_support": 1,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ViT 如何把图像输入送进 Transformer？",
+   "ms": 4406,
+   "n_claims": 10,
+   "n_support": 9,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明位置嵌入的具体添加时机、是否在每一层重复添加等细节，仅提及会向输入添加位置嵌入。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What BLEU score did the big Transformer achieve on EN-FR?",
+   "ms": 4516,
+   "n_claims": 5,
+   "n_support": 6,
+   "n_no_support": 1,
+   "no_support": [
+    "The reason for the discrepancy between the two reported BLEU values (41.8 and 41.0) for the big Transformer on EN-FR is "
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What is GPT-3's zero-shot accuracy on LAMBADA?",
+   "ms": 2687,
+   "n_claims": 3,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What is the SST-2 dev accuracy of BERT_BASE in the pre-train",
+   "ms": 1625,
+   "n_claims": 1,
+   "n_support": 1,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI-m 上的开发集准确率是多少？",
+   "ms": 1437,
+   "n_claims": 1,
+   "n_support": 1,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ALBERT-base 的参数量是多少？",
+   "ms": 2906,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明 ALBERT-base 参数量的具体计算方式"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What is the fitted critical model size Nc in the L(N, D) pow",
+   "ms": 1436,
+   "n_claims": 1,
+   "n_support": 1,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "论文为什么对点积注意力做缩放？不缩放会发生什么？",
+   "ms": 3062,
+   "n_claims": 4,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "解码器如何防止位置看到后续位置？这保证了什么？",
+   "ms": 3672,
+   "n_claims": 5,
+   "n_support": 7,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
+   "ms": 6780,
+   "n_claims": 12,
+   "n_support": 14,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "RoBERTa 对 BERT 的设计做了哪些改动？其中与句子采样方式有关的是哪条？",
+   "ms": 8843,
+   "n_claims": 14,
+   "n_support": 13,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明 FULL-SENTENCES 输入格式的具体句子采样规则细节。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？",
+   "ms": 3827,
+   "n_claims": 7,
+   "n_support": 6,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明GPT-3的in-context learning为什么不算微调。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+   "ms": 2422,
+   "n_claims": 4,
+   "n_support": 3,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明 ELECTRA 相比 MLM 更省算力的其他具体机制细节。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "LoRA 冻结什么、注入什么？相对 GPT-3 175B 的 Adam 全量微调能省多少？",
+   "ms": 8797,
+   "n_claims": 9,
+   "n_support": 8,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明除可训练参数量、GPU 显存、checkpoint 体积之外，相对 Adam 全量微调的其他维度（如训练耗时、推理开销）的具体节省比例。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
+   "ms": 8672,
+   "n_claims": 14,
+   "n_support": 14,
+   "n_no_support": 1,
+   "no_support": [
+    "现有文档未明确说明 Longformer 注意力模式中全局注意力的具体分配规则与实现细节。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "2020 到 2021 年间提出的图像 Transformer 做了什么改进",
+   "ms": 6483,
+   "n_claims": 6,
+   "n_support": 9,
+   "n_no_support": 1,
+   "no_support": [
+    "现有文档未明确说明2021年提出的图像Transformer的相关改进内容，检索到的所有证据均来自2020年发表的文献，无2021年的相关记录。"
+   ],
+   "n_multi": 3,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How many accelerator chips did training the smaller Transfor",
+   "ms": 2500,
+   "n_claims": 3,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What score did the biggest model obtain on the English-to-Ge",
+   "ms": 3750,
+   "n_claims": 3,
+   "n_support": 7,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 3,
+   "n_multi_distinct_quotes": 3,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "论文使用的那种自适应一阶优化算法叫什么名字？",
+   "ms": 3343,
+   "n_claims": 4,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "模型每个位置的向量表示维度是多少？",
+   "ms": 3500,
+   "n_claims": 5,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How does the step-size schedule evolve over the course of tr",
+   "ms": 4218,
+   "n_claims": 4,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "编解码器各自堆叠了多少个相同的层？",
+   "ms": 1797,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 论文的图 1 对比了什么？",
+   "ms": 2968,
+   "n_claims": 4,
+   "n_support": 3,
+   "n_no_support": 1,
+   "no_support": [
+    "论文图1的图注原文显示，该图对比了全自注意力与Longformer三种不同自注意力实现的运行时间和显存占用情况。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 图 2 展示了哪几种注意力模式的对比？",
+   "ms": 3375,
+   "n_claims": 5,
+   "n_support": 5,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明Longformer第三类注意力模式的具体名称与定义。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 图 3 里 LED 的效果随什么变化？",
+   "ms": 4297,
+   "n_claims": 4,
+   "n_support": 6,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "BART 论文图 2 的噪声变换指什么？",
+   "ms": 5140,
+   "n_claims": 8,
+   "n_support": 8,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明图2中各变换对应的具体示例细节。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "BART 图 3 展示了哪些下游微调方式？",
+   "ms": 2625,
+   "n_claims": 4,
+   "n_support": 3,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明图3中两种微调方式的具体实现细节与参数设置。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 图 1 的结论是什么？",
+   "ms": 2952,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 图 2 概览了什么流程？",
+   "ms": 2906,
+   "n_claims": 3,
+   "n_support": 4,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明该流程图各模块的具体参数、连接细节等更深入的流程细节。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 图 4 对比了什么？",
+   "ms": 4234,
+   "n_claims": 6,
+   "n_support": 6,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "UDL 教材图 1.2 讲的是什么问题类型？",
+   "ms": 5077,
+   "n_claims": 9,
+   "n_support": 8,
+   "n_no_support": 2,
+   "no_support": [
+    "现有文档未明确说明图1.2a对应的回归问题具体输入属性的细节。",
+    "现有文档未明确说明图1.2c/d/e的完整编号对应关系。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "UDL 图 1.4 讲的是什么？",
+   "ms": 4030,
+   "n_claims": 8,
+   "n_support": 6,
+   "n_no_support": 2,
+   "no_support": [
+    "文档未明确说明图1.4b对应的具体任务内容。",
+    "文档未明确说明图1.4e对应的具体任务内容。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "UDL 图 1.5 概览了什么模型？",
+   "ms": 2592,
+   "n_claims": 5,
+   "n_support": 8,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 3,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "UDL 图 1.7 的 Inpainting 示例做了什么？",
+   "ms": 4281,
+   "n_claims": 5,
+   "n_support": 12,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明生成模型合成新图像所依据的具体条件。"
+   ],
+   "n_multi": 4,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "UDL 图 1.9 关于人脸变化提到了什么事实？",
+   "ms": 2594,
+   "n_claims": 5,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Attention 论文的模型架构图展示了什么结构？",
+   "ms": 4092,
+   "n_claims": 7,
+   "n_support": 8,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ViT 论文的架构图展示了什么？",
+   "ms": 3686,
+   "n_claims": 6,
+   "n_support": 6,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "GPT-3 论文的图展示了什么学习形式？",
+   "ms": 6968,
+   "n_claims": 9,
+   "n_support": 14,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明是否存在其他未被上述证据覆盖的学习形式展示。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "缩放点积注意力的公式是什么？",
+   "ms": 2735,
+   "n_claims": 3,
+   "n_support": 2,
+   "n_no_support": 1,
+   "no_support": [
+    "d_k为键向量的维度。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 生成器的条件概率公式怎么写？",
+   "ms": 3968,
+   "n_claims": 4,
+   "n_support": 3,
+   "n_no_support": 1,
+   "no_support": [
+    "公式中的 $h_G(\\boldsymbol{x})_t$ 是生成器在位置 $t$ 的隐藏状态输出"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 判别器的 sigmoid 输出公式怎么定义？",
+   "ms": 3093,
+   "n_claims": 4,
+   "n_support": 3,
+   "n_no_support": 2,
+   "no_support": [
+    "$h_D(\\boldsymbol{x})_t$ 是判别器编码器在位置 $t$ 输出的隐藏表示。",
+    "$\\boldsymbol{w}$ 为可学习的权重向量。"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 论文里 MIM 目标函数的损失项公式是什么？",
+   "ms": 4750,
+   "n_claims": 6,
+   "n_support": 6,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明 MIM 目标函数中期望项 E 的具体采样分布与完整计算细节"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 的极小极大（min-max）目标公式是什么？",
+   "ms": 5078,
+   "n_claims": 6,
+   "n_support": 7,
+   "n_no_support": 1,
+   "no_support": [
+    "文档未明确说明该极小极大目标中判别器损失 L_Disc 的完整展开表达式。"
+   ],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 判别器损失对生成器参数的梯度公式怎么近似？",
+   "ms": 7108,
+   "n_claims": 9,
+   "n_support": 9,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Scaling Laws 里非嵌入参数的损失函数 L(N) 公式是什么？",
+   "ms": 4077,
+   "n_claims": 5,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 复述的注意力公式是什么？",
+   "ms": 1859,
+   "n_claims": 1,
+   "n_support": 1,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Longformer 图 1 里 full self-attention 的运行时间具体是多少秒？",
+   "ms": 3358,
+   "n_claims": 5,
+   "n_support": 3,
+   "n_no_support": 2,
+   "no_support": [
+    "现有证据未给出图1中full self-attention运行时间的具体秒数数值。",
+    "需要补充图1的坐标轴刻度、对应序列长度下的实测数值等相关原文内容，或指定包含该实验具体数值的论文章节进行检索，才能获取图1中full self-attention运行时间的具体秒数。"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "UDL 图 1.9 的图注里说人脸大约有多少块肌肉？",
+   "ms": 2391,
+   "n_claims": 1,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "ELECTRA 图 3 里 GLUE 分数最高的配置具体是多少分？",
+   "ms": 2875,
+   "n_claims": 6,
+   "n_support": 5,
+   "n_no_support": 1,
+   "no_support": [
+    "建议提供图3对应的正文实验段落或完整图注，以获取具体分数数值"
+   ],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "BART 图 2 的噪声变换一共有几种？",
+   "ms": 7781,
+   "n_claims": 14,
+   "n_support": 15,
+   "n_no_support": 1,
+   "no_support": [
+    "文档仅提及上述 5 种变换，未进一步说明其他细节"
+   ],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Which optimizer does T5 use for fine-tuning?",
+   "ms": 1766,
+   "n_claims": 1,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What dataset is T5 pre-trained on before fine-tuning?",
+   "ms": 4703,
+   "n_claims": 2,
+   "n_support": 2,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 0,
+   "n_multi_distinct_quotes": 0,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "T5 的预训练语料叫什么名字？",
+   "ms": 1608,
+   "n_claims": 3,
+   "n_support": 3,
+   "n_no_support": 1,
+   "no_support": [
+    "T5 的预训练语料名为 C4（Colossal Clean Crawled Corpus）"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "What pre-training objective does XLNet propose?",
+   "ms": 7093,
+   "n_claims": 8,
+   "n_support": 9,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Which neural architecture does XLNet use as its backbone?",
+   "ms": 2343,
+   "n_claims": 1,
+   "n_support": 5,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "XLNet 以哪个模型作为骨干网络？",
+   "ms": 2547,
+   "n_claims": 3,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Why is the learning-rate warm-up stage essential for the Pos",
+   "ms": 4670,
+   "n_claims": 7,
+   "n_support": 6,
+   "n_no_support": 2,
+   "no_support": [
+    "If a large learning rate is directly applied to these large gradients without a warm-up stage, optimization may even div",
+    "The document does not explicitly state whether there are other mechanisms beyond gradient scale-related reasons that mak"
+   ],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Can the learning-rate warm-up stage be removed for the Pre-L",
+   "ms": 6141,
+   "n_claims": 6,
+   "n_support": 12,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 3,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Pre-LN Transformer 训练时还需要学习率 warm-up 吗？",
+   "ms": 5797,
+   "n_claims": 7,
+   "n_support": 9,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 2,
+   "n_multi_distinct_quotes": 2,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Which two novel techniques does DeBERTa introduce?",
+   "ms": 5453,
+   "n_claims": 6,
+   "n_support": 12,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 6,
+   "n_multi_distinct_quotes": 6,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How are attention weights computed among words in DeBERTa?",
+   "ms": 6329,
+   "n_claims": 9,
+   "n_support": 13,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 4,
+   "n_multi_distinct_quotes": 4,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "DeBERTa 的双向量表示把哪两种信息解耦了？",
+   "ms": 4156,
+   "n_claims": 5,
+   "n_support": 10,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 3,
+   "n_multi_distinct_quotes": 3,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Up to what parameter size were GPT-2 models scaled in Megatr",
+   "ms": 2530,
+   "n_claims": 1,
+   "n_support": 4,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "How does Megatron-LM parallelize transformer layers?",
+   "ms": 7375,
+   "n_claims": 10,
+   "n_support": 12,
+   "n_no_support": 2,
+   "no_support": [
+    "The document does not specify the detailed parallelization method for the second GEMM in the MLP block.",
+    "The document does not specify the specific parallelization scheme for the self-attention block beyond exploiting attenti"
+   ],
+   "n_multi": 3,
+   "n_multi_distinct_quotes": 3,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  },
+  {
+   "question": "Megatron-LM 研究的 BERT 模型最大参数规模是多少？",
+   "ms": 3813,
+   "n_claims": 5,
+   "n_support": 7,
+   "n_no_support": 0,
+   "no_support": [],
+   "n_multi": 1,
+   "n_multi_distinct_quotes": 1,
+   "stats": {},
+   "n_resid_claims": 0,
+   "trigger": false,
+   "resid": []
+  }
+ ]
+}

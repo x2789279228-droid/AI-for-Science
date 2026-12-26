@@ -490,3 +490,24 @@ def test_absence_claims_not_unsupported():
     assert n == 1
     assert claims[0]["status"] == "absent"
     assert claims[1]["status"] == "unsupported", "编造声明仍是 unsupported"
+
+
+def test_absence_declaration_scope_clause_not_unsupported():
+    """修复四轮收口：缺失声明的展开句（「给定的证据片段仅围绕 A、B 展开」）是对证据范围的如实说明，
+    不是编造的论文内容——judge 判 no 后同样标 absent。必须是「证据…仅 / 只…」这一句式：论断主体是
+    论文结论的「仅」字句（「BERT 仅在 GLUE 上达到 88.5」）照旧 unsupported。"""
+    from app.rag import verify
+    claims = [
+        {"text": "Attention Is All You Need的给定证据片段仅围绕纯注意力序列转导架构展开。", "status": "unsupported",
+         "support": [{"eid": "E1", "quote": "q"}]},
+        {"text": "Attention Is All You Need的给定证据片段仅说明自注意力机制可缩短长距离依赖的信号传播路径。",
+         "status": "unsupported", "support": [{"eid": "E3", "quote": "q"}]},
+        {"text": "P2 的文档只涉及掩码语言模型的预训练目标", "status": "unsupported",
+         "support": [{"eid": "E2", "quote": "q"}]},
+        {"text": "BERT 仅在 GLUE 基准上达到 88.5 分", "status": "unsupported",
+         "support": [{"eid": "E2", "quote": "q"}]},
+        {"text": "该模型使用 12 层编码器", "status": "supported", "support": [{"eid": "E2", "quote": "q"}]},
+    ]
+    n = verify._mark_absence_claims(claims)
+    assert n == 3
+    assert [c["status"] for c in claims] == ["absent", "absent", "absent", "unsupported", "supported"]

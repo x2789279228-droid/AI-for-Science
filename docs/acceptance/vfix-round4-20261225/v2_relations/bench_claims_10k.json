@@ -1,0 +1,39 @@
+{
+ "time": "2026-12-26 00:31:04",
+ "n_claims": 10000,
+ "construction": {
+  "synthetic": true,
+  "seed": 20261226,
+  "note": "全合成：按（主体×数据集×指标×句型）分组生成 2–4 条组内变体；句式取金标同款论断域，数值由 random.Random(20261226) 合成，无任何真实论文/真实回答数据",
+  "unique_norm_texts": 9986,
+  "build_seconds": 0.367
+ },
+ "candidate_strategy": {
+  "all_pairs_n2": 49995000,
+  "method": "同主体粗筛（memory/conflict._share_subject 同口径：共享任一 4-gram）；4-gram 倒排索引，桶 >120 的高频 gram 整桶跳过（IDF）",
+  "grams_total": 7157,
+  "grams_skipped_high_freq": 428,
+  "gram_cap": 120,
+  "candidate_pairs": 901157,
+  "coarse_seconds": 0.29
+ },
+ "rule_judging": {
+  "total_seconds": 197.993,
+  "pairs_per_second": 4551,
+  "latency_us": {
+   "p50": 212.0,
+   "p95": 332.6,
+   "mean": 218.8
+  }
+ },
+ "peak_memory_mb": 111.6,
+ "relation_distribution": {
+  "none": 891229,
+  "contradicts": 8094,
+  "extends": 660,
+  "replicates": 238,
+  "supports": 936
+ },
+ "hit_rate": 0.011,
+ "reading": "N² 不可行 → 同主体 4-gram 粗筛控候选；高频 gram 桶跳过会漏掉部分组内对（hits 里 contradicts/replicates 计数因此低于构造真值，如实报告）；峰值内存是「粗筛索引 + 规则判定」二遍法（tracemalloc 单独测，不影响计时遍）。"
+}

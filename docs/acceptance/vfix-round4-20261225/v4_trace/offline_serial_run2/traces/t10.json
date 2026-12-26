@@ -1,0 +1,791 @@
+{
+ "task": "t10",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_cc0c091c450b",
+      "query": "ALBERT 通过什么方式减少参数量？",
+      "aspect": "ALBERT 通过什么方式减少参数量？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "ALBERT 通过什么方式减少参数量？",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "paper_id": "p_cc0c091c450b",
+     "query": "ALBERT 通过什么方式减少参数量？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_cc0c091c450b",
+    "query": "ALBERT 通过什么方式减少参数量？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "ALBERT 通过什么方式减少参数量？ → 10 块",
+   "payload": {
+    "paper_id": "p_cc0c091c450b",
+    "query": "ALBERT 通过什么方式减少参数量？",
+    "aspect": "ALBERT 通过什么方式减少参数量？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "ALBERT 通过什么方式减少参数量？ → 10 块",
+   "refs": [
+    "c_41e437d99955",
+    "c_553ee75829e1",
+    "c_5a5b5865198f",
+    "c_9380d0b38318",
+    "c_d10a99ccce8d",
+    "c_692c3d6b5c55",
+    "c_ec8cd52c82e8",
+    "c_81e57d595abf",
+    "c_df46d3e82cb2",
+    "c_344a19ab6e2b"
+   ],
+   "elapsed_ms": 6,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_41e437d99955",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4.5 Cross-layer parameter sharing",
+     "score": 29.39325,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "[表格 t2 · 2 · Table 2: Dev set results for models pretrained over BOOKCORPUS and Wikipedia for1 2 5 \\mathrm { k }steps.\nHere and everywhere else, the Avg column is computed by averaging the scores of the downstream · §4.5 Cross-layer parameter sharing]\n上文：p sizeMalso dramatically increase the number ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_553ee75829e1",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "A Appendix",
+     "score": 28.1835,
+     "rrf": 0.016129,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations.\n| Number of layers | Parameters | SQuAD1.1 | SQuAD2.0 | MNLI | SST-2 | RACE | Avg |\n|---|---|---|---|---|---|---|---|\n| 1 | 18M | 31.1/22.9 | 50.1/50.1 |",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_5a5b5865198f",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4 Experimental Results",
+     "score": 23.693,
+     "rrf": 0.015873,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "[表格 t1 · §4 Experimental Results]\n上文：se a vocabulary size of\n30,000, tokenized using SentencePiece (Kudo & Richardson, 2018) as in XLNet (Yang et al., 2019).\n| Model | Model | Parameters | Layers | Hidden | Embedding | Parameter-sharing |\n|---|---|---|---|---|---|---|\n| BERT | base | 108M | 12 | 768",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_9380d0b38318",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3 The Elements of ALBERT",
+     "score": 9.8248,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "e (Grave\net al. (2017); Baevski & Auli (2018); Dai et al. (2019) ) for different words is important.\nCross-layer parameter sharing. For ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency. There are multiple ways to share parameters, e.g., only\nsharing f",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_d10a99ccce8d",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "A Appendix",
+     "score": 9.6893,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "In this section, we check how depth (number of layers) and width (hidden size) affect the perfor-\nmance of ALBERT. Table 11 shows the performance of an ALBERT-large configuration (see Ta-\nble 1) using different numbers of layers. Networks with 3 or more layers are trained by fine-tuning\nusing the pa",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_692c3d6b5c55",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3.2 Model setup",
+     "score": 9.5004,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "twork (with the same configuration) obtains similar results but is computation-\nally more expensive.\nThis improvement in parameter efficiency is the most important advantage of ALBERT’s design\nchoices. Before we can quantify this advantage, we need to introduce our experimental setup in\nmore detail.",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_ec8cd52c82e8",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4 Experimental Results",
+     "score": 9.3588,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "All the model updates use a batch size of 4096 and a LAMB optimizer with learning rate",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_81e57d595abf",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 9.3,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "(ALBERT)\narchitecture that has significantly fewer parameters than a traditional BERT architecture.\nALBERT incorporates two parameter reduction techniques that lift the major obstacles in scaling\npre-trained models. The first one is a factorized embedding parameterization. By decomposing\nthe large v",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_41e437d99955",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4.5 Cross-layer parameter sharing",
+     "score": 29.39325,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "[表格 t2 · 2 · Table 2: Dev set results for models pretrained over BOOKCORPUS and Wikipedia for1 2 5 \\mathrm { k }steps.\nHere and everywhere else, the Avg column is computed by averaging the scores of the downstream · §4.5 Cross-layer parameter sharing]\n上文：p sizeMalso dramatically increase the number ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_553ee75829e1",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "A Appendix",
+     "score": 28.1835,
+     "rrf": 0.016129,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations.\n| Number of layers | Parameters | SQuAD1.1 | SQuAD2.0 | MNLI | SST-2 | RACE | Avg |\n|---|---|---|---|---|---|---|---|\n| 1 | 18M | 31.1/22.9 | 50.1/50.1 |",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_5a5b5865198f",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4 Experimental Results",
+     "score": 23.693,
+     "rrf": 0.015873,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "[表格 t1 · §4 Experimental Results]\n上文：se a vocabulary size of\n30,000, tokenized using SentencePiece (Kudo & Richardson, 2018) as in XLNet (Yang et al., 2019).\n| Model | Model | Parameters | Layers | Hidden | Embedding | Parameter-sharing |\n|---|---|---|---|---|---|---|\n| BERT | base | 108M | 12 | 768",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_9380d0b38318",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3 The Elements of ALBERT",
+     "score": 9.8248,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "e (Grave\net al. (2017); Baevski & Auli (2018); Dai et al. (2019) ) for different words is important.\nCross-layer parameter sharing. For ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency. There are multiple ways to share parameters, e.g., only\nsharing f",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_d10a99ccce8d",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "A Appendix",
+     "score": 9.6893,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "In this section, we check how depth (number of layers) and width (hidden size) affect the perfor-\nmance of ALBERT. Table 11 shows the performance of an ALBERT-large configuration (see Ta-\nble 1) using different numbers of layers. Networks with 3 or more layers are trained by fine-tuning\nusing the pa",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_692c3d6b5c55",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3.2 Model setup",
+     "score": 9.5004,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "twork (with the same configuration) obtains similar results but is computation-\nally more expensive.\nThis improvement in parameter efficiency is the most important advantage of ALBERT’s design\nchoices. Before we can quantify this advantage, we need to introduce our experimental setup in\nmore detail.",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_ec8cd52c82e8",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4 Experimental Results",
+     "score": 9.3588,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "All the model updates use a batch size of 4096 and a LAMB optimizer with learning rate",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_81e57d595abf",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 9.3,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": null,
+     "text": "(ALBERT)\narchitecture that has significantly fewer parameters than a traditional BERT architecture.\nALBERT incorporates two parameter reduction techniques that lift the major obstacles in scaling\npre-trained models. The first one is a factorized embedding parameterization. By decomposing\nthe large v",
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations. [E2]\n\nFor ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency. [E4]\n\nThe default decision for ALBERT is to share all parameters across layers. [E4]\n\nIn this section, we check how depth (number of layers) and width (hidden size) affect the perfor-\nmance of ALBERT. [E5]\n\nTable 11 shows the performance of an ALBERT-large configuration (see Ta-\nble 1) using different numbers of layers. [E5]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 15,
+      "section_path": "A Appendix",
+      "chunk_id": "c_553ee75829e1",
+      "quote": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations.",
+      "match_score": 0.1
+     }
+    ]
+   },
+   {
+    "text": "For ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_9380d0b38318",
+      "quote": "For ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency.",
+      "match_score": 0.1,
+      "block_id": "b36",
+      "block_bbox": [
+       0.1748,
+       0.2652,
+       0.8252,
+       0.3485
+      ]
+     }
+    ]
+   },
+   {
+    "text": "The default decision for ALBERT is to share all parameters across layers.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_9380d0b38318",
+      "quote": "The default decision for ALBERT is to share all parameters across layers.",
+      "match_score": 0.1,
+      "block_id": "b36",
+      "block_bbox": [
+       0.1748,
+       0.2652,
+       0.8252,
+       0.3485
+      ]
+     }
+    ]
+   },
+   {
+    "text": "In this section, we check how depth (number of layers) and width (hidden size) affect the perfor-\nmance of ALBERT.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 15,
+      "section_path": "A Appendix",
+      "chunk_id": "c_d10a99ccce8d",
+      "quote": "In this section, we check how depth (number of layers) and width (hidden size) affect the perfor-\nmance of ALBERT.",
+      "match_score": 0.1,
+      "block_id": "b161",
+      "block_bbox": [
+       0.1732,
+       0.4924,
+       0.8252,
+       0.6326
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Table 11 shows the performance of an ALBERT-large configuration (see Ta-\nble 1) using different numbers of layers.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 15,
+      "section_path": "A Appendix",
+      "chunk_id": "c_d10a99ccce8d",
+      "quote": "Table 11 shows the performance of an ALBERT-large configuration (see Ta-\nble 1) using different numbers of layers.",
+      "match_score": 0.1,
+      "block_id": "b161",
+      "block_bbox": [
+       0.1732,
+       0.4924,
+       0.8252,
+       0.6326
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "ALBERT 通过什么方式减少参数量？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_cc0c091c450b",
+       "query": "ALBERT 通过什么方式减少参数量？",
+       "aspect": "ALBERT 通过什么方式减少参数量？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "ALBERT 通过什么方式减少参数量？ → 10 块",
+    "payload": {
+     "paper_id": "p_cc0c091c450b",
+     "query": "ALBERT 通过什么方式减少参数量？",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 7,
+    "section_path": "4.5 Cross-layer parameter sharing",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.0997,
+     0.8235,
+     0.1932
+    ],
+    "chunk_id": "c_41e437d99955",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E2": {
+    "page": 15,
+    "section_path": "A Appendix",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.201,
+     0.6477,
+     0.7958,
+     0.7412
+    ],
+    "chunk_id": "c_553ee75829e1",
+    "block_ids": [
+     "t11"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E3": {
+    "page": 5,
+    "section_path": "4 Experimental Results",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.2173,
+     0.0997,
+     0.781,
+     0.1932
+    ],
+    "chunk_id": "c_5a5b5865198f",
+    "block_ids": [
+     "t1"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E4": {
+    "page": 3,
+    "section_path": "3 The Elements of ALBERT",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.5972,
+     0.8252,
+     0.6667
+    ],
+    "chunk_id": "c_9380d0b38318",
+    "block_ids": [
+     "b35",
+     "b36"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 15,
+    "section_path": "A Appendix",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.4924,
+     0.8252,
+     0.6326
+    ],
+    "chunk_id": "c_d10a99ccce8d",
+    "block_ids": [
+     "b161"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 5,
+    "section_path": "3.2 Model setup",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.4848,
+     0.8235,
+     0.5278
+    ],
+    "chunk_id": "c_692c3d6b5c55",
+    "block_ids": [
+     "b46",
+     "b47"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 6,
+    "section_path": "4 Experimental Results",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.2172,
+     0.8252,
+     0.274
+    ],
+    "chunk_id": "c_ec8cd52c82e8",
+    "block_ids": [
+     "b54"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5732,
+     0.8252,
+     0.7134
+    ],
+    "chunk_id": "c_81e57d595abf",
+    "block_ids": [
+     "b13",
+     "b14"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "81a06eddf2d040f3b18d9f55a3591d49:1",
+  "conversation_id": "81a06eddf2d040f3b18d9f55a3591d49"
+ },
+ "elapsed_s": 0.1
+}

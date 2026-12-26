@@ -184,6 +184,22 @@ def build_for_conversation(conversation_id: str, *, user_id: str = "local") -> l
     return out
 
 
+def timeline_conflicts(event_ids: list[str]) -> list[dict]:
+    """时间线内部的活跃反驳/取代边（V8 缺口③小步版）。
+
+    记忆问答只依据时间线作答（不走论文证据环，memory×论文冲突检测在这里没有
+    claims 可比），但时间线自身两条事件互相反驳/取代时不能都按「当前为真」陈述——
+    link_event 建边时已落库 refutes/supersedes（反驳标记→refutes、取代标记→supersedes，
+    方向 新→旧），这里只读边不重判。返回 [{src, dst, relation}]。"""
+    ids = {e for e in (event_ids or []) if e}
+    if not ids:
+        return []
+    return [{"src": ed["src"], "dst": ed["dst"], "relation": ed["relation"]}
+            for ed in store.list_edges(status="active")
+            if ed["relation"] in ("refutes", "supersedes")
+            and ed["src"] in ids and ed["dst"] in ids]
+
+
 def timeline_path(seed_ids: list[str], *, max_events: int = 12) -> dict:
     """Phase II：从种子沿 active 边（无向）取连通分量，按 ts 线性化成时间线路径。
     返回 {"events": [事件]，"links": [相邻事件间的边 relation]}——THEANINE 的

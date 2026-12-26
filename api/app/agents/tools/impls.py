@@ -243,16 +243,25 @@ def _align_dimension(evidence: list[dict], paper_ids: list[str]) -> dict:
                 # 原行文本（逐字），cell_row/cell_col 落锚点；失败回退表体并如实标
                 # cell_anchor_fallback（不假装精确）。修复二轮：带上维度原文选行。
                 if raw_text.lstrip().startswith("[表格"):
-                    from ...parsing.tables import find_cell, parse_md_table, strip_table_prefix
+                    from ...parsing.tables import parse_md_table, strip_table_prefix
+                    from ...rag.cell_pick import pick_from_table
                     body = strip_table_prefix(raw_text)
                     t_head, t_rows = parse_md_table(body)   # 勿覆写外层 rows（遮蔽 bug）
-                    loc = find_cell(t_head, t_rows, _cell_terms(a), aspect=a,
-                                    row_terms=_row_terms(a))
+                    # V7 LLM 选格层（cell_pick_llm，默认关）：规则选格不确定时才补一次 LLM 从候选
+                    # 格里挑；开关关 / 不可用 / 输出越界时结果恒等于规则（pick_from_table 的回退承诺）
+                    picked = pick_from_table(t_head, t_rows, a, cell_terms=_cell_terms(a),
+                                             row_terms=_row_terms(a))
+                    loc = picked["rule"]
+                    fin = picked["final"]
+                    if fin["source"] == "llm":
+                        loc = (fin["row"], fin["col"], fin["cell_text"], fin["row_text"])
                     if loc:
                         ri, ci, cell_text, row_text = loc
                         quote = row_text[:200]
                         cell_extra.update({"cell_row": ri, "cell_col": ci,
                                            "cell_text": cell_text})
+                        if fin["source"] == "llm":
+                            cell_extra["cell_pick_source"] = "llm"   # 如实留痕：这格是模型挑的
                     else:
                         quote = body[:200]
                         cell_extra["cell_anchor_fallback"] = True

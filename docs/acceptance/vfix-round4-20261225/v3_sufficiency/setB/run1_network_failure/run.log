@@ -1,0 +1,130 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+[32m2026-12-26 00:27:15.616[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 31ms[0m
+[32m2026-12-26 00:27:20.506[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:27:21.128[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] sb_su_layers_dmodel      期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 14.1s
+[32m2026-12-26 00:27:29.716[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:27:32.287[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:27:32.798[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] sb_su_adam_sched         期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 13.8s
+[32m2026-12-26 00:27:43.517[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:27:46.273[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:27:46.903[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] sb_su_dropout            期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 14.0s
+[32m2026-12-26 00:27:57.484[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 00:28:02.494[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:28:03.037[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] sb_su_bert_sst2_params   期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 11.1s
+[32m2026-12-26 00:28:08.542[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:28:11.279[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:28:11.815[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] sb_su_gpt3_lambada_fig   期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 17.0s
+[32m2026-12-26 00:28:25.540[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:28:28.580[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:28:29.272[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] sb_su_longformer_fig     期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 10.6s
+[32m2026-12-26 00:28:36.184[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 63ms[0m
+[32m2026-12-26 00:28:39.711[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:28:40.343[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  [holdout] sb_su_electra_fig        期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 10.5s
+[32m2026-12-26 00:28:46.601[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:28:50.491[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:28:51.133[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] sb_su_udl_fig            期望 sufficient  → 实得 partial     ✗ · 缺失面 0/0 · 15.7s
+[32m2026-12-26 00:29:02.292[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:29:07.170[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=3 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:29:07.818[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 3/3 条（P4）[0m
+  [holdout] sb_su_preln              期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 81.0s
+[32m2026-12-26 00:30:23.336[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:30:39.391[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:30:39.397[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:30:40.414[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:30:42.419[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:30:45.425[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-26 00:30:45.730[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:30:51.444[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:03.509[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:05.519[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:08.520[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+  [holdout] sb_su_deberta            期望 sufficient  → 实得 sufficient  ✓ · 缺失面 0/0 · 49.6s
+[32m2026-12-26 00:31:12.899[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:31:24.890[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:31:24.900[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:25.901[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:27.920[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:30.921[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-26 00:31:31.230[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:31:31.238[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:44.331[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:46.341[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:49.343[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+  [holdout] sb_pa_layers_tpu         期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 40.8s
+[32m2026-12-26 00:31:53.741[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:31:57.772[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:31:57.784[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:31:58.795[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:00.802[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:03.806[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-26 00:32:04.115[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:32:04.127[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:05.137[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:07.142[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:10.147[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+  [holdout] sb_pa_dropout_tpu        期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 20.8s
+[32m2026-12-26 00:32:14.543[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:32:18.563[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:32:18.574[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:19.583[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:21.593[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:24.595[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-26 00:32:24.908[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:32:36.954[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:32:49.996[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:04.052[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:07.053[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+  [holdout] sb_pa_vit_arch_license   期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 83.7s
+[32m2026-12-26 00:33:38.287[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:33:38.297[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:33:38.307[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:46.291[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:48.298[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:51.302[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-26 00:33:51.616[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:33:51.625[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:52.638[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:54.639[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:57.648[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+  [holdout] sb_pa_longformer_fig1_img 期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 19.7s
+[32m2026-12-26 00:33:58.038[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 00:33:58.044[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:33:58.446[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 0: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:33:59.449[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 1: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:34:01.467[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed 异常退避 batch 0 attempt 2: api:ConnectError: [Errno 11001] getaddrinfo failed[0m
+[32m2026-12-26 00:34:04.468[0m | [33m[1mWARNING [0m | [36mloguru._logger[0m:[36mwarning[0m:[36m2086[0m - [33m[1membed batch 0 三次重试仍败 → 该批 1 条无向量[0m
+[32m2026-12-26 00:34:04.784[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  [holdout] sb_pa_electra_fig1_bleu  期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 7.4s
+[32m2026-12-26 00:34:05.430[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 00:34:05.430[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:34:06.183[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] sb_pa_roberta_mnli_dl    期望 partial     → 实得 sufficient  ✗ · 缺失面 0/1 · 0.9s
+[32m2026-12-26 00:34:06.289[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:34:06.295[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:34:07.038[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] sb_in_tpu                期望 insufficient → 实得 sufficient  ✗ · 缺失面 0/1 · 0.9s
+[32m2026-12-26 00:34:07.139[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:34:07.149[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:34:07.754[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] sb_in_vit_license        期望 insufficient → 实得 sufficient  ✗ · 缺失面 0/1 · 0.7s
+[32m2026-12-26 00:34:07.839[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:34:07.839[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:34:08.370[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] sb_in_gpt3_price         期望 insufficient → 实得 insufficient ✓ · 缺失面 1/1 · 4.0s
+[32m2026-12-26 00:34:11.849[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 00:34:14.474[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 00:34:15.093[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  [holdout] sb_in_flash_license      期望 insufficient → 实得 sufficient  ✗ · 缺失面 0/1 · 7.7s
+
+充分性 20 题（all）：verdict 准确率 0.5（线 0.8：False） · 缺失子问题召回 0.1（线 0.85：False） · 假不充分 0.1（线 0.1：True） · 混淆 {'sufficient→sufficient': 9, 'sufficient→partial': 1, 'partial→sufficient': 6, 'insufficient→sufficient': 3, 'insufficient→insufficient': 1} · 单题 p50 13.9s
+  holdout n=20 acc=0.5 recall=0.1 false=0.1 {'sufficient→sufficient': 9, 'sufficient→partial': 1, 'partial→sufficient': 6, 'insufficient→sufficient': 3, 'insufficient→insufficient': 1}
+已写出 ..\docs\acceptance\vfix-round4-20261225\v3_sufficiency\setB\eval_sufficiency.json

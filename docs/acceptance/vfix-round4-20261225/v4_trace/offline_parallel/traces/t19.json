@@ -1,0 +1,1340 @@
+{
+ "task": "t19",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 2 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "4 步 · 2 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_2c98718315d1",
+      "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_2c98718315d1",
+      "query": "key methodological differences between the two papers",
+      "aspect": "key methodological differences between the two papers",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "paper_id": "p_9387136178c3",
+     "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "paper_id": "p_2c98718315d1",
+     "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_9387136178c3",
+     "query": "key methodological differences between the two papers"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_2c98718315d1",
+     "query": "key methodological differences between the two papers"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_2c98718315d1",
+    "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_2c98718315d1",
+    "query": "key methodological differences between the two papers",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 GPT-3 与 Scaling Laws 两篇… → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论 → 10 块",
+   "refs": [
+    "c_c7ae527e0d91",
+    "c_5cad1f4eca65",
+    "c_75170e609025",
+    "c_b321db32d4b9",
+    "c_c275d3ead0d6",
+    "c_526b54b4a8ea",
+    "c_e191da098031",
+    "c_5521f2945f61",
+    "c_3a7a7b95f60b",
+    "c_36beb6d2cfc9"
+   ],
+   "elapsed_ms": 53,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "对比 GPT-3 与 Scaling Laws 两篇… → 10 块",
+   "payload": {
+    "paper_id": "p_2c98718315d1",
+    "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论 → 10 块",
+   "refs": [
+    "c_b93dc93b3a69",
+    "c_9f7e18341181",
+    "c_0ee35bf97e36",
+    "c_8271b8e99dc1",
+    "c_9134c3e21440",
+    "c_b3fc6e0d5fab",
+    "c_b2b6ac3452b7",
+    "c_770fbd893741",
+    "c_26d15835a584",
+    "c_8fe56ae10969"
+   ],
+   "elapsed_ms": 60,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_527b3a8872f3",
+    "c_4c78bb8e4239",
+    "c_00dfcf2abc00",
+    "c_670290ec1d6e",
+    "c_2fd667f2fd6d",
+    "c_d3e564f68968",
+    "c_a74e08535fee",
+    "c_b756432a06e8",
+    "c_8ebaa471a4a5",
+    "c_dc9e764c94d2"
+   ],
+   "elapsed_ms": 54,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "key methodological differe… → 10 块",
+   "payload": {
+    "paper_id": "p_2c98718315d1",
+    "query": "key methodological differences between the two papers",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "key methodological differences between the two papers → 10 块",
+   "refs": [
+    "c_4a68d6cc364a",
+    "c_6d9bb6e90ad7",
+    "c_dc49a5ca55c7",
+    "c_1abe7fb1bf32",
+    "c_59e360ff91b1",
+    "c_3db387bb27f0",
+    "c_ba2a42268028",
+    "c_3dbd2dc4b30c",
+    "c_998ae7c8755a",
+    "c_a77727030829"
+   ],
+   "elapsed_ms": 59,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+table_rescue · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25",
+     "table_rescue"
+    ],
+    "branch_count": 4,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "table_rescue"
+   ],
+   "bm25_count": 40,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_c7ae527e0d91",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.2 Training Dataset",
+     "score": 32.084,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": null,
+     "rerank": null,
+     "text": "[表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality training data.\n| Model Name | nparams | nlayers | dmodel | nheads | dhead | Batch Size | Learning Rate |\n|---|---|---|---|---|---|---|---|\n| GPT-3 Small | 125M ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_b93dc93b3a69",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "3 Empirical Results and Basic Power Laws",
+     "score": 25.8009,
+     "rrf": null,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": null,
+     "rerank": null,
+     "text": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] 双折线图，左图对比Transformer与不同层数LSTM的测试损失随非嵌入参数量的变化，右图展示不同参数量Transformer的逐token测试损失随上下文token索引的变化。",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_527b3a8872f3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "_front",
+     "score": 8.5002,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "l as some\ndatasets where GPT-3 faces methodological issues related to training on large web corpora.\nFinally,\nwe find that GPT-3 can generate samples of news articles which human evaluators have difficulty\ndistinguishing from articles written by humans. We discuss broader societal impacts of this fi",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_4a68d6cc364a",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 5.5544,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "model size, and compute budget.\nOur key findings for Transformer language models are are as follows:\nPerformance depends strongly on scale, weakly on model shape: Model performance depends most\nstrongly on scale, which consists of three factors: the number of model parametersN(excluding embed-\ndings",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_5cad1f4eca65",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 28.7781,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": null,
+     "text": "[图 3.10 · p21 · §3.9 Synthetic and Qualitative Tasks] Figure 3.10: Results on all 10 arithmetic tasks in the few-shot settings for models of different sizes. There is a\nsignificant jump from the second largest model (GPT-3 13B) to the largest model (GPT-\n图说明（模型生成）：[折线图] 这是一张折线图，展示少样本设定下10项算术任务的准确率随语",
+     "page": 22
+    },
+    {
+     "chunk_id": "c_9f7e18341181",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "3 Empirical Results and Basic Power Laws",
+     "score": 21.3407,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": null,
+     "text": "[图 6 · p7 · §3 Empirical Results and Basic Power Laws] Figure 6 Left: When we include embedding parameters, performance appears to depend strongly on the\nnumber of layers in addition to the number of parameters. Right: When we exclude embedding parameters\n图说明（模型生成）：[双折线图] 双折线图，左图含嵌入参数、右图不含嵌入参数，横轴均为对",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_4c78bb8e4239",
+     "paper_id": "p_9387136178c3",
+     "section_path": "6.2 Fairness, Bias, and Representation",
+     "score": 8.3952,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": null,
+     "text": "may lead to a demographic being associated\nwith a negative sentiment under this testing methodology.\nAcross the models we analyzed, ‘Asian’ had a consistently high sentiment - it ranked 1st in 3 out of 7 models. On the\nother hand, ’Black’ had a consistently low sentiment - it ranked the lowest in 5 ",
+     "page": 36
+    },
+    {
+     "chunk_id": "c_6d9bb6e90ad7",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "A Summary of Power Laws",
+     "score": 4.8708,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": null,
+     "text": "For easier reference, we provide a summary below of the key trends described throughout the paper.\nThe empirical fitted values for these trends are:\nThe optimal parameters for compute efficient training are given by:",
+     "page": 20
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_9387136178c3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_2c98718315d1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_c7ae527e0d91', 'paper_id': 'p_9387136178c3', 'text': '[表格 t2 · ",
+    "paper_ids": "['p_9387136178c3', 'p_2c98718315d1']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 2 篇 · 命中 4/4 格",
+   "payload": {
+    "rows": 2,
+    "found": 4,
+    "total": 4
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_9387136178c3",
+     "p_2c98718315d1"
+    ],
+    "rows": [
+     {
+      "dimension": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "cells": [
+       {
+        "paper_id": "p_9387136178c3",
+        "found": true,
+        "cell_row": 0,
+        "cell_col": 1,
+        "cell_text": "125M",
+        "chunk_id": "c_c7ae527e0d91",
+        "page": 8,
+        "section_path": "2.2 Training Dataset",
+        "quote": "GPT-3 Small | 125M | 12 | 768 | 12 | 64 | 0.5M | 6.0 × 10−4",
+        "block_ids": [
+         "t2"
+        ],
+        "bbox": [
+         0.1487,
+         0.0884,
+         0.848,
+         0.2336
+        ],
+        "score": 32.084
+       },
+       {
+        "paper_id": "p_2c98718315d1",
+        "found": true,
+        "chunk_id": "c_b93dc93b3a69",
+        "page": 9,
+        "section_path": "3 Empirical Results and Basic Power Laws",
+        "quote": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] 双折线图，左图对比Transformer与不同层数LSTM的测试损失随非嵌入参数",
+        "block_ids": [],
+        "bbox": [
+         0.1471,
+         0.1023,
+         0.8546,
+         0.2652
+        ],
+        "score": 25.8009
+       }
+      ]
+     },
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_9387136178c3",
+        "found": true,
+        "chunk_id": "c_527b3a8872f3",
+        "page": 1,
+        "section_path": "_front",
+        "quote": "l as some\ndatasets where GPT-3 faces methodological issues related to training on large web corpora.\nFinally,\nwe find that GPT-3 can generate samples of news articles which human evaluators have diffi",
+        "block_ids": [
+         "b4"
+        ],
+        "bbox": [
+         0.4657,
+         0.4634,
+         0.531,
+         0.4798
+        ],
+        "score": 8.5002
+       },
+       {
+        "paper_id": "p_2c98718315d1",
+        "found": true,
+        "chunk_id": "c_4a68d6cc364a",
+        "page": 2,
+        "section_path": "1 Introduction",
+        "quote": "model size, and compute budget.\nOur key findings for Transformer language models are are as follows:\nPerformance depends strongly on scale, weakly on model shape: Model performance depends most\nstrong",
+        "block_ids": [
+         "b20",
+         "b21",
+         "b22"
+        ],
+        "bbox": [
+         0.1438,
+         0.6149,
+         0.8546,
+         0.6982
+        ],
+        "score": 5.5544
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_9387136178c3": "Language Models are Few-Shot Learners",
+     "p_2c98718315d1": "Scaling Laws for Neural Language Models"
+    }
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "table_rescue"
+   ],
+   "bm25_count": 40,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_c7ae527e0d91",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.2 Training Dataset",
+     "score": 32.084,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": null,
+     "rerank": null,
+     "text": "[表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality training data.\n| Model Name | nparams | nlayers | dmodel | nheads | dhead | Batch Size | Learning Rate |\n|---|---|---|---|---|---|---|---|\n| GPT-3 Small | 125M ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_b93dc93b3a69",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "3 Empirical Results and Basic Power Laws",
+     "score": 25.8009,
+     "rrf": null,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": null,
+     "rerank": null,
+     "text": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] 双折线图，左图对比Transformer与不同层数LSTM的测试损失随非嵌入参数量的变化，右图展示不同参数量Transformer的逐token测试损失随上下文token索引的变化。",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_527b3a8872f3",
+     "paper_id": "p_9387136178c3",
+     "section_path": "_front",
+     "score": 8.5002,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "l as some\ndatasets where GPT-3 faces methodological issues related to training on large web corpora.\nFinally,\nwe find that GPT-3 can generate samples of news articles which human evaluators have difficulty\ndistinguishing from articles written by humans. We discuss broader societal impacts of this fi",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_4a68d6cc364a",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 5.5544,
+     "rrf": null,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": null,
+     "rerank": null,
+     "text": "model size, and compute budget.\nOur key findings for Transformer language models are are as follows:\nPerformance depends strongly on scale, weakly on model shape: Model performance depends most\nstrongly on scale, which consists of three factors: the number of model parametersN(excluding embed-\ndings",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_5cad1f4eca65",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.9 Synthetic and Qualitative Tasks",
+     "score": 28.7781,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": null,
+     "text": "[图 3.10 · p21 · §3.9 Synthetic and Qualitative Tasks] Figure 3.10: Results on all 10 arithmetic tasks in the few-shot settings for models of different sizes. There is a\nsignificant jump from the second largest model (GPT-3 13B) to the largest model (GPT-\n图说明（模型生成）：[折线图] 这是一张折线图，展示少样本设定下10项算术任务的准确率随语",
+     "page": 22
+    },
+    {
+     "chunk_id": "c_9f7e18341181",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "3 Empirical Results and Basic Power Laws",
+     "score": 21.3407,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": null,
+     "text": "[图 6 · p7 · §3 Empirical Results and Basic Power Laws] Figure 6 Left: When we include embedding parameters, performance appears to depend strongly on the\nnumber of layers in addition to the number of parameters. Right: When we exclude embedding parameters\n图说明（模型生成）：[双折线图] 双折线图，左图含嵌入参数、右图不含嵌入参数，横轴均为对",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_4c78bb8e4239",
+     "paper_id": "p_9387136178c3",
+     "section_path": "6.2 Fairness, Bias, and Representation",
+     "score": 8.3952,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": null,
+     "text": "may lead to a demographic being associated\nwith a negative sentiment under this testing methodology.\nAcross the models we analyzed, ‘Asian’ had a consistently high sentiment - it ranked 1st in 3 out of 7 models. On the\nother hand, ’Black’ had a consistently low sentiment - it ranked the lowest in 5 ",
+     "page": 36
+    },
+    {
+     "chunk_id": "c_6d9bb6e90ad7",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "A Summary of Power Laws",
+     "score": 4.8708,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": null,
+     "text": "For easier reference, we provide a summary below of the key trends described throughout the paper.\nThe empirical fitted values for these trends are:\nThe optimal parameters for compute efficient training are given by:",
+     "page": 20
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] 双折线图，左图对比Transformer与不同层数LSTM的测试损失随非嵌入参数量的变化，右图展示不同参数量Transformer的逐token测试损失随上下文token索引的变化。 [E2]\n\n整体趋势为：模型参数量越大，准确率越高；从13B到175B参数量时，准确率出现显著跃升。 [E5]\n\nThere is a\nsignificant jump from the second largest model (GPT-3 13B) to the largest model (GPT-\n图说明（模型生成）：[折线图] 这是一张折线图，展示少样本设定下10项算术任务的准确率随语言模型参数量的变化趋势。 [E5]\n\n横轴为模型参数量（单位：十亿），纵轴为准确率。 [E5]\n\nRight: When we exclude embedding parameters\n图说明（模型生成）：[双折线图] 双折线图，左图含嵌入参数、右图不含嵌入参数，横轴均为对数刻度参数量，纵轴为测试损失，展示不同层数模型的测试损失随参数量的变化趋势。 [E6]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] 双折线图，左图对比Transformer与不同层数LSTM的测试损失随非嵌入参数量的变化，右图展示不同参数量Transformer的逐token测试损失随上下文token索引的变化。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 9,
+      "section_path": "3 Empirical Results and Basic Power Laws",
+      "chunk_id": "c_b93dc93b3a69",
+      "quote": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] ",
+      "match_score": 0.333
+     }
+    ]
+   },
+   {
+    "text": "整体趋势为：模型参数量越大，准确率越高；从13B到175B参数量时，准确率出现显著跃升。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 22,
+      "section_path": "3.9 Synthetic and Qualitative Tasks",
+      "chunk_id": "c_5cad1f4eca65",
+      "quote": "整体趋势为：模型参数量越大，准确率越高；从13B到175B参数量时，准确率出现显著跃升。",
+      "match_score": 0.333
+     }
+    ]
+   },
+   {
+    "text": "There is a\nsignificant jump from the second largest model (GPT-3 13B) to the largest model (GPT-\n图说明（模型生成）：[折线图] 这是一张折线图，展示少样本设定下10项算术任务的准确率随语言模型参数量的变化趋势。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 22,
+      "section_path": "3.9 Synthetic and Qualitative Tasks",
+      "chunk_id": "c_5cad1f4eca65",
+      "quote": "There is a\nsignificant jump from the second largest model (GPT-3 13B) to the largest model (GPT-\n图说明（模型生成）：[折线图] 这是一张折线图，展示少样本设定下10项算术任务的准确率随语言模型参数量的变化趋势。",
+      "match_score": 0.25
+     }
+    ]
+   },
+   {
+    "text": "横轴为模型参数量（单位：十亿），纵轴为准确率。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 22,
+      "section_path": "3.9 Synthetic and Qualitative Tasks",
+      "chunk_id": "c_5cad1f4eca65",
+      "quote": "横轴为模型参数量（单位：十亿），纵轴为准确率。",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "Right: When we exclude embedding parameters\n图说明（模型生成）：[双折线图] 双折线图，左图含嵌入参数、右图不含嵌入参数，横轴均为对数刻度参数量，纵轴为测试损失，展示不同层数模型的测试损失随参数量的变化趋势。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 8,
+      "section_path": "3 Empirical Results and Basic Power Laws",
+      "chunk_id": "c_9f7e18341181",
+      "quote": "Right: When we exclude embedding parameters\n图说明（模型生成）：[双折线图] 双折线图，左图含嵌入参数、右图不含嵌入参数，横轴均为对数刻度参数量，纵轴为测试损失，展示不同层数模型的测试损失随参数量的变化趋势。",
+      "match_score": 0.167
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 2 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 2
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "4 步 · 2 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "query": "key methodological differences between the two papers",
+       "aspect": "key methodological differences between the two papers",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 GPT-3 与 Scaling Laws 两篇… → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "对比 GPT-3 与 Scaling Laws 两篇… → 10 块",
+    "payload": {
+     "paper_id": "p_2c98718315d1",
+     "query": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "table_rescue"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "key methodological differe… → 10 块",
+    "payload": {
+     "paper_id": "p_2c98718315d1",
+     "query": "key methodological differences between the two papers",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+table_rescue · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25",
+      "table_rescue"
+     ],
+     "branch_count": 4,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 2 篇 · 命中 4/4 格",
+    "payload": {
+     "rows": 2,
+     "found": 4,
+     "total": 4
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.4,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 2 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 8,
+    "section_path": "2.2 Training Dataset",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P1",
+    "bbox": [
+     0.1487,
+     0.0884,
+     0.848,
+     0.2336
+    ],
+    "chunk_id": "c_c7ae527e0d91",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E2": {
+    "page": 9,
+    "section_path": "3 Empirical Results and Basic Power Laws",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P2",
+    "bbox": [
+     0.1471,
+     0.1023,
+     0.8546,
+     0.2652
+    ],
+    "chunk_id": "c_b93dc93b3a69",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f7",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P1",
+    "bbox": [
+     0.4657,
+     0.4634,
+     0.531,
+     0.4798
+    ],
+    "chunk_id": "c_527b3a8872f3",
+    "block_ids": [
+     "b4"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 2,
+    "section_path": "1 Introduction",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P2",
+    "bbox": [
+     0.1438,
+     0.6149,
+     0.8546,
+     0.6982
+    ],
+    "chunk_id": "c_4a68d6cc364a",
+    "block_ids": [
+     "b20",
+     "b21",
+     "b22"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 22,
+    "section_path": "3.9 Synthetic and Qualitative Tasks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P1",
+    "bbox": [
+     0.2173,
+     0.1086,
+     0.7614,
+     0.3763
+    ],
+    "chunk_id": "c_5cad1f4eca65",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f19",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 8,
+    "section_path": "3 Empirical Results and Basic Power Laws",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P2",
+    "bbox": [
+     0.183,
+     0.322,
+     0.8186,
+     0.4773
+    ],
+    "chunk_id": "c_9f7e18341181",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f6",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E7": {
+    "page": 36,
+    "section_path": "6.2 Fairness, Bias, and Representation",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P1",
+    "bbox": [
+     0.116,
+     0.1174,
+     0.884,
+     0.1742
+    ],
+    "chunk_id": "c_4c78bb8e4239",
+    "block_ids": [
+     "b240",
+     "b241"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 20,
+    "section_path": "A Summary of Power Laws",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P2",
+    "bbox": [
+     0.1422,
+     0.1679,
+     0.799,
+     0.1831
+    ],
+    "chunk_id": "c_6d9bb6e90ad7",
+    "block_ids": [
+     "b210",
+     "b211",
+     "b212"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_9387136178c3",
+    "p_2c98718315d1"
+   ],
+   "rows": [
+    {
+     "dimension": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "cells": [
+      {
+       "paper_id": "p_9387136178c3",
+       "found": true,
+       "cell_row": 0,
+       "cell_col": 1,
+       "cell_text": "125M",
+       "chunk_id": "c_c7ae527e0d91",
+       "page": 8,
+       "section_path": "2.2 Training Dataset",
+       "quote": "GPT-3 Small | 125M | 12 | 768 | 12 | 64 | 0.5M | 6.0 × 10−4",
+       "block_ids": [
+        "t2"
+       ],
+       "bbox": [
+        0.1487,
+        0.0884,
+        0.848,
+        0.2336
+       ],
+       "score": 32.084
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "found": true,
+       "chunk_id": "c_b93dc93b3a69",
+       "page": 9,
+       "section_path": "3 Empirical Results and Basic Power Laws",
+       "quote": "[图 f7 · p8 · §3 Empirical Results and Basic Power Laws] Transformers asymptotically outperform LSTMs；LSTM plateaus after< 1 0 0tokens；Figure 7\n图说明（模型生成）：[双折线图] 双折线图，左图对比Transformer与不同层数LSTM的测试损失随非嵌入参数",
+       "block_ids": [],
+       "bbox": [
+        0.1471,
+        0.1023,
+        0.8546,
+        0.2652
+       ],
+       "score": 25.8009
+      }
+     ]
+    },
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_9387136178c3",
+       "found": true,
+       "chunk_id": "c_527b3a8872f3",
+       "page": 1,
+       "section_path": "_front",
+       "quote": "l as some\ndatasets where GPT-3 faces methodological issues related to training on large web corpora.\nFinally,\nwe find that GPT-3 can generate samples of news articles which human evaluators have diffi",
+       "block_ids": [
+        "b4"
+       ],
+       "bbox": [
+        0.4657,
+        0.4634,
+        0.531,
+        0.4798
+       ],
+       "score": 8.5002
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "found": true,
+       "chunk_id": "c_4a68d6cc364a",
+       "page": 2,
+       "section_path": "1 Introduction",
+       "quote": "model size, and compute budget.\nOur key findings for Transformer language models are are as follows:\nPerformance depends strongly on scale, weakly on model shape: Model performance depends most\nstrong",
+       "block_ids": [
+        "b20",
+        "b21",
+        "b22"
+       ],
+       "bbox": [
+        0.1438,
+        0.6149,
+        0.8546,
+        0.6982
+       ],
+       "score": 5.5544
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_9387136178c3": "Language Models are Few-Shot Learners",
+    "p_2c98718315d1": "Scaling Laws for Neural Language Models"
+   }
+  },
+  "thread_id": "efbef6dddb08451cb73698a37eee2922:1",
+  "conversation_id": "efbef6dddb08451cb73698a37eee2922"
+ },
+ "elapsed_s": 0.4
+}

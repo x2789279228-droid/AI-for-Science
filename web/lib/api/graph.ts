@@ -9,6 +9,10 @@ export interface GraphEdgeW {
   source: string; target: string; weight: number;
   year?: number | null;   // 时序生态（第 3 步）：引用方年份
   examples?: { sentence: string; section: string; cls: string; w: number }[];
+  /** 论断图（claims 投影）专用：relation = supports/contradicts/extends/replicates；
+   *  conflict = 边在冲突面清单里（contradicts），画布走警示色。引用图 / 实体图不设这两个字段。 */
+  relation?: string;
+  conflict?: boolean;
 }
 export interface GraphCommunity { id: number; size: number; top_paper: string | null }
 export interface GraphInsights {

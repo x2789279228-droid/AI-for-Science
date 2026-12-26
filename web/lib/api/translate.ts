@@ -7,11 +7,30 @@ import { API } from "./client";
 export interface FidelityWarning {
   code: string; detail: string; severity: "high" | "medium" | string;
 }
+/** V9 句级对齐的单组配对（后端 align_sentences）：src/dst 是原文/译文的逐字切片，
+ *  *_span 是相对「该块原文文本」/「译文文本」的半开 [起, 止) 字符区间；并组对
+ *  （n_src 或 n_dst 大于 1）的区间覆盖整组。 */
+export interface AlignPair {
+  src: string; dst: string; confidence: number;
+  src_span: [number, number]; dst_span: [number, number];
+  n_src: number; n_dst: number;
+}
+/** V9 句级对齐载荷：单边留空的句落 unmatched_*（文本）与 unmatched_*_spans（区间）。
+ *  null/undefined = 旧行或开关关——阅读器句级联动静默关闭。 */
+export interface TranslationAlignment {
+  pairs: AlignPair[];
+  unmatched_src: string[]; unmatched_dst: string[];
+  unmatched_src_spans: [number, number][];
+  unmatched_dst_spans: [number, number][];
+  n_src: number; n_dst: number; method: string;
+}
 export interface TranslationEntry {
   text: string; format_ok: boolean;
   /** V9 保真检查结果：null/undefined = 旧行或开关关（不显示「待核对」） */
   fidelity_ok?: boolean | null;
   fidelity_warnings?: FidelityWarning[] | null;
+  /** V9 句级对齐：null/undefined = 旧行或开关关（句级悬停联动静默关闭） */
+  alignment?: TranslationAlignment | null;
 }
 export interface TermHit { term: string; translation: string }
 export interface SelectionResult {
@@ -23,7 +42,8 @@ export interface RefEntry { index: number; raw?: string; title?: string; arxiv_i
 
 export interface TranslateHandlers {
   tDelta?: (d: { block_id: string; text: string; format_ok: boolean; done: number; total: number;
-                 fidelity_ok?: boolean | null; fidelity_warnings?: FidelityWarning[] | null }) => void;
+                 fidelity_ok?: boolean | null; fidelity_warnings?: FidelityWarning[] | null;
+                 alignment?: TranslationAlignment | null }) => void;
   final?: (d: { done: number; total: number; cached: number; failed: number; format_bad: number; stopped?: boolean }) => void;
   error?: (d: { message: string }) => void;
   done?: () => void;

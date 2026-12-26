@@ -1,0 +1,763 @@
+{
+ "task": "t15",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "今天天气怎么样？",
+      "aspect": "今天天气怎么样？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "今天天气怎么样？ → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "aspect": "今天天气怎么样？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 0,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "今天天气怎么样？ → 10 块",
+   "refs": [
+    "c_283a511e65e6",
+    "c_91f5d53592b9",
+    "c_7a6631ca8a32",
+    "c_a1b192b58254",
+    "c_fbb60938fbc9",
+    "c_b25c4b96f717",
+    "c_ae1015aa1ae9",
+    "c_b1fbd094cabb",
+    "c_cb3cc422d593",
+    "c_ce522afc1f6a"
+   ],
+   "elapsed_ms": 2,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 0,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 500
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 0,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_b25c4b96f717",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 0.2382,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0004,
+     "text": "te of the art. In the former task our best\nmodel outperforms even all previously reported ensembles.\nWe are excited about the future of attention-based models and plan to apply them to other tasks. We\nplan to extend the Transformer to problems involving input and output modalities other than text an",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_a1b192b58254",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Attention",
+     "score": 0.2423,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0003,
+     "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. The output is computed as a weighted sum\nof the values, where the weight assigned to each value is computed by a compatibility function of t",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 0.2503,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0003,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_cb3cc422d593",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Why Self-Attention",
+     "score": 0.2328,
+     "rrf": 0.014493,
+     "kind": "summary",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0002,
+     "text": "[章节概览] Why Self-Attention（pp.5-5）：In this section we compare various aspects of self-attention layers to the recurrent and convolu-\ntional layers commonly used for mapping one variable-length sequence of symbol representations\n( x _ { 1 } , . . . , x _ { n } )to another sequence of equal length\\left",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_283a511e65e6",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 0.2561,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0002,
+     "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the tra",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_7a6631ca8a32",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Why Self-Attention",
+     "score": 0.2498,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0001,
+     "text": "on of a self-attention layer and a point-wise feed-forward layer,\nthe approach we take in our model.\nAs side benefit, self-attention could yield more interpretable models. We inspect attention distributions\nfrom our models and present and discuss examples in the appendix. Not only do individual atte",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_b1fbd094cabb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 0.2333,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0001,
+     "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_fbb60938fbc9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 0.2417,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0,
+     "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder an",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成失败（空响应）→ 请求恢复降级",
+   "payload": {
+    "mode": "pending_degrade"
+   }
+  },
+  {
+   "kind": "tool_error",
+   "detail": "llm_empty_response"
+  },
+  {
+   "kind": "trace",
+   "node": "recover",
+   "title": "恢复·降级",
+   "summary": "#1 · LLM 空响应/调用失败 → 抽取式证据模式",
+   "payload": {
+    "strategy": "degrade",
+    "detail": "LLM 空响应/调用失败"
+   }
+  },
+  {
+   "kind": "tool_failure",
+   "count": 1,
+   "strategy": "degrade",
+   "route": "responder"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "工具失败降级 → 抽取式 · 0 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 0,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_b25c4b96f717",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 0.2382,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0004,
+     "text": "te of the art. In the former task our best\nmodel outperforms even all previously reported ensembles.\nWe are excited about the future of attention-based models and plan to apply them to other tasks. We\nplan to extend the Transformer to problems involving input and output modalities other than text an",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_a1b192b58254",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Attention",
+     "score": 0.2423,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0003,
+     "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. The output is computed as a weighted sum\nof the values, where the weight assigned to each value is computed by a compatibility function of t",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 0.2503,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0003,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_cb3cc422d593",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Why Self-Attention",
+     "score": 0.2328,
+     "rrf": 0.014493,
+     "kind": "summary",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0002,
+     "text": "[章节概览] Why Self-Attention（pp.5-5）：In this section we compare various aspects of self-attention layers to the recurrent and convolu-\ntional layers commonly used for mapping one variable-length sequence of symbol representations\n( x _ { 1 } , . . . , x _ { n } )to another sequence of equal length\\left",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_283a511e65e6",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 0.2561,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0002,
+     "text": "man translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.\nOn the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the tra",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_7a6631ca8a32",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Why Self-Attention",
+     "score": 0.2498,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0001,
+     "text": "on of a self-attention layer and a point-wise feed-forward layer,\nthe approach we take in our model.\nAs side benefit, self-attention could yield more interpretable models. We inspect attention distributions\nfrom our models and present and discuss examples in the appendix. Not only do individual atte",
+     "page": 6
+    },
+    {
+     "chunk_id": "c_b1fbd094cabb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 0.2333,
+     "rrf": 0.014706,
+     "kind": "summary",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0001,
+     "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_fbb60938fbc9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "_front",
+     "score": 0.2417,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "今天天气怎么样？",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "rerank": 0.0,
+     "text": "u\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder an",
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "【未找到依据】检索到的片段无法回答该问题。建议：换关键词重问，或确认已选中相关论文。",
+  "claims": [],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_call_failed",
+   "tool_failure_degraded"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "今天天气怎么样？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "今天天气怎么样？",
+       "aspect": "今天天气怎么样？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "今天天气怎么样？ → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 0,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 500
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成失败（空响应）→ 请求恢复降级",
+    "payload": {
+     "mode": "pending_degrade"
+    }
+   },
+   {
+    "node": "recover",
+    "title": "恢复·降级",
+    "summary": "#1 · LLM 空响应/调用失败 → 抽取式证据模式",
+    "payload": {
+     "strategy": "degrade",
+     "detail": "LLM 空响应/调用失败"
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "工具失败降级 → 抽取式 · 0 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 5.4,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_b25c4b96f717",
+    "block_ids": [
+     "b102",
+     "b103",
+     "b104",
+     "b105"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 3,
+    "section_path": "Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.8838,
+     0.8219,
+     0.9116
+    ],
+    "chunk_id": "c_a1b192b58254",
+    "block_ids": [
+     "b30",
+     "b31"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_91f5d53592b9",
+    "block_ids": [
+     "b15",
+     "b16",
+     "b17"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 6,
+    "section_path": "Why Self-Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.6553,
+     0.8252,
+     0.726
+    ],
+    "chunk_id": "c_cb3cc422d593",
+    "block_ids": [
+     "b61",
+     "b62",
+     "b63",
+     "b64",
+     "b65",
+     "b66",
+     "b67",
+     "b69"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1993,
+     0.0896,
+     0.799,
+     0.1427
+    ],
+    "chunk_id": "c_283a511e65e6",
+    "block_ids": [
+     "b12"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 6,
+    "section_path": "Why Self-Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.6553,
+     0.8252,
+     0.726
+    ],
+    "chunk_id": "c_7a6631ca8a32",
+    "block_ids": [
+     "b66",
+     "b67",
+     "b69"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 7,
+    "section_path": "Training",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.8977,
+     0.5425,
+     0.9129
+    ],
+    "chunk_id": "c_b1fbd094cabb",
+    "block_ids": [
+     "b79",
+     "b80",
+     "b81"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1993,
+     0.0896,
+     0.799,
+     0.1427
+    ],
+    "chunk_id": "c_fbb60938fbc9",
+    "block_ids": [
+     "b10",
+     "b12"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "be71f4202add4dc3818c805a1e33678d:1",
+  "conversation_id": "be71f4202add4dc3818c805a1e33678d"
+ },
+ "elapsed_s": 5.4
+}

@@ -78,15 +78,19 @@
   "bg_llm_budget",
   "api_port",
   "semantic_judge",
+  "quote_local_align_v2",
   "aspect_judge",
   "prompt_variant",
   "eval_judge_thinking",
   "eval_judge_model",
   "verification_manifest",
   "claims_graph",
+  "claims_relation_llm",
   "answer_conflict_detect",
   "memory_conflict_detect",
+  "memory_conflict_llm",
   "translation_fidelity_check",
+  "cell_pick_llm",
   "citation_match_mode",
   "chunk_context_mode",
   "figure_vector_mode",
@@ -146,6 +150,10 @@
    "default": "health_ping=600,briefing=400",
    "type": "<class 'str'>"
   },
+  "cell_pick_llm": {
+   "default": false,
+   "type": "<class 'bool'>"
+  },
   "chat_queue_wait_s": {
    "default": 1.5,
    "type": "<class 'float'>"
@@ -176,6 +184,10 @@
   },
   "claims_graph": {
    "default": true,
+   "type": "<class 'bool'>"
+  },
+  "claims_relation_llm": {
+   "default": false,
    "type": "<class 'bool'>"
   },
   "daily_llm_limit": {
@@ -343,11 +355,15 @@
    "type": "<class 'int'>"
   },
   "memory_conflict_detect": {
-   "default": false,
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "memory_conflict_llm": {
+   "default": true,
    "type": "<class 'bool'>"
   },
   "memory_event_warm_enabled": {
-   "default": false,
+   "default": true,
    "type": "<class 'bool'>"
   },
   "memory_warm_cooldown_s": {
@@ -387,7 +403,7 @@
    "type": "<class 'str'>"
   },
   "oos_shortcircuit_enabled": {
-   "default": false,
+   "default": true,
    "type": "<class 'bool'>"
   },
   "paper_parallel_index_enabled": {
@@ -415,6 +431,10 @@
    "type": "<class 'int'>"
   },
   "query_prefetch_enabled": {
+   "default": true,
+   "type": "<class 'bool'>"
+  },
+  "quote_local_align_v2": {
    "default": true,
    "type": "<class 'bool'>"
   },

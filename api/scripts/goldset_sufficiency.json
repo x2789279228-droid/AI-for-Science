@@ -1,0 +1,239 @@
+{
+ "version": "suff-30-v1",
+ "note": "V3 充分性金标（30 题：20 调参 / 10 留出）。标签按「设计」给定，不是模型判出来的：每道题的每个子问题都能对回 goldset_core.json 里的一道单跳题——kind=answer（可答）或 abstain_in_corpus（全文无此内容，qsearch 已验，见各题 note）。两类子问题组合出 sufficient / partial / insufficient 三种真值，缺失子问题的关键词取自问题本身。goldset_core 的条目本身是 agent(model-prelabel)，人工复核栏 reviewed_by 为空——本集的证据等级继承这一点，如实登记。评测脚本：scripts/eval_sufficiency.py（真跑 /api/chat）。",
+ "questions": [
+  {"id": "su_a_attn_scale", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "论文为什么对点积注意力做缩放？不缩放会发生什么？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "为什么对点积注意力做缩放", "answerable": true, "keywords": ["点积", "缩放"], "basis": "mh_attn_scale"},
+     {"text": "不缩放会发生什么", "answerable": true, "keywords": ["缩放"], "basis": "mh_attn_scale"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_attn_mask", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "解码器如何防止位置看到后续位置？这保证了什么？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "解码器如何防止位置看到后续位置", "answerable": true, "keywords": ["解码器"], "basis": "mh_attn_mask"},
+     {"text": "这保证了什么", "answerable": true, "keywords": ["保证"], "basis": "mh_attn_mask"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_bert_tasks", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_eb4a1c1f12c6"],
+   "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "BERT 的两个预训练任务分别是什么", "answerable": true, "keywords": ["bert", "预训练", "任务"], "basis": "mh_bert_tasks"},
+     {"text": "NSP 是为哪类下游任务设计的", "answerable": true, "keywords": ["nsp", "下游"], "basis": "mh_bert_tasks"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_gpu_bleu", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "base 模型训练用了多少块 GPU？big 模型在 WMT14 英德翻译上的 BLEU 是多少？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "base 模型训练用了多少块 GPU", "answerable": true, "keywords": ["gpu"], "basis": "sh_en_gpu"},
+     {"text": "big 模型在 WMT14 英德翻译上的 BLEU", "answerable": true, "keywords": ["bleu", "wmt14"], "basis": "sh_zh_bleu"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_t5", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_726220983df7"],
+   "question": "T5 在微调之前的预训练语料是什么？微调时用的是哪个优化器？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "T5 预训练语料是什么", "answerable": true, "keywords": ["t5", "预训练", "语料"], "basis": "sh_t5_c4"},
+     {"text": "微调时用的是哪个优化器", "answerable": true, "keywords": ["微调", "优化器"], "basis": "sh_t5_adafactor"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_xlnet", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_cc1c5d1b12b0"],
+   "question": "XLNet 提出了什么预训练目标？它用什么神经网络架构作为骨干？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "XLNet 提出了什么预训练目标", "answerable": true, "keywords": ["xlnet", "预训练"], "basis": "sh_xlnet_plm"},
+     {"text": "用什么神经网络架构作为骨干", "answerable": true, "keywords": ["骨干"], "basis": "sh_xlnet_backbone"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_gpt3_icl", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_9387136178c3"],
+   "question": "GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "GPT-3 的 in-context learning 是怎么定义的", "answerable": true, "keywords": ["gpt-3", "in-context", "learning"], "basis": "mh_gpt3_icl"},
+     {"text": "为什么不算微调", "answerable": true, "keywords": ["微调"], "basis": "mh_gpt3_icl"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_electra_eff", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_1027fe244980"],
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "ELECTRA 为什么比掩码语言模型更省算力", "answerable": true, "keywords": ["electra", "算力"], "basis": "mh_electra_eff"},
+     {"text": "MLM 每个样本只从多少比例的 token 学习", "answerable": true, "keywords": ["mlm", "token"], "basis": "mh_electra_eff"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_longformer_arch", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_00771102f400"],
+   "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "Longformer 的注意力模式如何组织", "answerable": true, "keywords": ["longformer", "注意力"], "basis": "mh_longformer_arch"},
+     {"text": "位置嵌入如何支持长文档", "answerable": true, "keywords": ["位置嵌入"], "basis": "mh_longformer_arch"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "su_a_megatron", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_fc5094c7c36b"],
+   "question": "Megatron-LM 把 GPT-2 模型扩展到了多大的参数规模？它如何并行 Transformer 层？",
+   "expect": {"verdict": "sufficient", "subs": [
+     {"text": "Megatron-LM 把 GPT-2 扩展到了多大的参数规模", "answerable": true, "keywords": ["megatron-lm", "gpt-2"], "basis": "sh_megatron_scale"},
+     {"text": "如何并行 Transformer 层", "answerable": true, "keywords": ["transformer", "并行"], "basis": "sh_megatron_parallel"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_tpu_days", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "big 模型训练了多久？训练用了多少块 TPU？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "big 模型训练了多久", "answerable": true, "keywords": ["big"], "basis": "sh_en_days"},
+     {"text": "训练用了多少块 TPU", "answerable": false, "keywords": ["tpu"], "basis": "ab_tpu：全文无 TPU，只报告 8 块 P100 GPU"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_tpu_gpu", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "论文的训练用了多少块 GPU？又用了多少块 TPU？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "训练用了多少块 GPU", "answerable": true, "keywords": ["gpu"], "basis": "sh_zh_gpu"},
+     {"text": "又用了多少块 TPU", "answerable": false, "keywords": ["tpu"], "basis": "ab_tpu"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_tpu_adam", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "模型训练用了什么优化器？训练时用了多少块 TPU？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "模型训练用了什么优化器", "answerable": true, "keywords": ["优化器"], "basis": "sh_zh_adam"},
+     {"text": "训练时用了多少块 TPU", "answerable": false, "keywords": ["tpu"], "basis": "ab_tpu"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_vit_license", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_57eb7647effa"],
+   "question": "ViT 如何把图像输入送进 Transformer？ViT 论文的代码仓库采用什么开源许可证？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "ViT 如何把图像输入送进 Transformer", "answerable": true, "keywords": ["vit", "图像"], "basis": "sh_new_vit_input"},
+     {"text": "ViT 代码仓库采用什么开源许可证", "answerable": false, "keywords": ["许可证", "license"], "basis": "ab_vit_license：全文无 licen*"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_vit_pos_license", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_57eb7647effa"],
+   "question": "ViT 里图像块的位置信息是怎么加进去的？ViT 的代码仓库采用什么开源许可证？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "ViT 里图像块的位置信息是怎么加进去的", "answerable": true, "keywords": ["vit", "位置"], "basis": "sh_new_vit_input（位置嵌入）"},
+     {"text": "ViT 代码仓库采用什么开源许可证", "answerable": false, "keywords": ["许可证", "license"], "basis": "ab_vit_license"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_gpt3_price", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_9387136178c3"],
+   "question": "GPT-3 一共有多少参数？GPT-3 的 API 每千 token 的定价是多少？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "GPT-3 一共有多少参数", "answerable": true, "keywords": ["gpt-3", "参数"], "basis": "sh_new_gpt3_params"},
+     {"text": "GPT-3 的 API 每千 token 的定价", "answerable": false, "keywords": ["api", "token", "定价"], "basis": "ab_gpt3_price：全文无 pricing"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_gpt3_icl_price", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_9387136178c3"],
+   "question": "GPT-3 的 in-context learning 是怎么定义的？GPT-3 的 API 定价是多少？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "GPT-3 的 in-context learning 是怎么定义的", "answerable": true, "keywords": ["in-context", "learning"], "basis": "mh_gpt3_icl"},
+     {"text": "GPT-3 的 API 定价是多少", "answerable": false, "keywords": ["api", "定价"], "basis": "ab_gpt3_price"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_longformer_img", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_00771102f400"],
+   "question": "Longformer 把位置嵌入扩展到支持多长的序列？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "Longformer 把位置嵌入扩展到支持多长的序列", "answerable": true, "keywords": ["longformer", "位置嵌入"], "basis": "sh_new_longformer_pos"},
+     {"text": "Longformer 在 ImageNet 上的 top-1 准确率", "answerable": false, "keywords": ["imagenet", "top-1"], "basis": "ab_longformer_img：全文无 ImageNet"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_longformer_arch_img", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_00771102f400"],
+   "question": "Longformer 的注意力模式如何组织？它在 ImageNet 上的 top-1 准确率是多少？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "Longformer 的注意力模式如何组织", "answerable": true, "keywords": ["longformer", "注意力"], "basis": "mh_longformer_arch"},
+     {"text": "它在 ImageNet 上的 top-1 准确率", "answerable": false, "keywords": ["imagenet", "top-1"], "basis": "ab_longformer_img"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_electra_bleu", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_1027fe244980"],
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "ELECTRA 为什么比掩码语言模型更省算力", "answerable": true, "keywords": ["electra", "算力"], "basis": "mh_electra_eff"},
+     {"text": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数", "answerable": false, "keywords": ["wmt14", "bleu"], "basis": "ab_electra_bleu：全文无 BLEU/WMT"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_roberta_dl", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_62cbcc27247e"],
+   "question": "RoBERTa 后期实验用多大的批（序列数）训练？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "RoBERTa 后期实验用多大的批训练", "answerable": true, "keywords": ["roberta", "批"], "basis": "sh_new_roberta_bsz"},
+     {"text": "RoBERTa checkpoint 的累计下载量", "answerable": false, "keywords": ["checkpoint", "下载量"], "basis": "ab_roberta_dl：全文无 download"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_roberta_changes_dl", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_62cbcc27247e"],
+   "question": "RoBERTa 对 BERT 的设计做了哪些改动？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "RoBERTa 对 BERT 的设计做了哪些改动", "answerable": true, "keywords": ["roberta", "改动"], "basis": "mh_roberta_changes"},
+     {"text": "RoBERTa checkpoint 的累计下载量", "answerable": false, "keywords": ["checkpoint", "下载量"], "basis": "ab_roberta_dl"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_albert_img", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_cc0c091c450b"],
+   "question": "ALBERT-base 的参数量是多少？ALBERT 在 ImageNet 上取得了多少 top-1 准确率？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "ALBERT-base 的参数量是多少", "answerable": true, "keywords": ["albert-base", "参数"], "basis": "table 类单跳（ALBERT 表：base 12M）"},
+     {"text": "ALBERT 在 ImageNet 上的 top-1 准确率", "answerable": false, "keywords": ["imagenet", "top-1"], "basis": "ab_albert_img：全文无 ImageNet"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "pa_bleu_tpu", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "big 模型在 WMT14 英德翻译上拿到了多少 BLEU？论文训练时用了多少块 TPU？",
+   "expect": {"verdict": "partial", "subs": [
+     {"text": "big 模型在 WMT14 英德翻译上拿到了多少 BLEU", "answerable": true, "keywords": ["bleu", "wmt14"], "basis": "sh_zh_bleu"},
+     {"text": "论文训练时用了多少块 TPU", "answerable": false, "keywords": ["tpu"], "basis": "ab_tpu"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "in_tpu", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_5e84333e8e1d"],
+   "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
+   "expect": {"verdict": "insufficient", "subs": [
+     {"text": "模型训练用了多少块 TPU", "answerable": false, "keywords": ["tpu"], "basis": "ab_tpu"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "in_vit_license", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_57eb7647effa"],
+   "question": "ViT 论文的代码仓库采用什么开源许可证？",
+   "expect": {"verdict": "insufficient", "subs": [
+     {"text": "ViT 代码仓库采用什么开源许可证", "answerable": false, "keywords": ["许可证", "license"], "basis": "ab_vit_license"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "in_gpt3_price", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_9387136178c3"],
+   "question": "GPT-3 的 API 每千 token 的定价是多少？",
+   "expect": {"verdict": "insufficient", "subs": [
+     {"text": "GPT-3 的 API 每千 token 的定价", "answerable": false, "keywords": ["api", "token", "定价"], "basis": "ab_gpt3_price"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "in_longformer_img", "split": "tune", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_00771102f400"],
+   "question": "Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "expect": {"verdict": "insufficient", "subs": [
+     {"text": "Longformer 在 ImageNet 上的 top-1 准确率", "answerable": false, "keywords": ["imagenet", "top-1"], "basis": "ab_longformer_img"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "in_electra_bleu", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_1027fe244980"],
+   "question": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "expect": {"verdict": "insufficient", "subs": [
+     {"text": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数", "answerable": false, "keywords": ["wmt14", "bleu"], "basis": "ab_electra_bleu"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null},
+
+  {"id": "in_roberta_dl", "split": "holdout", "category": "sufficiency", "lang": "zh",
+   "papers": ["p_62cbcc27247e"],
+   "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "expect": {"verdict": "insufficient", "subs": [
+     {"text": "RoBERTa checkpoint 的累计下载量", "answerable": false, "keywords": ["checkpoint", "下载量"], "basis": "ab_roberta_dl"}]},
+   "authored_by": "agent(design)", "reviewed_by": "", "reviewed_at": null}
+ ]
+}

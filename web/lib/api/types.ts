@@ -51,6 +51,17 @@ export interface Anchor {
   // 深挖工程 3.5：图块锚点（kind=figure 时带 figure_id，证据卡出缩略图）
   kind?: string;
   figure_id?: string;
+  // V7 方针：证据卡来源标签（caption=图注 / vlm_readout=模型读数 / table / formula / text）+
+  // 含模型读数段标记（读数由模型从图上读出，未经图注/正文佐证不作数值依据）。旧锚点缺省。
+  source_label?: string;
+  has_readout?: boolean;
+  // V7 cell 级溯源：表格锚点随 compare 格子下发（后端无格子级 bbox，高亮仍用锚点自身 bbox）；
+  // cell_row 是 0 基数据行下标（不含表头，见后端 find_cell 口径），cell_anchor_fallback=只
+  // 定位到表格区域、格子未精确（不假装精确）。旧锚点缺省。
+  cell_row?: number;
+  cell_col?: number;
+  cell_text?: string;
+  cell_anchor_fallback?: boolean;
   // 时序生态（第 2 步）：仅命中带窗打标/时效画像时出现（旧会话回放无这些键）
   year?: number | null;          // 证据所在论文的发表年份
   in_window?: boolean | null;    // 是否落在所问时间窗内（null=未知年份，中性）

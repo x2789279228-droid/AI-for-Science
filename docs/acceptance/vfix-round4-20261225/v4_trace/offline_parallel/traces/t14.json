@@ -1,0 +1,799 @@
+{
+ "task": "t14",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_2c98718315d1",
+      "query": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+      "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "paper_id": "p_2c98718315d1",
+     "query": "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_2c98718315d1",
+    "query": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Scaling Laws 里临界批大小（critic… → 10 块",
+   "payload": {
+    "paper_id": "p_2c98718315d1",
+    "query": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+    "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Scaling Laws 里临界批大小（critical batch size）是什么含义？ → 10 块",
+   "refs": [
+    "c_326c20493189",
+    "c_a6ea598f6ade",
+    "c_81130892dcc1",
+    "c_07f3e7f27a1d",
+    "c_8597bdaae5d5",
+    "c_50c9f0ad91ce",
+    "c_2f990d25e658",
+    "c_b7283d1d731b",
+    "c_351961910377",
+    "c_4100e4728b3b"
+   ],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_326c20493189",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 53.6849,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size. We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_a6ea598f6ade",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "6 Optimal Allocation of the Compute Budget",
+     "score": 45.9623,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "We displayed the empirical trend of performance as a function of the computation used during training in\nthe top-right of Figure 1. However, this result involved training at a fixed batch sizeB, whereas we know\nthat in fact we could train more efficiently6 by training at the batch sizeB _ { \\mathrm ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_81130892dcc1",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 43.7262,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "\\mathrm { c r i t } } ( L ) \\equiv \\frac { E _ { \\mathrm { m i n } } } { S _ { \\mathrm { m i n } } }\nwhich is a function of the target value of the loss. Training at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processi",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_07f3e7f27a1d",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 34.4331,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "number of training\nstepsSand the number of data examples processedE = B Ssatisfy the simple relation\n\\left( \\frac { S } { S _ { \\mathrm { m i n } } } - 1 \\right) \\left( \\frac { E } { E _ { \\mathrm { m i n } } } - 1 \\right) = 1\nwhen training to any fixed value of the lossL. HereS _ { \\mathrm { m i n ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_8597bdaae5d5",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "6 Optimal Allocation of the Compute Budget",
+     "score": 27.368,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "[图 13 · p14 · §6 Optimal Allocation of the Compute Budget] Figure 13 When adjusting performance to simulate training far below the critical batch size, we find a\nsomewhat altered power law forL ( C _ { \\mathrm { m i n } } )when compared with the fully empiric\n图说明（模型生成）：[双对数坐标折线图] 双对数坐标折线图，横轴为非嵌入计算量（",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_50c9f0ad91ce",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 21.5813,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "location\nof training compute between model size and training time, and then confirm that prediction.\nA simple empirical theory for the batch size dependence of training was developed in [MKAT18] (see also\n[ \\mathrm { S L A ^ { + } } 1 8,\\bar { Z _ { \\mathrm { L N } } } ^ { + } 1 9 ]). It was argued ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_2f990d25e658",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 21.373,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "t the\ncritical batch size provides a roughly optimal compromise between time and compute efficiency.\n•C _ { \\mathrm { m i n } }– an estimate of the minimum amount of non-embedding compute to reach a given value of\nthe loss. This is the training compute that would be used if the model were trained at",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_b7283d1d731b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 21.0977,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "umber of parameters yields a loss that\nis smaller by a factor2 ^ { - \\alpha _ { N } } ~ = ~ 0 . 9 5.\nThe precise numerical values ofN _ { \\mathrm { c } } , \\bar { C } _ { \\mathrm { c } } ^ { \\mathrm { { r m i n } } }, andD _ { \\mathrm { c } }depend on the\nvocabulary size and tokenization and hence d",
+     "page": 2
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_326c20493189",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 53.6849,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size. We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_a6ea598f6ade",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "6 Optimal Allocation of the Compute Budget",
+     "score": 45.9623,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "We displayed the empirical trend of performance as a function of the computation used during training in\nthe top-right of Figure 1. However, this result involved training at a fixed batch sizeB, whereas we know\nthat in fact we could train more efficiently6 by training at the batch sizeB _ { \\mathrm ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_81130892dcc1",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 43.7262,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "\\mathrm { c r i t } } ( L ) \\equiv \\frac { E _ { \\mathrm { m i n } } } { S _ { \\mathrm { m i n } } }\nwhich is a function of the target value of the loss. Training at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processi",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_07f3e7f27a1d",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 34.4331,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "number of training\nstepsSand the number of data examples processedE = B Ssatisfy the simple relation\n\\left( \\frac { S } { S _ { \\mathrm { m i n } } } - 1 \\right) \\left( \\frac { E } { E _ { \\mathrm { m i n } } } - 1 \\right) = 1\nwhen training to any fixed value of the lossL. HereS _ { \\mathrm { m i n ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_8597bdaae5d5",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "6 Optimal Allocation of the Compute Budget",
+     "score": 27.368,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "[图 13 · p14 · §6 Optimal Allocation of the Compute Budget] Figure 13 When adjusting performance to simulate training far below the critical batch size, we find a\nsomewhat altered power law forL ( C _ { \\mathrm { m i n } } )when compared with the fully empiric\n图说明（模型生成）：[双对数坐标折线图] 双对数坐标折线图，横轴为非嵌入计算量（",
+     "page": 15
+    },
+    {
+     "chunk_id": "c_50c9f0ad91ce",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "5 Scaling Laws with Model Size and Training Time",
+     "score": 21.5813,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "location\nof training compute between model size and training time, and then confirm that prediction.\nA simple empirical theory for the batch size dependence of training was developed in [MKAT18] (see also\n[ \\mathrm { S L A ^ { + } } 1 8,\\bar { Z _ { \\mathrm { L N } } } ^ { + } 1 9 ]). It was argued ",
+     "page": 12
+    },
+    {
+     "chunk_id": "c_2f990d25e658",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 21.373,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "t the\ncritical batch size provides a roughly optimal compromise between time and compute efficiency.\n•C _ { \\mathrm { m i n } }– an estimate of the minimum amount of non-embedding compute to reach a given value of\nthe loss. This is the training compute that would be used if the model were trained at",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_b7283d1d731b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "1 Introduction",
+     "score": 21.0977,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspects": [
+      "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+     ],
+     "rerank": null,
+     "text": "umber of parameters yields a loss that\nis smaller by a factor2 ^ { - \\alpha _ { N } } ~ = ~ 0 . 9 5.\nThe precise numerical values ofN _ { \\mathrm { c } } , \\bar { C } _ { \\mathrm { c } } ^ { \\mathrm { { r m i n } } }, andD _ { \\mathrm { c } }depend on the\nvocabulary size and tokenization and hence d",
+     "page": 2
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，展示不同模型规模下临界批大小随WebText2训练损失的变化，含经验曲线、幂律拟合线与噪声测量散点。 [E1]\n\n[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size. [E1]\n\nLarge and small values of the loss could have been achieved with fewer samples or fewer steps, respectively,\nand correcting for this inefficiency by standardizing to the critical batch size results in cleaner and more\npredictable trends. [E2]\n\nTraining at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processingE = 2 E _ { \\operatorname* { m i n } }data examples. [E3]\n\nIn Figure 10 we have plotted the critical batch size and gradient noise scale5 as a function of training loss for\ntwo different models. [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，展示不同模型规模下临界批大小随WebText2训练损失的变化，含经验曲线、幂律拟合线与噪声测量散点。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_326c20493189",
+      "quote": "We find that the critical batch siz\n图说明（模型生成）：[双对数坐标散点折线图] 双对数坐标散点折线图，展示不同模型规模下临界批大小随WebText2训练损失的变化，含经验曲线、幂律拟合线与噪声测量散点。",
+      "match_score": 0.5
+     }
+    ]
+   },
+   {
+    "text": "[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as performance increase, and does\nnot depend directly on the model size.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_326c20493189",
+      "quote": "[图 10 · p11 · §5 Scaling Laws with Model Size and Training Time] Figure 10 The critical batch sizeB _ { \\mathrm { c r i t } }follows a power law in the loss as ",
+      "match_score": 0.417,
+      "block_id": "b128",
+      "block_bbox": [
+       0.1454,
+       0.8561,
+       0.8546,
+       0.9116
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "Large and small values of the loss could have been achieved with fewer samples or fewer steps, respectively,\nand correcting for this inefficiency by standardizing to the critical batch size results in cleaner and more\npredictable trends.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 14,
+      "section_path": "6 Optimal Allocation of the Compute Budget",
+      "chunk_id": "c_a6ea598f6ade",
+      "quote": "Large and small values of the loss could have been achieved with fewer samples or fewer steps, respectively,\nand correcting for this inefficiency by standardizi",
+      "match_score": 0.25,
+      "block_id": "b158",
+      "block_bbox": [
+       0.1438,
+       0.6338,
+       0.8529,
+       0.6907
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Training at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processingE = 2 E _ { \\operatorname* { m i n } }data examples.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "Training at the critical batch size makes a roughly optimal\ntime/compute tradeoff, requiring2 S _ { \\mathrm { m i n } }training steps and processingE = 2 E _ { ",
+      "match_score": 0.25,
+      "block_id": "b135",
+      "block_bbox": [
+       0.1422,
+       0.3346,
+       0.8595,
+       0.3636
+      ]
+     }
+    ]
+   },
+   {
+    "text": "In Figure 10 we have plotted the critical batch size and gradient noise scale5 as a function of training loss for\ntwo different models.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 12,
+      "section_path": "5 Scaling Laws with Model Size and Training Time",
+      "chunk_id": "c_81130892dcc1",
+      "quote": "In Figure 10 we have plotted the critical batch size and gradient noise scale5 as a function of training loss for\ntwo different models.",
+      "match_score": 0.25,
+      "block_id": "b136",
+      "block_bbox": [
+       0.1438,
+       0.3674,
+       0.8546,
+       0.4242
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Scaling Laws 里临界批大小（critical batch size）是什么含义？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_2c98718315d1",
+       "query": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+       "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Scaling Laws 里临界批大小（critic… → 10 块",
+    "payload": {
+     "paper_id": "p_2c98718315d1",
+     "query": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "aspect": "Scaling Laws 里临界批大小（critical batch size）是什么含义？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.4,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.2925,
+     0.0934,
+     0.7059,
+     0.2967
+    ],
+    "chunk_id": "c_326c20493189",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f10",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E2": {
+    "page": 14,
+    "section_path": "6 Optimal Allocation of the Compute Budget",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1438,
+     0.8826,
+     0.8546,
+     0.9129
+    ],
+    "chunk_id": "c_a6ea598f6ade",
+    "block_ids": [
+     "b157",
+     "b158"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_81130892dcc1",
+    "block_ids": [
+     "b134",
+     "b135",
+     "b136",
+     "b137"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_07f3e7f27a1d",
+    "block_ids": [
+     "b130",
+     "b131",
+     "b132",
+     "b133",
+     "b134"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 15,
+    "section_path": "6 Optimal Allocation of the Compute Budget",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.3252,
+     0.3561,
+     0.6716,
+     0.5253
+    ],
+    "chunk_id": "c_8597bdaae5d5",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f13",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 12,
+    "section_path": "5 Scaling Laws with Model Size and Training Time",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1454,
+     0.7298,
+     0.8546,
+     0.8144
+    ],
+    "chunk_id": "c_50c9f0ad91ce",
+    "block_ids": [
+     "b126",
+     "b128"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 2,
+    "section_path": "1 Introduction",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1438,
+     0.6149,
+     0.8546,
+     0.6982
+    ],
+    "chunk_id": "c_2f990d25e658",
+    "block_ids": [
+     "b58"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 2,
+    "section_path": "1 Introduction",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "",
+    "bbox": [
+     0.1438,
+     0.6149,
+     0.8546,
+     0.6982
+    ],
+    "chunk_id": "c_b7283d1d731b",
+    "block_ids": [
+     "b40",
+     "b41",
+     "b42"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "2f52fa03d6c14d0cab9415033c54fe63:1",
+  "conversation_id": "2f52fa03d6c14d0cab9415033c54fe63"
+ },
+ "elapsed_s": 0.4
+}

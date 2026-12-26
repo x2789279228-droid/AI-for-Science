@@ -1,0 +1,17 @@
+{
+ "mode": "dry",
+ "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_memory_policy.json",
+ "generated_at": "2026-12-26 00:26:33",
+ "goldset_valid": true,
+ "goldset_problems": [],
+ "n_cases": 20,
+ "n_conflict_stale": 10,
+ "n_noconflict": 10,
+ "scorer_selfcheck": {
+  "n_fixtures": 8,
+  "n_pass": 8,
+  "failures": []
+ },
+ "pass": true,
+ "note": "--dry 只校验金标结构与判分器自检；policy_accuracy 等指标须 --live 真跑"
+}

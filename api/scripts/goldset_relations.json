@@ -1,0 +1,586 @@
+{
+  "name": "goldset_relations",
+  "version": "1.0.0",
+  "created": "2026-12-26",
+  "label_source": "模型标注（非人工）。contradicts/replicates/none 共 27 条复用 goldset_conflicts.json 的双评种子（模型标注双评 raw_agreement=1.0，如实注明非人工）；supports/extends 及部分 none 负例为 GLM 模型构建的合成对（单标注、无人工复核、无第二标注员——不冒充双评）。仅作规则档回归基线与 LLM 档评测输入，不能替代方案 V2 要求的人工金标验收。",
+  "definition": {
+    "supports": "同一主体同一指标、结论同向且数值兼容（区间包含/约等于/不同粒度一致）——互相印证",
+    "extends": "同一主体与指标上增加了条件/范围/版本（「在X上也成立」「扩展到更大规模」）",
+    "contradicts": "同主体同指标数值或方向不一致（同时间窗/同条件口径）",
+    "replicates": "同结论的改述（数值全等）",
+    "none": "以上都不是，或属于刻意不判的模糊对（条件不同/版本差异/不同主体/不同指标/否定）"
+  },
+  "relation_counts": {
+    "contradicts": 12,
+    "replicates": 5,
+    "none": 19,
+    "supports": 7,
+    "extends": 5
+  },
+  "items": [
+    {
+      "id": "gr001",
+      "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+      "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.8",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf10",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr002",
+      "text_a": "big Transformer在WMT 2014英译法翻译任务上取得的BLEU分数为41.0",
+      "text_b": "big Transformer在WMT 2014英译法翻译任务上取得的41.8 BLEU分数为单模型维度的新最优成绩",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf11",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr003",
+      "text_a": "ResNet-50在ImageNet上的top-1准确率为76.1%。",
+      "text_b": "ResNet-50在ImageNet上的top-1准确率为74.9%。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf17",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr004",
+      "text_a": "BERT-base在GLUE上的平均分为80.5。",
+      "text_b": "BERT-base在GLUE上的平均分为78.3。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf18",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr005",
+      "text_a": "BERT-base 在 GLUE 验证集上的准确率为 84.2%。",
+      "text_b": "BERT-base 在 GLUE 验证集上的 accuracy 是 86.7%。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf117",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr006",
+      "text_a": "ResNet-50 在 ImageNet 上的 top-1 准确率是 76.1%。",
+      "text_b": "在 ImageNet 上，ResNet-50 取得 78.4% 的 top-1 准确率。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf118",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr007",
+      "text_a": "Wav2Vec2 在 LibriSpeech test-clean 上的 WER 为 3.2%。",
+      "text_b": "Wav2Vec2 在 LibriSpeech test-clean 上取得 4.6% 的 WER。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf119",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr008",
+      "text_a": "LightGCN 在 Amazon-Book 上的 Recall@20 达到 0.041。",
+      "text_b": "LightGCN 在 Amazon-Book 上取得 0.052 的 Recall@20。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf120",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr009",
+      "text_a": "AlphaFold2 在 CASP14 上的中位 pLDDT 为 92.4。",
+      "text_b": "AlphaFold2 在 CASP14 上取得 90.1 的中位 pLDDT。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf121",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr010",
+      "text_a": "GNoME 在 Materials Project 上的发现准确率为 71%。",
+      "text_b": "GNoME 在 Materials Project 上的准确率仅 65%。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf122",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr011",
+      "text_a": "GPT-2 在 WikiText-103 上的困惑度为 18.3。",
+      "text_b": "在 WikiText-103 上，GPT-2 的 perplexity 达到 21.7。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf123",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr012",
+      "text_a": "Whisper large-v2 在 Common Voice 上的 WER 是 8.1%。",
+      "text_b": "Whisper large-v2 在 Common Voice 上取得 9.4% 的 WER。",
+      "relation": "contradicts",
+      "kind": "same_subject_value_diff",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf125",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr013",
+      "text_a": "ViT-B/16在ImageNet上取得77.9%的top-1准确率。",
+      "text_b": "ViT-B/16的ImageNet top-1 accuracy达到77.9%。",
+      "relation": "replicates",
+      "kind": "paraphrase_same_value",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf19",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr014",
+      "text_a": "GPT-3 175B在LAMBADA上的准确率为76.2%。",
+      "text_b": "GPT-3 175B模型在LAMBADA基准的accuracy达到76.2%。",
+      "relation": "replicates",
+      "kind": "paraphrase_same_value",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf20",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr015",
+      "text_a": "LSTM 在 PTB 上的困惑度为 58.3。",
+      "text_b": "在 PTB 上，LSTM 的 perplexity 是 58.3。",
+      "relation": "replicates",
+      "kind": "paraphrase_same_value",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf142",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr016",
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "全层参数共享策略下，embedding size为128时ALBERT-base参数量为12M",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf01",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr017",
+      "text_a": "BERT_BASE的Transformer层数为12",
+      "text_b": "BERT_LARGE的Transformer层数为24",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf07",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr018",
+      "text_a": "Vaswani等2017年提出的最大Transformer编码器层数为6",
+      "text_b": "Vaswani等2017年的最大Transformer编码器参数量为100M",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf08",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr019",
+      "text_a": "base模型累计完成100000步训练。",
+      "text_b": "big模型累计完成300000步训练。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf14",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr020",
+      "text_a": "Transformer基础模型在该硬件上的总训练时长为12小时。",
+      "text_b": "Transformer大模型在该硬件上的总训练时长为3.5天。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf16",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr021",
+      "text_a": "GPT-3.5在GSM8K上准确率为57.1%（2023-06版）。",
+      "text_b": "GPT-3.5在GSM8K上准确率为74.0%（2023-11版）。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf23",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr022",
+      "text_a": "ResNet-18在CIFAR-10上准确率为94.2%（v1权重）。",
+      "text_b": "ResNet-18在CIFAR-10上准确率为93.8%（v2权重）。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf24",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr023",
+      "text_a": "BERT-base在batch size=32时吞吐量为120 samples/s。",
+      "text_b": "BERT-base在batch size=64时吞吐量为210 samples/s。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf25",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr024",
+      "text_a": "ResNet-50在FP16下的ImageNet top-1为76.3%。",
+      "text_b": "ResNet-50在FP32下的ImageNet top-1为76.0%。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf26",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr025",
+      "text_a": "ResNet-50在ImageNet top-1为76.1%。",
+      "text_b": "ViT-B/16在ImageNet top-1为77.9%。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf27",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr026",
+      "text_a": "ResNet-50在ImageNet上使用dropout可提升top-1准确率。",
+      "text_b": "ResNet-50在ImageNet上使用dropout不能提升top-1准确率。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf29",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr027",
+      "text_a": "ResNet-50在ImageNet上的top-1准确率为76.1%。",
+      "text_b": "ResNet-50在ImageNet上的top-5准确率为92.9%。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf31",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr028",
+      "text_a": "全层参数共享策略下，embedding size为64时ALBERT-base参数量为10M",
+      "text_b": "embedding size为128时，全层参数共享的ALBERT-base参数量为12M",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf101",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr029",
+      "text_a": "参与对比的此前公开模型ByteNet在WMT 2014英德翻译任务上的BLEU得分为23.75。",
+      "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf109",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr030",
+      "text_a": "参与对比的此前公开模型GNMT + RL在WMT 2014英德翻译任务上的BLEU得分为24.6。",
+      "text_b": "参与对比的此前公开GNMT + RL集成模型在WMT 2014英德翻译任务上的BLEU得分为26.30。",
+      "relation": "none",
+      "kind": "confusing_negative",
+      "origin": {
+        "source": "reused:goldset_conflicts.json#cf111",
+        "label_basis": "复用双评种子（模型标注，raw_agreement=1.0），非人工"
+      }
+    },
+    {
+      "id": "gr031",
+      "text_a": "模型在 ImageNet 上达到 88.55% 的准确率",
+      "text_b": "模型在 ImageNet 上达到 88.55% 准确率",
+      "relation": "replicates",
+      "kind": "paraphrase_same_value",
+      "note": "微改述（删「的」），规则档 sim>=0.90 可判",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr032",
+      "text_a": "BERT-base reaches an average GLUE score of 80.5",
+      "text_b": "BERT-base reaches an average GLUE score of 80.5 points",
+      "relation": "replicates",
+      "kind": "paraphrase_same_value",
+      "note": "英文微改述（补 points），规则档可判",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr033",
+      "text_a": "DistilBERT 在 GLUE 上的准确率为 77.0%",
+      "text_b": "DistilBERT 在 GLUE 上的准确率在 76.5% 到 78.5% 之间",
+      "relation": "supports",
+      "kind": "range_contains",
+      "note": "点值 77.0 落在区间 [76.5, 78.5] 内；同主体同指标",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr034",
+      "text_a": "T5-small 在英德翻译任务上达到 32.2 的 BLEU",
+      "text_b": "T5-small 在英德翻译任务上达到 31 到 34 之间的 BLEU",
+      "relation": "supports",
+      "kind": "range_contains",
+      "note": "点值落在区间内（英译德 BLEU 区间一致）",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr035",
+      "text_a": "ResNet-50 在 ImageNet 上的 top-1 准确率为 76.1%",
+      "text_b": "ResNet-50 在 ImageNet 上的准确率为 76%",
+      "relation": "supports",
+      "kind": "granularity",
+      "note": "top-1 粒度 vs 全称粒度，76.1%≈76%（舍入一致）",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr036",
+      "text_a": "BERT-base 在 GLUE 上的平均分为 80.5",
+      "text_b": "BERT-base 在 GLUE 验证集上的平均分约为 81",
+      "relation": "supports",
+      "kind": "granularity",
+      "note": "限定验证集 + 约数，80.5≈81（舍入一致）",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr037",
+      "text_a": "MobileNetV2 achieves 72.0% top-1 accuracy on ImageNet",
+      "text_b": "MobileNetV2 reaches about 72.4% top-1 accuracy on ImageNet",
+      "relation": "supports",
+      "kind": "granularity",
+      "note": "英文约数（about），72.0≈72.4 在舍入容差内",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr038",
+      "text_a": "DistilBERT 在 GLUE 上的准确率为 77.0%",
+      "text_b": "DistilBERT 在 GLUE 上的准确率在 76.5% 与 78.5% 之间",
+      "relation": "supports",
+      "kind": "range_contains",
+      "note": "「与…之间」区间：真 supports；规则档不含「与」连接词（防误报保守口径），预期漏报",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr039",
+      "text_a": "ResNet-50 在 ImageNet 上的准确率为 76.1%",
+      "text_b": "ResNet-50 在 ImageNet 上的准确率为 76%",
+      "relation": "supports",
+      "kind": "approx_equal",
+      "note": "同帧约等（76.1%≈76%）：真 supports；但既有 contradicts 契约（同帧值不同即矛盾，冻结不可改）会先判 contradicts——已知碰撞，如实登记",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr040",
+      "text_a": "BERT-base 在 GLUE 上平均分为 80.5",
+      "text_b": "BERT-base 在 GLUE 与 MNLI 上平均分也为 80.5",
+      "relation": "extends",
+      "kind": "scope_extension",
+      "note": "增加评测范围（MNLI）+「也」线索，数值全等",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr041",
+      "text_a": "dropout 在视觉任务上有效",
+      "text_b": "dropout 在视觉与语言任务上也有效",
+      "relation": "extends",
+      "kind": "scope_extension",
+      "note": "定性论断的范围扩展（也）",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr042",
+      "text_a": "该方法在 ImageNet 上达到 80.1% 的 top-1 准确率",
+      "text_b": "该方法在 ImageNet 与 CIFAR-100 上也达到 80.1% 的 top-1 准确率",
+      "relation": "extends",
+      "kind": "scope_extension",
+      "note": "数据集范围扩展，数值全等",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr043",
+      "text_a": "ALBERT-base 在 GLUE 上平均分为 82.3",
+      "text_b": "ALBERT-base 在 GLUE、SNLI 与 SciTail 上平均分也为 82.3",
+      "relation": "extends",
+      "kind": "scope_extension",
+      "note": "多数据集扩展，数值全等",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr044",
+      "text_a": "LightGCN 在 Amazon-Book 上的 Recall@20 为 0.041",
+      "text_b": "LightGCN 在 Amazon-Book 与 Yelp2018 上的 Recall@20 也为 0.041",
+      "relation": "extends",
+      "kind": "scope_extension",
+      "note": "数据集范围扩展（Recall@20 指标名内数字不参与判定），数值全等",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr045",
+      "text_a": "ConvS2S 在 WMT 2014 英德翻译任务上的 BLEU 得分为 25.16",
+      "text_b": "ConvS2S 的单模型集成配置在 WMT 2014 英德翻译任务上的 BLEU 得分为 25.16",
+      "relation": "none",
+      "kind": "qualifier_no_cue",
+      "note": "同值但限定词（单模型集成配置）不同：不同论断，非 extends（无扩展线索）",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr046",
+      "text_a": "ResNet-50 在 ImageNet 上的 top-1 准确率为 76.1%",
+      "text_b": "ResNet-50 集成配置在 ImageNet 上的 top-1 准确率为 77.5%",
+      "relation": "none",
+      "kind": "condition_diff",
+      "note": "实验条件不同（base 对集成），数值也不同：非冲突非扩展",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr047",
+      "text_a": "该方法在 ImageNet 上未达到 80% 的准确率",
+      "text_b": "该方法在 ImageNet 与 CIFAR-100 上也未达到 80% 的准确率",
+      "relation": "none",
+      "kind": "negation",
+      "note": "否定极性对：极性闸直接不判",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    },
+    {
+      "id": "gr048",
+      "text_a": "LoRA 微调在 7B 模型上有效",
+      "text_b": "LoRA 微调在 7B 和 13B 模型上也有效",
+      "relation": "none",
+      "kind": "condition_diff",
+      "note": "规模条件不同（7B 对 13B，数值位不同）：非 extends；规则档判 None，语义留 LLM 档",
+      "origin": {
+        "source": "authored_synthetic",
+        "authored_by": "GLM（模型）· vfix-round4 收口任务",
+        "label_basis": "模型构建的合成对，单标注无人工复核，不冒充双评"
+      }
+    }
+  ]
+}

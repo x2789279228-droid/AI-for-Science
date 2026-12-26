@@ -94,6 +94,9 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
                 if fid is not None:
                     ev["fidelity_ok"] = fid.get("fidelity_ok")
                     ev["fidelity_warnings"] = fid.get("warnings") or []
+                al = alignment_by_block.pop(block_id, None)
+                if al is not None:
+                    ev["alignment"] = al      # V9 句级对齐（pairs 带字符区间）
                 q.put(("t_delta", ev))
 
             def on_fidelity(block_id: str, fid: dict | None) -> None:
@@ -101,9 +104,15 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
                 if fid is not None:
                     fidelity_by_block[block_id] = fid
 
+            def on_alignment(block_id: str, al: dict | None) -> None:
+                if al is not None:
+                    alignment_by_block[block_id] = al
+
             fidelity_by_block: dict[str, dict] = {}
+            alignment_by_block: dict[str, dict] = {}
             stats = translate.translate_blocks(paper_id, ids, lang=target, mode=body.mode,
                                                progress=progress, on_fidelity=on_fidelity,
+                                               on_alignment=on_alignment,
                                                should_stop=stop.is_set)
             q.put(("final", {"done": stats["done"], "total": len(ids),
                              "cached": stats["cached"], "failed": stats["failed"],

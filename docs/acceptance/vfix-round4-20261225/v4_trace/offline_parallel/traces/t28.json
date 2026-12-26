@@ -1,0 +1,879 @@
+{
+ "task": "t28",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "writing → Writer Agent · 写作 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "writing",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "writer",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "writer_entry",
+   "title": "Writer Agent 接手",
+   "summary": "写作模式 · 先检索建证据池，大纲先行、逐节带引用",
+   "payload": {
+    "agent": "writer"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "2 步 · 2 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+      "step_id": "s1-2"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "paper_id": "p_fc5094c7c36b",
+     "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "writer",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "writer",
+   "args": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "以这两篇论文为基础，写一段 Transformer … → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架 → 10 块",
+   "refs": [
+    "c_da3172c70854",
+    "c_91f5d53592b9",
+    "c_4b18ece8da05",
+    "c_4fbad1ccb005",
+    "c_5fff15985019",
+    "c_66f07907023f",
+    "c_fcfaed0d639e",
+    "c_0ccd33d959d4",
+    "c_63e18acb13cc",
+    "c_08736cc51826"
+   ],
+   "elapsed_ms": 6,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "以这两篇论文为基础，写一段 Transformer … → 10 块",
+   "payload": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架 → 10 块",
+   "refs": [
+    "c_90ad6b063cc3",
+    "c_45f0a57b6315",
+    "c_427fe1ef2bf4",
+    "c_3ff189134d85",
+    "c_ac57dee8de02",
+    "c_f4eb697a4821",
+    "c_0c12ad21acc6",
+    "c_4d926ff2b61f",
+    "c_e377d519357a",
+    "c_a868dca69532"
+   ],
+   "elapsed_ms": 16,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 2,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 20,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_da3172c70854",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 20.8437,
+     "rrf": 0.016393,
+     "kind": "summary",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_90ad6b063cc3",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "_front",
+     "score": 10.0901,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "e rewriting the model, and rely on custom compilers\nand frameworks that are still under development.\nIn this work, we implement a simple and efficient model\nparallel approach using intra-layer model-parallelism. We\nexploit the inherent structure in transformer based language\nmodels to make a simple ",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 13.8998,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 9.936,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_4b18ece8da05",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Multi-Head Attention",
+     "score": 7.4298,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_427fe1ef2bf4",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "_front",
+     "score": 9.9237,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "Recent work in language modeling demonstrates\nthat training large transformer models advances\nthe state of the art in Natural Language Processing\napplications. However, very large models can be\nquite difficult to train due to memory constraints.\nIn this work, we present our techniques for train-\ning",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_4fbad1ccb005",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 7.2292,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 9.6869,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "writer",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 20,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_da3172c70854",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 20.8437,
+     "rrf": 0.016393,
+     "kind": "summary",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_90ad6b063cc3",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "_front",
+     "score": 10.0901,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "e rewriting the model, and rely on custom compilers\nand frameworks that are still under development.\nIn this work, we implement a simple and efficient model\nparallel approach using intra-layer model-parallelism. We\nexploit the inherent structure in transformer based language\nmodels to make a simple ",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_91f5d53592b9",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 13.8998,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "mance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.\nAttention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 9.936,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_4b18ece8da05",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Multi-Head Attention",
+     "score": 7.4298,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 2 · p3 · §Multi-Head Attention] Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_427fe1ef2bf4",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "_front",
+     "score": 9.9237,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "Recent work in language modeling demonstrates\nthat training large transformer models advances\nthe state of the art in Natural Language Processing\napplications. However, very large models can be\nquite difficult to train due to memory constraints.\nIn this work, we present our techniques for train-\ning",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_4fbad1ccb005",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 7.2292,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 9.6869,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspects": [
+      "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout与残差相加输出Y，各模块标注All-Ruce通信次数。 [E4]\n\n图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。 [E5]\n\nBlocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者的张量拆分、并行计算与梯度同步流程。 [E8]\n\nWe\nexploit the inherent structure in transformer based language\nmodels to make a simple model-parallel implementation that\ntrains efficiently in PyTorch, with no custom\\mathrm { C } { + + }code or\ncompiler required. [E2]\n\nIn this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output. [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout与残差相加输出Y，各模块标注All-Ruce通信次数。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 5,
+      "section_path": "4. Setup",
+      "chunk_id": "c_45f0a57b6315",
+      "quote": "图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout与残差相加输出Y，各模块标注All-Ruce通信次数。",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 4,
+      "section_path": "Multi-Head Attention",
+      "chunk_id": "c_4b18ece8da05",
+      "quote": "图说明（模型生成）：[架构示意图] 图为Transformer注意力机制架构示意图，左侧展示缩放点积注意力的计算流程，右侧展示多头注意力的并行结构，标注了Q、K、V的输入输出路径与各运算模块的连接关系。",
+      "match_score": 0.167
+     }
+    ]
+   },
+   {
+    "text": "Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者的张量拆分、并行计算与梯度同步流程。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_3ff189134d85",
+      "quote": "Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an al",
+      "match_score": 0.167,
+      "block_id": "b42",
+      "block_bbox": [
+       0.0882,
+       0.5631,
+       0.4739,
+       0.774
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "We\nexploit the inherent structure in transformer based language\nmodels to make a simple model-parallel implementation that\ntrains efficiently in PyTorch, with no custom\\mathrm { C } { + + }code or\ncompiler required.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "_front",
+      "chunk_id": "c_90ad6b063cc3",
+      "quote": "We\nexploit the inherent structure in transformer based language\nmodels to make a simple model-parallel implementation that\ntrains efficiently in PyTorch, with n",
+      "match_score": 0.083,
+      "block_id": "b8",
+      "block_bbox": [
+       0.5016,
+       0.7487,
+       0.8856,
+       0.8687
+      ]
+     }
+    ]
+   },
+   {
+    "text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 2,
+      "section_path": "Introduction",
+      "chunk_id": "c_91f5d53592b9",
+      "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global depende",
+      "match_score": 0.083,
+      "block_id": "b17",
+      "block_bbox": [
+       0.1748,
+       0.3775,
+       0.8252,
+       0.4331
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "writing → Writer Agent · 写作 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "writing",
+      "aspects": [
+       "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "writer",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "writer_entry",
+    "title": "Writer Agent 接手",
+    "summary": "写作模式 · 先检索建证据池，大纲先行、逐节带引用",
+    "payload": {
+     "agent": "writer"
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "2 步 · 2 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+       "step_id": "s1-2"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "以这两篇论文为基础，写一段 Transformer … → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "以这两篇论文为基础，写一段 Transformer … → 10 块",
+    "payload": {
+     "paper_id": "p_fc5094c7c36b",
+     "query": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "aspect": "以这两篇论文为基础，写一段 Transformer 训练并行化的研究框架",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 20 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 2,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "writer",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.2,
+  "agent": "writer",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "writer",
+    "note": "writing → Writer Agent · 写作（UI 强制指定）"
+   },
+   {
+    "to": "writer",
+    "note": "写作请求 · 先检索后写作"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 2,
+    "section_path": "Background",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.6136
+    ],
+    "chunk_id": "c_da3172c70854",
+    "block_ids": [
+     "b19",
+     "b20",
+     "b21",
+     "b22"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P2",
+    "bbox": [
+     0.5016,
+     0.2816,
+     0.8856,
+     0.5063
+    ],
+    "chunk_id": "c_90ad6b063cc3",
+    "block_ids": [
+     "b7",
+     "b8",
+     "b9"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_91f5d53592b9",
+    "block_ids": [
+     "b15",
+     "b16",
+     "b17"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P2",
+    "bbox": [
+     0.1029,
+     0.0922,
+     0.451,
+     0.2172
+    ],
+    "chunk_id": "c_45f0a57b6315",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E5": {
+    "page": 4,
+    "section_path": "Multi-Head Attention",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.2402,
+     0.0884,
+     0.7663,
+     0.3068
+    ],
+    "chunk_id": "c_4b18ece8da05",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P2",
+    "bbox": [
+     0.1209,
+     0.2828,
+     0.4412,
+     0.827
+    ],
+    "chunk_id": "c_427fe1ef2bf4",
+    "block_ids": [
+     "b4"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P1",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_4fbad1ccb005",
+    "block_ids": [
+     "b14"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "P2",
+    "bbox": [
+     0.5278,
+     0.0821,
+     0.8562,
+     0.375
+    ],
+    "chunk_id": "c_3ff189134d85",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "thread_id": "01f4986e193c4163a59c9a7fde69ffc5:1",
+  "conversation_id": "01f4986e193c4163a59c9a7fde69ffc5"
+ },
+ "elapsed_s": 0.2
+}

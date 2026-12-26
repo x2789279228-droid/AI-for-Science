@@ -1,0 +1,810 @@
+{
+ "task": "t11",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "Transformer 论文的训练用了多少块 TPU？",
+      "aspect": "Transformer 论文的训练用了多少块 TPU？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Transformer 论文的训练用了多少块 TPU？",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "Transformer 论文的训练用了多少块 TPU？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "Transformer 论文的训练用了多少块 TPU？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Transformer 论文的训练用了多少块 TPU… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "Transformer 论文的训练用了多少块 TPU？",
+    "aspect": "Transformer 论文的训练用了多少块 TPU？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Transformer 论文的训练用了多少块 TPU？ → 10 块",
+   "refs": [
+    "c_071132d5dbb7",
+    "c_66f07907023f",
+    "c_0ccd33d959d4",
+    "c_bf683f2d4d98",
+    "c_837a66c582c4",
+    "c_b1fbd094cabb",
+    "c_2bfb7dac0504",
+    "c_006d4154c807",
+    "c_7fc8e4e0e78a",
+    "c_f40de0722870"
+   ],
+   "elapsed_ms": 8,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_071132d5dbb7",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training Data and Batching",
+     "score": 7.5412,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared source-\ntarget vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT\n2014 English-Fr",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_66f07907023f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.4545,
+     "rrf": 0.016129,
+     "kind": "summary",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.\nFor translation tasks, the Transformer can be ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_0ccd33d959d4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 6.1565,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8].\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40K sentences.",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_bf683f2d4d98",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.7699,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.\nFor translation tasks, the Transformer can be trained significantly fast",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_837a66c582c4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Hardware and Schedule",
+     "score": 4.6227,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. We\ntrained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the\nbottom line",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_b1fbd094cabb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 4.4655,
+     "rrf": 0.015152,
+     "kind": "summary",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_2bfb7dac0504",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 3.9937,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings in both the encoder and ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_006d4154c807",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 3.7948,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "e been shown to perform well on simple-language question answering and\nlanguage modeling tasks [34].\nTo the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\nal",
+     "page": 2
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_071132d5dbb7",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training Data and Batching",
+     "score": 7.5412,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared source-\ntarget vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT\n2014 English-Fr",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_66f07907023f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.4545,
+     "rrf": 0.016129,
+     "kind": "summary",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.\nFor translation tasks, the Transformer can be ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_0ccd33d959d4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 6.1565,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8].\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40K sentences.",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_bf683f2d4d98",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 5.7699,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.\nFor translation tasks, the Transformer can be trained significantly fast",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_837a66c582c4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Hardware and Schedule",
+     "score": 4.6227,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. We\ntrained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the\nbottom line",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_b1fbd094cabb",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 4.4655,
+     "rrf": 0.015152,
+     "kind": "summary",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_2bfb7dac0504",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Training",
+     "score": 3.9937,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings in both the encoder and ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_006d4154c807",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Background",
+     "score": 3.7948,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "aspects": [
+      "Transformer 论文的训练用了多少块 TPU？"
+     ],
+     "rerank": null,
+     "text": "e been shown to perform well on simple-language question answering and\nlanguage modeling tasks [34].\nTo the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\nal",
+     "page": 2
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "To the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\naligned RNNs or convolution. [E8]\n\n[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention. [E2]\n\nFor translation tasks, the Transformer can be trained significantly fast [E2]\n\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40K sentences. [E3]\n\nIn this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention. [E4]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "To the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\naligned RNNs or convolution.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E8",
+      "page": 2,
+      "section_path": "Background",
+      "chunk_id": "c_006d4154c807",
+      "quote": "To the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its inpu",
+      "match_score": 0.286,
+      "block_id": "b22",
+      "block_bbox": [
+       0.1748,
+       0.7298,
+       0.8252,
+       0.7866
+      ]
+     }
+    ]
+   },
+   {
+    "text": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_66f07907023f",
+      "quote": "[章节概览] Conclusion（pp.9-9）：In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent",
+      "match_score": 0.143,
+      "block_id": "b101",
+      "block_bbox": [
+       0.1748,
+       0.4886,
+       0.8252,
+       0.5303
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "For translation tasks, the Transformer can be trained significantly fast",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_66f07907023f",
+      "quote": "For translation tasks, the Transformer can be trained significantly fast",
+      "match_score": 0.143,
+      "block_id": "b102",
+      "block_bbox": [
+       0.1748,
+       0.5366,
+       0.8252,
+       0.5922
+      ]
+     }
+    ]
+   },
+   {
+    "text": "In contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40K sentences.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_0ccd33d959d4",
+      "quote": "In contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40",
+      "match_score": 0.143,
+      "block_id": "b99",
+      "block_bbox": [
+       0.1748,
+       0.4104,
+       0.8235,
+       0.4394
+      ]
+     }
+    ]
+   },
+   {
+    "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 10,
+      "section_path": "Conclusion",
+      "chunk_id": "c_bf683f2d4d98",
+      "quote": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used",
+      "match_score": 0.143,
+      "block_id": "b101",
+      "block_bbox": [
+       0.1748,
+       0.4886,
+       0.8252,
+       0.5303
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Transformer 论文的训练用了多少块 TPU？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "Transformer 论文的训练用了多少块 TPU？",
+       "aspect": "Transformer 论文的训练用了多少块 TPU？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Transformer 论文的训练用了多少块 TPU… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "Transformer 论文的训练用了多少块 TPU？",
+     "aspect": "Transformer 论文的训练用了多少块 TPU？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 7,
+    "section_path": "Training Data and Batching",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.4684,
+     0.8268,
+     0.5669
+    ],
+    "chunk_id": "c_071132d5dbb7",
+    "block_ids": [
+     "b71"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_66f07907023f",
+    "block_ids": [
+     "b101",
+     "b102",
+     "b103",
+     "b104",
+     "b105",
+     "b107",
+     "b108",
+     "b109"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 9,
+    "section_path": "English Constituency Parsing",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.7311,
+     0.8252,
+     0.7866
+    ],
+    "chunk_id": "c_0ccd33d959d4",
+    "block_ids": [
+     "b98",
+     "b99"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_bf683f2d4d98",
+    "block_ids": [
+     "b101",
+     "b102"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 7,
+    "section_path": "Hardware and Schedule",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.6111,
+     0.8252,
+     0.6818
+    ],
+    "chunk_id": "c_837a66c582c4",
+    "block_ids": [
+     "b73"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 7,
+    "section_path": "Training",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.8977,
+     0.5425,
+     0.9129
+    ],
+    "chunk_id": "c_b1fbd094cabb",
+    "block_ids": [
+     "b79",
+     "b80",
+     "b81"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 7,
+    "section_path": "Training",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.8977,
+     0.5425,
+     0.9129
+    ],
+    "chunk_id": "c_2bfb7dac0504",
+    "block_ids": [
+     "b79",
+     "b80",
+     "b81"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 2,
+    "section_path": "Background",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.6136
+    ],
+    "chunk_id": "c_006d4154c807",
+    "block_ids": [
+     "b21",
+     "b22"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "b0e6fb3ffc934fd6b03b1ae13f0815a6:1",
+  "conversation_id": "b0e6fb3ffc934fd6b03b1ae13f0815a6"
+ },
+ "elapsed_s": 0.1
+}

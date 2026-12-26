@@ -1,0 +1,1635 @@
+{
+ "task": "t09",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_1264458b503d",
+      "query": "UDL 这本书里人脸大约有多少块肌肉？",
+      "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "paper_id": "p_1264458b503d",
+     "query": "UDL 这本书里人脸大约有多少块肌肉？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_1264458b503d",
+    "query": "UDL 这本书里人脸大约有多少块肌肉？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "UDL 这本书里人脸大约有多少块肌肉？ → 10 块",
+   "payload": {
+    "paper_id": "p_1264458b503d",
+    "query": "UDL 这本书里人脸大约有多少块肌肉？",
+    "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "UDL 这本书里人脸大约有多少块肌肉？ → 10 块",
+   "refs": [
+    "c_cb7910fd1e37",
+    "c_a2086364344d",
+    "c_fbdd3cea4f28",
+    "c_d3b5c383097e",
+    "c_ebd232bafe62",
+    "c_fd568f9713fb",
+    "c_0a8ec24fabf5",
+    "c_d839e828f11f",
+    "c_121c0c620412",
+    "c_53706bdcbd9b"
+   ],
+   "elapsed_ms": 98,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 469
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_cb7910fd1e37",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 15.4948,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.999,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像照片] 这是一张正面人像照片，展示了一名留短黑发、穿浅灰色圆领上衣的男性，背景为纯灰色，用于说",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_fbdd3cea4f28",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 14.4309,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9988,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像摄影图] 人像摄影图，展示一位留短刺发型、穿浅灰上衣的男性，他眯眼露齿大笑，背景为纯灰色，用于",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_a2086364344d",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 12.5389,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9987,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像特写示意图] 人像特写示意图，展示一名男性的面部表情，背景为灰色，人物身着浅灰色上衣，呈现面部",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_ebd232bafe62",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 0.551,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9986,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名短发男性正对镜头，眉头紧皱、双唇紧闭，呈现愤怒的面部状态，背景为",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_0a8ec24fabf5",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 0.5437,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9986,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名留短黑发、穿浅灰上衣的男性，面部呈现双眼圆睁、神情错愕的状态，背",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_121c0c620412",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 0.3716,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9962,
+     "text": "say, but my mind was blank. So I just said, “Well, that was strange,’ and then I started my\nlecture.\nFigure 1.8 Conditional text synthesis. Given an initial body of text (in black),\ngenerative models of text can continue the string plausibly by synthesizing the\n“missing” remaining part of the string",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_fd568f9713fb",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Summary",
+     "score": 9.0503,
+     "rrf": 0.015152,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.0008,
+     "text": "[图 15.20 · p312 · §Summary] Figure 15.20 StyleGAN results. First four columns show systematic changes in\nstyle at various scales. Fifth column shows the effect of increasing noise magni-\ntude. Last two columns show different noi\n图说明（模型生成）：[人脸局部特写图] StyleGAN生成的人脸局部特写，展示单一人脸的眼部、脸颊、部分口鼻及侧边金发区域，画面整体模糊。",
+     "page": 313
+    },
+    {
+     "chunk_id": "c_53706bdcbd9b",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Summary",
+     "score": 8.503,
+     "rrf": 0.014286,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.0005,
+     "text": "[图 15.20 · p312 · §Summary] Figure 15.20 StyleGAN results. First four columns show systematic changes in\nstyle at various scales. Fifth column shows the effect of increasing noise magni-\ntude. Last two columns show different noi\n图说明（模型生成）：[人脸局部特写图] StyleGAN生成的人脸局部特写图，展示了眼部、脸颊、唇部及金发区域的细节，图像整体模糊。",
+     "page": 313
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "UD"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "L"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "书中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "人脸"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "肌肉"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "材料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "肌肉"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "书"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并非"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "放心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "流程"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "书"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缺"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "漏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "书中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "人类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "面部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "肌肉"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记载"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "肌肉"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "选用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "书"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "书中"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "人类"
+  },
+  {
+   "kind": "delta",
+   "text": "面部"
+  },
+  {
+   "kind": "delta",
+   "text": "大约"
+  },
+  {
+   "kind": "delta",
+   "text": "有"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "肌肉"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 1593ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 157ms",
+   "payload": {
+    "claims": 1593,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 5217,
+    "anchors": 157
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 1 条论断 · L1-L4 校验完成",
+   "payload": {
+    "mode": "generative",
+    "claims": 1,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_cb7910fd1e37",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 15.4948,
+     "rrf": 0.016393,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.999,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像照片] 这是一张正面人像照片，展示了一名留短黑发、穿浅灰色圆领上衣的男性，背景为纯灰色，用于说",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_fbdd3cea4f28",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 14.4309,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9988,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像摄影图] 人像摄影图，展示一位留短刺发型、穿浅灰上衣的男性，他眯眼露齿大笑，背景为纯灰色，用于",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_a2086364344d",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 12.5389,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9987,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像特写示意图] 人像特写示意图，展示一名男性的面部表情，背景为灰色，人物身着浅灰色上衣，呈现面部",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_ebd232bafe62",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 0.551,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9986,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名短发男性正对镜头，眉头紧皱、双唇紧闭，呈现愤怒的面部状态，背景为",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_0a8ec24fabf5",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 0.5437,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9986,
+     "text": "[图 1.9 · p22 · §Unsupervised learning] Figure 1.9 Variation of the human face. The human face contains roughly 42\nmuscles, so it’s possible to describe most of the variation in images of the same\nperson in the same lighting with just 42 nu\n图说明（模型生成）：[人像实拍图] 人像实拍图，展示一名留短黑发、穿浅灰上衣的男性，面部呈现双眼圆睁、神情错愕的状态，背",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_121c0c620412",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Unsupervised learning",
+     "score": 0.3716,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.9962,
+     "text": "say, but my mind was blank. So I just said, “Well, that was strange,’ and then I started my\nlecture.\nFigure 1.8 Conditional text synthesis. Given an initial body of text (in black),\ngenerative models of text can continue the string plausibly by synthesizing the\n“missing” remaining part of the string",
+     "page": 23
+    },
+    {
+     "chunk_id": "c_fd568f9713fb",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Summary",
+     "score": 9.0503,
+     "rrf": 0.015152,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.0008,
+     "text": "[图 15.20 · p312 · §Summary] Figure 15.20 StyleGAN results. First four columns show systematic changes in\nstyle at various scales. Fifth column shows the effect of increasing noise magni-\ntude. Last two columns show different noi\n图说明（模型生成）：[人脸局部特写图] StyleGAN生成的人脸局部特写，展示单一人脸的眼部、脸颊、部分口鼻及侧边金发区域，画面整体模糊。",
+     "page": 313
+    },
+    {
+     "chunk_id": "c_53706bdcbd9b",
+     "paper_id": "p_1264458b503d",
+     "section_path": "Summary",
+     "score": 8.503,
+     "rrf": 0.014286,
+     "kind": "figure",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspects": [
+      "UDL 这本书里人脸大约有多少块肌肉？"
+     ],
+     "rerank": 0.0005,
+     "text": "[图 15.20 · p312 · §Summary] Figure 15.20 StyleGAN results. First four columns show systematic changes in\nstyle at various scales. Fifth column shows the effect of increasing noise magni-\ntude. Last two columns show different noi\n图说明（模型生成）：[人脸局部特写图] StyleGAN生成的人脸局部特写图，展示了眼部、脸颊、唇部及金发区域的细节，图像整体模糊。",
+     "page": 313
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "在该书中，人类面部大约有42块肌肉[E1][E2][E3][E4][E5][E6]。",
+  "claims": [
+   {
+    "text": "人类面部大约有42块肌肉。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 23,
+      "section_path": "Unsupervised learning",
+      "chunk_id": "c_cb7910fd1e37",
+      "quote": "The human face contains roughly 42 muscles",
+      "block_id": "b138",
+      "block_bbox": [
+       0.2018,
+       0.5737,
+       0.7318,
+       0.6482
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 23,
+      "section_path": "Unsupervised learning",
+      "chunk_id": "c_fbdd3cea4f28",
+      "quote": "The human face contains roughly 42 muscles",
+      "block_id": "b138",
+      "block_bbox": [
+       0.2018,
+       0.5737,
+       0.7318,
+       0.6482
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 23,
+      "section_path": "Unsupervised learning",
+      "chunk_id": "c_a2086364344d",
+      "quote": "The human face contains roughly 42 muscles",
+      "block_id": "b138",
+      "block_bbox": [
+       0.2018,
+       0.5737,
+       0.7318,
+       0.6482
+      ]
+     },
+     {
+      "eid": "E4",
+      "page": 23,
+      "section_path": "Unsupervised learning",
+      "chunk_id": "c_ebd232bafe62",
+      "quote": "The human face contains roughly 42 muscles",
+      "block_id": "b138",
+      "block_bbox": [
+       0.2018,
+       0.5737,
+       0.7318,
+       0.6482
+      ]
+     },
+     {
+      "eid": "E5",
+      "page": 23,
+      "section_path": "Unsupervised learning",
+      "chunk_id": "c_0a8ec24fabf5",
+      "quote": "The human face contains roughly 42 muscles",
+      "block_id": "b138",
+      "block_bbox": [
+       0.2018,
+       0.5737,
+       0.7318,
+       0.6482
+      ]
+     },
+     {
+      "eid": "E6",
+      "page": 23,
+      "section_path": "Unsupervised learning",
+      "chunk_id": "c_121c0c620412",
+      "quote": "The human face contains roughly 42 muscles",
+      "block_id": "b138",
+      "block_bbox": [
+       0.2018,
+       0.5737,
+       0.7318,
+       0.6482
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "fast_path_plan"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "UDL 这本书里人脸大约有多少块肌肉？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_1264458b503d",
+       "query": "UDL 这本书里人脸大约有多少块肌肉？",
+       "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "UDL 这本书里人脸大约有多少块肌肉？ → 10 块",
+    "payload": {
+     "paper_id": "p_1264458b503d",
+     "query": "UDL 这本书里人脸大约有多少块肌肉？",
+     "aspect": "UDL 这本书里人脸大约有多少块肌肉？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 469
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 1 条论断 · L1-L4 校验完成",
+    "payload": {
+     "mode": "generative",
+     "claims": 1,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 28.6,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 23,
+    "section_path": "Unsupervised learning",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.1559,
+     0.415,
+     0.2778,
+     0.5327
+    ],
+    "chunk_id": "c_cb7910fd1e37",
+    "block_ids": [
+     "b138"
+    ],
+    "kind": "figure",
+    "figure_id": "f18",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E2": {
+    "page": 23,
+    "section_path": "Unsupervised learning",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.281,
+     0.415,
+     0.4028,
+     0.5327
+    ],
+    "chunk_id": "c_fbdd3cea4f28",
+    "block_ids": [
+     "b138"
+    ],
+    "kind": "figure",
+    "figure_id": "f17",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 23,
+    "section_path": "Unsupervised learning",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.531,
+     0.415,
+     0.6529,
+     0.5327
+    ],
+    "chunk_id": "c_a2086364344d",
+    "block_ids": [
+     "b138"
+    ],
+    "kind": "figure",
+    "figure_id": "f15",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E4": {
+    "page": 23,
+    "section_path": "Unsupervised learning",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.406,
+     0.415,
+     0.5278,
+     0.5327
+    ],
+    "chunk_id": "c_ebd232bafe62",
+    "block_ids": [
+     "b138"
+    ],
+    "kind": "figure",
+    "figure_id": "f14",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E5": {
+    "page": 23,
+    "section_path": "Unsupervised learning",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.656,
+     0.415,
+     0.7779,
+     0.5327
+    ],
+    "chunk_id": "c_0a8ec24fabf5",
+    "block_ids": [
+     "b138"
+    ],
+    "kind": "figure",
+    "figure_id": "f16",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 23,
+    "section_path": "Unsupervised learning",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.2018,
+     0.3353,
+     0.7318,
+     0.3719
+    ],
+    "chunk_id": "c_121c0c620412",
+    "block_ids": [
+     "b136",
+     "b137",
+     "b138",
+     "b139"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 313,
+    "section_path": "Summary",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.6939,
+     0.4484,
+     0.7779,
+     0.5131
+    ],
+    "chunk_id": "c_fd568f9713fb",
+    "block_ids": [
+     "b4797"
+    ],
+    "kind": "figure",
+    "figure_id": "f260",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 313,
+    "section_path": "Summary",
+    "paper_id": "p_1264458b503d",
+    "paper_label": "",
+    "bbox": [
+     0.5145,
+     0.4484,
+     0.5986,
+     0.5131
+    ],
+    "chunk_id": "c_53706bdcbd9b",
+    "block_ids": [
+     "b4797"
+    ],
+    "kind": "figure",
+    "figure_id": "f261",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "artifact_id": "art_95d59fee3b0b",
+  "thread_id": "76ce8ea3f8d9421c9f734a403b6714cb:1",
+  "conversation_id": "76ce8ea3f8d9421c9f734a403b6714cb"
+ },
+ "elapsed_s": 28.6
+}

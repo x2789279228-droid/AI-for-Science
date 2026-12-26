@@ -1,0 +1,912 @@
+{
+ "task": "t15",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "今天天气怎么样？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "今天天气怎么样？",
+      "aspect": "今天天气怎么样？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "今天天气怎么样？ → 0 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "aspect": "今天天气怎么样？",
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "今天天气怎么样？ → 0 块",
+   "refs": [],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": ""
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 0,
+   "dense_count": 0,
+   "hits": []
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+   "payload": {
+    "sufficient": false,
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "verdict": "insufficient"
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "insufficient",
+   "missing": [
+    "今天天气怎么样？"
+   ],
+   "evidence_count": 0,
+   "action": "recover"
+  },
+  {
+   "kind": "retrieval_miss",
+   "detail": "insufficient:missing",
+   "missing": [
+    "今天天气怎么样？"
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "recover",
+   "title": "恢复·重检索",
+   "summary": "#1 · 改写 1 个检索面 · top_k → 16",
+   "payload": {
+    "strategy": "re_retrieve",
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "rewrites": {
+     "今天天气怎么样？": "今天天气怎么样？"
+    },
+    "truncated": false
+   }
+  },
+  {
+   "kind": "insufficient_evidence",
+   "count": 1,
+   "strategy": "re_retrieve",
+   "route": "executor"
+  },
+  {
+   "kind": "plan",
+   "round": 2,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s2-1",
+     "title": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s2-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "top_k": 16
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "今天天气怎么样？ → 0 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "aspect": "今天天气怎么样？",
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0,
+    "step_id": "s2-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s2-1",
+   "ok": true,
+   "summary": "今天天气怎么样？ → 0 块",
+   "refs": [],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": ""
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 0,
+   "dense_count": 0,
+   "hits": []
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+   "payload": {
+    "sufficient": false,
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "verdict": "insufficient"
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "insufficient",
+   "missing": [
+    "今天天气怎么样？"
+   ],
+   "evidence_count": 0,
+   "action": "recover"
+  },
+  {
+   "kind": "retrieval_miss",
+   "detail": "insufficient:missing",
+   "missing": [
+    "今天天气怎么样？"
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "recover",
+   "title": "恢复·重检索",
+   "summary": "#2 · 改写 1 个检索面 · top_k → 22",
+   "payload": {
+    "strategy": "re_retrieve",
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "rewrites": {
+     "今天天气怎么样？": "今天天气怎么样？"
+    },
+    "truncated": false
+   }
+  },
+  {
+   "kind": "insufficient_evidence",
+   "count": 2,
+   "strategy": "re_retrieve",
+   "route": "executor"
+  },
+  {
+   "kind": "plan",
+   "round": 3,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s3-1",
+     "title": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s3-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "top_k": 22
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "今天天气怎么样？ → 0 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "aspect": "今天天气怎么样？",
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0,
+    "step_id": "s3-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s3-1",
+   "ok": true,
+   "summary": "今天天气怎么样？ → 0 块",
+   "refs": [],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": ""
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 0,
+   "dense_count": 0,
+   "hits": []
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+   "payload": {
+    "sufficient": false,
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "verdict": "insufficient"
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "insufficient",
+   "missing": [
+    "今天天气怎么样？"
+   ],
+   "evidence_count": 0,
+   "action": "recover"
+  },
+  {
+   "kind": "retrieval_miss",
+   "detail": "insufficient:missing",
+   "missing": [
+    "今天天气怎么样？"
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "无证据 → 明确拒答",
+   "payload": {
+    "mode": "none",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "recover",
+   "title": "恢复·重检索",
+   "summary": "#3 · 改写 1 个检索面 · top_k → 28",
+   "payload": {
+    "strategy": "re_retrieve",
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "rewrites": {
+     "今天天气怎么样？": "今天天气怎么样？"
+    },
+    "truncated": false
+   }
+  },
+  {
+   "kind": "insufficient_evidence",
+   "count": 3,
+   "strategy": "re_retrieve",
+   "route": "executor"
+  },
+  {
+   "kind": "plan",
+   "round": 4,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s4-1",
+     "title": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s4-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "top_k": 28
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "今天天气怎么样？ → 0 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "今天天气怎么样？",
+    "aspect": "今天天气怎么样？",
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0,
+    "step_id": "s4-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s4-1",
+   "ok": true,
+   "summary": "今天天气怎么样？ → 0 块",
+   "refs": [],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 0,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 0,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": ""
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 0,
+   "dense_count": 0,
+   "hits": []
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+   "payload": {
+    "sufficient": false,
+    "missing": [
+     "今天天气怎么样？"
+    ],
+    "verdict": "insufficient"
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "insufficient",
+   "missing": [
+    "今天天气怎么样？"
+   ],
+   "evidence_count": 0,
+   "action": "recover"
+  },
+  {
+   "kind": "retrieval_miss",
+   "detail": "insufficient:missing",
+   "missing": [
+    "今天天气怎么样？"
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "无证据 → 明确拒答",
+   "payload": {
+    "mode": "none",
+    "claims": 0,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 0,
+   "dense_count": 0,
+   "hits": []
+  }
+ ],
+ "final": {
+  "answer": "【未找到依据】检索到的片段无法回答该问题。建议：换关键词重问，或确认已选中相关论文。",
+  "claims": [],
+  "mode": "none",
+  "guardrails": [
+   "fast_path_plan",
+   "insufficient_evidence:1",
+   "insufficient_evidence:2",
+   "insufficient_evidence:3"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "今天天气怎么样？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "今天天气怎么样？",
+       "aspect": "今天天气怎么样？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "今天天气怎么样？ → 0 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "hits": 0,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 0,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": ""
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+    "payload": {
+     "sufficient": false,
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "verdict": "insufficient"
+    }
+   },
+   {
+    "node": "recover",
+    "title": "恢复·重检索",
+    "summary": "#1 · 改写 1 个检索面 · top_k → 16",
+    "payload": {
+     "strategy": "re_retrieve",
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "rewrites": {
+      "今天天气怎么样？": "今天天气怎么样？"
+     },
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "今天天气怎么样？ → 0 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "hits": 0,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 0,
+     "dense": 0,
+     "step_id": "s2-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": ""
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+    "payload": {
+     "sufficient": false,
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "verdict": "insufficient"
+    }
+   },
+   {
+    "node": "recover",
+    "title": "恢复·重检索",
+    "summary": "#2 · 改写 1 个检索面 · top_k → 22",
+    "payload": {
+     "strategy": "re_retrieve",
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "rewrites": {
+      "今天天气怎么样？": "今天天气怎么样？"
+     },
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "今天天气怎么样？ → 0 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "hits": 0,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 0,
+     "dense": 0,
+     "step_id": "s3-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": ""
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+    "payload": {
+     "sufficient": false,
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "verdict": "insufficient"
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "无证据 → 明确拒答",
+    "payload": {
+     "mode": "none",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   },
+   {
+    "node": "recover",
+    "title": "恢复·重检索",
+    "summary": "#3 · 改写 1 个检索面 · top_k → 28",
+    "payload": {
+     "strategy": "re_retrieve",
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "rewrites": {
+      "今天天气怎么样？": "今天天气怎么样？"
+     },
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "今天天气怎么样？ → 0 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "今天天气怎么样？",
+     "aspect": "今天天气怎么样？",
+     "hits": 0,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 0,
+     "dense": 0,
+     "step_id": "s4-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 0 路原始 → 0 块证据 · 通道 bm25 · ",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": ""
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "不足 · 缺少 1 个检索面 → 交由 recover 恢复",
+    "payload": {
+     "sufficient": false,
+     "missing": [
+      "今天天气怎么样？"
+     ],
+     "verdict": "insufficient"
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "无证据 → 明确拒答",
+    "payload": {
+     "mode": "none",
+     "claims": 0,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.2,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {},
+  "thread_id": "0284410460574708959080001b0c6898:1",
+  "conversation_id": "0284410460574708959080001b0c6898"
+ },
+ "elapsed_s": 0.2
+}

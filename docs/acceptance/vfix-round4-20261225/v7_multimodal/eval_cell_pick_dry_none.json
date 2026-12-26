@@ -1,0 +1,2527 @@
+{
+ "mode": "dry",
+ "stub": "none",
+ "metric_note": "dry=合成桩数字（机制验证，不是 LLM 效果）；live=真实 LLM。cell_exact = 行列全对（0 基，不含表头）且与金标格一致。",
+ "goldsets": [
+  {
+   "batch": "holdout1",
+   "path": "D:\\传智杯\\scholar-agent-perf-closeout\\docs\\acceptance\\vfix-round4-20261225\\v7_multimodal\\holdout96\\goldset_cell_anchor_holdout1.json",
+   "n": 32,
+   "label_source": "模型标注（非人工）：维度与期望格由 deepseek-v4.1-flash 给出，期望格经 parse_md_table 在表格块正文上逐字校验",
+   "selection": "V7 find_cell 重写并提交（aff54a9c）之后才构造；候选 = 数值密集（数字格占比 ≥0.4）且未进 goldset_cell_anchor.json 的表，按 sha1(paper_id:table_id) 排序后逐篇轮转取 32 张；标注未过校验的按序顺延。与金标来自同一批论文（语料共 20 篇，19 篇已在金标里），独立性有限。首测（代码冻结在 aff54a9c）13/32；"
+  },
+  {
+   "batch": "holdout2",
+   "path": "D:\\传智杯\\scholar-agent-perf-closeout\\docs\\acceptance\\vfix-round4-20261225\\v7_multimodal\\holdout96\\goldset_cell_anchor_holdout2.json",
+   "n": 32,
+   "label_source": "模型标注（非人工）：维度与期望格由 deepseek-v4.1-flash 给出，期望格经 parse_md_table 在表格块正文上逐字校验",
+   "selection": "第二批：V7 通用机制补完并提交（ee2314b4）之后才构造。候选 = 数值密集且金标与第一批留出集（含标注被拒的 41 张）都没用到的表，按 sha1(paper_id:table_id) 排序后逐篇轮转取 32 张；标注未过校验的按序顺延。与金标同批论文（语料共 20 篇），独立性有限。 首测（代码冻结在 ee2314b4，标签 32 条全部成立）25/32；此后本集被用作第三个开发集，终值"
+  },
+  {
+   "batch": "holdout3",
+   "path": "D:\\传智杯\\scholar-agent-perf-closeout\\docs\\acceptance\\vfix-round4-20261225\\v7_multimodal\\holdout96\\goldset_cell_anchor_holdout3.json",
+   "n": 32,
+   "label_source": "模型标注（非人工）：维度与期望格由 deepseek-v4.1-flash 给出，期望格经 parse_md_table 在表格块正文上逐字校验",
+   "selection": "第三批（最后一批）：V7 定稿提交（31284077）之后才构造，之后不再改代码。候选 = 数值密集且金标与前两批留出集（含标注被拒的共 84 张）都没用到的表，按 sha1(paper_id:table_id) 排序后逐篇轮转取 32 张；标注未过校验的按序顺延。与金标同批论文（语料共 20 篇），独立性有限。"
+  }
+ ],
+ "n_total": 96,
+ "n_label_selfcheck_bad": 0,
+ "n": 96,
+ "rule": {
+  "located": 96,
+  "exact": 89,
+  "cell_exact_acc": 0.9271
+ },
+ "rule_plus_llm": {
+  "exact": 89,
+  "cell_exact_acc": 0.9271
+ },
+ "trigger": {
+  "n": 23,
+  "rate": 0.2396,
+  "reasons": {
+   "no_match": 1,
+   "col_tie": 4,
+   "row_tie": 16,
+   "row_fallback": 2
+  }
+ },
+ "trigger_detail": {
+  "gold_in_candidates": 20,
+  "oracle_ceiling_at_trigger": 0.8696,
+  "rule_ok_at_trigger": 18,
+  "flips": {
+   "lifted": 0,
+   "hurt": 0,
+   "kept_ok": 18,
+   "kept_wrong": 5
+  }
+ },
+ "llm": {
+  "real_calls": 23,
+  "cache_hits": 0,
+  "applied": 0,
+  "fallback": {
+   "none_picked": 23,
+   "out_of_range": 0,
+   "llm_unavailable": 0,
+   "llm_failed": 0
+  },
+  "latency_ms": {
+   "n": 23,
+   "p50": 0,
+   "p95": 0,
+   "mean": 0.0
+  }
+ },
+ "reading": "触发率 = 规则层自报不确定（col_tie / row_tie / row_fallback / no_match）的占比；oracle_ceiling_at_trigger 只在 dry --stub oracle 下是「候选含金标即选对」的机制上限（作弊桩，非 LLM 效果）；live 下请读 rule_plus_llm.cell_exact_acc 与 flips。确定路径（96−触发数 条）零 LLM 调用——方针「不在无不确定性的路径上加调用」。",
+ "items": [
+  {
+   "id": "ho01",
+   "batch": "holdout1",
+   "paper_id": "p_00771102f400",
+   "dimension": "HotpotQA 学习率",
+   "gold": [
+    1,
+    3
+   ],
+   "rule": [
+    1,
+    3,
+    "5e-5"
+   ],
+   "final": {
+    "row": 1,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho02",
+   "batch": "holdout1",
+   "paper_id": "p_1027fe244980",
+   "dimension": "Large 模型掩码比例",
+   "gold": [
+    7,
+    3
+   ],
+   "rule": [
+    7,
+    3,
+    "25"
+   ],
+   "final": {
+    "row": 7,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho03",
+   "batch": "holdout1",
+   "paper_id": "p_1264458b503d",
+   "dimension": "第4章起始页码",
+   "gold": [
+    21,
+    2
+   ],
+   "rule": [
+    5,
+    1,
+    "14 Ethics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ."
+   ],
+   "final": {
+    "row": 5,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "no_match"
+   ],
+   "gold_in_candidates": false,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ho04",
+   "batch": "holdout1",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "base LoRA MNLI超参",
+   "gold": [
+    1,
+    2
+   ],
+   "rule": [
+    1,
+    2,
+    "30 5E-04"
+   ],
+   "final": {
+    "row": 1,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho05",
+   "batch": "holdout1",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "2-D Pos. I Emb. Every Layer 得分",
+   "gold": [
+    2,
+    2
+   ],
+   "rule": [
+    2,
+    2,
+    "0.64046"
+   ],
+   "final": {
+    "row": 2,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "col_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho06",
+   "batch": "holdout1",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "BIGBIRD Arxiv 得分",
+   "gold": [
+    5,
+    3
+   ],
+   "rule": [
+    5,
+    3,
+    "92.31"
+   ],
+   "final": {
+    "row": 5,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho07",
+   "batch": "holdout1",
+   "paper_id": "p_5e84333e8e1d",
+   "dimension": "Dyer生成式WSJ23 F1",
+   "gold": [
+    10,
+    2
+   ],
+   "rule": [
+    10,
+    2,
+    "93.3"
+   ],
+   "final": {
+    "row": 10,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho08",
+   "batch": "holdout1",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "RoBERTa 测试准确率",
+   "gold": [
+    3,
+    1
+   ],
+   "rule": [
+    3,
+    1,
+    "83.2"
+   ],
+   "final": {
+    "row": 3,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho09",
+   "batch": "holdout1",
+   "paper_id": "p_726220983df7",
+   "dimension": "15%腐蚀率 SGLUE 得分",
+   "gold": [
+    1,
+    4
+   ],
+   "rule": [
+    1,
+    4,
+    "71.36"
+   ],
+   "final": {
+    "row": 1,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho10",
+   "batch": "holdout1",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 Medium 平均词数",
+   "gold": [
+    2,
+    5
+   ],
+   "rule": [
+    2,
+    5,
+    "216:202"
+   ],
+   "final": {
+    "row": 2,
+    "col": 5,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho11",
+   "batch": "holdout1",
+   "paper_id": "p_94db928f9476",
+   "dimension": "BigBird 8192长度显存",
+   "gold": [
+    9,
+    7
+   ],
+   "rule": [
+    9,
+    7,
+    "60.63"
+   ],
+   "final": {
+    "row": 9,
+    "col": 7,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho12",
+   "batch": "holdout1",
+   "paper_id": "p_cc1c5d1b12b0",
+   "dimension": "BERT 的 Yelp-5 误差",
+   "gold": [
+    4,
+    3
+   ],
+   "rule": [
+    4,
+    3,
+    "29.32"
+   ],
+   "final": {
+    "row": 4,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho13",
+   "batch": "holdout1",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "DeBERTa1.5B 学习率",
+   "gold": [
+    7,
+    1
+   ],
+   "rule": [
+    7,
+    1,
+    "1.5e-4"
+   ],
+   "final": {
+    "row": 7,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho14",
+   "batch": "holdout1",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "No NSP 的 SQuAD F1",
+   "gold": [
+    1,
+    5
+   ],
+   "rule": [
+    1,
+    5,
+    "87.9"
+   ],
+   "final": {
+    "row": 1,
+    "col": 5,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho15",
+   "batch": "holdout1",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "8.3B 每轮训练天数",
+   "gold": [
+    2,
+    6
+   ],
+   "rule": [
+    2,
+    6,
+    "2.10"
+   ],
+   "final": {
+    "row": 2,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho16",
+   "batch": "holdout1",
+   "paper_id": "p_00771102f400",
+   "dimension": "LED-large 16K 的 R-2",
+   "gold": [
+    6,
+    2
+   ],
+   "rule": [
+    6,
+    2,
+    "19.62"
+   ],
+   "final": {
+    "row": 6,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho17",
+   "batch": "holdout1",
+   "paper_id": "p_07f89969ed4f",
+   "dimension": "BART 的 ELI5 RL 得分",
+   "gold": [
+    5,
+    3
+   ],
+   "rule": [
+    5,
+    3,
+    "24.3"
+   ],
+   "final": {
+    "row": 5,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho18",
+   "batch": "holdout1",
+   "paper_id": "p_1027fe244980",
+   "dimension": "TinyBERT 参数量",
+   "gold": [
+    0,
+    2
+   ],
+   "rule": [
+    0,
+    1,
+    "6.4e19+ (45x+)"
+   ],
+   "final": {
+    "row": 0,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": false,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ho19",
+   "batch": "holdout1",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "GPT-2 Medium 的 BLEU",
+   "gold": [
+    0,
+    2
+   ],
+   "rule": [
+    1,
+    2,
+    "Fine-Tune 0.37M"
+   ],
+   "final": {
+    "row": 1,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": false,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ho20",
+   "batch": "holdout1",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "CIFAR10 训练步数",
+   "gold": [
+    2,
+    1
+   ],
+   "rule": [
+    2,
+    1,
+    "10 000"
+   ],
+   "final": {
+    "row": 2,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho21",
+   "batch": "holdout1",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "集成 RoBERTa 的 RTE 准确率",
+   "gold": [
+    8,
+    4
+   ],
+   "rule": [
+    8,
+    4,
+    "88.2"
+   ],
+   "final": {
+    "row": 8,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho22",
+   "batch": "holdout1",
+   "paper_id": "p_726220983df7",
+   "dimension": "全量数据集的 EnDe BLEU",
+   "gold": [
+    0,
+    6
+   ],
+   "rule": [
+    0,
+    6,
+    "26.98"
+   ],
+   "final": {
+    "row": 0,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho23",
+   "batch": "holdout1",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 175B 平均准确率",
+   "gold": [
+    8,
+    1
+   ],
+   "rule": [
+    8,
+    1,
+    "52%"
+   ],
+   "final": {
+    "row": 8,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho24",
+   "batch": "holdout1",
+   "paper_id": "p_94db928f9476",
+   "dimension": "Megatron 256长度耗时",
+   "gold": [
+    1,
+    2
+   ],
+   "rule": [
+    1,
+    2,
+    "0.89"
+   ],
+   "final": {
+    "row": 1,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho25",
+   "batch": "holdout1",
+   "paper_id": "p_cc1c5d1b12b0",
+   "dimension": "BERT开发集SQuAD2.0的EM",
+   "gold": [
+    1,
+    1
+   ],
+   "rule": [
+    1,
+    1,
+    "78.98"
+   ],
+   "final": {
+    "row": 1,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": false,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho26",
+   "batch": "holdout1",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "XLNet 的 RACE 准确率",
+   "gold": [
+    3,
+    3
+   ],
+   "rule": [
+    3,
+    2,
+    "95.1/89.7 90.6/87.9"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": false,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ho27",
+   "batch": "holdout1",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "ELMo 测试集 F1",
+   "gold": [
+    0,
+    2
+   ],
+   "rule": [
+    0,
+    2,
+    "92.2"
+   ],
+   "final": {
+    "row": 0,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho28",
+   "batch": "holdout1",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "16 个注意力头的缩放效率",
+   "gold": [
+    0,
+    2
+   ],
+   "rule": [
+    0,
+    2,
+    "82%"
+   ],
+   "final": {
+    "row": 0,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho29",
+   "batch": "holdout1",
+   "paper_id": "p_00771102f400",
+   "dimension": "Stories 平均文档长度",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "7.8K"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho30",
+   "batch": "holdout1",
+   "paper_id": "p_07f89969ed4f",
+   "dimension": "BART 的 ConvAI2 验证集困惑度",
+   "gold": [
+    2,
+    2
+   ],
+   "rule": [
+    2,
+    1,
+    "20.72"
+   ],
+   "final": {
+    "row": 2,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "col_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ho31",
+   "batch": "holdout1",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "JFT ViT-B/16 CIFAR-10 top-1",
+   "gold": [
+    12,
+    2
+   ],
+   "rule": [
+    12,
+    2,
+    "99.00"
+   ],
+   "final": {
+    "row": 12,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ho32",
+   "batch": "holdout1",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "Large 模型学习率",
+   "gold": [
+    24,
+    2
+   ],
+   "rule": [
+    24,
+    2,
+    "1 ×10-4"
+   ],
+   "final": {
+    "row": 24,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht01",
+   "batch": "holdout2",
+   "paper_id": "p_00771102f400",
+   "dimension": "Longformer-base 在 IMDB 的分类准确率",
+   "gold": [
+    2,
+    5
+   ],
+   "rule": [
+    2,
+    5,
+    "95.7"
+   ],
+   "final": {
+    "row": 2,
+    "col": 5,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht02",
+   "batch": "holdout2",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "WikiSQL Wq r=8得分",
+   "gold": [
+    0,
+    5
+   ],
+   "rule": [
+    0,
+    5,
+    "70.4"
+   ],
+   "final": {
+    "row": 0,
+    "col": 5,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht03",
+   "batch": "holdout2",
+   "paper_id": "p_57eb7647effa",
+   "dimension": "ViT-H/14 ImageNet 准确率",
+   "gold": [
+    5,
+    2
+   ],
+   "rule": [
+    5,
+    2,
+    "88.08"
+   ],
+   "final": {
+    "row": 5,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht04",
+   "batch": "holdout2",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "大模型长训500k步RTE",
+   "gold": [
+    6,
+    4
+   ],
+   "rule": [
+    1,
+    4,
+    "78.7"
+   ],
+   "final": {
+    "row": 1,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ht05",
+   "batch": "holdout2",
+   "paper_id": "p_726220983df7",
+   "dimension": "T=2温度缩放的SGLUE得分",
+   "gold": [
+    8,
+    4
+   ],
+   "rule": [
+    8,
+    4,
+    "69.92"
+   ],
+   "final": {
+    "row": 8,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht06",
+   "batch": "holdout2",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 Few-shot 的 RI",
+   "gold": [
+    2,
+    4
+   ],
+   "rule": [
+    2,
+    4,
+    "67.2"
+   ],
+   "final": {
+    "row": 2,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht07",
+   "batch": "holdout2",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "ALBERT 1.5M RACE",
+   "gold": [
+    7,
+    4
+   ],
+   "rule": [
+    7,
+    4,
+    "86.5 (89.0/85.5)"
+   ],
+   "final": {
+    "row": 7,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht08",
+   "batch": "holdout2",
+   "paper_id": "p_cc1c5d1b12b0",
+   "dimension": "XLNet单任务QNLI得分",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "94.9"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht09",
+   "batch": "holdout2",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "-P2C 的 RACE Acc",
+   "gold": [
+    4,
+    4
+   ],
+   "rule": [
+    4,
+    4,
+    "69.6"
+   ],
+   "final": {
+    "row": 4,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht10",
+   "batch": "holdout2",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "BERTLARGE单模型测试EM",
+   "gold": [
+    5,
+    2
+   ],
+   "rule": [
+    5,
+    2,
+    "90.9"
+   ],
+   "final": {
+    "row": 5,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht11",
+   "batch": "holdout2",
+   "paper_id": "p_f33df402c407",
+   "dimension": "Reformer 内存复杂度",
+   "gold": [
+    4,
+    1
+   ],
+   "rule": [
+    4,
+    1,
+    "max(bldmodel, bnhlnrc)"
+   ],
+   "final": {
+    "row": 4,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht12",
+   "batch": "holdout2",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "Megatron-3.9B 的 RACE 测试集准确率",
+   "gold": [
+    5,
+    6
+   ],
+   "rule": [
+    5,
+    6,
+    "89.5 (91.8 / 88.6)"
+   ],
+   "final": {
+    "row": 5,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht13",
+   "batch": "holdout2",
+   "paper_id": "p_00771102f400",
+   "dimension": "Longformer 4K base MLM BPC",
+   "gold": [
+    1,
+    1
+   ],
+   "rule": [
+    1,
+    1,
+    "10.299"
+   ],
+   "final": {
+    "row": 1,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht14",
+   "batch": "holdout2",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "GLUE 微调学习率",
+   "gold": [
+    0,
+    3
+   ],
+   "rule": [
+    0,
+    3,
+    "{1e-5, 2e-5, 3e-5}"
+   ],
+   "final": {
+    "row": 0,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht15",
+   "batch": "holdout2",
+   "paper_id": "p_726220983df7",
+   "dimension": "4× size 1× steps 的 GLUE",
+   "gold": [
+    4,
+    1
+   ],
+   "rule": [
+    1,
+    1,
+    "85.33"
+   ],
+   "final": {
+    "row": 1,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": false,
+   "final_ok": false
+  },
+  {
+   "id": "ht16",
+   "batch": "holdout2",
+   "paper_id": "p_9387136178c3",
+   "dimension": "Few-Shot DROP F1",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "36.5"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht17",
+   "batch": "holdout2",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "ShareProjection 参数量",
+   "gold": [
+    2,
+    1
+   ],
+   "rule": [
+    2,
+    1,
+    "120M"
+   ],
+   "final": {
+    "row": 2,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht18",
+   "batch": "holdout2",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "8.3B 模型 Wikitext103 困惑度",
+   "gold": [
+    2,
+    1
+   ],
+   "rule": [
+    2,
+    1,
+    "10.81"
+   ],
+   "final": {
+    "row": 2,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht19",
+   "batch": "holdout2",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "WebNLG 优化器",
+   "gold": [
+    0,
+    2
+   ],
+   "rule": [
+    0,
+    2,
+    "Training AdamW"
+   ],
+   "final": {
+    "row": 0,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_fallback"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht20",
+   "batch": "holdout2",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "ETC Large MLM 得分",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "1.274"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht21",
+   "batch": "holdout2",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "RoBERTa 的 2.0 EM",
+   "gold": [
+    5,
+    2
+   ],
+   "rule": [
+    5,
+    2,
+    "86.8"
+   ],
+   "final": {
+    "row": 5,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht22",
+   "batch": "holdout2",
+   "paper_id": "p_726220983df7",
+   "dimension": "T5-Base 的 CNNDM 成绩",
+   "gold": [
+    2,
+    2
+   ],
+   "rule": [
+    2,
+    2,
+    "20.90"
+   ],
+   "final": {
+    "row": 2,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht23",
+   "batch": "holdout2",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 Few-Shot Winogrande 得分",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "77.7"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht24",
+   "batch": "holdout2",
+   "paper_id": "p_94db928f9476",
+   "dimension": "Megatron-LM 训练时间",
+   "gold": [
+    0,
+    3
+   ],
+   "rule": [
+    0,
+    3,
+    "4.7 days (1.0×)"
+   ],
+   "final": {
+    "row": 0,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht25",
+   "batch": "holdout2",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "xxlarge 的参数量",
+   "gold": [
+    5,
+    2
+   ],
+   "rule": [
+    5,
+    2,
+    "235M"
+   ],
+   "final": {
+    "row": 5,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht26",
+   "batch": "holdout2",
+   "paper_id": "p_cc1c5d1b12b0",
+   "dimension": "SQuAD 批次大小",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "48"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht27",
+   "batch": "holdout2",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "DeBERTa1.5B 的 SQuAD v2.0 结果",
+   "gold": [
+    11,
+    2
+   ],
+   "rule": [
+    11,
+    2,
+    "92.2/89.7"
+   ],
+   "final": {
+    "row": 11,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht28",
+   "batch": "holdout2",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "QQP 微调训练轮数",
+   "gold": [
+    1,
+    4
+   ],
+   "rule": [
+    1,
+    4,
+    "12"
+   ],
+   "final": {
+    "row": 1,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht29",
+   "batch": "holdout2",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "MNLI-392K 的批大小",
+   "gold": [
+    2,
+    5
+   ],
+   "rule": [
+    2,
+    5,
+    "128"
+   ],
+   "final": {
+    "row": 2,
+    "col": 5,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_fallback"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht30",
+   "batch": "holdout2",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "Promoter Region 训练步数",
+   "gold": [
+    15,
+    2
+   ],
+   "rule": [
+    15,
+    2,
+    "711"
+   ],
+   "final": {
+    "row": 15,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht31",
+   "batch": "holdout2",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "RoBERTaBASE 峰值学习率",
+   "gold": [
+    8,
+    2
+   ],
+   "rule": [
+    8,
+    2,
+    "6e-4"
+   ],
+   "final": {
+    "row": 8,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "ht32",
+   "batch": "holdout2",
+   "paper_id": "p_726220983df7",
+   "dimension": "d=128 适配器的 CNNDM",
+   "gold": [
+    2,
+    2
+   ],
+   "rule": [
+    2,
+    2,
+    "16.62"
+   ],
+   "final": {
+    "row": 2,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu01",
+   "batch": "holdout3",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "LoRA 的 MNLI-392K",
+   "gold": [
+    3,
+    4
+   ],
+   "rule": [
+    3,
+    4,
+    "91.7"
+   ],
+   "final": {
+    "row": 3,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu02",
+   "batch": "holdout3",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "ETC 全局token数",
+   "gold": [
+    1,
+    2
+   ],
+   "rule": [
+    1,
+    2,
+    "256"
+   ],
+   "final": {
+    "row": 1,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu03",
+   "batch": "holdout3",
+   "paper_id": "p_62cbcc27247e",
+   "dimension": "XLNet额外数据SST-2",
+   "gold": [
+    9,
+    6
+   ],
+   "rule": [
+    9,
+    6,
+    "95.6"
+   ],
+   "final": {
+    "row": 9,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu04",
+   "batch": "holdout3",
+   "paper_id": "p_726220983df7",
+   "dimension": "C4 数据集 SQuAD 得分",
+   "gold": [
+    0,
+    4
+   ],
+   "rule": [
+    0,
+    4,
+    "80.88"
+   ],
+   "final": {
+    "row": 0,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu05",
+   "batch": "holdout3",
+   "paper_id": "p_9387136178c3",
+   "dimension": "Few-shot 5D- 准确率",
+   "gold": [
+    2,
+    8
+   ],
+   "rule": [
+    2,
+    8,
+    "9.9"
+   ],
+   "final": {
+    "row": 2,
+    "col": 8,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu06",
+   "batch": "holdout3",
+   "paper_id": "p_94db928f9476",
+   "dimension": "FlashAttention 32768 序列长度耗时",
+   "gold": [
+    10,
+    9
+   ],
+   "rule": [
+    10,
+    9,
+    "537.50"
+   ],
+   "final": {
+    "row": 10,
+    "col": 9,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu07",
+   "batch": "holdout3",
+   "paper_id": "p_e8177ae1ece9",
+   "dimension": "CoNLL 2003 训练集规模",
+   "gold": [
+    25,
+    2
+   ],
+   "rule": [
+    25,
+    2,
+    "14,987"
+   ],
+   "final": {
+    "row": 25,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "col_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu08",
+   "batch": "holdout3",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "100% MASK 的 MNLI",
+   "gold": [
+    2,
+    3
+   ],
+   "rule": [
+    2,
+    3,
+    "84.3"
+   ],
+   "final": {
+    "row": 2,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu09",
+   "batch": "holdout3",
+   "paper_id": "p_fc5094c7c36b",
+   "dimension": "1.3B 模型的 GPU 总数",
+   "gold": [
+    1,
+    4
+   ],
+   "rule": [
+    1,
+    4,
+    "256"
+   ],
+   "final": {
+    "row": 1,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu10",
+   "batch": "holdout3",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "BitFit 可训练参数量",
+   "gold": [
+    1,
+    1
+   ],
+   "rule": [
+    1,
+    1,
+    "0.1M"
+   ],
+   "final": {
+    "row": 1,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "col_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu11",
+   "batch": "holdout3",
+   "paper_id": "p_726220983df7",
+   "dimension": "替换被破坏片段的 SGLUE",
+   "gold": [
+    2,
+    4
+   ],
+   "rule": [
+    2,
+    4,
+    "71.36"
+   ],
+   "final": {
+    "row": 2,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu12",
+   "batch": "holdout3",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "ALBERT (1.5M) 的 CoLA 得分",
+   "gold": [
+    5,
+    7
+   ],
+   "rule": [
+    5,
+    7,
+    "71.4"
+   ],
+   "final": {
+    "row": 5,
+    "col": 7,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu13",
+   "batch": "holdout3",
+   "paper_id": "p_eb4a1c1f12c6",
+   "dimension": "Human专家 SWAG Test准确率",
+   "gold": [
+    3,
+    2
+   ],
+   "rule": [
+    3,
+    2,
+    "85.0 88.0"
+   ],
+   "final": {
+    "row": 3,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu14",
+   "batch": "holdout3",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "Rank r=4 的 BLEU 分数",
+   "gold": [
+    2,
+    2
+   ],
+   "rule": [
+    2,
+    2,
+    "70.38"
+   ],
+   "final": {
+    "row": 2,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu15",
+   "batch": "holdout3",
+   "paper_id": "p_726220983df7",
+   "dimension": "Span length=2 的 SQuAD",
+   "gold": [
+    1,
+    3
+   ],
+   "rule": [
+    1,
+    3,
+    "82.09"
+   ],
+   "final": {
+    "row": 1,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu16",
+   "batch": "holdout3",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3少样本BoolQ准确率",
+   "gold": [
+    2,
+    2
+   ],
+   "rule": [
+    2,
+    2,
+    "76.4"
+   ],
+   "final": {
+    "row": 2,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu17",
+   "batch": "holdout3",
+   "paper_id": "p_94db928f9476",
+   "dimension": "Block-Sparse FLAsHArTENTioN 512 序列耗时",
+   "gold": [
+    11,
+    3
+   ],
+   "rule": [
+    11,
+    3,
+    "0.26"
+   ],
+   "final": {
+    "row": 11,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu18",
+   "batch": "holdout3",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "非共享 E=768 平均分",
+   "gold": [
+    3,
+    8
+   ],
+   "rule": [
+    3,
+    8,
+    "82.3"
+   ],
+   "final": {
+    "row": 3,
+    "col": 8,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu19",
+   "batch": "holdout3",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "QNLI 最大序列长度",
+   "gold": [
+    7,
+    6
+   ],
+   "rule": [
+    7,
+    6,
+    "512"
+   ],
+   "final": {
+    "row": 7,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu20",
+   "batch": "holdout3",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "HotpotQA ITC 批大小",
+   "gold": [
+    8,
+    1
+   ],
+   "rule": [
+    8,
+    1,
+    "32"
+   ],
+   "final": {
+    "row": 8,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu21",
+   "batch": "holdout3",
+   "paper_id": "p_726220983df7",
+   "dimension": "无监督预训练+微调 GLUE",
+   "gold": [
+    0,
+    1
+   ],
+   "rule": [
+    0,
+    1,
+    "83.28"
+   ],
+   "final": {
+    "row": 0,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu22",
+   "batch": "holdout3",
+   "paper_id": "p_94db928f9476",
+   "dimension": "BigBird 512前向耗时",
+   "gold": [
+    9,
+    3
+   ],
+   "rule": [
+    9,
+    3,
+    "1.12"
+   ],
+   "final": {
+    "row": 9,
+    "col": 3,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu23",
+   "batch": "holdout3",
+   "paper_id": "p_cc0c091c450b",
+   "dimension": "24 层模型 SQuAD1.1",
+   "gold": [
+    4,
+    2
+   ],
+   "rule": [
+    4,
+    2,
+    "90.3/83.3"
+   ],
+   "final": {
+    "row": 4,
+    "col": 2,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu24",
+   "batch": "holdout3",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "LoRA 方法学习率",
+   "gold": [
+    5,
+    6
+   ],
+   "rule": [
+    5,
+    6,
+    "2.00E-04"
+   ],
+   "final": {
+    "row": 5,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu25",
+   "batch": "holdout3",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "Wikipedia 预训练 token 数",
+   "gold": [
+    3,
+    1
+   ],
+   "rule": [
+    3,
+    1,
+    "3.1B"
+   ],
+   "final": {
+    "row": 3,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu26",
+   "batch": "holdout3",
+   "paper_id": "p_726220983df7",
+   "dimension": "T5-11B 的 STS-B Pearson",
+   "gold": [
+    5,
+    6
+   ],
+   "rule": [
+    5,
+    6,
+    "93.1"
+   ],
+   "final": {
+    "row": 5,
+    "col": 6,
+    "source": "rule"
+   },
+   "uncertain": true,
+   "reasons": [
+    "row_tie"
+   ],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu27",
+   "batch": "holdout3",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 Few-Shot 的 LAMBADA 准确率",
+   "gold": [
+    3,
+    1
+   ],
+   "rule": [
+    3,
+    1,
+    "86.4"
+   ],
+   "final": {
+    "row": 3,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu28",
+   "batch": "holdout3",
+   "paper_id": "p_94db928f9476",
+   "dimension": "BigBird 1024反向耗时",
+   "gold": [
+    9,
+    4
+   ],
+   "rule": [
+    9,
+    4,
+    "1.81"
+   ],
+   "final": {
+    "row": 9,
+    "col": 4,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu29",
+   "batch": "holdout3",
+   "paper_id": "p_5b5eeecf4c8a",
+   "dimension": "IMDb 任务的学习率",
+   "gold": [
+    1,
+    1
+   ],
+   "rule": [
+    1,
+    1,
+    "1×10-5"
+   ],
+   "final": {
+    "row": 1,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu30",
+   "batch": "holdout3",
+   "paper_id": "p_94db928f9476",
+   "dimension": "FlashAttention 8192 反向耗时(ms)",
+   "gold": [
+    10,
+    7
+   ],
+   "rule": [
+    10,
+    7,
+    "84.75"
+   ],
+   "final": {
+    "row": 10,
+    "col": 7,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu31",
+   "batch": "holdout3",
+   "paper_id": "p_4b97031c9294",
+   "dimension": "Wq 8 WikiSQL 准确率",
+   "gold": [
+    1,
+    1
+   ],
+   "rule": [
+    1,
+    1,
+    "70.4"
+   ],
+   "final": {
+    "row": 1,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  },
+  {
+   "id": "hu32",
+   "batch": "holdout3",
+   "paper_id": "p_9387136178c3",
+   "dimension": "GPT-3 Few-Shot PIQA 准确率",
+   "gold": [
+    3,
+    1
+   ],
+   "rule": [
+    3,
+    1,
+    "82.8*"
+   ],
+   "final": {
+    "row": 3,
+    "col": 1,
+    "source": "rule"
+   },
+   "uncertain": false,
+   "reasons": [],
+   "gold_in_candidates": true,
+   "rule_ok": true,
+   "final_ok": true
+  }
+ ]
+}

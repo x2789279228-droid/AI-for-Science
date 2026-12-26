@@ -4,7 +4,7 @@
 
 SHELL := /bin/bash
 
-.PHONY: install api web dev demo test lint cases smoke corpus contrast clean verify e2e hooks gates-local eval-fast
+.PHONY: install api web dev demo test test-fast lint cases smoke corpus contrast clean verify e2e hooks gates-local eval-fast
 
 install:            ## 安装后端 + 前端依赖
 	cd api && uv sync
@@ -32,6 +32,9 @@ test:               ## 全量门禁：后端 ruff+pytest、前端 tsc+lint+vites
 	cd api && uv run ruff check app/ tests/ && uv run pytest -q
 	cd web && npx tsc --noEmit && pnpm lint && pnpm test:unit && pnpm build
 	python scripts/audit_theme_contrast.py
+
+test-fast:          ## 后端并行 pytest（免 pytest-xdist，按连续切片多进程；全量约 1.5~2 分钟，串行约 5.7 分钟）
+	cd api && uv run python scripts/pytest_parallel.py
 
 cov:                ## 后端覆盖率报告 + 85% 总量门禁（pytest-cov 为本机 venv 开发依赖，不入 uv.lock）
 	cd api && uv run python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=85

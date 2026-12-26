@@ -146,7 +146,9 @@ def retrieve_task_node(payload: dict, config=None) -> dict:
             search["hits"] = in_part + [{**h, "time_demoted": True} for h in out_part]
             guardrails.append("time_window_demoted")
             tw_demoted = True
-    tagged = [{**h, "aspect": step["aspect"], "query": step["query"]} for h in search["hits"]]
+    # step_id 随命中走：fuse 的「每步保底」要知道一块是哪个规划步检索到的
+    tagged = [{**h, "aspect": step["aspect"], "query": step["query"],
+               "step_id": step.get("step_id", "")} for h in search["hits"]]
     stat = {"paper_id": step["paper_id"], "query": step["query"], "aspect": step["aspect"],
             "hits": len(tagged), "channels": search["channels"],
             "bm25": search["bm25_count"], "dense": search["dense_count"],

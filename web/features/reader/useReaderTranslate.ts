@@ -9,16 +9,19 @@ import { TranslationEntry, fetchTranslation, streamTranslate } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 import { lsGet, lsSet } from "@/lib/storage";
 
-/** t_delta → 译文条目。保真字段只在服务端下发时带上（旧行/开关关不下发 → 不显示「待核对」）。 */
+/** t_delta → 译文条目。保真字段只在服务端下发时带上（旧行/开关关不下发 → 不显示「待核对」）。
+ *  V9：alignment（句级对齐载荷）同口径透传——不下发时条目无该键，句级联动静默关闭。 */
 type DeltaLike = {
   text: string; format_ok: boolean;
   fidelity_ok?: boolean | null; fidelity_warnings?: TranslationEntry["fidelity_warnings"];
+  alignment?: TranslationEntry["alignment"];
 };
 function toEntry(d: DeltaLike): TranslationEntry {
   return {
     text: d.text, format_ok: d.format_ok,
     ...(d.fidelity_ok !== undefined ? { fidelity_ok: d.fidelity_ok } : {}),
     ...(d.fidelity_warnings !== undefined ? { fidelity_warnings: d.fidelity_warnings } : {}),
+    ...(d.alignment !== undefined ? { alignment: d.alignment } : {}),
   };
 }
 

@@ -1,0 +1,30 @@
+{
+ "tool": "audit_memory_write.py（只读导出 + 自动统计）",
+ "corpus": "synthetic（api/scripts/seed_memory_demo.py 种子库：4 条故事线 + 噪声会话，模拟语料）",
+ "corpus_n_events": 37,
+ "n_requested": 100,
+ "n_actual": 37,
+ "sampling_reason": "库内记忆事件共 37 条，不超过抽样目标 100：全量导出",
+ "sampling_method": "kind×origin 分层等比随机（大余数法分配；层内种子=seed+层序号）",
+ "seed": 20261225,
+ "origin_discipline_auto": {
+  "explicit_origin_rate": 0.0,
+  "origin_missing_n": 37,
+  "note": "种子脚本先于 origin 标注特性、直写 add_event 不带 meta.origin——显式率 0 如实报告（store.origin_of 回落 user，不算纪律证据）；不冒充 100%",
+  "invalid_origin_values_n": 0,
+  "own_only_marked_literature_n": 0,
+  "literature_without_e_refs_n": 0,
+  "distribution": {
+   "user": 37
+  }
+ },
+ "duplicate_auto": {
+  "n_duplicate": 11,
+  "n_exact": 11,
+  "n_jaccard": 0,
+  "duplicate_rate": 0.2973,
+  "line": 0.05,
+  "note": "种子脚本绕过 extract._dedupe 直写（跨会话复述同句不入去重），该重复率只证明审计口径可用，不代表产品写路径的去重率"
+ },
+ "privacy": "事件内容与 id 清单只留在 data-scratch/memory_audit/（gitignored）；本文件只含统计数字"
+}

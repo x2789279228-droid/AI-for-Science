@@ -1,0 +1,220 @@
+{
+ "time": "2026-12-26 00:34:55",
+ "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_relations.json",
+ "label_source": "模型标注（非人工）。contradicts/replicates/none 共 27 条复用 goldset_conflicts.json 的双评种子（模型标注双评 raw_agreement=1.0，如实注明非人工）；supports/extends 及部分 none 负例为 GLM 模型构建的合成对（单标注、无人工复核、无第二标注员——不冒充双评）。仅作规则档回归基线与 LLM 档评测输入，不能替代方案 V2 要求的人工金标验收。",
+ "n": 48,
+ "relation_counts": {
+  "contradicts": 12,
+  "replicates": 5,
+  "none": 19,
+  "supports": 7,
+  "extends": 5
+ },
+ "rule": {
+  "per_relation": {
+   "supports": {
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833,
+    "tp": 5,
+    "fp": 0,
+    "fn": 2,
+    "n_gold": 7,
+    "n_pred": 5
+   },
+   "extends": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "n_gold": 5,
+    "n_pred": 5
+   },
+   "contradicts": {
+    "precision": 0.917,
+    "recall": 0.917,
+    "f1": 0.917,
+    "tp": 11,
+    "fp": 1,
+    "fn": 1,
+    "n_gold": 12,
+    "n_pred": 12
+   },
+   "replicates": {
+    "precision": 1.0,
+    "recall": 0.4,
+    "f1": 0.571,
+    "tp": 2,
+    "fp": 0,
+    "fn": 3,
+    "n_gold": 5,
+    "n_pred": 2
+   },
+   "none": {
+    "precision": 0.792,
+    "recall": 1.0,
+    "f1": 0.884,
+    "tp": 19,
+    "fp": 5,
+    "fn": 0,
+    "n_gold": 19,
+    "n_pred": 24
+   }
+  },
+  "macro_f1": 0.841,
+  "accuracy": 0.875,
+  "pred_distribution": {
+   "contradicts": 12,
+   "none": 24,
+   "replicates": 2,
+   "supports": 5,
+   "extends": 5
+  },
+  "confusions": [
+   {
+    "gold": "replicates",
+    "pred": "none",
+    "n": 3,
+    "ids": [
+     "gr013",
+     "gr014",
+     "gr015"
+    ]
+   },
+   {
+    "gold": "contradicts",
+    "pred": "none",
+    "n": 1,
+    "ids": [
+     "gr010"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "none",
+    "n": 1,
+    "ids": [
+     "gr038"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "contradicts",
+    "n": 1,
+    "ids": [
+     "gr039"
+    ]
+   }
+  ],
+  "judge_seconds": 0.0117
+ },
+ "llm": {
+  "per_relation": {
+   "supports": {
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833,
+    "tp": 5,
+    "fp": 0,
+    "fn": 2,
+    "n_gold": 7,
+    "n_pred": 5
+   },
+   "extends": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "n_gold": 5,
+    "n_pred": 5
+   },
+   "contradicts": {
+    "precision": 0.917,
+    "recall": 0.917,
+    "f1": 0.917,
+    "tp": 11,
+    "fp": 1,
+    "fn": 1,
+    "n_gold": 12,
+    "n_pred": 12
+   },
+   "replicates": {
+    "precision": 1.0,
+    "recall": 0.4,
+    "f1": 0.571,
+    "tp": 2,
+    "fp": 0,
+    "fn": 3,
+    "n_gold": 5,
+    "n_pred": 2
+   },
+   "none": {
+    "precision": 0.792,
+    "recall": 1.0,
+    "f1": 0.884,
+    "tp": 19,
+    "fp": 5,
+    "fn": 0,
+    "n_gold": 19,
+    "n_pred": 24
+   }
+  },
+  "macro_f1": 0.841,
+  "accuracy": 0.875,
+  "pred_distribution": {
+   "contradicts": 12,
+   "none": 24,
+   "replicates": 2,
+   "supports": 5,
+   "extends": 5
+  },
+  "confusions": [
+   {
+    "gold": "replicates",
+    "pred": "none",
+    "n": 3,
+    "ids": [
+     "gr013",
+     "gr014",
+     "gr015"
+    ]
+   },
+   {
+    "gold": "contradicts",
+    "pred": "none",
+    "n": 1,
+    "ids": [
+     "gr010"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "none",
+    "n": 1,
+    "ids": [
+     "gr038"
+    ]
+   },
+   {
+    "gold": "supports",
+    "pred": "contradicts",
+    "n": 1,
+    "ids": [
+     "gr039"
+    ]
+   }
+  ],
+  "requested": true,
+  "gate_on": false,
+  "candidate_pairs_rule_none": 24,
+  "llm_verdicts": 0,
+  "llm_calls_note": "开关未开（CLAIMS_RELATION_LLM=0）→ 0 次调用，LLM 档 = 规则档",
+  "judge_seconds": 0.0,
+  "verdicts_detail": []
+ },
+ "reading": "规则档：supports/extends 是修复四轮新增的保守档（只接原先判 None 的对），contradicts/replicates 行为与既往冻结口径一致。金标为模型标注/合成对（非人工），且 supports/extends 规则参照这些对设计——数字是回归基线不是无偏验收。已知诚实漏报：supports 里「与…之间」区间、同帧约等（被冻结的 contradicts 契约先判）两对记 FN；replicates 里语序改述三对（difflib<0.90）记 FN——正是 LLM 档的目标场景。"
+}

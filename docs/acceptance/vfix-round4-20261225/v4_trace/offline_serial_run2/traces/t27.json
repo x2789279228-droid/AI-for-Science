@@ -1,0 +1,786 @@
+{
+ "task": "t27",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_94db928f9476",
+      "query": "FlashAttention 有没有官方 GitHub 实现？",
+      "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "paper_id": "p_94db928f9476",
+     "query": "FlashAttention 有没有官方 GitHub 实现？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_94db928f9476",
+    "query": "FlashAttention 有没有官方 GitHub 实现？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "FlashAttention 有没有官方 GitHu… → 10 块",
+   "payload": {
+    "paper_id": "p_94db928f9476",
+    "query": "FlashAttention 有没有官方 GitHub 实现？",
+    "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "FlashAttention 有没有官方 GitHub 实现？ → 10 块",
+   "refs": [
+    "c_c23f46aabce2",
+    "c_f74617f96f5b",
+    "c_7d812cc13660",
+    "c_ab375adc38c1",
+    "c_48a56d2a6507",
+    "c_c7abdcde163b",
+    "c_eed5509fc415",
+    "c_80aa86a02274",
+    "c_6c374bb25efe",
+    "c_0ece84927e64"
+   ],
+   "elapsed_ms": 3,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_c23f46aabce2",
+     "paper_id": "p_94db928f9476",
+     "section_path": "5 Limitations and Future Directions",
+     "score": 13.6421,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "—accounting for\ndata transfer between GPUs. We hope our work inspires future work in this direction.\nOur implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point. We thank Young-Jun Ko for the in-depth explanation of his FMHA\nimple",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_f74617f96f5b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+     "score": 10.3338,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "ount of memory required [66], all implementations (that we know off) have to trade speed\nfor memory.\nIn contrast, even with more FLOPs, our recomputation speeds up the backward pass due to\nreduced HBM accesses (Fig. 2). The full backward pass description is in Appendix B.\nImplementation details: Ker",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_7d812cc13660",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 9.4874,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "s, which is faster than the standard approach of reading the intermediate attention matrix from\nHBM.\nWe implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel. Even with the increased FLOPs due to recomputation,\no",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_ab375adc38c1",
+     "paper_id": "p_94db928f9476",
+     "section_path": "E.4 Comparison with Apex FMHA",
+     "score": 9.4482,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p26 · §E.4 Comparison with Apex FMHA] Figure 4: Validation perplexity of GPT-2 small/medium using two implementations. We confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace.\n图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实",
+     "page": 27
+    },
+    {
+     "chunk_id": "c_48a56d2a6507",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 9.1197,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "We provide some background on the performance characteristics of common deep learning operations on\nmodern hardware (GPUs). We also describe the standard implementation of attention.",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_c7abdcde163b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "4.2 Better Models with Longer Sequences",
+     "score": 9.0683,
+     "rrf": 0.015152,
+     "kind": "table",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "[表格 t5 · §4.2 Better Models with Longer Sequences]\n上文：ntensive care\nunit patient discharge summaries, each annotated with multiple labels. ECtHR contains legal cases from the\n| Model implementations | Context length | OpenWebText (ppl) | Training time (speedup) |\n|---|---|---|---|\n| GPT-2 small - Me",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_eed5509fc415",
+     "paper_id": "p_94db928f9476",
+     "section_path": "4.2 Better Models with Longer Sequences",
+     "score": 8.5844,
+     "rrf": 0.014925,
+     "kind": "table",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "[表格 t3 · 2 · Table 2: GPT-2 small and medium using FlashAttention achieve up to 3× speed up compared to Huggingface\nimplementation and up to 1.7× compared to Megatron-LM. Training time reported on 8×A100s GPUs. · §4.2 Better Models with Longer Sequences]\n上文：ntensive care\nunit patient discharge summa",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_80aa86a02274",
+     "paper_id": "p_94db928f9476",
+     "section_path": "E.3 LRA details",
+     "score": 8.4108,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "We follow the hyperparameters from the Long-range arena paper [80], the Long-range arena repo (https:\n//github.com/google-research/long-range-arena), and the Nyströmformer reproduction [90]. To be\ngenerous to the baseline methods, if we are unable to reproduce the performance of any baseline for any",
+     "page": 27
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_c23f46aabce2",
+     "paper_id": "p_94db928f9476",
+     "section_path": "5 Limitations and Future Directions",
+     "score": 13.6421,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "—accounting for\ndata transfer between GPUs. We hope our work inspires future work in this direction.\nOur implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point. We thank Young-Jun Ko for the in-depth explanation of his FMHA\nimple",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_f74617f96f5b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+     "score": 10.3338,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "ount of memory required [66], all implementations (that we know off) have to trade speed\nfor memory.\nIn contrast, even with more FLOPs, our recomputation speeds up the backward pass due to\nreduced HBM accesses (Fig. 2). The full backward pass description is in Appendix B.\nImplementation details: Ker",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_7d812cc13660",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 9.4874,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "s, which is faster than the standard approach of reading the intermediate attention matrix from\nHBM.\nWe implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel. Even with the increased FLOPs due to recomputation,\no",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_ab375adc38c1",
+     "paper_id": "p_94db928f9476",
+     "section_path": "E.4 Comparison with Apex FMHA",
+     "score": 9.4482,
+     "rrf": 0.015625,
+     "kind": "figure",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p26 · §E.4 Comparison with Apex FMHA] Figure 4: Validation perplexity of GPT-2 small/medium using two implementations. We confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace.\n图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实",
+     "page": 27
+    },
+    {
+     "chunk_id": "c_48a56d2a6507",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 9.1197,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "We provide some background on the performance characteristics of common deep learning operations on\nmodern hardware (GPUs). We also describe the standard implementation of attention.",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_c7abdcde163b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "4.2 Better Models with Longer Sequences",
+     "score": 9.0683,
+     "rrf": 0.015152,
+     "kind": "table",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "[表格 t5 · §4.2 Better Models with Longer Sequences]\n上文：ntensive care\nunit patient discharge summaries, each annotated with multiple labels. ECtHR contains legal cases from the\n| Model implementations | Context length | OpenWebText (ppl) | Training time (speedup) |\n|---|---|---|---|\n| GPT-2 small - Me",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_eed5509fc415",
+     "paper_id": "p_94db928f9476",
+     "section_path": "4.2 Better Models with Longer Sequences",
+     "score": 8.5844,
+     "rrf": 0.014925,
+     "kind": "table",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "[表格 t3 · 2 · Table 2: GPT-2 small and medium using FlashAttention achieve up to 3× speed up compared to Huggingface\nimplementation and up to 1.7× compared to Megatron-LM. Training time reported on 8×A100s GPUs. · §4.2 Better Models with Longer Sequences]\n上文：ntensive care\nunit patient discharge summa",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_80aa86a02274",
+     "paper_id": "p_94db928f9476",
+     "section_path": "E.3 LRA details",
+     "score": 8.4108,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": null,
+     "text": "We follow the hyperparameters from the Long-range arena paper [80], the Long-range arena repo (https:\n//github.com/google-research/long-range-arena), and the Nyströmformer reproduction [90]. To be\ngenerous to the baseline methods, if we are unable to reproduce the performance of any baseline for any",
+     "page": 27
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "Our implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point. [E1]\n\nWe show FlashAttention’s correctness, runtime, and memory requirement (proof in Appendix C). [E2]\n\nWe implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel. [E3]\n\nWe confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace. [E4]\n\n图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实现的验证困惑度随训练步数的变化，曲线几乎重合。 [E4]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "Our implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 10,
+      "section_path": "5 Limitations and Future Directions",
+      "chunk_id": "c_c23f46aabce2",
+      "quote": "Our implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point.",
+      "match_score": 0.143,
+      "block_id": "b102",
+      "block_bbox": [
+       0.116,
+       0.6717,
+       0.884,
+       0.7614
+      ]
+     }
+    ]
+   },
+   {
+    "text": "We show FlashAttention’s correctness, runtime, and memory requirement (proof in Appendix C).",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 4,
+      "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+      "chunk_id": "c_f74617f96f5b",
+      "quote": "We show FlashAttention’s correctness, runtime, and memory requirement (proof in Appendix C).",
+      "match_score": 0.143,
+      "block_id": "b52",
+      "block_bbox": [
+       0.1258,
+       0.7689,
+       0.8709,
+       0.7841
+      ]
+     }
+    ]
+   },
+   {
+    "text": "We implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_7d812cc13660",
+      "quote": "We implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel.",
+      "match_score": 0.143,
+      "block_id": "b11",
+      "block_bbox": [
+       0.1144,
+       0.5227,
+       0.8824,
+       0.702
+      ]
+     }
+    ]
+   },
+   {
+    "text": "We confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 27,
+      "section_path": "E.4 Comparison with Apex FMHA",
+      "chunk_id": "c_ab375adc38c1",
+      "quote": "We confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace.",
+      "match_score": 0.143
+     }
+    ]
+   },
+   {
+    "text": "图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实现的验证困惑度随训练步数的变化，曲线几乎重合。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 27,
+      "section_path": "E.4 Comparison with Apex FMHA",
+      "chunk_id": "c_ab375adc38c1",
+      "quote": "图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实现的验证困惑度随训练步数的变化，曲线几乎重合。",
+      "match_score": 0.143
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "FlashAttention 有没有官方 GitHub 实现？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_94db928f9476",
+       "query": "FlashAttention 有没有官方 GitHub 实现？",
+       "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "FlashAttention 有没有官方 GitHu… → 10 块",
+    "payload": {
+     "paper_id": "p_94db928f9476",
+     "query": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 10,
+    "section_path": "5 Limitations and Future Directions",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.404,
+     0.8284,
+     0.4192
+    ],
+    "chunk_id": "c_c23f46aabce2",
+    "block_ids": [
+     "b100",
+     "b102"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 4,
+    "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.7058,
+     0.884,
+     0.7348
+    ],
+    "chunk_id": "c_f74617f96f5b",
+    "block_ids": [
+     "b49",
+     "b50",
+     "b52"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_7d812cc13660",
+    "block_ids": [
+     "b11"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 27,
+    "section_path": "E.4 Comparison with Apex FMHA",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.2353,
+     0.0972,
+     0.7598,
+     0.4078
+    ],
+    "chunk_id": "c_ab375adc38c1",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E5": {
+    "page": 3,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.4735,
+     0.8824,
+     0.5038
+    ],
+    "chunk_id": "c_48a56d2a6507",
+    "block_ids": [
+     "b18"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 8,
+    "section_path": "4.2 Better Models with Longer Sequences",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1569,
+     0.7399,
+     0.8268,
+     0.8131
+    ],
+    "chunk_id": "c_c7abdcde163b",
+    "block_ids": [
+     "t5"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E7": {
+    "page": 8,
+    "section_path": "4.2 Better Models with Longer Sequences",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.2092,
+     0.178,
+     0.7778,
+     0.279
+    ],
+    "chunk_id": "c_eed5509fc415",
+    "block_ids": [
+     "t3"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E8": {
+    "page": 27,
+    "section_path": "E.3 LRA details",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1144,
+     0.5051,
+     0.884,
+     0.5808
+    ],
+    "chunk_id": "c_80aa86a02274",
+    "block_ids": [
+     "b278",
+     "b279",
+     "b280",
+     "b281"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "040736d137e844a082be516c4e2a31d2:1",
+  "conversation_id": "040736d137e844a082be516c4e2a31d2"
+ },
+ "elapsed_s": 0.1
+}

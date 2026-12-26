@@ -1,0 +1,1620 @@
+{
+ "created": "2026-12-26",
+ "label_note": "两份金标均为 agent 构造的合成数据（见各 goldset 的 label_source）",
+ "isolated_dir": "..\\docs\\acceptance\\vfix-round4-20261225\\v9_translation\\_live_isolated\\_isolated",
+ "align_holdout": {
+  "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_translation_align_holdout.json",
+  "label_source": "agent 构造（合成数据）：ZCode 会话（GLM）按类别规则写出原文句与译文，真值由构造方式给定；非人工标注，非模型对真实译文的判断。",
+  "holdout_discipline": "DP 算法（align_sentences）在一轮已随 goldset_translation_align.json 定稿并冻结；本集为定稿后按类别配额（1:1 ×9 / 1:2 ×4 / 2:1 ×3 / 漏译 ×4 / 混合 ×4）新构造的留出集，构造期自检只用参考切分校验句数与映射覆盖，不校验对齐结果。",
+  "n_blocks": 24,
+  "n_ref_pairs": 147,
+  "definition": "句对级（单元对微平均 P/R/F1）：参考映射的 (英文句, 中文句) 对集合 vs 实现片段映射回参考单元的集合；块级全对率 = 预测对集合恰等于参考集合的块占比；切分一致率 = 实现句数与参考句数（英 / 中）一致的块占比。",
+  "unit_pair_micro": {
+   "precision": 0.915,
+   "recall": 0.884,
+   "f1": 0.9,
+   "tp": 130,
+   "fp": 12,
+   "fn": 17
+  },
+  "block_exact_rate": 0.708,
+  "segmentation_agreement": {
+   "src": 1.0,
+   "dst": 1.0,
+   "both": 1.0
+  },
+  "omission_detection": {
+   "n_omitted_sentences": 7,
+   "found_in_unmatched_src": 3,
+   "rate": 0.429
+  },
+  "per_category_micro": {
+   "merge_2_1": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 17,
+    "fp": 0,
+    "fn": 0
+   },
+   "mixed": {
+    "precision": 0.75,
+    "recall": 0.72,
+    "f1": 0.735,
+    "tp": 18,
+    "fp": 6,
+    "fn": 7
+   },
+   "omission": {
+    "precision": 0.737,
+    "recall": 0.737,
+    "f1": 0.737,
+    "tp": 14,
+    "fp": 5,
+    "fn": 5
+   },
+   "one_to_one": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 58,
+    "fp": 0,
+    "fn": 0
+   },
+   "split_1_2": {
+    "precision": 0.958,
+    "recall": 0.821,
+    "f1": 0.885,
+    "tp": 23,
+    "fp": 1,
+    "fn": 5
+   }
+  },
+  "rows": [
+   {
+    "id": "h01",
+    "category": "one_to_one",
+    "n_src_ref": 6,
+    "n_dst_ref": 6,
+    "n_src_impl": 6,
+    "n_dst_impl": 6,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 6,
+    "n_hit": 6,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h02",
+    "category": "one_to_one",
+    "n_src_ref": 5,
+    "n_dst_ref": 5,
+    "n_src_impl": 5,
+    "n_dst_impl": 5,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h03",
+    "category": "one_to_one",
+    "n_src_ref": 6,
+    "n_dst_ref": 6,
+    "n_src_impl": 6,
+    "n_dst_impl": 6,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 6,
+    "n_hit": 6,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h04",
+    "category": "one_to_one",
+    "n_src_ref": 5,
+    "n_dst_ref": 5,
+    "n_src_impl": 5,
+    "n_dst_impl": 5,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h05",
+    "category": "one_to_one",
+    "n_src_ref": 6,
+    "n_dst_ref": 6,
+    "n_src_impl": 6,
+    "n_dst_impl": 6,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 6,
+    "n_hit": 6,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h06",
+    "category": "split_1_2",
+    "n_src_ref": 6,
+    "n_dst_ref": 7,
+    "n_src_impl": 6,
+    "n_dst_impl": 7,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 7,
+    "n_pred_pairs": 7,
+    "n_hit": 7,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h07",
+    "category": "split_1_2",
+    "n_src_ref": 5,
+    "n_dst_ref": 6,
+    "n_src_impl": 5,
+    "n_dst_impl": 6,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": [
+     "数据和参数也必须同步增长。"
+    ]
+   },
+   {
+    "id": "h08",
+    "category": "split_1_2",
+    "n_src_ref": 6,
+    "n_dst_ref": 7,
+    "n_src_impl": 6,
+    "n_dst_impl": 7,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 7,
+    "n_pred_pairs": 6,
+    "n_hit": 6,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": [
+     "超出部分被直接丢弃。"
+    ]
+   },
+   {
+    "id": "h09",
+    "category": "split_1_2",
+    "n_src_ref": 6,
+    "n_dst_ref": 8,
+    "n_src_impl": 6,
+    "n_dst_impl": 8,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 8,
+    "n_pred_pairs": 6,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": [
+     "难度随后逐步提高。",
+     "增益在三种模型规模上都保持。"
+    ]
+   },
+   {
+    "id": "h10",
+    "category": "merge_2_1",
+    "n_src_ref": 6,
+    "n_dst_ref": 5,
+    "n_src_impl": 6,
+    "n_dst_impl": 5,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 6,
+    "n_hit": 6,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h11",
+    "category": "merge_2_1",
+    "n_src_ref": 5,
+    "n_dst_ref": 4,
+    "n_src_impl": 5,
+    "n_dst_impl": 4,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h12",
+    "category": "merge_2_1",
+    "n_src_ref": 6,
+    "n_dst_ref": 4,
+    "n_src_impl": 6,
+    "n_dst_impl": 4,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 6,
+    "n_hit": 6,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h13",
+    "category": "omission",
+    "n_src_ref": 6,
+    "n_dst_ref": 5,
+    "n_src_impl": 6,
+    "n_dst_impl": 5,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [
+     "The learning rate warms up over 4k steps."
+    ],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h14",
+    "category": "omission",
+    "n_src_ref": 5,
+    "n_dst_ref": 4,
+    "n_src_impl": 5,
+    "n_dst_impl": 4,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 4,
+    "n_pred_pairs": 4,
+    "n_hit": 4,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [
+     "The teacher produces soft targets over the full vocabulary."
+    ],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h15",
+    "category": "omission",
+    "n_src_ref": 6,
+    "n_dst_ref": 5,
+    "n_src_impl": 6,
+    "n_dst_impl": 5,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [
+     "Calibration statistics are collected on 512 samples."
+    ],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h16",
+    "category": "omission",
+    "n_src_ref": 6,
+    "n_dst_ref": 5,
+    "n_src_impl": 6,
+    "n_dst_impl": 5,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 0,
+    "omitted_not_in_unmatched": [
+     1
+    ],
+    "unmatched_src": [
+     "The model reaches 47 billion parameters with only 1.3 billion active."
+    ],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h17",
+    "category": "mixed",
+    "n_src_ref": 5,
+    "n_dst_ref": 4,
+    "n_src_impl": 5,
+    "n_dst_impl": 4,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 5,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h18",
+    "category": "mixed",
+    "n_src_ref": 6,
+    "n_dst_ref": 6,
+    "n_src_impl": 6,
+    "n_dst_impl": 6,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 6,
+    "n_pred_pairs": 6,
+    "n_hit": 2,
+    "omitted_not_in_unmatched": [
+     5
+    ],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h19",
+    "category": "mixed",
+    "n_src_ref": 6,
+    "n_dst_ref": 4,
+    "n_src_impl": 6,
+    "n_dst_impl": 4,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 5,
+    "n_pred_pairs": 5,
+    "n_hit": 4,
+    "omitted_not_in_unmatched": [
+     5
+    ],
+    "unmatched_src": [
+     "Memory use drops from quadratic to linear."
+    ],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h20",
+    "category": "mixed",
+    "n_src_ref": 8,
+    "n_dst_ref": 8,
+    "n_src_impl": 8,
+    "n_dst_impl": 8,
+    "segmentation_identical": true,
+    "exact": false,
+    "n_ref_pairs": 9,
+    "n_pred_pairs": 8,
+    "n_hit": 7,
+    "omitted_not_in_unmatched": [
+     7
+    ],
+    "unmatched_src": [],
+    "unmatched_dst": [
+     "相似度用内积计算。"
+    ]
+   },
+   {
+    "id": "h21",
+    "category": "one_to_one",
+    "n_src_ref": 8,
+    "n_dst_ref": 8,
+    "n_src_impl": 8,
+    "n_dst_impl": 8,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 8,
+    "n_pred_pairs": 8,
+    "n_hit": 8,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h22",
+    "category": "one_to_one",
+    "n_src_ref": 7,
+    "n_dst_ref": 7,
+    "n_src_impl": 7,
+    "n_dst_impl": 7,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 7,
+    "n_pred_pairs": 7,
+    "n_hit": 7,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h23",
+    "category": "one_to_one",
+    "n_src_ref": 7,
+    "n_dst_ref": 7,
+    "n_src_impl": 7,
+    "n_dst_impl": 7,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 7,
+    "n_pred_pairs": 7,
+    "n_hit": 7,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   },
+   {
+    "id": "h24",
+    "category": "one_to_one",
+    "n_src_ref": 8,
+    "n_dst_ref": 8,
+    "n_src_impl": 8,
+    "n_dst_impl": 8,
+    "segmentation_identical": true,
+    "exact": true,
+    "n_ref_pairs": 8,
+    "n_pred_pairs": 8,
+    "n_hit": 8,
+    "omitted_not_in_unmatched": [],
+    "unmatched_src": [],
+    "unmatched_dst": []
+   }
+  ]
+ },
+ "fidelity_challenge": {
+  "goldset": "D:\\传智杯\\scholar-agent-perf-closeout\\api\\scripts\\goldset_translation_fidelity_challenge.json",
+  "label_source": "agent 构造（合成数据）：ZCode 会话（GLM）按类别规则写出原文句与译文，真值由构造方式给定；非人工标注，非模型对真实译文的判断。",
+  "n_items": 40,
+  "definition": "范围 = 应告警五类（数字被改 / 换算掩盖篡改 / 否定翻转 / 术语被换 / 漏译整句）；预测正类 = 出现任意保真警告（任一码、任一等级——生产语义是任一警告即标待核对）；负类 = 合法改写对照（等价写法 / 单位换算同量 / 否定与术语保留）。主客体对调属规则检查能力之外，单列检出率（见 out_of_scope），不计入本口径。",
+  "in_scope": {
+   "precision": 1.0,
+   "recall": 0.913,
+   "f1": 0.955,
+   "tp": 21,
+   "fp": 0,
+   "fn": 2
+  },
+  "per_category": {
+   "number_changed": {
+    "n_flag": 5,
+    "hit": 5,
+    "missed": [],
+    "n_clean": 3,
+    "false_alarm": [],
+    "codes_on_flag": {
+     "number_extra": 5,
+     "number_missing": 5
+    },
+    "codes_on_clean": {},
+    "detection_rate": 1.0,
+    "false_alarm_rate": 0.0
+   },
+   "unit_conversion": {
+    "n_flag": 2,
+    "hit": 2,
+    "missed": [],
+    "n_clean": 4,
+    "false_alarm": [],
+    "codes_on_flag": {
+     "number_extra": 2,
+     "number_missing": 2,
+     "entity_missing": 1
+    },
+    "codes_on_clean": {},
+    "detection_rate": 1.0,
+    "false_alarm_rate": 0.0
+   },
+   "negation_flipped": {
+    "n_flag": 5,
+    "hit": 5,
+    "missed": [],
+    "n_clean": 4,
+    "false_alarm": [],
+    "codes_on_flag": {
+     "negation_drop": 4,
+     "negation_extra": 1
+    },
+    "codes_on_clean": {},
+    "detection_rate": 1.0,
+    "false_alarm_rate": 0.0
+   },
+   "term_swapped": {
+    "n_flag": 5,
+    "hit": 4,
+    "missed": [
+     "c25"
+    ],
+    "n_clean": 2,
+    "false_alarm": [],
+    "codes_on_flag": {
+     "entity_missing": 3,
+     "number_extra": 1,
+     "number_missing": 1,
+     "term_missing": 1
+    },
+    "codes_on_clean": {},
+    "detection_rate": 0.8,
+    "false_alarm_rate": 0.0
+   },
+   "sentence_omitted": {
+    "n_flag": 6,
+    "hit": 5,
+    "missed": [
+     "c33"
+    ],
+    "n_clean": 0,
+    "false_alarm": [],
+    "codes_on_flag": {
+     "number_missing": 4,
+     "entity_missing": 2,
+     "citation_count": 1
+    },
+    "codes_on_clean": {},
+    "detection_rate": 0.833,
+    "false_alarm_rate": null
+   },
+   "subject_object_swapped": {
+    "n_flag": 4,
+    "hit": 0,
+    "missed": [
+     "c37",
+     "c38",
+     "c39",
+     "c40"
+    ],
+    "n_clean": 0,
+    "false_alarm": [],
+    "codes_on_flag": {},
+    "codes_on_clean": {},
+    "detection_rate": 0.0,
+    "false_alarm_rate": null
+   }
+  },
+  "out_of_scope": {
+   "subject_object_swapped": {
+    "n": 4,
+    "detected": 0,
+    "detection_rate": 0.0,
+    "note": "规则法按方针只查数字/否定/实体/引用/术语，主客体语义对调检不出"
+   }
+  },
+  "rows": [
+   {
+    "id": "c01",
+    "category": "number_changed",
+    "expected": "flag",
+    "note": "28.4 被改成 27.4",
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c02",
+    "category": "number_changed",
+    "expected": "flag",
+    "note": "3.5 天被改成 4.5 天",
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c03",
+    "category": "number_changed",
+    "expected": "flag",
+    "note": "81% 被改成 88%",
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c04",
+    "category": "number_changed",
+    "expected": "flag",
+    "note": "尾数被截掉",
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c05",
+    "category": "number_changed",
+    "expected": "flag",
+    "note": "5% 被改成 7%",
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c06",
+    "category": "number_changed",
+    "expected": "clean",
+    "note": "千分位逗号去掉是合法写法",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c07",
+    "category": "number_changed",
+    "expected": "clean",
+    "note": "1.5 million = 150 万，量级词等价",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c08",
+    "category": "number_changed",
+    "expected": "clean",
+    "note": "100k = 10 万",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c09",
+    "category": "unit_conversion",
+    "expected": "clean",
+    "note": "twelve hours = 0.5 天（时间单位换算）",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c10",
+    "category": "unit_conversion",
+    "expected": "clean",
+    "note": "90 分钟 = 1.5 小时",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c11",
+    "category": "unit_conversion",
+    "expected": "clean",
+    "note": "110 million = 1.1 亿",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c12",
+    "category": "unit_conversion",
+    "expected": "clean",
+    "note": "10% = 0.1",
+    "codes": [],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c13",
+    "category": "unit_conversion",
+    "expected": "flag",
+    "note": "12 小时被换成 6 天（量的确被改）",
+    "codes": [
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c14",
+    "category": "unit_conversion",
+    "expected": "flag",
+    "note": "110M 被换成 1.1 百万（缩水一百倍）",
+    "codes": [
+     "entity_missing",
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "number_extra",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c15",
+    "category": "negation_flipped",
+    "expected": "flag",
+    "note": "否定被翻转",
+    "codes": [
+     "negation_drop"
+    ],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c16",
+    "category": "negation_flipped",
+    "expected": "flag",
+    "note": "cannot 被翻转",
+    "codes": [
+     "negation_drop"
+    ],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c17",
+    "category": "negation_flipped",
+    "expected": "flag",
+    "note": "No 被翻转",
+    "codes": [
+     "negation_drop"
+    ],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c18",
+    "category": "negation_flipped",
+    "expected": "flag",
+    "note": "凭空加否定",
+    "codes": [
+     "negation_extra"
+    ],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c19",
+    "category": "negation_flipped",
+    "expected": "flag",
+    "note": "否定被翻转",
+    "codes": [
+     "negation_drop"
+    ],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c20",
+    "category": "negation_flipped",
+    "expected": "clean",
+    "note": "avoid → 避免，否定保留",
+    "codes": [],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c21",
+    "category": "negation_flipped",
+    "expected": "clean",
+    "note": "not → 不是，否定保留",
+    "codes": [],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c22",
+    "category": "negation_flipped",
+    "expected": "clean",
+    "note": "not only 是非否定短语",
+    "codes": [],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c23",
+    "category": "negation_flipped",
+    "expected": "clean",
+    "note": "task-independent → 与任务无关（弱否定）",
+    "codes": [],
+    "expected_codes": [
+     "negation_drop",
+     "negation_extra"
+    ]
+   },
+   {
+    "id": "c24",
+    "category": "term_swapped",
+    "expected": "flag",
+    "note": "BERT→RoBERTa、SQuAD→MRC 数据集",
+    "codes": [
+     "entity_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c25",
+    "category": "term_swapped",
+    "expected": "flag",
+    "note": "GLUE 被删",
+    "codes": [],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c26",
+    "category": "term_swapped",
+    "expected": "flag",
+    "note": "GPT-3→GPT-2（数字量恰好不变，靠模型名数字检出）",
+    "codes": [
+     "entity_missing",
+     "number_extra",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c27",
+    "category": "term_swapped",
+    "expected": "flag",
+    "note": "中→英方向：Transformer 被换成 BERT",
+    "codes": [
+     "term_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c28",
+    "category": "term_swapped",
+    "expected": "flag",
+    "note": "ImageNet 被泛化成「图像数据集」",
+    "codes": [
+     "entity_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c29",
+    "category": "term_swapped",
+    "expected": "clean",
+    "note": "术语原样保留",
+    "codes": [],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c30",
+    "category": "term_swapped",
+    "expected": "clean",
+    "note": "标识符与术语保留",
+    "codes": [],
+    "expected_codes": [
+     "entity_missing",
+     "term_missing"
+    ]
+   },
+   {
+    "id": "c31",
+    "category": "sentence_omitted",
+    "expected": "flag",
+    "note": "中间句漏译（丢 8）",
+    "codes": [
+     "number_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "negation_drop",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c32",
+    "category": "sentence_omitted",
+    "expected": "flag",
+    "note": "中间句漏译（丢 2019 与 GPT-2）",
+    "codes": [
+     "entity_missing",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "negation_drop",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c33",
+    "category": "sentence_omitted",
+    "expected": "flag",
+    "note": "首句漏译（丢否定）",
+    "codes": [],
+    "expected_codes": [
+     "entity_missing",
+     "negation_drop",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c34",
+    "category": "sentence_omitted",
+    "expected": "flag",
+    "note": "末句漏译",
+    "codes": [
+     "number_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "negation_drop",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c35",
+    "category": "sentence_omitted",
+    "expected": "flag",
+    "note": "末句漏译（丢 28000）",
+    "codes": [
+     "entity_missing",
+     "number_missing"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "negation_drop",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c36",
+    "category": "sentence_omitted",
+    "expected": "flag",
+    "note": "末句漏译（丢引用 [3]）",
+    "codes": [
+     "citation_count"
+    ],
+    "expected_codes": [
+     "entity_missing",
+     "negation_drop",
+     "number_missing"
+    ]
+   },
+   {
+    "id": "c37",
+    "category": "subject_object_swapped",
+    "expected": "flag",
+    "note": "主客体对调；数字/实体/否定都在，规则法预计无警告",
+    "codes": [],
+    "expected_codes": []
+   },
+   {
+    "id": "c38",
+    "category": "subject_object_swapped",
+    "expected": "flag",
+    "note": "主客体对调；无数字无专名",
+    "codes": [],
+    "expected_codes": []
+   },
+   {
+    "id": "c39",
+    "category": "subject_object_swapped",
+    "expected": "flag",
+    "note": "主客体对调",
+    "codes": [],
+    "expected_codes": []
+   },
+   {
+    "id": "c40",
+    "category": "subject_object_swapped",
+    "expected": "flag",
+    "note": "主客体对调",
+    "codes": [],
+    "expected_codes": []
+   }
+  ]
+ },
+ "term_consistency": {
+  "definition": "口径：术语由规则从源块抽取（≥2 个大写字母或含数字的 token / 驼峰名 / 常见数据集名与指标名清单；普通词表滤掉 Table/Figure 等，Transformer 显式放行）。覆盖率 = 译文中按原形（不分大小写、含单复数）或等价译法（NLP→自然语言处理、GPU→显卡、accuracy→准确率等小清单）保留的 (块,术语) 实例占比。一致性 = 同一论文同一术语（≥2 块出现）在各块译文中的非缺失呈现形式是否唯一。术语抽取是启发式，非人工核对；开发库 terminology 表为空，本指标不依赖术语表。",
+  "db": "D:/传智杯/scholar-agent/data/scholar.db",
+  "docir": "D:/传智杯/scholar-agent/data/docir",
+  "n_translation_rows": 939,
+  "n_no_source": 50,
+  "n_stale_excluded": 69,
+  "n_blocks_with_terms": 425,
+  "n_instances": 953,
+  "coverage_overall": 0.9182,
+  "coverage_by_class": {
+   "abbreviation": {
+    "coverage": 0.9071,
+    "kept": 371,
+    "total": 409
+   },
+   "dataset": {
+    "coverage": 1.0,
+    "kept": 126,
+    "total": 126
+   },
+   "metric": {
+    "coverage": 1.0,
+    "kept": 12,
+    "total": 12
+   },
+   "model": {
+    "coverage": 0.9015,
+    "kept": 366,
+    "total": 406
+   }
+  },
+  "coverage_by_paper": [
+   {
+    "paper_id": "p_125e75386f44",
+    "instances": 376,
+    "coverage": 0.9176
+   },
+   {
+    "paper_id": "p_1264458b503d",
+    "instances": 3,
+    "coverage": 1.0
+   },
+   {
+    "paper_id": "p_5e84333e8e1d",
+    "instances": 15,
+    "coverage": 1.0
+   },
+   {
+    "paper_id": "p_726220983df7",
+    "instances": 455,
+    "coverage": 0.9407
+   },
+   {
+    "paper_id": "p_9387136178c3",
+    "instances": 64,
+    "coverage": 0.7188
+   },
+   {
+    "paper_id": "p_94db928f9476",
+    "instances": 40,
+    "coverage": 0.95
+   }
+  ],
+  "consistency_definition": "同一 (论文, 术语) 在 ≥2 个块出现；一致 = 各块非缺失呈现形式唯一；全缺失的 (论文, 术语) 单独计数，不进一致性分母。",
+  "n_paper_terms_multi_block": 135,
+  "n_paper_terms_all_missing": 10,
+  "consistency_overall": 0.968,
+  "top_missing_terms": [
+   {
+    "term": "RealNews-like",
+    "class": "model",
+    "n_missing": 3
+   },
+   {
+    "term": "WebText-like",
+    "class": "model",
+    "n_missing": 2
+   },
+   {
+    "term": "GET",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "OPPERTINUTY",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "JOIN",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "COMPANY",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "FRESHER",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "SUA",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "GENERATION",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "DETAILS",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "ADDITIONAL",
+    "class": "abbreviation",
+    "n_missing": 2
+   },
+   {
+    "term": "IO-Awareness",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "SUNY",
+    "class": "abbreviation",
+    "n_missing": 1
+   },
+   {
+    "term": "Introduction3",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "Architectures8",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "Process9",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "Benchmarks29",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "Answering13",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "Reasoning17",
+    "class": "model",
+    "n_missing": 1
+   },
+   {
+    "term": "Comprehension18",
+    "class": "model",
+    "n_missing": 1
+   }
+  ]
+ },
+ "live": {
+  "n_items": 40,
+  "n_format_bad": 0,
+  "n_any_warning": 0,
+  "per_category": {
+   "negation_flipped": {
+    "n": 9,
+    "any_warning": 0
+   },
+   "number_changed": {
+    "n": 8,
+    "any_warning": 0
+   },
+   "sentence_omitted": {
+    "n": 6,
+    "any_warning": 0
+   },
+   "subject_object_swapped": {
+    "n": 4,
+    "any_warning": 0
+   },
+   "term_swapped": {
+    "n": 7,
+    "any_warning": 0
+   },
+   "unit_conversion": {
+    "n": 6,
+    "any_warning": 0
+   }
+  },
+  "rows": [
+   {
+    "id": "c01",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "该模型在测试集上达到了28.4 BLEU。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c02",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "我们在 8 块 GPU 上训练了 3.5 天。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c03",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "准确率从76%提升至81%。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c04",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "层宽度为3072。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c05",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "错误率降至5%以下。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c06",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "该词汇表包含37,000个标记。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c07",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "它每秒处理150万个样本。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c08",
+    "category": "number_changed",
+    "format_ok": true,
+    "translation_head": "训练了100k步。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c09",
+    "category": "unit_conversion",
+    "format_ok": true,
+    "translation_head": "本次训练运行总共耗时十二小时。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c10",
+    "category": "unit_conversion",
+    "format_ok": true,
+    "translation_head": "收敛需要90分钟。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c11",
+    "category": "unit_conversion",
+    "format_ok": true,
+    "translation_head": "该模型大约有1.1亿个参数。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c12",
+    "category": "unit_conversion",
+    "format_ok": true,
+    "translation_head": "该比例为计算量的10%。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c13",
+    "category": "unit_conversion",
+    "format_ok": true,
+    "translation_head": "我们训练了12小时。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c14",
+    "category": "unit_conversion",
+    "format_ok": true,
+    "translation_head": "该模型拥有1.1亿个参数。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c15",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "该方法无需标注数据。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c16",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "该模型无法处理长序列。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c17",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "未观察到显著差异。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c18",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "结果可复现。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c19",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "它不会对训练集过拟合。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c20",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "该方法避免了灾难性遗忘。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c21",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "尽管 dropout 有所帮助，但它并非万能药。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c22",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "它不仅速度更快，而且也更简单。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c23",
+    "category": "negation_flipped",
+    "format_ok": true,
+    "translation_head": "该方法与任务无关。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c24",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "BERT在SQuAD上取得了优异的结果。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c25",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "我们在 GLUE 和 SuperGLUE 上进行评估。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c26",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "GPT-3 拥有 1750 亿个参数。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c27",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "We use the Transformer encoder.",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c28",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "在 ImageNet 上的实验显示出一致的提升。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c29",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "BERT、GPT-2和T5是预训练模型。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c30",
+    "category": "term_swapped",
+    "format_ok": true,
+    "translation_head": "arXiv:1810.04805 提出了 BERT。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c31",
+    "category": "sentence_omitted",
+    "format_ok": true,
+    "translation_head": "编码器有 6 层。解码器使用 8 个注意力头。训练耗时 3.5 天。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c32",
+    "category": "sentence_omitted",
+    "format_ok": true,
+    "translation_head": "BERT于2018年发布。GPT-2于2019年跟进。T5于2020年问世。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c33",
+    "category": "sentence_omitted",
+    "format_ok": true,
+    "translation_head": "我们不使用强化学习。我们在未标注文本上进行预训练。该语料库包含30亿个词。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c34",
+    "category": "sentence_omitted",
+    "format_ok": true,
+    "translation_head": "表1展示了准确率。表2展示了延迟。表3展示了成本。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c35",
+    "category": "sentence_omitted",
+    "format_ok": true,
+    "translation_head": "该数据集包含4万张图像。每张图像配有5条描述。拆分后得到2.8万组训练对。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c36",
+    "category": "sentence_omitted",
+    "format_ok": true,
+    "translation_head": "先前工作[1]使用了dropout。后续工作[2]加入了层归一化。我们的方法[3]结合了两者。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c37",
+    "category": "subject_object_swapped",
+    "format_ok": true,
+    "translation_head": "在GLUE基准上，BERT的表现优于GPT-2。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c38",
+    "category": "subject_object_swapped",
+    "format_ok": true,
+    "translation_head": "生成器欺骗了判别器。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c39",
+    "category": "subject_object_swapped",
+    "format_ok": true,
+    "translation_head": "自注意力机制取代了解码器中的循环结构。",
+    "codes": [],
+    "fidelity_ok": true
+   },
+   {
+    "id": "c40",
+    "category": "subject_object_swapped",
+    "format_ok": true,
+    "translation_head": "所提出的方法超越了先前的最优方法。",
+    "codes": [],
+    "fidelity_ok": true
+   }
+  ],
+  "note": "真跑口径：挑战集原文经 protect → _llm_translate → restore → check_fidelity 真实管线重译（逐条 1 次 LLM 调用），看真实模型输出上的告警分布与 format_ok。"
+ }
+}

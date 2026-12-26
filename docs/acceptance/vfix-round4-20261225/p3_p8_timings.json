@@ -1,0 +1,135 @@
+{
+  "time": "2026-12-25 23:05:16",
+  "reports": {
+    "v1_auto": {
+      "questions": 84,
+      "with_verify_card": 71,
+      "verify_card_source": "trace_event_rows（隔离库回读）",
+      "with_rerank_card": 84,
+      "l2_local": {
+        "n": 71,
+        "p50_ms": 0,
+        "p95_ms": 47,
+        "max_ms": 217,
+        "mean_ms": 16
+      },
+      "l2_llm": {
+        "n": 71,
+        "p50_ms": 0,
+        "p95_ms": 4483,
+        "max_ms": 5657,
+        "mean_ms": 1453
+      },
+      "l3": {
+        "n": 71,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 16,
+        "mean_ms": 0
+      },
+      "l4": {
+        "n": 71,
+        "p50_ms": 1750,
+        "p95_ms": 4483,
+        "max_ms": 5657,
+        "mean_ms": 2164
+      },
+      "claims": {
+        "n": 71,
+        "p50_ms": 3375,
+        "p95_ms": 5796,
+        "max_ms": 8344,
+        "mean_ms": 3599
+      },
+      "anchors": {
+        "n": 71,
+        "p50_ms": 14,
+        "p95_ms": 140,
+        "max_ms": 202,
+        "mean_ms": 22
+      },
+      "verify_total": {
+        "p50_ms": 1750,
+        "p95_ms": 4544,
+        "note": "l2_local+l3+l4；l2_llm 与 l4 同窗并行不叠加"
+      },
+      "residual_reextract_rate": 0.493,
+      "l4_judge_coverage": 1.0,
+      "rerank": {
+        "reranked_rate": 0.0,
+        "skipped_rate": 1.0,
+        "skip_reasons": {
+          "非深度思考（effort=off）": 84
+        },
+        "rerank_ms_p50": null
+      },
+      "thinking_effort": "auto",
+      "time": "2026-12-25 22:17:57"
+    },
+    "v2_auto": {
+      "questions": 84,
+      "with_verify_card": 67,
+      "verify_card_source": "trace_event_rows（隔离库回读）",
+      "with_rerank_card": 84,
+      "l2_local": {
+        "n": 67,
+        "p50_ms": 0,
+        "p95_ms": 16,
+        "max_ms": 16,
+        "mean_ms": 2
+      },
+      "l2_llm": {
+        "n": 67,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 2670,
+        "mean_ms": 114
+      },
+      "l3": {
+        "n": 67,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 0,
+        "mean_ms": 0
+      },
+      "l4": {
+        "n": 67,
+        "p50_ms": 1282,
+        "p95_ms": 1765,
+        "max_ms": 2733,
+        "mean_ms": 1339
+      },
+      "claims": {
+        "n": 67,
+        "p50_ms": 3045,
+        "p95_ms": 6093,
+        "max_ms": 7922,
+        "mean_ms": 3440
+      },
+      "anchors": {
+        "n": 67,
+        "p50_ms": 15,
+        "p95_ms": 139,
+        "max_ms": 141,
+        "mean_ms": 20
+      },
+      "verify_total": {
+        "p50_ms": 1282,
+        "p95_ms": 1765,
+        "note": "l2_local+l3+l4；l2_llm 与 l4 同窗并行不叠加"
+      },
+      "residual_reextract_rate": 0.06,
+      "l4_judge_coverage": 1.0,
+      "rerank": {
+        "reranked_rate": 0.0,
+        "skipped_rate": 1.0,
+        "skip_reasons": {
+          "非深度思考（effort=off）": 84
+        },
+        "rerank_ms_p50": null
+      },
+      "thinking_effort": "auto",
+      "time": "2026-12-25 22:45:37"
+    }
+  }
+}

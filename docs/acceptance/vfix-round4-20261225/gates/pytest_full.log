@@ -1,0 +1,17 @@
+[分片 0]  58 个文件 · 预计   83.7s · tests/contract/test_config_contract.py … tests/test_fixparse_longdoc.py
+[分片 1]  19 个文件 · 预计   75.8s · tests/test_fixparse_mineru.py … tests/test_m1_batch.py
+[分片 2]  23 个文件 · 预计  101.9s · tests/test_m1_dedup_semantic.py … tests/test_p0_regressions.py
+[分片 3]  37 个文件 · 预计   82.6s · tests/test_parsing_43.py … tests/test_trace_eval.py
+[分片 4]   2 个文件 · 预计  169.0s · tests/test_trace_eval_events.py … tests/test_tracker.py
+[分片 5]  10 个文件 · 预计   16.1s · tests/test_translate.py … tests/test_writing_resume.py
+[透传] -p no:cacheprovider
+[启动] 6 个进程 · 日志 .pytest_cache/parallel/20261226-023425
+  [分片 5] 完成 · 153 passed · 18s · rc=0
+  [分片 1] 完成 · 200 passed · 75s · rc=0
+  [分片 3] 完成 · 612 passed · 81s · rc=0
+  [分片 2] 完成 · 280 passed · 106s · rc=0
+  [分片 0] 完成 · 503 passed · 116s · rc=0
+  [分片 4] 完成 · 9 passed · 169s · rc=0
+
+并行合计：1757 passed · 墙钟 171s（6 进程）
+exit=0

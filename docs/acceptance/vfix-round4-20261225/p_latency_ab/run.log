@@ -1,0 +1,229 @@
+D:\传智杯\scholar-agent\api\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+  P1 enabled  #0 22.03s ok=True
+  P1 disabled #0 1.44s ok=True
+  P1 disabled #1 1.25s ok=True
+  P1 enabled  #1 22.68s ok=True
+  P1 enabled  #2 20.11s ok=True
+  P1 disabled #2 1.51s ok=True
+  P1 disabled #3 1.15s ok=True
+  P1 enabled  #3 21.74s ok=True
+  P1 enabled  #4 15.45s ok=True
+  P1 disabled #4 1.45s ok=True
+[32m2026-12-26 01:00:48.727[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 31ms[0m
+[32m2026-12-26 01:00:48.858[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:00:49.450[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 en sh_en_gpu              deep  ttft=67.6s total=73.66s calls=3 tokens=10628
+[32m2026-12-26 01:02:02.352[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_gpu              low   ttft=24.26s total=30.62s calls=3 tokens=9923
+[32m2026-12-26 01:02:32.973[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P2 en sh_en_gpu              off   ttft=1.0s total=5.22s calls=3 tokens=8169
+[32m2026-12-26 01:02:38.194[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_gpu              auto  ttft=0.96s total=4.33s calls=3 tokens=8169
+[32m2026-12-26 01:02:42.524[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:02:42.524[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:02:43.150[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 en sh_en_days             low   ttft=6.48s total=12.79s calls=3 tokens=8813
+[32m2026-12-26 01:02:55.304[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_days             off   ttft=0.93s total=8.59s calls=3 tokens=8458
+[32m2026-12-26 01:03:03.895[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_days             auto  ttft=0.95s total=5.65s calls=3 tokens=8217
+[32m2026-12-26 01:03:09.555[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_days             deep  ttft=51.93s total=57.68s calls=3 tokens=12045
+[32m2026-12-26 01:04:07.229[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:04:07.240[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:04:07.825[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 en sh_en_bleu             off   ttft=1.53s total=6.93s calls=3 tokens=8417
+[32m2026-12-26 01:04:14.160[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_bleu             auto  ttft=0.99s total=6.77s calls=3 tokens=8408
+[32m2026-12-26 01:04:20.939[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_bleu             deep  ttft=23.62s total=28.85s calls=3 tokens=9719
+[32m2026-12-26 01:04:49.801[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P2 en sh_en_bleu             low   ttft=13.34s total=18.49s calls=3 tokens=9116
+[32m2026-12-26 01:05:08.292[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:05:08.292[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:05:08.846[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 en sh_en_const            auto  ttft=1.33s total=2.94s calls=1 tokens=1955
+[32m2026-12-26 01:05:11.222[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_const            deep  ttft=48.59s total=48.68s calls=1 tokens=4963
+[32m2026-12-26 01:05:59.905[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+  P2 en sh_en_const            low   ttft=44.1s total=44.19s calls=1 tokens=4344
+[32m2026-12-26 01:06:44.102[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_const            off   ttft=8.13s total=10.62s calls=1 tokens=1992
+[32m2026-12-26 01:06:54.728[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:06:54.728[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:06:55.337[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 en sh_en_adam             deep  ttft=32.89s total=43.6s calls=3 tokens=7945
+[32m2026-12-26 01:07:38.335[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+  P2 en sh_en_adam             low   ttft=7.03s total=10.66s calls=3 tokens=5520
+[32m2026-12-26 01:07:48.992[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+  P2 en sh_en_adam             off   ttft=1.02s total=5.73s calls=3 tokens=5225
+[32m2026-12-26 01:07:54.721[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 en sh_en_adam             auto  ttft=1.01s total=7.38s calls=3 tokens=5401
+[32m2026-12-26 01:08:02.107[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:08:02.112[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:08:02.633[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 zh sh_zh_attn             deep  ttft=65.09s total=89.38s calls=3 tokens=13490
+[32m2026-12-26 01:09:31.482[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_attn             low   ttft=31.92s total=52.84s calls=3 tokens=10605
+[32m2026-12-26 01:10:24.319[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_attn             off   ttft=0.72s total=22.99s calls=3 tokens=8162
+[32m2026-12-26 01:10:47.311[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_attn             auto  ttft=1.0s total=20.28s calls=3 tokens=8197
+[32m2026-12-26 01:11:07.592[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:11:07.605[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:11:08.252[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 zh sh_zh_gpu              low   ttft=2.13s total=5.14s calls=3 tokens=4975
+[32m2026-12-26 01:11:12.732[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_gpu              off   ttft=1.64s total=6.27s calls=3 tokens=5086
+[32m2026-12-26 01:11:19.013[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_gpu              auto  ttft=1.38s total=5.16s calls=3 tokens=5083
+[32m2026-12-26 01:11:24.173[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P2 zh sh_zh_gpu              deep  ttft=14.25s total=20.65s calls=3 tokens=6325
+[32m2026-12-26 01:11:44.828[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 01:11:44.834[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:11:45.418[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 zh sh_zh_bleu             off   ttft=1.47s total=20.03s calls=3 tokens=8838
+[32m2026-12-26 01:12:04.865[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_bleu             auto  ttft=1.2s total=10.33s calls=3 tokens=8897
+[32m2026-12-26 01:12:15.201[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+  P2 zh sh_zh_bleu             deep  ttft=30.18s total=37.34s calls=3 tokens=10375
+[32m2026-12-26 01:12:52.538[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_bleu             low   ttft=9.25s total=16.22s calls=3 tokens=9381
+[32m2026-12-26 01:13:08.758[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:13:08.758[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:13:09.357[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 zh sh_zh_layers           auto  ttft=1.21s total=5.62s calls=3 tokens=5753
+[32m2026-12-26 01:13:14.375[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P2 zh sh_zh_layers           deep  ttft=13.12s total=17.02s calls=3 tokens=6651
+[32m2026-12-26 01:13:31.400[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_layers           low   ttft=7.15s total=10.91s calls=3 tokens=6061
+[32m2026-12-26 01:13:42.310[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P2 zh sh_zh_layers           off   ttft=0.74s total=4.93s calls=3 tokens=5757
+[32m2026-12-26 01:13:47.241[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:13:47.241[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:13:47.787[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P2 zh sh_zh_adam             deep  ttft=20.93s total=28.75s calls=2 tokens=5563
+[32m2026-12-26 01:14:15.992[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_adam             low   ttft=10.02s total=19.08s calls=2 tokens=4815
+[32m2026-12-26 01:14:35.073[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P2 zh sh_zh_adam             off   ttft=0.71s total=9.8s calls=3 tokens=6051
+[32m2026-12-26 01:14:44.874[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P2 zh sh_zh_adam             auto  ttft=0.78s total=5.51s calls=3 tokens=5442
+[32m2026-12-26 01:14:50.377[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:14:54.524[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=2 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:14:55.185[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 2/2 条（P4）[0m
+  P4 fastpath off 注意力机制是怎么计算的？     ttft=5.78s total=25.93s calls=4
+[32m2026-12-26 01:15:16.316[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 fastpath on  注意力机制是怎么计算的？     ttft=1.36s total=24.69s calls=3
+[32m2026-12-26 01:15:41.007[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 fastpath on  训练用了多少块 GPU？     ttft=0.84s total=5.91s calls=3
+[32m2026-12-26 01:15:46.917[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:15:49.438[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:15:50.024[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath off 训练用了多少块 GPU？     ttft=4.3s total=10.65s calls=4
+[32m2026-12-26 01:15:57.578[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 01:16:00.428[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:16:01.100[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath off 模型在 WMT14 英德翻译上拿 ttft=6.45s total=13.62s calls=4
+[32m2026-12-26 01:16:11.199[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 fastpath on  模型在 WMT14 英德翻译上拿 ttft=1.28s total=7.77s calls=3
+[32m2026-12-26 01:16:18.969[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P4 fastpath on  编码器和解码器各有几层？     ttft=1.05s total=5.87s calls=3
+[32m2026-12-26 01:16:24.845[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 01:16:27.100[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:16:27.698[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath off 编码器和解码器各有几层？     ttft=3.41s total=6.65s calls=4
+[32m2026-12-26 01:16:31.490[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:16:33.136[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:16:33.792[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath off 使用了什么优化器？        ttft=5.03s total=13.41s calls=4
+[32m2026-12-26 01:16:44.901[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 fastpath on  使用了什么优化器？        ttft=0.81s total=8.39s calls=2
+[32m2026-12-26 01:16:53.291[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:16:53.301[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:16:54.021[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath on  RoBERTa 后期实验用多大的 ttft=1.22s total=4.92s calls=3
+[32m2026-12-26 01:16:58.211[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:17:00.525[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:01.048[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath off RoBERTa 后期实验用多大的 ttft=3.51s total=21.85s calls=4
+[32m2026-12-26 01:17:20.063[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 01:17:22.213[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:22.841[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath off Longformer 把位置嵌入 ttft=3.62s total=10.3s calls=4
+[32m2026-12-26 01:17:30.363[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:17:30.375[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:31.018[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+  P4 fastpath on  Longformer 把位置嵌入 ttft=1.3s total=5.73s calls=3
+[32m2026-12-26 01:17:36.093[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 01:17:37.454[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:38.000[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-26 01:17:40.264[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:41.804[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:43.244[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  P4 oos off 写一首诗     mode=none total=7.74s calls=5
+[32m2026-12-26 01:17:43.834[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 oos on  写一首诗     mode=refusal total=0.05s calls=0
+[32m2026-12-26 01:17:43.884[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 oos on  1+1=?    mode=refusal total=0.06s calls=0
+[32m2026-12-26 01:17:43.944[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+[32m2026-12-26 01:17:44.825[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:45.374[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-26 01:17:47.874[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:49.544[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  P4 oos off 1+1=?    mode=none total=7.23s calls=5
+[32m2026-12-26 01:17:51.174[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+[32m2026-12-26 01:17:54.255[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:54.786[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-26 01:17:55.629[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  P4 oos off 你好       mode=none total=6.6s calls=4
+[32m2026-12-26 01:17:57.775[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  P4 oos on  你好       mode=refusal total=0.06s calls=0
+[32m2026-12-26 01:17:57.845[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P4 oos on  讲个笑话     mode=refusal total=0.06s calls=0
+[32m2026-12-26 01:17:57.905[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 01:17:59.045[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:17:59.570[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-26 01:18:03.428[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  P4 oos off 讲个笑话     mode=none total=7.83s calls=5
+[32m2026-12-26 01:18:05.735[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+[32m2026-12-26 01:18:05.745[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:18:06.546[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1m查询向量批量预热 1/1 条（P4）[0m
+[32m2026-12-26 01:18:07.930[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:18:09.611[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+[32m2026-12-26 01:18:11.696[0m | [1mINFO    [0m | [36mloguru._logger[0m:[36minfo[0m:[36m2078[0m - [1membed 启动 mode=api n=1 model=doubao-embedding-vision[0m
+  P4 oos off 今天星期几    mode=none total=6.57s calls=3
+[32m2026-12-26 01:18:12.315[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  P4 oos on  今天星期几    mode=refusal total=0.06s calls=0
+[32m2026-12-26 01:18:13.915[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+  V3 conflict_detect off sh_zh_attn             total=15.06s calls=3
+[32m2026-12-26 01:18:28.957[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  V3 conflict_detect on  sh_zh_attn             total=17.5s calls=3
+[32m2026-12-26 01:18:46.467[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 16ms[0m
+  V3 conflict_detect on  sh_zh_gpu              total=3.7s calls=3
+[32m2026-12-26 01:18:50.168[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  V3 conflict_detect off sh_zh_gpu              total=4.45s calls=3
+[32m2026-12-26 01:18:54.618[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  V3 conflict_detect off sh_zh_bleu             total=5.21s calls=3
+[32m2026-12-26 01:18:59.828[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 15ms[0m
+  V3 conflict_detect on  sh_zh_bleu             total=5.88s calls=3
+[32m2026-12-26 01:19:05.708[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  V3 conflict_detect on  sh_zh_layers           total=4.26s calls=3
+[32m2026-12-26 01:19:09.971[0m | [34m[1mDEBUG   [0m | [36mloguru._logger[0m:[36mdebug[0m:[36m2074[0m - [34m[1mPOST /api/chat 0ms[0m
+  V3 conflict_detect off sh_zh_layers           total=5.4s calls=3
+
+==== 汇总 ====
+P1 结构化调用单次时延 p50：enabled 21.74s → disabled 1.44s（每次省 20.3s）
+P2 en deep  n=5 首字 p50 48.59s（p95 67.6） · 整轮 p50 48.68s · 调用 3.0 · token 9719.0
+P2 en low   n=5 首字 p50 13.34s（p95 44.1） · 整轮 p50 18.49s · 调用 3.0 · token 8813.0
+P2 en off   n=5 首字 p50 1.02s（p95 8.13） · 整轮 p50 6.93s · 调用 3.0 · token 8169.0
+P2 en auto  n=5 首字 p50 0.99s（p95 1.33） · 整轮 p50 5.65s · 调用 3.0 · token 8169.0
+P2 zh deep  n=5 首字 p50 20.93s（p95 65.09） · 整轮 p50 28.75s · 调用 3.0 · token 6651.0
+P2 zh low   n=5 首字 p50 9.25s（p95 31.92） · 整轮 p50 16.22s · 调用 3.0 · token 6061.0
+P2 zh off   n=5 首字 p50 0.74s（p95 1.64） · 整轮 p50 9.8s · 调用 3.0 · token 6051.0
+P2 zh auto  n=5 首字 p50 1.2s（p95 1.38） · 整轮 p50 5.62s · 调用 3.0 · token 5753.0
+P4 中文快路径 首 token p50：关 4.3s → 开 1.22s（配对差 3.46s） · 整轮 p50 13.41s → 5.91s
+P4 范围外短路 整轮 p50：关 7.23s → 开 0.06s（开臂调用 0.0）· 验收 True
+V3 规则耗时 每答 p50 0.36ms · 冲突检测开关配对调用数相等 True（4 对）
+已写出 ..\docs\acceptance\vfix-round4-20261225\p_latency_ab\latency_ab.json

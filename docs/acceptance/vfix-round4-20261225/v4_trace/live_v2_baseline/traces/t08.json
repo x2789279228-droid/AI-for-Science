@@ -1,0 +1,3881 @@
+{
+ "task": "t08",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_00771102f400",
+      "query": "Longformer 用什么注意力模式处理长文档？",
+      "aspect": "Longformer 用什么注意力模式处理长文档？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Longformer 用什么注意力模式处理长文档？",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "paper_id": "p_00771102f400",
+     "query": "Longformer 用什么注意力模式处理长文档？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_00771102f400",
+    "query": "Longformer 用什么注意力模式处理长文档？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Longformer 用什么注意力模式处理长文档？ → 10 块",
+   "payload": {
+    "paper_id": "p_00771102f400",
+    "query": "Longformer 用什么注意力模式处理长文档？",
+    "aspect": "Longformer 用什么注意力模式处理长文档？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Longformer 用什么注意力模式处理长文档？ → 10 块",
+   "refs": [
+    "c_557c4173d17b",
+    "c_0ec194a15552",
+    "c_12c39633b1ea",
+    "c_78a80310b4da",
+    "c_de9eec7cde5b",
+    "c_e18930dd3462",
+    "c_a3db612e9125",
+    "c_d605d4dd65d1",
+    "c_6238db2da373",
+    "c_ac5a7a16a9a1"
+   ],
+   "elapsed_ms": 17,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 686
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_de9eec7cde5b",
+     "paper_id": "p_00771102f400",
+     "section_path": "Acknowledgment",
+     "score": 0.6881,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9997,
+     "text": "We present Longformer, a transformer-based model\nthat is scalable for processing long documents\nand that makes it easy to perform a wide range\nof document-level NLP tasks without chunk-\ning/shortening the long input and without com-\nplex architecture to combine information across\nthese chunks. Longf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_78a80310b4da",
+     "paper_id": "p_00771102f400",
+     "section_path": "Longformer: The Long-Document Transformer",
+     "score": 0.6915,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.999,
+     "text": "Allen Institute for Artificial Intelligence, Seattle, WA, USA\n{beltagy,matthewp,armanc}@allenai.org\nTransformer-based models are unable to pro-\ncess long sequences due to their self-attention\noperation, which scales quadratically with the\nsequence length. To address this limitation,\nwe introduce the",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_557c4173d17b",
+     "paper_id": "p_00771102f400",
+     "section_path": "Longformer: The Long-Document Transformer",
+     "score": 23.9838,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9981,
+     "text": "atically with sequence length, making it infea-\nsible (or very expensive) to process long sequences.\nTo address this limitation, we present Long-\nformer, a modified Transformer architecture with\na self-attention operation that scales linearly with\nthe sequence length, making it versatile for pro-\nce",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_e18930dd3462",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 22.53,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9967,
+     "text": "ches suffer from information\nloss due to truncation or cascading errors from\nthe two stage approach.\nIn contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the available context and\nprocesses it in a single ",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_a3db612e9125",
+     "paper_id": "p_00771102f400",
+     "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+     "score": 0.6771,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9913,
+     "text": "ion mecha-\nnism in pretrained Transformers, and leads to gains\nacross a suite of document NLP tasks.\nLongformer’s attention mechanism is a combina-\ntion of a windowed local-context self-attention and\nan end task motivated global attention that encodes\ninductive bias about the task. Through ablations",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_6238db2da373",
+     "paper_id": "p_00771102f400",
+     "section_path": "4\nAutoregressive Language Modeling",
+     "score": 0.672,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.8971,
+     "text": "be plugged into any pretrained transformer model\nwithout the need to change the model architecture.\nAttention Pattern We use sliding window atten-\ntion with window size of 512, therefore using the\nsame amount of computation as RoBERTa.6",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_12c39633b1ea",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 28.0746,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.7601,
+     "text": "on. We\ndemonstrate the effectiveness of LED on the arXiv\nsummarization dataset (Cohan et al., 2018).\nLong-Document Transformers Tab. 1 summa-\nrizes recent prior work on long documents. Two\ntypes of self-attention approaches have been ex-\nplored. The first is a left-to-right (ltr) approach that\nproce",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_0ec194a15552",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 31.4256,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.742,
+     "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.\n图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+     "page": 3
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "什么"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特征"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标准"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "插"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "替代"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方案"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任务"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "导向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全局"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "序列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数千"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "token"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "级"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文档"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "截断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "它"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大小"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解决"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原生"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "长度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局限"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依赖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "局部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全局"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组件"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "消融"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "试验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组件"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可或缺"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全局"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "位置"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "选择"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "机制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矛盾"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因此"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "生成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两类"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "组件"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必要性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Long"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "former"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "里"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完善"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拼接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上下文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复杂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "跨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "块"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完毕"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "定稿"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "错误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "解答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "部分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "Long"
+  },
+  {
+   "kind": "delta",
+   "text": "former"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "长"
+  },
+  {
+   "kind": "delta",
+   "text": "文档"
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "模式"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "内容"
+  },
+  {
+   "kind": "delta",
+   "text": "如下"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "整体"
+  },
+  {
+   "kind": "delta",
+   "text": "特性"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "机制"
+  },
+  {
+   "kind": "delta",
+   "text": "是"
+  },
+  {
+   "kind": "delta",
+   "text": "标准"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "即"
+  },
+  {
+   "kind": "delta",
+   "text": "插"
+  },
+  {
+   "kind": "delta",
+   "text": "即用"
+  },
+  {
+   "kind": "delta",
+   "text": "替代"
+  },
+  {
+   "kind": "delta",
+   "text": "方案"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "随"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "长度"
+  },
+  {
+   "kind": "delta",
+   "text": "线性"
+  },
+  {
+   "kind": "delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "支持"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "数千"
+  },
+  {
+   "kind": "delta",
+   "text": "token"
+  },
+  {
+   "kind": "delta",
+   "text": "及"
+  },
+  {
+   "kind": "delta",
+   "text": "更长"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "文档"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "可用"
+  },
+  {
+   "kind": "delta",
+   "text": "上下文"
+  },
+  {
+   "kind": "delta",
+   "text": "拼接"
+  },
+  {
+   "kind": "delta",
+   "text": "后"
+  },
+  {
+   "kind": "delta",
+   "text": "单次"
+  },
+  {
+   "kind": "delta",
+   "text": "完成"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "无需"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "长"
+  },
+  {
+   "kind": "delta",
+   "text": "输入"
+  },
+  {
+   "kind": "delta",
+   "text": "做"
+  },
+  {
+   "kind": "delta",
+   "text": "分"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "截断"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "也"
+  },
+  {
+   "kind": "delta",
+   "text": "无需"
+  },
+  {
+   "kind": "delta",
+   "text": "依赖"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "跨"
+  },
+  {
+   "kind": "delta",
+   "text": "块"
+  },
+  {
+   "kind": "delta",
+   "text": "整合"
+  },
+  {
+   "kind": "delta",
+   "text": "信息"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "解决"
+  },
+  {
+   "kind": "delta",
+   "text": "了"
+  },
+  {
+   "kind": "delta",
+   "text": "原生"
+  },
+  {
+   "kind": "delta",
+   "text": "Transformer"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "随"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "长度"
+  },
+  {
+   "kind": "delta",
+   "text": "二次"
+  },
+  {
+   "kind": "delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "难以"
+  },
+  {
+   "kind": "delta",
+   "text": "处理"
+  },
+  {
+   "kind": "delta",
+   "text": "长"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "局限"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "核心"
+  },
+  {
+   "kind": "delta",
+   "text": "构成"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "模式"
+  },
+  {
+   "kind": "delta",
+   "text": "结合"
+  },
+  {
+   "kind": "delta",
+   "text": "了"
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "任务"
+  },
+  {
+   "kind": "delta",
+   "text": "导向"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "全局"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "两类"
+  },
+  {
+   "kind": "delta",
+   "text": "组件"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "  "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "局部"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "大小"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "滑动"
+  },
+  {
+   "kind": "delta",
+   "text": "窗口"
+  },
+  {
+   "kind": "delta",
+   "text": "自"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "主要"
+  },
+  {
+   "kind": "delta",
+   "text": "作用"
+  },
+  {
+   "kind": "delta",
+   "text": "是"
+  },
+  {
+   "kind": "delta",
+   "text": "构建"
+  },
+  {
+   "kind": "delta",
+   "text": "上下文"
+  },
+  {
+   "kind": "delta",
+   "text": "表征"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "  "
+  },
+  {
+   "kind": "delta",
+   "text": " -"
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "全局"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "会"
+  },
+  {
+   "kind": "delta",
+   "text": "编码"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "任务"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "归纳"
+  },
+  {
+   "kind": "delta",
+   "text": "偏"
+  },
+  {
+   "kind": "delta",
+   "text": "置"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "主要"
+  },
+  {
+   "kind": "delta",
+   "text": "作用"
+  },
+  {
+   "kind": "delta",
+   "text": "是"
+  },
+  {
+   "kind": "delta",
+   "text": "构建"
+  },
+  {
+   "kind": "delta",
+   "text": "全"
+  },
+  {
+   "kind": "delta",
+   "text": "序列"
+  },
+  {
+   "kind": "delta",
+   "text": "表征"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "delta",
+   "text": "预测"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "  "
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "经"
+  },
+  {
+   "kind": "delta",
+   "text": "消融"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "对照"
+  },
+  {
+   "kind": "delta",
+   "text": "试验"
+  },
+  {
+   "kind": "delta",
+   "text": "验证"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "两类"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "组件"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "效果"
+  },
+  {
+   "kind": "delta",
+   "text": "均"
+  },
+  {
+   "kind": "delta",
+   "text": "不可或缺"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 7842ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 30ms",
+   "payload": {
+    "claims": 7842,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 2094,
+    "anchors": 30
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 11 条论断 · L1-L4 校验完成",
+   "payload": {
+    "mode": "generative",
+    "claims": 11,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_de9eec7cde5b",
+     "paper_id": "p_00771102f400",
+     "section_path": "Acknowledgment",
+     "score": 0.6881,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9997,
+     "text": "We present Longformer, a transformer-based model\nthat is scalable for processing long documents\nand that makes it easy to perform a wide range\nof document-level NLP tasks without chunk-\ning/shortening the long input and without com-\nplex architecture to combine information across\nthese chunks. Longf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_78a80310b4da",
+     "paper_id": "p_00771102f400",
+     "section_path": "Longformer: The Long-Document Transformer",
+     "score": 0.6915,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.999,
+     "text": "Allen Institute for Artificial Intelligence, Seattle, WA, USA\n{beltagy,matthewp,armanc}@allenai.org\nTransformer-based models are unable to pro-\ncess long sequences due to their self-attention\noperation, which scales quadratically with the\nsequence length. To address this limitation,\nwe introduce the",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_557c4173d17b",
+     "paper_id": "p_00771102f400",
+     "section_path": "Longformer: The Long-Document Transformer",
+     "score": 23.9838,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9981,
+     "text": "atically with sequence length, making it infea-\nsible (or very expensive) to process long sequences.\nTo address this limitation, we present Long-\nformer, a modified Transformer architecture with\na self-attention operation that scales linearly with\nthe sequence length, making it versatile for pro-\nce",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_e18930dd3462",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 22.53,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9967,
+     "text": "ches suffer from information\nloss due to truncation or cascading errors from\nthe two stage approach.\nIn contrast, Longformer\ncan process long sequences without truncating or\nchunking, allowing us to adopt a much simpler ap-\nproach that concatenates the available context and\nprocesses it in a single ",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_a3db612e9125",
+     "paper_id": "p_00771102f400",
+     "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+     "score": 0.6771,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.9913,
+     "text": "ion mecha-\nnism in pretrained Transformers, and leads to gains\nacross a suite of document NLP tasks.\nLongformer’s attention mechanism is a combina-\ntion of a windowed local-context self-attention and\nan end task motivated global attention that encodes\ninductive bias about the task. Through ablations",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_6238db2da373",
+     "paper_id": "p_00771102f400",
+     "section_path": "4\nAutoregressive Language Modeling",
+     "score": 0.672,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.8971,
+     "text": "be plugged into any pretrained transformer model\nwithout the need to change the model architecture.\nAttention Pattern We use sliding window atten-\ntion with window size of 512, therefore using the\nsame amount of computation as RoBERTa.6",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_12c39633b1ea",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 28.0746,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.7601,
+     "text": "on. We\ndemonstrate the effectiveness of LED on the arXiv\nsummarization dataset (Cohan et al., 2018).\nLong-Document Transformers Tab. 1 summa-\nrizes recent prior work on long documents. Two\ntypes of self-attention approaches have been ex-\nplored. The first is a left-to-right (ltr) approach that\nproce",
+     "page": 2
+    },
+    {
+     "chunk_id": "c_0ec194a15552",
+     "paper_id": "p_00771102f400",
+     "section_path": "2\nRelated Work",
+     "score": 31.4256,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "aspects": [
+      "Longformer 用什么注意力模式处理长文档？"
+     ],
+     "rerank": 0.742,
+     "text": "[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer.\n图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。",
+     "page": 3
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "Longformer处理长文档采用的注意力模式相关内容如下：\n1. 整体特性：该注意力机制是标准自注意力的即插即用替代方案，随序列长度线性缩放，可支持处理数千token及更长的文档；模型可将可用上下文拼接后单次完成处理，无需对长输入做分块、截断，也无需依赖复杂架构跨块整合信息，解决了原生Transformer自注意力随序列长度二次缩放、难以处理长序列的局限[E1][E2][E3][E4]。\n2. 核心构成：该模式结合了局部窗口注意力与任务导向的全局注意力两类组件[E2]：\n   - 局部注意力为窗口大小512的滑动窗口自注意力，主要作用是构建上下文表征[E5][E6]；\n   - 全局注意力会编码对应任务的归纳偏置，主要作用是构建全序列表征以支撑预测[E5]。\n   经消融与对照试验验证，上述两类注意力组件对模型效果均不可或缺[E5]。",
+  "claims": [
+   {
+    "text": "Longformer的注意力机制是标准自注意力的即插即用替代方案。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_78a80310b4da",
+      "quote": "Longformer’s attention mechanism is a drop-in replacement for the standard self-attention",
+      "block_id": "b4",
+      "block_bbox": [
+       0.1462,
+       0.2949,
+       0.4605,
+       0.6766
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer的注意力机制随序列长度线性缩放。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 10,
+      "section_path": "Acknowledgment",
+      "chunk_id": "c_de9eec7cde5b",
+      "quote": "Longformer employs an attention pattern that combines local and global information while also scaling linearly with the sequence length.",
+      "block_id": "b92",
+      "block_bbox": [
+       0.1176,
+       0.7337,
+       0.4874,
+       0.9096
+      ]
+     },
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_78a80310b4da",
+      "quote": "we introduce the Longformer with an attention mechanism that scales linearly with sequence length",
+      "block_id": "b4",
+      "block_bbox": [
+       0.1462,
+       0.2949,
+       0.4605,
+       0.6766
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_557c4173d17b",
+      "quote": "a modified Transformer architecture with a self-attention operation that scales linearly with the sequence length",
+      "block_id": "b8",
+      "block_bbox": [
+       0.5143,
+       0.6207,
+       0.8857,
+       0.9096
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer可支持处理数千token及更长的文档。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_78a80310b4da",
+      "quote": "making it easy to process documents of thousands of tokens or longer",
+      "block_id": "b4",
+      "block_bbox": [
+       0.1462,
+       0.2949,
+       0.4605,
+       0.6766
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer可将可用上下文拼接后单次完成处理，无需对长输入做分块、截断，也无需依赖复杂架构跨块整合信息。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 10,
+      "section_path": "Acknowledgment",
+      "chunk_id": "c_de9eec7cde5b",
+      "quote": "without chunking/shortening the long input and without complex architecture to combine information across these chunks",
+      "block_id": "b92",
+      "block_bbox": [
+       0.1176,
+       0.7337,
+       0.4874,
+       0.9096
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E3",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_557c4173d17b",
+      "quote": "existing approaches partition or shorten the long context into smaller sequences that fall within the typical 512 token limit of BERT-style pretrained models",
+      "block_id": "b8",
+      "block_bbox": [
+       0.5143,
+       0.6207,
+       0.8857,
+       0.9096
+      ]
+     },
+     {
+      "eid": "E4",
+      "page": 2,
+      "section_path": "2\nRelated Work",
+      "chunk_id": "c_e18930dd3462",
+      "quote": "Longformer can process long sequences without truncating or chunking, allowing us to adopt a much simpler approach that concatenates the available context and processes it in a single pass.",
+      "block_id": "b21",
+      "block_bbox": [
+       0.1176,
+       0.3734,
+       0.4891,
+       0.7265
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "原生Transformer自注意力随序列长度二次缩放，难以处理长序列。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_78a80310b4da",
+      "quote": "Transformer-based models are unable to process long sequences due to their self-attention operation, which scales quadratically with the sequence length.",
+      "block_id": "b4",
+      "block_bbox": [
+       0.1462,
+       0.2949,
+       0.4605,
+       0.6766
+      ],
+      "block_estimated": true
+     },
+     {
+      "eid": "E3",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_557c4173d17b",
+      "quote": "making it infeasible (or very expensive) to process long sequences",
+      "block_id": "b7",
+      "block_bbox": [
+       0.5143,
+       0.5874,
+       0.8857,
+       0.6183
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer的注意力模式结合了局部窗口注意力与任务导向的全局注意力两类组件。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 1,
+      "section_path": "Longformer: The Long-Document Transformer",
+      "chunk_id": "c_78a80310b4da",
+      "quote": "combines a local windowed attention with a task motivated global attention",
+      "block_id": "b4",
+      "block_bbox": [
+       0.1462,
+       0.2949,
+       0.4605,
+       0.6766
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer的局部注意力为窗口大小512的滑动窗口自注意力。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 4,
+      "section_path": "4\nAutoregressive Language Modeling",
+      "chunk_id": "c_6238db2da373",
+      "quote": "We use sliding window attention with window size of 512",
+      "block_id": "b56",
+      "block_bbox": [
+       0.5143,
+       0.3127,
+       0.884,
+       0.3603
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer的局部注意力主要作用是构建上下文表征。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 2,
+      "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+      "chunk_id": "c_a3db612e9125",
+      "quote": "the local attention is primarily used to build contextual representations",
+      "block_id": "b11",
+      "block_bbox": [
+       0.1176,
+       0.3068,
+       0.4874,
+       0.4507
+      ]
+     },
+     {
+      "eid": "E6",
+      "page": 4,
+      "section_path": "4\nAutoregressive Language Modeling",
+      "chunk_id": "c_6238db2da373",
+      "quote": "therefore using the same amount of computation as RoBERTa",
+      "block_id": "b56",
+      "block_bbox": [
+       0.5143,
+       0.3127,
+       0.884,
+       0.3603
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer的全局注意力会编码对应任务的归纳偏置。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 2,
+      "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+      "chunk_id": "c_a3db612e9125",
+      "quote": "an end task motivated global attention that encodes inductive bias about the task",
+      "block_id": "b11",
+      "block_bbox": [
+       0.1176,
+       0.3068,
+       0.4874,
+       0.4507
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "Longformer的全局注意力主要作用是构建全序列表征以支撑预测。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 2,
+      "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+      "chunk_id": "c_a3db612e9125",
+      "quote": "the global attention allows Longformer to build full sequence representations for prediction",
+      "block_id": "b11",
+      "block_bbox": [
+       0.1176,
+       0.3068,
+       0.4874,
+       0.4507
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "经消融与对照试验验证，Longformer的局部注意力与全局注意力两类组件对模型效果均不可或缺。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E5",
+      "page": 2,
+      "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+      "chunk_id": "c_a3db612e9125",
+      "quote": "Through ablations and controlled trials we show both attention types are essential",
+      "block_id": "b11",
+      "block_bbox": [
+       0.1176,
+       0.3068,
+       0.4874,
+       0.4507
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "fast_path_plan"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Longformer 用什么注意力模式处理长文档？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_00771102f400",
+       "query": "Longformer 用什么注意力模式处理长文档？",
+       "aspect": "Longformer 用什么注意力模式处理长文档？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Longformer 用什么注意力模式处理长文档？ → 10 块",
+    "payload": {
+     "paper_id": "p_00771102f400",
+     "query": "Longformer 用什么注意力模式处理长文档？",
+     "aspect": "Longformer 用什么注意力模式处理长文档？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 686
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 11 条论断 · L1-L4 校验完成",
+    "payload": {
+     "mode": "generative",
+     "claims": 11,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 95.7,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 10,
+    "section_path": "Acknowledgment",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.7337,
+     0.4874,
+     0.9096
+    ],
+    "chunk_id": "c_de9eec7cde5b",
+    "block_ids": [
+     "b92"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 1,
+    "section_path": "Longformer: The Long-Document Transformer",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.2655,
+     0.1403,
+     0.7479,
+     0.1902
+    ],
+    "chunk_id": "c_78a80310b4da",
+    "block_ids": [
+     "b2",
+     "b4"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "Longformer: The Long-Document Transformer",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.2655,
+     0.1403,
+     0.7479,
+     0.1902
+    ],
+    "chunk_id": "c_557c4173d17b",
+    "block_ids": [
+     "b7",
+     "b8"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 2,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.4542,
+     0.4891,
+     0.5826
+    ],
+    "chunk_id": "c_e18930dd3462",
+    "block_ids": [
+     "b21",
+     "b22"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 2,
+    "section_path": "arXiv:2004.05150v2  [cs.CL]  2 Dec 2020",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1193,
+     0.0761,
+     0.3798,
+     0.0904
+    ],
+    "chunk_id": "c_a3db612e9125",
+    "block_ids": [
+     "b10",
+     "b11"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 4,
+    "section_path": "4\nAutoregressive Language Modeling",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.5143,
+     0.799,
+     0.8857,
+     0.9108
+    ],
+    "chunk_id": "c_6238db2da373",
+    "block_ids": [
+     "b55",
+     "b56"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 2,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.4542,
+     0.4891,
+     0.5826
+    ],
+    "chunk_id": "c_12c39633b1ea",
+    "block_ids": [
+     "b15",
+     "b17"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 3,
+    "section_path": "2\nRelated Work",
+    "paper_id": "p_00771102f400",
+    "paper_label": "",
+    "bbox": [
+     0.1496,
+     0.0725,
+     0.8672,
+     0.1784
+    ],
+    "chunk_id": "c_0ec194a15552",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f2",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   }
+  },
+  "artifact_id": "art_c9cdd84828ba",
+  "thread_id": "c1f51cd1538c46d593cef6b9011c54b7:1",
+  "conversation_id": "c1f51cd1538c46d593cef6b9011c54b7"
+ },
+ "elapsed_s": 95.9
+}

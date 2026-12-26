@@ -2,7 +2,8 @@
 
 - answer_conflict_detect 关 → 不调 detect_conflicts、final 无 conflicts 字段与 guardrail；
 - 开 → 同模板单数值位冲突进入 final.conflicts + answer_conflict guardrail；
-- memory_conflict_detect 默认关（Settings 字段默认 False）→ 无 memory_conflicts 字段；
+- memory_conflict_detect 默认开（修复四轮产品决策；Settings 字段默认 True）；
+- 关 → 无 memory_conflicts 字段；
 - 开 → 记忆×论文冲突进入 final.memory_conflicts + memory_conflict guardrail。
 """
 from __future__ import annotations
@@ -70,9 +71,31 @@ def test_answer_conflict_detect_off_no_field_no_guardrail(monkeypatch):
     assert not any(g.startswith("answer_conflict:") for g in out["guardrails"])
 
 
-def test_memory_conflict_detect_default_off():
-    assert Settings.model_fields["memory_conflict_detect"].default is False
+def test_refusal_sentence_with_citations_is_not_trimmed_to_empty(monkeypatch):
+    """修复四轮真跑：整条回答就是一句带 [E#] 的「未找到依据」——旧的「剥离尾部矛盾句」把唯一
+    一行剥掉，final 是**空答案**且 mode=generative。现在按拒答收尾、原文（含可点的引用）保留。"""
+    from app.llm import client as llm_client
+    text = ("【未找到依据】检索到的片段仅提及训练硬件为 8 块 P100 GPU[E1]，"
+            "未提及 TPU 数量，无法回答该问题。")
+    _stub_llm(monkeypatch, [])
+    monkeypatch.setattr(llm_client, "stream_chat", lambda msgs, **kw: iter([text]))
+    out = responder_node(_state(question="训练用了多少块 TPU？"))
+    assert out["mode"] == "refusal" and out["claims"] == []
+    assert "未找到依据" in out["answer"] and "[E1]" in out["answer"]
+    assert "refusal_with_citations" in out["guardrails"]
+    assert "partial_refusal_trimmed" not in out["guardrails"]
+
+
+def test_memory_conflict_detect_default_on():
+    """修复四轮产品决策：记忆×论文冲突检测默认开（保守规则，G4 精确率 1.0）；回答内冲突检测默认开。"""
+    assert Settings.model_fields["memory_conflict_detect"].default is True
     assert Settings.model_fields["answer_conflict_detect"].default is True
+
+
+def test_switches_default_on_after_round4():
+    """范围外短路（金标误判 0 后）与事件驱动预热（接线 + 兜底 tick 齐）默认开。"""
+    assert Settings.model_fields["oos_shortcircuit_enabled"].default is True
+    assert Settings.model_fields["memory_event_warm_enabled"].default is True
 
 
 def _patch_memory(monkeypatch):

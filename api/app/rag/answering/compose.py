@@ -106,6 +106,25 @@ def format_context(hits: list[dict], time_window: dict | None = None) -> tuple[s
     return "\n\n".join(parts), eid_map
 
 
+def _source_label(h: dict) -> tuple[str, bool]:
+    """V7 证据卡来源标签：(source_label, has_readout)。
+
+    图块的描述是模型生成的（chunking.structural 在图注后拼「图说明（模型生成）：…」），
+    界面必须标来源、不能当真值。figure 块含读数段 → vlm_readout（并置 has_readout）；
+    只有图注 → caption；表格 / 公式 / 正文各标其类。"""
+    from ..verify import _READOUT_MARK
+    kind = str(h.get("kind") or "")
+    text = str(h.get("text") or "")
+    has_readout = _READOUT_MARK in text
+    if kind == "figure":
+        return ("vlm_readout" if has_readout else "caption"), has_readout
+    if kind == "table":
+        return "table", has_readout
+    if kind == "formula":
+        return "formula", has_readout
+    return ("vlm_readout" if has_readout else "text"), has_readout
+
+
 def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
     """eid_map → final.anchors：E# → 块级溯源锚点（页码 1 基，bbox 归一化）。
 
@@ -128,6 +147,10 @@ def build_anchors(eid_map: dict[int, dict]) -> dict[str, dict]:
             a["kind"] = h["kind"]
         if h.get("figure_id"):
             a["figure_id"] = h["figure_id"]
+        # V7：来源标签（图注 / 模型读数 / 表格 / 公式 / 正文）+ 是否含模型读数
+        a["source_label"], has_readout = _source_label(h)
+        if has_readout:
+            a["has_readout"] = True
         # V7 cell 级溯源：compare 表格格的 cell_row/cell_col/cell_text 随锚点下发
         for k in ("cell_row", "cell_col", "cell_text", "cell_anchor_fallback"):
             if h.get(k) is not None:

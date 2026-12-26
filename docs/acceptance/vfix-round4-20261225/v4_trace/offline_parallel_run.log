@@ -1,0 +1,31 @@
+[isolate] 语料副本 → ..\docs\acceptance\vfix-round4-20261225\v4_trace\offline_parallel\_corpus
+[1/28] t05 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.1s
+[2/28] t06 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.1s
+[3/28] t01 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.1s
+[4/28] t02 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.1s
+[5/28] t08 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.2s
+[6/28] t03 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.2s
+[7/28] t07 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.5s · wall 1.2s
+[8/28] t04 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.7s · wall 1.4s
+[9/28] t10 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.4s · wall 1.6s
+[10/28] t09 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.4s · wall 1.6s
+[11/28] t12 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=abstain:False · 0.5s · wall 1.6s
+[12/28] t11 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=abstain:False · 0.5s · wall 1.6s
+[13/28] t14 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.4s · wall 1.7s
+[14/28] t13 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=abstain:False · 0.5s · wall 1.7s
+[15/28] t16 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.3s · wall 1.7s
+[16/28] t19 · calls=7 (meta 2) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 0.4s · wall 2.0s
+[17/28] t20 · calls=10 (meta 3) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 0.4s · wall 2.0s
+[18/28] t17 · calls=7 (meta 2) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 0.4s · wall 2.0s
+[19/28] t18 · calls=7 (meta 2) · seen=['align_dimension', 'get_meta', 'kb_search'] · F1行: hits 2/2 · recover=-:None · 1.2s · wall 2.8s
+[20/28] t15 · calls=4 (meta 0) · seen=['kb_search'] · F1行: hits 0/0 · recover=abstain:True · 2.1s · wall 3.3s
+[21/28] t25 · calls=5 (meta 0) · seen=['chart_spec_builder', 'extract_table'] · F1行: hits 2/2 · recover=-:None · 1.4s · wall 3.4s
+[22/28] t27 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 0/1 · recover=fallback:True · 0.7s · wall 3.5s
+[23/28] t21 · calls=7 (meta 0) · seen=['citation_graph', 'graph_dynamics', 'graph_metrics', 'kb_search'] · F1行: hits 4/4 · recover=-:None · 1.8s · wall 3.5s
+[24/28] t26 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 0/1 · recover=fallback:True · 1.5s · wall 3.5s
+[25/28] t24 · calls=1 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 1.5s · wall 3.5s
+[26/28] t23 · calls=8 (meta 0) · seen=['citation_graph', 'graph_dynamics', 'graph_metrics', 'kb_search'] · F1行: hits 4/4 · recover=-:None · 1.8s · wall 3.5s
+[27/28] t22 · calls=7 (meta 0) · seen=['citation_graph', 'graph_dynamics', 'graph_metrics', 'kb_search'] · F1行: hits 4/4 · recover=-:None · 1.8s · wall 3.5s
+[28/28] t28 · calls=2 (meta 0) · seen=['kb_search'] · F1行: hits 1/1 · recover=-:None · 0.2s · wall 3.6s
+任务 28 · tool P=0.918 R=0.951 F1=0.934 · first-tool=0.893 · unnecessary=0.082 · forbidden=0 · recovery=0.5 · calls p50=1 p95=8 · 耗时 p50=0.5s p95=1.8s
+总耗时 3.6s（8 worker）· 已写出 ..\docs\acceptance\vfix-round4-20261225\v4_trace\offline_parallel\eval_trace.json + ..\docs\acceptance\vfix-round4-20261225\v4_trace\offline_parallel\traces/

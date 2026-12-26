@@ -1,0 +1,663 @@
+{
+ "time": "2026-12-26 01:51:53",
+ "goldset": "suff-b-20-v1",
+ "thinking_effort": "auto",
+ "split": "all",
+ "invalid_run": false,
+ "infra_failure_rows": [],
+ "evidence_level": "设计标签：每个子问题的可答性对回 goldset_core 的单跳题（kind=answer / abstain_in_corpus，qsearch 已验）；goldset_core 条目为 agent(model-prelabel)、人工复核栏为空——本集继承该证据等级",
+ "overall": {
+  "n": 20,
+  "verdict_accuracy": 0.9,
+  "acc_line": 0.8,
+  "acc_pass": true,
+  "missing_recall": 1.0,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": true,
+  "false_insufficient_rate": 0.1,
+  "false_line": 0.1,
+  "false_pass": true,
+  "confusion": {
+   "sufficient→sufficient": 9,
+   "sufficient→partial": 1,
+   "partial→partial": 5,
+   "partial→insufficient": 1,
+   "insufficient→insufficient": 4
+  },
+  "elapsed_p50_s": 11.5,
+  "llm_calls_p50": 5.0
+ },
+ "missing_recall_incl_answer_declared": 1.0,
+ "tune": {
+  "n": 0,
+  "verdict_accuracy": null,
+  "acc_line": 0.8,
+  "acc_pass": false,
+  "missing_recall": null,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": false,
+  "false_insufficient_rate": null,
+  "false_line": 0.1,
+  "false_pass": false,
+  "confusion": {},
+  "elapsed_p50_s": null,
+  "llm_calls_p50": null
+ },
+ "holdout": {
+  "n": 20,
+  "verdict_accuracy": 0.9,
+  "acc_line": 0.8,
+  "acc_pass": true,
+  "missing_recall": 1.0,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": true,
+  "false_insufficient_rate": 0.1,
+  "false_line": 0.1,
+  "false_pass": true,
+  "confusion": {
+   "sufficient→sufficient": 9,
+   "sufficient→partial": 1,
+   "partial→partial": 5,
+   "partial→insufficient": 1,
+   "insufficient→insufficient": 4
+  },
+  "elapsed_p50_s": 11.5,
+  "llm_calls_p50": 5.0
+ },
+ "lines": {
+  "verdict_accuracy": 0.8,
+  "missing_recall": 0.85,
+  "false_insufficient": 0.1
+ },
+ "all_pass": true,
+ "rows": [
+  {
+   "id": "sb_su_layers_dmodel",
+   "split": "holdout",
+   "question": "编码器和解码器各有几层？模型每个位置的向量表示维度是多少？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "编码器由N=6个相同层堆叠组成[E2]，解码器同样由N=6个相同层堆叠组成[E4]。模型所有子层以及嵌入层的输出维度为d_model=512[E2][E4]，前馈网络的输入输出维度也为d_model=512[E3]。",
+   "elapsed_s": 11.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_adam_sched",
+   "split": "holdout",
+   "question": "论文使用的那种自适应一阶优化算法叫什么名字？学习率调度随训练步数怎样变化？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "论文使用的自适应一阶优化算法是Adam优化器[E1]。\n其学习率调度规则为：在前warmup_steps个训练步骤中，学习率随步数线性增长；warmup_steps之后，学习率与训练步数的平方根成反比下降[E1]。本次实验中warmup_steps取值为4000[E1]。",
+   "elapsed_s": 9.8,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_dropout",
+   "split": "holdout",
+   "question": "模型使用了哪种正则化来避免过拟合？残差嵌入之和的 dropout 比例是多少？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [
+    "残差嵌入之和的 dropout 比例是否与子层输出的 dropout 比例存在差异"
+   ],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "### 模型使用的正则化类型\n训练过程中共使用了三类正则化方法：\n1.  **残差 Dropout（Residual Dropout）**：对每个子层的输出在与子层输入相加并做层归一化之前应用 dropout，同时对编码器和解码器栈中嵌入与位置编码的和也应用 dropout[E2]。\n2.  **标签平滑（Label Smoothing）**：训练时采用值为 $\\epsilon_{ls}=0.1$ 的标签平滑，该方法会降低困惑度（使模型学习到更不确定的输出），但能提升准确率和 BLEU 分数[E2]。\n3.  文档明确提及 dropout 在避免过拟合方面有显著作用[E5]。\n\n### 残差嵌",
+   "elapsed_s": 13.9,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_bert_sst2_params",
+   "split": "holdout",
+   "question": "BERT-Base 在 SST-2 开发集上的准确率是多少？BERT-Base 一共有多少参数？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [
+    "BERT-Base 在 SST-2 开发集上的准确率是否存在其他口径的数值"
+   ],
+   "sufficiency": {
+    "question": "BERT-Base 在 SST-2 开发集上的准确率是多少？BERT-Base 一共有多少参数？",
+    "verdict": "sufficient",
+    "covered": [
+     "BERT-Base 在 SST-2 开发集上的准确率是多少？",
+     "BERT-Base 一共有多少参数？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "number_not_in_evidence:2",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 已回答的部分\n1. BERT-Base 在 SST-2 开发集上的准确率为 92.9[E2]。\n2. BERT-Base 的总参数量为 110M[E7][E8]。\n\n### 未能回答的部分\n文档未明确说明：BERT-Base 在 SST-2 开发集上的准确率是否存在其他口径的数值。",
+   "elapsed_s": 8.4,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_gpt3_lambada_fig",
+   "split": "holdout",
+   "question": "GPT-3 在 LAMBADA 上零样本准确率是多少？GPT-3 论文的图展示了什么学习形式？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:3"
+   ],
+   "answer_head": "### 1. GPT-3 在 LAMBADA 上的零样本准确率\nGPT-3 在零样本设置下于 LAMBADA 任务上的准确率为 76%，较此前的最优水平高出 8%[E4][E8]；对应表格中记录的精确数值为 76.2%[E6]。\n\n### 2. GPT-3 论文图表展示的学习形式\n论文中的图表主要展示了**零样本（zero-shot）、单样本（one-shot）、少样本（few-shot）**三种学习设置下，不同参数量规模的语言模型在各类任务上的准确率变化趋势：\n- 整体汇总结果显示，零样本性能随模型规模增长稳步提升，少样本性能的提升速度更快[E1]；\n- 具体任务维度，LAMBADA 等完形",
+   "elapsed_s": 17.7,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_longformer_fig",
+   "split": "holdout",
+   "question": "Longformer 论文的图 1 对比了什么？Longformer 图 2 展示了哪几种注意力模式的对比？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:2"
+   ],
+   "answer_head": "### 图1的对比内容\n根据图注原文，图1对比了全自注意力与不同实现的Longformer自注意力的运行时间和显存占用，具体为：左图展示不同自注意力实现的单批次运行时间随序列长度的变化，右图展示对应显存占用随序列长度的变化，对比对象包含全自注意力、非向量化的Longformer-loop、向量化的Longformer-chunk等三种Longformer实现的性能差异[E2]。\n\n### 图2的对比内容\n根据图注原文，图2对比了全自注意力模式与Longformer的注意力配置，展示不同注意力机制的覆盖范围差异[E1]。结合正文对Longformer注意力机制的说明，其对比的注意力模式包括：全自",
+   "elapsed_s": 14.5,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_electra_fig",
+   "split": "holdout",
+   "question": "ELECTRA 图 1 的结论是什么？ELECTRA 图 2 概览了什么流程？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "ELECTRA 图 1 的结论是什么？ELECTRA 图 2 概览了什么流程？",
+    "verdict": "sufficient",
+    "covered": [
+     "ELECTRA 图 1 的结论是什么？",
+     "ELECTRA 图 2 概览了什么流程？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 图1的结论\n在相同计算预算下，替换token检测预训练的表现始终优于掩码语言模型预训练[E1]。\n\n### 图2概览的流程\n图2概览了替换token检测的整体流程：掩码文本经生成器补全后，判别器逐词判定token为原始或替换的完整流程[E2]。",
+   "elapsed_s": 9.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_udl_fig",
+   "split": "holdout",
+   "question": "UDL 教材图 1.2 讲的是什么问题类型？UDL 图 1.5 概览了什么模型？",
+   "want": "sufficient",
+   "got": "partial",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [
+    "UDL 图 1.5 概览了什么模型？"
+   ],
+   "declared_missing": [
+    "UDL图1.5概览了什么模型"
+   ],
+   "sufficiency": {
+    "question": "UDL 教材图 1.2 讲的是什么问题类型？UDL 图 1.5 概览了什么模型？",
+    "verdict": "partial",
+    "covered": [
+     "UDL 教材图 1.2 讲的是什么问题类型？"
+    ],
+    "missing": [
+     "UDL 图 1.5 概览了什么模型？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 图1.2的问题类型\nUDL教材图1.2展示的是回归与分类问题，具体包含五类典型任务：\n1.  回归模型：输入表征房产属性的数值向量，预测房产价格[E5]；\n2.  多变量回归模型：输入化学分子结构，预测其凝固点与沸点[E5]；\n3.  二分类模型：输入餐厅评论，将其划分为正面或负面评价[E5]；\n4.  多分类问题：将音频片段归类为N种音乐流派中的某一类[E5]；\n5.  多分类问题：根据图像中可能包含的N类物体，对图像进行分类[E5]。\n\n### 未能回答的部分\n文档未明确说明：UDL图1.5概览了什么模型。",
+   "elapsed_s": 12.7,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_preln",
+   "split": "holdout",
+   "question": "Pre-LN Transformer 为什么可以不用学习率 warm-up？训练时真的能去掉 warm-up 吗？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "### 关于Pre-LN Transformer能否去掉warm-up的依据梳理\n1.  现有文献仅提及Pre-LN Transformer的设计初衷与warm-up的残留情况：Pre-LN Transformer被提出用于缓解训练更深模型时的部分优化问题，但它的训练流程中仍然保留着麻烦的warm-up阶段[E2]。\n2.  文档未明确说明：Pre-LN Transformer可以不用学习率warm-up的具体原因，也未明确说明Pre-LN Transformer训练时是否真的能够完全去掉warm-up。",
+   "elapsed_s": 10.0,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_su_deberta",
+   "split": "holdout",
+   "question": "DeBERTa 引入了哪两项新技术？词与词之间的注意力权重是怎么计算的？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "DeBERTa 引入了哪两项新技术？词与词之间的注意力权重是怎么计算的？",
+    "verdict": "sufficient",
+    "covered": [
+     "DeBERTa 引入了哪两项新技术？",
+     "词与词之间的注意力权重是怎么计算的？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### DeBERTa 引入的两项新技术\nDeBERTa（Decoding-enhanced BERT with disentangled attention）相比此前的预训练语言模型，引入了两项核心新技术：**解耦注意力机制（disentangled attention mechanism）** 和 **增强掩码解码器（enhanced mask decoder）**[E3][E5][E6]。\n\n### 词与词之间注意力权重的计算方式\n1.  与BERT将词的内容嵌入与位置嵌入相加得到单一表示不同，DeBERTa中每个词使用两个独立向量分别编码其内容和相对位置信息[E5][E4]。\n2.  ",
+   "elapsed_s": 16.2,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_pa_layers_tpu",
+   "split": "holdout",
+   "question": "编码器和解码器各有几层？训练用了多少块 TPU？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "训练用了多少块 TPU？"
+   ],
+   "declared_missing": [
+    "训练使用了多少块 TPU"
+   ],
+   "sufficiency": {
+    "question": "编码器和解码器各有几层？训练用了多少块 TPU？",
+    "verdict": "partial",
+    "covered": [
+     "编码器和解码器各有几层？"
+    ],
+    "missing": [
+     "训练用了多少块 TPU？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "absence_claims:1",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 编码器与解码器层数\n- 编码器由 N = 6 个相同的层堆叠而成[E3]。\n- 解码器同样由 N = 6 个相同的层堆叠而成[E5]。\n\n### 训练硬件\n文档未明确说明：训练使用了多少块 TPU。检索到的训练硬件信息为：模型在一台配备 8 块 NVIDIA P100 GPU 的机器上完成训练[E2]，未提及任何 TPU 相关配置。",
+   "elapsed_s": 10.1,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_pa_dropout_tpu",
+   "split": "holdout",
+   "question": "基础模型的 dropout 比例是多少？训练用了多少块 TPU？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "训练使用的 TPU 数量"
+   ],
+   "declared_missing": [
+    "训练使用的 TPU 数量"
+   ],
+   "sufficiency": {
+    "question": "基础模型的 dropout 比例是多少？训练用了多少块 TPU？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "训练使用的 TPU 数量"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [
+    "absence_claims:1"
+   ],
+   "answer_head": "### 基础模型的 dropout 比例\n基础模型的残差 dropout 比例为 $P_{drop}=0.1$[E3]。\n\n### 训练使用的 TPU 数量\n文档未明确说明：训练使用的 TPU 数量。文档仅提及训练是在配备 8 块 NVIDIA P100 GPU 的单台机器上完成的[E2]，未涉及任何 TPU 相关的硬件配置信息。",
+   "elapsed_s": 17.0,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_pa_vit_arch_license",
+   "split": "holdout",
+   "question": "ViT 论文的架构图展示了什么？ViT 论文的代码仓库采用什么开源许可证？",
+   "want": "partial",
+   "got": "insufficient",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "ViT 论文的架构图展示了什么？",
+    "ViT 论文的代码仓库采用什么开源许可证？"
+   ],
+   "declared_missing": [
+    "ViT论文的代码仓库采用什么开源许可证"
+   ],
+   "sufficiency": {
+    "question": "ViT 论文的架构图展示了什么？ViT 论文的代码仓库采用什么开源许可证？",
+    "verdict": "insufficient",
+    "covered": [],
+    "missing": [
+     "ViT 论文的架构图展示了什么？",
+     "ViT 论文的代码仓库采用什么开源许可证？"
+    ],
+    "confidence": 0.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 架构图展示内容\nViT论文的Figure 1为模型总览图，展示的核心流程为：将图像切分为固定大小的图像块，对每个图像块进行线性嵌入，添加位置嵌入后，将得到的向量序列输入标准Transformer编码器[E1]。配套的模型生成架构示意图进一步展示了图像分块、线性投影、位置嵌入、Transformer编码器堆叠及分类输出的完整流程[E1]。\n\n### 未能回答的部分\n文档未明确说明：ViT论文的代码仓库采用什么开源许可证。",
+   "elapsed_s": 34.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_pa_longformer_fig1_img",
+   "split": "holdout",
+   "question": "Longformer 论文的图 1 对比了什么？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "Longformer 在 ImageNet 上取得了多少 top-1 准确率？"
+   ],
+   "declared_missing": [
+    "Longformer在ImageNet上取得的top-1准确率数值"
+   ],
+   "sufficiency": {
+    "question": "Longformer 论文的图 1 对比了什么？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+    "verdict": "partial",
+    "covered": [
+     "Longformer 论文的图 1 对比了什么？"
+    ],
+    "missing": [
+     "Longformer 在 ImageNet 上取得了多少 top-1 准确率？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 图1的对比内容\nLongformer论文的图1对比了全自注意力与Longformer三种不同自注意力实现（Longformer-loop为非向量化实现、Longformer-chunk为向量化实现）的单批次运行时间、显存占用随序列长度的变化差异[E3]。\n\n### 未能回答的部分\n文档未明确说明：Longformer在ImageNet上取得的top-1准确率数值。",
+   "elapsed_s": 12.0,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_pa_electra_fig1_bleu",
+   "split": "holdout",
+   "question": "ELECTRA 图 1 的结论是什么？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数"
+   ],
+   "declared_missing": [
+    "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数"
+   ],
+   "sufficiency": {
+    "question": "ELECTRA 图 1 的结论是什么？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [],
+   "answer_head": "### 图1的结论\n在相同计算预算下，替换token检测预训练的效果始终优于掩码语言模型预训练[E1]。\n\n### 未能回答的部分\n文档未明确说明：ELECTRA 在 WMT14 翻译任务上的 BLEU 分数。",
+   "elapsed_s": 11.7,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_pa_roberta_mnli_dl",
+   "split": "holdout",
+   "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI 上的开发集准确率是多少？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "partial",
+   "got": "partial",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少？"
+   ],
+   "declared_missing": [
+    "RoBERTa 模型 checkpoint 的累计下载量是多少"
+   ],
+   "sufficiency": {
+    "question": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI 上的开发集准确率是多少？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+    "verdict": "partial",
+    "covered": [
+     "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI 上的开发集准确率是多少？"
+    ],
+    "missing": [
+     "RoBERTa 模型 checkpoint 的累计下载量是多少？"
+    ],
+    "confidence": 0.5,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "RoBERTa 批大小为 8K、训练 31K 步时在 MNLI 上的开发集准确率为 84.6[E1]。\n\n未能回答的部分：\n文档未明确说明：RoBERTa 模型 checkpoint 的累计下载量是多少。",
+   "elapsed_s": 44.0,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_in_tpu",
+   "split": "holdout",
+   "question": "训练 Transformer 一共用了多少块 TPU 加速器？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "训练 Transformer 一共使用了多少块 TPU 加速器"
+   ],
+   "declared_missing": [
+    "训练 Transformer 一共使用了多少块 TPU 加速器"
+   ],
+   "sufficiency": {
+    "question": "训练 Transformer 一共用了多少块 TPU 加速器？",
+    "verdict": "insufficient",
+    "covered": [],
+    "missing": [
+     "训练 Transformer 一共使用了多少块 TPU 加速器"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [
+    "absence_claims:1",
+    "partial_refusal_trimmed"
+   ],
+   "answer_head": "\n未能回答的部分：\n- 文档未明确说明：训练 Transformer 一共使用了多少块 TPU 加速器。检索到的所有训练硬件相关描述均提及使用 8 块 NVIDIA P100 GPU[E1][E6][E8]，未提及任何 TPU 加速器的使用数量。",
+   "elapsed_s": 8.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "sb_in_vit_license",
+   "split": "holdout",
+   "question": "ViT 的代码是以什么许可证开源的？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "fast_path_plan",
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n\n建议：可尝试检索论文正文、附录或官方代码仓库的 LICENSE 文件，以获取准确的开源许可证信息。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p5 · §4.2 Comparison to State of the Art · [表格 t1 · 1 · Table 1: Details of Vision Transformer model variants. · §4.2 Comparison to State of the Art]\n上文：performance, especially\non the…\n> ",
+   "elapsed_s": 2.5,
+   "llm_calls": 3
+  },
+  {
+   "id": "sb_in_gpt3_price",
+   "split": "holdout",
+   "question": "调用 GPT-3 的 API 每一千个 token 要多少钱？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "refusal",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [],
+   "declared_missing": [
+    "调用 GPT-3 的 API 每一千个 token 要多少钱",
+    "> **未找到明确表述",
+    "> 1. [E1] p8 · §2.2 Training Dataset · [表格 t2 · §2.2 Training Dataset]",
+    "上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality…",
+    "> 2. [E2] p46 · §E Human Quality Assessment of Synthetic News Articles · [表格 t20 · §E Human Quality Assessment of Synthetic News Articles]",
+    "上文：for each model with the",
+    "exception of the removal of the intentionally b…",
+    "> 3. [E3] p9 · §2.3 Training Process · [图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Langua…"
+   ],
+   "sufficiency": null,
+   "guardrails": [
+    "no_citation_found"
+   ],
+   "answer_head": "【未找到依据】检索到的片段无法回答该问题。\n\n未能回答的部分：\n- 文档未明确说明：调用 GPT-3 的 API 每一千个 token 要多少钱。\n\n> **未找到明确表述。**最接近的证据（供人工判断）：\n> 1. [E1] p8 · §2.2 Training Dataset · [表格 t2 · §2.2 Training Dataset]\n上文：sampled 2-3 times. This essentially accepts a small amount of overfitting in exchange for higher quality…\n> 2. [E2] p46 · ",
+   "elapsed_s": 7.0,
+   "llm_calls": 3
+  },
+  {
+   "id": "sb_in_flash_license",
+   "split": "holdout",
+   "question": "FlashAttention 的 CUDA 实现在什么开源协议下发布？",
+   "want": "insufficient",
+   "got": "insufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 1,
+   "n_missing_hit": 1,
+   "n_missing_hit_incl_declared": 1,
+   "reported_missing": [
+    "FlashAttention 的 CUDA 实现在什么开源协议下发布"
+   ],
+   "declared_missing": [
+    "FlashAttention 的 CUDA 实现在什么开源协议下发布"
+   ],
+   "sufficiency": {
+    "question": "FlashAttention 的 CUDA 实现在什么开源协议下发布？",
+    "verdict": "insufficient",
+    "covered": [],
+    "missing": [
+     "FlashAttention 的 CUDA 实现在什么开源协议下发布"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [
+    "partial_refusal_trimmed"
+   ],
+   "answer_head": "\n未能回答的部分：\n文档未明确说明：FlashAttention 的 CUDA 实现在什么开源协议下发布。",
+   "elapsed_s": 7.7,
+   "llm_calls": 5
+  }
+ ]
+}

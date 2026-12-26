@@ -108,6 +108,39 @@ def _parse_eid(e: Any) -> int | None:
     return None
 
 
+# 论断句之后、同一句之内的第一个引用标记组（句末引用 [E1][E3] 算一组；跨句的不算）
+_CIT_TAIL = re.compile(r"(?:[^。！？\n.]|\.(?=\S))*?((?:\[E\d+\])+)")
+
+
+_SQUASH = str.maketrans("", "", "$ \t\r")
+
+
+def _citations_after(answer: str, claim_text: str) -> list[int]:
+    """论断句在答案里的出处（P3 修复四轮兜底）：模型没给 evidence_ids 时，用答案自己标的 [E#]。
+
+    2.2.0 起论断拆解按出处各要一句逐字引文，模型偶尔因为「摘不出逐字原文」把整条论断的出处
+    留空（实测集中在公式符号释义这类转述句）——而答案里那句话其实带着 [E#]。这里把论断原文
+    在答案里定位（忽略 $ 与空白；整句找不到再找句尾 10 字），只取**同一句之内**、其后第一个
+    引用标记组的编号；跨句的不算。"""
+    text = str(claim_text or "").strip().rstrip("。.!！?？;；,，")   # 句尾标点不入定位（引用标在标点前）
+    if len(text) < 6:
+        return []
+    pos = answer.find(text)
+    if pos >= 0:
+        end = pos + len(text)
+    else:
+        keep = [i for i, ch in enumerate(answer) if ch not in "$ \t\r"]
+        squashed, t_sq = answer.translate(_SQUASH), text.translate(_SQUASH)
+        at, n = squashed.find(t_sq), len(t_sq)      # 整句找不到再找句尾 10 字
+        if at < 0 and n >= 10:
+            at, n = squashed.find(t_sq[-10:]), 10
+        if at < 0:
+            return []
+        end = keep[at + n - 1] + 1
+    m = _CIT_TAIL.match(answer, end)
+    return [int(n) for n in re.findall(r"\[E(\d+)\]", m.group(1))] if m else []
+
+
 def llm_claims(answer: str, hits: list[dict]) -> tuple[list[dict], dict[int, dict]]:
     """ClaimTrace：一次结构化调用把答案拆成原子论断（经 Pydantic 校验 + 修复重试）。
 
@@ -129,15 +162,30 @@ def llm_claims(answer: str, hits: list[dict]) -> tuple[list[dict], dict[int, dic
             continue
         # schema 已把 evidence_ids 宽松矫正为 int 列表；此处只按证据包过滤
         eids = [n for n in c.get("evidence_ids") or [] if n in eid_map]
+        backfilled = False
+        if not eids:      # 模型没给（或全给了无效编号）：答案里这句话自带的 [E#] 就是他标的出处
+            eids = [n for n in _citations_after(answer, c["text"]) if n in eid_map]
+            backfilled = bool(eids)
+        # P3 修复四轮：每个出处取**它自己**的逐字引文（quotes[E#]）。模型只给了单条
+        # quote 时沿用旧行为（复制到每个出处），交给 L2 本地对齐与残余重抽兜底。
+        # 键按 evidence_ids 同一套宽容解析收（1 / "2" / "E2"）——不依赖上游是否已过 schema。
+        qmap: dict[int, str] = {}
+        for key, val in (c.get("quotes") or {}).items():
+            n = _parse_eid(key)
+            if n is not None and str(val or "").strip():
+                qmap[n] = str(val).strip()
+        base_quote = str(c.get("quote") or "")
         support = []
         for e in dict.fromkeys(eids):
             h = eid_map[e]
             support.append({"eid": f"E{e}", "page": h["page"] + 1,
                             "section_path": h["section_path"], "chunk_id": h["chunk_id"],
-                            "quote": str(c.get("quote") or "")})
-        out.append({"text": c["text"],
-                    "status": "supported" if support else "unsupported",
-                    "support": support})
+                            "quote": qmap.get(e) or base_quote})
+        claim = {"text": c["text"], "status": "supported" if support else "unsupported",
+                 "support": support}
+        if backfilled:
+            claim["evidence_backfilled"] = True   # 引文为空，L2 必然走残余重抽取句
+        out.append(claim)
     return out, eid_map
 
 

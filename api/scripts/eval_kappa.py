@@ -14,6 +14,7 @@ kappa_report.json 字段：label_source、annotators、n、judge_model、prompt_
 各组 κ/CI/混淆矩阵、activation 建议（判卷器是否可进门禁）。
 
 用法：cd api && uv run python scripts/eval_kappa.py [--calib ../docs/acceptance/eval-calibration]
+        [--write-activation] [--write-sheet]
 """
 from __future__ import annotations
 
@@ -196,9 +197,47 @@ def kappa_report(pairs: list[tuple[str, str]], positive: set[str], meta: dict) -
             "confusion": confusion(pairs)}
 
 
+def write_labeling_sheet(calib: Path) -> Path:
+    """人工标注用并排表：items.csv（盲标：题目 / 论断或回答 / 证据）+ labels.csv 里已填的列。
+
+    可选标签按类型给出——论断：supported / partial / unsupported；回答：correct / partial /
+    incorrect。items.csv 不含管线结论（key.json 单独存），标注时不要看 key.json。"""
+    labels: dict[str, dict] = {}
+    with (calib / "labels.csv").open(encoding="utf-8-sig") as f:
+        labels = {row["id"]: row for row in csv.DictReader(f)}
+    dest = calib / "labeling_sheet.csv"
+    n = 0
+    with (calib / "items.csv").open(encoding="utf-8-sig") as fin, \
+            dest.open("w", encoding="utf-8-sig", newline="") as fout:
+        rows = csv.DictReader(fin)
+        cols = ["id", "type", "question", "text", "evidence", "label_options",
+                "human_label", "notes", "annotator", "annotated_at", "label_source"]
+        w = csv.DictWriter(fout, fieldnames=cols)
+        w.writeheader()
+        for row in rows:
+            lab = labels.get(row["id"], {})
+            w.writerow({"id": row["id"], "type": row["type"], "question": row.get("question", ""),
+                        "text": row.get("text", ""), "evidence": row.get("evidence", ""),
+                        "label_options": ("supported / partial / unsupported" if row["type"] == "claim"
+                                          else "correct / partial / incorrect"),
+                        "human_label": lab.get("human_label", ""), "notes": lab.get("notes", ""),
+                        "annotator": lab.get("annotator", ""),
+                        "annotated_at": lab.get("annotated_at", ""),
+                        "label_source": lab.get("label_source", "")})
+            n += 1
+    print(f"已写出 {dest}（{n} 条）")
+    return dest
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="κ 校准报告")
     ap.add_argument("--calib", default=str(ROOT / "docs" / "acceptance" / "eval-calibration"))
+    ap.add_argument("--write-activation", action="store_true",
+                    help="把 activation 结论落盘为 activation.json——eval_gold._judge_gates_activated "
+                         "读它决定判卷器是否进门禁。只在该文件里如实写本次判定，不手改 JSON")
+    ap.add_argument("--write-sheet", action="store_true",
+                    help="另出一份人工标注用 labeling_sheet.csv（题目 / 论断 / 证据 / 可选标签并排；"
+                         "labels.csv 的列原样保留，人工填 human_label 即可）")
     args = ap.parse_args()
     calib = Path(args.calib)
 
@@ -315,6 +354,17 @@ def main() -> int:
     }
     dest = calib / "kappa_report.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.write_activation:
+        act = {"time": out["time"], "judge_in_gates": activation["judge_in_gates"],
+               "reason": activation["reason"], "kappa_claim_judge_vs_labels": kj, "ci95": ci,
+               "line": "κ(判卷,人工) ≥0.60 且 95%CI 下界 ≥0.40 且人工标注 ≥20 条",
+               "n_human": meta["n_human"], "label_source": meta["label_source"],
+               "annotators": meta["annotators"], "degenerate": degenerate}
+        (calib / "activation.json").write_text(
+            json.dumps(act, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"已写出 {calib / 'activation.json'}（judge_in_gates={act['judge_in_gates']}）")
+    if args.write_sheet:
+        write_labeling_sheet(calib)
     print(f"label_source={meta['label_source']} · annotators={meta['annotators']} · n={len(rows)}")
     print(f"[论断] κ(管线,标注)={rep_claim_pipe.get('kappa_3class')} "
           f"CI={rep_claim_pipe.get('ci95_3class')}")

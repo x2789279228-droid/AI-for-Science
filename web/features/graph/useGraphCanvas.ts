@@ -158,7 +158,7 @@ export function useGraphCanvas(
         nodes: graph2d.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
         edges: graph2d.edges.map((e, i) => ({
           id: `e${i}`, source: e.source, target: e.target,
-          data: { weight: e.weight, examples: e.examples },
+          data: { weight: e.weight, examples: e.examples, relation: e.relation, conflict: e.conflict },
         })),
       },
       node: {
@@ -197,7 +197,11 @@ export function useGraphCanvas(
       edge: {
         style: {
           stroke: (d) => {
-            const w = (d as { data?: { weight?: number } }).data?.weight ?? 0;
+            const dd = (d as { data?: { weight?: number; relation?: string; conflict?: boolean } }).data ?? {};
+            // 论断图（claims 投影）：冲突面里的边（contradicts）走警示色；引用图 / 实体图不带
+            // relation / conflict 字段，照旧按边权三档取色，行为不变。
+            if (dd.conflict || dd.relation === "contradicts") return pal.cornerBadge;
+            const w = dd.weight ?? 0;
             return w >= 1.0 ? pal.edgeStrong : w > 0 ? pal.edgeMid : pal.edgeWeak;
           },
           lineWidth: (d) => {
@@ -220,7 +224,7 @@ export function useGraphCanvas(
           nodes: graph2d.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
           edges: graph2d.edges.map((e, i) => ({
             id: `e${i}`, source: e.source, target: e.target,
-            data: { weight: e.weight, examples: e.examples },
+            data: { weight: e.weight, examples: e.examples, relation: e.relation, conflict: e.conflict },
           })),
         },
         node: {
@@ -269,7 +273,7 @@ export function useGraphCanvas(
           nodes: graph2d.nodes.map((n) => ({ id: n.paper_id, data: { ...n } })),
           edges: graph2d.edges.map((e, i) => ({
             id: `e${i}`, source: e.source, target: e.target,
-            data: { weight: e.weight, examples: e.examples },
+            data: { weight: e.weight, examples: e.examples, relation: e.relation, conflict: e.conflict },
           })),
         },
         node: {

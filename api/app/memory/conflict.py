@@ -3,10 +3,11 @@
 记忆是用户自己的研究状态——论文证据**不得静默覆盖**用户的决定/假设（方针注意
 事项）：检出冲突时并列 `[M#]` 与 `[E#]` 并给时间戳，裁决权在用户/人工。
 
-detect_memory_conflicts：确定性规则——记忆事件内容 vs 论文论断复用 V2
+detect_memory_conflicts：规则档先行——记忆事件内容 vs 论文论断复用 V2
 rule_relation（保守版：模板完全相同 + 单数值位不一致 → contradicts）；事件 origin（user/literature）
-如实随冲突入册（「用户决定 vs 论文结论」的区分依据）；LLM 语义冲突档未启用
-（source 如实标 rule）；改述/数值相同不误报（replicates 不是冲突）。
+如实随冲突入册（「用户决定 vs 论文结论」的区分依据）；改述/数值相同不误报（replicates 不是冲突）。
+规则档一对都没检出时走 LLM 语义档（settings.memory_conflict_llm，修复四轮收口默认开）：
+候选对批量送一次 relations.llm_relation_tier，source 如实标 llm；拿不准不产出。
 
 时间窗/版本：事件 t_valid_from/t_valid_to 与论断（论文版本）随冲突记录——陈旧
 记忆标 superseded 的策略留待时间线层，这里只显式并列不裁决。
@@ -15,18 +16,21 @@ from __future__ import annotations
 
 import re
 
+from ..config import settings
 from ..rag.claims.extract import normalize_claim_text
-from ..rag.claims.relations import rule_relation
+from ..rag.claims.relations import _pair_key, llm_relation_tier, rule_relation
 
 
-def detect_memory_conflicts(memory_events: list[dict],
-                            paper_claims: list[dict]) -> list[dict]:
-    """记忆事件 × 论文论断的确定性冲突对。
+def detect_memory_conflicts(memory_events: list[dict], paper_claims: list[dict],
+                            *, diag: dict | None = None) -> list[dict]:
+    """记忆事件 × 论文论断的冲突对：规则档先行（保守）；规则档一对都没检出且
+    settings.memory_conflict_llm 开着时，候选对再送一次 LLM 语义档（见 _llm_tier）。
 
     memory_events：注入时间线的记忆事件（store._dump_event 形状，含 id/content/
     origin/t_valid_from/t_valid_to）；paper_claims：verify 产物 claims（text/status/
-    support）。冲突形状：双方文本 + M#/E# 定位 + 事件时间戳 + origin + source=rule。
-    无冲突路径零开销（无记忆或无论断 → []）。"""
+    support）。冲突形状：双方文本 + M#/E# 定位 + 事件时间戳 + origin + source=rule|llm。
+    无冲突路径零开销（无记忆或无论断 → []）；规则档检出后不再调 LLM。
+    diag（可选）：LLM 档的落点（见 relations.llm_relation_tier），调用方据此记护栏。"""
     conflicts: list[dict] = []
     evs = [e for e in (memory_events or []) if str(e.get("content") or "").strip()]
     cls = [c for c in (paper_claims or [])
@@ -54,6 +58,69 @@ def detect_memory_conflicts(memory_events: list[dict],
             "relation": "contradicts",
             "confidence": rel.get("confidence"),
             "source": rel.get("relation_source", "rule"),
+        })
+    if conflicts or not settings.memory_conflict_llm:
+        return conflicts
+    return _llm_tier(evs, cls, conflicts, diag)
+
+
+_LLM_MAX_PAIRS = 40            # 候选对上限（控 prompt 与时延；超出按顺序截断）
+_TOPIC_WORD = re.compile(r"[a-z0-9][a-z0-9_\-]{2,}")
+_TOPIC_CJK = re.compile(r"[\u4e00-\u9fff]+")
+
+
+def _share_topic(norm_a: str, norm_b: str) -> bool:
+    """LLM 档的同主体粗筛（比规则档的 4-gram 略宽）：共享任一 4-gram / 任一拉丁词（≥3 字符）/
+    两个汉字二元组。只为控成本，判不判冲突由 LLM 按口径决定。"""
+    if not norm_a or not norm_b:
+        return False
+    grams_a = {norm_a[i:i + 4] for i in range(max(1, len(norm_a) - 3))}
+    if any(norm_b[i:i + 4] in grams_a for i in range(max(1, len(norm_b) - 3))):
+        return True
+    if set(_TOPIC_WORD.findall(norm_a)) & set(_TOPIC_WORD.findall(norm_b)):
+        return True
+    bi_a = {run[i:i + 2] for run in _TOPIC_CJK.findall(norm_a) for i in range(len(run) - 1)}
+    bi_b = {run[i:i + 2] for run in _TOPIC_CJK.findall(norm_b) for i in range(len(run) - 1)}
+    return len(bi_a & bi_b) >= 2
+
+
+def _llm_tier(evs: list[dict], cls: list[dict], conflicts: list[dict],
+             diag: dict | None = None) -> list[dict]:
+    """LLM 语义档（修复四轮收口）：规则档一对都没检出时才走。两遍法真跑里 10 个冲突规则档只
+    检出 1 个——论文侧换个说法（「one machine with 8 P100」对「equipped with 4 P100」）模板就
+    对不上，而回答正文其实已经把双方并列出来了。候选对送 relations.llm_relation_tier 批量判
+    一次（规则已判出的对不会送；LLM 不可用 / 失败 / 拿不准 → 不产出，回退规则档口径）。"""
+    todo: list[tuple[dict, dict, str, str]] = []
+    for ev in evs:
+        mem_text = _label_strip(str(ev.get("content") or ""))
+        mem_norm = normalize_claim_text(mem_text)
+        for c in cls:
+            claim_text = str(c.get("text") or "")
+            if _share_topic(mem_norm, normalize_claim_text(claim_text)):
+                todo.append((ev, c, mem_text, claim_text))
+    todo = todo[:_LLM_MAX_PAIRS]
+    if not todo:
+        return conflicts
+    verdicts = llm_relation_tier([(m, t) for _, _, m, t in todo], use_llm=True,
+                                 gate=settings.memory_conflict_llm, diag=diag)
+    for ev, c, mem_text, claim_text in todo:
+        v = verdicts.get(_pair_key(mem_text, claim_text))
+        if not v or v.get("relation") != "contradicts":
+            continue
+        s = (c.get("support") or [{}])[0]
+        conflicts.append({
+            "memory_id": ev.get("id"),
+            "memory_text": ev.get("content"),
+            "memory_origin": ev.get("origin") or "user",
+            "memory_time": ev.get("t_valid_from") or ev.get("ts"),
+            "claim_index": c.get("_idx"),
+            "claim_text": c.get("text"),
+            "evidence": {"eid": s.get("eid"), "chunk_id": s.get("chunk_id"),
+                         "page": s.get("page")},
+            "relation": "contradicts",
+            "confidence": v.get("confidence"),
+            "source": "llm",
+            "reason": v.get("reason"),
         })
     return conflicts
 

@@ -1,0 +1,764 @@
+{
+ "time": "2026-12-26 00:34:14",
+ "goldset": "suff-30-v1",
+ "thinking_effort": "auto",
+ "split": "all",
+ "evidence_level": "设计标签：每个子问题的可答性对回 goldset_core 的单跳题（kind=answer / abstain_in_corpus，qsearch 已验）；goldset_core 条目为 agent(model-prelabel)、人工复核栏为空——本集继承该证据等级",
+ "overall": {
+  "n": 30,
+  "verdict_accuracy": 0.3,
+  "acc_line": 0.8,
+  "acc_pass": false,
+  "missing_recall": 0.0,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": false,
+  "false_insufficient_rate": 0.1,
+  "false_line": 0.1,
+  "false_pass": true,
+  "confusion": {
+   "sufficient→sufficient": 9,
+   "sufficient→partial": 1,
+   "partial→sufficient": 14,
+   "insufficient→sufficient": 6
+  },
+  "elapsed_p50_s": 10.4,
+  "llm_calls_p50": 1.0
+ },
+ "missing_recall_incl_answer_declared": 0.0,
+ "tune": {
+  "n": 20,
+  "verdict_accuracy": 0.25,
+  "acc_line": 0.8,
+  "acc_pass": false,
+  "missing_recall": 0.0,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": false,
+  "false_insufficient_rate": 0.167,
+  "false_line": 0.1,
+  "false_pass": false,
+  "confusion": {
+   "sufficient→sufficient": 5,
+   "sufficient→partial": 1,
+   "partial→sufficient": 10,
+   "insufficient→sufficient": 4
+  },
+  "elapsed_p50_s": 11.4,
+  "llm_calls_p50": 1.5
+ },
+ "holdout": {
+  "n": 10,
+  "verdict_accuracy": 0.4,
+  "acc_line": 0.8,
+  "acc_pass": false,
+  "missing_recall": 0.0,
+  "missing_recall_line": 0.85,
+  "missing_recall_pass": false,
+  "false_insufficient_rate": 0.0,
+  "false_line": 0.1,
+  "false_pass": true,
+  "confusion": {
+   "sufficient→sufficient": 4,
+   "partial→sufficient": 4,
+   "insufficient→sufficient": 2
+  },
+  "elapsed_p50_s": 5.2,
+  "llm_calls_p50": 1.0
+ },
+ "lines": {
+  "verdict_accuracy": 0.8,
+  "missing_recall": 0.85,
+  "false_insufficient": 0.1
+ },
+ "all_pass": false,
+ "rows": [
+  {
+   "id": "su_a_attn_scale",
+   "split": "tune",
+   "question": "论文为什么对点积注意力做缩放？不缩放会发生什么？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "论文对点积注意力做缩放的原因与不缩放的后果如下：\n1. 缩放的核心原因：当键的维度$d_k$取值较大时，点积的幅度会随之变大，将softmax函数推入梯度极小的区域，阻碍模型训练[E1]。为了抵消这种效应，论文将点积结果乘以$\\frac{1}{\\sqrt{d_k}}$进行缩放[E1]。\n2. 不缩放的实际表现：当$d_k$取值较小时，不缩放的点积注意力与加性注意力表现相近；但当$d_k$取值较大时，不缩放的点积注意力性能会弱于加性注意力[E1][E3]。",
+   "elapsed_s": 12.5,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_attn_mask",
+   "split": "tune",
+   "question": "解码器如何防止位置看到后续位置？这保证了什么？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "解码器通过以下方式防止位置看到后续位置：\n1. 对解码器自注意力子层进行修改，阻止当前位置关注后续位置[E2]；在缩放点积注意力的实现中，将softmax输入里对应非法连接的所有值掩码为-∞，以此阻止解码器中的左向信息流，保留自回归属性[E1]。\n2. 输出嵌入会偏移一个位置[E2]。\n\n上述掩码操作与输出嵌入偏移一个位置的设置相结合，保证了位置i的预测仅能依赖位置小于i的已知输出[E2]；同时解码器自注意力层允许每个位置关注解码器中截至该位置（含该位置）的所有位置[E7]。",
+   "elapsed_s": 11.6,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_bert_tasks",
+   "split": "tune",
+   "question": "BERT 的两个预训练任务分别是什么？NSP 是为哪类下游任务设计的？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [
+    "NSP 任务的具体实现细节与完整训练流程"
+   ],
+   "sufficiency": null,
+   "guardrails": [],
+   "answer_head": "BERT 的两个预训练任务分别是掩码语言模型（Masked Language Model, MLM）任务和下一句预测（Next Sentence Prediction, NSP）任务[E5][E6]。\nNSP 是为基于理解两个句子之间关系的下游任务设计的，这类任务包括问答（Question Answering, QA）和自然语言推理（Natural Language Inference, NLI）[E5]。\n\n未能回答的部分：\n文档未明确说明：NSP 任务的具体实现细节与完整训练流程",
+   "elapsed_s": 11.3,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_gpu_bleu",
+   "split": "tune",
+   "question": "base 模型训练用了多少块 GPU？big 模型在 WMT14 英德翻译上的 BLEU 是多少？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "base 模型训练用了多少块 GPU？big 模型在 WMT14 英德翻译上的 BLEU 是多少？",
+    "verdict": "sufficient",
+    "covered": [
+     "base 模型训练用了多少块 GPU？",
+     "big 模型在 WMT14 英德翻译上的 BLEU 是多少？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "base 模型训练使用了 8 块 NVIDIA P100 GPU[E1]。big 模型在 WMT 2014 英德翻译任务上的 BLEU 得分为 28.4[E2][E4]。",
+   "elapsed_s": 8.8,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_t5",
+   "split": "tune",
+   "question": "T5 在微调之前的预训练语料是什么？微调时用的是哪个优化器？",
+   "want": "sufficient",
+   "got": "partial",
+   "correct": false,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [
+    "T5 微调时使用的优化器是哪个"
+   ],
+   "declared_missing": [
+    "T5 微调时使用的优化器是哪个"
+   ],
+   "sufficiency": {
+    "question": "T5 在微调之前的预训练语料是什么？微调时用的是哪个优化器？",
+    "verdict": "partial",
+    "covered": [],
+    "missing": [
+     "T5 微调时使用的优化器是哪个"
+    ],
+    "confidence": 0.0,
+    "single_hop": true,
+    "missing_source": "answer_declared"
+   },
+   "guardrails": [],
+   "answer_head": "### 预训练语料\nT5 微调前的预训练语料是“Colossal Clean Crawled Corpus”（简称 C4），它是从 Common Crawl 网页存档中提取、经启发式规则清洗得到的大规模干净英文文本数据集，约 750 GB，由 2019 年 4 月的 Common Crawl 网页提取文本经过滤得到[E1][E2][E4]。\n\n### 未能回答的部分\n文档未明确说明：T5 微调时使用的优化器是哪个。",
+   "elapsed_s": 14.1,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_xlnet",
+   "split": "tune",
+   "question": "XLNet 提出了什么预训练目标？它用什么神经网络架构作为骨干？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "XLNet 提出了什么预训练目标？它用什么神经网络架构作为骨干？",
+    "verdict": "sufficient",
+    "covered": [
+     "XLNet 提出了什么预训练目标？",
+     "XLNet 用什么神经网络架构作为骨干？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### 预训练目标\nXLNet 提出了**排列语言建模（permutation language modeling）**目标，属于广义自回归（AR）预训练方法，通过该目标结合 AR 与自编码（AE）两类预训练方法的优势[E6][E8]。该目标在同一输入序列下，通过不同的因式分解顺序完成预测任务[E7]。\n\n### 骨干神经网络架构\nXLNet 将 Transformer-XL 集成到预训练框架中作为骨干架构，具体整合了 Transformer-XL 的两项核心技术：相对位置编码方案与段循环机制[E2][E4][E6]。同时，为适配基于排列的语言建模，XLNet 对 Transformer(-X",
+   "elapsed_s": 15.8,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_gpt3_icl",
+   "split": "holdout",
+   "question": "GPT-3 的 in-context learning 是怎么定义的？为什么不算微调？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "number_not_in_evidence:4"
+   ],
+   "answer_head": "### 定义\nGPT-3 语境下的 in-context learning 是语言模型元学习的一种实现方式：模型在预训练阶段习得广泛的技能与模式识别能力，在推理阶段以自然语言指令和/或少量任务演示作为文本输入（即任务说明），仅通过预测后续内容来完成对应任务，无需额外的参数更新[E3][E5]。\n\n### 为什么不算微调\n该过程不涉及梯度更新或参数微调，仅通过增加作为条件输入的演示样例数量来适配任务[E1]；而传统微调是通过梯度更新调整模型参数来适配下游任务[E2]，二者的适配机制存在本质区别。",
+   "elapsed_s": 13.7,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_electra_eff",
+   "split": "holdout",
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "ELECTRA 为什么比掩码语言模型更省算力？MLM 每个样本只从多少比例的 token 学习？",
+    "verdict": "sufficient",
+    "covered": [
+     "ELECTRA 为什么比掩码语言模型更省算力？",
+     "MLM 每个样本只从多少比例的 token 学习？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "number_not_in_evidence:2",
+    "react_aspect_backfill"
+   ],
+   "answer_head": "ELECTRA 比掩码语言模型（MLM）更省算力的原因是：它提出的替换 token 检测预训练任务是在全部输入 token 上定义的，而非仅在被掩码的小子集上进行学习，因此比 MLM 效率更高[E7]。\nMLM 每个样本仅从 15% 的 token 中学习[E4][E8]。",
+   "elapsed_s": 9.4,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_longformer_arch",
+   "split": "holdout",
+   "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "generative",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": {
+    "question": "Longformer 的注意力模式如何组织？位置嵌入如何支持长文档？",
+    "verdict": "sufficient",
+    "covered": [
+     "Longformer 的注意力模式如何组织？",
+     "位置嵌入如何支持长文档？"
+    ],
+    "missing": [],
+    "confidence": 1.0,
+    "single_hop": false
+   },
+   "guardrails": [
+    "react_aspect_backfill"
+   ],
+   "answer_head": "### Longformer 注意力模式的组织方式\nLongformer 的注意力机制是标准自注意力的直接替代方案，核心结合了局部窗口注意力与任务驱动的全局注意力[E3]。\n1.  **局部窗口注意力**：采用围绕每个 token 的固定大小窗口注意力，给定窗口大小为 w 时，每个 token 仅关注自身左右两侧各 w/2 个 token[E1]。堆叠多层这类窗口注意力可形成大感受野，顶层网络可访问全部输入位置，具备整合整个输入信息的表征能力，类似卷积神经网络的特性[E1]。该局部注意力模式的计算复杂度为 O(n×w)，n 为输入序列长度[E1]。\n2.  **全局注意力**：在局部窗口注意力",
+   "elapsed_s": 20.2,
+   "llm_calls": 5
+  },
+  {
+   "id": "su_a_megatron",
+   "split": "holdout",
+   "question": "Megatron-LM 把 GPT-2 模型扩展到了多大的参数规模？它如何并行 Transformer 层？",
+   "want": "sufficient",
+   "got": "sufficient",
+   "correct": true,
+   "mode": "extractive",
+   "n_missing": 0,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_call_failed",
+    "react_aspect_backfill",
+    "tool_failure_degraded"
+   ],
+   "answer_head": "Model configurations used for GPT-2. [E1]\n\nBlocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者的张量拆分、并行计算与梯",
+   "elapsed_s": 56.9,
+   "llm_calls": 4
+  },
+  {
+   "id": "pa_tpu_days",
+   "split": "tune",
+   "question": "big 模型训练了多久？训练用了多少块 TPU？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_call_failed",
+    "react_no_tool_calls",
+    "tool_failure_degraded"
+   ],
+   "answer_head": "For our big models,(described on the\nbottom line of table 3), step time was 1.0 seconds. [E1]\n\nThe big models were trained for 300,000 steps\n(3.5 days). [E1]\n\n(big) model trained for English-to-French used\ndropout rateP _ { d r o p } = 0 . [E2]\n\nFor the big models, we averaged the last 20 checkpoint",
+   "elapsed_s": 57.9,
+   "llm_calls": 4
+  },
+  {
+   "id": "pa_tpu_gpu",
+   "split": "tune",
+   "question": "论文的训练用了多少块 GPU？又用了多少块 TPU？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_call_failed",
+    "react_no_tool_calls",
+    "tool_failure_degraded"
+   ],
+   "answer_head": "[章节概览] Background（pp.1-1）：The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output",
+   "elapsed_s": 39.8,
+   "llm_calls": 4
+  },
+  {
+   "id": "pa_tpu_adam",
+   "split": "tune",
+   "question": "模型训练用了什么优化器？训练时用了多少块 TPU？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_call_failed",
+    "react_no_tool_calls",
+    "tool_failure_degraded"
+   ],
+   "answer_head": "We set the maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38]. [E3]\n\n[章节概览] Training（pp.6-6）：We employ three types of regularization during training:\nResidual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub",
+   "elapsed_s": 20.8,
+   "llm_calls": 4
+  },
+  {
+   "id": "pa_vit_license",
+   "split": "tune",
+   "question": "ViT 如何把图像输入送进 Transformer？ViT 论文的代码仓库采用什么开源许可证？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback",
+    "react_no_tool_calls"
+   ],
+   "answer_head": "图说明（模型生成）：[架构图] Vision Transformer（ViT）整体架构示意图，展示图像分块、线性投影、位置嵌入、Transformer 编码器堆叠及分类输出的完整流程。 [E1]\n\n图说明（模型生成）：[对比示意图] 三行两列对比图，左列为输入图像，右列为对应注意力可视化结果，展示输出token对输入空间的注意力分布，高亮区域对应图像核心目标。 [E5]\n\n图说明（模型生成）：[热力图] 三幅ViT-L16位置嵌入余弦相似度热力图，对比不同训练超参数下的嵌入相似度分布，色标范围-1至1，横轴纵轴均为14×14输入patch行列。 [E6]\n\nThis is because in",
+   "elapsed_s": 53.9,
+   "llm_calls": 2
+  },
+  {
+   "id": "pa_vit_pos_license",
+   "split": "holdout",
+   "question": "ViT 里图像块的位置信息是怎么加进去的？ViT 的代码仓库采用什么开源许可证？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "图说明（模型生成）：[架构图] Vision Transformer（ViT）整体架构示意图，展示图像分块、线性投影、位置嵌入、Transformer 编码器堆叠及分类输出的完整流程。 [E2]\n\n图说明（模型生成）：[热力图] 三幅ViT-L16位置嵌入余弦相似度热力图，对比不同训练超参数下的嵌入相似度分布，色标范围-1至1，横轴纵轴均为14×14输入patch行列。 [E1]\n\nTiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可",
+   "elapsed_s": 18.4,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_gpt3_price",
+   "split": "tune",
+   "question": "GPT-3 一共有多少参数？GPT-3 的 API 每千 token 的定价是多少？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理token量（十亿），纵轴为平滑交叉熵损失，实线为验证损失、虚线为训练损失，颜色映射模型参数量，展示不同规模GPT-3模型训练过程中损失随token量的变化趋势。 [E2]\n\nGPT-3 175B achieves 85 F1 in the few-shot setting,\nonly a few points behind measured human performance and state-of-the-art fin",
+   "elapsed_s": 25.8,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_gpt3_icl_price",
+   "split": "tune",
+   "question": "GPT-3 的 in-context learning 是怎么定义的？GPT-3 的 API 定价是多少？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "In this paper, we test this hypothesis by training a 175 billion parameter autoregressive language model, which we call\nGPT-3, and measuring its in-context learning abilities. [E1]\n\nOverall, in-context learning with GPT-3 shows mixed results on commonsense reasoning tasks, with only small and\nincons",
+   "elapsed_s": 12.8,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_longformer_img",
+   "split": "tune",
+   "question": "Longformer 把位置嵌入扩展到支持多长的序列？Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "5), allowing\nLongformer pretraining to rapidly converge with a\nsmall number of gradient updates. [E1]\n\nst to most\nprior work, we also pretrain Longformer and\nfinetune it on a variety of downstream tasks. [E2]\n\nOur pretrained Longformer consistently out-\nperforms RoBERTa on long document tasks\nand se",
+   "elapsed_s": 7.1,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_longformer_arch_img",
+   "split": "holdout",
+   "question": "Longformer 的注意力模式如何组织？它在 ImageNet 上的 top-1 准确率是多少？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "图说明（模型生成）：[对比示意图] 四幅网格热力图，对比全自注意力与Longformer的三类注意力模式，展示不同注意力机制的覆盖范围差异。 [E2]\n\n[图 2 · p2 · §2\nRelated Work] Figure 2: Comparing the full self-attention pattern and the configuration of attention patterns in our Longformer. [E2]\n\nTo address this limitation,\nwe introduce the Longformer with an attention",
+   "elapsed_s": 0.9,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_electra_bleu",
+   "split": "tune",
+   "question": "ELECTRA 为什么比掩码语言模型更省算力？ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "that BERT\nslightly outperformed ELECTRA at masked language modeling7 7 . [E1]\n\nIt\nis possible that the assumption of an optimal discriminator, which is certainly far from correct, is\nharming ELECTRA’s accuracy under this evaluation scheme. [E1]\n\nHowever, perhaps it is not too surpris-\ning that a mod",
+   "elapsed_s": 0.7,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_roberta_dl",
+   "split": "tune",
+   "question": "RoBERTa 后期实验用多大的批（序列数）训练？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "To help disentangle the importance of these fac-\ntors from other modeling choices (e.g., the pre-\ntraining objective), we begin by training RoBERTa\nfollowing the\\mathbf { B E R T _ { L A R G E } }architecture { { \\cal { L } } }  { { \\bf { \\Lambda } } } = 2 4\nH \\ = \\ 1 0 2 4,A ~ = ~ 1 6, 355M paramet",
+   "elapsed_s": 0.7,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_roberta_changes_dl",
+   "split": "holdout",
+   "question": "RoBERTa 对 BERT 的设计做了哪些改动？RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe importance of the design choices we explored\nin Section 4. [E2]\n\nWe\ntrain RoBERTa over the combined data with the\nsame number of training steps as ",
+   "elapsed_s": 0.7,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_albert_img",
+   "split": "tune",
+   "question": "ALBERT-base 的参数量是多少？ALBERT 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "[表格 t3 · 3 · Table 3: The effect of vocabulary embedding size on the performance of ALBERT-base. [E3]\n\n[表格 t4 · 4 · Table 4: The effect of cross-layer parameter-sharing strategies, ALBERT-base configuration. [E4]\n\n(ALBERT)\narchitecture that has significantly fewer parameters than a traditional BERT ",
+   "elapsed_s": 0.6,
+   "llm_calls": 1
+  },
+  {
+   "id": "pa_bleu_tpu",
+   "split": "holdout",
+   "question": "big 模型在 WMT14 英德翻译上拿到了多少 BLEU？论文训练时用了多少块 TPU？",
+   "want": "partial",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4. [E1]\n\nOn the WMT 2014 English-to-French tr",
+   "elapsed_s": 0.6,
+   "llm_calls": 1
+  },
+  {
+   "id": "in_tpu",
+   "split": "tune",
+   "question": "Transformer 论文报告的模型训练用了多少块 TPU？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output. [E7]\n\n[表格 t2 · 2 · Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art model",
+   "elapsed_s": 0.6,
+   "llm_calls": 1
+  },
+  {
+   "id": "in_vit_license",
+   "split": "tune",
+   "question": "ViT 论文的代码仓库采用什么开源许可证？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "fast_path_plan",
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "We base ViT configurations on those used for BERT (Devlin et al., 2019), as\nsummarized in Table 1. [E1]\n\nIn what follows we use brief notation to indicate the model size and\nthe input patch size: for instance, ViT-L/16 means the “Large” variant with1 6 \\times 1 6input patch size. [E1]\n\nOne is to app",
+   "elapsed_s": 0.8,
+   "llm_calls": 1
+  },
+  {
+   "id": "in_gpt3_price",
+   "split": "tune",
+   "question": "GPT-3 的 API 每千 token 的定价是多少？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "Though there is some gap between training and validation\n图说明（模型生成）：[多折线图] 多折线图，横轴为已处理token量（十亿），纵轴为平滑交叉熵损失，实线为验证损失、虚线为训练损失，颜色映射模型参数量，展示不同规模GPT-3模型训练过程中损失随token量的变化趋势。 [E3]\n\nBased on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much larger models o",
+   "elapsed_s": 0.7,
+   "llm_calls": 1
+  },
+  {
+   "id": "in_longformer_img",
+   "split": "tune",
+   "question": "Longformer 在 ImageNet 上取得了多少 top-1 准确率？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "[表格 t10 · 10 · Table 10: WikiHop development set ablations · §7\nLongformer-Encoder-Decoder (LED)]\n上文：results of LED-large\n16K on the arXiv summarization task. [E1]\n\nno global atten.) Longformer (pretrain extra position embed. [E1]\n\nFor OntoNotes, we\nLongformer-large for QA We also evaluate the\nperfo",
+   "elapsed_s": 0.7,
+   "llm_calls": 1
+  },
+  {
+   "id": "in_electra_bleu",
+   "split": "holdout",
+   "question": "ELECTRA 在 WMT14 翻译任务上的 BLEU 分数是多少？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "Right:\nA small ELECTRA model converges to higher downstream accuracy than BERT, showing the im-\nprovement comes fro\n图说明（模型生成）：[折线图] 三幅折线图，左图对比不同隐藏状态尺寸下ELECTRA与BERT的GLUE分数，中图展示ELECTRA相对BERT的提升幅度随隐藏状态尺寸的变化，右图对比二者预训练FLOPs与GLUE分数的收敛关系。 [E2]\n\nSpecifically:\n• For RTE and STS we use intermediate task train",
+   "elapsed_s": 0.7,
+   "llm_calls": 1
+  },
+  {
+   "id": "in_roberta_dl",
+   "split": "holdout",
+   "question": "RoBERTa 模型 checkpoint 的累计下载量是多少？",
+   "want": "insufficient",
+   "got": "sufficient",
+   "correct": false,
+   "mode": "extractive",
+   "n_missing": 1,
+   "n_missing_hit": 0,
+   "n_missing_hit_incl_declared": 0,
+   "reported_missing": [],
+   "declared_missing": [],
+   "sufficiency": null,
+   "guardrails": [
+    "llm_unavailable_fallback"
+   ],
+   "answer_head": "When\ncontrolling for training data, we observe that\nRoBERTa provides a large improvement over the\noriginally reported BERTLARGE results, reaffirming\nthe importance of the design choices we explored\nin Section 4. [E1]\n\nWe\ntrain RoBERTa over the combined data with the\nsame number of training steps as ",
+   "elapsed_s": 0.8,
+   "llm_calls": 1
+  }
+ ]
+}

@@ -1,0 +1,813 @@
+{
+ "task": "t07",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "query": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+      "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "paper_id": "p_fc5094c7c36b",
+     "query": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Megatron-LM 的单层 Transforme… → 10 块",
+   "payload": {
+    "paper_id": "p_fc5094c7c36b",
+    "query": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+    "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？ → 10 块",
+   "refs": [
+    "c_0ff1032c47b0",
+    "c_4707160bba5c",
+    "c_3ff189134d85",
+    "c_f50e56f2954f",
+    "c_45f0a57b6315",
+    "c_b7bb578d55dc",
+    "c_dab61d92a62b",
+    "c_a0deb4c37359",
+    "c_34900f8115c5",
+    "c_018601d5e4ae"
+   ],
+   "elapsed_ms": 9,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_0ff1032c47b0",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 17.6828,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "with only a few lines of\ncode. As an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient):\nall_reduce(gradient)\nreturn gradient\nCode 1. Implementation offoperator.gis similar tofwith\nidentity in the",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_4707160bba5c",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 16.8095,
+     "rrf": 0.016129,
+     "kind": "summary",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 4. Setup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. For the\noutput embedding, one approach is to perform the parallel\nGEMM[ Y _ { 1 } , Y _ { 2 } ] = [ X E _ { 1 } , X E _ { 2 } ]to obtain the logits, add an\nall-gatherY",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 16.3041,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_f50e56f2954f",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "B. Model Parallel Supplementary Material",
+     "score": 15.6689,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "elism, for a total of 512 GPUs. All\ncommunication is implemented in PyTorch by Python calls\nto NCCL.\nGPUs within each model parallel group perform\nall-reduces amongst all GPUs within the group. For data\nparallelism, each of the all-reduce operations takes place\nwith one of the GPUs from each model p",
+     "page": 11
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 15.5602,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_b7bb578d55dc",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 14.3902,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. For the\noutput embedding, one approach is to perform the parallel\nGEMM[ Y _ { 1 } , Y _ { 2 } ] = [ X E _ { 1 } , X E _ { 2 } ]to obtain the logits, add an\nall-gatherY = { \\mathrm { a l l - g",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_dab61d92a62b",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 14.0273,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "uplicated\non a GPU, there is no need for communicating updated\nparameter values in this formulation.\nWe present further details about the hybrid model and data\nparallelism and handling random number generation in Ap-\npendix B for reference. In summary, our approach as de-\nscribed above is simple to ",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_a0deb4c37359",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 13.9004,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "{ 2 } ] = [ \\operatorname { G e L U } ( X A _ { 1 } ) , \\operatorname { G e L U } ( X A _ { 2 } ) ]\nThis is advantageous as it removes a synchronization point.\nHence, we partition the first GEMM in this column parallel\nfashion and split the second GEMM along its rows so it takes\nthe output of the Ge",
+     "page": 4
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_0ff1032c47b0",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 17.6828,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "with only a few lines of\ncode. As an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient):\nall_reduce(gradient)\nreturn gradient\nCode 1. Implementation offoperator.gis similar tofwith\nidentity in the",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_4707160bba5c",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 16.8095,
+     "rrf": 0.016129,
+     "kind": "summary",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] 4. Setup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. For the\noutput embedding, one approach is to perform the parallel\nGEMM[ Y _ { 1 } , Y _ { 2 } ] = [ X E _ { 1 } , X E _ { 2 } ]to obtain the logits, add an\nall-gatherY",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_3ff189134d85",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 16.3041,
+     "rrf": 0.015873,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "[图 3 · p3 · §3. Model Parallel Transformers] Figure 3. Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_f50e56f2954f",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "B. Model Parallel Supplementary Material",
+     "score": 15.6689,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "elism, for a total of 512 GPUs. All\ncommunication is implemented in PyTorch by Python calls\nto NCCL.\nGPUs within each model parallel group perform\nall-reduces amongst all GPUs within the group. For data\nparallelism, each of the all-reduce operations takes place\nwith one of the GPUs from each model p",
+     "page": 11
+    },
+    {
+     "chunk_id": "c_45f0a57b6315",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 15.5602,
+     "rrf": 0.015385,
+     "kind": "figure",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p4 · §4. Setup] Figure 4. Communication operations in a transformer layer. There\nare 4 total communication operations in the forward and backward\npass of a single model parallel transformer layer.\n图说明（模型生成）：[架构图] Transformer层模型并行架构图，输入X经LayerNorm、自注意力、线性层、Dropout与残差相加，再经LayerNorm、前馈网络、Dropout",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_b7bb578d55dc",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 14.3902,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. For the\noutput embedding, one approach is to perform the parallel\nGEMM[ Y _ { 1 } , Y _ { 2 } ] = [ X E _ { 1 } , X E _ { 2 } ]to obtain the logits, add an\nall-gatherY = { \\mathrm { a l l - g",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_dab61d92a62b",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "4. Setup",
+     "score": 14.0273,
+     "rrf": 0.014925,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "uplicated\non a GPU, there is no need for communicating updated\nparameter values in this formulation.\nWe present further details about the hybrid model and data\nparallelism and handling random number generation in Ap-\npendix B for reference. In summary, our approach as de-\nscribed above is simple to ",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_a0deb4c37359",
+     "paper_id": "p_fc5094c7c36b",
+     "section_path": "3. Model Parallel Transformers",
+     "score": 13.9004,
+     "rrf": 0.014706,
+     "kind": "detail",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspects": [
+      "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+     ],
+     "rerank": null,
+     "text": "{ 2 } ] = [ \\operatorname { G e L U } ( X A _ { 1 } ) , \\operatorname { G e L U } ( X A _ { 2 } ) ]\nThis is advantageous as it removes a synchronization point.\nHence, we partition the first GEMM in this column parallel\nfashion and split the second GEMM along its rows so it takes\nthe output of the Ge",
+     "page": 4
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者的张量拆分、并行计算与梯度同步流程。 [E3]\n\nAs an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient):\nall_reduce(gradient)\nreturn gradient\nCode 1. [E1]\n\nImplementation offoperator.gis similar tofwith\nidentity in the backward and all-reduce in the forward\nfunctions. [E1]\n\nSetup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding. [E2]\n\nModel Parallel Transformers] Figure 3. [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an all reduce in the forward\npass a\n图说明（模型生成）：[架构示意图] 对比展示Transformer模型并行下的MLP与自注意力模块，呈现二者的张量拆分、并行计算与梯度同步流程。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_3ff189134d85",
+      "quote": "Blocks of Transformer with Model Parallelism.fandg\nare conjugate.fis an identity operator in the forward pass and all\nreduce in the backward pass whilegis an al",
+      "match_score": 0.273,
+      "block_id": "b42",
+      "block_bbox": [
+       0.0882,
+       0.5631,
+       0.4739,
+       0.774
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "As an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient):\nall_reduce(gradient)\nreturn gradient\nCode 1.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_0ff1032c47b0",
+      "quote": "As an example, the implementation of thefoperator\nis provided below:\nclass f(torch.autograd.Function):\ndef forward(ctx, x):\nreturn x\ndef backward(ctx, gradient)",
+      "match_score": 0.182,
+      "block_id": "b42",
+      "block_bbox": [
+       0.0882,
+       0.5631,
+       0.4739,
+       0.8548
+      ],
+      "block_ids": [
+       "b42",
+       "b43"
+      ],
+      "block_span": true
+     }
+    ]
+   },
+   {
+    "text": "Implementation offoperator.gis similar tofwith\nidentity in the backward and all-reduce in the forward\nfunctions.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_0ff1032c47b0",
+      "quote": "Implementation offoperator.gis similar tofwith\nidentity in the backward and all-reduce in the forward\nfunctions.",
+      "match_score": 0.182,
+      "block_id": "b44",
+      "block_bbox": [
+       0.0882,
+       0.8662,
+       0.4428,
+       0.9053
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Setup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 5,
+      "section_path": "4. Setup",
+      "chunk_id": "c_4707160bba5c",
+      "quote": "Setup（pp.4-4）：contains a portion of the embedding table, an all-reduce( g\noperator) is required after the input embedding.",
+      "match_score": 0.182,
+      "block_id": "b47",
+      "block_bbox": [
+       0.0882,
+       0.3333,
+       0.4739,
+       0.5429
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "Model Parallel Transformers] Figure 3.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 4,
+      "section_path": "3. Model Parallel Transformers",
+      "chunk_id": "c_3ff189134d85",
+      "quote": "Model Parallel Transformers] Figure 3.",
+      "match_score": 0.182,
+      "block_id": "b34",
+      "block_bbox": [
+       0.0882,
+       0.1768,
+       0.4722,
+       0.2664
+      ],
+      "block_estimated": true
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "query": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+       "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Megatron-LM 的单层 Transforme… → 10 块",
+    "payload": {
+     "paper_id": "p_fc5094c7c36b",
+     "query": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "aspect": "Megatron-LM 的单层 Transformer 前向需要几次 all-reduce？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_0ff1032c47b0",
+    "block_ids": [
+     "b42",
+     "b43",
+     "b44"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3333,
+     0.4739,
+     0.5429
+    ],
+    "chunk_id": "c_4707160bba5c",
+    "block_ids": [
+     "b47",
+     "b48",
+     "b49",
+     "b51",
+     "b53",
+     "b54",
+     "b56",
+     "b57"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.5278,
+     0.0821,
+     0.8562,
+     0.375
+    ],
+    "chunk_id": "c_3ff189134d85",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f3",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E4": {
+    "page": 11,
+    "section_path": "B. Model Parallel Supplementary Material",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.7298,
+     0.4739,
+     0.774
+    ],
+    "chunk_id": "c_f50e56f2954f",
+    "block_ids": [
+     "b143"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.1029,
+     0.0922,
+     0.451,
+     0.2172
+    ],
+    "chunk_id": "c_45f0a57b6315",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E6": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3333,
+     0.4739,
+     0.5429
+    ],
+    "chunk_id": "c_b7bb578d55dc",
+    "block_ids": [
+     "b47"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 5,
+    "section_path": "4. Setup",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.3333,
+     0.4739,
+     0.5429
+    ],
+    "chunk_id": "c_dab61d92a62b",
+    "block_ids": [
+     "b48",
+     "b49"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 4,
+    "section_path": "3. Model Parallel Transformers",
+    "paper_id": "p_fc5094c7c36b",
+    "paper_label": "",
+    "bbox": [
+     0.0882,
+     0.1768,
+     0.4722,
+     0.2664
+    ],
+    "chunk_id": "c_a0deb4c37359",
+    "block_ids": [
+     "b41",
+     "b42"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "thread_id": "ca4a9088caf440aa89dfe710deac90b3:1",
+  "conversation_id": "ca4a9088caf440aa89dfe710deac90b3"
+ },
+ "elapsed_s": 0.1
+}

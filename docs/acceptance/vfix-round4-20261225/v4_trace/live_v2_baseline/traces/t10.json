@@ -1,0 +1,3995 @@
+{
+ "task": "t10",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_cc0c091c450b",
+      "query": "ALBERT 通过什么方式减少参数量？",
+      "aspect": "ALBERT 通过什么方式减少参数量？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "ALBERT 通过什么方式减少参数量？",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "paper_id": "p_cc0c091c450b",
+     "query": "ALBERT 通过什么方式减少参数量？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_cc0c091c450b",
+    "query": "ALBERT 通过什么方式减少参数量？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "ALBERT 通过什么方式减少参数量？ → 10 块",
+   "payload": {
+    "paper_id": "p_cc0c091c450b",
+    "query": "ALBERT 通过什么方式减少参数量？",
+    "aspect": "ALBERT 通过什么方式减少参数量？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "ALBERT 通过什么方式减少参数量？ → 10 块",
+   "refs": [
+    "c_41e437d99955",
+    "c_553ee75829e1",
+    "c_81e57d595abf",
+    "c_9380d0b38318",
+    "c_692c3d6b5c55",
+    "c_699531e57178",
+    "c_5c0c50d033b5",
+    "c_d10a99ccce8d",
+    "c_dbea3fde4b41",
+    "c_a3af7c643bff"
+   ],
+   "elapsed_ms": 9,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 608
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_81e57d595abf",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 9.3,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9996,
+     "text": "(ALBERT)\narchitecture that has significantly fewer parameters than a traditional BERT architecture.\nALBERT incorporates two parameter reduction techniques that lift the major obstacles in scaling\npre-trained models. The first one is a factorized embedding parameterization. By decomposing\nthe large v",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_699531e57178",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3 The Elements of ALBERT",
+     "score": 0.5757,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9996,
+     "text": "ult in a model with billions of parameters, most of which are only updated\nsparsely during training.\nTherefore, for ALBERT we use a factorization of the embedding parameters, decomposing them\ninto two smaller matrices. Instead of projecting the one-hot vectors directly into the hidden space of\nsizeH",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_9380d0b38318",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3 The Elements of ALBERT",
+     "score": 9.8248,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9909,
+     "text": "e (Grave\net al. (2017); Baevski & Auli (2018); Dai et al. (2019) ) for different words is important.\nCross-layer parameter sharing. For ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency. There are multiple ways to share parameters, e.g., only\nsharing f",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_a3af7c643bff",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 0.5385,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9841,
+     "text": "o BERT-large has1 8 \\mathrm { x }fewer parameters and can be trained about1 . 7 \\mathrm { x }faster.\nThe parameter reduction techniques also act as a form of regularization that stabilizes the training\nand helps with generalization.\nTo further improve the performance of ALBERT, we also introduce a s",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_dbea3fde4b41",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 0.5537,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9737,
+     "text": ".,\n2018; Shoeybi et al., 2019) and clever memory management (Chen et al., 2016; Gomez et al., 2017).\nThese solutions address the memory limitation problem, but not the communication overhead. In\nthis paper, we address all of the aforementioned problems, by designing A Lite BERT (ALBERT)\narchitecture",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_692c3d6b5c55",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3.2 Model setup",
+     "score": 9.5004,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.4734,
+     "text": "twork (with the same configuration) obtains similar results but is computation-\nally more expensive.\nThis improvement in parameter efficiency is the most important advantage of ALBERT’s design\nchoices. Before we can quantify this advantage, we need to introduce our experimental setup in\nmore detail.",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_41e437d99955",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4.5 Cross-layer parameter sharing",
+     "score": 11.7573,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.4037,
+     "text": "[表格 t2 · 2 · Table 2: Dev set results for models pretrained over BOOKCORPUS and Wikipedia for1 2 5 \\mathrm { k }steps.\nHere and everywhere else, the Avg column is computed by averaging the scores of the downstream · §4.5 Cross-layer parameter sharing]\n上文：p sizeMalso dramatically increase the number ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_553ee75829e1",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "A Appendix",
+     "score": 11.2734,
+     "rrf": 0.016129,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.2743,
+     "text": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations.\n| Number of layers | Parameters | SQuAD1.1 | SQuAD2.0 | MNLI | SST-2 | RACE | Avg |\n|---|---|---|---|---|---|---|---|\n| 1 | 18M | 31.1/22.9 | 50.1/50.1 |",
+     "page": 15
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "通过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "什么"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "减少"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "减少"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分解"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "拆分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "避免"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "词"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "扩大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "显著"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "增加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "跨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共享"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "网络"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "深度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提升"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "而"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "增长"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "默认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "采用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "跨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共享"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "策略"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "减少"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "手段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提升"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排除"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "潜在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "打磨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了解"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "耦"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支持"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "灵活"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "跨"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "层"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共享"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "验证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-large"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相近"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "AL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "/"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "速度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提升"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "约"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "倍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上下文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "每"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "事实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "都"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "x"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排版"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "空格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "导致"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实际"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "倍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "S"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "OP"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提升"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "技术"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "全部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "AL"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "主要"
+  },
+  {
+   "kind": "delta",
+   "text": "通过"
+  },
+  {
+   "kind": "delta",
+   "text": "两种"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "delta",
+   "text": "技术"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "具体"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "如下"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "分解"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "化"
+  },
+  {
+   "kind": "delta",
+   "text": "方案"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "大"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "词"
+  },
+  {
+   "kind": "delta",
+   "text": "表"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "delta",
+   "text": "拆解"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "两个"
+  },
+  {
+   "kind": "delta",
+   "text": "小型"
+  },
+  {
+   "kind": "delta",
+   "text": "矩阵"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "词"
+  },
+  {
+   "kind": "delta",
+   "text": "表"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "解"
+  },
+  {
+   "kind": "delta",
+   "text": "耦"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "使得"
+  },
+  {
+   "kind": "delta",
+   "text": "扩大"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "规模"
+  },
+  {
+   "kind": "delta",
+   "text": "时"
+  },
+  {
+   "kind": "delta",
+   "text": "不会"
+  },
+  {
+   "kind": "delta",
+   "text": "显著"
+  },
+  {
+   "kind": "delta",
+   "text": "增加"
+  },
+  {
+   "kind": "delta",
+   "text": "词"
+  },
+  {
+   "kind": "delta",
+   "text": "表"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "部分"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "具体"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "不再"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "one"
+  },
+  {
+   "kind": "delta",
+   "text": "-h"
+  },
+  {
+   "kind": "delta",
+   "text": "ot"
+  },
+  {
+   "kind": "delta",
+   "text": "向量"
+  },
+  {
+   "kind": "delta",
+   "text": "直接"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "而是"
+  },
+  {
+   "kind": "delta",
+   "text": "先"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "映射"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "尺寸"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "低"
+  },
+  {
+   "kind": "delta",
+   "text": "维"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "再"
+  },
+  {
+   "kind": "delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "delta",
+   "text": "投影"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "隐藏"
+  },
+  {
+   "kind": "delta",
+   "text": "空间"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "嵌入"
+  },
+  {
+   "kind": "delta",
+   "text": "部分"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "复杂度"
+  },
+  {
+   "kind": "delta",
+   "text": "从"
+  },
+  {
+   "kind": "delta",
+   "text": "O"
+  },
+  {
+   "kind": "delta",
+   "text": "(V"
+  },
+  {
+   "kind": "delta",
+   "text": "×"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": ")"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "至"
+  },
+  {
+   "kind": "delta",
+   "text": "O"
+  },
+  {
+   "kind": "delta",
+   "text": "(V"
+  },
+  {
+   "kind": "delta",
+   "text": "×"
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": " +"
+  },
+  {
+   "kind": "delta",
+   "text": " E"
+  },
+  {
+   "kind": "delta",
+   "text": "×"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": ")"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "当"
+  },
+  {
+   "kind": "delta",
+   "text": "H"
+  },
+  {
+   "kind": "delta",
+   "text": "远"
+  },
+  {
+   "kind": "delta",
+   "text": "大于"
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "时"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "缩减"
+  },
+  {
+   "kind": "delta",
+   "text": "效果"
+  },
+  {
+   "kind": "delta",
+   "text": "十分"
+  },
+  {
+   "kind": "delta",
+   "text": "显著"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "跨"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "共享"
+  },
+  {
+   "kind": "delta",
+   "text": "方案"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "机制"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "避免"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "随"
+  },
+  {
+   "kind": "delta",
+   "text": "网络"
+  },
+  {
+   "kind": "delta",
+   "text": "深度"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "增加"
+  },
+  {
+   "kind": "delta",
+   "text": "而"
+  },
+  {
+   "kind": "delta",
+   "text": "增长"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "AL"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "默认"
+  },
+  {
+   "kind": "delta",
+   "text": "采用"
+  },
+  {
+   "kind": "delta",
+   "text": "跨"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "共享"
+  },
+  {
+   "kind": "delta",
+   "text": "全部"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "策略"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "也"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "选择"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "跨"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "共享"
+  },
+  {
+   "kind": "delta",
+   "text": "前"
+  },
+  {
+   "kind": "delta",
+   "text": "馈"
+  },
+  {
+   "kind": "delta",
+   "text": "网络"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "或"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "跨"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "共享"
+  },
+  {
+   "kind": "delta",
+   "text": "注意力"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "方案"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "所有"
+  },
+  {
+   "kind": "delta",
+   "text": "实验"
+  },
+  {
+   "kind": "delta",
+   "text": "默认"
+  },
+  {
+   "kind": "delta",
+   "text": "使用"
+  },
+  {
+   "kind": "delta",
+   "text": "全"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "跨"
+  },
+  {
+   "kind": "delta",
+   "text": "层"
+  },
+  {
+   "kind": "delta",
+   "text": "共享"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "配置"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "两种"
+  },
+  {
+   "kind": "delta",
+   "text": "技术"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "严重"
+  },
+  {
+   "kind": "delta",
+   "text": "损害"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "性能"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "前提下"
+  },
+  {
+   "kind": "delta",
+   "text": "大幅"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "类"
+  },
+  {
+   "kind": "delta",
+   "text": "架构"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "提升"
+  },
+  {
+   "kind": "delta",
+   "text": "参数"
+  },
+  {
+   "kind": "delta",
+   "text": "效率"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "与"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "-large"
+  },
+  {
+   "kind": "delta",
+   "text": "配置"
+  },
+  {
+   "kind": "delta",
+   "text": "相近"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "AL"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "前者"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "/"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "8"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "速度"
+  },
+  {
+   "kind": "delta",
+   "text": "可"
+  },
+  {
+   "kind": "delta",
+   "text": "提升"
+  },
+  {
+   "kind": "delta",
+   "text": "约"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": "7"
+  },
+  {
+   "kind": "delta",
+   "text": "倍"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 9500ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 15ms",
+   "payload": {
+    "claims": 9500,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 6454,
+    "anchors": 15
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 14 条论断 · L1-L4 校验完成",
+   "payload": {
+    "mode": "generative",
+    "claims": 14,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_81e57d595abf",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 9.3,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9996,
+     "text": "(ALBERT)\narchitecture that has significantly fewer parameters than a traditional BERT architecture.\nALBERT incorporates two parameter reduction techniques that lift the major obstacles in scaling\npre-trained models. The first one is a factorized embedding parameterization. By decomposing\nthe large v",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_699531e57178",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3 The Elements of ALBERT",
+     "score": 0.5757,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9996,
+     "text": "ult in a model with billions of parameters, most of which are only updated\nsparsely during training.\nTherefore, for ALBERT we use a factorization of the embedding parameters, decomposing them\ninto two smaller matrices. Instead of projecting the one-hot vectors directly into the hidden space of\nsizeH",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_9380d0b38318",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3 The Elements of ALBERT",
+     "score": 9.8248,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9909,
+     "text": "e (Grave\net al. (2017); Baevski & Auli (2018); Dai et al. (2019) ) for different words is important.\nCross-layer parameter sharing. For ALBERT, we propose cross-layer parameter sharing as an-\nother way to improve parameter efficiency. There are multiple ways to share parameters, e.g., only\nsharing f",
+     "page": 3
+    },
+    {
+     "chunk_id": "c_a3af7c643bff",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 0.5385,
+     "rrf": 0.014286,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9841,
+     "text": "o BERT-large has1 8 \\mathrm { x }fewer parameters and can be trained about1 . 7 \\mathrm { x }faster.\nThe parameter reduction techniques also act as a form of regularization that stabilizes the training\nand helps with generalization.\nTo further improve the performance of ALBERT, we also introduce a s",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_dbea3fde4b41",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "1 Introduction",
+     "score": 0.5537,
+     "rrf": 0.014493,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.9737,
+     "text": ".,\n2018; Shoeybi et al., 2019) and clever memory management (Chen et al., 2016; Gomez et al., 2017).\nThese solutions address the memory limitation problem, but not the communication overhead. In\nthis paper, we address all of the aforementioned problems, by designing A Lite BERT (ALBERT)\narchitecture",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_692c3d6b5c55",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "3.2 Model setup",
+     "score": 9.5004,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.4734,
+     "text": "twork (with the same configuration) obtains similar results but is computation-\nally more expensive.\nThis improvement in parameter efficiency is the most important advantage of ALBERT’s design\nchoices. Before we can quantify this advantage, we need to introduce our experimental setup in\nmore detail.",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_41e437d99955",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "4.5 Cross-layer parameter sharing",
+     "score": 11.7573,
+     "rrf": 0.016393,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.4037,
+     "text": "[表格 t2 · 2 · Table 2: Dev set results for models pretrained over BOOKCORPUS and Wikipedia for1 2 5 \\mathrm { k }steps.\nHere and everywhere else, the Avg column is computed by averaging the scores of the downstream · §4.5 Cross-layer parameter sharing]\n上文：p sizeMalso dramatically increase the number ",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_553ee75829e1",
+     "paper_id": "p_cc0c091c450b",
+     "section_path": "A Appendix",
+     "score": 11.2734,
+     "rrf": 0.016129,
+     "kind": "table",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "aspects": [
+      "ALBERT 通过什么方式减少参数量？"
+     ],
+     "rerank": 0.2743,
+     "text": "[表格 t11 · §A Appendix]\n上文：ning data, and they all have higher training and development\nloss compared to the best-performing ALBERT configurations.\n| Number of layers | Parameters | SQuAD1.1 | SQuAD2.0 | MNLI | SST-2 | RACE | Avg |\n|---|---|---|---|---|---|---|---|\n| 1 | 18M | 31.1/22.9 | 50.1/50.1 |",
+     "page": 15
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "ALBERT主要通过两种参数缩减技术降低模型参数量，具体实现如下：\n1. 采用分解嵌入参数化方案：将大尺寸的词表嵌入矩阵拆解为两个小型矩阵，实现隐藏层尺寸与词表嵌入尺寸的解耦，使得扩大隐藏层规模时不会显著增加词表嵌入部分的参数量[E1]。具体实现路径为：不再将one-hot向量直接投影到尺寸为H的隐藏空间，而是先将其映射到尺寸为E的低维嵌入空间，再进一步投影到隐藏空间，可将嵌入部分的参数量复杂度从O(V×H)降低至O(V×E + E×H)，当H远大于E时参数缩减效果十分显著[E2]。\n2. 采用跨层参数共享方案：该机制可避免模型参数量随网络深度的增加而增长[E1]。ALBERT默认采用跨层共享全部参数的策略，也可选择仅跨层共享前馈网络参数、或仅跨层共享注意力参数的方案，所有实验默认使用全参数跨层共享的配置[E3]。\n\n上述两种技术可在不严重损害模型性能的前提下大幅降低BERT类架构的参数量，提升参数效率：与BERT-large配置相近的ALBERT参数量仅为前者的1/18，训练速度可提升约1.7倍[E1]。",
+  "claims": [
+   {
+    "text": "ALBERT主要通过两种参数缩减技术降低模型参数量。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "ALBERT incorporates two parameter reduction techniques that lift the major obstacles in scaling pre-trained models.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ALBERT采用分解嵌入参数化方案，将大尺寸的词表嵌入矩阵拆解为两个小型矩阵。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "The first one is a factorized embedding parameterization. By decomposing the large vocabulary embedding matrix into two small matrices",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "分解嵌入参数化实现了隐藏层尺寸与词表嵌入尺寸的解耦。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "we separate the size of the hidden layers from the size of vocabulary embedding.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "分解嵌入参数化使得扩大隐藏层规模时不会显著增加词表嵌入部分的参数量。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "This separation makes it easier to grow the hidden size without significantly increasing the parameter size of the vocabulary embeddings.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "分解嵌入参数化的具体实现路径为：不再将one-hot向量直接投影到尺寸为H的隐藏空间，而是先将其映射到尺寸为E的低维嵌入空间，再进一步投影到隐藏空间。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_699531e57178",
+      "quote": "Instead of projecting the one-hot vectors directly into the hidden space of size H, we first project them into a lower dimensional embedding space of size E, and then project it to the hidden space.",
+      "block_id": "b35",
+      "block_bbox": [
+       0.1748,
+       0.1389,
+       0.8252,
+       0.2513
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "分解嵌入参数化可将嵌入部分的参数量复杂度从O(V×H)降低至O(V×E + E×H)。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_699531e57178",
+      "quote": "we reduce the embedding parameters from O ( V × H ) to O ( V × E + E × H )",
+      "block_id": "b35",
+      "block_bbox": [
+       0.1748,
+       0.1389,
+       0.8252,
+       0.2513
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.942
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.942,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "当H远大于E时，分解嵌入参数化的参数缩减效果十分显著。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_699531e57178",
+      "quote": "This parameter reduction is significant when H ≫ E.",
+      "block_id": "b35",
+      "block_bbox": [
+       0.1748,
+       0.1389,
+       0.8252,
+       0.2513
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     0.977
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 0.977,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ALBERT采用跨层参数共享方案，该机制可避免模型参数量随网络深度的增加而增长。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "The second technique is cross-layer parameter sharing. This technique prevents the parameter from growing with the depth of the network.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ALBERT默认采用跨层共享全部参数的策略。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_9380d0b38318",
+      "quote": "The default decision for ALBERT is to share all parameters across layers.",
+      "block_id": "b36",
+      "block_bbox": [
+       0.1748,
+       0.2652,
+       0.8252,
+       0.3485
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ALBERT也可选择仅跨层共享前馈网络参数、或仅跨层共享注意力参数的方案。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_9380d0b38318",
+      "quote": "There are multiple ways to share parameters, e.g., only sharing feed-forward network (FFN) parameters across layers, or only sharing attention parameters.",
+      "block_id": "b36",
+      "block_bbox": [
+       0.1748,
+       0.2652,
+       0.8252,
+       0.3485
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "ALBERT的所有实验默认使用全参数跨层共享的配置。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 3,
+      "section_path": "3 The Elements of ALBERT",
+      "chunk_id": "c_9380d0b38318",
+      "quote": "All our experiments use this default decision unless otherwise specified.",
+      "block_id": "b36",
+      "block_bbox": [
+       0.1748,
+       0.2652,
+       0.8252,
+       0.3485
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "两种参数缩减技术可在不严重损害模型性能的前提下大幅降低BERT类架构的参数量，提升参数效率。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "Both techniques significantly reduce the number of parameters for BERT without seriously hurting performance, thus improving parameter-efficiency.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "与BERT-large配置相近的ALBERT参数量仅为前者的1/18。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "An ALBERT configuration similar to BERT-large has 18x fewer parameters",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "与BERT-large配置相近的ALBERT训练速度可提升约1.7倍。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_81e57d595abf",
+      "quote": "can be trained about 1.7x faster.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1748,
+       0.154,
+       0.8252,
+       0.3056
+      ],
+      "block_estimated": true
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "fast_path_plan"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "ALBERT 通过什么方式减少参数量？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_cc0c091c450b",
+       "query": "ALBERT 通过什么方式减少参数量？",
+       "aspect": "ALBERT 通过什么方式减少参数量？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "ALBERT 通过什么方式减少参数量？ → 10 块",
+    "payload": {
+     "paper_id": "p_cc0c091c450b",
+     "query": "ALBERT 通过什么方式减少参数量？",
+     "aspect": "ALBERT 通过什么方式减少参数量？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 608
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 14 条论断 · L1-L4 校验完成",
+    "payload": {
+     "mode": "generative",
+     "claims": 14,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 101.8,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5732,
+     0.8252,
+     0.7134
+    ],
+    "chunk_id": "c_81e57d595abf",
+    "block_ids": [
+     "b13",
+     "b14"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 3,
+    "section_path": "3 The Elements of ALBERT",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.5972,
+     0.8252,
+     0.6667
+    ],
+    "chunk_id": "c_699531e57178",
+    "block_ids": [
+     "b34",
+     "b35"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 3,
+    "section_path": "3 The Elements of ALBERT",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.5972,
+     0.8252,
+     0.6667
+    ],
+    "chunk_id": "c_9380d0b38318",
+    "block_ids": [
+     "b35",
+     "b36"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5732,
+     0.8252,
+     0.7134
+    ],
+    "chunk_id": "c_a3af7c643bff",
+    "block_ids": [
+     "b14",
+     "b15"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5732,
+     0.8252,
+     0.7134
+    ],
+    "chunk_id": "c_dbea3fde4b41",
+    "block_ids": [
+     "b12",
+     "b13"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 5,
+    "section_path": "3.2 Model setup",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.4848,
+     0.8235,
+     0.5278
+    ],
+    "chunk_id": "c_692c3d6b5c55",
+    "block_ids": [
+     "b46",
+     "b47"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 7,
+    "section_path": "4.5 Cross-layer parameter sharing",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.0997,
+     0.8235,
+     0.1932
+    ],
+    "chunk_id": "c_41e437d99955",
+    "block_ids": [
+     "t2"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E8": {
+    "page": 15,
+    "section_path": "A Appendix",
+    "paper_id": "p_cc0c091c450b",
+    "paper_label": "",
+    "bbox": [
+     0.201,
+     0.6477,
+     0.7958,
+     0.7412
+    ],
+    "chunk_id": "c_553ee75829e1",
+    "block_ids": [
+     "t11"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   }
+  },
+  "artifact_id": "art_725325535137",
+  "thread_id": "5b11063160184631ba2a32372a29e66f:1",
+  "conversation_id": "5b11063160184631ba2a32372a29e66f"
+ },
+ "elapsed_s": 101.8
+}

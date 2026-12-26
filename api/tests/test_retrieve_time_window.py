@@ -351,6 +351,20 @@ def test_build_anchors_time_fields():
     assert "year" not in a2 and "in_window" not in a2 and "cited_by_newer" not in a2
 
 
+def test_build_anchors_source_label():
+    """V7 证据卡来源标签：图注 / 模型读数 / 表格 / 公式 / 正文；含读数段才带 has_readout。"""
+    def hit(kind="", text="x"):
+        return {"chunk_id": "c1", "paper_id": "p1", "page": 0, "section_path": "s", "bbox": [],
+                "block_ids": [], "kind": kind, "text": text}
+    marks = {1: hit("figure", "Figure 2: Training curve."),
+             2: hit("figure", "Figure 3: Loss. 图说明（模型生成）：loss reaches 0.31 at step 5k."),
+             3: hit("table", "| a | b |"), 4: hit("formula", "E = mc^2"), 5: hit("", "plain text")}
+    a = build_anchors(marks)
+    assert [a[k]["source_label"] for k in ("E1", "E2", "E3", "E4", "E5")] == [
+        "caption", "vlm_readout", "table", "formula", "text"]
+    assert a["E2"]["has_readout"] is True and "has_readout" not in a["E1"]
+
+
 def _run_responder(monkeypatch, evidence, plan, answer):
     from app.llm import client as llm_client
     claims_json = ('{"claims":[{"text":"stub claim","evidence_ids":[1],'

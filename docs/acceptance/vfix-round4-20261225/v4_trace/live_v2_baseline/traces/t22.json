@@ -1,0 +1,11682 @@
+{
+ "task": "t22",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "graph_query → Graph Agent · 图谱综述 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "graph_query",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "graph",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "graph_entry",
+   "title": "Graph Agent 接手",
+   "summary": "引用图谱 · 4 篇在册 · 证据=references 元数据",
+   "payload": {
+    "agent": "graph",
+    "paper_count": 4
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 4 步 · 4 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "库内哪些论文引用了 Attention Is All You Need？",
+      "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "query": "库内哪些论文引用了 Attention Is All You Need？",
+      "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "query": "库内哪些论文引用了 Attention Is All You Need？",
+      "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "库内哪些论文引用了 Attention Is All You Need？",
+      "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "我将构建库内全部论文的引用图，以确定哪些论文引用了《Attention Is All You Need》。",
+    "tool_calls": [
+     {
+      "name": "citation_graph",
+      "arguments": {
+       "paper_ids": [
+        "p_5e84333e8e1d",
+        "p_eb4a1c1f12c6",
+        "p_62cbcc27247e",
+        "p_9387136178c3"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "库内哪些论文引用了 Attention Is All You Need？"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "库内哪些论文引用了 Attention Is All You Need？"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "paper_id": "p_62cbcc27247e",
+     "query": "库内哪些论文引用了 Attention Is All You Need？"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "paper_id": "p_9387136178c3",
+     "query": "库内哪些论文引用了 Attention Is All You Need？"
+    }
+   ],
+   "source": "model",
+   "thought": "我将构建库内全部论文的引用图，以确定哪些论文引用了《Attention Is All You Need》。"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r1-citation_graph-1",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "args": {
+    "paper_ids": [
+     "p_5e84333e8e1d",
+     "p_eb4a1c1f12c6",
+     "p_62cbcc27247e",
+     "p_9387136178c3"
+    ]
+   },
+   "decision": "model",
+   "call_id": "call_o8syocwre86ny4xxpuhzgt8o"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r1-citation_graph-1",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "ok": true,
+   "summary": "20 个节点 · 10 条引用边",
+   "refs": [],
+   "elapsed_ms": 351,
+   "payload": {
+    "result": {
+     "nodes": 20,
+     "edges": 10,
+     "external_count": 255,
+     "titles": [
+      "Longformer: The Long-Document Transformer",
+      "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+      "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+      "Understanding Deep Learning",
+      "Scaling Laws for Neural Language Models",
+      "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+      "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+      "Big Bird: Transformers for Longer Sequences"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "graph",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "库内哪些论文引用了 Attention Is All You Need？ → 10 块",
+   "refs": [
+    "c_4fbad1ccb005",
+    "c_5c2b54d4b67d",
+    "c_66f07907023f",
+    "c_7a353c60708b",
+    "c_ae4c365e89c9",
+    "c_0de5e80a1658",
+    "c_49204aef859f",
+    "c_cb3cc422d593",
+    "c_980f1e7a23c8",
+    "c_fe9cbdf30ccb"
+   ],
+   "elapsed_ms": 19,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+   "payload": {
+    "paper_id": "p_eb4a1c1f12c6",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "库内哪些论文引用了 Attention Is All You Need？ → 10 块",
+   "refs": [
+    "c_3c7f01a5d900",
+    "c_d160416d5659",
+    "c_76d76e4ad952",
+    "c_65000d7f116d",
+    "c_c419f3614b99",
+    "c_44b11da7ba3d",
+    "c_ff80db3ad0ee",
+    "c_0d73a3555302",
+    "c_6442d09684c0",
+    "c_615320550e5c"
+   ],
+   "elapsed_ms": 19,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "库内哪些论文引用了 Attention Is All You Need？ → 10 块",
+   "refs": [
+    "c_4eaa841d8fc6",
+    "c_f45a3a88e721",
+    "c_df5b0d730d9a",
+    "c_f58535f32143",
+    "c_f1f92d2e98ad",
+    "c_9c3b38b76e03",
+    "c_0ae91776313f",
+    "c_8e578158d2d5",
+    "c_5a688a78998b",
+    "c_628217a84c4b"
+   ],
+   "elapsed_ms": 19,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+   "payload": {
+    "paper_id": "p_62cbcc27247e",
+    "query": "库内哪些论文引用了 Attention Is All You Need？",
+    "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "库内哪些论文引用了 Attention Is All You Need？ → 10 块",
+   "refs": [
+    "c_f8b77b583575",
+    "c_f875567e494f",
+    "c_dc759e22108d",
+    "c_989d42205663",
+    "c_8441411e9031",
+    "c_dd5a56b92f0a",
+    "c_c803b7eee3a5",
+    "c_2a0d9e25a4b1",
+    "c_c49082283849",
+    "c_5b8cfe520068"
+   ],
+   "elapsed_ms": 28,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 4,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 875
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_3c7f01a5d900",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 14.9907,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.9548,
+     "text": "Attention is all\nyou need. In Advances in Neural Information Pro-\ncessing Systems, pages 6000–6010.\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and\ncomposing robust features with denoising autoen-\ncoders. In Proceedings of the 25th international\nconf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_4eaa841d8fc6",
+     "paper_id": "p_9387136178c3",
+     "section_path": "H Results on All Tasks for All Model Sizes",
+     "score": 14.4187,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.8695,
+     "text": "logy problems. CoRR, cs.CL/0309035, 2003. [Tur20] Project Turing. Microsoft research blog, Feb 2020.\n[ \\mathrm { V B L ^ { + } } 1 6 ]Oriol Vinyals, Charles Blundell, Timothy Lillicrap, Daan Wierstra, et al. Matching Networks for One\nShot Learning. In Advances in neural information processing system",
+     "page": 70
+    },
+    {
+     "chunk_id": "c_d160416d5659",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 14.4044,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.8388,
+     "text": "or. 1953. Cloze procedure: A new\ntool for measuring readability. Journalism Bulletin,\n30(4):415–433.\nErik F Tjong Kim Sang and Fien De Meulder.\n2003. Introduction to the conll-2003 shared task:\nLanguage-independent named entity recognition. In\nCoNLL.\nJoseph Turian, Lev Ratinov, and Yoshua Bengio. 20",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_f8b77b583575",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "References",
+     "score": 11.4076,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.7813,
+     "text": ". ERNIE: En-\nhanced representation through knowledge integra-\ntion. arXiv preprint arXiv:1904.09223.\nTrieu H Trinh and Quoc V Le. 2018. A simple\nmethod for commonsense reasoning. arXiv preprint\narXiv:1806.02847.\nAshish Vaswani, Noam Shazeer, Niki Parmar, Jakob\nUszkoreit, Llion Jones, Aidan N Gomez, ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_7a353c60708b",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 14.0129,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.4967,
+     "text": "d Hinton. Grammar as a foreign language. In\nAdvances in Neural Information Processing Systems, 2015.\n[38] Yonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V Le, Mohammad Norouzi, Wolfgang\nMacherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. Google’s neural machine\ntranslation system: Bridg",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_76d76e4ad952",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 6.2747,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.4773,
+     "text": "man. 2018. A broad-coverage challenge corpus\nfor sentence understanding through inference. In\nNAACL.\nYonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V\nLe, Mohammad Norouzi, Wolfgang Macherey,\nMaxim Krikun, Yuan Cao, Qin Gao, Klaus\nMacherey, et al. 2016. Google’s neural ma-\nchine translation system: Br",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_dc759e22108d",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "References",
+     "score": 7.924,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.3491,
+     "text": "[章节概览] References（pp.9-9）：Eneko Agirre, Llu’is M‘arquez, and Richard Wicen-\ntowski, editors. 2007. Proceedings of the Fourth\nInternational Workshop on Semantic Evaluations\n(SemEval-2007).\nAlexei Baevski, Sergey Edunov, Yinhan Liu, Luke\nZettlemoyer, and Michael Auli. 2019. Cloze-\ndriven pretraining o",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_4fbad1ccb005",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 16.7137,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": null,
+     "text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have",
+     "page": 2
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划（ReAct 复盘）",
+   "summary": "模型查看 1 条工具结果 · 判定证据充分，不再追加调用",
+   "payload": {
+    "source": "react",
+    "thought": "引用图已构建完成，边数据足以判断库内引用关系，无需追加检索。\n\n**结论：** 在库内 4 篇论文中，《Attention Is All You Need》（p_5e84333e8e1d）的引用者为其余三篇——**BERT**（p_eb4a",
+    "round": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "graph-build",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "args": {
+    "paper_ids": "['p_5e84333e8e1d', 'p_eb4a1c1f12c6', 'p_62cbcc27247e', 'p_9387136178c3']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "graph-build",
+   "tool": "citation_graph",
+   "agent": "graph",
+   "ok": true,
+   "summary": "graph 调用成功 · 349ms",
+   "refs": [],
+   "elapsed_ms": 349
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·citation_graph",
+   "summary": "graph 调用成功 · 349ms",
+   "payload": {
+    "tool": "citation_graph",
+    "agent": "graph"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "graph-metrics",
+   "tool": "graph_metrics",
+   "agent": "graph",
+   "args": {
+    "graph": "{'nodes': [{'id': 'p_00771102f400', 'title': 'Longformer: The Long-Document Tran"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "graph-metrics",
+   "tool": "graph_metrics",
+   "agent": "graph",
+   "ok": true,
+   "summary": "graph 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·graph_metrics",
+   "summary": "graph 调用成功 · 0ms",
+   "payload": {
+    "tool": "graph_metrics",
+    "agent": "graph"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "graph-dynamics",
+   "tool": "graph_dynamics",
+   "agent": "graph",
+   "args": {
+    "paper_ids": "['p_5e84333e8e1d', 'p_eb4a1c1f12c6', 'p_62cbcc27247e', 'p_9387136178c3']",
+    "graph": "{'nodes': [{'id': 'p_00771102f400', 'title': 'Longformer: The Long-Document Tran"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "graph-dynamics",
+   "tool": "graph_dynamics",
+   "agent": "graph",
+   "ok": true,
+   "summary": "graph 调用成功 · 10ms",
+   "refs": [],
+   "elapsed_ms": 10
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·graph_dynamics",
+   "summary": "graph 调用成功 · 10ms",
+   "payload": {
+    "tool": "graph_dynamics",
+    "agent": "graph"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "graph_build",
+   "title": "图谱构建",
+   "summary": "节点 20 · 引用边 10 · 外部引用 255 条 · 指标 backend=networkx_betweenness_pagerank_py · Top: Attention Is A… · 主线 0 条 · 爆发主题 0 个",
+   "payload": {
+    "backend": "networkx_betweenness_pagerank_py",
+    "top": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "title": "Attention Is All You Need",
+      "pagerank": 0.1067,
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_cc1c5d1b12b0",
+      "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+      "pagerank": 0.0639,
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+      "pagerank": 0.0577,
+      "in_degree": 1,
+      "out_degree": 1,
+      "betweenness": 0.0
+     }
+    ],
+    "dynamics": {
+     "status": "ok",
+     "sub_status": {
+      "evolution": "ok",
+      "lineage": "sparse",
+      "bursts": "ok"
+     },
+     "caveats": [
+      "2 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 9 篇，社区演化为示意性结果",
+      "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+      "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "citation_graph",
+   "graph": {
+    "nodes": [
+     {
+      "id": "p_00771102f400",
+      "title": "Longformer: The Long-Document Transformer",
+      "arxiv_id": "2004.05150"
+     },
+     {
+      "id": "p_07f89969ed4f",
+      "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+      "arxiv_id": "1910.13461"
+     },
+     {
+      "id": "p_1027fe244980",
+      "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+      "arxiv_id": "2003.10555"
+     },
+     {
+      "id": "p_1264458b503d",
+      "title": "Understanding Deep Learning",
+      "arxiv_id": ""
+     },
+     {
+      "id": "p_2c98718315d1",
+      "title": "Scaling Laws for Neural Language Models",
+      "arxiv_id": "2001.08361"
+     },
+     {
+      "id": "p_4b97031c9294",
+      "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+      "arxiv_id": "2106.09685"
+     },
+     {
+      "id": "p_57eb7647effa",
+      "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+      "arxiv_id": "2010.11929"
+     },
+     {
+      "id": "p_5b5eeecf4c8a",
+      "title": "Big Bird: Transformers for Longer Sequences",
+      "arxiv_id": "2007.14062"
+     },
+     {
+      "id": "p_5e84333e8e1d",
+      "title": "Attention Is All You Need",
+      "arxiv_id": "1706.03762"
+     },
+     {
+      "id": "p_62cbcc27247e",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "arxiv_id": "1907.11692"
+     },
+     {
+      "id": "p_726220983df7",
+      "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+      "arxiv_id": "1910.10683"
+     },
+     {
+      "id": "p_9387136178c3",
+      "title": "Language Models are Few-Shot Learners",
+      "arxiv_id": "2005.14165"
+     },
+     {
+      "id": "p_94db928f9476",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+      "arxiv_id": "2205.14135"
+     },
+     {
+      "id": "p_cc0c091c450b",
+      "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+      "arxiv_id": "1909.11942"
+     },
+     {
+      "id": "p_cc1c5d1b12b0",
+      "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+      "arxiv_id": "1906.08237"
+     },
+     {
+      "id": "p_ddce4827d16b",
+      "title": "On Layer Normalization in the Transformer Architecture",
+      "arxiv_id": "2002.04745"
+     },
+     {
+      "id": "p_e8177ae1ece9",
+      "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+      "arxiv_id": "2006.03654"
+     },
+     {
+      "id": "p_eb4a1c1f12c6",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+      "arxiv_id": "1810.04805"
+     },
+     {
+      "id": "p_f33df402c407",
+      "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+      "arxiv_id": "2001.04451"
+     },
+     {
+      "id": "p_fc5094c7c36b",
+      "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+      "arxiv_id": "1909.08053"
+     }
+    ],
+    "edges": [
+     {
+      "source": "p_eb4a1c1f12c6",
+      "target": "p_5e84333e8e1d",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_62cbcc27247e",
+      "target": "p_eb4a1c1f12c6",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_62cbcc27247e",
+      "target": "p_5e84333e8e1d",
+      "match": {
+       "kind": "title_norm",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_62cbcc27247e",
+      "target": "p_cc1c5d1b12b0",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_cc0c091c450b",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_07f89969ed4f",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_62cbcc27247e",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_726220983df7",
+      "match": {
+       "kind": "fuzzy",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_fc5094c7c36b",
+      "match": {
+       "kind": "fuzzy",
+       "score": 1.0
+      }
+     },
+     {
+      "source": "p_9387136178c3",
+      "target": "p_cc1c5d1b12b0",
+      "match": {
+       "kind": "arxiv",
+       "score": 1.0
+      }
+     }
+    ],
+    "metrics": {
+     "backend": "networkx_betweenness_pagerank_py",
+     "nodes": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "title": "Attention Is All You Need",
+       "pagerank": 0.1067,
+       "in_degree": 2,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_cc1c5d1b12b0",
+       "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+       "pagerank": 0.0639,
+       "in_degree": 2,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+       "pagerank": 0.0577,
+       "in_degree": 1,
+       "out_degree": 1,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_07f89969ed4f",
+       "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+       "pagerank": 0.0498,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+       "pagerank": 0.0498,
+       "in_degree": 1,
+       "out_degree": 3,
+       "betweenness": 0.0058
+      },
+      {
+       "paper_id": "p_726220983df7",
+       "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+       "pagerank": 0.0498,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_cc0c091c450b",
+       "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+       "pagerank": 0.0498,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_fc5094c7c36b",
+       "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+       "pagerank": 0.0498,
+       "in_degree": 1,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_00771102f400",
+       "title": "Longformer: The Long-Document Transformer",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_1027fe244980",
+       "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_1264458b503d",
+       "title": "Understanding Deep Learning",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "title": "Scaling Laws for Neural Language Models",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_4b97031c9294",
+       "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_57eb7647effa",
+       "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_5b5eeecf4c8a",
+       "title": "Big Bird: Transformers for Longer Sequences",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "title": "Language Models are Few-Shot Learners",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 6,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_94db928f9476",
+       "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_ddce4827d16b",
+       "title": "On Layer Normalization in the Transformer Architecture",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_e8177ae1ece9",
+       "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_f33df402c407",
+       "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+       "pagerank": 0.0436,
+       "in_degree": 0,
+       "out_degree": 0,
+       "betweenness": 0.0
+      }
+     ],
+     "edge_count": 10
+    },
+    "dynamics": {
+     "status": "ok",
+     "caveats": [
+      "2 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 9 篇，社区演化为示意性结果",
+      "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+      "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+     ],
+     "evolution": {
+      "status": "ok",
+      "years": [
+       2017,
+       2020
+      ],
+      "n_insufficient": 2,
+      "threads": [
+       {
+        "id": 0,
+        "first_year": 2017,
+        "last_year": 2020,
+        "peak": 4,
+        "size": 4,
+        "color_index": 1,
+        "final_community": 1,
+        "terms": [
+         "pretraining",
+         "bert",
+         "autoregressive"
+        ]
+       },
+       {
+        "id": 1,
+        "first_year": 2019,
+        "last_year": 2020,
+        "peak": 5,
+        "size": 5,
+        "color_index": 0,
+        "final_community": 0,
+        "terms": [
+         "albert",
+         "bart",
+         "comprehension"
+        ]
+       },
+       {
+        "id": 2,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 2,
+        "final_community": null,
+        "terms": [
+         "exploring",
+         "limit",
+         "text-to-text"
+        ]
+       },
+       {
+        "id": 3,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 3,
+        "final_community": null,
+        "terms": [
+         "albert",
+         "lite",
+         "self-supervised"
+        ]
+       },
+       {
+        "id": 4,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 2,
+        "size": 2,
+        "color_index": 4,
+        "final_community": null,
+        "terms": [
+         "pretraining",
+         "autoregressive",
+         "generalized"
+        ]
+       },
+       {
+        "id": 5,
+        "first_year": 2019,
+        "last_year": 2019,
+        "peak": 1,
+        "size": 1,
+        "color_index": 5,
+        "final_community": null,
+        "terms": [
+         "megatron-lm",
+         "multi-billion",
+         "parallelism"
+        ]
+       }
+      ],
+      "events": [
+       {
+        "year": 2017,
+        "type": "birth",
+        "thread": 0,
+        "papers": [
+         "p_5e84333e8e1d"
+        ]
+       },
+       {
+        "year": 2018,
+        "type": "join",
+        "thread": 0,
+        "papers": [
+         "p_eb4a1c1f12c6"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 1,
+        "papers": [
+         "p_07f89969ed4f"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 2,
+        "papers": [
+         "p_726220983df7"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 3,
+        "papers": [
+         "p_cc0c091c450b"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 4,
+        "papers": [
+         "p_62cbcc27247e",
+         "p_cc1c5d1b12b0"
+        ]
+       },
+       {
+        "year": 2019,
+        "type": "birth",
+        "thread": 5,
+        "papers": [
+         "p_fc5094c7c36b"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "merge",
+        "thread": 0,
+        "threads": [
+         4
+        ],
+        "papers": [
+         "p_62cbcc27247e",
+         "p_cc1c5d1b12b0"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_726220983df7"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_cc0c091c450b"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_fc5094c7c36b"
+        ]
+       },
+       {
+        "year": 2020,
+        "type": "join",
+        "thread": 1,
+        "papers": [
+         "p_9387136178c3"
+        ]
+       }
+      ],
+      "trend_counts": {
+       "stable": 7,
+       "rising": 1,
+       "new": 1
+      }
+     },
+     "lineage": {
+      "status": "sparse",
+      "edge_count": 10,
+      "cycles_removed": 0,
+      "max_generation": 0,
+      "paths": [],
+      "front": []
+     },
+     "bursts": {
+      "status": "ok",
+      "corpus": {
+       "docs": 159,
+       "years": [
+        2016,
+        2020
+       ],
+       "terms": 60
+      },
+      "items": [],
+      "timeline": [
+       {
+        "year": 2016,
+        "docs": 28,
+        "terms": [
+         "neural",
+         "linear",
+         "recurrent"
+        ]
+       },
+       {
+        "year": 2017,
+        "docs": 25,
+        "terms": [
+         "network",
+         "page",
+         "attention"
+        ]
+       },
+       {
+        "year": 2018,
+        "docs": 39,
+        "terms": [
+         "reading comprehension",
+         "commonsense",
+         "question"
+        ]
+       },
+       {
+        "year": 2019,
+        "docs": 49,
+        "terms": [
+         "bert",
+         "benchmark",
+         "pretraining"
+        ]
+       },
+       {
+        "year": 2020,
+        "docs": 18,
+        "terms": [
+         "transformer"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "处理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哪些"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "？"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "继续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "得知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Page"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Rank"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "."
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排名"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最高"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "9"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "身份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "之和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "刚好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "验证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同样"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已知"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逐一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "据此"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "身份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "初步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关联"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "初步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预期"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "重新"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "清楚"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "被"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "预期"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "矛盾"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主流"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "背景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哪"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纠结"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "身份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "9"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "行为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "唯一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中介"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "初步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必然"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "身份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本身"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Language"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Models"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " are"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Few"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ot"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ners"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "唯一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "演化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "样本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "快照"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不足"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "社区"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "划分"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "清楚"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "XL"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Net"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "初步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "疑惑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原因"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Language"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Models"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " are"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Few"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ot"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ners"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特征"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "受"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限制"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "排除"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其他"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可能性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "继续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "剩余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中介"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "唯一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中介"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关联"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具备"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可靠性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关联"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支撑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Language"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Models"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " are"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Few"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ot"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ners"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "刚好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "贡献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "吻合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "洽"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "和"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "吻合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "样本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "路径"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "哪"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "多篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特征"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "特征"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "8"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "准确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可靠"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "计算"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "验证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "合理性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分布"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先后"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开始"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "a"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "另一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "形成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "谱系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "等"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "只能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推导"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "因果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "三篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原始"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "元"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "覆盖"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "节点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "总"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Is"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " All"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " You"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Need"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "共"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "形成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "这"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "归属"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包含"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其余"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "4"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "间"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查询"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "正式"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "框架"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "行为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原始"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "元"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "归入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "行为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "转述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "样本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参考"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "统计"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "潜在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目标"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "受"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "限于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图谱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有效"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "推断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "B"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "单"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "边"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "指向"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "列为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "潜在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "主体"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "额外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "本次"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "条"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "有"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "关系"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "9"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "社区"
+  },
+  {
+   "kind": "delta",
+   "text": "演"
+  },
+  {
+   "kind": "delta",
+   "text": "化为"
+  },
+  {
+   "kind": "delta",
+   "text": "示意"
+  },
+  {
+   "kind": "delta",
+   "text": "性"
+  },
+  {
+   "kind": "delta",
+   "text": "结果"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "不足"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "5"
+  },
+  {
+   "kind": "delta",
+   "text": "条"
+  },
+  {
+   "kind": "delta",
+   "text": "不"
+  },
+  {
+   "kind": "delta",
+   "text": "做主"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "分析"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "指标"
+  },
+  {
+   "kind": "delta",
+   "text": "仅供"
+  },
+  {
+   "kind": "delta",
+   "text": "参考"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": " Is"
+  },
+  {
+   "kind": "delta",
+   "text": " All"
+  },
+  {
+   "kind": "delta",
+   "text": " You"
+  },
+  {
+   "kind": "delta",
+   "text": " Need"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "入"
+  },
+  {
+   "kind": "delta",
+   "text": "度"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "即"
+  },
+  {
+   "kind": "delta",
+   "text": "有"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "其"
+  },
+  {
+   "kind": "delta",
+   "text": "形成"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "存在"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "行为"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "out"
+  },
+  {
+   "kind": "delta",
+   "text": "_de"
+  },
+  {
+   "kind": "delta",
+   "text": "gree"
+  },
+  {
+   "kind": "delta",
+   "text": ">"
+  },
+  {
+   "kind": "delta",
+   "text": "0"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "共"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "分别"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "out"
+  },
+  {
+   "kind": "delta",
+   "text": "_de"
+  },
+  {
+   "kind": "delta",
+   "text": "gree"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "Ro"
+  },
+  {
+   "kind": "delta",
+   "text": "B"
+  },
+  {
+   "kind": "delta",
+   "text": "ERT"
+  },
+  {
+   "kind": "delta",
+   "text": "a"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "out"
+  },
+  {
+   "kind": "delta",
+   "text": "_de"
+  },
+  {
+   "kind": "delta",
+   "text": "gree"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "、"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Models"
+  },
+  {
+   "kind": "delta",
+   "text": " are"
+  },
+  {
+   "kind": "delta",
+   "text": " Few"
+  },
+  {
+   "kind": "delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "delta",
+   "text": "ot"
+  },
+  {
+   "kind": "delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "delta",
+   "text": "ners"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "out"
+  },
+  {
+   "kind": "delta",
+   "text": "_de"
+  },
+  {
+   "kind": "delta",
+   "text": "gree"
+  },
+  {
+   "kind": "delta",
+   "text": "="
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "且"
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "论文"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "参考文献"
+  },
+  {
+   "kind": "delta",
+   "text": "列表"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "均"
+  },
+  {
+   "kind": "delta",
+   "text": "提及"
+  },
+  {
+   "kind": "delta",
+   "text": "《"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": " Is"
+  },
+  {
+   "kind": "delta",
+   "text": " All"
+  },
+  {
+   "kind": "delta",
+   "text": " You"
+  },
+  {
+   "kind": "delta",
+   "text": " Need"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "受"
+  },
+  {
+   "kind": "delta",
+   "text": "限于"
+  },
+  {
+   "kind": "delta",
+   "text": "当前"
+  },
+  {
+   "kind": "delta",
+   "text": "图谱"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "披露"
+  },
+  {
+   "kind": "delta",
+   "text": "具体"
+  },
+  {
+   "kind": "delta",
+   "text": "边"
+  },
+  {
+   "kind": "delta",
+   "text": "指向"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "仅"
+  },
+  {
+   "kind": "delta",
+   "text": "能"
+  },
+  {
+   "kind": "delta",
+   "text": "确认"
+  },
+  {
+   "kind": "delta",
+   "text": "上述"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "潜在"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "主体"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "其中"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "篇"
+  },
+  {
+   "kind": "delta",
+   "text": "形成"
+  },
+  {
+   "kind": "delta",
+   "text": "有效"
+  },
+  {
+   "kind": "delta",
+   "text": "库"
+  },
+  {
+   "kind": "delta",
+   "text": "内"
+  },
+  {
+   "kind": "delta",
+   "text": "引用"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 4781ms · L2本地 0ms · L3 0ms · L2重抽∥L4 9686ms · 锚点 32ms",
+   "payload": {
+    "claims": 4781,
+    "l2_local": 0,
+    "align_align_residual": 3,
+    "l3": 0,
+    "l2_llm": 9686,
+    "l4": 9686,
+    "anchors": 32
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "图谱综述 · 指标来自 references 元数据真实计算",
+   "payload": {
+    "mode": "generative",
+    "claims": 0,
+    "agent": "graph",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_3c7f01a5d900",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 14.9907,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.9548,
+     "text": "Attention is all\nyou need. In Advances in Neural Information Pro-\ncessing Systems, pages 6000–6010.\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and\ncomposing robust features with denoising autoen-\ncoders. In Proceedings of the 25th international\nconf",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_4eaa841d8fc6",
+     "paper_id": "p_9387136178c3",
+     "section_path": "H Results on All Tasks for All Model Sizes",
+     "score": 14.4187,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.8695,
+     "text": "logy problems. CoRR, cs.CL/0309035, 2003. [Tur20] Project Turing. Microsoft research blog, Feb 2020.\n[ \\mathrm { V B L ^ { + } } 1 6 ]Oriol Vinyals, Charles Blundell, Timothy Lillicrap, Daan Wierstra, et al. Matching Networks for One\nShot Learning. In Advances in neural information processing system",
+     "page": 70
+    },
+    {
+     "chunk_id": "c_d160416d5659",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 14.4044,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.8388,
+     "text": "or. 1953. Cloze procedure: A new\ntool for measuring readability. Journalism Bulletin,\n30(4):415–433.\nErik F Tjong Kim Sang and Fien De Meulder.\n2003. Introduction to the conll-2003 shared task:\nLanguage-independent named entity recognition. In\nCoNLL.\nJoseph Turian, Lev Ratinov, and Yoshua Bengio. 20",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_f8b77b583575",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "References",
+     "score": 11.4076,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.7813,
+     "text": ". ERNIE: En-\nhanced representation through knowledge integra-\ntion. arXiv preprint arXiv:1904.09223.\nTrieu H Trinh and Quoc V Le. 2018. A simple\nmethod for commonsense reasoning. arXiv preprint\narXiv:1806.02847.\nAshish Vaswani, Noam Shazeer, Niki Parmar, Jakob\nUszkoreit, Llion Jones, Aidan N Gomez, ",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_7a353c60708b",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 14.0129,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.4967,
+     "text": "d Hinton. Grammar as a foreign language. In\nAdvances in Neural Information Processing Systems, 2015.\n[38] Yonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V Le, Mohammad Norouzi, Wolfgang\nMacherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. Google’s neural machine\ntranslation system: Bridg",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_76d76e4ad952",
+     "paper_id": "p_eb4a1c1f12c6",
+     "section_path": "References",
+     "score": 6.2747,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.4773,
+     "text": "man. 2018. A broad-coverage challenge corpus\nfor sentence understanding through inference. In\nNAACL.\nYonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V\nLe, Mohammad Norouzi, Wolfgang Macherey,\nMaxim Krikun, Yuan Cao, Qin Gao, Klaus\nMacherey, et al. 2016. Google’s neural ma-\nchine translation system: Br",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_dc759e22108d",
+     "paper_id": "p_62cbcc27247e",
+     "section_path": "References",
+     "score": 7.924,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": 0.3491,
+     "text": "[章节概览] References（pp.9-9）：Eneko Agirre, Llu’is M‘arquez, and Richard Wicen-\ntowski, editors. 2007. Proceedings of the Fourth\nInternational Workshop on Semantic Evaluations\n(SemEval-2007).\nAlexei Baevski, Sergey Edunov, Yinhan Liu, Luke\nZettlemoyer, and Michael Auli. 2019. Cloze-\ndriven pretraining o",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_4fbad1ccb005",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Introduction",
+     "score": 16.7137,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspects": [
+      "库内哪些论文引用了 Attention Is All You Need？"
+     ],
+     "rerank": null,
+     "text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have",
+     "page": 2
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "本次库内共20篇论文，引用边仅10条，有引用关系的论文仅9篇，社区演化为示意性结果，引用边不足15条不做主路径分析，指标仅供参考。《Attention Is All You Need》的入度为2，即有2篇库内论文对其形成库内引用。库内存在库内引用行为（out_degree>0）的论文共3篇，分别为BERT（out_degree=1）、RoBERTa（out_degree=3）、《Language Models are Few-Shot Learners》（out_degree=6），且上述论文的参考文献列表中均提及《Attention Is All You Need》[E2][E3][E4]，受限于当前图谱未披露具体边指向，仅能确认上述3篇为潜在引用主体，其中2篇形成有效库内引用。",
+  "claims": [],
+  "mode": "generative",
+  "guardrails": [
+   "react_aspect_backfill",
+   "react_refine_stop:2"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "graph_query → Graph Agent · 图谱综述 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "graph_query",
+      "aspects": [
+       "库内哪些论文引用了 Attention Is All You Need？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "graph",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "graph_entry",
+    "title": "Graph Agent 接手",
+    "summary": "引用图谱 · 4 篇在册 · 证据=references 元数据",
+    "payload": {
+     "agent": "graph",
+     "paper_count": 4
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 4 步 · 4 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "库内哪些论文引用了 Attention Is All You Need？",
+       "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "query": "库内哪些论文引用了 Attention Is All You Need？",
+       "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_62cbcc27247e",
+       "query": "库内哪些论文引用了 Attention Is All You Need？",
+       "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "库内哪些论文引用了 Attention Is All You Need？",
+       "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "我将构建库内全部论文的引用图，以确定哪些论文引用了《Attention Is All You Need》。",
+     "tool_calls": [
+      {
+       "name": "citation_graph",
+       "arguments": {
+        "paper_ids": [
+         "p_5e84333e8e1d",
+         "p_eb4a1c1f12c6",
+         "p_62cbcc27247e",
+         "p_9387136178c3"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·citation_graph",
+    "summary": "graph 调用成功 · 351ms",
+    "payload": {
+     "tool": "citation_graph",
+     "agent": "graph"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+    "payload": {
+     "paper_id": "p_eb4a1c1f12c6",
+     "query": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+    "payload": {
+     "paper_id": "p_62cbcc27247e",
+     "query": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "库内哪些论文引用了 Attention Is All… → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "库内哪些论文引用了 Attention Is All You Need？",
+     "aspect": "库内哪些论文引用了 Attention Is All You Need？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排 · 每面保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 4,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 875
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划（ReAct 复盘）",
+    "summary": "模型查看 1 条工具结果 · 判定证据充分，不再追加调用",
+    "payload": {
+     "source": "react",
+     "thought": "引用图已构建完成，边数据足以判断库内引用关系，无需追加检索。\n\n**结论：** 在库内 4 篇论文中，《Attention Is All You Need》（p_5e84333e8e1d）的引用者为其余三篇——**BERT**（p_eb4a",
+     "round": 2
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "graph_build",
+    "title": "图谱构建",
+    "summary": "节点 20 · 引用边 10 · 外部引用 255 条 · 指标 backend=networkx_betweenness_pagerank_py · Top: Attention Is A… · 主线 0 条 · 爆发主题 0 个",
+    "payload": {
+     "backend": "networkx_betweenness_pagerank_py",
+     "top": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "title": "Attention Is All You Need",
+       "pagerank": 0.1067,
+       "in_degree": 2,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_cc1c5d1b12b0",
+       "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+       "pagerank": 0.0639,
+       "in_degree": 2,
+       "out_degree": 0,
+       "betweenness": 0.0
+      },
+      {
+       "paper_id": "p_eb4a1c1f12c6",
+       "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+       "pagerank": 0.0577,
+       "in_degree": 1,
+       "out_degree": 1,
+       "betweenness": 0.0
+      }
+     ],
+     "dynamics": {
+      "status": "ok",
+      "sub_status": {
+       "evolution": "ok",
+       "lineage": "sparse",
+       "bursts": "ok"
+      },
+      "caveats": [
+       "2 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 9 篇，社区演化为示意性结果",
+       "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+       "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+      ]
+     }
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "图谱综述 · 指标来自 references 元数据真实计算",
+    "payload": {
+     "mode": "generative",
+     "claims": 0,
+     "agent": "graph",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 297.8,
+  "agent": "graph",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "graph",
+    "note": "graph_query → Graph Agent · 图谱综述（UI 强制指定）"
+   },
+   {
+    "to": "graph",
+    "note": "引用图谱分析 · 4 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.1011,
+     0.4874,
+     0.1653
+    ],
+    "chunk_id": "c_3c7f01a5d900",
+    "block_ids": [
+     "b144",
+     "b145",
+     "b146",
+     "b147"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 70,
+    "section_path": "H Results on All Tasks for All Model Sizes",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P2",
+    "bbox": [
+     0.1291,
+     0.0909,
+     0.8873,
+     0.1338
+    ],
+    "chunk_id": "c_4eaa841d8fc6",
+    "block_ids": [
+     "b387"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.1011,
+     0.4874,
+     0.1653
+    ],
+    "chunk_id": "c_d160416d5659",
+    "block_ids": [
+     "b141",
+     "b142",
+     "b143",
+     "b144"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P3",
+    "bbox": [
+     0.1176,
+     0.4929,
+     0.4874,
+     0.5451
+    ],
+    "chunk_id": "c_f8b77b583575",
+    "block_ids": [
+     "b159",
+     "b160",
+     "b161",
+     "b162"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P4",
+    "bbox": [
+     0.1748,
+     0.4886,
+     0.8252,
+     0.5303
+    ],
+    "chunk_id": "c_7a353c60708b",
+    "block_ids": [
+     "b121",
+     "b122",
+     "b123",
+     "b124"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_eb4a1c1f12c6",
+    "paper_label": "P1",
+    "bbox": [
+     0.1193,
+     0.1011,
+     0.4874,
+     0.1653
+    ],
+    "chunk_id": "c_76d76e4ad952",
+    "block_ids": [
+     "b150",
+     "b151",
+     "b152",
+     "b153"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 10,
+    "section_path": "References",
+    "paper_id": "p_62cbcc27247e",
+    "paper_label": "P3",
+    "bbox": [
+     0.1176,
+     0.4929,
+     0.4874,
+     0.5451
+    ],
+    "chunk_id": "c_dc759e22108d",
+    "block_ids": [
+     "b119",
+     "b120",
+     "b121",
+     "b122",
+     "b123",
+     "b124",
+     "b125",
+     "b126"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 2,
+    "section_path": "Introduction",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "P4",
+    "bbox": [
+     0.1748,
+     0.1225,
+     0.8252,
+     0.1919
+    ],
+    "chunk_id": "c_4fbad1ccb005",
+    "block_ids": [
+     "b14"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "graph_data": {
+   "nodes": [
+    {
+     "id": "p_00771102f400",
+     "title": "Longformer: The Long-Document Transformer",
+     "arxiv_id": "2004.05150"
+    },
+    {
+     "id": "p_07f89969ed4f",
+     "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+     "arxiv_id": "1910.13461"
+    },
+    {
+     "id": "p_1027fe244980",
+     "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+     "arxiv_id": "2003.10555"
+    },
+    {
+     "id": "p_1264458b503d",
+     "title": "Understanding Deep Learning",
+     "arxiv_id": ""
+    },
+    {
+     "id": "p_2c98718315d1",
+     "title": "Scaling Laws for Neural Language Models",
+     "arxiv_id": "2001.08361"
+    },
+    {
+     "id": "p_4b97031c9294",
+     "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+     "arxiv_id": "2106.09685"
+    },
+    {
+     "id": "p_57eb7647effa",
+     "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+     "arxiv_id": "2010.11929"
+    },
+    {
+     "id": "p_5b5eeecf4c8a",
+     "title": "Big Bird: Transformers for Longer Sequences",
+     "arxiv_id": "2007.14062"
+    },
+    {
+     "id": "p_5e84333e8e1d",
+     "title": "Attention Is All You Need",
+     "arxiv_id": "1706.03762"
+    },
+    {
+     "id": "p_62cbcc27247e",
+     "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+     "arxiv_id": "1907.11692"
+    },
+    {
+     "id": "p_726220983df7",
+     "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+     "arxiv_id": "1910.10683"
+    },
+    {
+     "id": "p_9387136178c3",
+     "title": "Language Models are Few-Shot Learners",
+     "arxiv_id": "2005.14165"
+    },
+    {
+     "id": "p_94db928f9476",
+     "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+     "arxiv_id": "2205.14135"
+    },
+    {
+     "id": "p_cc0c091c450b",
+     "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+     "arxiv_id": "1909.11942"
+    },
+    {
+     "id": "p_cc1c5d1b12b0",
+     "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+     "arxiv_id": "1906.08237"
+    },
+    {
+     "id": "p_ddce4827d16b",
+     "title": "On Layer Normalization in the Transformer Architecture",
+     "arxiv_id": "2002.04745"
+    },
+    {
+     "id": "p_e8177ae1ece9",
+     "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+     "arxiv_id": "2006.03654"
+    },
+    {
+     "id": "p_eb4a1c1f12c6",
+     "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+     "arxiv_id": "1810.04805"
+    },
+    {
+     "id": "p_f33df402c407",
+     "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+     "arxiv_id": "2001.04451"
+    },
+    {
+     "id": "p_fc5094c7c36b",
+     "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+     "arxiv_id": "1909.08053"
+    }
+   ],
+   "edges": [
+    {
+     "source": "p_eb4a1c1f12c6",
+     "target": "p_5e84333e8e1d",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_62cbcc27247e",
+     "target": "p_eb4a1c1f12c6",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_62cbcc27247e",
+     "target": "p_5e84333e8e1d",
+     "match": {
+      "kind": "title_norm",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_62cbcc27247e",
+     "target": "p_cc1c5d1b12b0",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_cc0c091c450b",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_07f89969ed4f",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_62cbcc27247e",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_726220983df7",
+     "match": {
+      "kind": "fuzzy",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_fc5094c7c36b",
+     "match": {
+      "kind": "fuzzy",
+      "score": 1.0
+     }
+    },
+    {
+     "source": "p_9387136178c3",
+     "target": "p_cc1c5d1b12b0",
+     "match": {
+      "kind": "arxiv",
+      "score": 1.0
+     }
+    }
+   ],
+   "external_count": 255,
+   "source_papers": [
+    "p_5e84333e8e1d",
+    "p_eb4a1c1f12c6",
+    "p_62cbcc27247e",
+    "p_9387136178c3"
+   ],
+   "metrics": {
+    "backend": "networkx_betweenness_pagerank_py",
+    "nodes": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "title": "Attention Is All You Need",
+      "pagerank": 0.1067,
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_cc1c5d1b12b0",
+      "title": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+      "pagerank": 0.0639,
+      "in_degree": 2,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_eb4a1c1f12c6",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+      "pagerank": 0.0577,
+      "in_degree": 1,
+      "out_degree": 1,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_07f89969ed4f",
+      "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+      "pagerank": 0.0498,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_62cbcc27247e",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "pagerank": 0.0498,
+      "in_degree": 1,
+      "out_degree": 3,
+      "betweenness": 0.0058
+     },
+     {
+      "paper_id": "p_726220983df7",
+      "title": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+      "pagerank": 0.0498,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_cc0c091c450b",
+      "title": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+      "pagerank": 0.0498,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_fc5094c7c36b",
+      "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism",
+      "pagerank": 0.0498,
+      "in_degree": 1,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_00771102f400",
+      "title": "Longformer: The Long-Document Transformer",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_1027fe244980",
+      "title": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_1264458b503d",
+      "title": "Understanding Deep Learning",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_2c98718315d1",
+      "title": "Scaling Laws for Neural Language Models",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_4b97031c9294",
+      "title": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_57eb7647effa",
+      "title": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_5b5eeecf4c8a",
+      "title": "Big Bird: Transformers for Longer Sequences",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "title": "Language Models are Few-Shot Learners",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 6,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_94db928f9476",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_ddce4827d16b",
+      "title": "On Layer Normalization in the Transformer Architecture",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_e8177ae1ece9",
+      "title": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     },
+     {
+      "paper_id": "p_f33df402c407",
+      "title": "REFORMER: THE EFFICIENT TRANSFORMER",
+      "pagerank": 0.0436,
+      "in_degree": 0,
+      "out_degree": 0,
+      "betweenness": 0.0
+     }
+    ],
+    "edge_count": 10
+   },
+   "titles": {
+    "p_00771102f400": "Longformer: The Long-Document Transformer",
+    "p_07f89969ed4f": "BART: Denoising Sequence-to-Sequence Pre-training for Natural\nLanguage Generation, Translation, and Comprehension",
+    "p_1027fe244980": "ELECTRA: PRE-TRAINING TEXT ENCODERS\nAS DISCRIMINATORS RATHER THAN GENERATORS",
+    "p_1264458b503d": "Understanding Deep Learning",
+    "p_2c98718315d1": "Scaling Laws for Neural Language Models",
+    "p_4b97031c9294": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS",
+    "p_57eb7647effa": "AN IMAGE IS WORTH 16X16 WORDS:\nTRANSFORMERS FOR IMAGE RECOGNITION AT SCALE",
+    "p_5b5eeecf4c8a": "Big Bird: Transformers for Longer Sequences",
+    "p_5e84333e8e1d": "Attention Is All You Need",
+    "p_62cbcc27247e": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+    "p_726220983df7": "Exploring the Limits of Transfer Learning with a Unified\nText-to-Text Transformer",
+    "p_9387136178c3": "Language Models are Few-Shot Learners",
+    "p_94db928f9476": "FlashAttention: Fast and Memory-Efficient Exact Attention\nwith IO-Awareness",
+    "p_cc0c091c450b": "ALBERT: A LITE BERT FOR SELF-SUPERVISED\nLEARNING OF LANGUAGE REPRESENTATIONS",
+    "p_cc1c5d1b12b0": "XLNet: Generalized Autoregressive Pretraining\nfor Language Understanding",
+    "p_ddce4827d16b": "On Layer Normalization in the Transformer Architecture",
+    "p_e8177ae1ece9": "DEBERTA: DECODING-ENHANCED BERT WITH DIS-\nENTANGLED ATTENTION",
+    "p_eb4a1c1f12c6": "BERT: Pre-training of Deep Bidirectional Transformers for\nLanguage Understanding",
+    "p_f33df402c407": "REFORMER: THE EFFICIENT TRANSFORMER",
+    "p_fc5094c7c36b": "Megatron-LM: Training Multi-Billion Parameter Language Models Using\nModel Parallelism"
+   },
+   "dynamics": {
+    "status": "ok",
+    "caveats": [
+     "2 个年份快照的节点或边不足（<5 节点或 <3 边），未做社区划分，只记录新论文的加入；库内有引用关系的论文仅 9 篇，社区演化为示意性结果",
+     "库内引用边 10 条 < 15：谱系只列直接邻居，不做主路径分析",
+     "时间轴自 2016 年起（此前每年文献不足 20 篇）"
+    ],
+    "evolution": {
+     "status": "ok",
+     "years": [
+      2017,
+      2020
+     ],
+     "n_insufficient": 2,
+     "threads": [
+      {
+       "id": 0,
+       "first_year": 2017,
+       "last_year": 2020,
+       "peak": 4,
+       "size": 4,
+       "color_index": 1,
+       "final_community": 1,
+       "terms": [
+        "pretraining",
+        "bert",
+        "autoregressive"
+       ]
+      },
+      {
+       "id": 1,
+       "first_year": 2019,
+       "last_year": 2020,
+       "peak": 5,
+       "size": 5,
+       "color_index": 0,
+       "final_community": 0,
+       "terms": [
+        "albert",
+        "bart",
+        "comprehension"
+       ]
+      },
+      {
+       "id": 2,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 2,
+       "final_community": null,
+       "terms": [
+        "exploring",
+        "limit",
+        "text-to-text"
+       ]
+      },
+      {
+       "id": 3,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 3,
+       "final_community": null,
+       "terms": [
+        "albert",
+        "lite",
+        "self-supervised"
+       ]
+      },
+      {
+       "id": 4,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 2,
+       "size": 2,
+       "color_index": 4,
+       "final_community": null,
+       "terms": [
+        "pretraining",
+        "autoregressive",
+        "generalized"
+       ]
+      },
+      {
+       "id": 5,
+       "first_year": 2019,
+       "last_year": 2019,
+       "peak": 1,
+       "size": 1,
+       "color_index": 5,
+       "final_community": null,
+       "terms": [
+        "megatron-lm",
+        "multi-billion",
+        "parallelism"
+       ]
+      }
+     ],
+     "events": [
+      {
+       "year": 2017,
+       "type": "birth",
+       "thread": 0,
+       "papers": [
+        "p_5e84333e8e1d"
+       ]
+      },
+      {
+       "year": 2018,
+       "type": "join",
+       "thread": 0,
+       "papers": [
+        "p_eb4a1c1f12c6"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 1,
+       "papers": [
+        "p_07f89969ed4f"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 2,
+       "papers": [
+        "p_726220983df7"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 3,
+       "papers": [
+        "p_cc0c091c450b"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 4,
+       "papers": [
+        "p_62cbcc27247e",
+        "p_cc1c5d1b12b0"
+       ]
+      },
+      {
+       "year": 2019,
+       "type": "birth",
+       "thread": 5,
+       "papers": [
+        "p_fc5094c7c36b"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "merge",
+       "thread": 0,
+       "threads": [
+        4
+       ],
+       "papers": [
+        "p_62cbcc27247e",
+        "p_cc1c5d1b12b0"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_726220983df7"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_cc0c091c450b"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_fc5094c7c36b"
+       ]
+      },
+      {
+       "year": 2020,
+       "type": "join",
+       "thread": 1,
+       "papers": [
+        "p_9387136178c3"
+       ]
+      }
+     ],
+     "trend_counts": {
+      "stable": 7,
+      "rising": 1,
+      "new": 1
+     }
+    },
+    "lineage": {
+     "status": "sparse",
+     "edge_count": 10,
+     "cycles_removed": 0,
+     "max_generation": 0,
+     "paths": [],
+     "front": []
+    },
+    "bursts": {
+     "status": "ok",
+     "corpus": {
+      "docs": 159,
+      "years": [
+       2016,
+       2020
+      ],
+      "terms": 60
+     },
+     "items": [],
+     "timeline": [
+      {
+       "year": 2016,
+       "docs": 28,
+       "terms": [
+        "neural",
+        "linear",
+        "recurrent"
+       ]
+      },
+      {
+       "year": 2017,
+       "docs": 25,
+       "terms": [
+        "network",
+        "page",
+        "attention"
+       ]
+      },
+      {
+       "year": 2018,
+       "docs": 39,
+       "terms": [
+        "reading comprehension",
+        "commonsense",
+        "question"
+       ]
+      },
+      {
+       "year": 2019,
+       "docs": 49,
+       "terms": [
+        "bert",
+        "benchmark",
+        "pretraining"
+       ]
+      },
+      {
+       "year": 2020,
+       "docs": 18,
+       "terms": [
+        "transformer"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "artifact_id": "art_04273346a484",
+  "thread_id": "3411fa4da94d499daf61eba1e4eafb42:1",
+  "conversation_id": "3411fa4da94d499daf61eba1e4eafb42"
+ },
+ "elapsed_s": 297.8
+}

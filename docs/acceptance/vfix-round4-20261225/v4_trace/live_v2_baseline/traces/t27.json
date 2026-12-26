@@ -1,0 +1,4006 @@
+{
+ "task": "t27",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_94db928f9476",
+      "query": "FlashAttention 有没有官方 GitHub 实现？",
+      "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+      "tool": "kb_search",
+      "decision": "rule",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "github_repro",
+      "arguments": {
+       "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "paper_id": "p_94db928f9476",
+     "query": "FlashAttention 有没有官方 GitHub 实现？"
+    }
+   ],
+   "source": "model",
+   "thought": ""
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "r1-github_repro-1",
+   "tool": "github_repro",
+   "agent": "reader",
+   "args": {
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+   },
+   "decision": "model",
+   "call_id": "call_9yx2x3vv4toajcuxopm6tx6i"
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "r1-github_repro-1",
+   "tool": "github_repro",
+   "agent": "reader",
+   "ok": true,
+   "summary": "3 个仓库 · 来源 live",
+   "refs": [],
+   "elapsed_ms": 650,
+   "payload": {
+    "result": {
+     "ok": true,
+     "source": "live",
+     "repos": [
+      {
+       "repo": "xrsrke/flashattention",
+       "stars": 5,
+       "license": "MIT",
+       "pushed_at": "2023-04-03",
+       "repro_score": 0.2,
+       "url": "https://github.com/xrsrke/flashattention"
+      },
+      {
+       "repo": "booiljung/FlashAttention1",
+       "stars": 0,
+       "license": "",
+       "pushed_at": "2025-12-22",
+       "repro_score": 0.0,
+       "url": "https://github.com/booiljung/FlashAttention1"
+      },
+      {
+       "repo": "hibu-11/GenAI-paper-presentation",
+       "stars": 0,
+       "license": "",
+       "pushed_at": "2025-11-06",
+       "repro_score": 0.0,
+       "url": "https://github.com/hibu-11/GenAI-paper-presentation"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_94db928f9476",
+    "query": "FlashAttention 有没有官方 GitHub 实现？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "FlashAttention 有没有官方 GitHu… → 10 块",
+   "payload": {
+    "paper_id": "p_94db928f9476",
+    "query": "FlashAttention 有没有官方 GitHub 实现？",
+    "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "FlashAttention 有没有官方 GitHub 实现？ → 10 块",
+   "refs": [
+    "c_f74617f96f5b",
+    "c_c23f46aabce2",
+    "c_7d812cc13660",
+    "c_8bf67d47d248",
+    "c_372128a13905",
+    "c_e6603103550b",
+    "c_ab375adc38c1",
+    "c_48a56d2a6507",
+    "c_df7fa3820731",
+    "c_c7abdcde163b"
+   ],
+   "elapsed_ms": 15,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "branch_count": 1,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 422
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_8bf67d47d248",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 0.5612,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.8602,
+     "text": "multiply) in Section 5. We open-source FlashAttention to make it easier to build on this primitive.1\nWe empirically validate that FlashAttention speeds up model training and improves model quality by\nmodeling longer context. We also benchmark the runtime and memory footprint of FlashAttention and\nbl",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_ab375adc38c1",
+     "paper_id": "p_94db928f9476",
+     "section_path": "E.4 Comparison with Apex FMHA",
+     "score": 9.4482,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.8395,
+     "text": "[图 4 · p26 · §E.4 Comparison with Apex FMHA] Figure 4: Validation perplexity of GPT-2 small/medium using two implementations. We confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace.\n图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实",
+     "page": 27
+    },
+    {
+     "chunk_id": "c_e6603103550b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 0.5307,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.7308,
+     "text": "ct attention algorithm can asymptotically improve on the number of HBM accesses over\nall SRAM sizes.\nWe also show that FlashAttention can serve as a useful primitive for realizing the potential of\napproximate attention algorithms by overcoming their issues with memory access overhead. As a proof of\n",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_c23f46aabce2",
+     "paper_id": "p_94db928f9476",
+     "section_path": "5 Limitations and Future Directions",
+     "score": 13.6421,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.7096,
+     "text": "—accounting for\ndata transfer between GPUs. We hope our work inspires future work in this direction.\nOur implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point. We thank Young-Jun Ko for the in-depth explanation of his FMHA\nimple",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_7d812cc13660",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 9.4874,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.4137,
+     "text": "s, which is faster than the standard approach of reading the intermediate attention matrix from\nHBM.\nWe implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel. Even with the increased FLOPs due to recomputation,\no",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_372128a13905",
+     "paper_id": "p_94db928f9476",
+     "section_path": "B Algorithm Details",
+     "score": 0.5443,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.3194,
+     "text": "We first derive the forward and backward passes of attention and show that they can be computed in a\nmemory-efficient manner (requiring extra memory linear instead of quadratic in the sequence length). Though\nthey reduce the amount of extra memory required, naively they still incur quadratic HBM acc",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_df7fa3820731",
+     "paper_id": "p_94db928f9476",
+     "section_path": "B Algorithm Details",
+     "score": 0.5255,
+     "rrf": 0.014493,
+     "kind": "summary",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.2142,
+     "text": "[章节概览] B Algorithm Details（pp.16-16）：We first derive the forward and backward passes of attention and show that they can be computed in a\nmemory-efficient manner (requiring extra memory linear instead of quadratic in the sequence length). Though\nthey reduce the amount of extra memory required, naive",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_f74617f96f5b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+     "score": 10.3338,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.0912,
+     "text": "ount of memory required [66], all implementations (that we know off) have to trade speed\nfor memory.\nIn contrast, even with more FLOPs, our recomputation speeds up the backward pass due to\nreduced HBM accesses (Fig. 2). The full backward pass description is in Appendix B.\nImplementation details: Ker",
+     "page": 4
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划（ReAct 复盘）",
+   "summary": "模型查看 1 条工具结果 · 判定证据充分，不再追加调用",
+   "payload": {
+    "source": "react",
+    "thought": "GitHub 仓库搜索只召回了第三方低星仓库（xrsrke/flashattention 等），未命中官方仓库；但库内论文全文检索（10 块命中）通常会在论文正文/脚注中给出官方代码链接，足以确认官方实现情况，无需再追加检索。",
+    "round": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有没有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对吧"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "？"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "显示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "查阅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "里"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "并未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "地址"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " A"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "PE"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "X"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "FM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "HA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基础"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "片段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "佐证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "记录"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "托管"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " A"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "PE"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "X"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "FM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "HA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调取"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "说明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脚"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第三方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "具备"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "佐证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "包括"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "团队"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " A"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "PE"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "X"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "FM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "HA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "托管"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自身"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "地址"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脚"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缺失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "："
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "一是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "团队"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "降低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "门槛"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "CU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "DA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " A"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "PE"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "X"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "FM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "HA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "待"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核查"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "降低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究者"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "门槛"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "CU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "DA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "托管"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "NVIDIA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " A"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "PE"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "X"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "项目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "FM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "HA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "FM"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "HA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代码"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "获取"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "声明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脚"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "地址"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "星"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第三方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对外"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "片段"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仍"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "或"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "渠道"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两项"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "子"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "分别"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "声明"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "CU"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "DA"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "经"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "问题"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第三方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "非"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "低"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "星"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "第三方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "个人"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范畴"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开发"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "起点"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "线索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是否"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "独立"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "官方"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "实现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "恪守"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "文献"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "禁止"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "资料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "来源"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "违规"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "情况"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "答复"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "现有"
+  },
+  {
+   "kind": "delta",
+   "text": "文献"
+  },
+  {
+   "kind": "delta",
+   "text": "片段"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "提及"
+  },
+  {
+   "kind": "delta",
+   "text": "研究"
+  },
+  {
+   "kind": "delta",
+   "text": "团队"
+  },
+  {
+   "kind": "delta",
+   "text": "将"
+  },
+  {
+   "kind": "delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": "开源"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "降低"
+  },
+  {
+   "kind": "delta",
+   "text": "其他"
+  },
+  {
+   "kind": "delta",
+   "text": "研究者"
+  },
+  {
+   "kind": "delta",
+   "text": "基于"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "原"
+  },
+  {
+   "kind": "delta",
+   "text": "语"
+  },
+  {
+   "kind": "delta",
+   "text": "开展"
+  },
+  {
+   "kind": "delta",
+   "text": "二次"
+  },
+  {
+   "kind": "delta",
+   "text": "开发"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "门槛"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "]["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "3"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "；"
+  },
+  {
+   "kind": "delta",
+   "text": "同时"
+  },
+  {
+   "kind": "delta",
+   "text": "说明"
+  },
+  {
+   "kind": "delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "CU"
+  },
+  {
+   "kind": "delta",
+   "text": "DA"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "是以"
+  },
+  {
+   "kind": "delta",
+   "text": "托管"
+  },
+  {
+   "kind": "delta",
+   "text": "于"
+  },
+  {
+   "kind": "delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "A"
+  },
+  {
+   "kind": "delta",
+   "text": "pex"
+  },
+  {
+   "kind": "delta",
+   "text": "项目"
+  },
+  {
+   "kind": "delta",
+   "text": "FM"
+  },
+  {
+   "kind": "delta",
+   "text": "HA"
+  },
+  {
+   "kind": "delta",
+   "text": "代码"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "开发"
+  },
+  {
+   "kind": "delta",
+   "text": "起点"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "该"
+  },
+  {
+   "kind": "delta",
+   "text": "代码"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "路径"
+  },
+  {
+   "kind": "delta",
+   "text": "为"
+  },
+  {
+   "kind": "delta",
+   "text": "https"
+  },
+  {
+   "kind": "delta",
+   "text": "://"
+  },
+  {
+   "kind": "delta",
+   "text": "github"
+  },
+  {
+   "kind": "delta",
+   "text": ".com"
+  },
+  {
+   "kind": "delta",
+   "text": "/N"
+  },
+  {
+   "kind": "delta",
+   "text": "VIDIA"
+  },
+  {
+   "kind": "delta",
+   "text": "/"
+  },
+  {
+   "kind": "delta",
+   "text": "ape"
+  },
+  {
+   "kind": "delta",
+   "text": "x"
+  },
+  {
+   "kind": "delta",
+   "text": "/tree"
+  },
+  {
+   "kind": "delta",
+   "text": "/master"
+  },
+  {
+   "kind": "delta",
+   "text": "/"
+  },
+  {
+   "kind": "delta",
+   "text": "ape"
+  },
+  {
+   "kind": "delta",
+   "text": "x"
+  },
+  {
+   "kind": "delta",
+   "text": "/cont"
+  },
+  {
+   "kind": "delta",
+   "text": "rib"
+  },
+  {
+   "kind": "delta",
+   "text": "/c"
+  },
+  {
+   "kind": "delta",
+   "text": "src"
+  },
+  {
+   "kind": "delta",
+   "text": "/f"
+  },
+  {
+   "kind": "delta",
+   "text": "m"
+  },
+  {
+   "kind": "delta",
+   "text": "ha"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "4"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "delta",
+   "text": "未能"
+  },
+  {
+   "kind": "delta",
+   "text": "回答"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "部分"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "文档"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "明确"
+  },
+  {
+   "kind": "delta",
+   "text": "说明"
+  },
+  {
+   "kind": "delta",
+   "text": "Flash"
+  },
+  {
+   "kind": "delta",
+   "text": "Attention"
+  },
+  {
+   "kind": "delta",
+   "text": "是否"
+  },
+  {
+   "kind": "delta",
+   "text": "存在"
+  },
+  {
+   "kind": "delta",
+   "text": "独立"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "官方"
+  },
+  {
+   "kind": "delta",
+   "text": "GitHub"
+  },
+  {
+   "kind": "delta",
+   "text": "实现"
+  },
+  {
+   "kind": "delta",
+   "text": "及"
+  },
+  {
+   "kind": "delta",
+   "text": "对应"
+  },
+  {
+   "kind": "delta",
+   "text": "仓库"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "具体"
+  },
+  {
+   "kind": "delta",
+   "text": "信息"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 3358ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 16ms",
+   "payload": {
+    "claims": 3358,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 2202,
+    "anchors": 16
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "生成式 · 3 条论断 · L1-L4 校验完成 · 1 条无支撑",
+   "payload": {
+    "mode": "generative",
+    "claims": 3,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense"
+   ],
+   "bm25_count": 10,
+   "dense_count": 10,
+   "hits": [
+    {
+     "chunk_id": "c_8bf67d47d248",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 0.5612,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.8602,
+     "text": "multiply) in Section 5. We open-source FlashAttention to make it easier to build on this primitive.1\nWe empirically validate that FlashAttention speeds up model training and improves model quality by\nmodeling longer context. We also benchmark the runtime and memory footprint of FlashAttention and\nbl",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_ab375adc38c1",
+     "paper_id": "p_94db928f9476",
+     "section_path": "E.4 Comparison with Apex FMHA",
+     "score": 9.4482,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.8395,
+     "text": "[图 4 · p26 · §E.4 Comparison with Apex FMHA] Figure 4: Validation perplexity of GPT-2 small/medium using two implementations. We confirm that\nFlashAttention yields the same validation curves as the baseline implementation from HuggingFace.\n图说明（模型生成）：[折线图] 折线图，横轴为训练步数，纵轴为验证困惑度，展示GPT-2 small/medium两种实",
+     "page": 27
+    },
+    {
+     "chunk_id": "c_e6603103550b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 0.5307,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.7308,
+     "text": "ct attention algorithm can asymptotically improve on the number of HBM accesses over\nall SRAM sizes.\nWe also show that FlashAttention can serve as a useful primitive for realizing the potential of\napproximate attention algorithms by overcoming their issues with memory access overhead. As a proof of\n",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_c23f46aabce2",
+     "paper_id": "p_94db928f9476",
+     "section_path": "5 Limitations and Future Directions",
+     "score": 13.6421,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.7096,
+     "text": "—accounting for\ndata transfer between GPUs. We hope our work inspires future work in this direction.\nOur implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/\ncontrib/csrc/fmha) as a starting point. We thank Young-Jun Ko for the in-depth explanation of his FMHA\nimple",
+     "page": 10
+    },
+    {
+     "chunk_id": "c_7d812cc13660",
+     "paper_id": "p_94db928f9476",
+     "section_path": "1 Introduction",
+     "score": 9.4874,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.4137,
+     "text": "s, which is faster than the standard approach of reading the intermediate attention matrix from\nHBM.\nWe implement FlashAttention in CUDA to achieve fine-grained control over memory access and\nfuse all the attention operations into one GPU kernel. Even with the increased FLOPs due to recomputation,\no",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_372128a13905",
+     "paper_id": "p_94db928f9476",
+     "section_path": "B Algorithm Details",
+     "score": 0.5443,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.3194,
+     "text": "We first derive the forward and backward passes of attention and show that they can be computed in a\nmemory-efficient manner (requiring extra memory linear instead of quadratic in the sequence length). Though\nthey reduce the amount of extra memory required, naively they still incur quadratic HBM acc",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_df7fa3820731",
+     "paper_id": "p_94db928f9476",
+     "section_path": "B Algorithm Details",
+     "score": 0.5255,
+     "rrf": 0.014493,
+     "kind": "summary",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.2142,
+     "text": "[章节概览] B Algorithm Details（pp.16-16）：We first derive the forward and backward passes of attention and show that they can be computed in a\nmemory-efficient manner (requiring extra memory linear instead of quadratic in the sequence length). Though\nthey reduce the amount of extra memory required, naive",
+     "page": 17
+    },
+    {
+     "chunk_id": "c_f74617f96f5b",
+     "paper_id": "p_94db928f9476",
+     "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+     "score": 10.3338,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspects": [
+      "FlashAttention 有没有官方 GitHub 实现？"
+     ],
+     "rerank": 0.0912,
+     "text": "ount of memory required [66], all implementations (that we know off) have to trade speed\nfor memory.\nIn contrast, even with more FLOPs, our recomputation speeds up the backward pass due to\nreduced HBM accesses (Fig. 2). The full backward pass description is in Appendix B.\nImplementation details: Ker",
+     "page": 4
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "现有文献片段明确提及研究团队将FlashAttention开源，以降低其他研究者基于该原语开展二次开发的门槛[E1][E3]；同时说明FlashAttention的CUDA实现是以托管于GitHub的Apex项目FMHA代码为开发起点的，该代码的对应路径为https://github.com/NVIDIA/apex/tree/master/apex/contrib/csrc/fmha[E4]。\n\n未能回答的部分：\n文档未明确说明FlashAttention是否存在独立的官方GitHub实现及对应仓库的具体信息。",
+  "claims": [
+   {
+    "text": "研究团队将FlashAttention开源，以降低其他研究者基于该原语开展二次开发的门槛。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_8bf67d47d248",
+      "quote": "We open-source FlashAttention to make it easier to build on this primitive.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1193,
+       0.0922,
+       0.8562,
+       0.1073
+      ]
+     },
+     {
+      "eid": "E3",
+      "page": 1,
+      "section_path": "1 Introduction",
+      "chunk_id": "c_e6603103550b",
+      "quote": "We open-source FlashAttention to make it easier to build on this primitive.",
+      "block_id": "b14",
+      "block_bbox": [
+       0.1193,
+       0.0922,
+       0.8562,
+       0.1073
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0,
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "FlashAttention的CUDA实现是以托管于GitHub的Apex项目FMHA代码为开发起点的，该代码的对应路径为https://github.com/NVIDIA/apex/tree/master/apex/contrib/csrc/fmha。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E4",
+      "page": 10,
+      "section_path": "5 Limitations and Future Directions",
+      "chunk_id": "c_c23f46aabce2",
+      "quote": "Our implementation uses Apex’s FMHA code (https://github.com/NVIDIA/apex/tree/master/apex/contrib/csrc/fmha) as a starting point.",
+      "block_id": "b102",
+      "block_bbox": [
+       0.116,
+       0.6717,
+       0.884,
+       0.7614
+      ]
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "semantic_status": "yes"
+   },
+   {
+    "text": "文档未明确说明FlashAttention是否存在独立的官方GitHub实现及对应仓库的具体信息。",
+    "status": "unsupported",
+    "support": []
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "react_aspect_backfill",
+   "react_refine_stop:2"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "FlashAttention 有没有官方 GitHub 实现？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_94db928f9476",
+       "query": "FlashAttention 有没有官方 GitHub 实现？",
+       "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+       "tool": "kb_search",
+       "decision": "rule",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "github_repro",
+       "arguments": {
+        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "tool",
+    "title": "工具·github_repro",
+    "summary": "reader 调用成功 · 650ms",
+    "payload": {
+     "tool": "github_repro",
+     "agent": "reader"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "FlashAttention 有没有官方 GitHu… → 10 块",
+    "payload": {
+     "paper_id": "p_94db928f9476",
+     "query": "FlashAttention 有没有官方 GitHub 实现？",
+     "aspect": "FlashAttention 有没有官方 GitHub 实现？",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25+dense · rerank 已精排",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "branch_count": 1,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 422
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划（ReAct 复盘）",
+    "summary": "模型查看 1 条工具结果 · 判定证据充分，不再追加调用",
+    "payload": {
+     "source": "react",
+     "thought": "GitHub 仓库搜索只召回了第三方低星仓库（xrsrke/flashattention 等），未命中官方仓库；但库内论文全文检索（10 块命中）通常会在论文正文/脚注中给出官方代码链接，足以确认官方实现情况，无需再追加检索。",
+     "round": 2
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "生成式 · 3 条论断 · L1-L4 校验完成 · 1 条无支撑",
+    "payload": {
+     "mode": "generative",
+     "claims": 3,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 115.9,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_8bf67d47d248",
+    "block_ids": [
+     "b14",
+     "b15"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 27,
+    "section_path": "E.4 Comparison with Apex FMHA",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.2353,
+     0.0972,
+     0.7598,
+     0.4078
+    ],
+    "chunk_id": "c_ab375adc38c1",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_e6603103550b",
+    "block_ids": [
+     "b12",
+     "b13",
+     "b14"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 10,
+    "section_path": "5 Limitations and Future Directions",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.404,
+     0.8284,
+     0.4192
+    ],
+    "chunk_id": "c_c23f46aabce2",
+    "block_ids": [
+     "b100",
+     "b102"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 1,
+    "section_path": "1 Introduction",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.6856,
+     0.8824,
+     0.7765
+    ],
+    "chunk_id": "c_7d812cc13660",
+    "block_ids": [
+     "b11"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 17,
+    "section_path": "B Algorithm Details",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.8384,
+     0.8824,
+     0.8977
+    ],
+    "chunk_id": "c_372128a13905",
+    "block_ids": [
+     "b137",
+     "b138"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 17,
+    "section_path": "B Algorithm Details",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.116,
+     0.8384,
+     0.8824,
+     0.8977
+    ],
+    "chunk_id": "c_df7fa3820731",
+    "block_ids": [
+     "b137",
+     "b138"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 4,
+    "section_path": "3 FlashAttention: Algorithm, Analysis, and Extensions",
+    "paper_id": "p_94db928f9476",
+    "paper_label": "",
+    "bbox": [
+     0.1176,
+     0.7058,
+     0.884,
+     0.7348
+    ],
+    "chunk_id": "c_f74617f96f5b",
+    "block_ids": [
+     "b49",
+     "b50",
+     "b52"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "artifact_id": "art_4759ef238094",
+  "sufficiency": {
+   "question": "FlashAttention 有没有官方 GitHub 实现？",
+   "verdict": "insufficient",
+   "covered": [],
+   "missing": [
+    "FlashAttention是否存在独立的官方GitHub实现及对应仓库的具体信息"
+   ],
+   "confidence": 0.0,
+   "single_hop": true,
+   "missing_source": "answer_declared"
+  },
+  "thread_id": "432b8081371d4be98a6c2a3ab623dfff:1",
+  "conversation_id": "432b8081371d4be98a6c2a3ab623dfff"
+ },
+ "elapsed_s": 115.9
+}

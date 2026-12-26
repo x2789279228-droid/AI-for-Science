@@ -1,0 +1,804 @@
+{
+ "task": "t24",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "reader",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_5e84333e8e1d",
+      "query": "Attention 论文 Table 2 的结果表有哪些列？",
+      "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "paper_id": "p_5e84333e8e1d",
+     "query": "Attention 论文 Table 2 的结果表有哪些列？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "Attention 论文 Table 2 的结果表有哪些列？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "Attention 论文 Table 2 的结果表有… → 10 块",
+   "payload": {
+    "paper_id": "p_5e84333e8e1d",
+    "query": "Attention 论文 Table 2 的结果表有哪些列？",
+    "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "Attention 论文 Table 2 的结果表有哪些列？ → 10 块",
+   "refs": [
+    "c_f81a43290069",
+    "c_5050fb999594",
+    "c_7fc8e4e0e78a",
+    "c_e1c9d7895407",
+    "c_0ccd33d959d4",
+    "c_1afaafde4d8f",
+    "c_f799d59f12ee",
+    "c_56daba34c84d",
+    "c_f4c77584e4a0",
+    "c_4e67f81e13de"
+   ],
+   "elapsed_ms": 9,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_f81a43290069",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 9.6415,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learning rates and beam size on the Section 22 development set, all other parameters\nr",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_5050fb999594",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Machine Translation",
+     "score": 8.4671,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature. We estimate the number of floating point operations used to tr",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_7fc8e4e0e78a",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Machine Translation",
+     "score": 7.9903,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is\nlisted ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_e1c9d7895407",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Position-wise Feed-Forward Networks",
+     "score": 7.2889,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each position separately and identically. This\nconsists of two linear transformations with a ReLU activation in between.\n\\mathrm { F F N } ( x ) = \\",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_0ccd33d959d4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 7.2488,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8].\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40K sentences.",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_1afaafde4d8f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Results",
+     "score": 6.9392,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "To evaluate the importance of different components of the Transformer, we varied our base model\nin different ways, measuring the change in performance on English-to-German translation on the\ndevelopment set, newstest2013. We used beam search as described in the previous section, but no\ncheckpoint av",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_f799d59f12ee",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.3946,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p13 · §Conclusion] Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:\nFull attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention hea\n图说明（模型生成）：[注意力机制可视化示意图] 图为注意力机制可视化示意图，展示第5层两个注意力头的指代消解注意力分布，上方为头5的完整注意力，下",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_56daba34c84d",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.2984,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "[表格 t4 · 4 · Table 4: The Transformer generalizes well to English constituency parsing (Results are on Section 23\nof WSJ) · §Conclusion]\n上文：Li Dong, and Mirella Lapata. Long short-term memory-networks for machine\nreading. arXiv preprint arXiv:1601.06733, 2016.\n| Parser | Training | WSJ 23 F1 |\n|---|",
+     "page": 10
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_f81a43290069",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 9.6415,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learning rates and beam size on the Section 22 development set, all other parameters\nr",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_5050fb999594",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Machine Translation",
+     "score": 8.4671,
+     "rrf": 0.016129,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "maximum output length during\ninference to input length+ 5 0, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature. We estimate the number of floating point operations used to tr",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_7fc8e4e0e78a",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Machine Translation",
+     "score": 7.9903,
+     "rrf": 0.015873,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is\nlisted ",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_e1c9d7895407",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Position-wise Feed-Forward Networks",
+     "score": 7.2889,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each position separately and identically. This\nconsists of two linear transformations with a ReLU activation in between.\n\\mathrm { F F N } ( x ) = \\",
+     "page": 5
+    },
+    {
+     "chunk_id": "c_0ccd33d959d4",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "English Constituency Parsing",
+     "score": 7.2488,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8].\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the Berkeley-\nParser [29] even when training only on the WSJ training set of 40K sentences.",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_1afaafde4d8f",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Results",
+     "score": 6.9392,
+     "rrf": 0.015152,
+     "kind": "detail",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "To evaluate the importance of different components of the Transformer, we varied our base model\nin different ways, measuring the change in performance on English-to-German translation on the\ndevelopment set, newstest2013. We used beam search as described in the previous section, but no\ncheckpoint av",
+     "page": 8
+    },
+    {
+     "chunk_id": "c_f799d59f12ee",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.3946,
+     "rrf": 0.014925,
+     "kind": "figure",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "[图 4 · p13 · §Conclusion] Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:\nFull attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention hea\n图说明（模型生成）：[注意力机制可视化示意图] 图为注意力机制可视化示意图，展示第5层两个注意力头的指代消解注意力分布，上方为头5的完整注意力，下",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_56daba34c84d",
+     "paper_id": "p_5e84333e8e1d",
+     "section_path": "Conclusion",
+     "score": 6.2984,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspects": [
+      "Attention 论文 Table 2 的结果表有哪些列？"
+     ],
+     "rerank": null,
+     "text": "[表格 t4 · 4 · Table 4: The Transformer generalizes well to English constituency parsing (Results are on Section 23\nof WSJ) · §Conclusion]\n上文：Li Dong, and Mirella Lapata. Long short-term memory-networks for machine\nreading. arXiv preprint arXiv:1601.06733, 2016.\n| Parser | Training | WSJ 23 F1 |\n|---|",
+     "page": 10
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions,\nkeeping the amount of computation constant, as described in Section 3.2.2. [E6]\n\nWe performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learning rates and beam size on the Section 22 development set, all other parameters\nremained unchanged from the English-to-German base translation model. [E1]\n\nOur results in Table 4 show that despite the lack of task-specific tuning our model performs sur-\nprisingly well, yielding better results than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8]. [E1]\n\nTable 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature. [E2]\n\nOn the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4. [E3]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions,\nkeeping the amount of computation constant, as described in Section 3.2.2.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 8,
+      "section_path": "Results",
+      "chunk_id": "c_1afaafde4d8f",
+      "quote": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions,\nkeeping the amount of computation constant, as described ",
+      "match_score": 0.25,
+      "block_id": "b91",
+      "block_bbox": [
+       0.1748,
+       0.5543,
+       0.8235,
+       0.5972
+      ]
+     }
+    ]
+   },
+   {
+    "text": "We performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learning rates and beam size on the Section 22 development set, all other parameters\nremained unchanged from the English-to-German base translation model.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_f81a43290069",
+      "quote": "We performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learning rates and beam size on the Section 22",
+      "match_score": 0.125,
+      "block_id": "b96",
+      "block_bbox": [
+       0.1748,
+       0.8699,
+       0.8252,
+       0.9116
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs sur-\nprisingly well, yielding better results than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8].",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 9,
+      "section_path": "English Constituency Parsing",
+      "chunk_id": "c_f81a43290069",
+      "quote": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs sur-\nprisingly well, yielding better results than all previously re",
+      "match_score": 0.125,
+      "block_id": "b98",
+      "block_bbox": [
+       0.1748,
+       0.3636,
+       0.8252,
+       0.404
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Table 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 8,
+      "section_path": "Machine Translation",
+      "chunk_id": "c_5050fb999594",
+      "quote": "Table 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature.",
+      "match_score": 0.125,
+      "block_id": "b87",
+      "block_bbox": [
+       0.1748,
+       0.7525,
+       0.8252,
+       0.8093
+      ]
+     }
+    ]
+   },
+   {
+    "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E3",
+      "page": 8,
+      "section_path": "Machine Translation",
+      "chunk_id": "c_7fc8e4e0e78a",
+      "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (in",
+      "match_score": 0.125,
+      "block_id": "b84",
+      "block_bbox": [
+       0.1748,
+       0.5253,
+       0.8252,
+       0.6086
+      ]
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "Attention 论文 Table 2 的结果表有哪些列？"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "reader",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_5e84333e8e1d",
+       "query": "Attention 论文 Table 2 的结果表有哪些列？",
+       "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "Attention 论文 Table 2 的结果表有… → 10 块",
+    "payload": {
+     "paper_id": "p_5e84333e8e1d",
+     "query": "Attention 论文 Table 2 的结果表有哪些列？",
+     "aspect": "Attention 论文 Table 2 的结果表有哪些列？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定）"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 9,
+    "section_path": "English Constituency Parsing",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.7311,
+     0.8252,
+     0.7866
+    ],
+    "chunk_id": "c_f81a43290069",
+    "block_ids": [
+     "b95",
+     "b96",
+     "b97",
+     "b98"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 8,
+    "section_path": "Machine Translation",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5253,
+     0.8252,
+     0.6086
+    ],
+    "chunk_id": "c_5050fb999594",
+    "block_ids": [
+     "b86",
+     "b87"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 8,
+    "section_path": "Machine Translation",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5253,
+     0.8252,
+     0.6086
+    ],
+    "chunk_id": "c_7fc8e4e0e78a",
+    "block_ids": [
+     "b84",
+     "b85"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 5,
+    "section_path": "Position-wise Feed-Forward Networks",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.6515,
+     0.8268,
+     0.6932
+    ],
+    "chunk_id": "c_e1c9d7895407",
+    "block_ids": [
+     "b49",
+     "b50",
+     "b51"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 9,
+    "section_path": "English Constituency Parsing",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.7311,
+     0.8252,
+     0.7866
+    ],
+    "chunk_id": "c_0ccd33d959d4",
+    "block_ids": [
+     "b98",
+     "b99"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 8,
+    "section_path": "Results",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.8548,
+     0.8235,
+     0.8826
+    ],
+    "chunk_id": "c_1afaafde4d8f",
+    "block_ids": [
+     "b89",
+     "b90",
+     "b91"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 14,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.1961,
+     0.1995,
+     0.8203,
+     0.7689
+    ],
+    "chunk_id": "c_f799d59f12ee",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f4",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 10,
+    "section_path": "Conclusion",
+    "paper_id": "p_5e84333e8e1d",
+    "paper_label": "",
+    "bbox": [
+     0.2337,
+     0.1162,
+     0.7647,
+     0.2992
+    ],
+    "chunk_id": "c_56daba34c84d",
+    "block_ids": [
+     "t4"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   }
+  },
+  "thread_id": "d146c41df52b4d92bbd2a78e6b4416e3:1",
+  "conversation_id": "d146c41df52b4d92bbd2a78e6b4416e3"
+ },
+ "elapsed_s": 0.1
+}

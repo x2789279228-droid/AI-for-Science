@@ -13,14 +13,35 @@
   内容词多一个少一个都不算——限定词（「集成模型」「（base 模型）」）差一个就是不同论断；
 - 模板不同、数值相同、相似度 ≥0.9 的改述 → replicates（原规则保留，极性不同除外）；
 - sim_conflict 参数保留但不再用于 contradicts（兼容旧调用签名）；V8 记忆域阈值改回默认。
-extends/supports 语义判定留给 LLM 档（未启用，不产出假关系）。
+
+修复四轮（vfix-round4 · 关系规则补全）：在既有 contradicts / replicates 判不出的对上
+（原先返回 None 的对）新增 supports / extends 的**保守确定性档**，防误报三闸：
+  ① 极性闸：仅正极性对进入（否定阈值句「不低于 80%」的语义太绕，宁可漏）；
+  ② 同主体同指标闸：内容词框架必须「一方 ⊂ 另一方」（限定词只差一个、双向不同的
+     base/large、GPT-3/GPT-4 永不命中）；限定词差一个但**无扩展线索**的仍不判
+     （那正是既往刻意不判的模糊对，交给 LLM 档）；
+  ③ 数值兼容闸：绝不与 contradicts 的「值位不同即矛盾」重叠——帧全同的单值对已被
+     contradicts 先行吞掉，轮不到这里；supports 只在（a）一方给区间、另一方点值
+     落在区间内（range_contains），（b）框架差限定词、值差在舍入容差内
+     （granularity，≈ 不同粒度/约等于的一致）时产出；extends 只在数值全等
+     （或双方都无数值）且超集侧带扩展线索（「也/同样/扩展到…」）时产出。
+     数值不同且超容差、数值不同但框架子集（「集成模型 26.3 对 24.6」）一概不判。
+惰性 LLM 关系档（llm_relation_tier）：只补规则判不出（None）且调用方显式请求的候选对，
+批量一次调用、按 claim 对缓存、默认关（settings.claims_relation_llm）；LLM 不可用 /
+解析失败回退 None（不产出假关系）。问答链路（verify/sufficiency/responder/记忆冲突）
+不触发——它们只取 contradicts，且从不传 use_llm。
 只对共享论文池的候选对判定——全图两两比对成本不可控（V2 注意事项）。
 """
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
+from collections.abc import Iterable, Iterator
+from decimal import Decimal, InvalidOperation
 
+from ...config import settings
+from ...llm import client as llm
 from .extract import (
     _WIDTH,
     canonical_number,
@@ -194,6 +215,134 @@ def _frame_conflict(text_a: str, text_b: str) -> dict | None:
     return _out("trailing_eval", 0.8, frame_l)
 
 
+# ---- 修复四轮：supports / extends 保守确定性档（只接既有分支判不出的对）----
+# 区间连接词：两个数值之间的连接才算「数值区间」（逗号/顿号列举不算——「分别为 80、85」
+# 是两个值不是范围）。波浪号/连字符/短横覆盖「80-85%」「80～85%」写法。
+_RANGE_JOIN_RE = re.compile(r"(?:到|至|之间|区间|~|～|–|—|‐|‑|between|\band\b|/)")
+# 扩展线索：内容词是子集关系、且**超集侧文本**出现线索才判 extends（「在 X 上也成立」
+# 「扩展到更大规模」）。限定词差一个但没有线索的对（「集成模型」「（base 模型）」）
+# 维持既往口径不判——那些是刻意留给 LLM 档的模糊对。
+_EXTEND_CUE_RE = re.compile(
+    r"也|同样|亦|还|扩展|推广|延伸|泛化|更大|更多|更长|大规模|"
+    r"\balso\b|\bas\s+well\b|\bextend(?:s|ed|ing)?\b|\bgeneraliz(?:e|es|ed|ing|ation)?\b"
+    r"|\bscale(?:s|d)?\s+(?:up|to)\b")
+# supports 的舍入容差（granularity 档）：值差在舍入噪声内才算「约等于 / 不同粒度一致」。
+# 1% 相对差或 0.005 绝对差（0-1 制指标小数末位的舍入量级）——超出即可能是真不同的值，
+# 留给 contradicts 档（帧全同时先行命中）或 LLM 档，不调阈值硬凑。
+_ROUND_REL_TOL = Decimal("0.01")
+_ROUND_ABS_TOL = Decimal("0.005")
+
+
+def _dec(tok: str) -> Decimal | None:
+    """canonical_number 产物转 Decimal（防御：不可解析返回 None，不判）。"""
+    try:
+        return Decimal(str(tok or ""))
+    except (InvalidOperation, ValueError):
+        return None
+
+
+def _subset_extra(small: Counter, big: Counter) -> dict | None:
+    """small ⊆ big 且真子集时返回多重集差 extra；否则 None（双向不同/全同都不判）。"""
+    if not small or (small - big):
+        return None   # 空框架没有主体可比；双向不同的（base/large、GPT-3/GPT-4）不判
+    extra = big - small
+    return extra or None   # 全同交给 contradicts / replicates / 同一条论断分支
+
+
+def _raw_numbers(light: str) -> list[tuple[str, int, int]]:
+    """轻归一文本上的原始数值 token（含位置）——区间连接词检测用。
+    @ 前缀守卫与 _template_and_numbers 同口径（Recall@20 里的数字不是值）。"""
+    out: list[tuple[str, int, int]] = []
+    for m in _MEASURE_RE.finditer(light):
+        if m.start() and light[m.start() - 1] == "@":
+            continue
+        out.append((m.group(1), m.start(), m.end()))
+    return out
+
+
+def _supports_or_extends(text_a: str, text_b: str,
+                         template_a: str, template_b: str) -> dict | None:
+    """supports / extends 保守档：只接 rule_relation 既有分支全部判不出的对。
+
+    防误报闸（顺序即优先级）：
+    - 正极性（否定阈值句「不低于 80%」语义绕，宁可漏）；
+    - S1 range_contains → supports(0.8)：内容词全同、一方单值另一方双值区间
+      （区间连接词在场）、点值落在 [lo, hi] 内；
+    - S2 granularity → supports(0.7)：框架差限定词（真子集）、双方单值、值差在
+      舍入容差内（≈「约等于 / 不同粒度一致」）；多出的词含评价词则不判；
+    - E1 scope_extension → extends(0.75)：框架真子集、数值全等（或双方无数值）、
+      超集侧文本带扩展线索。
+    relation 按**对称**语义判定（store 落边方向是新节点→既有节点，属时序方向，
+    与 contradicts/replicates 同口径）；数值不同且超容差、子集但无线索（同值限定
+    词对）一概不判——宁可漏，不误报。"""
+    if template_a == template_b:
+        return None   # 同模板对归既有分支（值位不同 = contradicts 已在上面判过）
+    if polarity_of(text_a) != "positive" or polarity_of(text_b) != "positive":
+        return None
+    toks_a, nums_a = _frame_tokens(text_a)
+    toks_b, nums_b = _frame_tokens(text_b)
+    words_a = [v for k, v in toks_a if k == "w"]
+    words_b = [v for k, v in toks_b if k == "w"]
+    cnt_a, cnt_b = Counter(words_a), Counter(words_b)
+    slots_a = sum(1 for k, _ in toks_a if k == "slot")
+    slots_b = sum(1 for k, _ in toks_b if k == "slot")
+    light_a, light_b = _light(text_a), _light(text_b)
+
+    # S1：帧全同 + 点值/区间（1 vs 2 个数值位）。帧全同的其余形状（同位数的
+    # 条件不同对）维持 None——那归 contradicts 分支管，这里不越界。
+    if cnt_a == cnt_b:
+        if {slots_a, slots_b} != {1, 2}:
+            return None
+        rng_light = light_b if slots_b == 2 else light_a
+        point = _dec(nums_a[0] if slots_a == 1 else nums_b[0])
+        raws = _raw_numbers(rng_light)
+        if len(raws) != 2 or point is None:
+            return None
+        if not _RANGE_JOIN_RE.search(rng_light[raws[0][2]:raws[1][1]]):
+            return None
+        bounds = sorted(x for x in (_dec(canonical_number(raws[0][0])),
+                                    _dec(canonical_number(raws[1][0]))) if x is not None)
+        if len(bounds) != 2 or not (bounds[0] <= point <= bounds[1]):
+            return None
+        return {"relation": "supports", "confidence": 0.8, "relation_source": "rule",
+                "evidence": {"rule": "range_contains", "point": str(point),
+                             "range": [str(bounds[0]), str(bounds[1])],
+                             "frame": sorted(cnt_a)}}
+
+    small, big = (cnt_a, cnt_b) if len(words_a) <= len(words_b) else (cnt_b, cnt_a)
+    extra = _subset_extra(small, big)
+    if extra is None:
+        return None
+    if any(m in w for w in extra for m in _EVAL_MARKERS):
+        return None   # 多出来的词是评价（「新最优成绩」）→ 编辑性从句，不判
+
+    nums_small = nums_a if small is cnt_a else nums_b
+    nums_big = nums_b if small is cnt_a else nums_a
+    big_light = light_b if big is cnt_b else light_a
+    # S2：差限定词的单值对，值差在舍入容差内 → supports。值全等的不走这里——
+    # 同值+限定词是「改述还是不同论断」的模糊对，交给 E1（有线索）/ None（无线索）。
+    if slots_a == 1 and slots_b == 1 and nums_small and nums_big:
+        pv, bv = _dec(nums_small[0]), _dec(nums_big[0])
+        if pv is not None and bv is not None and pv != bv:
+            denom = max(abs(pv), abs(bv)) or Decimal(1)
+            if (abs(pv - bv) / denom) <= _ROUND_REL_TOL or abs(pv - bv) <= _ROUND_ABS_TOL:
+                return {"relation": "supports", "confidence": 0.7,
+                        "relation_source": "rule",
+                        "evidence": {"rule": "granularity",
+                                     "numbers": [str(pv), str(bv)],
+                                     "extra_words": sorted(extra)}}
+    # E1：数值全等（或双方无数值）+ 扩展线索 → extends。数值不同的「扩展到更大
+    # 规模」不在这里判（值位不同归 contradicts 管，语义归 LLM 档）。
+    nums_equal = (not nums_small and not nums_big) or \
+        Counter(nums_small) == Counter(nums_big)
+    if nums_equal and _EXTEND_CUE_RE.search(big_light):
+        return {"relation": "extends", "confidence": 0.75, "relation_source": "rule",
+                "evidence": {"rule": "scope_extension",
+                             "extra_words": sorted(extra),
+                             "numbers": list(nums_big)}}
+    return None
+
+
 def rule_relation(text_a: str, text_b: str, *, sim_conflict: float = _SIM_CONFLICT,
                   sim_replicate: float = _SIM_REPLICATE) -> dict | None:
     """两条论断文本的规则关系判定。无关系返回 None（不硬凑）。
@@ -224,11 +373,149 @@ def rule_relation(text_a: str, text_b: str, *, sim_conflict: float = _SIM_CONFLI
     relaxed = _frame_conflict(str(text_a or ""), str(text_b or ""))
     if relaxed:
         return relaxed
-    if not nums_a or nums_a != nums_b:
-        return None
-    sim = text_similarity(template_a, template_b)
-    if sim >= sim_replicate:
-        return {"relation": "replicates", "confidence": round(sim, 3),
-                "relation_source": "rule",
-                "evidence": {"numbers": nums_a, "sim": round(sim, 3)}}
-    return None
+    if nums_a and nums_a == nums_b:
+        sim = text_similarity(template_a, template_b)
+        if sim >= sim_replicate:
+            return {"relation": "replicates", "confidence": round(sim, 3),
+                    "relation_source": "rule",
+                    "evidence": {"numbers": nums_a, "sim": round(sim, 3)}}
+    # 修复四轮：走到这里 = 既有 contradicts / replicates 分支全部判不出（原先返回 None）。
+    # supports / extends 保守档只在这个 None 集合上生效——既有两类的输出一字不动
+    # （verify / sufficiency / memory.conflict / copilot 都只取 contradicts，且带
+    # 「relation != contradicts → 忽略」过滤，新关系不会泄漏进冲突路径）。
+    return _supports_or_extends(str(text_a or ""), str(text_b or ""),
+                                template_a, template_b)
+
+
+# ---- 修复四轮：惰性 LLM 关系档（默认关；只补规则判不出的候选对）----
+
+_LLM_ALLOWED = frozenset(("supports", "extends", "contradicts", "replicates", "none"))
+_LLM_BATCH = 20            # 单次调用最多送入的对数（控 prompt 长度；超出分批顺序调）
+_LLM_CACHE_MAX = 4096      # 进程内缓存上限（驻留进程防无界增长，FIFO 逐出）
+_LLM_CACHE: dict[tuple[str, str], dict] = {}
+# 内置提示（暂不进 app/prompts/*.yaml：claims.yaml 正被并行任务改动，避免冲突；
+# 转正时随 prompts 目录版本化）。口径与规则档对齐：拿不准一律 none（宁漏勿错）。
+_LLM_SYSTEM = (
+    "你是论文论断关系标注器。对每对论断判断关系，relation 只能是以下之一：\n"
+    "supports=同一主体同一指标、数值互相印证（区间包含、约等于、不同粒度一致）；\n"
+    "extends=同一主体与指标上增加了条件/范围/版本（「在X上也成立」「扩展到更大规模」）；\n"
+    "contradicts=同主体同指标数值或方向不一致；replicates=同结论的改述；"
+    "none=以上都不是或拿不准。\n"
+    "判定前自查：主体或指标不同的对绝不是 supports/extends。\n"
+    '只输出 JSON：{"results":[{"i":<对编号>,"relation":"…","reason":"不超过40字"}]}，'
+    "不许输出其它文字。")
+
+# settings.claims_relation_llm：惰性档总闸（默认关）——即便调用方传 use_llm=True，
+# 开关没开也直接返回空（真跑由 eval_relations.py --with-llm / 未来显式回填作业执行）。
+
+
+def _pair_key(text_a: str, text_b: str) -> tuple[str, str]:
+    """缓存键：按 text_norm（与图谱节点同一归一口径）字典序排列——同对无论谁先谁后
+    命中同一份缓存。"""
+    x, y = normalize_claim_text(text_a), normalize_claim_text(text_b)
+    return (x, y) if x <= y else (y, x)
+
+
+def _llm_chunks(todo: list[tuple[tuple[str, str], str, str]]) -> \
+        Iterator[list[tuple[tuple[str, str], str, str]]]:
+    for i in range(0, len(todo), _LLM_BATCH):
+        yield todo[i:i + _LLM_BATCH]
+
+
+def llm_relation_tier(pairs: Iterable[tuple[str, str]], *, use_llm: bool = False,
+                      cache: dict | None = None, gate: bool | None = None,
+                      diag: dict | None = None) -> dict[tuple[str, str], dict]:
+    """惰性 LLM 关系档：批量判定规则判不出（None）的候选对。
+
+    门控三重：调用方显式 use_llm=True ∧ 闸门（默认 settings.claims_relation_llm；调用方可
+    用 gate= 另指一个开关——记忆冲突走 settings.memory_conflict_llm）∧ LLM 可用——问答链路
+    （verify/sufficiency）不传 use_llm，故默认零触发、零开销。规则已判出的对直接跳过
+    （不送 LLM、不覆盖规则结果）。
+
+    返回 {pair_key: {"relation", "confidence", "relation_source": "llm", "reason"}}；
+    relation ∈ supports/extends/contradicts/replicates/none（none = LLM 亦判无关，
+    图上不建边但缓存，避免同对反复送审）。LLM 不可用 / 调用失败 / 解析失败 /
+    非法关系值 → 该对不出现在返回里（调用方视为 None，即回退规则档口径）。
+    结果按 claim 对缓存（进程内，FIFO 逐出；可传 cache 复用外部缓存字典）。
+    diag（可选）：回填这次调用的落点 status（skipped / no_pairs / llm_unavailable / call_failed /
+    parse_failed / ok）与 n_pairs / n_chunks——失败与「判不出」对调用方可区分。"""
+    allowed = settings.claims_relation_llm if gate is None else gate
+    if diag is not None:
+        diag.update(status="skipped", n_pairs=0, n_chunks=0)
+    if not (use_llm and allowed):
+        return {}
+    store = _LLM_CACHE if cache is None else cache
+    out: dict[tuple[str, str], dict] = {}
+    todo: list[tuple[tuple[str, str], str, str]] = []
+    for a, b in pairs:
+        if rule_relation(a, b) is not None:
+            continue   # 规则已判出的对不送 LLM（惰性档只补 None）
+        key = _pair_key(a, b)
+        hit = store.get(key)
+        if hit is not None:
+            out[key] = hit
+        else:
+            todo.append((key, str(a or ""), str(b or "")))
+    if diag is not None:
+        diag.update(n_pairs=len(todo), n_chunks=0)
+    if not todo:
+        if diag is not None:
+            diag["status"] = "no_pairs"
+        return out
+    if not llm.available():
+        if diag is not None:
+            diag["status"] = "llm_unavailable"
+        return out
+    for chunk in _llm_chunks(todo):
+        if diag is not None:
+            diag["n_chunks"] += 1
+        listing = "\n".join(f"{i}. A: {t[1][:160]}\n   B: {t[2][:160]}"
+                            for i, t in enumerate(chunk))
+        try:
+            res = llm.chat(
+                [{"role": "system", "content": _LLM_SYSTEM},
+                 {"role": "user", "content": f"<pairs>\n{listing}\n</pairs>"}],
+                json_mode=True, max_tokens=120 + 40 * len(chunk),
+                module="claims_relations", audit_prompt=chunk[0][1][:100],
+                prompt_version="claims_relations@1")
+        except Exception:  # noqa: BLE001 —— LLM 失败不是图谱阻断项，回退 None
+            if diag is not None:
+                diag["status"] = "call_failed"
+            return out
+        if not res.ok:
+            if diag is not None:
+                diag["status"] = "call_failed"
+            return out
+        try:
+            m = re.search(r"\{.*\}", res.get("text") or "", re.DOTALL)
+            data = json.loads(m.group(0)) if m else {}
+        except (ValueError, TypeError):
+            if diag is not None:
+                diag["status"] = "parse_failed"
+            return out
+        items = data.get("results") if isinstance(data, dict) else None
+        if not isinstance(items, list):
+            if diag is not None:
+                diag["status"] = "parse_failed"
+            return out
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            rel = str(it.get("relation") or "").strip().lower()
+            if rel not in _LLM_ALLOWED:
+                continue   # 非法关系值：该对不判（回退 None），不污染图
+            try:
+                idx = int(it.get("i"))
+                key, _, _ = chunk[idx]
+            except (ValueError, TypeError, IndexError):
+                continue
+            verdict = {"relation": rel, "confidence": None,
+                       "relation_source": "llm",
+                       "reason": str(it.get("reason") or "")[:120]}
+            if len(store) >= _LLM_CACHE_MAX and key not in store:
+                store.pop(next(iter(store)))   # FIFO 逐出（dict 保插入序）
+            store[key] = verdict
+            out[key] = verdict
+    if diag is not None:
+        diag["status"] = "ok"
+    return out

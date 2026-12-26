@@ -126,14 +126,16 @@ event: artifact    → {"type": "compare_table"|"chart_spec"|"citation_graph"|"o
 event: guardrail   → {"message", "kind"}                                      护栏事件（选文超 8 篇/单侧覆盖等）
 event: final       → {"answer", "claims":[{text,status,support[],anchors[]}],  溯源结果（ClaimTrace 四态
                       "mode": "generative"|"extractive", "guardrails": [...],   supported/needs_check/unsupported/
-                      "trace": [...], "anchors": {...}, "resumable": bool}      absent（诚实缺失声明，不计失败）；
+                      "trace": [...], "anchors": {...}, "resumable": bool}      absent（诚实缺失声明，不计失败；
+                                                                                修复四轮收口起含其展开句「证据片段仅围绕 A、B
+                                                                                展开」——对侧无该维度证据时的固定写法）；
                                                                                 anchors: E#→{page(1基),bbox,block_ids}}
 event: done        → {}
 ```
 
 - 引用格式 **`[E#]`**（Evidence Pack 显式编号，多论文自动分配 P1/P2 代号）；引用后验校验失败会剔除无效锚点并记 guardrail
 - `final` 的**超集字段**（旧调用方可忽略，不出现即表示本次没有）：`artifact_id`（V1 证据清单，`VERIFICATION_MANIFEST=0` 时不发）；
-  `conflicts` / `sufficiency`（V3，开关 `ANSWER_CONFLICT_DETECT`）；`memory_conflicts`（V8，开关 `MEMORY_CONFLICT_DETECT`，默认关）。
+  `conflicts` / `sufficiency`（V3，开关 `ANSWER_CONFLICT_DETECT`）；`memory_conflicts`（V8，开关 `MEMORY_CONFLICT_DETECT`，修复四轮起默认开）。
   对应护栏字符串：`answer_conflict:n`、`memory_conflict:n`、`readout_guardrail:n`（V7）、`number_not_in_evidence`
 - `mode=extractive`：无可用 LLM 时降级为原文摘录（逐句仍挂锚点）
 - 断点续跑：仅**真实可恢复中断**（图级异常且 checkpoint 已落盘）标 `final.resumable=true`，
@@ -256,7 +258,7 @@ event: done        → {}
 
 ## 充分性与冲突（V3，2026-12-24，docs/acceptance/v3-sufficiency-20261224/）
 
-- final 事件超集新增 `sufficiency`（多跳题：verdict=sufficient|partial|insufficient + covered/missing/confidence；单跳题不下发）与 `conflicts`（回答内 claims 数值冲突对：双方论断文本+证据 eid/chunk_id/page 定位 + confidence + source=rule）。
+- final 事件超集新增 `sufficiency`（多跳题：verdict=sufficient|partial|insufficient + covered/missing/confidence；单跳题只在答案自述「未能回答的部分」时下发——修复四轮）与 `conflicts`（回答内 claims 数值冲突对：双方论断文本+证据 eid/chunk_id/page 定位 + confidence + source=rule）。
 - 冲突检测为确定性规则（复用 V2 rule_relation）；LLM 语义冲突档未启用。前端徽标「文献不一致 ×n（并列呈现，未取一边）」「充分性 partial · 覆盖 x/y 面」。
 - qa.yaml 2.6.0 规则 3.5：证据间数值/结论冲突并列双方与各自 [E#] 出处，不得静默取一边；发表时间先后导致的新旧差异不算冲突。
 - **冲突规则口径（修复一轮 F1，2026-12-25）**：只有两条论断**模板完全相同**（数值换成 `#` 后逐字一样）且**恰好一个数值位不同**才判 `contradicts`；极性不同（一肯一否）直接不判。旧行为是「数值剥除相似度 ≥0.70」——G1 金标 74 对上误报 43 对（P 0.295），新规则 P 1.0 / R 0.125（改述类冲突抓不到，见 `../acceptance/vfix-round1-20261225/g1_conflicts/`）。开关 `ANSWER_CONFLICT_DETECT`（默认开）。
@@ -302,8 +304,9 @@ event: done        → {}
 ## 记忆冲突治理（V8，2026-12-24，docs/acceptance/v8-memory-conflict-20261224/）
 
 - final 事件超集新增 `memory_conflicts`：时间线记忆×论文论断的确定性冲突对（双方文本+M#/E#+chunk_id/page 定位+事件时间戳+origin）；guardrail `memory_conflict:n`。
-- 检测为确定性规则：记忆文本先剥引导语（冒号标签 + **第一人称引导**「我记录 / 我假设 / 我测得…」，修复一轮 F6——记忆是从用户原话抽的，不剥的话规则对真实记忆永远命不中），再走与 V3 相同的保守规则（模板完全相同 + 恰好一个数值位不同）。G4 合成金标 28 案 84 对：P 1.0 / R 0.54。开关 `MEMORY_CONFLICT_DETECT`（**默认关**）。前端「记忆与论文不一致 ×n」徽标并列双方。
+- 检测为确定性规则：记忆文本先剥引导语（冒号标签 + **第一人称引导**「我记录 / 我假设 / 我测得…」，修复一轮 F6——记忆是从用户原话抽的，不剥的话规则对真实记忆永远命不中），再走与 V3 相同的保守规则（模板完全相同 + 恰好一个数值位不同）。G4 合成金标 28 案 84 对：P 1.0 / R 0.54（修复二轮放宽改述判定后同集 P 1.0 / R 0.769；规则按这份金标改过，非无偏）。开关 `MEMORY_CONFLICT_DETECT`（**修复四轮起默认开**；此前 SSE 边界漏发 `memory_conflicts`，已修）。前端「记忆与论文不一致 ×n」徽标并列双方。
 - qa.yaml 2.7.0：记忆例外条款追加「不一致时并列 [M#]/[E#] 与时间，不得静默取一边，裁决权在用户」。
+- **LLM 语义档（修复四轮收口，2026-12-26）**：规则档一对都没检出时，候选对（同主体粗筛：共享 4-gram / 拉丁词 / 两个汉字二元组，上限 40 对）批量送一次 `relations.llm_relation_tier` 判 contradicts；命中入册 `source=llm`、`confidence=null`、带 `reason`。开关 `MEMORY_CONFLICT_LLM`（**默认开**；置 0 回到纯规则档）。依据：两遍法真跑 10 个冲突规则档只检出 1 个（论文侧换个说法模板就对不上），而回答正文 9/10 已把双方并列——结构化字段落后于正文。只在带记忆的回答上多 1 次调用；无记忆 / 评测零触发。
 
 ## 深挖工程（2026-11-30，docs/深挖工程-总方案.md）
 
@@ -350,8 +353,23 @@ event: done        → {}
 | `VERIFICATION_MANIFEST` | 开 | 不写 `artifacts`、final 不发 `artifact_id`（旧行为逐字节复现） |
 | `CLAIMS_GRAPH` | 开 | 问答 claims 不入图；`/api/claims*` 仍可读历史 |
 | `ANSWER_CONFLICT_DETECT` | 开 | 不跑回答内冲突检测：final 无 `conflicts`、无 `answer_conflict:n` |
-| `MEMORY_CONFLICT_DETECT` | **关** | 不跑记忆×论断检测：final 无 `memory_conflicts`、无 `memory_conflict:n` |
+| `MEMORY_CONFLICT_DETECT` | 开（修复四轮起） | 不跑记忆×论断检测：final 无 `memory_conflicts`、无 `memory_conflict:n` |
+| `MEMORY_CONFLICT_LLM` | 开（修复四轮收口） | 记忆×论断只剩规则档（模板相同 + 单数值不同）；规则检不出时不再送 LLM，带记忆的回答少 1 次调用 |
 | `TRANSLATION_FIDELITY_CHECK` | 开 | 不算保真/对齐、不写 `fidelity_json/fidelity_ok/alignment_json` |
+| `QUOTE_LOCAL_ALIGN_V2` | 开（修复四轮） | 引文本地对齐回退 1.0（只按句窗口裁剪），模型重抽触发率回到 ~49% |
+| `OOS_SHORTCIRCUIT_ENABLED` | 开（修复四轮；金标误判 0/194 后改） | 范围外短路不生效，短输入照走 Router LLM |
+| `MEMORY_EVENT_WARM_ENABLED` | 开（修复四轮） | 回到每轮全量预热 |
+| `CLAIMS_RELATION_LLM` | **关** | 关 = 关系只有确定性规则档（supports/extends/contradicts/replicates）；开 = 规则判不出的对才批量调一次 LLM，`relation_source=llm`。问答链路不触发 |
+| `CELL_PICK_LLM` | **关** | 关 = 对比表选格只用规则；开 = 规则不确定（平票 / 兜底 / 无命中）时补一次 LLM 挑格，该格带 `cell_pick_source=llm` |
+
+修复四轮（2026-12-26）追加的契约，详见 `docs/acceptance/vfix-round4-20261225/SUMMARY.md`：
+
+- **证据卡**：anchors 每条带 `source_label`（`vlm_readout` / `table_cell` / 普通…）与 `has_readout`（图 / 表描述里含模型读数 → 诚实风险标记）；表格锚点带 `cell_row` / `cell_col`（**0 基**，前端显示时 +1）。final 的 `sufficiency` 改为：多跳题恒发，单跳题只在答案自述「未能回答的部分」时发（`single_hop=true` + `missing_source=answer_declared`）。
+- **拒答**：模型整条回答就是一句带 `[E#]` 的「未找到依据」时按拒答收尾（`mode=refusal`、guardrail `refusal_with_citations`、原文保留）——此前会被「剥离尾部矛盾句」裁成空答案。
+- **记忆冲突**：`/api/chat` 的 final 事件现在真的带 `memory_conflicts`（此前 SSE 边界漏发，前端徽标永远不亮）；记忆问答路径的时间线内部矛盾（反驳 / 取代边）在回答后追加并列清单，guardrail `memory_timeline_conflict:n`。徽标可点，跳 `/memory?event=<id>`。
+- **译文**：翻译 SSE / 读侧每块带 `alignment`（句对：源句与译句的字符区间 + 置信度；未对齐的句子标 unmatched），阅读器双语栏句级联动；`protect()` 额外保护被换行 / 空格拆开的数字。
+- **写作**（`POST /api/copilot/writing/plan` 增可选 `target_words` 100–20000）：每节的论断抽取与支撑判定合并为一次调用、改写一轮批量 + 本地复核；仍无证据支撑的句子移出正文进 `sections[].pending_review[]`（`text / reason / evidence / rewritten / removed`），coverage 增 `pending_review_n` / `rewritten_n`；导出 MD 附「待核对」清单；断点续跑不重复已完成节的调用。
+- **论断图**：`/graph` 增「论断」视图（节点 = 论断、边 = supports / contradicts / extends / replicates），抽屉看证据链与关系（来源 rule / llm 如实标）；接口仍是 `GET /api/claims`、`/api/claims/{id}`、`/api/claims/conflicts`。
 
 修复三轮（2026-12-25）追加的界面与契约：翻译 SSE 的 `t_delta` 在服务端下发时带 `fidelity_ok` / `fidelity_warnings`（旧行 / 开关关不下发）；阅读器双语右栏、PDF↔译文右栏、悬停浮窗显示「待核对」小标（只在 `fidelity_ok === false`），中英对照 MD/HTML 导出附「⚠ 待核对：…」报告行。V6 写作页：`POST /api/copilot/writing/plan` → `POST /api/copilot/writing/{id}/draft` / `/resume` SSE，前端在 `/copilot` 写作 Tab 内完成提纲 → 确认起草 → 每节状态与论断覆盖 → 导出 MD（`planWriting` / `streamWritingDraft` / `getWritingDraft`）。
 

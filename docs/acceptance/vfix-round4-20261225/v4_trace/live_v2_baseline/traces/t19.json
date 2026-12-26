@@ -1,0 +1,6773 @@
+{
+ "task": "t19",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+   "payload": {
+    "intent": {
+     "type": "qa_compare",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "language": "zh",
+     "source": "forced"
+    },
+    "agent": "compare",
+    "fast_path": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "compare_entry",
+   "title": "Compare Agent 接手",
+   "summary": "跨文对比 · 2 篇 × 全部检索面",
+   "payload": {
+    "agent": "compare",
+    "paper_count": 2
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "模型规划 · 4 步 · 2 篇 × 2 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+      "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_9998g83ni0crzzzg56tpbr3a",
+      "decision": "model",
+      "step_id": "s1-1"
+     },
+     {
+      "paper_id": "p_2c98718315d1",
+      "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+      "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_u82sbrudwd2o8gv09pl1uuk1",
+      "decision": "model",
+      "step_id": "s1-2"
+     },
+     {
+      "paper_id": "p_9387136178c3",
+      "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+      "aspect": "key methodological differences between the two papers",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_5omnraz13zgs6vb5uphl7sfz",
+      "decision": "model",
+      "step_id": "s1-3"
+     },
+     {
+      "paper_id": "p_2c98718315d1",
+      "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+      "aspect": "key methodological differences between the two papers",
+      "top_k": 10,
+      "tool": "kb_search",
+      "call_id": "call_druduuw49k6wtfze2y5qay28",
+      "decision": "model",
+      "step_id": "s1-4"
+     }
+    ],
+    "truncated": false,
+    "source": "model",
+    "thought": "",
+    "tool_calls": [
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_9387136178c3",
+       "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+       "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_2c98718315d1",
+       "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+       "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_9387136178c3",
+       "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 10
+      }
+     },
+     {
+      "name": "kb_search",
+      "arguments": {
+       "paper_id": "p_2c98718315d1",
+       "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 10
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "compare",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "模型规模 参数量 性能 缩放 scaling 越大越好",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "paper_id": "p_9387136178c3",
+     "query": "模型规模 参数量 性能 缩放 scaling 越大越好"
+    },
+    {
+     "step_id": "s1-2",
+     "title": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "paper_id": "p_2c98718315d1",
+     "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law"
+    },
+    {
+     "step_id": "s1-3",
+     "title": "训练方法 架构 数据量 训练算力 实验设置 方法",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_9387136178c3",
+     "query": "训练方法 架构 数据量 训练算力 实验设置 方法"
+    },
+    {
+     "step_id": "s1-4",
+     "title": "训练方法 架构 数据量 训练算力 实验设置 方法",
+     "aspect": "key methodological differences between the two papers",
+     "paper_id": "p_2c98718315d1",
+     "query": "训练方法 架构 数据量 训练算力 实验设置 方法"
+    }
+   ],
+   "source": "model",
+   "thought": ""
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+    "top_k": 10,
+    "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+   },
+   "decision": "model",
+   "call_id": "call_9998g83ni0crzzzg56tpbr3a"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-2",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_2c98718315d1",
+    "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+    "top_k": 10,
+    "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+   },
+   "decision": "model",
+   "call_id": "call_u82sbrudwd2o8gv09pl1uuk1"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-3",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_9387136178c3",
+    "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+    "top_k": 10,
+    "aspect": "key methodological differences between the two papers"
+   },
+   "decision": "model",
+   "call_id": "call_5omnraz13zgs6vb5uphl7sfz"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-4",
+   "tool": "kb_search",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_2c98718315d1",
+    "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+    "top_k": 10,
+    "aspect": "key methodological differences between the two papers"
+   },
+   "decision": "model",
+   "call_id": "call_druduuw49k6wtfze2y5qay28"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "模型规模 参数量 性能 缩放 scaling 越大越… → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+    "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "模型规模 参数量 性能 缩放 scaling 越大越好 → 10 块",
+   "refs": [
+    "c_fef608592ceb",
+    "c_c275d3ead0d6",
+    "c_5cad1f4eca65",
+    "c_3b021f30c873",
+    "c_88087312653d",
+    "c_625402fb7142",
+    "c_de249a967219",
+    "c_bf805cac2527",
+    "c_421c3fddc9bd",
+    "c_fbba9a30df8e"
+   ],
+   "elapsed_ms": 558,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "训练方法 架构 数据量 训练算力 实验设置 方法 → 10 块",
+   "payload": {
+    "paper_id": "p_9387136178c3",
+    "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-3",
+   "ok": true,
+   "summary": "训练方法 架构 数据量 训练算力 实验设置 方法 → 10 块",
+   "refs": [
+    "c_526b54b4a8ea",
+    "c_bff1e501de85",
+    "c_fef608592ceb",
+    "c_3e226fa56bff",
+    "c_bff9ad6d98e8",
+    "c_f12e8da5122e",
+    "c_2fd667f2fd6d",
+    "c_a64274c65d5f",
+    "c_7ba6617af9f3",
+    "c_6b9a97d87682"
+   ],
+   "elapsed_ms": 8945,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "训练方法 架构 数据量 训练算力 实验设置 方法 → 10 块",
+   "payload": {
+    "paper_id": "p_2c98718315d1",
+    "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+    "aspect": "key methodological differences between the two papers",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-4"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-4",
+   "ok": true,
+   "summary": "训练方法 架构 数据量 训练算力 实验设置 方法 → 10 块",
+   "refs": [
+    "c_0ffbbe660392",
+    "c_8105e9a83a54",
+    "c_7a9a133008c0",
+    "c_770fbd893741",
+    "c_59e360ff91b1",
+    "c_c17679e64b5b",
+    "c_9315de0307f7",
+    "c_3c2de7a2a61c",
+    "c_632ef236f09b",
+    "c_d492dedc7da1"
+   ],
+   "elapsed_ms": 8946,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "模型规模 参数量 性能 缩放 scaling 幂律 … → 10 块",
+   "payload": {
+    "paper_id": "p_2c98718315d1",
+    "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+    "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "formula_rescue",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10,
+    "step_id": "s1-2"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-2",
+   "ok": true,
+   "summary": "模型规模 参数量 性能 缩放 scaling 幂律 power law → 10 块",
+   "refs": [
+    "c_0c8181cc6ea1",
+    "c_9542522a0d4f",
+    "c_5fdbf0aa5f34",
+    "c_8105e9a83a54",
+    "c_26d15835a584",
+    "c_c17679e64b5b",
+    "c_39d525d39077",
+    "c_d9a22de1ac74",
+    "c_326c20493189",
+    "c_7a9a133008c0"
+   ],
+   "elapsed_ms": 9002,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25",
+     "dense",
+     "formula_rescue",
+     "table_rescue"
+    ],
+    "bm25": 10,
+    "dense": 10
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense+formula_rescue+table_rescue · rerank 已精排 · compare 组保底补位",
+   "payload": {
+    "channels": [
+     "bm25",
+     "dense",
+     "formula_rescue",
+     "table_rescue"
+    ],
+    "branch_count": 4,
+    "reranked": true,
+    "rerank_mode": "deep",
+    "rerank_skipped": "",
+    "rerank_ms": 781
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25",
+    "dense",
+    "formula_rescue",
+    "table_rescue"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_770fbd893741",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "8 Discussion",
+     "score": 16.6873,
+     "rrf": 0.015625,
+     "kind": "summary",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": 0.7485,
+     "text": "[章节概览] 8 Discussion（pp.17-17）：We have observed consistent scalings of language model log-likelihood loss with non-embedding parameter\ncountN, dataset sizeD, and optimized training computationC _ { \\mathrm { m i n } }, as encapsulated in Equations (1.5) and\n(1.6). Conversely, we find very weak depend",
+     "page": 18
+    },
+    {
+     "chunk_id": "c_7a9a133008c0",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "_front",
+     "score": 0.6873,
+     "rrf": 0.030159,
+     "kind": "detail",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": 0.6838,
+     "text": "We study empirical scaling laws for language model performance on the cross-entropy loss.\nThe loss scales as a power-law with model size, dataset size, and the amount of compute\nused for training, with some trends spanning more than seven orders of magnitude. Other\narchitectural details such as netw",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_5fdbf0aa5f34",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "3 Empirical Results and Basic Power Laws",
+     "score": 0.6951,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": 0.6226,
+     "text": "[章节概览] 3 Empirical Results and Basic Power Laws（pp.6-6）：To characterize language model scaling we train a wide variety of models, varying a number of factors\nincluding:\n• Model size (ranging in size from 768 to 1.5 billion non-embedding parameters)\n• Dataset size (ranging from 22 million to 23 billi",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_c17679e64b5b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "6 Optimal Allocation of the Compute Budget",
+     "score": 12.9393,
+     "rrf": 0.030303,
+     "kind": "detail",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": 0.3032,
+     "text": "ntersection point ofL ( D ( C _ { \\mathrm { m i n } } ) )andL ( C _ { \\mathrm { m i n } } )occurs at\nC ^ { * } \\sim 1 0 ^ { 4 } \\mathrm { P F } \\mathrm { - } \\mathrm { D a y s } \\quad N ^ { * } \\sim 1 0 ^ { 1 2 } \\mathrm { p a r a m e t e r s } , \\quad D ^ { * } \\sim 1 0 ^ { 1 2 } \\mathrm { t o k e ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_0c8181cc6ea1",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "B Empirical Model of Compute-Efficient Frontier",
+     "score": 3.6192,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": null,
+     "rerank": 0.2992,
+     "text": "[表格 t6 · 5 · Table 5 · §B Empirical Model of Compute-Efficient Frontier]\n上文：ing. In this\nappendix, we will derive the optimal performance, model size, and number of training steps as a function of\n| Power Law | Scale (tokenization-dependent) |\n|---|---|\n| αN = 0.076 | Nc = 8.8 × 1013 params (non-emb",
+     "page": 20
+    },
+    {
+     "chunk_id": "c_fef608592ceb",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.1 Language Modeling, Cloze, and Completion Tasks",
+     "score": 16.8028,
+     "rrf": 0.029418,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [],
+     "rerank": null,
+     "text": "[图 3.1 · p10 · §3.1 Language Modeling, Cloze, and Completion Tasks] Figure 3.1: Smooth scaling of performance with compute. Performance (measured in terms of cross-entropy\nvalidation loss) follows a power-law trend with the amount of compute used for training. The pow\n图说明（模型生成）：[双对数坐标折线图] 双对数坐标折线图，展",
+     "page": 11
+    },
+    {
+     "chunk_id": "c_526b54b4a8ea",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.3 Training Process",
+     "score": 23.2081,
+     "rrf": 0.032787,
+     "kind": "figure",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "[图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much larger models on many fewer tokens than\n图说明（模型生成）：[柱状图] 对数纵轴柱状图，展示BERT、RoBERTa、T5、GPT-3系列不同规模模型的训练算力消耗，",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_0ffbbe660392",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "2 Background and Methods",
+     "score": 13.2075,
+     "rrf": 0.032002,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "fine the estimated non-embedding\ncompute asC \\approx 6 Nfloating point operators per training token.\nUnless otherwise noted, we train models with the Adam optimizer [KB14] for a fixed2 . 5 \\times 1 0 ^ { 5 }steps with\na batch size of 512 sequences of 1024 tokens. Due to memory constraints, our large",
+     "page": 6
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_9387136178c3"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-1",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "args": {
+    "paper_id": "p_2c98718315d1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-meta-2",
+   "tool": "get_meta",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·get_meta",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "get_meta",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "args": {
+    "evidence": "[{'chunk_id': 'c_770fbd893741', 'paper_id': 'p_2c98718315d1', 'text': '[章节概览] 8 ",
+    "paper_ids": "['p_9387136178c3', 'p_2c98718315d1']"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "align-dim",
+   "tool": "align_dimension",
+   "agent": "compare",
+   "ok": true,
+   "summary": "compare 调用成功 · 0ms",
+   "refs": [],
+   "elapsed_ms": 0
+  },
+  {
+   "kind": "trace",
+   "node": "tool",
+   "title": "工具·align_dimension",
+   "summary": "compare 调用成功 · 0ms",
+   "payload": {
+    "tool": "align_dimension",
+    "agent": "compare"
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "align",
+   "title": "维度对齐",
+   "summary": "2 维 × 2 篇 · 命中 3/4 格",
+   "payload": {
+    "rows": 2,
+    "found": 3,
+    "total": 4
+   }
+  },
+  {
+   "kind": "compare_table",
+   "table": {
+    "papers": [
+     "p_9387136178c3",
+     "p_2c98718315d1"
+    ],
+    "rows": [
+     {
+      "dimension": "key methodological differences between the two papers",
+      "cells": [
+       {
+        "paper_id": "p_9387136178c3",
+        "found": true,
+        "chunk_id": "c_526b54b4a8ea",
+        "page": 9,
+        "section_path": "2.3 Training Process",
+        "quote": "[图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much lar",
+        "block_ids": [],
+        "bbox": [
+         0.152,
+         0.1174,
+         0.8497,
+         0.3851
+        ],
+        "score": 0.032787,
+        "eid": "E7"
+       },
+       {
+        "paper_id": "p_2c98718315d1",
+        "found": true,
+        "chunk_id": "c_0ffbbe660392",
+        "page": 6,
+        "section_path": "2 Background and Methods",
+        "quote": "fine the estimated non-embedding\ncompute asC \\approx 6 Nfloating point operators per training token.\nUnless otherwise noted, we train models with the Adam optimizer [KB14] for a fixed2 . 5 \\times 1 0 ",
+        "block_ids": [
+         "b69",
+         "b71"
+        ],
+        "bbox": [
+         0.1438,
+         0.5492,
+         0.8546,
+         0.6338
+        ],
+        "score": 0.032002,
+        "eid": "E8"
+       }
+      ]
+     },
+     {
+      "dimension": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+      "cells": [
+       {
+        "paper_id": "p_9387136178c3",
+        "found": true,
+        "chunk_id": "c_fef608592ceb",
+        "page": 11,
+        "section_path": "3.1 Language Modeling, Cloze, and Completion Tasks",
+        "quote": "[图 3.1 · p10 · §3.1 Language Modeling, Cloze, and Completion Tasks] Figure 3.1: Smooth scaling of performance with compute. Performance (measured in terms of cross-entropy\nvalidation loss) follows a p",
+        "block_ids": [],
+        "bbox": [
+         0.2663,
+         0.101,
+         0.7533,
+         0.3876
+        ],
+        "score": 0.029418,
+        "eid": "E6"
+       },
+       {
+        "paper_id": "p_2c98718315d1",
+        "found": false,
+        "reason": "weak_match"
+       }
+      ]
+     }
+    ],
+    "titles": {
+     "p_9387136178c3": "Language Models are Few-Shot Learners",
+     "p_2c98718315d1": "Scaling Laws for Neural Language Models"
+    }
+   }
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "用户"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需要"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "材料"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "待"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "先"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "从"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "平滑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "开展"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支持"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "遵循"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "；"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "而"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "公开"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "禁止"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "待"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "映射"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " for"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Neural"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Language"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Models"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "《"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Language"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Models"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " are"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Few"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ot"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "ners"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "》"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "给定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "读"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结构"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "现已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "首"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "是"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核心"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "细节"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "会"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "支持"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不过"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优先级"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "高于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "GPT"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "-"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "3"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "弱"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两篇"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年份"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "0"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "年"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "两个"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任务"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "上"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "观测"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "平滑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "注意"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，但"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "5"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "执行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必须"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "代号"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "观测"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "接下来"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "此前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "关系"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "且"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "展示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "验证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "损失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "暂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "发现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "梳理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "各"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任务"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "观测"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "平滑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "以"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为准"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自行"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严禁"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "脑补"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "比对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "二次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核验"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "aling"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "found"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "值"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "false"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无误"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "该"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "语言"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "建模"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任务"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "中"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "观测"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "平滑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引申"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "7"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "方法"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "学"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "差异"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不属于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "本次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对比"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "范围"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "纳入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "观测"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "进一步"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "条目"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "虽"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "样本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，但"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必须"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "“"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "”"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "逻辑"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "即便"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "也"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "必须"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "添加"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标记"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "6"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "与"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "直接"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "越好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "其"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "图表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "展示"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不同"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "模型"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "验证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "损失"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "变化"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不存在"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引申"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "作答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "基于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "擅自"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引申"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "回答"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "遵循"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "观测"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "证据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "信息"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "再次"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "当前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "场景"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "下"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无需"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈现"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "冲突"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "可"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "标注"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "同时"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "验证"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "了"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完全"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "使用"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "知识"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "、"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "无"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "编造"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "所有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "论断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "均"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "有"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "依据"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "确认"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "仅"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "提及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "性能"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "随"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "训练"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "算力"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "呈"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "幂"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "律"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "参"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "数量"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结论"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "完成"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "调整"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "严格"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "遵循"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "原文"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "做"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "任何"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引申"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n\n"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优先级"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "高于"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关性"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "自主"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判断"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "后续"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "将"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "检索"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "如实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "目前"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "整理"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "好"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "相关"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "研究"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规范"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表述"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "核实"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "P"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "1"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对应"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "维度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "结果"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "为"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "未"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "找到"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "E"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "2"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "的"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "大"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "样本"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "效率"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "匹配"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "度"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不足"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "按"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "不得"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "引入"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "外部"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "内容"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "补充"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "我"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "已"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "明确"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "对齐"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "表"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "判定"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "优先级"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "，"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "最终"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "输出"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "符合"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "规则"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "要求"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "。"
+  },
+  {
+   "kind": "reasoning_delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "针对"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "越大"
+  },
+  {
+   "kind": "delta",
+   "text": "越好"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "结论"
+  },
+  {
+   "kind": "delta",
+   "text": "对比"
+  },
+  {
+   "kind": "delta",
+   "text": "："
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " 《"
+  },
+  {
+   "kind": "delta",
+   "text": "Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Models"
+  },
+  {
+   "kind": "delta",
+   "text": " are"
+  },
+  {
+   "kind": "delta",
+   "text": " Few"
+  },
+  {
+   "kind": "delta",
+   "text": "-Sh"
+  },
+  {
+   "kind": "delta",
+   "text": "ot"
+  },
+  {
+   "kind": "delta",
+   "text": " Lear"
+  },
+  {
+   "kind": "delta",
+   "text": "ners"
+  },
+  {
+   "kind": "delta",
+   "text": "》"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "在"
+  },
+  {
+   "kind": "delta",
+   "text": "语言"
+  },
+  {
+   "kind": "delta",
+   "text": "建模"
+  },
+  {
+   "kind": "delta",
+   "text": "任务"
+  },
+  {
+   "kind": "delta",
+   "text": "中"
+  },
+  {
+   "kind": "delta",
+   "text": "观测"
+  },
+  {
+   "kind": "delta",
+   "text": "到"
+  },
+  {
+   "kind": "delta",
+   "text": "，"
+  },
+  {
+   "kind": "delta",
+   "text": "以"
+  },
+  {
+   "kind": "delta",
+   "text": "交叉"
+  },
+  {
+   "kind": "delta",
+   "text": "熵"
+  },
+  {
+   "kind": "delta",
+   "text": "验证"
+  },
+  {
+   "kind": "delta",
+   "text": "损失"
+  },
+  {
+   "kind": "delta",
+   "text": "衡量"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "模型"
+  },
+  {
+   "kind": "delta",
+   "text": "性能"
+  },
+  {
+   "kind": "delta",
+   "text": "随"
+  },
+  {
+   "kind": "delta",
+   "text": "训练"
+  },
+  {
+   "kind": "delta",
+   "text": "算力"
+  },
+  {
+   "kind": "delta",
+   "text": "用量"
+  },
+  {
+   "kind": "delta",
+   "text": "呈"
+  },
+  {
+   "kind": "delta",
+   "text": "平滑"
+  },
+  {
+   "kind": "delta",
+   "text": "幂"
+  },
+  {
+   "kind": "delta",
+   "text": "律"
+  },
+  {
+   "kind": "delta",
+   "text": "缩放"
+  },
+  {
+   "kind": "delta",
+   "text": "趋势"
+  },
+  {
+   "kind": "delta",
+   "text": "["
+  },
+  {
+   "kind": "delta",
+   "text": "E"
+  },
+  {
+   "kind": "delta",
+   "text": "6"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "delta",
+   "text": "\n"
+  },
+  {
+   "kind": "delta",
+   "text": "2"
+  },
+  {
+   "kind": "delta",
+   "text": "."
+  },
+  {
+   "kind": "delta",
+   "text": " "
+  },
+  {
+   "kind": "delta",
+   "text": " ["
+  },
+  {
+   "kind": "delta",
+   "text": "P"
+  },
+  {
+   "kind": "delta",
+   "text": "1"
+  },
+  {
+   "kind": "delta",
+   "text": "（"
+  },
+  {
+   "kind": "delta",
+   "text": "Sc"
+  },
+  {
+   "kind": "delta",
+   "text": "aling"
+  },
+  {
+   "kind": "delta",
+   "text": " Laws"
+  },
+  {
+   "kind": "delta",
+   "text": " for"
+  },
+  {
+   "kind": "delta",
+   "text": " Neural"
+  },
+  {
+   "kind": "delta",
+   "text": " Language"
+  },
+  {
+   "kind": "delta",
+   "text": " Models"
+  },
+  {
+   "kind": "delta",
+   "text": "）"
+  },
+  {
+   "kind": "delta",
+   "text": "]"
+  },
+  {
+   "kind": "delta",
+   "text": " 的"
+  },
+  {
+   "kind": "delta",
+   "text": "证据"
+  },
+  {
+   "kind": "delta",
+   "text": "未"
+  },
+  {
+   "kind": "delta",
+   "text": "涉及"
+  },
+  {
+   "kind": "delta",
+   "text": "〈"
+  },
+  {
+   "kind": "delta",
+   "text": "对"
+  },
+  {
+   "kind": "delta",
+   "text": "“"
+  },
+  {
+   "kind": "delta",
+   "text": "参"
+  },
+  {
+   "kind": "delta",
+   "text": "数量"
+  },
+  {
+   "kind": "delta",
+   "text": "越大"
+  },
+  {
+   "kind": "delta",
+   "text": "越好"
+  },
+  {
+   "kind": "delta",
+   "text": "”"
+  },
+  {
+   "kind": "delta",
+   "text": "的"
+  },
+  {
+   "kind": "delta",
+   "text": "相关"
+  },
+  {
+   "kind": "delta",
+   "text": "结论"
+  },
+  {
+   "kind": "delta",
+   "text": "表述"
+  },
+  {
+   "kind": "delta",
+   "text": "〉"
+  },
+  {
+   "kind": "delta",
+   "text": "。"
+  },
+  {
+   "kind": "trace",
+   "node": "verify",
+   "title": "校验链分阶段计时",
+   "summary": "claims 2327ms · L2本地 0ms · L3 0ms · L2重抽∥L4 0ms · 锚点 16ms",
+   "payload": {
+    "claims": 2327,
+    "l2_local": 0,
+    "l3": 0,
+    "l2_llm": 0,
+    "l4": 1172,
+    "anchors": 16
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "对比合成 · 2 条论断 · L1-L4 校验完成 · 1 条需核对 · 维度表已下发",
+   "payload": {
+    "mode": "generative",
+    "claims": 2,
+    "agent": "compare",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25",
+    "dense",
+    "formula_rescue",
+    "table_rescue"
+   ],
+   "bm25_count": 40,
+   "dense_count": 40,
+   "hits": [
+    {
+     "chunk_id": "c_770fbd893741",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "8 Discussion",
+     "score": 16.6873,
+     "rrf": 0.015625,
+     "kind": "summary",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [
+      "key methodological differences between the two papers"
+     ],
+     "rerank": 0.7485,
+     "text": "[章节概览] 8 Discussion（pp.17-17）：We have observed consistent scalings of language model log-likelihood loss with non-embedding parameter\ncountN, dataset sizeD, and optimized training computationC _ { \\mathrm { m i n } }, as encapsulated in Equations (1.5) and\n(1.6). Conversely, we find very weak depend",
+     "page": 18
+    },
+    {
+     "chunk_id": "c_7a9a133008c0",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "_front",
+     "score": 0.6873,
+     "rrf": 0.030159,
+     "kind": "detail",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": 0.6838,
+     "text": "We study empirical scaling laws for language model performance on the cross-entropy loss.\nThe loss scales as a power-law with model size, dataset size, and the amount of compute\nused for training, with some trends spanning more than seven orders of magnitude. Other\narchitectural details such as netw",
+     "page": 1
+    },
+    {
+     "chunk_id": "c_5fdbf0aa5f34",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "3 Empirical Results and Basic Power Laws",
+     "score": 0.6951,
+     "rrf": 0.015873,
+     "kind": "summary",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": 0.6226,
+     "text": "[章节概览] 3 Empirical Results and Basic Power Laws（pp.6-6）：To characterize language model scaling we train a wide variety of models, varying a number of factors\nincluding:\n• Model size (ranging in size from 768 to 1.5 billion non-embedding parameters)\n• Dataset size (ranging from 22 million to 23 billi",
+     "page": 7
+    },
+    {
+     "chunk_id": "c_c17679e64b5b",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "6 Optimal Allocation of the Compute Budget",
+     "score": 12.9393,
+     "rrf": 0.030303,
+     "kind": "detail",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [
+      "key methodological differences between the two papers",
+      "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+     ],
+     "rerank": 0.3032,
+     "text": "ntersection point ofL ( D ( C _ { \\mathrm { m i n } } ) )andL ( C _ { \\mathrm { m i n } } )occurs at\nC ^ { * } \\sim 1 0 ^ { 4 } \\mathrm { P F } \\mathrm { - } \\mathrm { D a y s } \\quad N ^ { * } \\sim 1 0 ^ { 1 2 } \\mathrm { p a r a m e t e r s } , \\quad D ^ { * } \\sim 1 0 ^ { 1 2 } \\mathrm { t o k e ",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_0c8181cc6ea1",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "B Empirical Model of Compute-Efficient Frontier",
+     "score": 3.6192,
+     "rrf": null,
+     "kind": "table",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": null,
+     "rerank": 0.2992,
+     "text": "[表格 t6 · 5 · Table 5 · §B Empirical Model of Compute-Efficient Frontier]\n上文：ing. In this\nappendix, we will derive the optimal performance, model size, and number of training steps as a function of\n| Power Law | Scale (tokenization-dependent) |\n|---|---|\n| αN = 0.076 | Nc = 8.8 × 1013 params (non-emb",
+     "page": 20
+    },
+    {
+     "chunk_id": "c_fef608592ceb",
+     "paper_id": "p_9387136178c3",
+     "section_path": "3.1 Language Modeling, Cloze, and Completion Tasks",
+     "score": 16.8028,
+     "rrf": 0.029418,
+     "kind": "figure",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "aspects": [],
+     "rerank": null,
+     "text": "[图 3.1 · p10 · §3.1 Language Modeling, Cloze, and Completion Tasks] Figure 3.1: Smooth scaling of performance with compute. Performance (measured in terms of cross-entropy\nvalidation loss) follows a power-law trend with the amount of compute used for training. The pow\n图说明（模型生成）：[双对数坐标折线图] 双对数坐标折线图，展",
+     "page": 11
+    },
+    {
+     "chunk_id": "c_526b54b4a8ea",
+     "paper_id": "p_9387136178c3",
+     "section_path": "2.3 Training Process",
+     "score": 23.2081,
+     "rrf": 0.032787,
+     "kind": "figure",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "[图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much larger models on many fewer tokens than\n图说明（模型生成）：[柱状图] 对数纵轴柱状图，展示BERT、RoBERTa、T5、GPT-3系列不同规模模型的训练算力消耗，",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_0ffbbe660392",
+     "paper_id": "p_2c98718315d1",
+     "section_path": "2 Background and Methods",
+     "score": 13.2075,
+     "rrf": 0.032002,
+     "kind": "detail",
+     "aspect": "key methodological differences between the two papers",
+     "aspects": [],
+     "rerank": null,
+     "text": "fine the estimated non-embedding\ncompute asC \\approx 6 Nfloating point operators per training token.\nUnless otherwise noted, we train models with the Adam optimizer [KB14] for a fixed2 . 5 \\times 1 0 ^ { 5 }steps with\na batch size of 512 sequences of 1024 tokens. Due to memory constraints, our large",
+     "page": 6
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "针对“参数量越大越好”的相关结论对比：\n1.  《Language Models are Few-Shot Learners》（P2）在语言建模任务中观测到，以交叉熵验证损失衡量的模型性能随训练算力用量呈平滑幂律缩放趋势[E6]。\n2.  [P1（Scaling Laws for Neural Language Models）] 的证据未涉及〈对“参数量越大越好”的相关结论表述〉。",
+  "claims": [
+   {
+    "text": "《Language Models are Few-Shot Learners》（P2）在语言建模任务中观测到，以交叉熵验证损失衡量的模型性能随训练算力用量呈平滑幂律缩放趋势。",
+    "status": "needs_check",
+    "support": [
+     {
+      "eid": "E6",
+      "page": 11,
+      "section_path": "3.1 Language Modeling, Cloze, and Completion Tasks",
+      "chunk_id": "c_fef608592ceb",
+      "quote": "Performance (measured in terms of cross-entropy validation loss) follows a power-law trend with the amount of compute used for training."
+     }
+    ],
+    "quote_coverages": [
+     1.0
+    ],
+    "quote_status": "verified",
+    "quote_coverage": 1.0,
+    "unverified_numbers": [
+     "2"
+    ],
+    "semantic_status": "yes",
+    "claim_kind": "inference"
+   },
+   {
+    "text": "P1（Scaling Laws for Neural Language Models）的证据未涉及对“参数量越大越好”的相关结论表述。",
+    "status": "absent",
+    "support": []
+   }
+  ],
+  "mode": "generative",
+  "guardrails": [
+   "absence_claims:1",
+   "compare_one_sided:1/2",
+   "number_not_in_evidence:1"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_compare → Compare Agent · 跨文对比 · 1 个检索面",
+    "payload": {
+     "intent": {
+      "type": "qa_compare",
+      "aspects": [
+       "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论"
+      ],
+      "language": "zh",
+      "source": "forced"
+     },
+     "agent": "compare",
+     "fast_path": false
+    }
+   },
+   {
+    "node": "compare_entry",
+    "title": "Compare Agent 接手",
+    "summary": "跨文对比 · 2 篇 × 全部检索面",
+    "payload": {
+     "agent": "compare",
+     "paper_count": 2
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "模型规划 · 4 步 · 2 篇 × 2 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+       "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_9998g83ni0crzzzg56tpbr3a",
+       "decision": "model",
+       "step_id": "s1-1"
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+       "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_u82sbrudwd2o8gv09pl1uuk1",
+       "decision": "model",
+       "step_id": "s1-2"
+      },
+      {
+       "paper_id": "p_9387136178c3",
+       "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_5omnraz13zgs6vb5uphl7sfz",
+       "decision": "model",
+       "step_id": "s1-3"
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+       "aspect": "key methodological differences between the two papers",
+       "top_k": 10,
+       "tool": "kb_search",
+       "call_id": "call_druduuw49k6wtfze2y5qay28",
+       "decision": "model",
+       "step_id": "s1-4"
+      }
+     ],
+     "truncated": false,
+     "source": "model",
+     "thought": "",
+     "tool_calls": [
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_9387136178c3",
+        "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+        "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_2c98718315d1",
+        "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+        "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_9387136178c3",
+        "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+        "aspect": "key methodological differences between the two papers",
+        "top_k": 10
+       }
+      },
+      {
+       "name": "kb_search",
+       "arguments": {
+        "paper_id": "p_2c98718315d1",
+        "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+        "aspect": "key methodological differences between the two papers",
+        "top_k": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "模型规模 参数量 性能 缩放 scaling 越大越… → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "模型规模 参数量 性能 缩放 scaling 越大越好",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "模型规模 参数量 性能 缩放 scaling 幂律 … → 10 块",
+    "payload": {
+     "paper_id": "p_2c98718315d1",
+     "query": "模型规模 参数量 性能 缩放 scaling 幂律 power law",
+     "aspect": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense",
+      "formula_rescue",
+      "table_rescue"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-2"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "训练方法 架构 数据量 训练算力 实验设置 方法 → 10 块",
+    "payload": {
+     "paper_id": "p_9387136178c3",
+     "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-3"
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "训练方法 架构 数据量 训练算力 实验设置 方法 → 10 块",
+    "payload": {
+     "paper_id": "p_2c98718315d1",
+     "query": "训练方法 架构 数据量 训练算力 实验设置 方法",
+     "aspect": "key methodological differences between the two papers",
+     "hits": 10,
+     "channels": [
+      "bm25",
+      "dense"
+     ],
+     "bm25": 10,
+     "dense": 10,
+     "step_id": "s1-4"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 40 路原始 → 8 块证据 · 通道 bm25+dense+formula_rescue+table_rescue · rerank 已精排 · compare 组保底补位",
+    "payload": {
+     "channels": [
+      "bm25",
+      "dense",
+      "formula_rescue",
+      "table_rescue"
+     ],
+     "branch_count": 4,
+     "reranked": true,
+     "rerank_mode": "deep",
+     "rerank_skipped": "",
+     "rerank_ms": 781
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "align",
+    "title": "维度对齐",
+    "summary": "2 维 × 2 篇 · 命中 3/4 格",
+    "payload": {
+     "rows": 2,
+     "found": 3,
+     "total": 4
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "对比合成 · 2 条论断 · L1-L4 校验完成 · 1 条需核对 · 维度表已下发",
+    "payload": {
+     "mode": "generative",
+     "claims": 2,
+     "agent": "compare",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 181.7,
+  "agent": "compare",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "compare",
+    "note": "qa_compare → Compare Agent · 跨文对比（UI 强制指定）"
+   },
+   {
+    "to": "compare",
+    "note": "跨文对比 · 2 篇"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 18,
+    "section_path": "8 Discussion",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P1",
+    "bbox": [
+     0.1454,
+     0.803,
+     0.8546,
+     0.8598
+    ],
+    "chunk_id": "c_770fbd893741",
+    "block_ids": [
+     "b201",
+     "b202",
+     "b203",
+     "b204",
+     "b205",
+     "b207"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 1,
+    "section_path": "_front",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P1",
+    "bbox": [
+     0.2026,
+     0.4836,
+     0.7958,
+     0.6098
+    ],
+    "chunk_id": "c_7a9a133008c0",
+    "block_ids": [
+     "b3",
+     "b5",
+     "b6",
+     "b7"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E3": {
+    "page": 7,
+    "section_path": "3 Empirical Results and Basic Power Laws",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P1",
+    "bbox": [
+     0.1405,
+     0.7753,
+     0.8529,
+     0.8043
+    ],
+    "chunk_id": "c_5fdbf0aa5f34",
+    "block_ids": [
+     "b75",
+     "b76",
+     "b77",
+     "b79",
+     "b81",
+     "b82",
+     "b83",
+     "b84"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E4": {
+    "page": 14,
+    "section_path": "6 Optimal Allocation of the Compute Budget",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P1",
+    "bbox": [
+     0.1438,
+     0.8826,
+     0.8546,
+     0.9129
+    ],
+    "chunk_id": "c_c17679e64b5b",
+    "block_ids": [
+     "b190",
+     "b191",
+     "b192"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 20,
+    "section_path": "B Empirical Model of Compute-Efficient Frontier",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P1",
+    "bbox": [
+     0.3023,
+     0.4129,
+     0.6895,
+     0.5669
+    ],
+    "chunk_id": "c_0c8181cc6ea1",
+    "block_ids": [
+     "t6"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E6": {
+    "page": 11,
+    "section_path": "3.1 Language Modeling, Cloze, and Completion Tasks",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P2",
+    "bbox": [
+     0.2663,
+     0.101,
+     0.7533,
+     0.3876
+    ],
+    "chunk_id": "c_fef608592ceb",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f9",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E7": {
+    "page": 9,
+    "section_path": "2.3 Training Process",
+    "paper_id": "p_9387136178c3",
+    "paper_label": "P2",
+    "bbox": [
+     0.152,
+     0.1174,
+     0.8497,
+     0.3851
+    ],
+    "chunk_id": "c_526b54b4a8ea",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f8",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E8": {
+    "page": 6,
+    "section_path": "2 Background and Methods",
+    "paper_id": "p_2c98718315d1",
+    "paper_label": "P1",
+    "bbox": [
+     0.1438,
+     0.5492,
+     0.8546,
+     0.6338
+    ],
+    "chunk_id": "c_0ffbbe660392",
+    "block_ids": [
+     "b69",
+     "b71"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   }
+  },
+  "compare_table": {
+   "papers": [
+    "p_9387136178c3",
+    "p_2c98718315d1"
+   ],
+   "rows": [
+    {
+     "dimension": "key methodological differences between the two papers",
+     "cells": [
+      {
+       "paper_id": "p_9387136178c3",
+       "found": true,
+       "chunk_id": "c_526b54b4a8ea",
+       "page": 9,
+       "section_path": "2.3 Training Process",
+       "quote": "[图 2.2 · p8 · §2.3 Training Process] Figure 2.2: Total compute used during training. Based on the analysis in Scaling Laws For Neural Language Models\n[ \\mathrm { K M H ^ { + } } 2 0 ]we train much lar",
+       "block_ids": [],
+       "bbox": [
+        0.152,
+        0.1174,
+        0.8497,
+        0.3851
+       ],
+       "score": 0.032787,
+       "eid": "E7"
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "found": true,
+       "chunk_id": "c_0ffbbe660392",
+       "page": 6,
+       "section_path": "2 Background and Methods",
+       "quote": "fine the estimated non-embedding\ncompute asC \\approx 6 Nfloating point operators per training token.\nUnless otherwise noted, we train models with the Adam optimizer [KB14] for a fixed2 . 5 \\times 1 0 ",
+       "block_ids": [
+        "b69",
+        "b71"
+       ],
+       "bbox": [
+        0.1438,
+        0.5492,
+        0.8546,
+        0.6338
+       ],
+       "score": 0.032002,
+       "eid": "E8"
+      }
+     ]
+    },
+    {
+     "dimension": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+     "cells": [
+      {
+       "paper_id": "p_9387136178c3",
+       "found": true,
+       "chunk_id": "c_fef608592ceb",
+       "page": 11,
+       "section_path": "3.1 Language Modeling, Cloze, and Completion Tasks",
+       "quote": "[图 3.1 · p10 · §3.1 Language Modeling, Cloze, and Completion Tasks] Figure 3.1: Smooth scaling of performance with compute. Performance (measured in terms of cross-entropy\nvalidation loss) follows a p",
+       "block_ids": [],
+       "bbox": [
+        0.2663,
+        0.101,
+        0.7533,
+        0.3876
+       ],
+       "score": 0.029418,
+       "eid": "E6"
+      },
+      {
+       "paper_id": "p_2c98718315d1",
+       "found": false,
+       "reason": "weak_match"
+      }
+     ]
+    }
+   ],
+   "titles": {
+    "p_9387136178c3": "Language Models are Few-Shot Learners",
+    "p_2c98718315d1": "Scaling Laws for Neural Language Models"
+   }
+  },
+  "artifact_id": "art_a3ead437e99d",
+  "sufficiency": {
+   "question": "对比 GPT-3 与 Scaling Laws 两篇论文对「参数量越大越好」的结论",
+   "verdict": "sufficient",
+   "covered": [
+    "key methodological differences between the two papers"
+   ],
+   "missing": [],
+   "confidence": 1.0,
+   "single_hop": false
+  },
+  "thread_id": "1762db6f4ea743b89f501059a4bff4bb:1",
+  "conversation_id": "1762db6f4ea743b89f501059a4bff4bb"
+ },
+ "elapsed_s": 181.7
+}

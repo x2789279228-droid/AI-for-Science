@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import threading
 import time
@@ -32,6 +33,31 @@ _TOKEN_RES = [
     re.compile(r"\[\d{1,3}(?:,\s*\d{1,3})*\]"),
 ]
 _PLACE_RE = re.compile(r"⟦(\d{1,4})⟧")
+
+# PDF 把数字拆开的形态（V9 修复）：整体占位，翻译改写不了——LLM 见到的是 ⟦n⟧，
+# 回填原样还原。真实语料实测（25 篇 DocIR 全量扫描）：空格数位+\% 123 处、^{} 幂 69 处
+# （有译文的 6 篇里 110 / 41 处，二轮真实译文复核里「源 15%（PDF 拆成 1 5 \%）→ 译 ⟦5%⟧」
+# 就是这一类没被保护）；而「千分位 / 小数被换行拆开」同形态的几乎全是参考文献页码与
+# 引用号（"…932–938.\n275"、"92,\n411, 412"），所以这两类加三重护栏：
+# 整数部分限长 + lookbehind 排除「08415,\n2016」这类长数字的尾段与范围号（–938），
+# 排除逗号续列表（…411, 412），并要求续行数位之后同一行还有字母（页码行是孤立数字）。
+# 护栏代价：行尾恰好断在数字后的真拆分（"…3.\n5."、表格里的孤立 "1,\n755"）不保护——
+# 宁可漏保（保真检查兜底）也不把页码粘进上一句。
+_SPLIT_COMMA_NL = re.compile(
+    r"(?<![\d\-–—])\d{1,2},[^\S\n]*\n[^\S\n]*\d{3}(?!\d)(?![^\S\n]*,)(?![^\S\n]*\d)(?=[^\S\n]*[A-Za-z])")
+_SPLIT_DEC_NL = re.compile(
+    r"(?<![\d\-–—])\d{1,3}\.[^\S\n]*\n[^\S\n]*\d{1,4}(?!\d)(?=[^\S\n]*[A-Za-z])")
+# 空格拆开的数位（可含空格隔开的小数点）+ LaTeX 百分号：'1 5 \%'、'1 3 . 6 \%'。
+# 百分号必须是反斜杠形态（纯 % 的空格数位形态语料里为 0，出现即误伤 "5, 10 %" 列表）；
+# 小数点两侧必须有空格，否则 "16.4%" 这种正常小数会整段被占。
+_SPACED_PCT = re.compile(r"\d(?:[^\S\n]+\d|[^\S\n]+\.[^\S\n]+\d)+[^\S\n]*\\%")
+# LaTeX 幂残骸：数字 ^ { 至少含一个数位的花括号组 }（'2 ^ { 1 8 }'、'1 0 ^ { - 5 }'）。
+# 花括号内无数字的（'5 ^ { \circ }' 度数）不占——译成「5°」是合法改写，保真检查认得出；
+# 前导数字不跨换行（避免把上一行的 "64" 粘进幂占位符）。
+_CARET_EXP = re.compile(r"\d(?:[^\S\n]*,?[^\S\n]*\d)*[^\S\n]*\^[^\S\n]*\{[^{}]*\d[^{}]*\}")
+# 软连字符拆开的数位（'17­55'）：软连字符渲染不可见，回填后原样保留。
+_SHY_DIGITS = re.compile(r"\d+\u00ad+\d+")
+_SPLIT_NUM_RES = [_SPLIT_COMMA_NL, _SPLIT_DEC_NL, _SPACED_PCT, _CARET_EXP, _SHY_DIGITS]
 
 _TRANSLATE_WORKERS = 2
 _translate_lock = threading.Lock()
@@ -74,6 +100,8 @@ def protect(text: str, terms: list[dict] | None = None) -> tuple[str, dict[int, 
                 mapping[counter] = trans
             out = out[:m.start()] + f"⟦{term_no[term]}⟧" + out[m.end():]
     for pattern in _TOKEN_RES:
+        out = pattern.sub(_sub, out)
+    for pattern in _SPLIT_NUM_RES:   # 拆分数字最后占（公式/引用先行，避免与 ⟦n⟧ 互相吞并）
         out = pattern.sub(_sub, out)
     return out, mapping
 
@@ -186,7 +214,7 @@ def _cached(paper_id: str, block_id: str, lang: str, hash_: str,
             legacy: str | None = None) -> dict | None:
     """缓存命中（src_hash 校验原文未变）。legacy：兼容旧版裸 "zh" 行——升级到复合键
     后旧译文仍可命中，不为同一内容重复花 LLM 费用。"""
-    cols = "text, format_ok, src_hash, fidelity_ok, fidelity_json"
+    cols = "text, format_ok, src_hash, fidelity_ok, fidelity_json, alignment_json"
     rows = db.query(
         f"SELECT {cols} FROM translations "
         "WHERE paper_id=? AND block_id=? AND lang=?",
@@ -199,6 +227,26 @@ def _cached(paper_id: str, block_id: str, lang: str, hash_: str,
     if rows and rows[0]["src_hash"] == hash_:   # 原文变了 → 旧译文失效，重译
         return dict(rows[0])
     return None
+
+
+def _alignment_from_row(row) -> dict | None:
+    """缓存行 → 句级对齐结果（V9 阅读器联动）；旧行/未检查（NULL）返回 None。
+
+    row 兼容 dict 与 sqlite3.Row（读侧查询直接传行）。"""
+    if isinstance(row, dict):
+        raw = row.get("alignment_json")
+    else:
+        try:
+            raw = row["alignment_json"]
+        except (IndexError, KeyError):
+            raw = None
+    if not raw:
+        return None
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    return parsed if isinstance(parsed, dict) and parsed.get("pairs") is not None else None
 
 
 def _fidelity_from_row(row: dict) -> dict | None:
@@ -306,11 +354,13 @@ def _block_text(docir: dict, block_id: str) -> str:
 
 def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
                      mode: str = "academic", progress=None, should_stop=None,
-                     on_fidelity=None) -> dict:
+                     on_fidelity=None, on_alignment=None) -> dict:
     """批量翻译（缓存优先，未命中走限流并发）。progress(done,total,block_id,text,ok)。
 
     on_fidelity(block_id, fidelity | None)：每块保真结果的旁路回调（不改变 progress 位置
     参数签名——旧调用方零迁移；SSE 用它把 fidelity_ok/fidelity_warnings 放进 t_delta）。
+    on_alignment(block_id, alignment | None)：每块句级对齐的旁路回调（V9 阅读器悬停联动；
+    缓存命中回放库里的 alignment_json，旧行/开关关为 None）。
     lang/mode 共同构成缓存键（cache_key）；zh|academic 读侧兼容 legacy "zh" 行。
     should_stop() 返回 True 时提前停止（已完成部分已落缓存 → 续译天然成立）。
     """
@@ -333,6 +383,8 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
             stats["cached"] += 1
             if on_fidelity is not None:
                 on_fidelity(bid, _fidelity_from_row(hit))
+            if on_alignment is not None:
+                on_alignment(bid, _alignment_from_row(hit))
             if progress:
                 progress(stats["done"], total, bid, hit["text"], bool(hit["format_ok"]))
         else:
@@ -354,6 +406,7 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
             # alignment_json 保持 NULL——旧行口径）。
             from .config import settings as _settings
             fidelity = None
+            alignment = None
             if _settings.translation_fidelity_check:
                 fidelity = check_fidelity(text, restored, terms)
                 alignment = align_sentences(text, restored)
@@ -382,6 +435,8 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
                 done, ok_flag = stats["done"], ok
             if on_fidelity is not None:
                 on_fidelity(bid, fidelity)
+            if on_alignment is not None:
+                on_alignment(bid, alignment)
             if progress:
                 progress(done, total, bid, restored, ok_flag)
         except Exception as e:  # noqa: BLE001 —— 单块失败不断链，如实计数
@@ -391,6 +446,8 @@ def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
             logger.warning(f"translate block 失败: {type(e).__name__}: {e}", module="translate")
             if on_fidelity is not None:
                 on_fidelity(bid, None)
+            if on_alignment is not None:
+                on_alignment(bid, None)
             if progress:
                 progress(done, total, bid, "", False)
 
@@ -455,6 +512,8 @@ def _translation_row_view(r) -> dict:
             view["fidelity_warnings"] = None
     else:
         view["fidelity_warnings"] = None
+    # V9 句级对齐：缓存命中直接回放（阅读器悬停联动）；旧行/开关关保持 null
+    view["alignment"] = _alignment_from_row(r)
     return view
 
 
@@ -463,7 +522,7 @@ def cached_translations(paper_id: str, lang: str = "zh", mode: str = "academic")
     兼容）；两者都存在时复合键覆盖（同一块以新键重译过则以新译文为准）。"""
     key = cache_key(lang, mode)
     out: dict[str, dict] = {}
-    cols = "block_id, text, format_ok, fidelity_ok, fidelity_json"
+    cols = "block_id, text, format_ok, fidelity_ok, fidelity_json, alignment_json"
     if key == "zh|academic":
         for r in db.query(
                 f"SELECT {cols} FROM translations WHERE paper_id=? AND lang=?",
@@ -649,6 +708,11 @@ end to of extended interpolating unified qualitative quantitative revisiting ret
 exploring exploiting beyond deep bidirectional generative discriminative pretraining representations
 contextualized scalable improving optimizing analyzing evaluating benchmarking survey review short
 parameters parameter encoder decoders
+follow up called known shot well behaved tuning entropy dot product decoding enhanced bias variance range
+actor critic face count state art stand alone retrieval augmented memory wise trained feature sequence genre
+pixel space hyper connected frequency asymptotic permutation equivariant geometric dimensional sampling non
+local real world quality resolution classifier dependent trade attribute conditioned higher order covariance
+top down white box form policy mask driven centric bottom open domain destructive
 """
 _ENTITY_COMMON_WORDS = frozenset(_ENTITY_COMMON_WORDS_TEXT.split())
 # 缩写 / 通用名词的合法译法：译文里出现其一（小写比对）即视为保留。
@@ -777,7 +841,9 @@ def _entity_kept(entity: str, src: str, dst: str, dst_nums: set[str]) -> bool:
                 or f"{_MONTH_ZH[int(mon) - 1]}月" in dst):
         return True
     parts = [p for p in e.split("-") if p]
-    if len(parts) > 1 and all(
+    # 全大写段组成的复合词（PIXEL-SPACE）在正文里是专名，不走「每段都是普通词」这条
+    caps_only = len(parts) > 1 and all(re.fullmatch(r"[A-Z]{2,}", p) for p in parts)
+    if not caps_only and len(parts) > 1 and all(
             p.lower() in dst_low or p.lower() in _ENTITY_COMMON_WORDS or _pdf_glued(p)
             or (len(p) < 2 and re.search(rf"(?<![A-Za-z]){re.escape(p)}(?![A-Za-z])", dst))
             for p in parts):
@@ -1233,27 +1299,159 @@ def check_fidelity(src: str, dst: str, terms: list[dict] | None = None) -> dict:
             "fidelity_ok": not any(w["severity"] == _SEV_HIGH for w in warnings)}
 
 
+# ---------- 句级对齐（V9 步骤 2）：带字符区间的动态规划对齐 ----------
+# 旧实现按序号贪心 1:1：译文拆句 / 并句 / 调序之后整段错位。这里做序列对齐——
+# 代价 = 长度比偏离（按整块的中英长度比例归一）+ 并组惩罚 + 锚点词未覆盖；
+# 允许 1↔2 / 2↔1 并组与单边留空，由代价决定，不强行 1:1 也不强行并组。
+_ABBREV_MASK = [
+    (re.compile(r"\b(?:e\.g|i\.e|et al|Fig|Figs|Tab|vs|cf|Eq|Eqs|Sec|Ref|Nos|No|ca|w\.r\.t|resp|approx)\.",
+                re.IGNORECASE), lambda m: m.group(0)[:-1] + "§"),
+    (re.compile(r"\b([A-Z])\.\s(?=[A-Z][a-z])"), lambda m: m.group(1) + "§ "),
+]
+_SENT_SPLIT_LATIN = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'\[])")
+_SENT_SPLIT_CJK = re.compile(r"(?<=[。！？])")
+# 锚点词：译文里通常原样保留的 token——引用标记、数字、全大写缩写/型号、arXiv/DOI 标识。
+# 普通大写词（会议名、人名首字母）会被翻译，不能当锚点（金标实测：把 Eleventh /
+# International 当锚点会让参考文献块整句判成留空）
+_ANCHOR_RE = re.compile(
+    r"\[\d+(?:[,\s–\-]+\d+)*\]"
+    r"|\b\d+(?:\.\d+)?%?\b"
+    r"|\b[A-Z]{2,}[A-Za-z0-9-]*\b"
+    r"|\b[A-Z]+\d+[A-Za-z0-9-]*\b"
+    r"|arXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?"
+    r"|\b10\.\d{4,9}/\S+")
+_LATIN_WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[-'’][A-Za-z0-9]+)*")
+_ALIGN_SKIP_COST = 0.75          # 单边留空的代价（并组代价高于它 = 没证据不硬并）
+_ALIGN_GROUP_PEN = 0.70          # 每多并一句的惩罚
+_ALIGN_ANCHOR_W = 0.60           # 源句锚点词在译句里没出现的惩罚权重
+_ALIGN_TIE = 0.004               # 留空的破平项：等代价时把留空留给靠后的句（从头对齐）
+
+
+def _text_weight(text: str) -> float:
+    """跨语言的「内容量」度量：中文字数 + 拉丁词数 × 1.7（100 英文词 ≈ 170 汉字）。
+
+    按字符数比长度在中英之间不可比，且会被原样保留的人名/网址带偏（参考文献块）；
+    按内容量比，英译中、中译英、混排都落在 1 附近。"""
+    return len(_CJK_RE.findall(text)) + 1.7 * len(_LATIN_WORD_RE.findall(text))
+
+
+def _split_sentences_spans(text: str) -> list[tuple[int, int]]:
+    """句级切分并保留在原文里的字符区间（逐字子串，阅读器高亮直接用）。
+
+    拉丁文：句末标点 + 空白 + 大写/引号/括号开头，常见缩写先等长遮蔽（偏移不变）；
+    中文：句末标点之后。"""
+    text = str(text or "")
+    if not text.strip():
+        return []
+    masked = text
+    if detect_lang(text) != "zh":
+        for rx, rep in _ABBREV_MASK:
+            masked = rx.sub(rep, masked)
+        rx = _SENT_SPLIT_LATIN
+    else:
+        rx = _SENT_SPLIT_CJK
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    for m in rx.finditer(masked):
+        seg = text[pos:m.start()]
+        if seg.strip():
+            spans.append((pos + (len(seg) - len(seg.lstrip())), pos + len(seg.rstrip())))
+        pos = m.end()
+    tail = text[pos:]
+    if tail.strip():
+        spans.append((pos + (len(tail) - len(tail.lstrip())), pos + len(tail.rstrip())))
+    return spans
+
+
+def _anchors_of(text: str) -> set[str]:
+    return {a.lower() for a in _ANCHOR_RE.findall(text)}
+
+
 def align_sentences(src: str, dst: str) -> dict:
-    """句级对齐（V9 步骤 2）：标点切分 + 顺序贪心，不强行 1:1。
+    """句级对齐（V9 步骤 2）：序列对齐，不强行 1:1。
 
-    pairs = [{src, dst, confidence}]（confidence 由长度比与数量差联合给）；
-    src/dst 多出的句各自落 unmatched_src/unmatched_dst（阅读器人工纠正的依据）。"""
-    def _split(text: str) -> list[str]:
-        parts = re.split(r"(?<=[。！？])\s*|(?<=[.!?])\s+(?=[A-Z\u4e00-\u9fff])",
-                         str(text or ""))
-        return [p.strip() for p in parts if p and p.strip()]
+    pairs = [{src, dst, confidence, src_span, dst_span, n_src, n_dst}]——src/dst 是
+    原文/译文的逐字子串，*_span 是它在原文里的 [起, 止) 字符区间（阅读器悬停联动直接
+    用）；并组对（1↔2 / 2↔1）的区间覆盖整组。单边留空的句落 unmatched_src/unmatched_dst
+    （文本）与 unmatched_*_spans（区间）。"""
+    sa, sb = _split_sentences_spans(src), _split_sentences_spans(dst)
+    src, dst = str(src or ""), str(dst or "")
+    na, nb = len(sa), len(sb)
+    out: dict = {"pairs": [], "unmatched_src": [], "unmatched_dst": [],
+                 "unmatched_src_spans": [], "unmatched_dst_spans": [],
+                 "n_src": na, "n_dst": nb, "method": "dp"}
+    if not na or not nb:
+        out["unmatched_src"] = [src[s:e] for s, e in sa]
+        out["unmatched_src_spans"] = [[s, e] for s, e in sa]
+        out["unmatched_dst"] = [dst[s:e] for s, e in sb]
+        out["unmatched_dst_spans"] = [[s, e] for s, e in sb]
+        return out
+    la = [max(1.0, _text_weight(src[s:e])) for s, e in sa]
+    lb = [max(1.0, _text_weight(dst[s:e])) for s, e in sb]
+    # 不按整块比例再归一：短块里一句漏译就会把整块比例带偏，让正常的一一对应反而显得
+    # 偏离、并组显得更划算。内容量度量本身在中英之间已落在 1 附近。
+    scale = 1.0
+    anchors_a = [_anchors_of(src[s:e]) for s, e in sa]
 
-    a, b = _split(src), _split(dst)
-    pairs: list[dict] = []
-    n = min(len(a), len(b))
-    for i in range(n):
-        la, lb = len(a[i]), len(b[i])
-        ratio = min(la, lb) / max(1, max(la, lb))
-        count_pen = 1.0 if len(a) == len(b) else 0.7
-        pairs.append({"src": a[i], "dst": b[i],
-                      "confidence": round(min(1.0, ratio * count_pen), 2)})
-    return {"pairs": pairs, "unmatched_src": a[n:], "unmatched_dst": b[n:],
-            "n_src": len(a), "n_dst": len(b)}
+    def cost(i: int, k: int, j: int, l: int) -> tuple[float, float]:
+        """并 sa[i:i+k] ↔ sb[j:j+l] 的 (总代价, 长度偏离 d)。"""
+        a = sum(la[i:i + k])
+        b = sum(lb[j:j + l])
+        ratio = b / max(1.0, a * scale)
+        d = abs(math.log(ratio)) if ratio > 0 else 6.0
+        anc: set[str] = set()
+        for t in range(i, i + k):
+            anc |= anchors_a[t]
+        miss = (1.0 - len(anc & _anchors_of(dst[sb[j][0]:sb[j + l - 1][1]])) / len(anc)) if anc else 0.0
+        return (d + _ALIGN_GROUP_PEN * ((k - 1) + (l - 1)) + _ALIGN_ANCHOR_W * miss, d)
+
+    inf = float("inf")
+    best = [[inf] * (nb + 1) for _ in range(na + 1)]
+    back: list[list] = [[None] * (nb + 1) for _ in range(na + 1)]
+    best[0][0] = 0.0
+    for i in range(na + 1):
+        for j in range(nb + 1):
+            cur = best[i][j]
+            if cur == inf:
+                continue
+            if i < na and cur + _ALIGN_SKIP_COST + _ALIGN_TIE * (na - i) / na < best[i + 1][j]:
+                best[i + 1][j] = cur + _ALIGN_SKIP_COST + _ALIGN_TIE * (na - i) / na
+                back[i + 1][j] = (i, j, 1, 0)
+            if j < nb and cur + _ALIGN_SKIP_COST + _ALIGN_TIE * (nb - j) / nb < best[i][j + 1]:
+                best[i][j + 1] = cur + _ALIGN_SKIP_COST + _ALIGN_TIE * (nb - j) / nb
+                back[i][j + 1] = (i, j, 0, 1)
+            for k in (1, 2):
+                if i + k > na:
+                    break
+                for l in (1, 2):
+                    if j + l > nb:
+                        break
+                    c, _ = cost(i, k, j, l)
+                    if cur + c < best[i + k][j + l]:
+                        best[i + k][j + l], back[i + k][j + l] = cur + c, (i, j, k, l)
+    steps = []
+    i, j = na, nb
+    while i or j:
+        pi, pj, k, l = back[i][j]
+        steps.append((pi, pj, k, l))
+        i, j = pi, pj
+    for i, j, k, l in reversed(steps):
+        if k and l:
+            c, d = cost(i, k, j, l)
+            conf = math.exp(-d) * (1.0 if k == l else 0.85)
+            out["pairs"].append({"src": src[sa[i][0]:sa[i + k - 1][1]],
+                                 "dst": dst[sb[j][0]:sb[j + l - 1][1]],
+                                 "confidence": round(min(1.0, conf), 2),
+                                 "src_span": [sa[i][0], sa[i + k - 1][1]],
+                                 "dst_span": [sb[j][0], sb[j + l - 1][1]],
+                                 "n_src": k, "n_dst": l})
+        elif k:
+            out["unmatched_src"].append(src[sa[i][0]:sa[i][1]])
+            out["unmatched_src_spans"].append([sa[i][0], sa[i][1]])
+        else:
+            out["unmatched_dst"].append(dst[sb[j][0]:sb[j][1]])
+            out["unmatched_dst_spans"].append([sb[j][0], sb[j][1]])
+    return out
 
 
 def check_term_consistency(paper_id: str, lang: str = "zh") -> dict:

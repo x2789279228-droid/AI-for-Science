@@ -421,6 +421,10 @@ def _push_success(q, final: dict, question: str, t0: float,
                         if final.get("artifact_id") else {}),      # V1 校验总线：证据清单 id（超集字段）
                      **({"conflicts": final["conflicts"]}
                         if final.get("conflicts") else {}),        # V3：冲突并列（双方论断+证据定位）
+                     **({"memory_conflicts": final["memory_conflicts"]}
+                        if final.get("memory_conflicts") else {}),  # V8：记忆×论文冲突并列（修复四轮：
+                     # 此前 SSE 边界漏发——responder 产出、AgentState 已声明，但 final 事件不带，
+                     # /api/chat 客户端的「记忆与论文不一致」徽标（memory_conflicts?.length>0）永远不亮
                      **({"sufficiency": final["sufficiency"]}
                         if final.get("sufficiency") else {}),      # V3：结构化充分性（多跳题）
                      "thread_id": thread_id, "conversation_id": conversation_id}))

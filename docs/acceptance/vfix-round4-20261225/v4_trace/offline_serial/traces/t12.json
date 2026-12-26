@@ -1,0 +1,802 @@
+{
+ "task": "t12",
+ "events": [
+  {
+   "kind": "trace",
+   "node": "router",
+   "title": "意图识别 + Agent 分发",
+   "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+   "payload": {
+    "intent": {
+     "type": "qa_single",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "language": "zh",
+     "source": "rule-fast"
+    },
+    "agent": "reader",
+    "fast_path": true
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "reader_entry",
+   "title": "Reader Agent 接手",
+   "summary": "单篇精读 · 1 篇在册",
+   "payload": {
+    "agent": "reader",
+    "scope_lock": false
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "planner",
+   "title": "任务规划",
+   "summary": "1 步 · 1 篇 × 1 面",
+   "payload": {
+    "steps": [
+     {
+      "paper_id": "p_57eb7647effa",
+      "query": "ViT 论文代码仓库采用什么开源许可证？",
+      "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+      "step_id": "s1-1"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  {
+   "kind": "plan",
+   "round": 1,
+   "mode": "single",
+   "steps": [
+    {
+     "step_id": "s1-1",
+     "title": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "paper_id": "p_57eb7647effa",
+     "query": "ViT 论文代码仓库采用什么开源许可证？"
+    }
+   ]
+  },
+  {
+   "kind": "tool_call",
+   "step_id": "s1-1",
+   "tool": "kb_search",
+   "agent": "reader",
+   "args": {
+    "paper_id": "p_57eb7647effa",
+    "query": "ViT 论文代码仓库采用什么开源许可证？",
+    "top_k": 10
+   },
+   "decision": "rule"
+  },
+  {
+   "kind": "trace",
+   "node": "retrieve_task",
+   "title": "并行检索",
+   "summary": "ViT 论文代码仓库采用什么开源许可证？ → 10 块",
+   "payload": {
+    "paper_id": "p_57eb7647effa",
+    "query": "ViT 论文代码仓库采用什么开源许可证？",
+    "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0,
+    "step_id": "s1-1"
+   }
+  },
+  {
+   "kind": "tool_result",
+   "step_id": "s1-1",
+   "ok": true,
+   "summary": "ViT 论文代码仓库采用什么开源许可证？ → 10 块",
+   "refs": [
+    "c_086b90f28af2",
+    "c_fe0f67be7445",
+    "c_57fb7a7b32ab",
+    "c_9362ae800b0c",
+    "c_ab53bcb69f11",
+    "c_5e9bc58a8fec",
+    "c_251ad9116089",
+    "c_761e15c50add",
+    "c_3b3cb185cecf",
+    "c_81a2569b11d0"
+   ],
+   "elapsed_ms": 0,
+   "payload": {
+    "hits": 10,
+    "channels": [
+     "bm25"
+    ],
+    "bm25": 10,
+    "dense": 0
+   }
+  },
+  {
+   "kind": "trace",
+   "node": "executor_fuse",
+   "title": "证据融合",
+   "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+   "payload": {
+    "channels": [
+     "bm25"
+    ],
+    "branch_count": 1,
+    "reranked": false,
+    "rerank_mode": "deep",
+    "rerank_skipped": "未配置深度思考重排通道"
+   }
+  },
+  {
+   "kind": "evidence",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_086b90f28af2",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.6 Axial Attention",
+     "score": 9.192,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute. This is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with column self-\nat",
+     "page": 19
+    },
+    {
+     "chunk_id": "c_fe0f67be7445",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 9.03,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32. Center: Sim-\nilarity of position embeddings of ViT-L/32. Tiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_57fb7a7b32ab",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "B Experiment details",
+     "score": 8.7674,
+     "rrf": 0.015873,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[表格 t3 · 3 · Table 3: Hyperparameters for training. All models are trained with a batch size of 4096 and learn-\ning rate warmup of1 0 \\mathrm { k }steps. For ImageNet we found it beneficial to additionally apply g · §B Experiment details]\n上文：ame setup, with the only\nexception of ImageNet where we ad",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_9362ae800b0c",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 8.2572,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "state of the art on many image classification\ndatasets, whilst being relatively cheap to pre-train.\nWhile these initial results are encouraging, many challenges remain. One is to apply ViT to other\ncomputer vision tasks, such as detection and segmentation. Our results, coupled with those in Carion\ne",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_ab53bcb69f11",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4 Experiments",
+     "score": 8.1456,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "nd satellite\nimagery, and Structured – tasks that require geometric understanding like localization.\nModel Variants. We base ViT configurations on those used for BERT (Devlin et al., 2019), as\nsummarized in Table 1. The “Base” and “Large” models are directly adopted from BERT and we\nadd the larger “",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_5e9bc58a8fec",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "C Additional Results",
+     "score": 7.9997,
+     "rrf": 0.015152,
+     "kind": "summary",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] C Additional Results（pp.13-13）：We report detailed results corresponding to the figures presented in the paper. Table 5 corresponds\nto Figure 3 from the paper and shows transfer performance of different ViT models pre-trained\non datasets of increasing size: ImageNet, ImageNet-21k, and JFT-300M",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_251ad9116089",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "B Experiment details",
+     "score": 7.8736,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] B Experiment details（pp.12-12）：We fine-tune all ViT models using SGD with a momentum of 0.9. We run a small grid search over\nlearning rates, see learning rate ranges in Table 4. To do so, we use small sub-splits from the training\nset (10 \\%for Pets and Flowers,2 \\%for CIFAR,1 \\%ImageNet) as d",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_761e15c50add",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D Additional Analyses",
+     "score": 7.7583,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[表格 t6 · §D Additional Analyses]\n上文：zer is quite unconventional.\nHere we show the experiments that motivated this choice. Namely, we compare the fine-tuning\n| name | Epochs | ImageNet | ImageNet ReaL | CIFAR-10 | CIFAR-100 | Pets | Flowers | exaFLOPs |\n|---|---|---|---|---|---|---|---|---|\n| ViT-B/3",
+     "page": 15
+    }
+   ]
+  },
+  {
+   "kind": "trace",
+   "node": "verifier",
+   "title": "证据校验",
+   "summary": "通过 · 8 块覆盖全部检索面",
+   "payload": {
+    "sufficient": true
+   }
+  },
+  {
+   "kind": "verifier",
+   "verdict": "pass",
+   "missing": [],
+   "evidence_count": 8,
+   "action": "respond"
+  },
+  {
+   "kind": "trace",
+   "node": "responder",
+   "title": "生成回答",
+   "summary": "抽取式降级 · 5 条论断",
+   "payload": {
+    "mode": "extractive",
+    "claims": 5,
+    "agent": "reader",
+    "thinking_effort": "deep"
+   }
+  },
+  {
+   "kind": "retrieval",
+   "channels": [
+    "bm25"
+   ],
+   "bm25_count": 10,
+   "dense_count": 0,
+   "hits": [
+    {
+     "chunk_id": "c_086b90f28af2",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D.6 Axial Attention",
+     "score": 9.192,
+     "rrf": 0.016393,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute. This is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with column self-\nat",
+     "page": 19
+    },
+    {
+     "chunk_id": "c_fe0f67be7445",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 9.03,
+     "rrf": 0.016129,
+     "kind": "figure",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32. Center: Sim-\nilarity of position embeddings of ViT-L/32. Tiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_57fb7a7b32ab",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "B Experiment details",
+     "score": 8.7674,
+     "rrf": 0.015873,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[表格 t3 · 3 · Table 3: Hyperparameters for training. All models are trained with a batch size of 4096 and learn-\ning rate warmup of1 0 \\mathrm { k }steps. For ImageNet we found it beneficial to additionally apply g · §B Experiment details]\n上文：ame setup, with the only\nexception of ImageNet where we ad",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_9362ae800b0c",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "5 Conclusion",
+     "score": 8.2572,
+     "rrf": 0.015625,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "state of the art on many image classification\ndatasets, whilst being relatively cheap to pre-train.\nWhile these initial results are encouraging, many challenges remain. One is to apply ViT to other\ncomputer vision tasks, such as detection and segmentation. Our results, coupled with those in Carion\ne",
+     "page": 9
+    },
+    {
+     "chunk_id": "c_ab53bcb69f11",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "4 Experiments",
+     "score": 8.1456,
+     "rrf": 0.015385,
+     "kind": "detail",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "nd satellite\nimagery, and Structured – tasks that require geometric understanding like localization.\nModel Variants. We base ViT configurations on those used for BERT (Devlin et al., 2019), as\nsummarized in Table 1. The “Base” and “Large” models are directly adopted from BERT and we\nadd the larger “",
+     "page": 4
+    },
+    {
+     "chunk_id": "c_5e9bc58a8fec",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "C Additional Results",
+     "score": 7.9997,
+     "rrf": 0.015152,
+     "kind": "summary",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] C Additional Results（pp.13-13）：We report detailed results corresponding to the figures presented in the paper. Table 5 corresponds\nto Figure 3 from the paper and shows transfer performance of different ViT models pre-trained\non datasets of increasing size: ImageNet, ImageNet-21k, and JFT-300M",
+     "page": 14
+    },
+    {
+     "chunk_id": "c_251ad9116089",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "B Experiment details",
+     "score": 7.8736,
+     "rrf": 0.014925,
+     "kind": "summary",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[章节概览] B Experiment details（pp.12-12）：We fine-tune all ViT models using SGD with a momentum of 0.9. We run a small grid search over\nlearning rates, see learning rate ranges in Table 4. To do so, we use small sub-splits from the training\nset (10 \\%for Pets and Flowers,2 \\%for CIFAR,1 \\%ImageNet) as d",
+     "page": 13
+    },
+    {
+     "chunk_id": "c_761e15c50add",
+     "paper_id": "p_57eb7647effa",
+     "section_path": "D Additional Analyses",
+     "score": 7.7583,
+     "rrf": 0.014706,
+     "kind": "table",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspects": [
+      "ViT 论文代码仓库采用什么开源许可证？"
+     ],
+     "rerank": null,
+     "text": "[表格 t6 · §D Additional Analyses]\n上文：zer is quite unconventional.\nHere we show the experiments that motivated this choice. Namely, we compare the fine-tuning\n| name | Epochs | ImageNet | ImageNet ReaL | CIFAR-10 | CIFAR-100 | Pets | Flowers | exaFLOPs |\n|---|---|---|---|---|---|---|---|---|\n| ViT-B/3",
+     "page": 15
+    }
+   ]
+  }
+ ],
+ "final": {
+  "answer": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute. [E1]\n\nThis is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with column self-\nattention and although the sequence length that self-attention operates on is smaller in axial case,\nthere is a extra MLP per Axial-ViT block. [E1]\n\n[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32. [E2]\n\nCenter: Sim-\nilarity of position embeddings of ViT-L/32. [E2]\n\nTiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-1至1；右为ViT-L/16不同注意力头的平均注意力距离随网络深度的散点图。 [E2]\n\n> ⚠️ 当前处于**抽取式证据模式**（未配置 LLM 或调用失败）：以上句子为检索原文摘录，非模型生成综述。配置 LLM key 后自动升级为生成式溯源问答。",
+  "claims": [
+   {
+    "text": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 19,
+      "section_path": "D.6 Axial Attention",
+      "chunk_id": "c_086b90f28af2",
+      "quote": "2\nand Axial-ViT-B/16 do better than their ViT-B counterpart in terms of performance, but it comes at\nthe cost of more compute.",
+      "match_score": 0.083,
+      "block_id": "b177",
+      "block_bbox": [
+       0.1732,
+       0.7904,
+       0.8252,
+       0.8472
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "This is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with column self-\nattention and although the sequence length that self-attention operates on is smaller in axial case,\nthere is a extra MLP per Axial-ViT block.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E1",
+      "page": 19,
+      "section_path": "D.6 Axial Attention",
+      "chunk_id": "c_086b90f28af2",
+      "quote": "This is because in Axial-ViT models, each Transformer block with global\nself-attention is replaced by two Axial Transformer blocks, one with row and one with co",
+      "match_score": 0.083,
+      "block_id": "b178",
+      "block_bbox": [
+       0.1748,
+       0.3674,
+       0.8252,
+       0.452
+      ]
+     }
+    ]
+   },
+   {
+    "text": "[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 9,
+      "section_path": "5 Conclusion",
+      "chunk_id": "c_fe0f67be7445",
+      "quote": "[图 7 · p8 · §5 Conclusion] Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32.",
+      "match_score": 0.083,
+      "block_id": "b66",
+      "block_bbox": [
+       0.1748,
+       0.5202,
+       0.8252,
+       0.6187
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "Center: Sim-\nilarity of position embeddings of ViT-L/32.",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 9,
+      "section_path": "5 Conclusion",
+      "chunk_id": "c_fe0f67be7445",
+      "quote": "Center: Sim-\nilarity of position embeddings of ViT-L/32.",
+      "match_score": 0.083,
+      "block_id": "b64",
+      "block_bbox": [
+       0.1748,
+       0.3864,
+       0.8252,
+       0.4697
+      ],
+      "block_estimated": true
+     }
+    ]
+   },
+   {
+    "text": "Tiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-1至1；右为ViT-L/16不同注意力头的平均注意力距离随网络深度的散点图。",
+    "status": "supported",
+    "support": [
+     {
+      "eid": "E2",
+      "page": 9,
+      "section_path": "5 Conclusion",
+      "chunk_id": "c_fe0f67be7445",
+      "quote": "Tiles show the cosine similarity between the position\nembedd\n图说明（模型生成）：[组合图] 左为ViT-L/32初始RGB线性嵌入的前28主成分滤波器可视化；中为7×7位置嵌入余弦相似度热力图，色标范围-1至1；右为ViT-L/16不同注意力头的平均注意力距",
+      "match_score": 0.083
+     }
+    ]
+   }
+  ],
+  "mode": "extractive",
+  "guardrails": [
+   "fast_path_plan",
+   "llm_unavailable_fallback"
+  ],
+  "trace": [
+   {
+    "node": "router",
+    "title": "意图识别 + Agent 分发",
+    "summary": "qa_single → Reader Agent · 单篇精读 · 1 个检索面 · 快路径",
+    "payload": {
+     "intent": {
+      "type": "qa_single",
+      "aspects": [
+       "ViT 论文代码仓库采用什么开源许可证？"
+      ],
+      "language": "zh",
+      "source": "rule-fast"
+     },
+     "agent": "reader",
+     "fast_path": true
+    }
+   },
+   {
+    "node": "reader_entry",
+    "title": "Reader Agent 接手",
+    "summary": "单篇精读 · 1 篇在册",
+    "payload": {
+     "agent": "reader",
+     "scope_lock": false
+    }
+   },
+   {
+    "node": "planner",
+    "title": "任务规划",
+    "summary": "1 步 · 1 篇 × 1 面",
+    "payload": {
+     "steps": [
+      {
+       "paper_id": "p_57eb7647effa",
+       "query": "ViT 论文代码仓库采用什么开源许可证？",
+       "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+       "step_id": "s1-1"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   {
+    "node": "retrieve_task",
+    "title": "并行检索",
+    "summary": "ViT 论文代码仓库采用什么开源许可证？ → 10 块",
+    "payload": {
+     "paper_id": "p_57eb7647effa",
+     "query": "ViT 论文代码仓库采用什么开源许可证？",
+     "aspect": "ViT 论文代码仓库采用什么开源许可证？",
+     "hits": 10,
+     "channels": [
+      "bm25"
+     ],
+     "bm25": 10,
+     "dense": 0,
+     "step_id": "s1-1"
+    }
+   },
+   {
+    "node": "executor_fuse",
+    "title": "证据融合",
+    "summary": "RRF · 10 路原始 → 8 块证据 · 通道 bm25 · rerank 跳过（mode=deep）· 未配置深度思考重排通道",
+    "payload": {
+     "channels": [
+      "bm25"
+     ],
+     "branch_count": 1,
+     "reranked": false,
+     "rerank_mode": "deep",
+     "rerank_skipped": "未配置深度思考重排通道"
+    }
+   },
+   {
+    "node": "verifier",
+    "title": "证据校验",
+    "summary": "通过 · 8 块覆盖全部检索面",
+    "payload": {
+     "sufficient": true
+    }
+   },
+   {
+    "node": "responder",
+    "title": "生成回答",
+    "summary": "抽取式降级 · 5 条论断",
+    "payload": {
+     "mode": "extractive",
+     "claims": 5,
+     "agent": "reader",
+     "thinking_effort": "deep"
+    }
+   }
+  ],
+  "elapsed": 0.1,
+  "agent": "reader",
+  "handoffs": [
+   {
+    "from": "router",
+    "to": "reader",
+    "note": "qa_single → Reader Agent · 单篇精读（UI 强制指定 · TTFT 快路径（跳过前置 LLM））"
+   },
+   {
+    "to": "reader",
+    "note": "降级执行 · 单篇精读"
+   }
+  ],
+  "anchors": {
+   "E1": {
+    "page": 19,
+    "section_path": "D.6 Axial Attention",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1732,
+     0.5947,
+     0.8252,
+     0.721
+    ],
+    "chunk_id": "c_086b90f28af2",
+    "block_ids": [
+     "b177",
+     "b178"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E2": {
+    "page": 9,
+    "section_path": "5 Conclusion",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1716,
+     0.1149,
+     0.8186,
+     0.2614
+    ],
+    "chunk_id": "c_fe0f67be7445",
+    "block_ids": [],
+    "kind": "figure",
+    "figure_id": "f7",
+    "source_label": "vlm_readout",
+    "has_readout": true
+   },
+   "E3": {
+    "page": 13,
+    "section_path": "B Experiment details",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1846,
+     0.101,
+     0.8137,
+     0.3043
+    ],
+    "chunk_id": "c_57fb7a7b32ab",
+    "block_ids": [
+     "t3"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   },
+   "E4": {
+    "page": 9,
+    "section_path": "5 Conclusion",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.5202,
+     0.8252,
+     0.6187
+    ],
+    "chunk_id": "c_9362ae800b0c",
+    "block_ids": [
+     "b66",
+     "b67"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E5": {
+    "page": 4,
+    "section_path": "4 Experiments",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.798,
+     0.8252,
+     0.9242
+    ],
+    "chunk_id": "c_ab53bcb69f11",
+    "block_ids": [
+     "b37",
+     "b38"
+    ],
+    "kind": "detail",
+    "source_label": "text"
+   },
+   "E6": {
+    "page": 14,
+    "section_path": "C Additional Results",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.8826,
+     0.8235,
+     0.9242
+    ],
+    "chunk_id": "c_5e9bc58a8fec",
+    "block_ids": [
+     "b149",
+     "b150",
+     "b151",
+     "t4"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E7": {
+    "page": 13,
+    "section_path": "B Experiment details",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1748,
+     0.8396,
+     0.8252,
+     0.9242
+    ],
+    "chunk_id": "c_251ad9116089",
+    "block_ids": [
+     "b139",
+     "b140",
+     "b141",
+     "b142",
+     "b143",
+     "t3"
+    ],
+    "kind": "summary",
+    "source_label": "text"
+   },
+   "E8": {
+    "page": 15,
+    "section_path": "D Additional Analyses",
+    "paper_id": "p_57eb7647effa",
+    "paper_label": "",
+    "bbox": [
+     0.1765,
+     0.4634,
+     0.8235,
+     0.7071
+    ],
+    "chunk_id": "c_761e15c50add",
+    "block_ids": [
+     "t6"
+    ],
+    "kind": "table",
+    "source_label": "table"
+   }
+  },
+  "thread_id": "02649ef508984086bdd8927b4bf23e70:1",
+  "conversation_id": "02649ef508984086bdd8927b4bf23e70"
+ },
+ "elapsed_s": 0.1
+}
