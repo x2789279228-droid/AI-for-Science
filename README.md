@@ -90,7 +90,7 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 |---|---|---|
 | 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批流式解析 + 分级索引：前 120 页同步建索引 + 全书目录层，后段 index_tail 后台续建至全书)；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
 | 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→按档重排（默认档跳过；深度思考档走 Qwen3-Reranker-8B；`RERANK_MODE=on` 全量开）；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验（标注式，不回写）；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
-| 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；双语 IntersectionObserver 防回环同步；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
+| 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；**PDF 连续滚动（当前页 ±1 渲染 + 占位撑高）**；滚动翻页同步右栏译文；右栏可翻页定位左栏；双语 IntersectionObserver 防回环同步（页内块级）；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
 | 四 检索追踪推荐 | ✅ | **多源检索**（arXiv Atom + Semantic Scholar + OpenAlex，DOI→arXiv→title_norm 三索引去重）；**参考文献列表下钻**（BibTeX/RIS/纯文本→S2 batch 补全，未解析如实标注）；**引用含金量**（实质/背景/凑数；正文引用支持数字 `[n]`、分组 `[n, m]`、字母键 `[ABC+18]`、author-year 四种样式；默认自动剔除凑数、可逆；附 `coverage` 口径）→ References 面板可逆过滤；**arXiv 追踪**（Sickle OAI-PMH 主通道+Atom 回退、订阅表、后台 worker、last_run 水位线续跑、库内已知标记）；**个性化推荐**（本地库画像打分 local/recency/citation/github/keyword 五分量+可解释理由，👍👇 反馈重加权，X-User-Id 多用户隔离）；`/discover` 四区 UI |
 | 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱（画布下「动态分析」卡：社区演化 / 研究谱系 / 主题爆发，点主线画布高亮）+ **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
 | 六 写作与可视化 Copilot | ✅ | `/copilot` 四 Tab：**① 无幻觉论文框架**（固定章节 Abstract→…→References；References 白名单=选中论文 references+库内条目按篇配额（每篇≤20/总≤60，每篇保底 5），正文 [R#] 白名单外自动剔除；used<3 时一次补引重试，仍不足如实 `refs_underused`；导出只列被引条目，未引用单列不编号；guardrails 审计）**② CSV 可视化**（≤5MB/10 万行护栏+编码嗅探+公式注入清洗+按行预算截断防烂 JSON；table/line/bar/radar（多维，轴语义修正）/radar3d（3D 透视层叠，如实标注 ECharts 无原生 radar3D）/scatter3d 真 3D 散点；bar 类别>60 时 Top60+其他聚合且图注仍用全量统计；Figure Caption 数字全部可回溯数据集，LLM 润色数字越界自动回退模板）**③ 中→英学术翻译**（复用模块三管线）**④ 拓扑图脚本**（LLM 只产 DiagramSpec→确定性渲染 Mermaid/Graphviz DOT/TikZ + matplotlib sandbox PNG；LLM 不可用时规则图降级 `guardrail=diagram_rule_fallback`；幽灵边剔除+语法校验） |
@@ -356,7 +356,12 @@ make web              # 终端 2：前端 dev :3005（:3000 留给 docker demo�
 
 ## 一键演示与验收
 
+> `data-real/` 与 `downloads/` 不入 git；全新克隆先取演示数据：`make demo-data`
+> （GitHub Release，自动校 sha256）或 `make demo-data DEMO_DATA_ZIP=<本地 zip>`；
+> 缺失时 `make demo` 会非 0 退出并打印指引（不再静默空库启动）。
+
 ```bash
+make demo-data        # 获取演示数据包 → data-real/ + downloads/（或本地 zip 离线导入）
 make demo             # docker compose 起全栈（api 健康检查通过后 web 才启动）
 make cases            # 官方 3 用例断言式验收（进程内，无需起服务）
 make smoke            # 真 HTTP 冒烟（需栈已起）：health→上传→解析→SSE 溯源→翻译→图谱

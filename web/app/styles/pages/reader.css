@@ -202,6 +202,22 @@
 .rd-pane-head { margin-bottom: var(--space-2); }
 .rd-pane-sticky { position: sticky; top: 0; background: var(--surface); padding-bottom: var(--space-15); }
 
+/* P2-2：PDF 连续滚动（只替换 pdf / pdf-bilingual 左栏；右栏仍按当前页译文） */
+.rd-pane-pdf { overflow: hidden; padding: var(--space-2); }
+.rd-pane-pdf .rd-pdf-scroller { max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px); }
+.rd-pane-bi-pdf { overflow: hidden; display: flex; flex-direction: column; }
+.rd-pane-bi-pdf .rd-pdf-scroller { flex: 1 1 auto; min-height: 0; max-height: calc(100vh - 250px); max-height: calc(100dvh - 250px); }
+.rd-pdf-scroller { position: relative; overflow-y: auto; overflow-x: hidden; padding: 0 var(--space-1); scroll-behavior: auto; }
+.rd-pdf-page { width: 100%; margin: 0 auto var(--space-3); }
+.rd-pdf-ph {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3, var(--muted)); background: var(--raised); border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+}
+.rd-bi-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+.rd-bi-head-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-bi-nav { display: inline-flex; gap: var(--space-05); flex: none; }
+
 /* ============ 全文搜索结果 ============ */
 .rd-search-panel { max-height: 260px; overflow-y: auto; }
 .rd-hit {

@@ -37,6 +37,7 @@ import { Check, X } from "@/components/icons";
 import EmptyState from "@/components/EmptyState";
 import ReaderToolbar from "@/components/reader/Toolbar";
 import ReaderPanes from "@/components/reader/Panes";
+import type { PdfScrollerHandle } from "@/components/reader/PdfScroller";
 import ReferencesPanel from "@/components/reader/ReferencesPanel";
 import { StatusStrip, TocTree, SearchPanel } from "@/components/reader/Panels";
 import { AnnoSidePanel, FigureIndexPanel, PageFiguresTables } from "@/components/reader/SidePanels";
@@ -107,6 +108,16 @@ export default function ReaderView() {
 
   // ---- DocIR 按需加载（outline/页数据/页码） ----
   const docir = useDocir(id, urlPage, onPaperLoaded);
+  const pdfScrollerRef = useRef<PdfScrollerHandle | null>(null);
+  const [anchorPage, setAnchorPage] = useState<number | null>(null);
+  const totalPages = useMemo(() => {
+    const pages = docir.outline?.pages ?? [];
+    const pc = docir.outline?.meta?.page_count ?? 0;
+    return Math.max(1, pc, (pages.at(-1) ?? -1) + 1);
+  }, [docir.outline]);
+  const handlePdfPageChange = (pg: number) => {
+    docir.setPage(pg);
+  };
 
   // ---- 翻译域（方向/本页/单块/整篇/悬停） ----
   const tr = useReaderTranslate({
@@ -207,6 +218,36 @@ export default function ReaderView() {
     () => [...(docir.outline?.references ?? [])].sort((a, b) => a.index - b.index),
     [docir.outline]);
 
+  // ---- P2-2：连续滚动 / 跨页联动 ----
+  // 页码 → URL ?page= 同步（深链 / 刷新可回到当前页；history.replaceState 不触发路由跳转）
+  useEffect(() => {
+    if (!docir.outline) return;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("page") === String(docir.page)) return;
+      sp.set("page", String(docir.page));
+      const qs = sp.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    } catch { /* history 不可用（隐私模式等）忽略 */ }
+  }, [docir.outline, docir.page]);
+
+  // 定位块（TOC / 引用 / 全文搜索 / 右栏点击）设了 focusBbox 时，把 PDF 连续滚动容器带到该 bbox
+  useEffect(() => {
+    if (!focusBbox || (view !== "pdf" && view !== "pdf-bilingual")) return;
+    pdfScrollerRef.current?.scrollToPage(docir.page, { bbox: focusBbox });
+  }, [focusBbox, view, docir.page]);
+
+  // 右栏「上一页/下一页」：等目标页数据就绪后，锚定该页首个可定位块（bbox + 闪高亮）
+  useEffect(() => {
+    if (anchorPage == null || docir.page !== anchorPage || docir.loadedPage !== anchorPage) return;
+    const first = (docir.pageData?.blocks ?? []).find((b) => b.bbox?.length === 4);
+    if (first) {
+      setFocusBbox(first.bbox);
+      flash(first.id);
+    }
+    setAnchorPage(null);
+  }, [anchorPage, docir.page, docir.loadedPage, docir.pageData, flash, setFocusBbox]);
+
   // 大纲失败态：outline 是标题树/页码/正文渲染的共同数据源（无 outline 时无法安全渲染正文），
   // 故错误态取代骨架屏显式暴露 + 重试，不再永久停在「加载大纲中…」，也不静默空转。
   if (!docir.outline) {
@@ -274,6 +315,14 @@ export default function ReaderView() {
     els[next].scrollIntoView({ block: "center", behavior: "smooth" });
     if (els[next].dataset.bid) flash(els[next].dataset.bid!);
   }
+
+  // ---- P2-2：右栏译文翻页（左栏 PDF 连续滚动同步滚到目标页） ----
+  const stepPdfPage = (dir: 1 | -1) => {
+    const target = Math.min(totalPages, Math.max(1, docir.page + dir));
+    if (target === docir.page) return;
+    docir.setPage(target);
+    setAnchorPage(target);
+  };
 
   // ---- 模块三 P0-2：服务端导出译文 PDF（overlay 原位 / bilingual 双页） ----
   const exportServerPdf = async (layout: "overlay" | "bilingual") => {
@@ -468,11 +517,14 @@ export default function ReaderView() {
 
               <ReaderPanes
                 id={id as string} view={view} page={docir.page} blocks={blocks}
+                pageCount={totalPages}
                 immersive={immersive} annos={annos}
                 bbox={urlBbox ?? focusBbox} focusBbox={focusBbox} setFocusBbox={setFocusBbox}
                 onTextMouseUp={onTextMouseUp}
                 textPaneRef={ps.textPaneRef} origPaneRef={ps.origPaneRef}
                 zhPaneRef={ps.zhPaneRef} pdfBiPaneRef={ps.pdfBiPaneRef}
+                pdfScrollerRef={pdfScrollerRef}
+                onPageChange={handlePdfPageChange} onPageStep={stepPdfPage}
                 onScrollTrack={ps.trackSection}
                 flashBid={flashBid} flash={flash}
                 trans={tr.trans}

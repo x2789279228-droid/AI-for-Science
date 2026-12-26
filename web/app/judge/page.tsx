@@ -11,7 +11,7 @@ import { EVIDENCE } from "@/lib/evidence";
 const ROUTE: { title: string; desc: string; href: string; cta: string }[] = [
   { title: "1 · 文献库与版本去重", desc: "上传 PDF → 语义同族预警 → 三态决策 → 版本族书堆（翻面看其余版本）", href: "/library", cta: "打开文献库" },
   { title: "2 · 溯源问答：E# 证据与 PDF bbox", desc: "空态点演示问题即提问；逐论断「证」章 + [E#] 锚点回跳原文红框", href: "/chat", cta: "进入溯源问答" },
-  { title: "3 · 双语对照与同步滚动", desc: "五视图分段切换；双语双栏滚动同步，PDF↔译文双向锚定", href: "/reader", cta: "打开书架" },
+  { title: "3 · 双语对照与同步滚动", desc: "五视图分段切换；PDF 连续滚动、滚动翻页同步右栏译文、右栏可翻页定位左栏；双语双栏滚动同步", href: "/reader", cta: "打开书架" },
   { title: "4 · 引用图谱：基石/边缘与社区", desc: "舞台化画布 + 社区凸包 + 标签词典零截断；点击节点看详情抽屉", href: "/graph", cta: "打开引用图谱" },
   { title: "5 · 领域综述与研究缝隙", desc: "Future Work 去重过滤：已失效/有进展 vs 真正值得做的方向", href: "/graph#ideas", cta: "分析研究缝隙" },
   { title: "6 · 写作 Copilot 与 CSV 图表", desc: "图表/拓扑/大纲等 artifact 下发，图表带 provenance 出处", href: "/copilot", cta: "打开 Copilot" },

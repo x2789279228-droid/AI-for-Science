@@ -35,6 +35,8 @@ interface Props {
   onBlockClick?: (bid: string) => void;
   /** 子午星图 P5：注释层划线矩形（块级 bbox，多层淡金，只读展示） */
   highlights?: { id: string; bbox: number[]; quote?: string }[];
+  /** P2-2 连续滚动：首页渲染后回报页高宽比（占位块按此估算高度；可选，不传行为不变） */
+  onSize?: (widthPx: number, heightPx: number) => void;
 }
 
 // ---- 模块级 doc 缓存（跨组件实例共享；EvidenceModal/阅读器同篇复用） ----
@@ -69,7 +71,7 @@ async function getDoc(paperId: string): Promise<PDFDocumentProxy> {
 }
 
 export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseUp,
-                                      blocks, onBlockClick, highlights }: Props) {
+                                      blocks, onBlockClick, highlights, onSize }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   const tokenRef = useRef(0);
@@ -79,6 +81,8 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
   // B0 取词框偏移修复：pdf.js 4.x TextLayer 的字号/字距用 CSS 变量 --scale-factor 计算
   // （calc(var(--scale-factor) * Npx)），缺失时字号回落到继承值、透明取词框与画布错位。
   const [scaleFactor, setScaleFactor] = useState(1);
+  const onSizeRef = useRef(onSize);
+  onSizeRef.current = onSize;
 
   useEffect(() => {
     const myToken = ++tokenRef.current;
@@ -96,6 +100,7 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
         const viewport = pdfPage.getViewport({ scale: scale * 2 });   // 2x 渲染抗锯齿
         const layerViewport = pdfPage.getViewport({ scale });         // TextLayer 用 CSS 像素视口（非 2x）
         setScaleFactor(layerViewport.scale);   // 同步 --scale-factor（CSS 像素/PDF 单位），否则取词框字号错位
+        onSizeRef.current?.(layerViewport.width, layerViewport.height);
 
         // 离屏渲染：完成后一次性上屏（旧任务先 cancel，杜绝双 render 竞争同一 2d 上下文）
         taskRef.current?.cancel();

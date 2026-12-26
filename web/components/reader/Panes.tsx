@@ -6,6 +6,7 @@
  *  pdf-bilingual 双向联动 JSX。V9：双语视图另承载句级悬停/点击联动（alignment.ts）。 */
 import { useMemo, useState } from "react";
 import PdfAnchored from "@/components/PdfAnchored";
+import PdfScroller, { type PdfScrollerHandle } from "@/components/reader/PdfScroller";
 import type { Annotation } from "@/lib/annotations";
 import type { DisplayBlock, ViewMode } from "@/features/reader/docir-types";
 import type { TranslationAlignment, TranslationEntry } from "@/lib/api";
@@ -71,6 +72,7 @@ export interface ReaderPanesProps {
   id: string;
   view: ViewMode;
   page: number;
+  pageCount: number;
   blocks: DisplayBlock[];
   immersive: boolean;
   annos: Annotation[];
@@ -82,6 +84,9 @@ export interface ReaderPanesProps {
   origPaneRef: React.MutableRefObject<HTMLDivElement | null>;
   zhPaneRef: React.MutableRefObject<HTMLDivElement | null>;
   pdfBiPaneRef: React.MutableRefObject<HTMLDivElement | null>;
+  pdfScrollerRef: React.MutableRefObject<PdfScrollerHandle | null>;
+  onPageChange: (page: number) => void;
+  onPageStep: (dir: 1 | -1) => void;
   onScrollTrack: () => void;
   flashBid: string | null;
   flash: (bid: string) => void;
@@ -101,10 +106,10 @@ export default function ReaderPanes(p: ReaderPanesProps) {
     <>
       {p.view === "pdf" ? (
         <div className="card rd-pane rd-pane-pdf">
-          <PdfAnchored paperId={p.id} page={p.page}
-            highlights={p.annos.filter((a) => a.page === p.page)}
-            bbox={focus}
-            width={p.immersive ? 880 : 680} onMouseUp={p.onTextMouseUp} />
+          <PdfScroller ref={p.pdfScrollerRef} paperId={p.id} page={p.page}
+            totalPages={p.pageCount} onPageChange={p.onPageChange}
+            width={p.immersive ? 880 : 680} onMouseUp={p.onTextMouseUp}
+            annotations={p.annos} bbox={focus} bboxPage={p.page} />
         </div>
       ) : p.view === "compare" ? (
         <div className="grid rd-grid">
@@ -123,11 +128,14 @@ export default function ReaderPanes(p: ReaderPanesProps) {
         </div>
       ) : p.view === "pdf-bilingual" ? (
         <div className="grid rd-grid">
-          <div className="card rd-pane">
+          <div className="card rd-pane rd-pane-bi-pdf">
             <h2 className="rd-pane-head">原版 PDF（p{p.page}）{p.focusBbox ? " · 已锚定滚动块" : " · 右栏滚动自动锚定"}</h2>
-            <PdfAnchored paperId={p.id} page={p.page}
+            <PdfScroller ref={p.pdfScrollerRef} paperId={p.id} page={p.page}
+              totalPages={p.pageCount} onPageChange={p.onPageChange}
               bbox={p.focusBbox?.length === 4 ? p.focusBbox : undefined}
+              bboxPage={p.page}
               width={480} onMouseUp={p.onTextMouseUp}
+              annotations={p.annos}
               blocks={p.blocks.map((b) => ({ id: b.id, bbox: b.bbox ?? [] }))}
               onBlockClick={(bid) => {
                 // Round4 反向联动：点 PDF 块热点 → 右栏译文滚动定位 + 闪高亮
@@ -138,8 +146,16 @@ export default function ReaderPanes(p: ReaderPanesProps) {
           </div>
           <div className="card rd-pane" ref={p.pdfBiPaneRef} onMouseUp={p.onTextMouseUp}
             onScroll={p.onScrollTrack}>
-            <h2 className="rd-pane-head rd-pane-sticky">
-              译文（第 {p.page} 页 · 点击块锚定 PDF）
+            <h2 className="rd-pane-head rd-pane-sticky rd-bi-head">
+              <span className="rd-bi-head-text">译文（第 {p.page} 页 · 点击块锚定 PDF）</span>
+              <span className="rd-bi-nav">
+                <button type="button" className="mini-btn" data-testid="bi-prev-page"
+                  disabled={p.page <= 1} onClick={() => p.onPageStep(-1)}
+                  aria-label="译文上一页" title="上一页（左栏 PDF 同步滚动）">上一页</button>
+                <button type="button" className="mini-btn" data-testid="bi-next-page"
+                  disabled={p.page >= p.pageCount} onClick={() => p.onPageStep(1)}
+                  aria-label="译文下一页" title="下一页（左栏 PDF 同步滚动）">下一页</button>
+              </span>
             </h2>
             {p.blocks.map((b) => {
               const t = p.trans[b.id];

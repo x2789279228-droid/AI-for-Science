@@ -347,6 +347,51 @@ test("⑨ 双语滚动同步量化：中线块锚定一致", async ({ page }) =>
   }).toPass({ timeout: 10_000 });
 });
 
+/** P2-2 辅助：把 PDF 连续滚动容器滚到目标页（占位页也存在于 DOM，按 offsetTop 定位）。 */
+async function scrollPdfScrollerToPage(page: import("@playwright/test").Page, target: number) {
+  const scroller = page.getByTestId("pdf-scroller");
+  await expect(scroller).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(`[data-pdf-page="${target}"]`)).toHaveCount(1, { timeout: 10_000 });
+  await page.evaluate((t) => {
+    const s = document.querySelector('[data-testid="pdf-scroller"]') as HTMLElement | null;
+    const el = document.querySelector(`[data-pdf-page="${t}"]`) as HTMLElement | null;
+    if (!s || !el) return;
+    s.scrollTop = el.offsetTop + 60;
+    s.dispatchEvent(new Event("scroll"));
+  }, target);
+}
+
+test("㉜ PDF 连续滚动：滚过一页 → 工具条页码与 URL ?page= 同步", async ({ page }) => {
+  const pid = await attentionPaperId();
+  test.skip(!pid, "库内无论文");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`/reader/${pid}?page=1`);
+  await expect(page.getByTestId("pdf-scroller")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 20_000 });
+  // 滚到第 2 页中线带 → 页码状态 + URL 同步
+  await scrollPdfScrollerToPage(page, 2);
+  await expect(page).toHaveURL(/[?&]page=2(?:&|$)/, { timeout: 10_000 });
+  await expect(page.locator("main select").first()).toHaveValue("2", { timeout: 10_000 });
+});
+
+test("㉝ PDF↔译文跨页联动：左栏滚到下一页 → 右栏换页，上一页按钮回退", async ({ page }) => {
+  const { pid, pageNo } = await thickPaperWithDensePage();
+  test.skip(!pid, "库内无论文");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`/reader/${pid}?page=${pageNo}`);
+  await page.getByRole("button", { name: "PDF↔译文" }).click();
+  await expect(page.getByText(new RegExp(`译文（第 ${pageNo} 页`))).toBeVisible({ timeout: 20_000 });
+  const next = pageNo + 1;
+  // 左栏连续滚动到下一页 → 右栏标题/页码跟随
+  await scrollPdfScrollerToPage(page, next);
+  await expect(page.getByText(new RegExp(`译文（第 ${next} 页`))).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("main select").first()).toHaveValue(String(next), { timeout: 10_000 });
+  // 右栏「上一页」→ 左栏滚回原页 + 右栏标题回退（sticky 标题在连续滚动下偶发抖动，force 直点）
+  await page.getByTestId("bi-prev-page").click({ force: true });
+  await expect(page.getByText(new RegExp(`译文（第 ${pageNo} 页`))).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("main select").first()).toHaveValue(String(pageNo), { timeout: 10_000 });
+});
+
 test("⑩ Copilot 拓扑图：四格式真渲染（Mermaid svg + DOT/TikZ 源码 + PNG）", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/copilot");
