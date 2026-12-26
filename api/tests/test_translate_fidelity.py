@@ -76,15 +76,15 @@ def test_term_missing_medium():
 
 
 def _best_ms(src: str, dst: str, runs: int = 3):
-    """微基准：取 runs 次中最快一次（并行 pytest 分片下 CPU 争用只抬单次墙钟，
-    函数真实开销按最快次读；回归仍会在每次 >20ms 时失败）。"""
+    """微基准：取 runs 次中最快一次，按进程 CPU 时间计（并行分片时其他进程抢占只会
+    抬墙钟、不抬 CPU 时间；单进程时两者等价；函数回归仍会每次 >20ms 失败）。"""
     best = float("inf")
     out = None
     for _ in range(max(1, runs)):
-        t0 = time.perf_counter()
+        t0 = time.process_time()
         out = check_fidelity(src, dst)
         align_sentences(src, dst)
-        best = min(best, (time.perf_counter() - t0) * 1000)
+        best = min(best, (time.process_time() - t0) * 1000)
     return best, out
 
 
