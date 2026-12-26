@@ -17,7 +17,10 @@ T0 = datetime(2026, 11, 1, tzinfo=TZ).timestamp()
 U = "u_worker"
 
 
-def test_run_once_promotes_proposed_to_active():
+def test_run_once_promotes_proposed_to_active(monkeypatch):
+    # P7#2 起默认事件模式每 N 轮才做全量兜底预热（_tick 全局状态），测试不依赖
+    # 同进程其它用例推进 _tick：本用例固定 fallback=1，确保本轮执行简报预热。
+    monkeypatch.setattr(worker.settings, "memory_warm_fallback_ticks", 1)
     h = store.add_event("hypothesis", "我假设巩固 worker 能提升假设状态",
                         user_id=U, conversation_id="wk1", turn=1,
                         thread_id="wk1:1", ts=T0, source="rule")
