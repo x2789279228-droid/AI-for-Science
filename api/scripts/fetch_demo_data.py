@@ -94,6 +94,14 @@ def _extract(zpath: Path, dest: Path) -> int:
     return n
 
 
+def _sidecar_sha(zpath: Path) -> str:
+    """同目录 sha256 侧车：支持 `<zip>.sha256` 与 `<base>.sha256`（pack_demo_data.py 产物）。"""
+    for cand in (zpath.with_name(zpath.name + ".sha256"), zpath.with_suffix(".sha256")):
+        if cand.is_file():
+            return _read_sidecar_sha(cand)
+    return ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="获取演示数据包并解压到 data-real/ 与 downloads/")
     ap.add_argument("--zip", default="", help="本地 zip（或环境变量 DEMO_DATA_ZIP）")
@@ -108,11 +116,13 @@ def main() -> int:
         zpath = Path(args.zip or os.environ.get("DEMO_DATA_ZIP", "") or "")
         expected = args.sha256.strip().lower()
         if str(zpath):
+            if not zpath.is_file() and not zpath.is_absolute() and (ROOT / zpath).is_file():
+                zpath = ROOT / zpath       # 相对路径：兼容从 api/ 或仓库根调用
             if not zpath.is_file():
                 print(f"✗ 本地 zip 不存在：{zpath}", file=sys.stderr)
                 return 1
             if not expected:
-                expected = _read_sidecar_sha(zpath.with_name(zpath.name + ".sha256"))
+                expected = _sidecar_sha(zpath)
         else:
             url = args.url or os.environ.get("DEMO_DATA_URL", "")
             sha_url = ""

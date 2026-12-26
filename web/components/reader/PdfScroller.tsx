@@ -53,15 +53,15 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
   const suppressRef = useRef(true);   // 首屏定位完成前不把 scrollTop=0 的中线误报成第 1 页
   const aspectLockedRef = useRef(false);
   const aspectInitRef = useRef(false);
+  const aspectTargetRef = useRef<number | null>(null);
   const initialPageRef = useRef(page);
   const [aspect, setAspect] = useState(DEFAULT_ASPECT);
 
   const rendered = useMemo(() => new Set(pageWindow(page, total, 1)), [page, total]);
 
-  const computeActive = useCallback(() => {
-    if (suppressRef.current) return;
+  const currentMidlinePage = useCallback((): number | null => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root) return null;
     const rr = root.getBoundingClientRect();
     const mid = rr.top + rr.height / 2;
     const rects: PageRect[] = [];
@@ -69,12 +69,17 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
       const r = el.getBoundingClientRect();
       if (r.height > 0) rects.push({ page: p, top: r.top, bottom: r.bottom });
     });
-    const p = midlinePage(rects, mid);
+    return midlinePage(rects, mid);
+  }, []);
+
+  const computeActive = useCallback(() => {
+    if (suppressRef.current) return;
+    const p = currentMidlinePage();
     if (p != null && p !== reportedRef.current) {
       reportedRef.current = p;
       onPageChangeRef.current(p);
     }
-  }, []);
+  }, [currentMidlinePage]);
 
   // 中线判定：IntersectionObserver（rootMargin 中线带）+ scroll 节流（rAF）。
   useEffect(() => {
@@ -161,13 +166,24 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
     if (aspectLockedRef.current || !w || !h) return;
     aspectLockedRef.current = true;
     const a = h / w;
-    if (Number.isFinite(a) && a > 0.3 && a < 4) setAspect(a);
-  }, []);
+    if (Number.isFinite(a) && a > 0.3 && a < 4) {
+      // 先按**当前布局**记下中线页：占位高度即将全部变化，若此刻用户刚滚到别页
+      // （scroll 事件还没进 rAF），仍应停留在用户所在页而非旧 reportedRef。
+      aspectTargetRef.current = currentMidlinePage() ?? reportedRef.current;
+      setAspect(a);
+    }
+  }, [currentMidlinePage]);
 
   // 首页实际宽高比到达后占位高度全部变化：重新把当前页对齐到视口（不改变页码）。
   useEffect(() => {
     if (!aspectInitRef.current) { aspectInitRef.current = true; return; }
-    scrollToPage(reportedRef.current);
+    const target = aspectTargetRef.current ?? reportedRef.current;
+    aspectTargetRef.current = null;
+    if (target !== reportedRef.current && !suppressRef.current) {
+      reportedRef.current = target;
+      onPageChangeRef.current(target);
+    }
+    scrollToPage(target);
   }, [aspect, scrollToPage]);
 
   const placeholderH = Math.round(width * aspect);
