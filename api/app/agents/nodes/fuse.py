@@ -43,6 +43,8 @@ def fuse_node(state: AgentState, config=None) -> dict:
     _mode = (settings.rerank_mode or "deep").strip().lower()
     _skip = ""
     _rerank_ms = 0
+    _rerank_model = ""
+    _rerank_candidates = 0
     # compare 判定用 plan.mode——fuse 在 Executor 子图内，其 state schema（ExecutorState）
     # 不含 intent（父图字段被子图 schema 过滤），读 intent 恒 None → compare 保底永不触发
     is_compare = (state.get("plan", {}) or {}).get("mode") == "compare" \
@@ -128,6 +130,10 @@ def fuse_node(state: AgentState, config=None) -> dict:
         _pool = list(fused)   # 重排池快照（时序「窗内回捞」候选来源）
         fused_final: list[dict] | None = None
         if not _skip and indexing.rerank_available():
+            _rerank_candidates = len(fused)
+            _rerank_model = (settings.rerank_thinking_model
+                             if _effort == "deep" and settings.rerank_thinking_model
+                             else settings.rerank_model)
             _t_rr = time.monotonic()
             fused_final = indexing.rerank_hits(
                 state.get("question", ""), fused, top_k=8,
@@ -137,7 +143,8 @@ def fuse_node(state: AgentState, config=None) -> dict:
                 guardrails.append("rerank_degraded")
         if fused_final:
             fused = fused_final
-            rerank_note = "rerank 已精排"
+            rerank_note = (f"rerank 已精排（{_rerank_model} · 候选 {_rerank_candidates}"
+                           f" · {_rerank_ms}ms）")
         elif _skip:
             fused = fused[:8]
             rerank_note = f"rerank 跳过（mode={_mode}）· {_skip}"
@@ -178,6 +185,9 @@ def fuse_node(state: AgentState, config=None) -> dict:
                        "reranked": bool(fused and fused[0].get("rerank") is not None),
                        # P8 观测面：跳过原因/开关/实耗进 trace（健康页聚合作为后续验收项）
                        "rerank_mode": _mode, "rerank_skipped": _skip,
+                       **({"rerank_model": _rerank_model,
+                           "rerank_candidates": _rerank_candidates}
+                          if _rerank_model else {}),
                        **({"rerank_ms": _rerank_ms} if _rerank_ms else {})})
     _emit(config, card)
     _emit_event(config, "evidence", {

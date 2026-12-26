@@ -79,15 +79,17 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 （采纳门槛：同模型/同融合基线下 MRR@5 绝对提升 ≥ 0.03、Recall@5 与严格@5 不降、且对基线配置的配对符号检验显著（p < 0.05）才打开；前缀与截断分开比较、取最优 MRR 档（评审 F2.3/F2.4）；否则保持默认（方案 §三.3「A/B 证明有效才打开」））
 <!-- EVIDENCE:END rerank_ab -->
 
-「不重排对照（RRF 融合序）在金标池上优于现重排模型」是**待更大题池复核的信号**，
-不是已证实的差距。可调开关与判定口径见 `.env.example` 注释。
+2026-12-24 同池配对 A/B 复测（n=86，bge 快通道）：不重排 recall@5 0.849 / MRR 0.689，
+重排 0.802 / 0.671——bge 快通道对不重排为负，故默认档 `RERANK_MODE=deep` 只在显式深度思考档
+调用 `RERANK_THINKING_MODEL`（详见 `docs/acceptance/perf-closeout-20261224/SUMMARY.md`）。
+可调开关与判定口径见 `.env.example` 注释。
 
 ## 当前模块状态（模块三~六已按赛题要求补齐；下列 ✅ = 端到端可用且带自动化测试）
 
 | 模块 | 状态 | 说明 |
 |---|---|---|
 | 一 PDF 解析 | ✅ | **解析路由**：probe→native(MinerU 2.5.4)/scanned(Qwen-VL 逐页)/gray(逐页 VLM 救援)/long(50 页/批流式解析 + 分级索引：前 120 页同步建索引 + 全书目录层，后段 index_tail 后台续建至全书)；失败→PyMuPDF 兜底；公式 LaTeX→KaTeX；**References 三通道切分**（行内 [n] / 字母键 [ABC+18] / author-year 作者头 + 标题粘连兜底，Appendix 边界截断；authors/year/venue/title_norm 富字段落库）——BERT 56 / PreLN 101 / **GPT-3 118** / ScalingLaws 43 / **UDL 991** 条（round6 重解析；断行碎片/41 anomaly 如实标注），零脏巨块；`ref_count_consistency` 质量探针 |
-| 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→Rerank；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验（标注式，不回写）；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
+| 二 溯源问答 | ✅ | BM25(中文 bigram)+可选 Dense→RRF→按档重排（默认档跳过；深度思考档走 Qwen3-Reranker-8B；`RERANK_MODE=on` 全量开）；Evidence Pack `[E#]`；L1-L4 Claim-Citation 校验（标注式，不回写）；ClaimTrace 四态；引用点击跳 PDF bbox；SSE 流式 |
 | 三 阅读与双向翻译 | ✅ | 五视图（PDF/文本/双语对照/原版对照/**PDF↔译文联动**）；**[n]↔References 双向无损跳转**（含跨页回退）；双语 IntersectionObserver 防回环同步；**双向翻译**：英→中 + 中→英学术体（target_lang/mode，复合缓存键 `zh\|academic`，legacy 缓存兼容命中）；划词/悬停（可开悬停即译）/整篇（含表格+图注）翻译；**导出**：MD/HTML（对照/单栏）+ **PDF 原位替换 overlay**（redaction 保图保矢量、公式不动、溢出进补遗页）+ 双语交替版；术语表 CRUD+导入导出 |
 | 四 检索追踪推荐 | ✅ | **多源检索**（arXiv Atom + Semantic Scholar + OpenAlex，DOI→arXiv→title_norm 三索引去重）；**参考文献列表下钻**（BibTeX/RIS/纯文本→S2 batch 补全，未解析如实标注）；**引用含金量**（实质/背景/凑数；正文引用支持数字 `[n]`、分组 `[n, m]`、字母键 `[ABC+18]`、author-year 四种样式；默认自动剔除凑数、可逆；附 `coverage` 口径）→ References 面板可逆过滤；**arXiv 追踪**（Sickle OAI-PMH 主通道+Atom 回退、订阅表、后台 worker、last_run 水位线续跑、库内已知标记）；**个性化推荐**（本地库画像打分 local/recency/citation/github/keyword 五分量+可解释理由，👍👇 反馈重加权，X-User-Id 多用户隔离）；`/discover` 四区 UI |
 | 五 图谱与综述 | ✅ | Louvain 社区+PageRank+介数（networkx 介数 + scipy 缺失时纯 Python PageRank 回退，backend 如实标注）+基石🪨/边缘衍生🌿+含金量加权边；G6 交互图谱（画布下「动态分析」卡：社区演化 / 研究谱系 / 主题爆发，点主线画布高亮）+ **批量选择 5–20 篇** + PNG/JSON 导出；**整批领域综述**（五节结构：背景/时间线/方法族/基石边缘/开放问题，每节 [E#]+ClaimTrace，survey_reports 缓存）；**Future Work 外部核查**（尾章 heading 抽取→CJK 语义去重→S2/OpenAlex/arXiv 三源证据→solved/partial/open/**open_unverified** 诚实态+置信度+证据链；LLM 离线时规则初判标 `verdict_source=rule`）；/ideas 两栏 |
@@ -118,8 +120,8 @@ TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B �
 | 机制 | 说明 |
 |---|---|
 | **DocIR 统一底座** | PyMuPDF 解析 → blocks(page,bbox 锚点) / 标题树 / 表格 / 图注 / References，六大模块共用 |
-| **混合检索** | SQLite FTS5(BM25，CJK bigram 中文可命中) + 可选 Dense(OpenAI 兼容 embeddings) → RRF(k=60) → bge-reranker 全局精排（失败静默降级融合排序 + guardrail），表格单独成块支撑数值类问题 |
-| **四层防御** | ① 混合检索+Rerank（SiliconFlow bge-reranker-v2-m3，未配 RERANK_API_KEY 时降级 RRF 融合排序+guardrail 如实标注） ② Evidence Pack（块级 page/bbox/章节，显式编号 E1..En）③ 强制 `[E#]` 引用生成（无效编号剔除+定向重生成环）④ **Claim-Citation 校验器（标注式，不回写）**：L1 编号存在性 / L2 引文原文覆盖率≥0.85（失败重抽）/ L3 数值·型号逐字比对（未命中标「需核对」）/ L4 语义 judge（LLM 批量判定，no→未验证，失败兜底跳过）；claim 不过不放回重写，只标注状态 |
+| **混合检索** | SQLite FTS5(BM25，CJK bigram 中文可命中) + 可选 Dense(OpenAI 兼容 embeddings) → RRF(k=60) → **按档重排**：默认 `RERANK_MODE=deep` 下普通/默认档跳过重排，仅显式深度思考档走 `RERANK_THINKING_MODEL`；`RERANK_MODE=on` 可全量开（失败静默降级融合排序 + guardrail），表格单独成块支撑数值类问题 |
+| **四层防御** | ① 混合检索+按档重排（默认档不重排；深度思考档 Qwen3-Reranker-8B；`RERANK_MODE=on` 时非深度档走 bge 快通道；未配 RERANK_API_KEY/失败降级 RRF 融合排序+guardrail 如实标注） ② Evidence Pack（块级 page/bbox/章节，显式编号 E1..En）③ 强制 `[E#]` 引用生成（无效编号剔除+定向重生成环）④ **Claim-Citation 校验器（标注式，不回写）**：L1 编号存在性 / L2 引文原文覆盖率≥0.85（失败重抽）/ L3 数值·型号逐字比对（未命中标「需核对」）/ L4 语义 judge（LLM 批量判定，no→未验证，失败兜底跳过）；claim 不过不放回重写，只标注状态 |
 | **校验总线/证据清单（V1）** | 产物级校验经统一总线落 `artifacts` 表（answer/survey/future_check/community_summary 已接）；manifest 确定性可重放（归一化 SHA256/键排序/无时间戳/E#→chunk_id）；`GET /api/artifacts/{id}/manifest` 导出 `.evidence.json`（前端「导出证据清单」徽标）；final 超集字段 `artifact_id`；开关 `VERIFICATION_MANIFEST`（默认开） |
 | **论断图谱（V2）** | 问答 claims 沉淀可查询图（claims/claim_evidence/claim_edges/claim_aliases；确定性 ID、否定句不合并、embedding≥0.90 近似合并走 alias 账本可追溯；规则口径 contradicts/replicates）；`GET /api/claims/{id}` / `/api/claims` / `/api/claims/conflicts` 只读；**不进检索通道**（实体图四次 A/B 不过线教训）；开关 `CLAIMS_GRAPH`（默认开） |
 | **充分性与冲突（V3）** | `assess_sufficiency`（planner aspects 覆盖面→SufficiencyReport，单跳恒充分不造假不充分）+ `detect_conflicts`（回答内 claims 数值冲突，复用 V2 规则关系，source=rule 如实标，LLM 语义档未启用）；final 超集 `conflicts`/`sufficiency`；开关 `ANSWER_CONFLICT_DETECT`（默认开）；qa.yaml 2.6.0 规则 3.5（证据间冲突并列双方+各自 [E#]，不得静默取一边，新旧差异不算冲突）；前端「文献不一致 ×n / 充分性 partial」徽标。**冲突规则是保守版**（修复一轮 F1）：两句模板完全相同且恰好一个数值位不同才报——金标上 P 1.0 / R 0.125，换种说法的冲突抓不到 |
@@ -223,7 +225,7 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **1354 passed** · vitest **234/2
   data-real 演示库 1901–1912 误解析 151+ 条已清零）
 - **时间窗问答（第 2 步）**：`rag/timewindow.py` 解析发表时间窗（`2019 年及以后`/
   `截至 2018 年`/`2019 到 2020 年间`/`近三年`/since/until/between…；裸年份与「最新/近期」
-  不触发）→ 三层防线：检索分支降权 → 重排后稳定划分 + 窗内回捞 → 回答模型证据标签带
+  不触发）→ 三层防线：检索分支降权 → 排序后稳定划分（有重排用重排结果，跳过/降级用 RRF 融合序）+ 窗内回捞 → 回答模型证据标签带
   年份 + `time_window_note` 提示词槽位（qa.yaml v2.4.0）；引用后验 `time_check` 与
   `time_window_mismatch` guardrail 如实提示窗外引用
 - **图谱时序化（第 3 步）**：`/api/graph` 节点带 `year_source`（arxiv/pub_year/created/
@@ -291,10 +293,12 @@ ruff 0 error · tsc 绿 · build 绿 · pytest **1354 passed** · vitest **234/2
   `doubao-embedding-vision`（86 题金标，隔离副本，同场配对）——检索层 recall@5 分别 −0.058 / −0.046，
   线上口径（重排后）recall@8 分别 −0.023 / −0.023。都不过预注册线，**未切换**；两套配置已验证可用，
   写在 `.env` 注释里
-- **重排多通道路由**（2026-12-23）：在位的智谱 `rerank` 比不重排还差 −0.174（p<0.001）——它当年是
-  「端点没有备选」的默认值，从未被验证。A/B 后切换为多通道路由：非深度思考问答 = bge-reranker-v2-m3
-  免费档（失败自动兜底 Pro 档），深度思考问答 = Qwen3-Reranker-8B（质量最优，慢 ~2× 思考链路可接受）；
-  `RERANK_FALLBACK_MODEL` / `RERANK_THINKING_MODEL` 留空即回单模型旧行为
+- **重排分档与多通道路由**（2026-12-23 A/B → 12-24 默认改 deep）：在位的智谱 `rerank` 比不重排还差
+  −0.174（p<0.001）——它当年是「端点没有备选」的默认值，从未被验证。之后：默认档 `RERANK_MODE=deep`
+  只在显式深度思考档用 `RERANK_THINKING_MODEL`（Qwen3-Reranker-8B，慢 ~2× 思考链路可接受），普通档
+  跳过重排；`RERANK_MODE=on` 时非深度档走 `RERANK_MODEL`（bge 免费档，失败兜底 `RERANK_FALLBACK_MODEL`）；
+  `RERANK_FALLBACK_MODEL` / `RERANK_THINKING_MODEL` 留空即回单模型旧行为。依据见
+  `docs/acceptance/perf-closeout-20261224/SUMMARY.md`（bge 快通道 A/B 同向为负）
 - **稀疏通道**维持 BM25：学习型稀疏子路等嵌入端点返回词权重再做（`SPARSE_NN_ENABLED` 是预留位）；
   硅基流动的 BGE-M3 接口也只返回稠密向量
 
