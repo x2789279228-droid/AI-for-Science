@@ -1,0 +1,22 @@
+{
+ "label": "inflight-docs-ci",
+ "commit": "d8495bdc",
+ "ruff": 0,
+ "pytest_rc": 1,
+ "pytest_summary": "2659 passed · 1 failed · 0 errors · 14 skipped · 墙钟 309s（6 进程）",
+ "leaks": [],
+ "failing": {
+  "tests/test_tools44.py": [
+   "test_sandbox_stdout_and_plot"
+  ]
+ },
+ "node_modules": "junction->main",
+ "lockfile_same_as_main_base": true,
+ "tsc": 0,
+ "tsc_errors": 0,
+ "vitest": 0,
+ "vitest_summary": "1181 passed (1181)",
+ "vitest_failing_files": [],
+ "lint": 0,
+ "dirty_after_verify": []
+}

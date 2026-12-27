@@ -1,0 +1,18 @@
+{
+ "label": "inflight-api",
+ "commit": "9fb25874",
+ "ruff": 0,
+ "pytest_rc": 0,
+ "pytest_summary": "2660 passed · 0 failed · 0 errors · 14 skipped · 墙钟 313s（6 进程）",
+ "leaks": [],
+ "failing": {},
+ "node_modules": "junction->main(created)",
+ "lockfile_same_as_main_base": true,
+ "tsc": 0,
+ "tsc_errors": 0,
+ "vitest": 0,
+ "vitest_summary": "1047 passed (1047)",
+ "vitest_failing_files": [],
+ "lint": 0,
+ "dirty_after_verify": []
+}

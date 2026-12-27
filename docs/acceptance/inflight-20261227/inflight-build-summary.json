@@ -1,0 +1,74 @@
+{
+ "base": "dac244b5",
+ "branch": "competition-20261227",
+ "started": "11:07:51",
+ "groups": {
+  "inflight-api": {
+   "files": 27,
+   "commit": "9fb25874",
+   "extra": [],
+   "ruff": 0,
+   "pytest_rc": 0,
+   "pytest_summary": "2660 passed · 0 failed · 0 errors · 14 skipped · 墙钟 313s（6 进程）",
+   "tsc": 0,
+   "tsc_errors": 0,
+   "vitest": 0,
+   "vitest_summary": "1047 passed (1047)",
+   "lint": 0,
+   "leaks": [],
+   "failing": {},
+   "vitest_failing_files": [],
+   "dirty_after_verify": [],
+   "node_modules": "junction->main(created)",
+   "wall_s": 374,
+   "driver_rc": 0,
+   "verify_ok": true
+  },
+  "inflight-web": {
+   "files": 27,
+   "commit": "f4d7feae",
+   "extra": [],
+   "ruff": 0,
+   "pytest_rc": 0,
+   "pytest_summary": "2660 passed · 0 failed · 0 errors · 14 skipped · 墙钟 334s（6 进程）",
+   "tsc": 0,
+   "tsc_errors": 0,
+   "vitest": 0,
+   "vitest_summary": "1181 passed (1181)",
+   "lint": 0,
+   "leaks": [],
+   "failing": {},
+   "vitest_failing_files": [],
+   "dirty_after_verify": [],
+   "node_modules": "junction->main",
+   "wall_s": 395,
+   "driver_rc": 0,
+   "verify_ok": true
+  },
+  "inflight-docs-ci": {
+   "files": 12,
+   "commit": "d8495bdc",
+   "extra": [],
+   "ruff": 0,
+   "pytest_rc": 1,
+   "pytest_summary": "2659 passed · 1 failed · 0 errors · 14 skipped · 墙钟 309s（6 进程）",
+   "tsc": 0,
+   "tsc_errors": 0,
+   "vitest": 0,
+   "vitest_summary": "1181 passed (1181)",
+   "lint": 0,
+   "leaks": [],
+   "failing": {
+    "tests/test_tools44.py": [
+     "test_sandbox_stdout_and_plot"
+    ]
+   },
+   "vitest_failing_files": [],
+   "dirty_after_verify": [],
+   "node_modules": "junction->main",
+   "wall_s": 370,
+   "driver_rc": 0,
+   "verify_ok": false
+  }
+ }
+}

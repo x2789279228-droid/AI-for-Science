@@ -1,0 +1,206 @@
+===== ruff rc=0 (0s) =====
+All checks passed!
+
+
+
+===== pytest-parallel rc=1 (310s) =====
+[分片 0]  73 个文件 · 预计  160.4s · tests/contract/test_config_contract.py … tests/test_fixparse_csv.py
+[分片 1]   3 个文件 · 预计  262.3s · tests/test_fixparse_longdoc.py … tests/test_fixparse_toc.py
+[分片 2]   1 个文件 · 预计  267.6s · tests/test_fixparse_vlm.py
+[分片 3]  38 个文件 · 预计  223.8s · tests/test_fixqa_pipeline.py … tests/test_memory_graph_tail.py
+[分片 4]  20 个文件 · 预计  267.6s · tests/test_memory_inject.py … tests/test_parsing_router.py
+[分片 5]  63 个文件 · 预计  266.0s · tests/test_parsing_structure.py … tests/test_writing_resume.py
+[启动] 6 个进程 · 日志 .pytest_cache/parallel/20261227-112057
+  [分片 4] 完成 · 237 passed · 229s · rc=0
+  [分片 1] 完成 · 10 passed · 235s · rc=0
+  [分片 3] 完成 · 626 passed · 240s · rc=0
+  [分片 2] 完成 · 8 passed · 243s · rc=0
+  [分片 5] 完成 · 1071 passed · 1 failed · 260s · rc=1
+  [分片 0] 完成 · 707 passed · 303s · rc=0
+
+并行合计：2659 passed · 1 failed · 0 errors · 14 skipped · 墙钟 309s（6 进程）
+
+short test summary info
+FAILED tests/test_tools44.py::test_sandbox_stdout_and_plot
+日志目录：D:\传智杯\_night_tests_20261226\commit_wt\api\.pytest_cache\parallel\20261227-112057
+
+
+
+===== tsc rc=0 (16s) =====
+
+
+
+===== vitest rc=0 (39s) =====
+
+ RUN  v5.1.2 D:/传智杯/_night_tests_20261226/commit_wt/web
+
+ ✓ components/reader/__tests__/toolbar.test.tsx (12 tests) 1368ms
+   ✓ 头部与视图切换：返回书架链接、标题、三视图与 PDF/对照入口的 on 类与 aria-pressed 497ms
+ ✓ components/chat/__tests__/AnswerParts.test.tsx (28 tests) 1243ms
+ ✓ components/graph/__tests__/DynamicsCard.test.tsx (11 tests) 633ms
+ ✓ components/chat/__tests__/Composer.test.tsx (10 tests) 649ms
+ ✓ features/reader/__tests__/use-docir.test.ts (12 tests) 1341ms
+ ✓ app/__tests__/discover-page.test.tsx (5 tests) 905ms
+   ✓ discover 页：搜索区渲染、输入与检索/示例词/auto 交互 423ms
+ ✓ app/__tests__/library-page.test.tsx (6 tests) 578ms
+ ✓ components/reader/__tests__/meta-cards.test.tsx (19 tests) 1100ms
+ ✓ features/reader/__tests__/use-reader-translate.test.ts (25 tests) 775ms
+ ✓ components/ui/__tests__/ConfirmDialog.test.tsx (6 tests) 944ms
+   ✓ 触发式：点击 trigger 打开对话框，标题/描述/按钮齐全，点击确认调用 onConfirm 并关闭 587ms
+ ✓ components/library/__tests__/PaperRow.test.tsx (13 tests) 779ms
+   ✓ 已解析文献：标题、元信息、站内阅读/问答链接、动作按钮回调；无解析进度与预警 417ms
+ ✓ components/chat/__tests__/ChatHistoryList.test.tsx (11 tests) 1538ms
+   ✓ 删除：菜单项打开受控确认框并带标题描述；取消不删除；确认调用 onDelete(id) 358ms
+ ✓ components/__tests__/AppShell.test.tsx (18 tests) 2962ms
+   ✓ 侧栏基础与导航 (3)
+     ✓ 品牌/跳转链接/主导航/「更多」折叠组（初始收起，点击展开并持久化）；当前路由高亮；主内容渲染 550ms
+     ✓ document.title 随路由映射（阅读器详情/书架/版本差异/未知路由） 321ms
+   ✓ 快捷键与会话操作 (5)
+     ✓ 会话改名：成功广播 conv-refresh 重拉列表；失败经岛发错误 toast 413ms
+     ✓ 会话删除：确认后调删除接口、广播 conv-refresh/conv-deleted、活跃会话清空并提示成功；失败提示错误 457ms
+ ✓ components/reader/__tests__/reader-view.test.tsx (23 tests) 3704ms
+   ✓ 翻译与导出 (4)
+     ✓ 导出 Markdown：未全译先确认（取消则不下载）；确认后拉全文、拼装、触发下载与成功提示 385ms
+ ✓ components/chat/__tests__/TracePanel.test.tsx (14 tests) 1104ms
+ ✓ components/__tests__/icons.test.tsx (48 tests) 1057ms
+ ✓ components/graph/__tests__/GraphChrome.test.tsx (11 tests) 1068ms
+ ✓ components/reader/__tests__/blocks.test.tsx (19 tests) 1061ms
+ ✓ components/chat/__tests__/ChatScreen.test.tsx (24 tests) 4301ms
+   ✓ 空态首页与输入 (4)
+     ✓ 挂载：拉会话与文献、订阅简报；选中默认文献后建议问法切到 Attention 专属三题；点建议卡发问并清空输入 377ms
+   ✓ 会话渲染与交互 (6)
+     ✓ 加载历史：TurnRecord + 回放水合出管线/检索明细/思考块/Markdown 引用/Compare/Outline/Graph/Chart/Claims/未能回答折叠/msg-meta 311ms
+     ✓ 引用 chip 点击打开原文溯源浮层；Trace 抽屉开合与 localStorage 持久化；复制回答成功/失败 toast 397ms
+ ✓ features/discover/__tests__/use-discover-ingest.test.ts (17 tests) 504ms
+ ✓ components/graph/__tests__/TimeMachine.test.tsx (12 tests) 614ms
+   ✓ 默认全区间：标签/滑块/aria/统计；累计模式按钮为按下态 332ms
+ ✓ components/reader/__tests__/overlays.test.tsx (11 tests) 827ms
+   ✓ ConfirmHost (2)
+     ✓ 有 state：渲染标题/描述/自定义确认文案与 danger；确认回调 onSettle(true)、取消回调 onSettle(false) 444ms
+ ✓ app/__tests__/reader-page.test.tsx (4 tests) 433ms
+ ✓ app/__tests__/diff-page.test.tsx (5 tests) 646ms
+   ✓ diff 页：cached 路径按 id/base 取数并渲染差异载荷 478ms
+ ✓ app/__tests__/copilot-page.test.tsx (3 tests) 623ms
+   ✓ copilot 页：默认写作区域与四个功能 tab 渲染 316ms
+ ✓ components/reader/__tests__/panes-ratio.test.tsx (11 tests) 923ms
+ ✓ app/__tests__/memory-page.test.tsx (5 tests) 682ms
+ ✓ components/chat/__tests__/MarkdownWithCitations.test.tsx (11 tests) 846ms
+ ✓ components/chat/__tests__/ThinkingBlock.test.tsx (8 tests) 260ms
+ ✓ features/chat/__tests__/use-chat-stream.test.tsx (31 tests) 459ms
+ ✓ components/graph/__tests__/ClaimsChrome.test.tsx (8 tests) 722ms
+ ✓ components/reader/__tests__/pdf-scroller.test.tsx (13 tests) 527ms
+ ✓ app/__tests__/error-page.test.tsx (3 tests) 526ms
+   ✓ error 页：无 digest 不显示编号，点击重试调用 reset 374ms
+ ✓ components/graph/__tests__/KgChrome.test.tsx (5 tests) 632ms
+   ✓ KgEntityDrawer (3)
+     ✓ dialog 语义与关闭：自动聚焦、Esc 截停关闭、遮罩/关闭按钮、卸载还原焦点 325ms
+ ✓ components/reader/__tests__/panes-align.test.tsx (6 tests) 389ms
+ ✓ components/graph/__tests__/InsightCards.test.tsx (9 tests) 423ms
+ ✓ components/memory/__tests__/MemoryGraph.test.tsx (9 tests) 443ms
+ ✓ features/graph/__tests__/use-graph-canvas.test.ts (23 tests) 251ms
+ ✓ components/__tests__/ShellContext.test.tsx (11 tests) 228ms
+ ✓ features/discover/__tests__/use-discover.test.ts (18 tests) 304ms
+ ✓ features/reader/__tests__/use-pane-sync.test.ts (13 tests) 144ms
+ ✓ features/graph/__tests__/use-claims-data.test.ts (16 tests) 299ms
+ ✓ features/reader/__tests__/use-ref-nav.test.ts (10 tests) 300ms
+ ✓ features/copilot/__tests__/use-copilot.test.ts (12 tests) 145ms
+ ✓ features/reader/__tests__/use-selection-annotate.test.ts (7 tests) 373ms
+ ✓ components/chat/__tests__/ChartCard.test.tsx (8 tests) 281ms
+ ✓ components/reader/__tests__/side-panels.test.tsx (9 tests) 483ms
+ ✓ features/reader/__tests__/use-fit-width-hook.test.ts (11 tests) 196ms
+ ✓ components/memory/__tests__/StarTrail.test.tsx (7 tests) 399ms
+ ✓ features/library/__tests__/use-library.test.ts (15 tests) 313ms
+ ✓ components/reader/__tests__/references-panel.test.tsx (5 tests) 238ms
+ ✓ lib/__tests__/api-client.test.ts (23 tests) 157ms
+ ✓ components/chat/__tests__/EvidenceTimeBand.test.tsx (9 tests) 222ms
+ ✓ components/reader/__tests__/panels.test.tsx (8 tests) 381ms
+ ✓ components/__tests__/brand.test.tsx (5 tests) 234ms
+ ✓ components/chat/__tests__/GraphConstellation.test.tsx (2 tests) 234ms
+ ✓ features/reader/__tests__/use-block-jump.test.ts (7 tests) 206ms
+ ✓ features/copilot/__tests__/use-writing-v6.test.ts (5 tests) 86ms
+ ✓ components/ui/__tests__/Toast.test.tsx (4 tests) 144ms
+ ✓ features/graph/__tests__/use-time-machine.test.ts (8 tests) 231ms
+ ✓ features/graph/__tests__/use-graph-insights.test.ts (9 tests) 150ms
+ ✓ components/__tests__/EmptyState.test.tsx (2 tests) 69ms
+ ✓ lib/__tests__/api-discover.test.ts (34 tests) 46ms
+ ✓ features/reader/__tests__/use-full-text-search.test.ts (8 tests) 209ms
+ ✓ components/__tests__/ThemeToggle.test.tsx (1 test) 84ms
+ ✓ features/graph/__tests__/use-kg-data.test.ts (5 tests) 90ms
+ ✓ features/graph/__tests__/use-graph-data.test.ts (9 tests) 218ms
+ ✓ features/reader/__tests__/use-reader-shortcuts.test.ts (7 tests) 266ms
+ ✓ features/reader/__tests__/use-reading-pos.test.ts (6 tests) 76ms
+ ✓ features/reader/__tests__/use-confirm-dialog.test.ts (4 tests) 49ms
+ ✓ features/graph/__tests__/kgProject.test.ts (9 tests) 42ms
+ ✓ lib/__tests__/api-chat.test.ts (22 tests) 36ms
+ ✓ lib/__tests__/api-papers.test.ts (43 tests) 62ms
+ ✓ lib/__tests__/api-copilot.test.ts (24 tests) 39ms
+ ✓ lib/__tests__/theme.test.ts (16 tests) 38ms
+ ✓ lib/__tests__/api-memory-claims-diff.test.ts (24 tests) 29ms
+ ✓ lib/__tests__/data-cache.test.ts (11 tests) 31ms
+ ✓ lib/__tests__/g6-loader.test.ts (2 tests) 33ms
+ ✓ lib/__tests__/api-translate.test.ts (19 tests) 36ms
+ ✓ lib/__tests__/annotations.test.ts (9 tests) 25ms
+ ✓ lib/__tests__/api-insights.test.ts (16 tests) 34ms
+ ✓ lib/__tests__/sse.test.ts (21 tests) 35ms
+ ✓ features/graph/__tests__/claimsProject.test.ts (6 tests) 22ms
+ ✓ lib/__tests__/api-graph-kg.test.ts (14 tests) 26ms
+ ✓ features/reader/__tests__/order-restore.test.ts (13 tests) 23ms
+ ✓ lib/__tests__/format.test.ts (11 tests) 17ms
+ ✓ lib/__tests__/canvas-palette.test.ts (7 tests) 18ms
+ ✓ lib/__tests__/api-trace.test.ts (11 tests) 26ms
+ ✓ lib/__tests__/http-error.test.ts (9 tests) 22ms
+ ✓ lib/__tests__/api-surface.test.ts (4 tests) 16ms
+ ✓ features/reader/__tests__/pdf-scroller.test.ts (4 tests) 13ms
+ ✓ features/reader/__tests__/alignment.test.ts (10 tests) 18ms
+ ✓ features/reader/__tests__/pure.test.ts (7 tests) 16ms
+ ✓ features/chat/__tests__/stream-acc.test.ts (4 tests) 12ms
+ ✓ features/reader/__tests__/inline-math.test.ts (7 tests) 16ms
+ ✓ lib/__tests__/storage.test.ts (3 tests) 13ms
+ ✓ components/chat/__tests__/chat-shared.test.ts (10 tests) 15ms
+ ✓ lib/__tests__/tm-stats.test.ts (6 tests) 13ms
+ ✓ features/chat/__tests__/chat-history.test.ts (4 tests) 12ms
+ ✓ lib/__tests__/health-trend.test.ts (6 tests) 14ms
+ ✓ features/reader/__tests__/fidelity.test.ts (4 tests) 13ms
+ ✓ features/reader/__tests__/use-fit-width.test.ts (2 tests) 8ms
+ ✓ features/graph/__tests__/dynamics.test.ts (5 tests) 11ms
+ ✓ features/chat/__tests__/anchor-labels.test.ts (7 tests) 10ms
+ ✓ features/graph/__tests__/node-label.test.ts (4 tests) 10ms
+
+ Test Files  105 passed (105)
+      Tests  1181 passed (1181)
+   Start at  11:26:22
+   Duration  38.09s (environment 73%, setup 13%, tests 10%, import 3%, transform 1%, worker 1%)
+
+Environment  jsdom was created 105 times · 336.58s total, 73% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+Error: useShell 必须在 ShellProvider 内使用
+    at useShell (D:/传智杯/_night_tests_20261226/commit_wt/web/components/ShellContext.tsx:126:19)
+    at Probe (D:/传智杯/_night_tests_20261226/commit_wt/web/components/__tests__/ShellContext.test.tsx:14:13)
+    at renderWithHooks (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:392:16)
+    at invokeEventListeners (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:337:3)
+    at HTMLUnknownElementImpl._dispatch (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:286:9)
+Error: useShell 必须在 ShellProvider 内使用
+    at useShell (D:/传智杯/_night_tests_20261226/commit_wt/web/components/ShellContext.tsx:126:19)
+    at Probe (D:/传智杯/_night_tests_20261226/commit_wt/web/components/__tests__/ShellContext.test.tsx:14:13)
+    at renderWithHooks (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:20103:13)
+    at beginWork (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (D:\传智杯\scholar-agent\web\node_modules\.pnpm\react-dom@18.3.1_react@18.3.1\node_modules\react-dom\cjs\react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\generated\idl\EventListener.js:26:30)
+    at innerInvokeEventListeners (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:392:16)
+    at invokeEventListeners (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:337:3)
+    at HTMLUnknownElementImpl._dispatch (D:\传智杯\scholar-agent\web\node_modules\.pnpm\jsdom@31.0.1\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:286:9)
+
+
+===== lint rc=0 (5s) =====
+✔ No ESLint warnings or errors
+
+
