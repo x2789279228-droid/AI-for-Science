@@ -96,7 +96,7 @@
   "app.verification.models"
  ],
  "n_imports": 94,
- "n_string_refs": 30,
+ "n_string_refs": 31,
  "string_refs": [
   "app.agents.graph:build_graph",
   "app.agents.insights.common",
@@ -127,6 +127,7 @@
   "app.ratelimit.time.monotonic",
   "app.translate.align_sentences",
   "app.translate.check_fidelity",
+  "app.translate.translate_blocks",
   "app.verification.light"
  ]
 }
