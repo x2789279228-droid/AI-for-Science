@@ -1,16 +1,16 @@
 // 自动生成：scripts/write_evidence.py —— 请勿手改。
 // README / /judge / /health 的数字唯一来源；更新方式见文件头说明。
 export const EVIDENCE = {
-  generatedAt: "2026-12-26 17:10 +08",
-  commit: "ca031216",
+  generatedAt: "2026-12-27 09:28 +08",
+  commit: "534dfaf7",
   branch: "main",
-  pytest: { passed: 1769, failed: 0, errors: 0, skipped: 4, total: 1773 },
-  e2e: { passed: 62, failed: 0, skipped: 1, total: 63 },
-  vitest: { passed: 269, failed: 0, skipped: 0, total: 269 },
-  gateDates: { pytest: "2026-12-26 17:09", vitest: "2026-12-26 13:21", e2e: "2026-12-26 13:20" },
-  dirty: false,
+  pytest: { passed: 2670, failed: 0, errors: 0, skipped: 4, total: 2674 },
+  e2e: { passed: 70, failed: 0, skipped: 3, total: 73 },
+  vitest: { passed: 1181, failed: 0, skipped: 0, total: 1181 },
+  gateDates: { pytest: "2026-12-27 09:12", vitest: "2026-12-27 08:49", e2e: "2026-12-27 08:59" },
+  dirty: true,
   stale: false,
-  eval: { round: "full-auto", gatesPassed: 23, gatesTotal: 23, compareOk: true, profile: "full", baselineDate: "2026-12-13", kappa: { pipeline: 0.45, judge: null, n: 90, labelSource: "模型预标（无人工）" } },
+  eval: { round: "full-auto", gatesPassed: 23, gatesTotal: 23, compareOk: true, profile: "full", baselineDate: "2026-12-13", kappa: { pipeline: 0.5, judge: 0.69, n: 90, labelSource: "人工（60/90，其余模型预标）" } },
   corpus: { papers: 20, references: 2391, source: "scholar.db" },
 } as const;
 

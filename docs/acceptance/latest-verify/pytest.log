@@ -1,15 +1,15 @@
-[分片 0]  58 个文件 · 预计  122.5s · tests/contract/test_config_contract.py … tests/test_fixparse_csv.py
-[分片 1]   1 个文件 · 预计  243.6s · tests/test_fixparse_longdoc.py
-[分片 2]   3 个文件 · 预计  240.5s · tests/test_fixparse_mineru.py … tests/test_fixparse_vlm.py
-[分片 3]  33 个文件 · 预计  230.1s · tests/test_fixqa_pipeline.py … tests/test_memory_routes.py
-[分片 4]  12 个文件 · 预计  238.7s · tests/test_memory_save_tool.py … tests/test_parsing_structure.py
-[分片 5]  44 个文件 · 预计  236.0s · tests/test_perf_plan.py … tests/test_writing_resume.py
-[启动] 6 个进程 · 日志 .pytest_cache/parallel/20261226-170530
-  [分片 5] 完成 · 722 passed · 220s · rc=0
-  [分片 2] 完成 · 15 passed · 224s · rc=0
-  [分片 3] 完成 · 362 passed · 223s · rc=0
-  [分片 1] 完成 · 3 passed · 230s · rc=0
-  [分片 4] 完成 · 162 passed · 229s · rc=0
-  [分片 0] 完成 · 505 passed · 251s · rc=0
+[分片 0]  52 个文件 · 预计  176.2s · tests/contract/test_config_contract.py … tests/test_endpoints_gap.py
+[分片 1]  22 个文件 · 预计  173.9s · tests/test_engine_smoke.py … tests/test_fixparse_longdoc.py
+[分片 2]   3 个文件 · 预计  139.6s · tests/test_fixparse_mineru.py … tests/test_fixparse_vlm.py
+[分片 3]  25 个文件 · 预计   74.8s · tests/test_fixqa_pipeline.py … tests/test_longdoc_paths.py
+[分片 4]  28 个文件 · 预计  168.4s · tests/test_m1_batch.py … tests/test_p0_regressions.py
+[分片 5]  68 个文件 · 预计  172.0s · tests/test_parse_pipeline_tail.py … tests/test_writing_resume.py
+[启动] 6 个进程 · 日志 .pytest_cache/parallel/20261227-090753
+  [分片 3] 完成 · 490 passed · 86s · rc=0
+  [分片 4] 完成 · 326 passed · 165s · rc=0
+  [分片 2] 完成 · 15 passed · 187s · rc=0
+  [分片 1] 完成 · 178 passed · 243s · rc=0
+  [分片 0] 完成 · 532 passed · 263s · rc=0
+  [分片 5] 完成 · 1129 passed · 292s · rc=0
 
-并行合计：1769 passed · 0 failed · 0 errors · 4 skipped · 墙钟 254s（6 进程）
+并行合计：2670 passed · 0 failed · 0 errors · 4 skipped · 墙钟 296s（6 进程）

@@ -5,6 +5,12 @@ $ next build
    Creating an optimized production build ...
  ✓ Compiled successfully
    Linting and checking validity of types ...
+
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you. Strict-mode is set to false by default.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+   	- include was updated to add '.next-build-check/types/**/*.ts'
+
    Collecting page data ...
    Generating static pages (0/15) ...
    Generating static pages (3/15) 
@@ -15,21 +21,21 @@ $ next build
    Collecting build traces ...
 
 Route (app)                              Size     First Load JS
-┌ ○ /                                    155 kB          261 kB
+┌ ○ /                                    155 kB          262 kB
 ├ ○ /_not-found                          153 B          88.9 kB
 ├ ○ /audit                               2.77 kB        99.6 kB
 ├ ƒ /chat                                153 B          88.9 kB
 ├ ○ /copilot                             12.7 kB         116 kB
 ├ ƒ /diff/[id]                           3.96 kB         108 kB
-├ ○ /discover                            8.81 kB         112 kB
-├ ○ /graph                               26.2 kB         130 kB
+├ ○ /discover                            8.84 kB         113 kB
+├ ○ /graph                               26.3 kB         130 kB
 ├ ○ /health                              10.8 kB         114 kB
 ├ ○ /ideas                               153 B          88.9 kB
-├ ○ /judge                               4.96 kB         101 kB
-├ ○ /library                             7.86 kB         126 kB
-├ ○ /memory                              8.3 kB          105 kB
+├ ○ /judge                               4.98 kB         101 kB
+├ ○ /library                             7.89 kB         126 kB
+├ ○ /memory                              8.35 kB         105 kB
 ├ ○ /reader                              3.45 kB         107 kB
-└ ƒ /reader/[id]                         101 kB          222 kB
+└ ƒ /reader/[id]                         102 kB          223 kB
 + First Load JS shared by all            88.7 kB
   ├ chunks/2863-b36a81f80f18b2c0.js      31.7 kB
   ├ chunks/ada6b95f-50201e96ef494809.js  53.6 kB
