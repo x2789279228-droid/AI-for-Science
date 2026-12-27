@@ -1,0 +1,149 @@
+{
+ "arch_overview": {
+  "px": [
+   1440,
+   1682
+  ],
+  "bytes": 453560
+ },
+ "audit": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 481439
+ },
+ "copilot": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 383302
+ },
+ "discover": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 186761
+ },
+ "func_struct": {
+  "px": [
+   1440,
+   746
+  ],
+  "bytes": 157246
+ },
+ "graph": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 384915
+ },
+ "graph_dark": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 376688
+ },
+ "health": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 387610
+ },
+ "health_dark": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 416886
+ },
+ "home": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 175183
+ },
+ "home_answer": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 432725
+ },
+ "home_answer_dark": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 461744
+ },
+ "home_dark": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 180083
+ },
+ "judge": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 316129
+ },
+ "library": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 308725
+ },
+ "library_dark": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 328551
+ },
+ "library_mobile": {
+  "px": [
+   1170,
+   2532
+  ],
+  "bytes": 258912
+ },
+ "memory": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 410646
+ },
+ "reader_bilingual": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 585404
+ },
+ "reader_bilingual_dark": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 639725
+ },
+ "reader_pdf": {
+  "px": [
+   1440,
+   900
+  ],
+  "bytes": 474173
+ }
+}
