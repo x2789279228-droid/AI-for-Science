@@ -247,6 +247,22 @@ def test_tool_calling_modes_and_capability_cache(monkeypatch):
     assert react.tool_calling_mode() == "auto"        # 非法取值回落 auto
 
 
+def test_external_tools_default_on(monkeypatch):
+    """外部工具默认开：未设 SCHOLAR_REACT_EXTERNAL 时对模型开放（置 0 关闭）；
+    SCHOLAR_TOOL_CALLING 仍默认 auto（未判不支持即走 Function Calling）。"""
+    monkeypatch.delenv("SCHOLAR_REACT_EXTERNAL", raising=False)
+    monkeypatch.delenv("SCHOLAR_TOOL_CALLING", raising=False)
+    react.reset_capability()
+    assert react.external_enabled() is True
+    assert react.tool_calling_mode() == "auto"
+    assert react.tool_calling_enabled() is True
+    names = [t["function"]["name"] for t in react.offered_tools("reader")]
+    assert "kb_search" in names and "arxiv_search" in names and "github_repro" in names
+    monkeypatch.setenv("SCHOLAR_REACT_EXTERNAL", "0")
+    assert react.external_enabled() is False
+    assert "arxiv_search" not in [t["function"]["name"] for t in react.offered_tools("reader")]
+
+
 def test_should_refine_modes(monkeypatch):
     strong, weak = [{"hits": 4}, {"hits": 6}], [{"hits": 0}, {"hits": 5}]
     for mode, weak_ok, strong_ok in (("auto", True, False), ("always", True, True), ("off", False, False)):

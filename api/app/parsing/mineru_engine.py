@@ -163,9 +163,9 @@ def middle_to_docir(middle: dict, pdf_path: str | Path, *,
                 pages_with_text.add(page_idx)
             elif btype in ("equation", "interline_equation"):
                 latex = _block_latex(blk)
+                latex = latex.strip().strip("$").strip()
                 if not latex:
                     continue
-                latex = latex.strip().strip("$").strip()
                 blocks.append({"type": "formula", "text": latex, "latex": latex,
                                "page": page_idx, "bbox": bbox, "section_path": ""})
                 pages_with_text.add(page_idx)
@@ -297,17 +297,56 @@ def _norm_bbox(bbox: list[float], pw: float, ph: float, transform: str) -> list[
             round(max(0.0, min(1.0, x1 / pw)), 4), round(max(0.0, min(1.0, y1 / ph)), 4)]
 
 
+def _is_ascii_alnum(ch: str) -> bool:
+    return bool(ch) and ch.isascii() and ch.isalnum()
+
+
+def _join_line_spans(pieces: list[str]) -> str:
+    """拼接一行 span：仅在行内公式边界按需补空格（避免 video$x$from 粘连与 $a$$b$ 定界符撞车），
+    普通文本 span 之间保持原样拼接（不破坏粗斜体拆开的单词）。"""
+    out: list[str] = []
+    for piece in pieces:
+        if not piece:
+            continue
+        if out:
+            prev_piece = out[-1]
+            prev_ch, cur_ch = prev_piece[-1], piece[0]
+            if not prev_ch.isspace() and not cur_ch.isspace():
+                prev_math = prev_piece.endswith("$")
+                cur_math = cur_ch == "$"
+                if ((prev_math and (cur_math or _is_ascii_alnum(cur_ch)))
+                        or (cur_math and _is_ascii_alnum(prev_ch))):
+                    out.append(" ")
+        out.append(piece)
+    line = "".join(out).strip()
+    # 标点前的多余空格只在非公式片段里清理（不动 $...$ 内部 LaTeX 排版空格）
+    cleaned: list[str] = []
+    for seg in re.split(r"(\$[^$]+\$)", line):
+        if len(seg) > 2 and seg.startswith("$") and seg.endswith("$"):
+            cleaned.append(seg)
+        else:
+            cleaned.append(re.sub(r"[ \t]+([,:;.!?)\]}])", r"\1", seg))
+    return "".join(cleaned).strip()
+
+
 def _block_text(blk: dict) -> str:
-    """块内文本：行按 \n 连接，行内公式 span 用 $latex$ 内嵌。"""
+    """块内文本：行按 \n 连接，行内公式 span 用 $...$ 内嵌。
+
+    MinerU 2.x 行内公式常放在 content（无 latex 字段，与 interline_equation 一致），
+    因此 latex 优先、content 兜底，并压成单行非空 TeX 后再包 $...$。
+    """
     lines: list[str] = []
     for ln in blk.get("lines") or []:
-        parts: list[str] = []
+        pieces: list[str] = []
         for sp in ln.get("spans") or []:
-            if sp.get("type") == "inline_equation" and sp.get("latex"):
-                parts.append(f"${sp['latex']}$")
+            if sp.get("type") == "inline_equation":
+                tex = str(sp.get("latex") or sp.get("content") or "").strip()
+                tex = re.sub(r"\s+", " ", tex.strip("$").strip()).strip()
+                if tex:
+                    pieces.append(f"${tex}$")
             else:
-                parts.append(str(sp.get("content") or ""))
-        line = "".join(parts).strip()
+                pieces.append(str(sp.get("content") or ""))
+        line = _join_line_spans(pieces)
         if line:
             lines.append(line)
     return "\n".join(lines)
@@ -332,6 +371,17 @@ def _subblock_texts(blk: dict, kind: str) -> list[str]:
             if t:
                 out.append(t)
     return out
+
+
+def _cap_caption(text: str, limit: int = 200) -> str:
+    """图注/表题截断：若截点落在 $...$ 内部则退到该公式开 $ 前，避免留下半个未闭合 $。"""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    last_dollar = cut.rfind("$")
+    if last_dollar >= 0 and cut.count("$") % 2 == 1:
+        cut = cut[:last_dollar]
+    return cut.rstrip()
 
 
 def _table_entry(blk: dict, page_idx: int, bbox: list[float], seq: int) -> dict | None:
@@ -361,7 +411,7 @@ def _table_entry(blk: dict, page_idx: int, bbox: list[float], seq: int) -> dict 
     md = table_to_md([headers] + rows) if headers else ""
     if not md:
         return None
-    caption = "；".join(_subblock_texts(blk, "table_caption"))[:200]
+    caption = _cap_caption("；".join(_subblock_texts(blk, "table_caption")), 200)
     mnum = re.search(r"(?:table|表)\s*(\d+)", caption, re.IGNORECASE)
     return {"page": page_idx, "bbox": bbox, "markdown": md, "html": html[:8000],
             **({"headers": headers, "rows": rows} if headers else {}),
@@ -379,7 +429,7 @@ def _figure_entry(blk: dict, page_idx: int, bbox: list[float], seq: int,
                 if sp.get("type") == "image" and sp.get("image_path"):
                     img_path = sp["image_path"]
                     break
-    caption = "；".join(_subblock_texts(blk, "image_caption"))[:200]
+    caption = _cap_caption("；".join(_subblock_texts(blk, "image_caption")), 200)
     if not caption and not img_path:
         return None
     entry = {"page": page_idx, "bbox": bbox, "caption": caption}

@@ -11,7 +11,9 @@ import threading
 import time
 import uuid
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
+
+from ..log import logger
 
 _local = threading.local()
 _write_lock = threading.Lock()
@@ -44,13 +46,25 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
-def _rollback_quietly(conn: sqlite3.Connection) -> None:
-    """尽力回滚：连接已坏时 rollback 自己会抛——那也不能盖掉正在传播的原异常。"""
+def _rollback_quietly(conn: sqlite3.Connection,
+                      original: BaseException | None = None) -> bool:
+    """尽力回滚：连接已坏时 rollback 自己会抛——不盖掉正在传播的原异常，但不再静默。
+
+    返回是否回滚成功；失败时 logger.error（带 rollback 异常与原始异常），给原异常
+    挂 ``__notes__`` 供调用方感知，不重抛 rollback 异常（保持原异常优先语义）。"""
     try:
         if conn.in_transaction:
             conn.rollback()
-    except sqlite3.Error:
-        pass
+        return True
+    except Exception as e:  # noqa: BLE001 —— 回滚失败不覆盖原异常，但必须可见
+        detail = f"{type(e).__name__}: {e}"
+        orig = (f"；原始异常 {type(original).__name__}: {original}"
+                if original is not None else "")
+        logger.error(f"数据库 rollback 失败（{detail}{orig}）", module="db")
+        if original is not None:
+            with suppress(Exception):
+                original.add_note(f"rollback failed: {detail}")
+        return False
 
 
 @contextmanager
@@ -74,8 +88,8 @@ def tx() -> Iterator[sqlite3.Connection]:
             _rollback_quietly(conn)
             yield conn
             conn.commit()
-        except BaseException:
-            _rollback_quietly(conn)
+        except BaseException as exc:
+            _rollback_quietly(conn, original=exc)
             raise
         finally:
             _local.tx_depth = 0

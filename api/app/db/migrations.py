@@ -3,11 +3,17 @@
 init_db() 在 SCHEMA 之后按序调用；二次执行无副作用（test_ddl_contract 幂等用例）。"""
 from __future__ import annotations
 
+import base64
+import json
 import sqlite3
+import time
 from contextvars import ContextVar
 
+from ..log import logger
 from ..textutil import cjk_bigram
-from .schema import SCHEMA
+
+# F2：FTS 与 chunks 内容一次性重新同步的 marker（存 PRAGMA user_version，不动表/DDL）。
+_FTS_SYNC_VERSION = 1
 
 
 def _migrate_qa_doc_mode(conn: sqlite3.Connection) -> None:
@@ -149,11 +155,186 @@ def _migrate_papers_dedup2(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE papers ADD COLUMN {name} {decl}")
 
 
+
+# ---------- F3/F4 去重归档公共件（只读内容表；FTS 虚表/影子表绝不直接改） ----------
+
+_PAPER_DERIVED_TABLES = ("chunks", "references", "translations", "jobs",
+                         "figure_descs", "formula_reads")
+_FTS_SHADOW_SUFFIXES = ("_data", "_idx", "_content", "_docsize", "_config")
+
+
+def _table_names(conn: sqlite3.Connection) -> set[str]:
+    return {r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+
+
+def _virtual_tables(conn: sqlite3.Connection) -> set[str]:
+    return {r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' "
+        "AND lower(sql) LIKE 'create virtual table%'")}
+
+
+def _fts_chunk_tables(conn: sqlite3.Connection) -> list[str]:
+    return [r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' "
+        "AND lower(sql) LIKE 'create virtual table%' "
+        "AND name LIKE 'chunks_fts%' ORDER BY name")]
+
+
+def _fetch_dicts(conn: sqlite3.Connection, sql: str,
+                 params: tuple = ()) -> list[dict]:
+    """与 row_factory 无关的查询：返回 [{列名: 值}]（Row / tuple 连接都兼容）。"""
+    cur = conn.execute(sql, params)
+    cols = [d[0] for d in cur.description or []]
+    return [dict(zip(cols, tuple(r))) for r in cur.fetchall()]
+
+
+def _row_identifier(row: dict):
+    """归档键标识：优先 id 列，否则 rowid 别名。"""
+    return row["id"] if row.get("id") is not None else row["__rowid__"]
+
+
+def _json_safe_row(row: dict) -> dict:
+    out: dict = {}
+    for key, val in row.items():
+        if isinstance(val, (bytes, bytearray, memoryview)):
+            out[key] = {"__bytes_b64__": base64.b64encode(bytes(val)).decode("ascii")}
+        else:
+            out[key] = val
+    return out
+
+
+def _archive_row(conn: sqlite3.Connection, table: str, row: dict,
+                 key_id: object, reason: str) -> str:
+    """把将被删除的行整行 JSON 归档到既有 meta 表；返回 meta key（恢复可按 key 取回）。"""
+    conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL, "
+                 "ts REAL NOT NULL DEFAULT 0)")
+    key = f"dup_archive:{table}:{key_id}"
+    payload = _json_safe_row(row)
+    payload["_archived_at"] = time.time()
+    payload["_archive_reason"] = reason
+    payload["_original_table"] = table
+    conn.execute("INSERT OR REPLACE INTO meta(key,value,ts) VALUES(?,?,?)",
+                 (key, json.dumps(payload, ensure_ascii=False), time.time()))
+    return key
+
+
+def _paper_derived_score(conn: sqlite3.Connection, paper_id: str,
+                         tables: set[str]) -> int:
+    score = 0
+    for t in _PAPER_DERIVED_TABLES:
+        if t in tables:
+            score += conn.execute(f'SELECT COUNT(*) FROM "{t}" WHERE paper_id=?',
+                                  (paper_id,)).fetchone()[0]
+    if "dedup_alerts" in tables:
+        score += conn.execute(
+            "SELECT COUNT(*) FROM dedup_alerts WHERE new_paper_id=? OR existing_paper_id=?",
+            (paper_id, paper_id)).fetchone()[0]
+    if "version_diffs" in tables:
+        score += conn.execute(
+            "SELECT COUNT(*) FROM version_diffs WHERE base_id=? OR target_id=?",
+            (paper_id, paper_id)).fetchone()[0]
+    return score
+
+
+def _repoint_chunks_and_fts(conn: sqlite3.Connection, loser: str, winner: str,
+                            stats: dict) -> None:
+    """F3 chunks 改挂：只 UPDATE 内容表 chunks；FTS 虚表不直接 UPDATE，按行删除重建。"""
+    if "chunks" not in _table_names(conn):
+        return
+    affected = [r[0] for r in conn.execute("SELECT id FROM chunks WHERE paper_id=?",
+                                           (loser,))]
+    if not affected:
+        return
+    affected_set = set(affected)
+    conn.execute("UPDATE chunks SET paper_id=? WHERE paper_id=?", (winner, loser))
+    stats["repointed"] += len(affected)
+    stats["chunks"] += len(affected)
+    for t in _fts_chunk_tables(conn):
+        cols = {r[1] for r in conn.execute(f'PRAGMA table_info("{t}")')}
+        if not {"chunk_id", "paper_id", "text_cjk"} <= cols:
+            continue
+        old_rows = conn.execute(
+            f'SELECT chunk_id, text_cjk FROM "{t}" WHERE paper_id=?', (loser,)).fetchall()
+        conn.execute(f'DELETE FROM "{t}" WHERE paper_id=?', (loser,))
+        if t == "chunks_fts":
+            # 与 F2 同一口径：主 FTS 文本按 chunks 的有效 text_cjk（回退 text）重建
+            for cid in affected:
+                row = conn.execute(
+                    "SELECT COALESCE(NULLIF(text_cjk, ''), text) FROM chunks WHERE id=?",
+                    (cid,)).fetchone()
+                if row:
+                    conn.execute("INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) "
+                                 "VALUES(?,?,?)", (cid, winner, row[0]))
+                    stats["fts_rows"] += 1
+        else:
+            # ctx/llm 影子 FTS 保留其文本，仅换挂 winner（受影响 chunk 的旧行重建）
+            for cid, txt in old_rows:
+                if cid in affected_set:
+                    conn.execute(f'INSERT INTO "{t}"(chunk_id,paper_id,text_cjk) '
+                                 "VALUES(?,?,?)", (cid, winner, txt))
+                    stats["fts_rows"] += 1
+
+
+def _repoint_loser_references(conn: sqlite3.Connection, loser: str, winner: str) -> dict:
+    """把 loser 的派生行改挂 winner；联合唯一键冲突残留归档后删（返回统计）。"""
+    stats = {"repointed": 0, "conflicts": [], "fts_rows": 0, "chunks": 0}
+    tables = _table_names(conn)
+    virtual = _virtual_tables(conn)
+    shadow = {f"{v}{sfx}" for v in virtual for sfx in _FTS_SHADOW_SUFFIXES}
+    _repoint_chunks_and_fts(conn, loser, winner, stats)
+    for t in sorted(tables):
+        if t == "chunks" or t in virtual or t in shadow:
+            continue
+        cols = [r[1] for r in conn.execute(f'PRAGMA table_info("{t}")')]
+        if "paper_id" not in cols:
+            continue
+        cur = conn.execute(f'UPDATE OR IGNORE "{t}" SET paper_id=? WHERE paper_id=?',
+                           (winner, loser))
+        if cur.rowcount and cur.rowcount > 0:
+            stats["repointed"] += cur.rowcount
+        leftovers = _fetch_dicts(
+            conn, f'SELECT rowid AS __rowid__, * FROM "{t}" WHERE paper_id=?',
+            (loser,))
+        for r in leftovers:
+            rid = _row_identifier(r)
+            stats["conflicts"].append(_archive_row(
+                conn, t, r, f"{rid}", f"paper_dup_conflict:{loser}->{winner}"))
+            conn.execute(f'DELETE FROM "{t}" WHERE rowid=?', (r["__rowid__"],))
+    for table, ca, cb in (("dedup_alerts", "new_paper_id", "existing_paper_id"),
+                          ("version_diffs", "base_id", "target_id"),
+                          ("graph_adj", "src", "dst")):
+        if table not in tables:
+            continue
+        for col in (ca, cb):
+            cur = conn.execute(f'UPDATE OR IGNORE "{table}" SET "{col}"=? WHERE "{col}"=?',
+                               (winner, loser))
+            if cur.rowcount and cur.rowcount > 0:
+                stats["repointed"] += cur.rowcount
+        leftover = _fetch_dicts(
+            conn, f'SELECT rowid AS __rowid__, * FROM "{table}" '
+            f'WHERE "{ca}"=? OR "{cb}"=? OR ("{ca}"=? AND "{cb}"=?)',
+            (loser, loser, winner, winner))
+        for r in leftover:
+            rid = _row_identifier(r)
+            stats["conflicts"].append(_archive_row(
+                conn, table, r, f"{rid}", f"paper_dup_conflict:{loser}->{winner}"))
+            conn.execute(f'DELETE FROM "{table}" WHERE rowid=?', (r["__rowid__"],))
+    return stats
+
 def _migrate_papers_doc_type(conn: sqlite3.Connection) -> None:
     """双模式：papers 加 doc_type 列——paper（学术文献，默认）| general（普通文档）。
     存量库不加数据迁移：DEFAULT 'paper' 天然把全部既有文档归入专业模式。
     file_hash 唯一索引升级为 (file_hash, doc_type) 复合唯一：同一文件允许
-    以两种类型各存一份，同类型内并发去重防线不变。"""
+    以两种类型各存一份，同类型内并发去重防线不变。
+
+    F3：唯一索引已存在 → O(1) 跳过；缺失且确有重复组时先修复再建索引：
+    winner = created_at 最新 → 派生数据量最多 → id 字典序；loser 整行归档进
+    meta(dup_archive:papers:<id>)，派生行改挂 winner（FTS 虚表/影子表不直接改，
+    由 chunks 内容表重建受影响行），联合唯一键冲突残留归档后删，再删 loser。
+    已知限制：文件路径仅在归档中保留、磁盘文件不删除（日志注明「文件未删除」）；
+    只存在于 JSON 载荷里的 paper_id（如记忆事件 content）不自动改挂，审计请按归档
+    loser id 检索。"""
     cols = [r[1] for r in conn.execute("PRAGMA table_info(papers)")]
     if not cols:
         return
@@ -162,6 +343,42 @@ def _migrate_papers_doc_type(conn: sqlite3.Connection) -> None:
     idx = {r[1] for r in conn.execute("PRAGMA index_list(papers)")}
     if "idx_papers_file_hash" in idx:
         conn.execute("DROP INDEX idx_papers_file_hash")
+    if "idx_papers_file_type_hash" in idx:
+        return   # 已建唯一索引：正常启动不再扫描重复/删除
+    dup_groups = conn.execute(
+        "SELECT file_hash, doc_type FROM papers GROUP BY file_hash, doc_type "
+        "HAVING COUNT(*) > 1").fetchall()
+    if dup_groups:
+        tables = _table_names(conn)
+        for grp in dup_groups:
+            fh, dt = grp[0], grp[1]
+            rows = _fetch_dicts(
+                conn, "SELECT rowid AS __rowid__, * FROM papers "
+                "WHERE file_hash IS ? AND doc_type IS ?", (fh, dt))
+            if len(rows) < 2:
+                continue
+
+            def _rank(r: dict) -> tuple:
+                try:
+                    created = float(r["created_at"] or 0)
+                except (TypeError, ValueError):
+                    created = 0.0
+                return (-created, -_paper_derived_score(conn, r["id"], tables), str(r["id"]))
+
+            ordered = sorted(rows, key=_rank)
+            winner = ordered[0]
+            for loser in ordered[1:]:
+                arch_key = _archive_row(conn, "papers", loser, loser["id"],
+                                        f"papers_duplicate:{fh}:{dt}")
+                stats = _repoint_loser_references(conn, loser["id"], winner["id"])
+                conn.execute("DELETE FROM papers WHERE id=?", (loser["id"],))
+                logger.warning(
+                    f"papers 重复键 (file_hash={fh!r}, doc_type={dt!r})：保留 {winner['id']}，"
+                    f"归档并删除 {loser['id']}（归档 {arch_key}；改挂 {stats['repointed']} 行"
+                    f"（含 chunks {stats['chunks']} / FTS 重建 {stats['fts_rows']}）；"
+                    f"唯一键冲突归档删除 {len(stats['conflicts'])} 行；"
+                    f"文件未删除；JSON 载荷内 paper_id 引用未自动改挂，"
+                    f"审计请按归档 loser id 检索）", module="db")
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_papers_file_type_hash "
                  "ON papers(file_hash, doc_type)")
 
@@ -188,8 +405,12 @@ def _migrate_cjk_index(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE chunks ADD COLUMN text_cjk TEXT DEFAULT ''")
     fts_cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks_fts)")]
     if fts_cols and "text" in fts_cols and "text_cjk" not in fts_cols:
-        conn.execute("DROP TABLE chunks_fts")     # 旧列名 text → 重建为新 schema
-        conn.executescript(SCHEMA)
+        # F1：手工重建 chunks_fts，不再 executescript(SCHEMA)——后者会隐式 COMMIT
+        # 挂起事务，使外层迁移事务无法回滚（失败留下「部分提交 + FTS 缺失」）。
+        conn.execute("DROP TABLE chunks_fts")
+        conn.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5("
+            "chunk_id UNINDEXED, paper_id UNINDEXED, text_cjk, tokenize='unicode61')")
     # text_cjk 回填：无条件、幂等（只动空行；同一行并发下也只写相同值）
     empty = conn.execute(
         "SELECT id, text FROM chunks WHERE text_cjk IS NULL OR text_cjk=''").fetchall()
@@ -223,6 +444,22 @@ def _migrate_cjk_index(conn: sqlite3.Connection) -> None:
             "INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) "
             "SELECT id, paper_id, COALESCE(NULLIF(text_cjk,''), text) FROM chunks "
             "WHERE id NOT IN (SELECT chunk_id FROM chunks_fts) ORDER BY paper_id, seq")
+    # F2：已有 FTS 行不按 chunks.text_cjk 重新同步（半迁移/旧库脏文本会永久残留）。
+    # 低成本一次性修复：只在该库未做过内容同步（marker 未置位）时比较一次；
+    # 有漂移才整表重建 FTS（O(n) 一次），无漂移只花了比较成本后置 marker；
+    # 此后每次启动只读 PRAGMA user_version（O(1)）跳过本段，不重扫/不重建。
+    if conn.execute("PRAGMA user_version").fetchone()[0] < _FTS_SYNC_VERSION:
+        stale = conn.execute(
+            "SELECT 1 FROM chunks c JOIN chunks_fts f ON f.chunk_id = c.id "
+            "WHERE f.text_cjk != COALESCE(NULLIF(c.text_cjk, ''), c.text) LIMIT 1"
+        ).fetchone()
+        if stale:
+            conn.execute("DELETE FROM chunks_fts")
+            conn.execute(
+                "INSERT INTO chunks_fts(chunk_id,paper_id,text_cjk) "
+                "SELECT id, paper_id, COALESCE(NULLIF(text_cjk,''), text) FROM chunks "
+                "ORDER BY paper_id, seq")
+        conn.execute(f"PRAGMA user_version = {_FTS_SYNC_VERSION}")
 
 
 def _migrate_indexes(conn: sqlite3.Connection) -> None:
@@ -242,26 +479,37 @@ def _migrate_indexes(conn: sqlite3.Connection) -> None:
     conn.execute('CREATE INDEX IF NOT EXISTS idx_refs_paper ON "references"(paper_id, idx)')
     # 记忆事件流按用户 + 时间倒序取（/api/memory 时间线、漂移检测与巩固 worker 每轮都调）
     conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_ev_user_ts ON memory_events(user_id, ts)")
-    # future_checks 按 idea_sig 去重（幂等：仅确有重复时执行）。
-    # 同样两段式：保留集（每组 checked_at 最新，平局取更大 rowid——同一请求批量
-    # 落库共享同一时间戳）先物化进 TEMP 表，再按 rowid NOT IN 删除——
-    # DELETE 子查询不得读被删表本身（SQLite 不保证该行为，实测会多删）。
-    dups = conn.execute(
-        "SELECT COUNT(*) - COUNT(DISTINCT idea_sig) FROM future_checks").fetchone()[0]
-    if dups:
-        # IF NOT EXISTS + 先清空：上一轮若在 CREATE 与 DROP 之间中断，同名临时表会残留
-        conn.execute("CREATE TEMP TABLE IF NOT EXISTS _fc_keep (rid INTEGER)")
-        conn.execute("DELETE FROM _fc_keep")
-        conn.execute(
-            "INSERT INTO _fc_keep(rid) "
-            "SELECT f1.rowid FROM future_checks f1 WHERE NOT EXISTS ("
-            " SELECT 1 FROM future_checks f2 WHERE f2.idea_sig = f1.idea_sig"
-            " AND (f2.checked_at > f1.checked_at"
-            "      OR (f2.checked_at = f1.checked_at AND f2.rowid > f1.rowid)))")
-        conn.execute("DELETE FROM future_checks WHERE rowid NOT IN (SELECT rid FROM _fc_keep)")
-        conn.execute("DROP TABLE _fc_keep")
-    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_future_checks_sig "
-                 "ON future_checks(idea_sig)")
+    # F4：future_checks 按 idea_sig 去重（幂等；索引已存在 → O(1) 完全跳过）。
+    # 仅索引缺失时探测重复组：保留 checked_at 最新（NULL 视为最旧，平局取大 rowid）；
+    # loser 整行归档 meta(dup_archive:future_checks:<id>) 后删除，再建唯一索引。
+    fc_idx = {r[1] for r in conn.execute("PRAGMA index_list(future_checks)")}
+    if "idx_future_checks_sig" not in fc_idx:
+        groups = conn.execute(
+            "SELECT idea_sig FROM future_checks GROUP BY idea_sig HAVING COUNT(*) > 1"
+        ).fetchall()
+        for grp in groups:
+            sig = grp[0]
+            rows = _fetch_dicts(
+                conn, "SELECT rowid AS __rowid__, * FROM future_checks WHERE idea_sig IS ? "
+                "ORDER BY (checked_at IS NULL) ASC, COALESCE(checked_at, -9e18) DESC, "
+                "rowid DESC", (sig,))
+            if len(rows) < 2:
+                continue
+            keep = rows[0]
+            deleted: list[str] = []
+            for r in rows[1:]:
+                rid = _row_identifier(r)
+                _archive_row(conn, "future_checks", r, str(rid),
+                             f"future_checks_duplicate:{sig}")
+                conn.execute("DELETE FROM future_checks WHERE rowid=?", (r["__rowid__"],))
+                deleted.append(str(rid))
+            logger.warning(
+                f"future_checks 重复 idea_sig={sig!r}：保留 {keep['id']}，"
+                f"归档并删除 {deleted}（NULL checked_at 视为最旧；"
+                f"归档 meta=dup_archive:future_checks:<id>；"
+                f"JSON 载荷内引用不自动改挂，请按归档 id 审计）", module="db")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_future_checks_sig "
+                     "ON future_checks(idea_sig)")
 
 
 def _migrate_writing_drafts_v6(conn: sqlite3.Connection) -> None:

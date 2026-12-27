@@ -11,7 +11,8 @@ Settings 字段被 config 契约钉住；.env 不导出到进程环境，这些�
 - SCHOLAR_TOOL_CALLING=auto|on|off      auto（默认）：端点对带 tools 的请求明确回 4xx 即判
                                         定不支持，进程内缓存 10 分钟并回退 legacy JSON 改写
 - SCHOLAR_REACT_REFINE=auto|always|off  auto（默认）：仅在弱情形时复盘（证据充足不额外调 LLM）
-- SCHOLAR_REACT_EXTERNAL=0|1            是否向模型开放外部 API 工具（arxiv_search / github_repro）
+- SCHOLAR_REACT_EXTERNAL=1|0            是否向模型开放外部 API 工具（arxiv_search / github_repro）；
+                                        默认 1 开放，置 0 关闭
 - SCHOLAR_REACT_BUDGET_S=20            复盘循环的时间预算（秒）；外部工具慢时防止首 token 被拖垮
 """
 from __future__ import annotations
@@ -61,7 +62,7 @@ def refine_mode() -> str:
 
 
 def external_enabled() -> bool:
-    return _flag("SCHOLAR_REACT_EXTERNAL", "0") in ("1", "true", "on")
+    return _flag("SCHOLAR_REACT_EXTERNAL", "1") in ("1", "true", "on")
 
 
 _cap: dict[str, float] = {"until": 0.0}

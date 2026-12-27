@@ -151,7 +151,10 @@ def export_pdf(paper_id: str, *, target_lang: str = "zh", mode: str = "academic"
     docir = _docir(paper_id)
     if src is None or docir is None:
         raise FileNotFoundError(f"paper_or_docir_missing:{paper_id}")
-    translated = translate.cached_translations(paper_id, target_lang, mode)
+    # 只取与当前 DocIR 源块一致的译文：源文本被重解析/回填改过后的旧译文不得配到新原文
+    translated = translate.cached_translations(
+        paper_id, target_lang, mode,
+        current_src_hashes=translate.current_src_hashes(docir))
     if not translated:
         raise LookupError("no_translations:请先翻译（target_lang/mode 与译文缓存一致）")
 
@@ -253,7 +256,10 @@ def export_doc(paper_id: str, *, target_lang: str = "zh", mode: str = "academic"
     docir = _docir(paper_id)
     if docir is None:
         raise FileNotFoundError(f"docir_missing:{paper_id}")
-    translated = translate.cached_translations(paper_id, target_lang, mode)
+    # 只取与当前 DocIR 源块一致的译文：过期行不在 translated 里，逐块回落原文
+    translated = translate.cached_translations(
+        paper_id, target_lang, mode,
+        current_src_hashes=translate.current_src_hashes(docir))
     title = docir.get("meta", {}).get("title", paper_id)
 
     lines: list[str] = [f"# {title}", "",

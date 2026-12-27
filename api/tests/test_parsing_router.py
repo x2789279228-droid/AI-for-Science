@@ -195,12 +195,11 @@ def _fake_middle() -> dict:
             {"type": "title", "bbox": [72.0, 60.0, 400.0, 80.0],
              "lines": [{"spans": [{"type": "text", "content": "Attention Is All You Need"}]}]},
             {"type": "text", "bbox": [72.0, 100.0, 520.0, 160.0],
-             "lines": [{"spans": [{"type": "text", "content": "Trained on 8 NVIDIA P100 GPUs."},
-                                  {"type": "inline_equation", "content": "",
-                                   "latex": "\\alpha"}]}]},
+             "lines": [{"spans": [{"type": "text", "content": "Trained on 8 NVIDIA P100 GPUs, loss is "},
+                                  {"type": "inline_equation", "content": "\\alpha"}]}]},
             {"type": "equation", "bbox": [200.0, 200.0, 395.0, 240.0],
              "lines": [{"spans": [{"type": "interline_equation",
-                                   "content": "", "latex": "\\mathrm{Attention}(Q,K,V)"}]}]},
+                                   "content": "\\mathrm{Attention}(Q,K,V)"}]}]},
             {"type": "table", "bbox": [72.0, 300.0, 520.0, 420.0],
              "blocks": [{"type": "table_body", "lines": [{"spans": [{"type": "table", "html":
                 "<table><tr><td>Model</td><td>BLEU</td></tr>"

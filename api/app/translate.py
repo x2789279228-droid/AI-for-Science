@@ -107,8 +107,19 @@ def protect(text: str, terms: list[dict] | None = None) -> tuple[str, dict[int, 
 
 
 def restore(translated: str, mapping: dict[int, str]) -> tuple[str, bool]:
-    """译文回填占位符；任一占位符缺失 → (原文回退, format_ok=False) 由调用方处理。"""
-    found = {int(n) for n in _PLACE_RE.findall(translated)}
+    """译文回填占位符；区分两类占位符：
+
+    - **不在 mapping 里的 ⟦n⟧**（模型自发的占位符，通常对应原文里丢了括号的上标数字/引用，
+      如原文 `...GPU 5.` 被模型按约定写成 `⟦5⟧`）：就地还原成占位符里的数字本身（`⟦5⟧`→`5`），
+      不视为缺失、不判失败；
+    - **mapping 里有而译文里缺的 ⟦n⟧**：占位符被翻译/丢失 → 仍返回 ("", False)，由调用方
+      回退原文（format_ok=False）。
+    回填顺序：先还原自发占位符为数字 → 再做 mapping 完整性比对 → 最后回填 mapping 内的占位符。"""
+    def _unknown_to_digits(m: re.Match) -> str:
+        return m.group(1) if int(m.group(1)) not in mapping else m.group(0)
+
+    cleaned = _PLACE_RE.sub(_unknown_to_digits, translated)
+    found = {int(n) for n in _PLACE_RE.findall(cleaned)}
     ok = found == set(mapping.keys())
     if not ok:
         return "", False
@@ -116,7 +127,7 @@ def restore(translated: str, mapping: dict[int, str]) -> tuple[str, bool]:
     def _sub(m: re.Match) -> str:
         return mapping.get(int(m.group(1)), m.group(0))
 
-    return _PLACE_RE.sub(_sub, translated), True
+    return _PLACE_RE.sub(_sub, cleaned), True
 
 
 def src_hash(text: str) -> str:
@@ -350,6 +361,24 @@ def _block_text(docir: dict, block_id: str) -> str:
     return ""
 
 
+def current_src_hashes(docir: dict) -> dict[str, str]:
+    """当前 DocIR 各块（含表格/图注伪块）源文本的 src_hash，供 /translation 过滤过期缓存。"""
+    out: dict[str, str] = {}
+    for b in docir.get("blocks", []):
+        text = b.get("text") or ""
+        if b.get("id") and text:
+            out[b["id"]] = src_hash(text)
+    for t in docir.get("tables", []):
+        text = t.get("markdown") or ""
+        if t.get("id") and text:
+            out[t["id"]] = src_hash(text)
+    for f in docir.get("figures", []):
+        text = (f.get("caption") or "").strip()
+        if f.get("id") and text:
+            out[f["id"]] = src_hash(text)
+    return out
+
+
 # ---------- 批量入口 ----------
 
 def translate_blocks(paper_id: str, block_ids: list[str], *, lang: str = "zh",
@@ -517,21 +546,34 @@ def _translation_row_view(r) -> dict:
     return view
 
 
-def cached_translations(paper_id: str, lang: str = "zh", mode: str = "academic") -> dict[str, dict]:
+def cached_translations(paper_id: str, lang: str = "zh", mode: str = "academic",
+                        current_src_hashes: dict[str, str] | None = None) -> dict[str, dict]:
     """缓存译文读取：复合键行优先，zh|academic 无命中时回退 legacy "zh" 行（旧数据
-    兼容）；两者都存在时复合键覆盖（同一块以新键重译过则以新译文为准）。"""
+    兼容）；两者都存在时复合键覆盖（同一块以新键重译过则以新译文为准）。
+
+    current_src_hashes 传入时只返回 src_hash 与当前源块一致的行（防止源文本修复/重解析后
+    旧译文连同旧 alignment 字符偏移被回放，切错新字符串）。
+    """
     key = cache_key(lang, mode)
     out: dict[str, dict] = {}
-    cols = "block_id, text, format_ok, fidelity_ok, fidelity_json, alignment_json"
+    cols = "block_id, text, format_ok, fidelity_ok, fidelity_json, alignment_json, src_hash"
+
+    def _put(r: dict) -> None:
+        if current_src_hashes is not None:
+            want = current_src_hashes.get(r["block_id"])
+            if not want or r["src_hash"] != want:
+                return
+        out[r["block_id"]] = _translation_row_view(r)
+
     if key == "zh|academic":
         for r in db.query(
                 f"SELECT {cols} FROM translations WHERE paper_id=? AND lang=?",
                 (paper_id, "zh")):
-            out[r["block_id"]] = _translation_row_view(r)
+            _put(r)
     for r in db.query(
             f"SELECT {cols} FROM translations WHERE paper_id=? AND lang=?",
             (paper_id, key)):
-        out[r["block_id"]] = _translation_row_view(r)
+        _put(r)
     return out
 
 
@@ -1310,6 +1352,12 @@ _ABBREV_MASK = [
 ]
 _SENT_SPLIT_LATIN = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'\[])")
 _SENT_SPLIT_CJK = re.compile(r"(?<=[。！？])")
+_MATH_SPAN_RE = re.compile(
+    r"(?<!\\)\$\$.+?(?<!\\)\$\$"
+    r"|(?<!\\)\$(?![\s$])(?:\\[^\n]|[^$\n\\])*?(?<![\s\\])\$(?!\d)",
+    re.DOTALL)
+# 单 $ 行内公式按 Pandoc 规则：\$ 转义；开 $ 后紧跟非空白；闭 $ 前紧跟非空白且其后不能紧跟数字
+# （$5 … $10 这种货币写法因此不会跨句配对）；$$…$$ 跨行展示公式保持原规则。
 # 锚点词：译文里通常原样保留的 token——引用标记、数字、全大写缩写/型号、arXiv/DOI 标识。
 # 普通大写词（会议名、人名首字母）会被翻译，不能当锚点（金标实测：把 Eleventh /
 # International 当锚点会让参考文献块整句判成留空）
@@ -1345,11 +1393,18 @@ def _split_sentences_spans(text: str) -> list[tuple[int, int]]:
         return []
     masked = text
     if detect_lang(text) != "zh":
-        for rx, rep in _ABBREV_MASK:
-            masked = rx.sub(rep, masked)
+        for rx_m, rep in _ABBREV_MASK:
+            masked = rx_m.sub(rep, masked)
         rx = _SENT_SPLIT_LATIN
     else:
         rx = _SENT_SPLIT_CJK
+    # 公式内部等长遮蔽（§ 替换非 $ 字符，长度严格不变）：分句点永不落在 $...$ 里，
+    # 后面仍按 m.start()/m.end() 在原 text 上切，src_span/dst_span 保持逐字切片。
+    def _mask_math(m: re.Match) -> str:
+        g = m.group(0)
+        return "$$" + "§" * (len(g) - 4) + "$$" if g.startswith("$$") else "$" + "§" * (len(g) - 2) + "$"
+
+    masked = _MATH_SPAN_RE.sub(_mask_math, masked)
     spans: list[tuple[int, int]] = []
     pos = 0
     for m in rx.finditer(masked):

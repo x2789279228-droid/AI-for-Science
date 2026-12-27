@@ -72,6 +72,9 @@ def init_db() -> None:
             # 挂起的事务，遗留的半截写入会被顺势提交
             _rt._rollback_quietly(conn)
             conn.executescript(SCHEMA)
+            # F1：SCHEMA 建表（幂等 IF NOT EXISTS）之后，所有迁移放进同一个显式写事务；
+            # 任一步失败整批回滚（SQLite DDL 参与显式事务），不再有隐式提交残留。
+            conn.execute("BEGIN IMMEDIATE")
             _migrate_cjk_index(conn)
             _migrate_qa_prompt_version(conn)
             _migrate_papers_module1(conn)
@@ -87,11 +90,12 @@ def init_db() -> None:
             _migrate_chunks_context(conn)
             _migrate_indexes(conn)
             conn.commit()
-        except BaseException:
-            # 迁移中途失败：回滚未提交的回填（全部迁移幂等，下次启动重做），
-            # 不把半开事务留在启动线程（= 事件循环线程）的连接上
+        except BaseException as exc:
+            # 迁移中途失败：整批回滚（全部迁移幂等，下次启动重做），
+            # 不把半开事务留在启动线程（= 事件循环线程）的连接上；
+            # rollback 自身失败会记 logger.error 并挂 note，但不掩盖原异常。
             if conn is not None:
-                _rt._rollback_quietly(conn)
+                _rt._rollback_quietly(conn, original=exc)
             raise
         finally:
             # 中途任一迁移抛异常也必须复位：tx_depth 卡在 1 会让本线程此后每次 tx() 都误报

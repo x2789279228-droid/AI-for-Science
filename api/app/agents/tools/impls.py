@@ -22,6 +22,8 @@ from ... import db, jobs
 from ...config import DATA_DIR, settings
 from ...rag import indexing
 from ...translate import cached_translations as _cached_translations_impl
+from ...translate import current_src_hashes as _current_src_hashes_impl
+from ...translate import load_blocks as _load_blocks_impl
 from ...translate import translate_blocks as _translate_blocks_impl
 
 # ---- 工具实现（纯函数） ----
@@ -759,8 +761,18 @@ def _python_sandbox(code: str) -> dict:
 
 
 def _translate_block(paper_id: str, block_id: str, lang: str = "zh") -> dict:
-    """单块翻译（4.7 translate.py 地基的 Agent 侧薄封装，缓存复用）。"""
+    """单块翻译（4.7 translate.py 地基的 Agent 侧薄封装，缓存复用）。
+
+    读回译文时带 current_src_hashes 过滤：源文本被重解析/回填改过后的过期译文不回放。
+    DocIR 缺失（load_blocks 抛 FileNotFoundError）→ translation=None，不把异常抛给调用方。"""
+    try:
+        docir = _load_blocks_impl(paper_id)
+    except FileNotFoundError:
+        return {"ok": False, "paper_id": paper_id, "block_id": block_id,
+                "translation": None,
+                "stats": {"done": 0, "cached": 0, "failed": 1, "format_bad": 0}}
     stats = _translate_blocks_impl(paper_id, [block_id], lang=lang)
-    cached = _cached_translations_impl(paper_id, lang).get(block_id)
+    cached = _cached_translations_impl(
+        paper_id, lang, current_src_hashes=_current_src_hashes_impl(docir)).get(block_id)
     return {"ok": stats["failed"] == 0, "paper_id": paper_id, "block_id": block_id,
             "translation": cached, "stats": stats}

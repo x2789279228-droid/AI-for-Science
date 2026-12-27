@@ -218,22 +218,27 @@ def test_cached_translation_exposes_fidelity_and_old_rows_null(monkeypatch):
 def test_translation_endpoint_exposes_fidelity_fields(monkeypatch):
     from fastapi.testclient import TestClient
 
-    from app import db
+    from app import db, translate
     from app.main import app
     db.init_db()
+    src = "The model does not converge."
+    monkeypatch.setattr(translate, "load_blocks",
+                        lambda pid: {"blocks": [{"id": "b1", "type": "paragraph", "text": src}]})
     with db.tx() as c:
         c.execute("DELETE FROM translations WHERE paper_id='p_ep'")
         c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
-                  "fidelity_json,fidelity_ok,alignment_json,created_at) VALUES("
-                  "'p_ep','b1','zh|academic','译文','h',1,?,0,'{}',0)",
-                  ('[{"code":"negation_drop","detail":"x","severity":"high"}]',))
-    client = TestClient(app)
-    r = client.get("/api/papers/p_ep/translation")
-    assert r.status_code == 200
-    b = r.json()["blocks"]["b1"]
-    assert b["fidelity_ok"] is False and b["fidelity_warnings"]
-    with db.tx() as c:
-        c.execute("DELETE FROM translations WHERE paper_id='p_ep'")
+                  "fidelity_json,fidelity_ok,alignment_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,0)",
+                  ('p_ep', 'b1', 'zh|academic', '译文', translate.src_hash(src), 1,
+                   '[{"code":"negation_drop","detail":"x","severity":"high"}]', 0, '{}'))
+    try:
+        client = TestClient(app)
+        r = client.get("/api/papers/p_ep/translation")
+        assert r.status_code == 200
+        b = r.json()["blocks"]["b1"]
+        assert b["fidelity_ok"] is False and b["fidelity_warnings"]
+    finally:
+        with db.tx() as c:
+            c.execute("DELETE FROM translations WHERE paper_id='p_ep'")
 
 
 def test_switch_off_writes_no_fidelity_columns(monkeypatch):

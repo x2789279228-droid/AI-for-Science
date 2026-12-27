@@ -131,9 +131,14 @@ def translate_paper_sse(paper_id: str, body: TranslateBody):
 
 @router.get("/papers/{paper_id}/translation")
 def get_translation(paper_id: str, request: Request, lang: str = "zh", mode: str = "academic"):
-    """已缓存译文拉取：ETag 重验证（译文落库后内容稳定，304 免重复下载）。"""
+    """已缓存译文拉取：ETag 重验证；只下发 src_hash 与当前 DocIR 源块一致的译文/对齐。"""
+    try:
+        hashes = translate.current_src_hashes(translate.load_blocks(paper_id))
+    except FileNotFoundError:
+        hashes = {}
     data = {"lang": lang, "mode": mode,
-            "blocks": translate.cached_translations(paper_id, lang, mode)}
+            "blocks": translate.cached_translations(paper_id, lang, mode,
+                                                  current_src_hashes=hashes)}
     return _etag_json(data, request)
 
 
