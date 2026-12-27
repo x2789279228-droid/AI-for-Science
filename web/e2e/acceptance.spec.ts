@@ -636,11 +636,13 @@ now = time.time()
 # 旧假设进入终态、退出活跃简报——复用旧数据会导致后续用例无 items）
 with db.tx() as c:
     ids = [r["id"] for r in c.execute(
-        "SELECT id FROM memory_events WHERE content LIKE '%端到端种子模型 H%'")]
+        "SELECT id FROM memory_events WHERE content LIKE '%端到端种子模型 H%'"
+        " OR conversation_id LIKE 'e2e_mem_%'")]
     for i in ids:
         c.execute("DELETE FROM memory_edges WHERE src=? OR dst=?", (i, i))
     c.execute("DELETE FROM memory_events WHERE content LIKE '%端到端种子模型 H%'")
     c.execute("DELETE FROM memory_events WHERE content LIKE '%端到端心跳%'")
+    c.execute("DELETE FROM memory_events WHERE conversation_id LIKE 'e2e_mem_%'")
 h = store.add_event("hypothesis", "我假设端到端种子模型 H 在对抗样本攻击下保持精度", user_id="local",
                     conversation_id=conv, turn=1, thread_id=conv + ":1",
                     ts=now - 3 * 86400, source="rule")

@@ -17,6 +17,7 @@ __pycache__/
 # Node
 node_modules/
 .next/
+web/.next-e2e-sim/
 out/
 
 # 系统与编辑器
@@ -104,3 +105,7 @@ api/sbx_*/
 api/smoke_*/
 api/s[0-9b][0-9a-z]*/
 api/tmp*/
+
+# 运行期探针（envcheck 在临时目录不可写时落到 cwd）与多 agent 并行的覆盖数据文件
+api/.meridian_probe_*.tmp
+api/.coverage_*

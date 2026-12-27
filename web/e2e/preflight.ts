@@ -6,12 +6,14 @@
  * preflight 的报告一次性给出，不再散落在 19 个用例里各自静默。
  *
  * E2E_PAPER_ID / E2E_ATTENTION_ID：显式指定目标论文（换库/演示复跑不猜 papers[0]）。
- * E2E_API_BASE：接口基址覆盖（默认 :8100）——8100 被旧实例占用、不想重启时，
+ * E2E_API_BASE：接口基址覆盖——8100 被旧实例占用、不想重启时，
  * 另起一套新代码接口 + 指向它的前端（NEXT_PUBLIC_API_BASE）复跑用例。
+ * E2E_API_PORT：E2E_API_BASE 未设时的端口（默认 8100；与 playwright.config.ts 的 webServer 端口一致）。
  */
 import { expect } from "@playwright/test";
 
-export const API = process.env.E2E_API_BASE || "http://localhost:8100";
+export const API = process.env.E2E_API_BASE
+  || `http://localhost:${process.env.E2E_API_PORT || "8100"}`;
 export const STRICT = process.env.E2E_STRICT === "1";
 
 export async function firstPaperId(): Promise<string> {

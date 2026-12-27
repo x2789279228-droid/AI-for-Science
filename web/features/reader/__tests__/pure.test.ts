@@ -109,3 +109,59 @@ test("buildBilingualDoc（O2）：fidelity_ok=false 的块导出附「待核对�
   assert.ok(html.content.includes("待核对：110M"));
   assert.equal((html.content.match(/待核对：/g) ?? []).length, 1);
 });
+
+test("buildBilingualDoc：表格区 md/html 拼装、公式块缺 latex 回退 text、en→md 扩展名与中英对照标签", () => {
+  const blocks: Block[] = [
+    { id: "h", type: "heading", text: "A & B", page: 0, bbox: [], section_path: "" },
+    { id: "f1", type: "formula", text: "x^2", latex: null, page: 0, bbox: [], section_path: "" },
+    { id: "f2", type: "formula", text: "a+b", page: 0, bbox: [], section_path: "" },
+    { id: "p", type: "paragraph", text: "正文", page: 0, bbox: [], section_path: "" },
+  ];
+  const tables = [
+    { id: "t1", page: 1, markdown: "| a | b |" },
+    { id: "t2", page: 0, markdown: "x & y" },
+  ];
+  const md = buildBilingualDoc("md", {
+    title: "T", blocks, tables, trans: {}, transLang: "en", stamp: "S",
+  });
+  assert.equal(md.ext, "en-zh.md");
+  assert.equal(pairLabelOf("zh"), "中英对照");
+  assert.ok(md.content.includes("> 英中对照导出（公式/代码保留英文 LaTeX；未译块仅原文）· S"));
+  assert.ok(md.content.includes("$$x^2$$"), "latex 缺失回退 text");
+  assert.ok(md.content.includes("$$a+b$$"));
+  assert.ok(md.content.includes("## 附：表格（2）"));
+  assert.ok(md.content.includes("### 表 t1（p2）"), "page 为 0 基 → 人读 +1");
+  assert.ok(md.content.includes("### 表 t2（p1）"));
+  assert.ok(md.content.includes("| a | b |"));
+  assert.ok(md.content.includes("x & y"), "md 表格不转义");
+
+  const html = buildBilingualDoc("html", {
+    title: "T & <x>", blocks, tables, trans: {}, transLang: "zh", stamp: "S",
+  });
+  assert.equal(html.mime, "text/html;charset=utf-8");
+  assert.ok(html.content.includes("<title>T &amp; &lt;x&gt; · 中英对照</title>"));
+  assert.ok(html.content.includes("<h1>T &amp; &lt;x&gt;</h1>"));
+  assert.ok(html.content.includes("<h2>A &amp; B</h2>"));
+  assert.ok(html.content.includes("$$x^2$$"), "html 公式缺 latex 同样回退 text");
+  assert.ok(html.content.includes("$$a+b$$"));
+  assert.ok(html.content.includes("<h3>表 t1（p2）</h3>"));
+  assert.ok(html.content.includes("<h3>表 t2（p1）</h3>"));
+  assert.ok(html.content.includes("x &amp; y"), "html 表格 markdown 转义");
+});
+
+test("refs-index：中文逗号分组同样逐号映射；缺 text 的块跳过；重复编号只记首个", () => {
+  const idx = buildRefsIndex([{ id: "b3", page: 0, text: "见 [13，14] 与 [7, 8]；又 [7]。" } as Block]);
+  assert.deepEqual(idx.get(13), ["b3"]);
+  assert.deepEqual(idx.get(14), ["b3"]);
+  assert.deepEqual(idx.get(7), ["b3"]);
+  assert.deepEqual(idx.get(8), ["b3"]);
+
+  const g = buildGlobalRefsIndex([
+    { id: "x", page: 1 },                              // text 缺省 → 按空串跳过
+    { id: "y", page: 2, text: "见 [2，3] 与 [2]" },
+  ]);
+  assert.deepEqual(g.get(2), { bid: "y", page: 2 });
+  assert.deepEqual(g.get(3), { bid: "y", page: 2 });
+  assert.equal(g.has(1), false);
+  assert.equal(buildGlobalRefsIndex([]).size, 0);
+});

@@ -83,6 +83,9 @@ describe("useKgData 实体图数据域", () => {
 
     rerender({ active: true, picked: [] });
     expect(fetchKgMock).toHaveBeenLastCalledWith({ paperIds: undefined });
+    await settle();                                  // 收尾重拉的 Promise，避免测试结束后 setState
+    expect(result.current.loading).toBe(false);
+    expect(result.current.payload?.nodes.map((n) => n.id)).toEqual(["a", "b"]);
   });
 
   it("同一论文集合切走再切回不清屏；集合变化 → 清载荷与选中实体后重拉", async () => {
@@ -111,6 +114,9 @@ describe("useKgData 实体图数据域", () => {
     expect(result.current.payload).toBeNull();
     expect(result.current.selectedId).toBeNull();
     expect(fetchKgMock).toHaveBeenLastCalledWith({ paperIds: ["p1", "p2"] });
+    await settle();                                  // 收尾重拉的 Promise，避免测试结束后 setState
+    expect(result.current.loading).toBe(false);
+    expect(result.current.payload?.nodes.map((n) => n.id)).toEqual(["a", "b"]);
   });
 
   it("选中实体 → 懒加载详情；换选 / 取消选中 → 详情复位；详情失败落 detailErr", async () => {

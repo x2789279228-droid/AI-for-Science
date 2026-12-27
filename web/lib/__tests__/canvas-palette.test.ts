@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CANVAS_FONT, CANVAS_TOKENS, canvasTheme } from "@/lib/canvas-palette";
+import { CANVAS_FONT, CANVAS_TOKENS, canvasTheme, mermaidConfig } from "@/lib/canvas-palette";
 import type { Theme } from "@/lib/theme";
 
 /**
@@ -66,5 +66,36 @@ describe("canvas-palette 与 tokens.css 同步", () => {
     expect(root, "tokens.css 的别名 / 组件层块").not.toBeNull();
     const font = parse(root![1])["--font"];
     expect(CANVAS_FONT.split(/\s*,\s*/)).toEqual(font.split(/\s*,\s*/));
+  });
+});
+
+describe("mermaidConfig 主题变量映射", () => {
+  for (const theme of ["light", "dark"] as Theme[]) {
+    it(`${theme}：base 主题 + 色板字段逐项映射到 themeVariables`, () => {
+      const pal = canvasTheme(theme);
+      const cfg = mermaidConfig(theme);
+      expect(cfg.startOnLoad).toBe(false);
+      expect(cfg.theme).toBe("base");
+      expect(cfg.themeVariables).toEqual({
+        background: pal.surface,
+        fontFamily: CANVAS_FONT,
+        fontSize: "14px",
+        primaryColor: pal.fill2, primaryTextColor: pal.ink, primaryBorderColor: pal.edgeMid,
+        secondaryColor: pal.fill2, secondaryTextColor: pal.ink,
+        tertiaryColor: pal.surface3, tertiaryTextColor: pal.ink,
+        lineColor: pal.text,
+        noteBkgColor: pal.noteBkg, noteTextColor: pal.ink, noteBorderColor: pal.edgeMid,
+        actorBkgColor: pal.fill2, actorTextColor: pal.ink, actorLineColor: pal.edgeMid,
+        signalColor: pal.text, signalTextColor: pal.ink,
+        labelBoxBkgColor: pal.fill2, labelBoxBorderColor: pal.edgeMid, labelTextColor: pal.ink,
+        loopTextColor: pal.ink,
+      });
+    });
+  }
+
+  it("亮 / 暗两套主题变量确实随主题切换（不是常量）", () => {
+    expect(mermaidConfig("dark").themeVariables).not.toEqual(mermaidConfig("light").themeVariables);
+    expect(mermaidConfig("dark").themeVariables.background).toBe(canvasTheme("dark").surface);
+    expect(mermaidConfig("dark").themeVariables.background).not.toBe(canvasTheme("light").surface);
   });
 });

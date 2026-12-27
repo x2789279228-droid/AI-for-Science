@@ -42,8 +42,9 @@ const blocksOf = (ids: string[]): PagePayload["blocks"] =>
 
 const deferred = <T,>() => {
   let resolve!: (v: T) => void;
-  const promise = new Promise<T>((r) => { resolve = r; });
-  return { promise, resolve };
+  let reject!: (e: unknown) => void;
+  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
 };
 
 const flush = async () => { await act(async () => {}); };
@@ -171,5 +172,71 @@ describe("useDocir DocIR 按需加载", () => {
     expect(cb2).toHaveBeenCalledTimes(1);
     expect(cb2).toHaveBeenCalledWith(paper);
     expect(cb1).not.toHaveBeenCalled();
+  });
+
+  it("非 Error 拒绝值按 String(e) 暴露到 paperErr / outlineErr（详情失败不阻断大纲）", async () => {
+    getPaperMock.mockRejectedValueOnce("字符串详情错误");
+    fetchDocirOutlineMock.mockRejectedValueOnce("字符串大纲错误");
+    const { result } = renderHook(() => useDocir("p_a", 0, vi.fn()));
+    await waitFor(() => expect(result.current.paperErr).toBe("字符串详情错误"));
+    await waitFor(() => expect(result.current.outlineErr).toBe("字符串大纲错误"));
+    expect(result.current.paper).toBeNull();
+    expect(result.current.outline).toBeNull();
+    expect(result.current.pageLoading).toBe(false);
+  });
+
+  it("正文载荷缺 blocks / 全空对象 → blocks/tables/figures 归一化空数组，已有 tables 保留", async () => {
+    const t = { id: "t1", page: 0, markdown: "| a |" };
+    fetchDocirPageMock.mockResolvedValueOnce({ tables: [t] })
+      .mockResolvedValue({ blocks: blocksOf(["b1"]), tables: [], figures: [] });
+    const first = renderHook(() => useDocir("p_a", 0, vi.fn()));
+    await waitFor(() => expect(first.result.current.loadedPage).toBe(1));
+    expect(first.result.current.pageData).toEqual({ blocks: [], tables: [t], figures: [] });
+
+    fetchDocirPageMock.mockReset().mockResolvedValue({ blocks: blocksOf(["b1"]), tables: [], figures: [] });
+    fetchDocirPageMock.mockResolvedValueOnce({});   // 三个键都缺省
+    const second = renderHook(() => useDocir("p_a", 0, vi.fn()));
+    await waitFor(() => expect(second.result.current.loadedPage).toBe(1));
+    expect(second.result.current.pageData).toEqual({ blocks: [], tables: [], figures: [] });
+  });
+
+  it("切换论文：旧论文晚到的详情 / 大纲（成功或失败）被 alive 守卫丢弃，不覆盖新论文态", async () => {
+    const paperB: Paper = { ...paper, id: "p_b", title: "论文B" };
+    const outlineB: OutlinePayload = { ...outline, meta: { ...outline.meta, title: "论文B" } };
+    const dA = deferred<Paper>();
+    const dB = deferred<Paper>();
+    const oA = deferred<OutlinePayload>();
+    const oB = deferred<OutlinePayload>();
+    getPaperMock.mockReturnValueOnce(dA.promise).mockReturnValueOnce(dB.promise);
+    fetchDocirOutlineMock.mockReturnValueOnce(oA.promise).mockReturnValueOnce(oB.promise);
+    const { result, rerender } = renderHook(
+      ({ id }: { id: string }) => useDocir(id, 0, vi.fn()),
+      { initialProps: { id: "p_a" } },
+    );
+    rerender({ id: "p_b" });
+    act(() => { dB.resolve(paperB); oB.resolve(outlineB); });
+    await flush();
+    expect(result.current.paper).toEqual(paperB);
+    expect(result.current.outline).toEqual(outlineB);
+
+    act(() => { dA.resolve(paper); oA.reject(new Error("旧大纲失败")); });   // 旧论文晚到
+    await flush();
+    expect(result.current.paper).toEqual(paperB);      // 不被旧详情覆盖
+    expect(result.current.paperErr).toBeNull();
+    expect(result.current.outline).toEqual(outlineB);  // 不被旧大纲覆盖
+    expect(result.current.outlineErr).toBeNull();      // 旧大纲失败也不污染新论文错误态
+  });
+
+  it("卸载后晚到的详情 / 大纲不再触发回调或写状态（alive 守卫）", async () => {
+    const d = deferred<Paper>();
+    const o = deferred<OutlinePayload>();
+    getPaperMock.mockReturnValueOnce(d.promise);
+    fetchDocirOutlineMock.mockReturnValueOnce(o.promise);
+    const onLoaded = vi.fn();
+    const { unmount } = renderHook(() => useDocir("p_a", 0, onLoaded));
+    unmount();
+    act(() => { d.resolve(paper); o.resolve(outline); });
+    await flush();
+    expect(onLoaded).not.toHaveBeenCalled();
   });
 });

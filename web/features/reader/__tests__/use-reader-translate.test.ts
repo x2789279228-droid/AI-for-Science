@@ -36,7 +36,8 @@ const opts = (over: Partial<TranslateOpts> = {}): TranslateOpts => ({
 const entry = (text: string): TranslationEntry => ({ text, format_ok: true });
 
 type Delta = { block_id: string; text: string; format_ok: boolean; done: number; total: number;
-                fidelity_ok?: boolean | null; fidelity_warnings?: { code: string; detail: string; severity: string }[] | null };
+                fidelity_ok?: boolean | null; fidelity_warnings?: { code: string; detail: string; severity: string }[] | null;
+                alignment?: TranslationEntry["alignment"] };
 type Handlers = {
   tDelta?: (d: Delta) => void;
   final?: (d: Record<string, unknown>) => void;
@@ -152,6 +153,39 @@ describe("useReaderTranslate 译文保真字段（O2）", () => {
     expect("fidelity_warnings" in (result.current.trans.b8 ?? {})).toBe(false);
     await act(async () => { calls[1].on.final?.({}); calls[1].resolve(); });
   });
+
+  it("tDelta 携带 alignment（V9 句级对齐）透传进译文条目；未携带时不凭空造键；fidelity_ok=null 保留 null", async () => {
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => {});
+    const alignment = {
+      pairs: [{ src: "A.", dst: "甲。", confidence: 0.9,
+                src_span: [0, 2] as [number, number], dst_span: [0, 2] as [number, number],
+                n_src: 1, n_dst: 1 }],
+      unmatched_src: [], unmatched_dst: [], unmatched_src_spans: [], unmatched_dst_spans: [],
+      n_src: 1, n_dst: 1, method: "rule",
+    };
+
+    act(() => { result.current.translateOneBlock("b7"); });
+    await act(async () => {
+      calls[0].on.tDelta?.({
+        block_id: "b7", text: "甲。", format_ok: true, done: 1, total: 1,
+        fidelity_ok: null, alignment,
+      });
+    });
+    expect(result.current.trans.b7?.alignment).toEqual(alignment);
+    expect(result.current.trans.b7?.fidelity_ok).toBeNull();
+    expect("fidelity_warnings" in (result.current.trans.b7 ?? {})).toBe(false);
+    await act(async () => { calls[0].on.final?.({}); calls[0].resolve(); });
+
+    // 旧行 / 开关关：无 alignment 键 → 条目不凭空造
+    act(() => { result.current.translateOneBlock("b8"); });
+    await act(async () => {
+      calls[1].on.tDelta?.({ block_id: "b8", text: "旧行", format_ok: true, done: 1, total: 1 });
+    });
+    expect("alignment" in (result.current.trans.b8 ?? {})).toBe(false);
+    await act(async () => { calls[1].on.final?.({}); calls[1].resolve(); });
+  });
 });
 
 describe("useReaderTranslate 单块翻译（translateOneBlock）", () => {
@@ -201,6 +235,20 @@ describe("useReaderTranslate 单块翻译（translateOneBlock）", () => {
     await act(async () => { calls[1].reject(new Error("network down")); });
     expect(islandEmitMock).toHaveBeenCalledWith({ key: "trans", kind: "error", title: "翻译请求失败", detail: "Error: network down" });
   });
+
+  it("单块翻译：done 帧同样收起进度（与 final 幂等）", async () => {
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => {});
+    act(() => { result.current.translateOneBlock("b1"); });
+    await act(async () => {
+      calls[0].on.tDelta?.({ block_id: "b1", text: "v", format_ok: true, done: 1, total: 1 });
+    });
+    expect(result.current.translating).toEqual({ done: 1, total: 1 });
+    await act(async () => { calls[0].on.done?.(); });
+    expect(result.current.translating).toBeNull();
+    await act(async () => { calls[0].resolve(); });
+  });
 });
 
 describe("useReaderTranslate 整页翻译（translatePage）", () => {
@@ -240,6 +288,47 @@ describe("useReaderTranslate 整页翻译（translatePage）", () => {
 
     act(() => { result.current.translatePage(); });           // 进度态已收起 → 可再次发起
     expect(streamTranslateMock).toHaveBeenCalledTimes(2);
+    await act(async () => { calls[1].resolve(); });
+  });
+
+  it("整页翻译：tDelta total=0 进度不定态；非 Abort 异常同样报「翻译请求失败」并收进度", async () => {
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts({ page: 4 })));
+    act(() => { result.current.translatePage(); });
+    await act(async () => {
+      calls[0].on.tDelta?.({ block_id: "b1", text: "x", format_ok: true, done: 0, total: 0 });
+    });
+    expect(result.current.translating).toEqual({ done: 0, total: 0 });
+    expect(islandEmitMock).toHaveBeenLastCalledWith({
+      key: "trans-page", kind: "progress", title: "翻译第 4 页中",
+      detail: "0/0 块", progress: undefined, indeterminate: true,
+    });
+
+    await act(async () => { calls[0].reject(new Error("page down")); });
+    expect(islandEmitMock).toHaveBeenLastCalledWith({
+      key: "trans-page", kind: "error", title: "翻译请求失败", detail: "Error: page down",
+    });
+    expect(result.current.translating).toBeNull();
+    act(() => { result.current.translatePage(); });           // 进度态已收起 → 可再次发起
+    expect(streamTranslateMock).toHaveBeenCalledTimes(2);
+    await act(async () => { calls[1].resolve(); });
+  });
+
+  it("整页翻译：error 帧报「翻译失败」并收进度；final 帧只收 translating", async () => {
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts({ page: 2 })));
+    act(() => { result.current.translatePage(); });
+    await act(async () => { calls[0].on.error?.({ message: "页失败" }); });
+    expect(islandEmitMock).toHaveBeenLastCalledWith({
+      key: "trans-page", kind: "error", title: "翻译失败", detail: "页失败",
+    });
+    expect(result.current.translating).toBeNull();
+    await act(async () => { calls[0].resolve(); });
+
+    act(() => { result.current.translatePage(); });
+    await act(async () => { calls[1].on.final?.({}); });
+    expect(result.current.translating).toBeNull();
+    expect(result.current.translatingAll).toBe(false);
     await act(async () => { calls[1].resolve(); });
   });
 });
@@ -290,6 +379,49 @@ describe("useReaderTranslate 整篇翻译（translateAll）", () => {
     await act(async () => { calls[1].on.error?.({ message: "配额耗尽" }); calls[1].resolve(); });
     expect(islandEmitMock).toHaveBeenCalledWith({ key: "trans-all", kind: "error", title: "翻译失败", detail: "配额耗尽" });
     expect(result.current.translatingAll).toBe(false);
+  });
+
+  it("整篇翻译：translating / translatingAll 重入守卫；final 帧收起 translating；非 Abort 异常报「翻译请求失败」", async () => {
+    const askConfirm = vi.fn(async () => true);
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts({ blockCount: 5, askConfirm })));
+    await act(async () => {});
+
+    // 单块流进行中（translating 非空）→ translateAll 被守卫拦下，连确认框都不弹
+    act(() => { result.current.translateOneBlock("b1"); });
+    await act(async () => {
+      calls[0].on.tDelta?.({ block_id: "b1", text: "一", format_ok: true, done: 1, total: 1 });
+    });
+    expect(result.current.translating).not.toBeNull();
+    await act(async () => { await result.current.translateAll(); });
+    expect(askConfirm).not.toHaveBeenCalled();
+    expect(streamTranslateMock).toHaveBeenCalledTimes(1);
+    await act(async () => { calls[0].on.final?.({}); calls[0].resolve(); });
+
+    // 整篇翻译在跑（translatingAll=true）→ 再次调用被忽略
+    await act(async () => { await result.current.translateAll(); });
+    expect(streamTranslateMock).toHaveBeenCalledTimes(2);
+    expect(result.current.translatingAll).toBe(true);
+    await act(async () => { await result.current.translateAll(); });
+    expect(streamTranslateMock).toHaveBeenCalledTimes(2);
+    expect(askConfirm).toHaveBeenCalledTimes(1);
+
+    // final 帧只收 translating，translatingAll 等 done / finally 复位
+    await act(async () => { calls[1].on.final?.({}); });
+    expect(result.current.translating).toBeNull();
+    expect(result.current.translatingAll).toBe(true);
+    await act(async () => { calls[1].resolve(); });
+    expect(result.current.translatingAll).toBe(false);
+
+    // 非 Abort 异常（普通 Error）→ 报「翻译请求失败」并收 translatingAll
+    await act(async () => { await result.current.translateAll(); });
+    expect(streamTranslateMock).toHaveBeenCalledTimes(3);
+    await act(async () => { calls[2].reject(new Error("all down")); });
+    expect(islandEmitMock).toHaveBeenCalledWith({
+      key: "trans-all", kind: "error", title: "翻译请求失败", detail: "Error: all down",
+    });
+    expect(result.current.translatingAll).toBe(false);
+    expect(result.current.translating).toBeNull();
   });
 });
 
@@ -370,5 +502,52 @@ describe("useReaderTranslate 悬停翻译（模块三 F / P1）", () => {
     expect(calls[0].signal?.aborted).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
     await act(async () => { calls[0].reject(aborted()); });      // 卸载后的中断收尾：静默
+  });
+
+  it("悬停即译开启但已有翻译流在跑（translating 非空）：只出浮窗，不自动发起单块翻译", async () => {
+    const calls = captureStream();
+    localStorage.setItem("hover_auto_translate", "1");
+    const { result } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => {});
+    expect(result.current.autoHover).toBe(true);
+
+    act(() => { result.current.translatePage(); });   // translating={0,0} 非空
+    act(() => { enter(result, "b9"); });              // b9 无缓存译文，但已有流在跑
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(result.current.hoverTrans?.bid).toBe("b9");
+    expect(streamTranslateMock).toHaveBeenCalledTimes(1);   // 只有 translatePage 那条
+    expect(calls[0].body).toEqual({ page: 0, lang: "zh" });
+    await act(async () => { calls[0].resolve(); });
+  });
+});
+
+describe("useReaderTranslate 缓存失败 / 空闲清理 / 异常边界", () => {
+  it("缓存拉取失败静默：不写译文、不弹岛、不抛", async () => {
+    fetchTranslationMock.mockRejectedValueOnce(new Error("cache 500"));
+    const { result } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(result.current.trans).toEqual({});
+    expect(islandEmitMock).not.toHaveBeenCalled();
+  });
+
+  it("单块翻译：DOMException 非 AbortError 走失败吐司（不是静默中断）", async () => {
+    const calls = captureStream();
+    const { result } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => {});
+    act(() => { result.current.translateOneBlock("b1"); });
+    await act(async () => { calls[0].reject(new DOMException("timeout", "TimeoutError")); });
+    expect(islandEmitMock).toHaveBeenCalledWith({
+      key: "trans", kind: "error", title: "翻译请求失败", detail: expect.stringContaining("timeout"),
+    });
+    expect(result.current.translating).toBeNull();
+  });
+
+  it("空闲时 onBlockLeave / stopTranslateAll 安全（可选链分支），空闲卸载不抛", async () => {
+    const { result, unmount } = renderHook(() => useReaderTranslate(opts()));
+    await act(async () => {});
+    expect(() => act(() => { result.current.onBlockLeave(); })).not.toThrow();    // hoverTimer=null
+    expect(() => act(() => { result.current.stopTranslateAll(); })).not.toThrow(); // abortRef=null
+    expect(() => unmount()).not.toThrow();   // abortRef / hoverTimer 都为空的卸载清理
+    expect(islandEmitMock).not.toHaveBeenCalled();
   });
 });

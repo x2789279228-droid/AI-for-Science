@@ -16,14 +16,15 @@
  */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { canvasTheme } from "@/lib/canvas-palette";
 import type { FullGraph, GraphNode } from "@/lib/api";
 import type { Theme } from "@/lib/theme";
 
 type G6Event = { target?: { id?: string } };
 
 const g6Instances: G6Mock[] = [];
-const g6Cfg: { constructError: Error | null; renderError: Error | null } = {
-  constructError: null, renderError: null,
+const g6Cfg: { constructError: Error | null; renderError: Error | null; renderErrors: Error[] } = {
+  constructError: null, renderError: null, renderErrors: [],
 };
 
 class G6Mock {
@@ -47,6 +48,7 @@ class G6Mock {
   on(ev: string, h: (evt?: G6Event) => void): void { this.handlers[ev] = h; }
   render(): Promise<void> {
     this.renderCalls++;
+    if (g6Cfg.renderErrors.length) return Promise.reject(g6Cfg.renderErrors.shift());
     if (g6Cfg.renderError) {
       const e = g6Cfg.renderError;
       g6Cfg.renderError = null;   // 一次性：仅首次 render 失败
@@ -74,7 +76,7 @@ vi.mock("@/lib/g6-loader", () => ({ loadG6: () => loadG6Mock() }));
 // labels.tsx 是 tsx 依赖（vitest 管线转换不了），画布只取 nodeLabel 纯函数——打桩掉
 vi.mock("../labels", () => ({ nodeLabel: (s: unknown) => String(s) }));
 
-import { useGraphCanvas } from "../useGraphCanvas";
+import { useGraphCanvas, type CanvasLayoutOpts } from "../useGraphCanvas";
 
 type ROCallback = (entries: Array<{ contentRect: { width: number; height: number } }>) => void;
 
@@ -114,11 +116,13 @@ const setSelected = vi.fn();
 const setSelectedEdges = vi.fn();
 const setErr = vi.fn();
 
-function mountCanvas(graph2d: FullGraph | null, theme: Theme = "light") {
+type CanvasProps = { g: FullGraph | null; t: Theme; l?: CanvasLayoutOpts };
+
+function mountCanvas(graph2d: FullGraph | null, theme: Theme = "light", layoutOpts?: CanvasLayoutOpts) {
   return renderHook(
-    ({ g, t }: { g: FullGraph | null; t: Theme }) =>
-      useGraphCanvas(g, setSelected, setSelectedEdges, setErr, t),
-    { initialProps: { g: graph2d, t: theme } },
+    ({ g, t, l }: CanvasProps) =>
+      useGraphCanvas(g, setSelected, setSelectedEdges, setErr, t, l),
+    { initialProps: { g: graph2d, t: theme, l: layoutOpts } as CanvasProps },
   );
 }
 
@@ -138,10 +142,10 @@ async function flush(): Promise<void> {
 }
 
 /** 挂一个带宿主容器的图：mount(null) → 附容器 → rerender 触发建画布。 */
-async function mountGraph(graph: FullGraph, theme: Theme = "light") {
-  const h = mountCanvas(null, theme);
+async function mountGraph(graph: FullGraph, theme: Theme = "light", layoutOpts?: CanvasLayoutOpts) {
+  const h = mountCanvas(null, theme, layoutOpts);
   attachHost(h.result.current.containerRef);
-  act(() => { h.rerender({ g: graph, t: theme }); });
+  act(() => { h.rerender({ g: graph, t: theme, l: layoutOpts }); });
   await flush();
   return h;
 }
@@ -153,6 +157,7 @@ describe("useGraphCanvas G6 画布域", () => {
     g6Instances.length = 0;
     g6Cfg.constructError = null;
     g6Cfg.renderError = null;
+    g6Cfg.renderErrors = [];
     ROStub.all = [];
     loadG6Mock.mockClear();
     setSelected.mockReset();
@@ -197,6 +202,10 @@ describe("useGraphCanvas G6 画布域", () => {
     expect(inst.fitViewCalls).toBe(1);   // 布局收敛后主动 fitView（非仅首帧 autoFit）
     expect(inst.handlers["node:click"]).toBeTypeOf("function");
     expect(inst.handlers["canvas:click"]).toBeTypeOf("function");
+    // 引用图不传 layoutOpts：力导向参数保持原值、不带覆盖项
+    expect(inst.opts.layout).toEqual({
+      type: "d3-force", linkDistance: 130, nodeStrength: -400, animation: false,
+    });
   });
 
   it("node:click 选中节点并回传其两端边；canvas:click 清空选择；无 target 的点击被守卫忽略", async () => {
@@ -344,5 +353,324 @@ describe("useGraphCanvas G6 画布域", () => {
     expect(setErr).not.toHaveBeenCalled();
     act(() => { inst.handlers["node:click"]?.({ target: { id: "p_b" } }); });
     expect(setSelected).toHaveBeenCalledWith(expect.objectContaining({ paper_id: "p_b" }));
+  });
+
+  it("主题切换整幅重建：旧实例销毁，新实例按暗面色板取色（社区色 / Hull 填充）", async () => {
+    const g = cGraph();
+    const h = await mountGraph(g, "light");
+    const lightInst = g6Instances[0];
+    const lightNode = lightInst.opts.node as { style: { fill: (d: unknown) => string } };
+    expect(lightNode.style.fill({ data: { community: 0 } })).toBe(canvasTheme("light").community[0]);
+
+    act(() => { h.rerender({ g, t: "dark" }); });   // effect 依赖 theme → 整幅重建
+    await flush();
+    expect(lightInst.destroyed).toBe(true);
+    expect(g6Instances).toHaveLength(2);
+    const darkInst = g6Instances[1];
+    const darkNode = darkInst.opts.node as { style: { fill: (d: unknown) => string } };
+    const darkPal = canvasTheme("dark");
+    expect(darkNode.style.fill({ data: { community: 0 } })).toBe(darkPal.community[0]);
+    expect(darkNode.style.fill({ data: { community: 0 } }))
+      .not.toBe(lightNode.style.fill({ data: { community: 0 } }));
+    const plugins = darkInst.opts.plugins as Array<{ fill: string }>;
+    expect(plugins[0].fill).toBe(`${darkPal.community[0]}14`);
+  });
+
+  it("空图与未划分社区：空图仍建实例；community<0 不参与 Hull 凸包", async () => {
+    const empty: FullGraph = { ...cGraph(), nodes: [], edges: [], edge_count: 0, communities: [] };
+    await mountGraph(empty);
+    expect(g6Instances).toHaveLength(1);
+    const data = g6Instances[0].opts.data as { nodes: unknown[]; edges: unknown[] };
+    expect(data.nodes).toEqual([]);
+    expect(data.edges).toEqual([]);
+    expect(g6Instances[0].opts.plugins).toEqual([]);
+    expect(setErr).not.toHaveBeenCalled();
+
+    const g2: FullGraph = {
+      ...cGraph(),
+      nodes: [cNode("p_u", { community: -1 }), cNode("p_v", { community: 2 })],
+      edges: [{ source: "p_u", target: "p_v", weight: 1 }],
+    };
+    await mountGraph(g2);
+    const plugins = g6Instances[1].opts.plugins as Array<{ key: string; members: string[] }>;
+    expect(plugins).toHaveLength(1);
+    expect(plugins[0]).toMatchObject({ key: "hull-2", members: ["p_v"] });
+  });
+
+  it("节点 / 边样式回调分支：大小封顶、社区色环（负 / 超界）、label 直出、基石徽章描边、边权三档 + 冲突警示色", async () => {
+    const g: FullGraph = {
+      ...cGraph(),
+      nodes: [
+        cNode("p_a", { role: "cornerstone", pagerank: 0.5, community: 0, title: "主节点" }),
+        cNode("p_b", { role: "peripheral", pagerank: 0.02, community: 1 }),
+        cNode("p_c", { role: "core", pagerank: 0.1, community: 7 }),
+        cNode("p_d", { community: -1, label: "实体标签" }),
+      ],
+      edges: [
+        { source: "p_a", target: "p_b", weight: 1.2, conflict: true },
+        { source: "p_b", target: "p_c", weight: 1, relation: "contradicts" },
+        { source: "p_c", target: "p_d", weight: 0.5 },
+        { source: "p_d", target: "p_a", weight: 0 },
+      ],
+    };
+    await mountGraph(g);
+    const inst = g6Instances[0];
+    const pal = canvasTheme("light");
+    const nodeStyle = (inst.opts.node as { style: Record<string, (d: unknown) => unknown> }).style;
+
+    expect(nodeStyle.size({ data: { pagerank: 0.5 } })).toBe(48);       // 14 + min(34, 110)
+    expect(nodeStyle.size({ data: { pagerank: 0.02 } })).toBeCloseTo(18.4);
+    expect(nodeStyle.size({})).toBe(14);                                 // 缺 pagerank → 0
+    expect(nodeStyle.fill({ data: { community: 0 } })).toBe(pal.community[0]);
+    expect(nodeStyle.fill({ data: { community: 7 } })).toBe(pal.community[1]);   // 7 % 6
+    expect(nodeStyle.fill({ data: { community: -1 } })).toBe(pal.community[5]);  // 负索引环回末位
+    expect(nodeStyle.fill({})).toBe(pal.community[0]);
+    // 实体图节点带 label 时直出（不走标题缩写）；引用图节点走 nodeLabel
+    expect(nodeStyle.labelText({ data: { label: "实体标签", title: "标题" } })).toBe("实体标签");
+    expect(nodeStyle.labelText({ data: { title: "标题" } })).toBe("标题");
+    expect(nodeStyle.labelText({})).toBe("");
+
+    const badges = nodeStyle.badges as (d: unknown) => Array<Record<string, unknown>>;
+    expect(badges({ data: { role: "cornerstone" } })).toEqual([
+      { text: "基", placement: "right-top", background: pal.cornerBadge, color: pal.nodeStroke,
+        fontSize: 8, padding: [1, 3] },
+    ]);
+    expect(badges({ data: { role: "core" } })).toEqual([]);
+    expect(badges({})).toEqual([]);
+
+    expect(nodeStyle.stroke({ data: { role: "cornerstone" } })).toBe(pal.cornerStroke);
+    expect(nodeStyle.stroke({ data: { role: "peripheral" } })).toBe(pal.peripheralStroke);
+    expect(nodeStyle.stroke({ data: { role: "core" } })).toBe(pal.nodeStroke);
+    expect(nodeStyle.stroke({})).toBe(pal.nodeStroke);
+    expect(nodeStyle.lineWidth({ data: { role: "cornerstone" } })).toBe(2.5);
+    expect(nodeStyle.lineWidth({})).toBe(1);
+
+    const edgeStyle = (inst.opts.edge as { style: Record<string, (d: unknown) => unknown> }).style;
+    expect(edgeStyle.stroke({ data: { conflict: true, weight: 1 } })).toBe(pal.cornerBadge);
+    expect(edgeStyle.stroke({ data: { relation: "contradicts", weight: 1 } })).toBe(pal.cornerBadge);
+    expect(edgeStyle.stroke({ data: { weight: 1 } })).toBe(pal.edgeStrong);
+    expect(edgeStyle.stroke({ data: { weight: 0.5 } })).toBe(pal.edgeMid);
+    expect(edgeStyle.stroke({ data: { weight: 0 } })).toBe(pal.edgeWeak);
+    expect(edgeStyle.stroke({ data: {} })).toBe(pal.edgeWeak);
+    expect(edgeStyle.stroke({})).toBe(pal.edgeWeak);
+    expect(edgeStyle.lineWidth({ data: { weight: 1.2 } })).toBeCloseTo(3.4);
+    expect(edgeStyle.lineWidth({ data: { weight: 3 } })).toBe(6);         // 1 + min(5, 6)
+    expect(edgeStyle.lineWidth({ data: { weight: 0 } })).toBe(1);
+    expect(edgeStyle.lineWidth({})).toBe(1);
+    expect((inst.opts.edge as { state: unknown }).state).toEqual({
+      dim: { strokeOpacity: 0.06 },
+      focus: { lineWidth: 3, strokeOpacity: 1 },
+    });
+    expect(setErr).not.toHaveBeenCalled();
+  });
+
+  it("构造失败降级重建实例的节点样式回调可用（无 Hull；标签走标题缩写）", async () => {
+    g6Cfg.constructError = new Error("boom");
+    await mountGraph(cGraph());
+    const rebuilt = g6Instances[0];
+    expect(rebuilt.opts.plugins).toBeUndefined();
+    const style = (rebuilt.opts.node as { style: Record<string, (d: unknown) => unknown> }).style;
+    expect(style.size({ data: { pagerank: 0 } })).toBe(14);
+    expect(style.fill({ data: { community: 1 } })).toBe(canvasTheme("light").community[1]);
+    expect(style.fill({})).toBe(canvasTheme("light").community[0]);
+    expect(style.labelText({ data: { title: "降级标题", label: "忽略" } })).toBe("降级标题");
+    expect(style.labelText({})).toBe("");
+    expect(rebuilt.opts.layout).toEqual({
+      type: "d3-force", linkDistance: 130, nodeStrength: -400, animation: false,
+    });
+    expect(setErr).toHaveBeenCalledWith(expect.stringContaining("G6 初始化失败，已降级重试"));
+  });
+
+  it("Hull 渲染失败降级重建实例的节点样式回调可用；重建实例 render 也失败时报「G6 渲染失败」", async () => {
+    g6Cfg.renderError = new Error("hull boom");
+    await mountGraph(cGraph());
+    const rebuilt = g6Instances[1];
+    const style = (rebuilt.opts.node as { style: Record<string, (d: unknown) => unknown> }).style;
+    expect(style.fill({ data: { community: 1 } })).toBe(canvasTheme("light").community[1]);
+    expect(style.size({ data: { pagerank: 0.1 } })).toBeCloseTo(36);     // 14 + min(34, 22)
+    expect(style.labelText({ data: { title: "T" } })).toBe("T");
+    expect(style.labelText({})).toBe("");
+    expect(setErr).not.toHaveBeenCalled();
+
+    // 第二轮：首次 render 失败 + 降级重建 render 也失败 → 外层 catch 报「G6 渲染失败」
+    g6Instances.length = 0;
+    g6Cfg.renderErrors = [new Error("r1"), new Error("r2")];
+    await mountGraph(cGraph());
+    expect(g6Instances).toHaveLength(2);
+    expect(g6Instances[0].destroyed).toBe(true);
+    expect(setErr).toHaveBeenCalledTimes(1);
+    expect(setErr).toHaveBeenCalledWith(expect.stringContaining("G6 渲染失败"));
+    expect(setErr).toHaveBeenCalledWith(expect.stringContaining("r2"));
+  });
+
+  it("未启用 Hull 时渲染失败不重建：setErr 报「G6 渲染失败」，只建一个实例且不绑事件", async () => {
+    const empty: FullGraph = { ...cGraph(), nodes: [], edges: [], edge_count: 0, communities: [] };
+    g6Cfg.renderError = new Error("plain render boom");
+    await mountGraph(empty);
+    expect(g6Instances).toHaveLength(1);
+    expect(g6Instances[0].destroyed).toBe(false);   // 无插件可降级 → 不销毁重建
+    expect(g6Instances[0].handlers["node:click"]).toBeUndefined();
+    expect(setErr).toHaveBeenCalledTimes(1);
+    expect(setErr).toHaveBeenCalledWith(expect.stringContaining("G6 渲染失败"));
+    expect(setErr).toHaveBeenCalledWith(expect.stringContaining("plain render boom"));
+  });
+
+  it("构造失败降级重建实例 render 失败时静默（不误报渲染失败）", async () => {
+    g6Cfg.constructError = new Error("init boom");
+    g6Cfg.renderError = new Error("degraded render boom");
+    await mountGraph(cGraph());
+    expect(g6Instances).toHaveLength(1);
+    expect(g6Instances[0].handlers["node:click"]).toBeUndefined();
+    expect(setErr).toHaveBeenCalledTimes(1);
+    expect(setErr).toHaveBeenCalledWith(expect.stringContaining("G6 初始化失败"));
+    expect(setErr).not.toHaveBeenCalledWith(expect.stringContaining("G6 渲染失败"));
+  });
+
+  it("Hull 插件分组异常时兜底为空插件继续建图（不中断画布）", async () => {
+    const base = cGraph();
+    const evilNodes = new Proxy(base.nodes, {
+      get(target, prop, receiver) {
+        if (prop === Symbol.iterator) {
+          return () => { throw new Error("iterate boom"); };
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    const g: FullGraph = { ...base, nodes: evilNodes };
+    await mountGraph(g);
+    expect(g6Instances).toHaveLength(1);
+    expect(g6Instances[0].opts.plugins).toEqual([]);
+    expect(g6Instances[0].renderCalls).toBe(1);
+    expect(setErr).not.toHaveBeenCalled();
+  });
+
+  it("layoutOpts 透传：实体图覆盖项覆盖默认力导向参数；只传部分字段时不写其余键", async () => {
+    const fullOpts: CanvasLayoutOpts = {
+      linkDistance: 30, nodeStrength: -60, nodeSpacing: 14, distanceMax: 160, edgeStrength: 0.4,
+    };
+    const h = mountCanvas(null, "light", fullOpts);
+    attachHost(h.result.current.containerRef);
+    act(() => { h.rerender({ g: cGraph(), t: "light", l: fullOpts }); });
+    await flush();
+    expect(g6Instances[0].opts.layout).toEqual({
+      type: "d3-force", linkDistance: 30, nodeStrength: -60, nodeSpacing: 14,
+      distanceMax: 160, edgeStrength: 0.4, animation: false,
+    });
+
+    g6Instances.length = 0;
+    const partial: CanvasLayoutOpts = { linkDistance: 50, nodeStrength: -100 };
+    const h2 = mountCanvas(null, "light", partial);
+    attachHost(h2.result.current.containerRef);
+    act(() => { h2.rerender({ g: cGraph(), t: "light", l: partial }); });
+    await flush();
+    expect(g6Instances[0].opts.layout).toEqual({
+      type: "d3-force", linkDistance: 50, nodeStrength: -100, animation: false,
+    });
+  });
+
+  it("ResizeObserver 收尾：卸载取消未触发的防抖 resize；实例 / 容器缺失时静默；resize 抛错被吞", async () => {
+    const h = await mountGraph(cGraph());
+    const inst = g6Instances[0];
+    const ro = ROStub.all[0];
+    let resizeAttempts = 0;
+    inst.resize = () => { resizeAttempts += 1; throw new Error("resize boom"); };
+
+    // 防抖到点后 resize 抛错 → catch 吞掉，不再 fitView
+    act(() => { ro.cb([{ contentRect: { width: 800, height: 600 } }]); });
+    expect(() => act(() => { vi.advanceTimersByTime(200); })).not.toThrow();
+    expect(resizeAttempts).toBe(1);
+    expect(inst.fitViewCalls).toBe(1);   // 仅 render 后那一次
+
+    // 防抖计时中卸载 → 计时器取消（不会再 resize）；容器置空 → 清理跳过 canvas 移除
+    act(() => { ro.cb([{ contentRect: { width: 700, height: 500 } }]); });
+    h.result.current.containerRef.current = null;
+    act(() => { ro.cb([{ contentRect: { width: 700, height: 500 } }]); });   // box 缺失 → 早退
+    h.unmount();
+    act(() => { vi.advanceTimersByTime(500); });
+    expect(resizeAttempts).toBe(1);
+
+    // 卸载后手动触发 RO（graphRef 已清空）→ 早退
+    act(() => { ro.cb([{ contentRect: { width: 800, height: 600 } }]); });
+    act(() => { vi.advanceTimersByTime(500); });
+    expect(resizeAttempts).toBe(1);
+  });
+
+  it("卸载清理：移除容器残留 canvas、destroy 抛错被吞、异步 destroy 完成后再兜底清理", async () => {
+    const h = await mountGraph(cGraph());
+    const host = h.result.current.containerRef.current!;
+    const inst = g6Instances[0];
+    host.appendChild(document.createElement("canvas"));
+    // G6 v5 destroy 返回 Promise：同步清理一次，落定后再查一次
+    inst.destroy = () => {
+      host.appendChild(document.createElement("canvas"));   // 模拟异步销毁期间又冒出的残留
+      return Promise.resolve();
+    };
+    expect(() => act(() => { h.unmount(); })).not.toThrow();
+    expect(host.querySelectorAll("canvas")).toHaveLength(0);      // 同步阶段已清
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(host.querySelectorAll("canvas")).toHaveLength(0);
+    expect(h.result.current.graphRef.current).toBeNull();
+
+    // destroy 同步抛错：清理流程不抛
+    const h2 = await mountGraph(cGraph());
+    const inst2 = g6Instances[1];
+    inst2.destroy = () => { throw new Error("already dead"); };
+    expect(() => act(() => { h2.unmount(); })).not.toThrow();
+    expect(h2.result.current.graphRef.current).toBeNull();
+  });
+
+  it("exportPng：无实例时早退不下载不回调；支持自定义文件名（实体图模式）", async () => {
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => { /* 不真导航 */ });
+    try {
+      const notify = vi.fn();
+      const idle = mountCanvas(null);
+      attachHost(idle.result.current.containerRef);
+      await act(async () => { await idle.result.current.exportPng(notify, "entity-graph.png"); });
+      expect(clickSpy).not.toHaveBeenCalled();
+      expect(notify).not.toHaveBeenCalled();
+
+      const { result } = await mountGraph(cGraph());
+      await act(async () => { await result.current.exportPng(vi.fn(), "entity-graph.png"); });
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      const a = clickSpy.mock.instances[0] as HTMLAnchorElement;
+      expect(a.download).toBe("entity-graph.png");
+      expect(a.href).toBe(g6Instances[0].dataUrl);
+    } finally {
+      clickSpy.mockRestore();
+    }
+  });
+
+  it("highlight 在建图前调用：意图保留到实例就绪后套用；空数组等同清除", async () => {
+    const h = mountCanvas(null);
+    const host = attachHost(h.result.current.containerRef);
+    act(() => { h.result.current.highlight(["p_a"]); });   // 无实例：只记意图，不报错
+    act(() => { h.rerender({ g: cGraph(), t: "light" }); });
+    await flush();
+    const inst = g6Instances[0];
+    expect(inst.stateCalls).toEqual([
+      { p_a: "focus", p_b: "dim", e0: "dim", e1: "dim" },
+    ]);
+    expect(host.getAttribute("data-highlight")).toBe("1");
+
+    act(() => { h.result.current.highlight([]); });        // 空数组 → 等同清除
+    expect(inst.stateCalls[1]).toEqual({ p_a: [], p_b: [], e0: [], e1: [] });
+    expect(host.getAttribute("data-highlight")).toBe("0");
+  });
+
+  it("高亮写入兼容 G6 版本差异：setElementState 同步抛错被吞、返回非 Promise 不调用 then", async () => {
+    const h = await mountGraph(cGraph());
+    const inst = g6Instances[0];
+    inst.setElementState = () => { throw new Error("sync boom"); };
+    expect(() => act(() => { h.result.current.highlight(["p_a"]); })).not.toThrow();
+    expect(setErr).not.toHaveBeenCalled();
+
+    let called = 0;
+    inst.setElementState = () => {
+      called += 1;
+      return undefined as unknown as Promise<void>;   // 同步实现（非 Promise）
+    };
+    act(() => { h.result.current.highlight(["p_b"]); });
+    expect(called).toBe(1);
+    expect(setErr).not.toHaveBeenCalled();
   });
 });

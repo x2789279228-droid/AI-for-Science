@@ -75,8 +75,9 @@ hooks:              ## 安装原生 git 钩子（pre-commit: ruff+密钥兜底�
 	chmod +x .git/hooks/pre-commit .git/hooks/pre-push
 	@echo "已安装：.git/hooks/{pre-commit,pre-push}（框架用户可用 pre-commit install 走 .pre-commit-config.yaml）"
 
-gates-local:        ## 本机全套门禁（含 e2e + 官方用例；比 make test 多真 HTTP 部分，约 10 分钟）
+gates-local:        ## 本机全套门禁（make test + 引擎密闭自证 4 条 + 官方用例；不跑 e2e——真栈另用 make e2e，约 10 分钟）
 	$(MAKE) test
+	cd api && SCHOLAR_ENGINE_TESTS=1 uv run python -m pytest -q -p no:cacheprovider tests/test_engine_smoke.py
 	cd api && uv run python scripts/run_official_cases.py
 
 eval-fast:          ## 检索档金标评测（不调 LLM，约 1 分钟；出门禁失败码）
