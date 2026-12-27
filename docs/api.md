@@ -171,9 +171,10 @@ event: done        → {}
 ## 翻译与导出（模块三）
 
 - `POST /api/papers/{id}/translate` — SSE 块级翻译。body：`{lang?, target_lang?: zh|en, source_lang?: auto|zh|en, mode?: academic|literal, page?, section?, block_ids?, include_extras?}`（include_extras=表格 markdown+图注；缓存键 `target_lang|mode`，legacy `zh` 行兼容命中）
-- `GET /api/papers/{id}/translation?lang=&mode=` — 缓存译文（复合键优先，zh|academic 回退 legacy）
+- `GET /api/papers/{id}/translation?lang=&mode=` — 缓存译文（复合键优先，zh|academic 回退 legacy）；只返回 `src_hash` 与当前 DocIR 一致的译文——源文本被修复 / 重解析后的旧译文不下发，界面暂显原文
 - `POST /api/translate/selection` — 划词翻译 `{text, context?, target_lang?, mode?}`
-- `GET /api/papers/{id}/export?fmt=pdf|md|html&target_lang=&mode=&layout=overlay|bilingual&view=mono|bilingual` — 译文导出（PDF 原位替换/双语交替；响应头 X-Export-Pages/Replaced/Overflow）
+- `GET /api/papers/{id}/export?fmt=pdf|md|html&target_lang=&mode=&layout=overlay|bilingual&view=mono|bilingual` — 译文导出（PDF 原位替换/双语交替；响应头 X-Export-Pages/Replaced/Overflow）；与 `/translation` 同口径：只使用 `src_hash` 与当前 DocIR 一致的译文——MD/HTML 过期块回落原文，PDF 全部过期时 400（`no_translations`，提示先重译）
+- Agent 工具 `translate_block` — 同口径：读回译文时按当前 DocIR 的 `src_hash` 过滤，源文本变更后的旧译文不回放；DocIR 缺失时返回 `translation: null` 不抛异常
 - `GET|POST /api/terminology`、`DELETE /api/terminology/{term}` — 术语表 CRUD
 - `GET /api/terminology/export`、`POST /api/terminology/import` — 术语表 CSV 导入导出
 

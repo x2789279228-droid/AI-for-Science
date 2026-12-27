@@ -1,64 +1,64 @@
 ﻿id,human_label,notes,annotator,annotated_at,label_source
-c001,,,,,
-c002,,,,,
-c003,,,,,
-c004,,,,,
-c005,,,,,
-c006,,,,,
-c007,,,,,
-c008,,,,,
-c009,,,,,
-c010,,,,,
-c011,,,,,
-c012,,,,,
-c013,,,,,
-c014,,,,,
-c015,,,,,
-c016,,,,,
-c017,,,,,
-c018,,,,,
-c019,,,,,
-c020,,,,,
-c021,,,,,
-c022,,,,,
-c023,,,,,
-c024,,,,,
-c025,,,,,
-c026,,,,,
-c027,,,,,
-c028,,,,,
-c029,,,,,
-c030,,,,,
-c031,,,,,
-c032,,,,,
-c033,,,,,
-c034,,,,,
-c035,,,,,
-c036,,,,,
-c037,,,,,
-c038,,,,,
-c039,,,,,
-c040,,,,,
-c041,,,,,
-c042,,,,,
-c043,,,,,
-c044,,,,,
-c045,,,,,
-c046,,,,,
-c047,,,,,
-c048,,,,,
-c049,,,,,
-c050,,,,,
-c051,,,,,
-c052,,,,,
-c053,,,,,
-c054,,,,,
-c055,,,,,
-c056,,,,,
-c057,,,,,
-c058,,,,,
-c059,,,,,
-c060,,,,,
+c001,supported,证据明示 8×NVIDIA P100，紧随句即 base 模型训练配置,xrf,2026-12-26,人工
+c002,supported,与原文逐句对应：big 模型 step time 1.0 seconds,xrf,2026-12-26,人工
+c003,supported,证据明示 big 模型 EN-DE BLEU 28.4 / new SOTA,xrf,2026-12-26,人工
+c004,supported,与证据逐句对应：自注意力常数顺序操作 vs 循环层 O(n),xrf,2026-12-26,人工
+c005,supported,证据逐字对应：We used the Adam optimizer,xrf,2026-12-26,人工
+c006,supported,公式与证据逐字一致（d_model^-0.5·min(...)）,xrf,2026-12-26,人工
+c007,supported,证据 Residual Dropout 段明确对嵌入与位置编码之和施加 dropout,xrf,2026-12-26,人工
+c008,supported,证据明示 encoder 为 N=6 相同层堆叠,xrf,2026-12-26,人工
+c009,supported,证据明示 d_model=512,xrf,2026-12-26,人工
+c010,supported,证据明示 dropout is very helpful in avoiding over-fitting,xrf,2026-12-26,人工
+c011,supported,与注意力函数定义逐句对应（query/key-value/output 均为向量）,xrf,2026-12-26,人工
+c012,supported,证据明示 8 NVIDIA P100 GPUs,xrf,2026-12-26,人工
+c013,supported,表格行 Transformer (base model) 27.3 对应 EN-DE BLEU,xrf,2026-12-26,人工
+c014,supported,证据明示 encoder 为 N=6 相同层堆叠（论断仅述编码器）,xrf,2026-12-26,人工
+c015,supported,证据逐字对应：Adam optimizer,xrf,2026-12-26,人工
+c016,supported,同 c001，证据一致,xrf,2026-12-26,人工
+c017,supported,同 c001，证据一致,xrf,2026-12-26,人工
+c018,supported,同 c001，证据一致,xrf,2026-12-26,人工
+c019,supported,同 c001，证据一致,xrf,2026-12-26,人工
+c020,supported,同 c001，证据一致,xrf,2026-12-26,人工
+c021,supported,证据明示 NSP 与 50% random sentence(NotNext) 设定，语义一致,xrf,2026-12-26,人工
+c022,supported,证据逐字对应：h=8 heads，d_k=d_v=d_model/h=64,xrf,2026-12-26,人工
+c023,supported,证据明示 masked LM 仅 15% tokens、需更多预训练步,xrf,2026-12-26,人工
+c024,supported,证据明示 BERTBASE Total Parameters=110M,xrf,2026-12-26,人工
+c025,supported,证据明示 GPT-3 175 billion parameters,xrf,2026-12-26,人工
+c026,supported,证据明示 zero-shot LAMBADA 76%,xrf,2026-12-26,人工
+c027,supported,证据逐字对应：50% actual next sentence (IsNext),xrf,2026-12-26,人工
+c028,supported,证据明示 MLM only learns from 15% of tokens per example,xrf,2026-12-26,人工
+c029,supported,"证据明示 r=4 / query&value / 350GB→35MB / ~10,000×",xrf,2026-12-26,人工
+c030,supported,证据逐句对应 ViT 四组精度数值（88.55/90.72/94.55/77.63）,xrf,2026-12-26,人工
+c031,supported,证据描述折线图内容（零/单/32-shot、参数量、参考线）语义一致,xrf,2026-12-26,人工
+c032,supported,证据逐字对应：Figure 1.9 caption roughly 42 muscles,xrf,2026-12-26,人工
+c033,partial,证据只支持“为测试可扩展性考虑四组 GPT-2 参数”，未给出 1B–8B 区间数值,xrf,2026-12-26,人工
+c034,supported,证据明示 forward path 仅 two all-reduces,xrf,2026-12-26,人工
+c035,supported,证据明示 BERT studied up to 3.9B parameters,xrf,2026-12-26,人工
+c036,supported,证据明示 175B autoregressive LM 称为 GPT-3、测 in-context learning,xrf,2026-12-26,人工
+c037,supported,证据逐字对应：50% random sentence (NotNext),xrf,2026-12-26,人工
+c038,supported,证据明示 8B 模型需 8-way model parallelism (8 GPUs),xrf,2026-12-26,人工
+c039,partial,证据片段仅有 “two in the backward path”，未含 all-reduce/层对象，部分支撑,xrf,2026-12-26,人工
+c040,supported,证据明示 3.9B 模型 1.5M iterations 且仍 training,xrf,2026-12-26,人工
+c041,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c042,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c043,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c044,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c045,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c046,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c047,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c048,partial,证据只支持“注意力头呈现句法/语义相关行为”，未含“单头无法达成的多元建模”,xrf,2026-12-26,人工
+c049,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c050,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c051,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c052,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c053,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c054,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c055,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c056,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c057,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c058,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
+c059,supported,证据明示 ALBERT base E=128 shared-attention shared-FFN 64M,xrf,2026-12-26,人工
+c060,unsupported,证据为空（免责/缺席断言），无法由证据文本推出,xrf,2026-12-26,人工
 a001,,,,,
 a002,,,,,
 a003,,,,,

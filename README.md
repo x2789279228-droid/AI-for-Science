@@ -65,6 +65,8 @@ cd api && python scripts/eval_r0_smoke.py --out ../docs/acceptance/<round>/r0
 查询时零重算；无 key 时 `EMBEDDING_BACKEND=local` 走 fastembed 本地 BGE-M3，
 或纯 BM25 单路降级，检索管线不变。
 
+**Agent 工具调用**：模型经 OpenAI `tools` 协议自主选工具（`SCHOLAR_TOOL_CALLING=auto` 默认，端点不支持 tools 时自动回退 legacy JSON）；外部工具 `arxiv_search` / `github_repro` 默认开放，置 `SCHOLAR_REACT_EXTERNAL=0` 关闭（外部 API 时延与可用性不可控）；`/discover` 页「查复现风险」走 REST，不受此开关影响。
+
 检索层小改（2026-11-29，方案见 `docs/检索层小改-方案.md`）：dense 向量矩阵按论文
 TTL 缓存（零行为变化，重索引 bump 版本即失效）；重排 A/B 工具 `scripts/eval_rerank_ab.py`
 把重排变成可度量环节（55 题金标池 × 模型/前缀/截断矩阵 + RRF k/dense 权重/概览块降权扫描，
@@ -333,6 +335,8 @@ cd web && pnpm test:unit            # vitest（lib/features/components 的 __tes
 # dense 向量回填：scripts/backfill_embeddings.py（幂等，只补 vec IS NULL；入库时 embedding 失败的
 #   论文 dense 通道会静默缺席——中文检索劣化的隐形根因，健康页 dense_vec_coverage 可监控）
 ```
+
+> 当前测试条数与门禁结果以 `docs/acceptance/latest-verify/summary.md`（`write_evidence.py` 脚本渲染，不手写）为准。
 
 ### 语料（data-real 快照 20 篇同领域，references 健康）
 

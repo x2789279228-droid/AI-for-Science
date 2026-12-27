@@ -1,8 +1,10 @@
-# Round2 验收 CI —— 复制到 scholar-agent/.github/workflows/acceptance.yml 即可生效
+# 验收 CI（全分支门禁：api / official-cases / web / web-unit / e2e / docker / smoke / gitleaks）
 # 说明：
-#  1) 测试是密闭的（测试文件头强制清空 LLM/Embedding 凭据），CI 无需任何 secrets；
+#  1) 测试是密闭的（pytest conftest 清空 LLM/Embedding 凭据、前端测试打桩），CI 无需任何 secrets；
 #  2) CI 无 downloads/ 真素材时，官方用例脚本自动用 fixture 兜底并标注 fallback；
-#  3) 首日可给 official-cases 的 step 加 continue-on-error: true，P0-2/P0-3 修复后删除。
+#  3) e2e 已进 CI（e2e job，观察期 continue-on-error: true）：语料用已入库的 mini 快照
+#     api/tests/fixtures_ci/snapshot/（2 篇论文）拷到仓库根 data/，不设 E2E_STRICT——
+#     缺语料的用例在非严格模式下如实 skip；测试条数不在此手写（以 write_evidence/summary 为准）。
 name: acceptance
 
 on:
@@ -58,6 +60,8 @@ jobs:
       - name: ruff
         working-directory: api
         run: uv run ruff check app tests
+      # 覆盖率口径见 docs/testing/01-测试计划.md：本机 ≥85（有 data-real 与真素材夹具）、
+      # CI ≥82（无 data-real / 真素材）——不是不一致，不要改成同一个数。
       - name: pytest（含覆盖率门禁，pytest-cov 经 --with 临时注入不改锁）
         working-directory: api
         run: |
@@ -158,7 +162,7 @@ jobs:
           name: smoke-log
           path: api/smoke.log
   web-unit:
-    name: web · vitest 单测
+    name: web · vitest 单测 + 覆盖率
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -169,9 +173,53 @@ jobs:
       - name: install
         working-directory: web
         run: corepack enable && pnpm install --frozen-lockfile
-      - name: vitest 单测（46 条；--coverage 在 vite8/rolldown 对个别 tsx 误报解析错，暂不开）
+      - name: vitest 单测 + 覆盖率（v8，文本摘要 + 阈值 lines 92 / branches 85 / functions 90 / statements 90；2026-12-27 按实测 96.4 / 90.6 / 95.0 / 95.1 上调，留约 5 个点余量）
         working-directory: web
-        run: pnpm exec vitest run
+        run: >
+          pnpm exec vitest run --coverage
+          --coverage.reporter=text-summary
+          --coverage.thresholds.lines=92
+          --coverage.thresholds.branches=85
+          --coverage.thresholds.functions=90
+          --coverage.thresholds.statements=90
+
+  e2e:
+    name: e2e · Playwright（非严格模式 · 观察期）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # 观察期：首跑失败不阻塞合并；稳定后去掉本行。密钥类 env 与其余 job 共用顶部 env（全空）。
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: install uv (PyPI)
+        run: python -m pip install --retries 5 --timeout 60 "uv>=0.13,<0.14"
+      - name: sync api (frozen)
+        working-directory: api
+        run: uv sync --frozen
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install web
+        working-directory: web
+        run: corepack enable && pnpm install --frozen-lockfile
+      - name: install chromium
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: 准备 mini 语料快照（2 篇论文 → 仓库根 data/）
+        run: |
+          mkdir -p data
+          cp -r api/tests/fixtures_ci/snapshot/. data/
+      - name: e2e（不设 E2E_STRICT：缺语料的用例在非严格模式下如实 skip）
+        working-directory: web
+        run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: web/test-results
 
   gitleaks:
     name: gitleaks · 密钥扫描

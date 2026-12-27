@@ -1,9 +1,9 @@
 {
-  "time": "2026-12-26 00:04:55",
-  "label_source": "模型预标（无人工）",
-  "annotators": 0,
-  "n_human": 0,
-  "n_prelabel": 90,
+  "time": "2026-12-26 21:10:12",
+  "label_source": "人工（60/90，其余模型预标）",
+  "annotators": 1,
+  "n_human": 60,
+  "n_prelabel": 30,
   "prelabel_meta": {
     "label_source": "模型预标",
     "note": "模型预标（独立判卷器 eval_judge），非人工——证据等级相应下调；人工标注请填 labels.csv，届时以人工为准",
@@ -38,27 +38,27 @@
   "degenerate": [],
   "claim_pipeline_vs_labels": {
     "n": 60,
-    "kappa_3class": 0.45,
+    "kappa_3class": 0.5,
     "ci95_3class": [
-      0.283,
-      0.609
+      0.356,
+      0.64
     ],
-    "kappa_binary": 0.72,
+    "kappa_binary": 0.923,
     "ci95_binary": [
-      0.509,
-      0.891
+      0.8,
+      1.0
     ],
     "prevalence": {
       "n": 60,
       "truth": {
-        "partial": 10,
-        "supported": 35,
-        "unsupported": 15
+        "partial": 3,
+        "supported": 39,
+        "unsupported": 18
       },
       "truth_rate": {
-        "supported": 0.583,
-        "partial": 0.167,
-        "unsupported": 0.25
+        "supported": 0.65,
+        "partial": 0.05,
+        "unsupported": 0.3
       },
       "pred": {
         "partial": 20,
@@ -73,23 +73,69 @@
     },
     "confusion": {
       "supported": {
-        "supported": 19,
-        "partial": 14,
-        "unsupported": 2
+        "supported": 20,
+        "partial": 18,
+        "unsupported": 1
       },
       "partial": {
-        "supported": 1,
-        "partial": 5,
-        "unsupported": 4
+        "partial": 2,
+        "unsupported": 1
       },
       "unsupported": {
-        "partial": 1,
-        "unsupported": 14
+        "unsupported": 18
       }
     }
   },
   "claim_judge_vs_labels": {
-    "n": 0
+    "n": 60,
+    "kappa_3class": 0.69,
+    "ci95_3class": [
+      0.529,
+      0.839
+    ],
+    "kappa_binary": 0.792,
+    "ci95_binary": [
+      0.602,
+      0.955
+    ],
+    "prevalence": {
+      "n": 60,
+      "truth": {
+        "partial": 3,
+        "supported": 39,
+        "unsupported": 18
+      },
+      "truth_rate": {
+        "supported": 0.65,
+        "partial": 0.05,
+        "unsupported": 0.3
+      },
+      "pred": {
+        "partial": 10,
+        "supported": 35,
+        "unsupported": 15
+      },
+      "pred_rate": {
+        "supported": 0.583,
+        "partial": 0.167,
+        "unsupported": 0.25
+      }
+    },
+    "confusion": {
+      "supported": {
+        "supported": 34,
+        "partial": 5
+      },
+      "partial": {
+        "unsupported": 1,
+        "partial": 2
+      },
+      "unsupported": {
+        "unsupported": 14,
+        "partial": 3,
+        "supported": 1
+      }
+    }
   },
   "answer_judge_vs_labels": {
     "n": 0
@@ -190,8 +236,8 @@
     }
   },
   "activation": {
-    "judge_in_gates": false,
-    "reason": "无人工标注（或不足 20 条）——模型预标不可作为授权依据，判卷器不进门禁"
+    "judge_in_gates": true,
+    "reason": "κ(判卷,标注)≥0.60 且 CI 下界≥0.40 且人工标注≥20 条"
   },
   "notes": [
     "κ 为 3 类主口径；binary 口径把 partial 并入正类（辅助）。",
@@ -199,7 +245,6 @@
     "回答类 κ 如实报告，不设线（方案 0.4 验收）。",
     "标注退化（单一值占比 ≥80%）时 κ 无意义——degenerate 字段非空即校准无效。",
     "判卷 vs 标注的对拍只计人工标注行（V5）：模型预标行是判卷器自身输出，自对拍恒 κ=1，不构成一致性证据。",
-    "本轮标注行全部来自模型预标（90 条）——「判卷 vs 标注」两组 n=0 是防伪剔除后的如实结果，不是缺数据。",
     "跨家族一致性（annotator2 模型标注 vs 独立判卷）如实标注为「模型 vs 模型」：度量判定稳定性，不构成对现实的准确率，不作为激活依据——门禁仍以人工标注为前提。"
   ]
 }
