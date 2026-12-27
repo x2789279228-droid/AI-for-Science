@@ -46,6 +46,10 @@ target-version = "py311"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# 全局出网拦截（tests/conftest.py）默认拒绝非回环连接；需真实联网的用例显式标此标记
+markers = [
+    "allow_network: 显式允许该用例真实出网（默认拦截非回环连接；优先打桩，仅本机调试/真联网用例使用）",
+]
 # 并行分片各自在 tests/ 下建会话目录（_ses_*，含 pytest-of-*）；收集期别的分片清理旧会话目录
 # 会让递归扫描 lstat 失败（FileNotFoundError: tests/_ses_xxx）——禁止 pytest 进入这些运行期目录。
 norecursedirs = ["_ses_*", "pytest-of-*", "_cases_*", "_agt_*", "_data_*", "_dbg_*"]

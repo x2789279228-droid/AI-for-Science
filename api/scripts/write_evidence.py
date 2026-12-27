@@ -428,7 +428,8 @@ def gen_readme_blocks(ev: dict, rerank: dict | None, bench: dict | None = None) 
             " 改动前基线对照）"),
         "test_numbers": (
             f"cd api && uv run pytest -q          # 后端全量：单元 + API + 进程内 E2E"
-            f"（{ev['pytest']['total']} 用例，HTTP 全 mock）\n"
+            f"（{ev['pytest']['total']} 用例；HTTP/DNS 默认拦截，回环放行，"
+            f"需联网显式 `@pytest.mark.allow_network`）\n"
             f"cd web && pnpm test:unit            # 前端单测（vitest，{ev['vitest']['total']} 条）\n"
             f"cd web && pnpm e2e                  # Playwright UI 验收 {ev['e2e']['total']} 条\n"
             f"# 抗幻觉金标评测（需真实 LLM）：scripts/eval_gold.py --profile full"

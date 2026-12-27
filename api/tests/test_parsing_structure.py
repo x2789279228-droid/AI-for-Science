@@ -336,6 +336,9 @@ def test_crossref_lookup_and_cache(monkeypatch):
 
 
 def test_title_backfill_from_arxiv(monkeypatch):
+    from tests._net_stubs import install_metadata_stubs
+
+    install_metadata_stubs(monkeypatch)   # Crossref 兜底走 canned JSON，不触网
     pid = f"p_tb_{uuid.uuid4().hex[:8]}"
     with db.tx() as c:
         c.execute("INSERT INTO papers(id,title,file_path,file_hash,arxiv_id,created_at) "

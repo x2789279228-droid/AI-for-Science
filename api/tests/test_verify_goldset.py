@@ -7,11 +7,19 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import verify_goldset as vg
 
 DOCIR = Path(__file__).resolve().parents[2] / "data-real" / "docir"
 GOLD = Path(__file__).resolve().parents[1] / "scripts" / "goldset_core.json"
+
+# 语料 data-real/ 不入库（.gitignore: data-*/）：干净检出 / CI 必然缺席，此时整模块跳过，
+# 不能让变异用例在「解析不到任何论文」的空语料上空转通过。
+pytestmark = pytest.mark.skipif(
+    not DOCIR.exists(),
+    reason="需要未入库的本地语料 data-real/docir；金标体检由 make 的官方门禁单独跑")
 
 
 def _load() -> list[dict]:

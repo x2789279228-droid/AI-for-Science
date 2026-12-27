@@ -22,6 +22,7 @@ os.environ["MINERU_ENABLED"] = "off"  # 密闭测试禁用 MinerU 子进程
 os.environ["EMBEDDING_API_KEY"] = ""
 
 from app.main import app
+from tests._net_stubs import install_metadata_stubs
 from tests.fixtures_pdf import make_paper_pdf
 
 TITLE = "Attention Is All You Need"
@@ -31,6 +32,12 @@ TITLE = "Attention Is All You Need"
 def client():
     with TestClient(app) as c:  # lifespan 里 init_db
         yield c
+
+
+@pytest.fixture(autouse=True)
+def _stub_external_metadata(monkeypatch):
+    """固定桩：canned arXiv Atom XML + Crossref JSON（本文件用 1706.03762）。"""
+    install_metadata_stubs(monkeypatch)
 
 
 def wait_done(client: TestClient, job_id: str, timeout: float = 60.0) -> dict:

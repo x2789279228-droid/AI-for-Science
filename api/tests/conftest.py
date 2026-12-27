@@ -55,6 +55,13 @@ def _prune_old_sessions() -> None:
 
 _prune_old_sessions()
 
+# 全局出网拦截（默认拒绝、显式放行）：必须在任何测试 / 后台线程发起请求前安装。
+# 覆盖 httpx 同步/异步 transport、urllib/裸 socket、asyncio selector+proactor 入口与 DNS；
+# 回环放行；`@pytest.mark.allow_network` 或 SCHOLAR_TESTS_ALLOW_NETWORK=1 显式放行。
+from tests import _network_guard
+
+_network_guard.install()
+
 # 导入 app 触发 config 求 env（在唯一目录下建 data 结构）
 import pytest
 
@@ -82,6 +89,15 @@ def _shuffle_items(config, items):
 
 def pytest_collection_modifyitems(config, items):
     _shuffle_items(config, items)
+
+
+@pytest.fixture(autouse=True)
+def _network_guard_allow_marker(request):
+    """`@pytest.mark.allow_network`：仅该用例放行真实出网（默认拒绝非回环连接）。"""
+    allow = request.node.get_closest_marker("allow_network") is not None
+    prev = _network_guard.set_test_allowance(allow)
+    yield
+    _network_guard.set_test_allowance(prev)
 
 
 @pytest.fixture(autouse=True)
