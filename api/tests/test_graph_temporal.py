@@ -10,6 +10,7 @@ import time
 import uuid
 from pathlib import Path
 
+import httpx
 import pytest
 
 os.environ.setdefault("SCHOLAR_DATA_DIR",
@@ -25,9 +26,53 @@ from app.agents.tools import _citation_graph
 from app.api_routes.graph_routes import _build_graph
 
 _NOW = time.time()
+_BLOCKED_HTTPX_POST_CALLS: list[str] = []
+
+
+@pytest.fixture(autouse=True)
+def _block_outbound_network(monkeypatch, request):
+    """文件级密闭：socket 仅放行回环；httpx.post 换成抛错并计数的桩
+    （Windows 同步 httpx 走 asyncio proactor，可能绕过 socket.connect）。"""
+    import socket
+
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+    real_create_connection = socket.create_connection
+
+    def _host(address):
+        return address[0] if isinstance(address, tuple) else ""
+
+    def _connect(sock, address, *a, **kw):
+        if _host(address) in ("127.0.0.1", "::1", "localhost"):
+            return real_connect(sock, address, *a, **kw)
+        raise AssertionError(f"测试禁止真实出网: {address}")
+
+    def _connect_ex(sock, address, *a, **kw):
+        if _host(address) in ("127.0.0.1", "::1", "localhost"):
+            return real_connect_ex(sock, address, *a, **kw)
+        raise AssertionError(f"测试禁止真实出网: {address}")
+
+    def _create_connection(address, *a, **kw):
+        if _host(address) in ("127.0.0.1", "::1", "localhost"):
+            return real_create_connection(address, *a, **kw)
+        raise AssertionError(f"测试禁止真实出网: {address}")
+
+    def _stub_post(url, *args, **kwargs):
+        _BLOCKED_HTTPX_POST_CALLS.append(str(url))
+        raise httpx.ConnectError(f"测试禁止真实出网: httpx.post {url}")
+
+    monkeypatch.setattr(socket.socket, "connect", _connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", _connect_ex)
+    monkeypatch.setattr(socket, "create_connection", _create_connection)
+    monkeypatch.setattr(httpx, "post", _stub_post)
+    before = len(_BLOCKED_HTTPX_POST_CALLS)
+    yield
+    n = len(_BLOCKED_HTTPX_POST_CALLS) - before
+    if n:
+        print(f"\n[A4f] httpx.post stub intercepted {n} call(s) in {request.node.name}")
 
 PAPERS = {
-    "pE": {"title": "Temporal Core Paper", "arxiv_id": "1706.99999", "created": 1700000000},
+    "pE": {"title": "Temporal Core Paper", "arxiv_id": "1711.99999", "created": 1700000000},
     "pF": {"title": "Citing Successor", "arxiv_id": "1810.00001", "created": 1700000000},
     "pG": {"title": "No Metadata Textbook", "arxiv_id": "", "created": _NOW},   # 入库=今年
 }

@@ -13,6 +13,8 @@ import time
 import uuid
 from pathlib import Path
 
+import pytest
+
 from app import db, jobs
 from app.config import DOCIR_DIR
 from app.llm import client as llm
@@ -33,11 +35,28 @@ def _wait_job(client, job_id, timeout_s=180):
     return {"status": "timeout"}
 
 
+_UPLOADED: list[str] = []
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup_uploaded_papers():
+    """本文件上传入库的论文用后即清（会话库共享：references/papers 不得留给后续文件）。"""
+    yield
+    for pid in dict.fromkeys(_UPLOADED):
+        try:
+            jobs.delete_paper(pid)
+        except LookupError:
+            pass
+
+
 def _upload(client, path: Path) -> dict:
     r = client.post("/api/papers",
                     files={"file": (path.name, io.BytesIO(path.read_bytes()), "application/pdf")})
     assert r.status_code == 200, r.text
-    return r.json()
+    data = r.json()
+    if data.get("paper_id"):
+        _UPLOADED.append(data["paper_id"])
+    return data
 
 
 def _two_version_pdfs() -> tuple[Path, Path]:

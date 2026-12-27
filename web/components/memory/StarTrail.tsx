@@ -23,17 +23,20 @@ export default function StarTrail({ events }: { events: MemoryEvent[] }) {
   const colors = kindColors(theme);
   const view = useMemo(() => {
     if (events.length === 0) return null;
-    const ts = events.map((e) => new Date(e.ts_iso).getTime());
-    const tmin = Math.min(...ts);
-    const tmax = Math.max(...ts);
+    // 非法 ts_iso（无法解析成时间）不进时间轴：否则 tmin/tmax 为 NaN → 圆点 cx 渲染成 NaN
+    const valid = events
+      .map((e) => ({ e, t: new Date(e.ts_iso).getTime() }))
+      .filter((x) => Number.isFinite(x.t));
+    const ts = valid.map((v) => v.t);
+    const tmin = ts.length ? Math.min(...ts) : 0;
+    const tmax = ts.length ? Math.max(...ts) : 0;
     const span = Math.max(1, tmax - tmin);
-    const kinds = [...new Set(events.map((e) => e.kind))]
+    const kinds = [...new Set(valid.map((v) => v.e.kind))]
       .sort((a, b) =>
-        events.filter((e) => e.kind === b).length - events.filter((e) => e.kind === a).length)
+        valid.filter((v) => v.e.kind === b).length - valid.filter((v) => v.e.kind === a).length)
       .slice(0, 6);
     const laneOf = (k: string) => Math.max(0, kinds.indexOf(k));
-    const dots = events.map((e) => {
-      const t = new Date(e.ts_iso).getTime();
+    const dots = valid.map(({ e, t }) => {
       const x = 60 + ((t - tmin) / span) * 920;   // viewBox 固定宽 1000，等比缩放保持圆形
       return {
         x, y: 18 + laneOf(e.kind) * 34,

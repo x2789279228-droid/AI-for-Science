@@ -41,6 +41,8 @@ def _api_mode(monkeypatch):
     monkeypatch.setattr(settings, "embedding_backend", "api")
     monkeypatch.setattr(settings, "embedding_api_key", "test-key")
     monkeypatch.setattr(settings, "embedding_base_url", "https://ark.example")
+    # 批大小钉死 8：本机 .env 可能配置 EMBED_BATCH_SIZE=20，否则 8/8/1 分批判言失效
+    monkeypatch.setattr(settings, "embed_batch_size", 8)
     # _EMBED_LAST_ERROR 是函数内声明的模块全局，导入期可能尚不存在
     monkeypatch.setattr(emb, "_EMBED_LAST_ERROR", "", raising=False)
     sleeps: list[float] = []

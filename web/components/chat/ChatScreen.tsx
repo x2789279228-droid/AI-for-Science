@@ -419,8 +419,9 @@ export default function ChatScreen() {
   // busy 期间的导航一律延后到本轮结束（pendingNavRef）：直接 return 的话，侧栏已经清了
   // 高亮与指针，界面却停在旧会话——下一次提问会写进错的会话。
 
-  const newConversation = () => {
-    if (busy) { pendingNavRef.current = newConversation; return; }
+  /** 真正执行的动作（不做 busy 守卫）：pendingNavRef 里只放它——busy 期间存入的闭包
+   *  在补做阶段仍捕获旧 busy=true，若放受守卫的入口会再次入队导致导航永远挂起。 */
+  const doNewConversation = () => {
     cancelLoad();
     setActiveConvId("");
     lsRemove(convKeyFor(docModeParam));
@@ -428,16 +429,23 @@ export default function ChatScreen() {
     setQuestion("");
     setCapHint("");
   };
+  const newConversation = () => {
+    if (busy) { pendingNavRef.current = doNewConversation; return; }
+    doNewConversation();
+  };
 
-  const openConversation = (convId: string) => {
+  const doOpenConversation = (convId: string) => {
     if (!convId || convId === activeConvId) return;
-    if (busy) { pendingNavRef.current = () => openConversation(convId); return; }
     pendingAskRef.current = null;   // 用户自己换了会话：上一个会话里排队的提问不再代发
     setActiveConvId(convId);
     lsSet(convKeyFor(docModeParam), convId);
     setTurns([]);
     setCapHint("");
     void loadConversation(convId);
+  };
+  const openConversation = (convId: string) => {
+    if (busy) { pendingNavRef.current = () => doOpenConversation(convId); return; }
+    doOpenConversation(convId);
   };
 
   /** 重新生成（ChatGLM ↻）：移除该轮并以原问题重问，后端自然产生新 thread。

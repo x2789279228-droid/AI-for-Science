@@ -1,7 +1,7 @@
 /** Trace 回放与健康报告域 API（R10 自 api.ts 逐字迁出）：
  *  /api/qa/*（回放/最近问答）+ /api/health-report（健康中心聚合）。
  *  QaTrace / TLEvent 等协议类型在 types.ts。 */
-import { API } from "./client";
+import { API, httpError } from "./client";
 import type { QaTrace } from "./types";
 
 export interface HealthScore {
@@ -156,7 +156,7 @@ export interface HealthReport {
  *  signal:页面卸载即中止——晚到的响应不再 setState。 */
 export async function fetchHealthReport(signal?: AbortSignal): Promise<HealthReport> {
   const r = await fetch(`${API}/api/health-report`, { cache: "no-store", signal });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -172,7 +172,7 @@ export interface QaRecentItem {
 /** 最近问答轻列表(首页工作台左卡;§3.3 唯一后端新增点 /api/qa/recent)。 */
 export async function fetchQaRecent(limit = 3): Promise<QaRecentItem[]> {
   const r = await fetch(`${API}/api/qa/recent?limit=${limit}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const d = await r.json();
   return Array.isArray(d?.items) ? d.items : [];
 }
@@ -180,6 +180,6 @@ export async function fetchQaRecent(limit = 3): Promise<QaRecentItem[]> {
 /** 回放：GET /api/qa/{trace_id}（trace_id = thread_id，含断点续跑并入的完整事件流）。 */
 export async function fetchQaTrace(traceId: string): Promise<QaTrace> {
   const r = await fetch(`${API}/api/qa/${encodeURIComponent(traceId)}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }

@@ -1,6 +1,6 @@
 /** 记忆域 API（R10 自 api.ts 逐字迁出，模块七）：/memory 页数据源——
  *  研究时间线 / 假设 FSM / 按需简报。MemoryBriefEvent 形状在 types.ts。 */
-import { API } from "./client";
+import { API, httpError } from "./client";
 import type { MemoryBriefEvent } from "./types";
 
 /** memory_events 行的公开形态（时间已转 ISO 8601，见后端 _dump_public）。 */
@@ -63,14 +63,14 @@ export async function fetchMemoryTimeline(
   if (params.conversation_id) q.set("conversation_id", params.conversation_id);
   if (params.limit) q.set("limit", String(params.limit));
   const r = await fetch(`${API}/api/memory/timeline?${q.toString()}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
 /** 假设 FSM 状态板数据。 */
 export async function fetchMemoryHypotheses(): Promise<{ hypotheses: HypothesisItem[] }> {
   const r = await fetch(`${API}/api/memory/hypotheses`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -83,6 +83,6 @@ export async function postMemoryBrief(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ conversation_id: conversationId, use_judge: useJudge }),
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }

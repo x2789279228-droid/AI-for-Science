@@ -6,6 +6,7 @@ embed_image 降级链、_figure_vec 三档模式、kind/table 保位检索、hyb
 """
 from __future__ import annotations
 
+import httpx
 import pytest
 
 from app import db
@@ -104,10 +105,22 @@ def test_rerank_success_resets_error_and_sorts(monkeypatch):
 # ---------- embed_image / _figure_vec ----------
 
 def test_embed_image_guards(monkeypatch):
+    # 护栏用例：钉掉本机 .env 的视觉引擎凭据，并把 httpx.post 换成 transport 桩（不出网）
+    monkeypatch.setattr(settings, "vision_embedding_base_url", "")
+    monkeypatch.setattr(settings, "vision_embedding_api_key", "")
+    monkeypatch.setattr(settings, "vision_embedding_model", "")
+    calls: list[str] = []
+
+    def _stub_post(url, *args, **kwargs):
+        calls.append(str(url))
+        raise httpx.ConnectError("stubbed transport: embed_image guard test")
+
+    monkeypatch.setattr(indexing.httpx, "post", _stub_post)
     monkeypatch.setattr(settings, "embedding_api_key", "")
     assert indexing.embed_image(b"png") is None
     monkeypatch.setattr(settings, "embedding_api_key", "stub")
     assert indexing.embed_image(b"") is None
+    assert calls == [], "护栏路径不得发起任何嵌入请求"
 
 
 def test_embed_image_success(monkeypatch):
@@ -129,6 +142,13 @@ def test_embed_image_success(monkeypatch):
 
 def test_figure_vec_modes(monkeypatch, tmp_path):
     ch = {"kind": "figure", "image_path": str(tmp_path / "x.png")}
+    # 钉死文本 / 视觉引擎同源：视觉引擎三项置空 → 逐项回退文本引擎，不受本机 .env 影响
+    monkeypatch.setattr(settings, "embedding_base_url", "https://emb.example")
+    monkeypatch.setattr(settings, "embedding_model", "text-m")
+    monkeypatch.setattr(settings, "vision_embedding_base_url", "")
+    monkeypatch.setattr(settings, "vision_embedding_api_key", "")
+    monkeypatch.setattr(settings, "vision_embedding_model", "")
+    assert indexing.engines_differ() is False
     monkeypatch.setattr(settings, "figure_vector_mode", "none")
     assert indexing._figure_vec(ch, [1.0]) == [1.0]
     monkeypatch.setattr(settings, "figure_vector_mode", "image")

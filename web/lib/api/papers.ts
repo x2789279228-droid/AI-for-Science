@@ -218,7 +218,7 @@ export async function batchUploadPapers(
 
 export async function deletePaper(id: string): Promise<{ deleted: string; title: string }> {
   const r = await fetch(`${API}/api/papers/${encodeURIComponent(id)}`, { method: "DELETE" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const out = await r.json();
   _invalidate("api/papers");                // 级联删除 → 全部列表/详情缓存失效
   _invalidate("api/families");
@@ -240,7 +240,7 @@ export async function renamePaper(id: string, title: string): Promise<{ id: stri
 
 export async function restorePaper(id: string): Promise<{ id: string; status: string }> {
   const r = await fetch(`${API}/api/papers/${encodeURIComponent(id)}/restore`, { method: "POST" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   const out = await r.json();
   _invalidate("api/papers");
   _invalidate("api/families");
@@ -258,7 +258,7 @@ export async function reparsePaper(id: string): Promise<{ paper_id: string; job_
 
 export async function cancelJob(jobId: string): Promise<Job> {
   const r = await fetch(`${API}/api/jobs/${encodeURIComponent(jobId)}/cancel`, { method: "POST" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -303,6 +303,6 @@ export async function searchPaper(
     `${API}/api/papers/${encodeURIComponent(paperId)}/search`
     + `?q=${encodeURIComponent(q)}&top_k=${topK}`,
     { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }

@@ -157,6 +157,8 @@ def _renamed_title(c, paper: dict, paper_id: str) -> str:
             meta = json.loads(paper["meta_json"] or "{}")
         except ValueError:
             meta = {}
+        if not isinstance(meta, dict):
+            meta = {}
         base = title_from_filename(str((meta or {}).get("orig_filename", "")))
     return cur if cur and cur != base else ""
 
@@ -232,7 +234,11 @@ def _run_parse(job_id: str, paper_id: str) -> None:
         # 普通文档跳过：无版本族概念，语义去重会把主题相近的教材/报告误报为重复
         if not is_general:
             db.update_job(job_id, progress=0.90, message="计算论文指纹")
-            _store_paper_signature(paper_id, docir)
+            try:
+                _store_paper_signature(paper_id, docir)
+            except Exception as e:  # noqa: BLE001 —— 签名失败不阻断入库（语义去重旁路降级）
+                logger.warning(f"_store_paper_signature 失败（不阻塞 parse）: "
+                               f"{type(e).__name__}: {e}", module="dedup")
 
         db.update_job(job_id, progress=0.92, message="切块与索引")
         sync_cap = None
@@ -485,6 +491,8 @@ def _store_paper_signature(paper_id: str, docir: dict) -> None:
             try:
                 cached = json.loads(old_meta[0]["meta_json"] or "{}")
             except ValueError:
+                cached = {}
+            if not isinstance(cached, dict):
                 cached = {}
         blob_hex = cached.get(cache_key)
         if blob_hex:

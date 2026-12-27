@@ -208,10 +208,11 @@ export function GraphView({ graph }: { graph: GraphData }) {
   return (
     <div className="artifact-card">
       <p className="artifact-title">
-        <b>引用图谱</b>（Graph Agent · 仅由 references 元数据建边 ·
-        {graph.nodes.length} 节点 · {graph.metrics?.edge_count ?? 0} 边
-        {graph.external_count ? ` · 外部引用 ${graph.external_count} 条` : ""}
-        · backend {graph.metrics?.backend}）
+        <b>引用图谱</b>
+        {`（Graph Agent · 仅由 references 元数据建边 · ${graph.nodes.length} 节点`
+          + ` · ${graph.metrics?.edge_count ?? 0} 边`
+          + (graph.external_count ? ` · 外部引用 ${graph.external_count} 条` : "")
+          + ` · backend ${graph.metrics?.backend ?? ""}）`}
       </p>
       <GraphConstellation graph={graph} />
     </div>

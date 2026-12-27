@@ -8,6 +8,7 @@
  *   服务端 ETag 用 no-cache 语义，永不脏读，本层负责消除重复往返。
  * 服务端 304 命中时 fetch 已免下载，这里再省掉重复发起。
  */
+import { httpError } from "./api/http-error";
 
 type Entry = { data: unknown; ts: number };
 
@@ -49,7 +50,7 @@ export async function cachedJSON<T>(url: string, ttlMs: number, opts?: { force?:
   }
   const p = (async () => {
     const r = await fetch(url, { cache: "no-cache" });   // ETag 重验证：304 免下载
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok) throw await httpError(r);
     const data = (await r.json()) as T;
     setEntry(url, data);
     return data;

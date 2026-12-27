@@ -25,7 +25,15 @@ PID = "p_cop"
 
 
 @pytest.fixture(scope="module", autouse=True)
-def _setup():
+def _setup(tmp_path_factory):
+    import threading
+
+    import app.db._runtime as rt
+
+    mp = pytest.MonkeyPatch()
+    mp.setattr(db, "DB_PATH", tmp_path_factory.mktemp("copilot") / "copilot.db")
+    old_local = rt._local
+    rt._local = threading.local()
     db.init_db()
     DOCIR_DIR.mkdir(parents=True, exist_ok=True)
     (DOCIR_DIR / f"{PID}.json").write_text(json.dumps({
@@ -58,6 +66,11 @@ def _setup():
     # index_chunks 内部自持 db.tx()/_write_lock——必须在上面 tx 块外调用（否则自死锁）
     index_chunks(PID, chunks)
     yield
+    conn = getattr(rt._local, "conn", None)
+    if conn is not None:
+        conn.close()
+    rt._local = old_local
+    mp.undo()
 
 
 # ---------- References 白名单 ----------

@@ -20,6 +20,9 @@ export default function LibraryPage() {
   const isGeneral = docMode === "general";
   const docType = isGeneral ? "general" as const : "paper" as const;
   const lib = useLibrary(docType, isGeneral);
+  // 取消失败走控制台留痕（页面无 toast/状态通道；避免 void promise 变成未处理 rejection）
+  const cancelJobSafe = (jobId: string) =>
+    cancelJob(jobId).catch((e) => console.error(`取消解析任务失败（${jobId}）：`, e));
 
   return (
     <div className="page">
@@ -173,7 +176,7 @@ export default function LibraryPage() {
                         onCancelRename={lib.cancelRename}
                         onConfirmRename={(pp) => void lib.confirmRename(pp)}
                         onRowActions={(pp, a) => void lib.rowActions(pp, a)}
-                        onCancelJob={(jobId) => void cancelJob(jobId)}
+                        onCancelJob={cancelJobSafe}
                       />
                     ))}
                   </>
@@ -192,7 +195,7 @@ export default function LibraryPage() {
               onCancelRename={lib.cancelRename}
               onConfirmRename={(pp) => void lib.confirmRename(pp)}
               onRowActions={(pp, a) => void lib.rowActions(pp, a)}
-              onCancelJob={(jobId) => void cancelJob(jobId)}
+              onCancelJob={cancelJobSafe}
             />
           ))}
         </div>

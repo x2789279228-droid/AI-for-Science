@@ -33,7 +33,7 @@ export async function streamDiscover(
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, auto, max_results: maxResults }),
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
@@ -71,7 +71,7 @@ export async function discoverDownload(arxivId: string): Promise<{
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ arxiv_id: arxivId }),
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -84,7 +84,7 @@ export async function multiDownload(arxivId: string, pdfUrl?: string): Promise<{
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ arxiv_id: arxivId || "", pdf_url: pdfUrl || "" }),
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -115,7 +115,7 @@ export async function streamMultiSearch(
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
@@ -200,10 +200,10 @@ export const recommendApi = {
     return r.json();
   },
   vote: async (recId: string, vote: 1 | -1) => {
-    const r = await fetch(`${API}/api/recommendations/${recId}/feedback`, {
+    const r = await fetch(`${API}/api/recommendations/${encodeURIComponent(recId)}/feedback`, {
       method: "POST", headers: { "Content-Type": "application/json", ..._uidHeaders() },
       body: JSON.stringify({ vote }),
     });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok) throw await httpError(r);
   },
 };

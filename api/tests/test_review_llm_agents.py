@@ -31,7 +31,7 @@ os.environ["EMBEDDING_BACKEND"] = "off"
 os.environ["MINERU_ENABLED"] = "off"
 os.environ["EMBEDDING_API_KEY"] = ""
 
-from app import db
+from app import db, translate
 from app.agents import runner
 from app.agents.graph import build_graph
 from app.agents.tools import registry as tools_registry
@@ -422,7 +422,8 @@ def _setup_bilingual_paper():
             c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
                       "created_at) VALUES(?,?,?,?,?,?,?) "
                       "ON CONFLICT(paper_id,block_id,lang) DO UPDATE SET text=excluded.text",
-                      (_BI_PID, bid, "zh|academic", txt, "h", 1, 0.0))
+                      (_BI_PID, bid, "zh|academic", txt,
+                       translate.src_hash(f"Page {bid[-1]} body text."), 1, 0.0))
     yield
     with db.tx() as c:
         c.execute("DELETE FROM translations WHERE paper_id=?", (_BI_PID,))

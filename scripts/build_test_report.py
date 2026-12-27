@@ -48,7 +48,7 @@ SCORE_MAP = [
     ("Agent / 工作流编排（9%）", ["TC-CHT", "TC-SYS-R"]),
     ("抗幻觉 RAG 与溯源（8%）", ["TC-CHT", "TC-EVAL"]),
     ("多模态与细粒度解析（7%）", ["TC-LIB", "TC-EVAL"]),
-    ("Function Calling 与工具（6%）", ["（未实现——报告记缺口）"]),
+    ("Function Calling 与工具（6%）", ["TC-CHT"]),
     ("Prompt 与 Guardrails（5%）", ["TC-OBS", "TC-SYS-S"]),
     ("学术算法与图谱挖掘（10%）", ["TC-GRP"]),
     ("技术方案与 RAG 创新（8%）", ["TC-LIB", "TC-EVAL"]),
@@ -457,7 +457,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="测试三件套报告与追溯工具")
     ap.add_argument("--stats", action="store_true", help="用例统计 + 缺口清单")
     ap.add_argument("--matrix", action="store_true", help="生成追溯矩阵")
-    ap.add_argument("--cov-modules", action="store_true", help="列出低于 85% 的模块（需 --pytest-serial-log）")
+    ap.add_argument("--cov-modules", action="store_true", help="列出低于 85%% 的模块（需 --pytest-serial-log）")
     ap.add_argument("--render", action="store_true", help="从日志渲染数字段（带出处声明）")
     ap.add_argument("--backfill", action="store_true", help="按日志证据回填用例「最近结果」列")
     ap.add_argument("--dry-run", action="store_true", help="--backfill 只打印不写盘")

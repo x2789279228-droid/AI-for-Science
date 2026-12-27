@@ -150,7 +150,7 @@ def mention_rows_for_chunks(chunk_ids: list[str]) -> dict[str, list[str]]:
 
 
 def paper_neighbors(paper_id: str, kinds: tuple[str, ...] | None = None, limit: int = 10) -> list[dict]:
-    sql = "SELECT src,dst,kind,weight,evidence_json FROM graph_adj WHERE src=? OR dst=?"
+    sql = "SELECT src,dst,kind,weight,evidence_json FROM graph_adj WHERE (src=? OR dst=?)"
     params: list = [paper_id, paper_id]
     if kinds:
         sql += f" AND kind IN ({','.join('?' * len(kinds))})"

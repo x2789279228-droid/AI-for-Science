@@ -55,7 +55,7 @@ export async function streamFutureChecks(
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paper_ids: paperIds }),
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   await _consumeSse(resp.body, (ev, data) => {
     if (ev === "status") on.status?.(data);
     else if (ev === "final") on.final?.(data);
@@ -79,7 +79,7 @@ export async function streamCommunitySummary(
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paper_ids: paperIds, community_id: communityId }),
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
@@ -130,7 +130,7 @@ export async function streamIdeas(paperIds: string[], on: IdeasHandlers): Promis
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paper_ids: paperIds }),
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";

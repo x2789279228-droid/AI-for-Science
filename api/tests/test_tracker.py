@@ -7,6 +7,8 @@ import time
 import uuid
 from pathlib import Path
 
+import pytest
+
 os.environ.setdefault("SCHOLAR_DATA_DIR",
                       str(Path(__file__).parent / f"_trk_{uuid.uuid4().hex[:8]}"))
 os.environ["LLM_API_KEY"] = ""
@@ -15,6 +17,38 @@ os.environ["EMBEDDING_BACKEND"] = "off"
 
 from app import db
 from app.agents import tracker
+
+
+@pytest.fixture(autouse=True)
+def _block_outbound_network(monkeypatch):
+    """密闭：非本机回环的 socket 连接立即失败（回环仅允许 TestClient/asyncio 自管道）。"""
+    import socket
+
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+    real_create_connection = socket.create_connection
+
+    def _host(address):
+        return address[0] if isinstance(address, tuple) else ""
+
+    def _connect(sock, address, *a, **kw):
+        if _host(address) in ("127.0.0.1", "::1", "localhost"):
+            return real_connect(sock, address, *a, **kw)
+        raise AssertionError(f"测试禁止真实出网: {address}")
+
+    def _connect_ex(sock, address, *a, **kw):
+        if _host(address) in ("127.0.0.1", "::1", "localhost"):
+            return real_connect_ex(sock, address, *a, **kw)
+        raise AssertionError(f"测试禁止真实出网: {address}")
+
+    def _create_connection(address, *a, **kw):
+        if _host(address) in ("127.0.0.1", "::1", "localhost"):
+            return real_create_connection(address, *a, **kw)
+        raise AssertionError(f"测试禁止真实出网: {address}")
+
+    monkeypatch.setattr(socket.socket, "connect", _connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", _connect_ex)
+    monkeypatch.setattr(socket, "create_connection", _create_connection)
 
 _ATOM_XML = """<?xml version="1.0"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -126,6 +160,8 @@ def test_tracking_endpoints(monkeypatch):
     sid = r.json()["subscription"]["id"]
 
     _mock_atom(monkeypatch)
+    # 隔离真实 Sickle OAI 联网：同文件 L76 做法——返回 None 让 category 订阅走 Atom mock
+    monkeypatch.setattr(tracker, "_fetch_sickle", lambda *a, **k: None)
     r2 = client.post("/api/tracking/refresh")
     assert r2.status_code == 200 and any(x["sub_id"] == sid for x in r2.json()["results"])
 

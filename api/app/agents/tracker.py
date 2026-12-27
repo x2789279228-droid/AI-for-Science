@@ -146,10 +146,11 @@ def refresh_subscription(sub: dict) -> dict:
         with db.tx() as c:
             cur = c.execute(
                 "INSERT OR IGNORE INTO tracked_items(id,sub_id,arxiv_id,title,published,"
-                "authors,abstract,status,added_at) VALUES(?,?,?,?,?,?,?,?,?)",
+                "authors,abstract,status,added_at,citation_count) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (db.new_id("ti_"), sub["id"], it["arxiv_id"], it["title"][:300],
                  it["published"], json.dumps(it["authors"], ensure_ascii=False),
-                 (it.get("abstract") or "")[:800], status, now))
+                 (it.get("abstract") or "")[:800], status, now, None))
             added += cur.rowcount or 0
             if not (cur.rowcount or 0) and it.get("abstract"):
                 # 去重跳过的旧条目：若早期入库无摘要则补齐（元数据闭环）

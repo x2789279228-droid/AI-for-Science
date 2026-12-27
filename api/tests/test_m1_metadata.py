@@ -3,8 +3,27 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from app import db
 from app.rag import metadata
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup_meta_papers():
+    """本文件创建的 p_meta_* 论文行与 DocIR 用完即清（会话库共享，避免污染白名单/去重）。"""
+    yield
+    from app.config import DOCIR_DIR
+
+    with db.tx() as c:
+        pids = [r["id"] for r in c.execute("SELECT id FROM papers WHERE id LIKE 'p_meta_%'")]
+        for pid in pids:
+            c.execute("DELETE FROM papers WHERE id=?", (pid,))
+    for f in DOCIR_DIR.glob("p_meta_*.json"):
+        try:
+            f.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 # ---------- 第 3 层：启发式摘要 ----------
 

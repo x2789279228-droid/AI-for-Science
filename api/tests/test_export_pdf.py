@@ -18,11 +18,15 @@ os.environ["LLM_PROVIDER"] = ""
 os.environ["MINERU_ENABLED"] = "off"
 os.environ["EMBEDDING_BACKEND"] = "off"
 
-from app import db
+from app import db, translate
 from app.config import DATA_DIR, DOCIR_DIR, UPLOAD_DIR
 from app.export import pdf_export
 
 PID = "p_exp"
+_SRC_TEXT = {"b1": "The encoder uses attention.",
+             "b2": "Overlaps a table region.",
+             "f1": "$E=mc^2$",
+             "b3": "Training took 3.5 days."}
 W, H = 612.0, 792.0
 
 
@@ -72,7 +76,7 @@ def _setup():
             c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
                       "created_at) VALUES(?,?,?,?,?,?,?) "
                       "ON CONFLICT(paper_id,block_id,lang) DO UPDATE SET text=excluded.text",
-                      (PID, bid, "zh|academic", txt, "h", 1, 0.0))
+                      (PID, bid, "zh|academic", txt, translate.src_hash(_SRC_TEXT[bid]), 1, 0.0))
     yield
 
 
@@ -121,7 +125,7 @@ def test_no_translations_guard(_clean_exports):
         for bid, txt in (("b1", "编码器使用注意力机制。"), ("b3", "训练耗时 3.5 天。")):
             c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
                       "created_at) VALUES(?,?,?,?,?,?,?)",
-                      (PID, bid, "zh|academic", txt, "h", 1, 0.0))
+                      (PID, bid, "zh|academic", txt, translate.src_hash(_SRC_TEXT[bid]), 1, 0.0))
 
 
 def test_md_html_export(_clean_exports):
@@ -167,7 +171,7 @@ def test_overflow_appendix_content_present(_clean_exports):
         c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
                   "created_at) VALUES(?,?,?,?,?,?,?) "
                   "ON CONFLICT(paper_id,block_id,lang) DO UPDATE SET text=excluded.text",
-                  (PID, "b3", "zh|academic", long_text, "h", 1, 0.0))
+                  (PID, "b3", "zh|academic", long_text, translate.src_hash(_SRC_TEXT["b3"]), 1, 0.0))
     out = pdf_export.export_pdf(PID, target_lang="zh", mode="academic", layout="overlay")
     assert out["overflow_blocks"], "小 bbox + 长译文必然溢出"
     doc = fitz.open(out["path"])
@@ -183,7 +187,7 @@ def test_bilingual_long_block_not_dropped(_clean_exports):
         c.execute("INSERT INTO translations(paper_id,block_id,lang,text,src_hash,format_ok,"
                   "created_at) VALUES(?,?,?,?,?,?,?) "
                   "ON CONFLICT(paper_id,block_id,lang) DO UPDATE SET text=excluded.text",
-                  (PID, "b1", "zh|academic", long_text, "h", 1, 0.0))
+                  (PID, "b1", "zh|academic", long_text, translate.src_hash(_SRC_TEXT["b1"]), 1, 0.0))
     out = pdf_export.export_pdf(PID, target_lang="zh", mode="academic", layout="bilingual")
     doc = fitz.open(out["path"])
     all_translation = "".join(doc[p].get_text() for p in range(1, doc.page_count, 2)

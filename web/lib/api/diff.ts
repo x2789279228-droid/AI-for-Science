@@ -1,5 +1,5 @@
 /** DiffLens 域 API（R10 自 api.ts 逐字迁出）：版本差异任务启动与结果拉取。 */
-import { API } from "./client";
+import { API, httpError } from "./client";
 
 export interface DiffPara {
   op: "added" | "removed" | "replaced" | "refs_changed";
@@ -41,7 +41,7 @@ export async function startVersionDiff(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ base_id: baseId }),
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 
@@ -51,6 +51,6 @@ export async function fetchVersionDiff(
   const r = await fetch(
     `${API}/api/papers/${encodeURIComponent(targetId)}/version-diff?base_id=${encodeURIComponent(baseId)}`,
     { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }

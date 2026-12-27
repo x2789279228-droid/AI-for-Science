@@ -5,9 +5,29 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from app import db
+
+
+@pytest.fixture(autouse=True)
+def _isolated_db(tmp_path, monkeypatch):
+    """独立 tmp_path 库：backfill main() 扫描全表 references，不能依赖会话库无他人遗留行。"""
+    import threading
+
+    import app.db._runtime as rt
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "backfill_ref_meta.db")
+    old_local = rt._local
+    rt._local = threading.local()
+    db.init_db()
+    yield
+    conn = getattr(rt._local, "conn", None)
+    if conn is not None:
+        conn.close()
+    rt._local = old_local
 
 
 def test_adopt_rule_equality_and_containment():

@@ -3,7 +3,9 @@
 import { invalidate as _invalidate } from "@/lib/data-cache";
 import { lsGet, lsSet } from "@/lib/storage";
 
-export const API = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8100";
+// 去首尾空白与末尾所有斜杠（`https://host/` 不再拼出 `//api/`）；空串 / 未设回落本机 8100
+export const API = ((process.env.NEXT_PUBLIC_API_BASE || "").trim().replace(/\/+$/, ""))
+  || "http://localhost:8100";
 
 /** UUID v4：crypto.randomUUID 仅在安全上下文（HTTPS/localhost）存在；
  *  HTTP 部署（云服务器 IP 直连）下回退到 getRandomValues 手工拼装（同样密码学安全）。 */
@@ -33,11 +35,13 @@ export async function copyText(text: string): Promise<boolean> {
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    return ok;
+    try {
+      ta.focus();
+      ta.select();
+      return document.execCommand("copy");
+    } finally {
+      document.body.removeChild(ta);   // execCommand 抛错也要移除，避免隐藏 textarea 泄漏
+    }
   } catch {
     return false;
   }
@@ -66,18 +70,5 @@ export function _uidHeaders(): Record<string, string> {
   return { "X-User-Id": userId() };
 }
 
-/** 非 2xx 的错误信息带上后端的 detail（原 chat.ts 内实现，升为包内共享——各域的
- *  GET/写路径统一走这里）。此前各域错误口径分叉：有的裸抛「HTTP 400」，有的
- *  `(await resp.json()).detail` 不带 catch——网关返回 HTML 错误页时直接 SyntaxError。
- *  FastAPI 的参数校验错误 detail 是 [{loc, msg}] 数组，取 msg 拼接（此前会串成
- *  「[object Object]」）。包内共享，不入桶导出。 */
-export async function httpError(resp: Response): Promise<Error> {
-  let detail: unknown = "";
-  try {
-    detail = (await resp.json())?.detail;   // 读不出 JSON（网关错误页）→ 只报状态码
-  } catch { /* 忽略 */ }
-  const text = Array.isArray(detail)
-    ? detail.map((d) => (d && typeof d === "object" && "msg" in d ? String(d.msg) : String(d))).join("；")
-    : String(detail ?? "");
-  return new Error(text ? `HTTP ${resp.status}：${text}` : `HTTP ${resp.status}`);
-}
+/** 非 2xx 错误统一口径（detail 拼接 / HTML 回退）已抽到独立模块，避免 data-cache 与其成环。 */
+export { httpError } from "./http-error";

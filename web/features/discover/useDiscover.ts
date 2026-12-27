@@ -280,13 +280,21 @@ export function useDiscover(zone: string) {
   };
 
   const delSub = async (id: string) => {
-    await trackingApi.delSub(id);
-    await loadTrack();
+    try {
+      await trackingApi.delSub(id);
+      await loadTrack();
+    } catch (e) {
+      setTrackMsg(`删除订阅失败：${e}`);
+    }
   };
 
   const dismissItem = async (id: string) => {
-    await trackingApi.dismiss(id);
-    await loadTrack();
+    try {
+      await trackingApi.dismiss(id);
+      await loadTrack();
+    } catch (e) {
+      setTrackMsg(`忽略条目失败：${e}`);
+    }
   };
 
   const ingestTracked = async (it: TrackedItem) => {
@@ -299,7 +307,12 @@ export function useDiscover(zone: string) {
       island.emit({ key: "dl", kind: "success", title: "追踪条目已入库",
         detail: (it.title || "").slice(0, 40) });
       setFinalPaper(out.paper_id);
-      await trackingApi.dismiss(it.id);
+      try {
+        await trackingApi.dismiss(it.id);
+      } catch (e) {
+        // 下载已成功：不得改标「下载失败」，用追踪区状态栏独立提示移除失败
+        setTrackMsg(`已下载，但移除追踪项失败：${e}`);
+      }
       await loadTrack();
     } catch (e) {
       setDlState({ key: it.arxiv_id, msg: `失败：${e}` });

@@ -256,7 +256,7 @@ def assert_allowed(agent: str, tool: str) -> None:
 # 管线工具都不在其中——它们仍由节点按代码调度。
 AUTONOMOUS_TOOLS: frozenset[str] = frozenset({"kb_search", "get_meta", "citation_graph",
                                               "graph_dynamics"})
-# 外部 API（arXiv / GitHub）：SCHOLAR_REACT_EXTERNAL=1 才向模型开放（结果经 tool_notes 进回答）
+# 外部 API（arXiv / GitHub）：默认向模型开放（SCHOLAR_REACT_EXTERNAL 默认 1；置 0 关闭；结果经 tool_notes 进回答）
 EXTERNAL_TOOLS: frozenset[str] = frozenset({"arxiv_search", "github_repro"})
 
 
@@ -315,7 +315,37 @@ def _coerce(v: Any, p: dict) -> Any:
         else:
             raise TypeError("应为整数")
         # 越界钳制而非拒绝：top_k/max_results 给大给小是常见小错，不值得打回重来
-        return max(int(p.get("minimum", n)), min(int(p.get("maximum", n)), n))
+        # （minimum / maximum 各自独立生效：只写一侧时另一侧不得把钳制结果拉回去）
+        if "minimum" in p:
+            n = max(int(p["minimum"]), n)
+        if "maximum" in p:
+            n = min(int(p["maximum"]), n)
+        return n
+    if typ == "number":
+        if isinstance(v, bool):
+            raise TypeError("应为数字")
+        if isinstance(v, (int, float)) or (isinstance(v, str) and re.fullmatch(
+                r"\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*", v)):
+            n = float(v)
+        else:
+            raise TypeError("应为数字")
+        if "minimum" in p:
+            n = max(float(p["minimum"]), n)
+        if "maximum" in p:
+            n = min(float(p["maximum"]), n)
+        return n
+    if typ == "boolean":
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, int) and v in (0, 1):
+            return bool(v)
+        if isinstance(v, str):
+            s = v.strip().lower()
+            if s in ("true", "1"):
+                return True
+            if s in ("false", "0"):
+                return False
+        raise TypeError("应为布尔值")
     if typ == "array":
         if isinstance(v, str):
             items = [s for s in re.split(r"[,，、\n]+", v) if s.strip()]

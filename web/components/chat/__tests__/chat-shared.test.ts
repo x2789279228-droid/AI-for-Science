@@ -5,7 +5,10 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { isFailedFinal, isTimeoutFinal, guardLabel } from "@/components/chat/chat-shared";
+import {
+  AGENT_LABEL, AGENT_OPTIONS, guardLabel, isFailedFinal, isTimeoutFinal,
+  lsGet, lsRemove, lsSet, secName,
+} from "@/components/chat/chat-shared";
 
 test("guardLabel：越界引用 / 记忆引用 / 时间窗失配把编号带进标签", () => {
   assert.equal(guardLabel("invalid_citation:E9"), "越界引用 E9 已剔除");
@@ -37,4 +40,74 @@ test("isTimeoutFinal：超时稿不是成功稿，也不该被当成可续跑的
   assert.equal(isFailedFinal({ answer: "[执行失败：X]", guardrails: [] }), true);
   assert.equal(isFailedFinal({ answer: "x", guardrails: ["graph_error:ValueError"] }), true);
   assert.equal(isFailedFinal({ answer: "正常回答", guardrails: [] }), false);
+});
+
+test("guardLabel：对比 / 部分回答 / 文档收窄 / Agent 未实装 / 数值待核对 / 预算耗尽等前缀族", () => {
+  assert.equal(guardLabel("compare_coverage_low:3"), "对比表命中不足：3 格");
+  assert.equal(guardLabel("compare_conflict:2"), "2 个维度双侧数值冲突");
+  assert.equal(guardLabel("compare_one_sided:1"), "对比单侧风险：叙述仅覆盖 1 篇");
+  assert.equal(
+    guardLabel("partial_answer:2/3"),
+    "部分回答：2/3 个子问题有据可答，其余如实标注未明确说明",
+  );
+  assert.equal(guardLabel("doc_scope_pruned"), "未指定文档：已按相关度自动收窄检索范围");
+  assert.equal(guardLabel("doc_scope_pruned:3"), "未指定文档：已按相关度自动收窄检索范围");
+  assert.equal(guardLabel("agent_unready:writer"), "Agent 未实装降级：writer");
+  assert.equal(guardLabel("number_not_in_evidence:2"), "2 条论断数值待核对");
+  assert.equal(guardLabel("react_budget_exhausted"), "模型复盘超出时间预算，已停止追加调用");
+  assert.equal(guardLabel("react_budget_exhausted:3"), "模型复盘超出时间预算，已停止追加调用");
+});
+
+test("guardLabel：精确键表有标签；无冒号 / 前缀不匹配 / 空串回落空串", () => {
+  assert.equal(guardLabel("no_citation_found"), "回答无引用锚点");
+  assert.equal(guardLabel("invalid_citation_removed"), "无效引用已剔除");
+  assert.equal(guardLabel("empty_index"), "索引为空");
+  assert.equal(guardLabel("timeout"), "执行超时");
+  assert.equal(guardLabel("user_stopped"), "已手动停止生成");
+  assert.equal(guardLabel("semantic_judge_skipped"), "语义 judge 跳过（LLM 不可用）");
+  assert.equal(guardLabel("semantic_judge_off"), "语义 judge 关闭，论断仅过 L1-L3");
+  assert.equal(guardLabel("rerank_degraded"), "Rerank 精排失败，降级为融合排序");
+  assert.equal(guardLabel("rerank_not_configured"), "Rerank 未配置，融合排序后截断");
+  assert.equal(guardLabel("aspect_judge_applied"), "检索面可答性复核（LLM judge 修正覆盖判定）");
+  assert.equal(guardLabel("graph_error"), "");           // 缺冒号 → 不算动态键
+  assert.equal(guardLabel("graph_error_extra:1"), "");   // 前缀不匹配
+  assert.equal(guardLabel(""), "");
+});
+
+test("isTimeoutFinal / isFailedFinal：空 guardrails 与仅单条件命中分支", () => {
+  assert.equal(isTimeoutFinal({ answer: "正常", guardrails: [] }), false);
+  assert.equal(isTimeoutFinal({ answer: "x", guardrails: ["graph_error:X"] }), false);
+  assert.equal(isFailedFinal({ answer: "x", guardrails: ["timeout"] }), false);
+  assert.equal(isFailedFinal({ answer: "[执行失败", guardrails: ["timeout"] }), true);
+});
+
+test("secName：_front 与空串（含 undefined）归一为前言，其余原样", () => {
+  assert.equal(secName("_front"), "前言");
+  assert.equal(secName(""), "前言");
+  assert.equal(secName(undefined as unknown as string), "前言");
+  assert.equal(secName("Introduction"), "Introduction");
+  assert.equal(secName("2. Method"), "2. Method");
+});
+
+test("AGENT_LABEL / AGENT_OPTIONS：六 Agent 映射与选择器选项齐备（auto 带说明）", () => {
+  assert.deepEqual(Object.keys(AGENT_LABEL), ["reader", "compare", "graph", "writer", "viz", "none"]);
+  assert.equal(AGENT_LABEL.reader, "Reader · 单篇精读");
+  assert.equal(AGENT_LABEL.compare, "Compare · 跨文对比");
+  assert.equal(AGENT_LABEL.graph, "Graph · 图谱综述");
+  assert.equal(AGENT_LABEL.writer, "Writer · 写作");
+  assert.equal(AGENT_LABEL.viz, "Viz · 数据出图");
+  assert.equal(AGENT_LABEL.none, "闲聊应答");
+  assert.deepEqual(AGENT_OPTIONS.map((o) => o.value), ["auto", "reader", "compare", "graph", "writer", "viz"]);
+  assert.equal(AGENT_OPTIONS[0].label, "自动路由");
+  assert.equal(AGENT_OPTIONS[0].note, "按问题类型分派");
+  assert.ok(AGENT_OPTIONS.every((o) => o.ready === true));
+  assert.equal(AGENT_OPTIONS[1].note, "单篇精读");
+});
+
+test("localStorage 安全读写再导出：set / get / remove 往返", () => {
+  localStorage.clear();
+  lsSet("chat_shared_probe", "v1");
+  assert.equal(lsGet("chat_shared_probe"), "v1");
+  lsRemove("chat_shared_probe");
+  assert.equal(lsGet("chat_shared_probe"), null);
 });

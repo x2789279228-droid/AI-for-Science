@@ -326,6 +326,7 @@ export function useChatStream(opts: ChatStreamOpts) {
       });
     } finally {
       if (runAcRef.current === ac) runAcRef.current = null;
+      accRef.current.thinkingActive = false;   // 流已结束：finally 的 flush 不得把 final 收起的思考态再打回 true
       flushNow();
       // 注意：不重置 accRef——final 后 idx 仍需保持有效（下次 ask/resume 启动时才重建）
       setBusy(false);
@@ -418,6 +419,7 @@ export function useChatStream(opts: ChatStreamOpts) {
       });
     } finally {
       if (runAcRef.current === ac) runAcRef.current = null;
+      accRef.current.thinkingActive = false;
       flushNow();
       setBusy(false);
       activeThreadRef.current = "";

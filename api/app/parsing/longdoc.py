@@ -254,7 +254,8 @@ def _parse_chunked_mineru(doc: fitz.Document, pdf_path: Path, decision: dict,
     if fallback_segments:
         docir["meta"]["fallback_segments"] = fallback_segments
         ok = total - len(fallback_segments)
-        docir["meta"]["parse_engine"] = "mineru-chunked" if ok == total else "mixed"
+        # 全部段都走 PyMuPDF 兜底 = 没有任何 MinerU 产出，不冒充 mixed（mixed 特指两引擎混合）
+        docir["meta"]["parse_engine"] = "pymupdf" if ok == 0 else "mixed"
         docir["meta"]["chunked"] = {"segments": total, "mineru_ok": ok}
     else:
         docir["meta"]["parse_engine"] = "mineru-chunked"

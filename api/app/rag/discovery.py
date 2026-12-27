@@ -219,7 +219,12 @@ def resolve_identifier(*, title: str = "", doi: str = "", arxiv_id: str = "") ->
     if doi:
         ident = f"DOI:{doi.strip()}"
     elif arxiv_id:
-        ident = f"ARXIV:{arxiv_id.strip().split('v')[0]}"
+        raw = arxiv_id.strip()
+        m = _ARXIV_LINE.search(raw)
+        # 兼容 arXiv:1706.03762v7 / arxiv.org/abs|pdf/... 等写法；旧式分类/编号原样
+        #（正则替换放在 f-string 外：项目按 py311 做 lint，3.11 的 f-string 表达式里不能有反斜杠）
+        bare = re.sub(r"v\d+$", "", raw, flags=re.IGNORECASE)
+        ident = f"ARXIV:{m.group(1) if m else bare}"
     try:
         if ident:
             resp = httpx.get(f"https://api.semanticscholar.org/graph/v1/paper/{ident}",
@@ -236,6 +241,9 @@ def resolve_identifier(*, title: str = "", doi: str = "", arxiv_id: str = "") ->
             if exact or cands:
                 return {"ok": True, "entries": exact or cands[:1], "source": "s2"}
     except Exception as e:  # noqa: BLE001 —— S2 失败回退 OpenAlex
+        if not (doi or title):
+            # arxiv_id-only 无法用 OpenAlex filter 精确回退；无过滤查询会返回无关首条
+            return {"ok": False, "error": f"s2:{type(e).__name__}"}
         try:
             params: dict[str, Any] = {"per-page": 3, "mailto": "scholar-agent@example.org"}
             if doi:

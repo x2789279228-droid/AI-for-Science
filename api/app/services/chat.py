@@ -113,7 +113,8 @@ def implicit_active_ids(doc_mode: str) -> list[str]:
     return list(val)
 
 
-def prepare_chat(body: ChatBody) -> tuple[queue.Queue, str, str, str, list[str], int]:
+def prepare_chat(body: ChatBody) -> tuple[
+        queue.Queue, str, str, str, list[str], int, str, dict | None]:
     """全部前置规则 + 事件预填；返回 (队列, thread_id, conversation_id,
     question, paper_ids, turn)——调用方据此后给 runner.spawn。
 

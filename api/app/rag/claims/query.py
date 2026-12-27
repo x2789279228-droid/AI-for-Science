@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ...db import query
+from .extract import normalize_claim_text
 
 
 def claim_detail(claim_id: str) -> dict | None:
@@ -27,11 +28,13 @@ def claim_detail(claim_id: str) -> dict | None:
 def list_claims(paper_id: str = "", q: str = "", limit: int = 50) -> list[dict]:
     """清单（按论文/关键词过滤；q 走 LIKE 归一文本——图谱页列表口径）。"""
     limit = max(1, min(limit, 200))
+    q = normalize_claim_text(q)
+    like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%" if q else ""
     if paper_id and q:
         rows = query("SELECT id, text_norm, polarity, paper_id, support_count,"
                      " conflict_count, last_seen FROM claims WHERE paper_id = ?"
-                     " AND text_norm LIKE ? ORDER BY last_seen DESC LIMIT ?",
-                     (paper_id, f"%{q}%", limit))
+                     " AND text_norm LIKE ? ESCAPE '\\' ORDER BY last_seen DESC LIMIT ?",
+                     (paper_id, like, limit))
     elif paper_id:
         rows = query("SELECT id, text_norm, polarity, paper_id, support_count,"
                      " conflict_count, last_seen FROM claims WHERE paper_id = ?"
@@ -39,7 +42,7 @@ def list_claims(paper_id: str = "", q: str = "", limit: int = 50) -> list[dict]:
     elif q:
         rows = query("SELECT id, text_norm, polarity, paper_id, support_count,"
                      " conflict_count, last_seen FROM claims WHERE text_norm LIKE ?"
-                     " ORDER BY last_seen DESC LIMIT ?", (f"%{q}%", limit))
+                     " ESCAPE '\\' ORDER BY last_seen DESC LIMIT ?", (like, limit))
     else:
         rows = query("SELECT id, text_norm, polarity, paper_id, support_count,"
                      " conflict_count, last_seen FROM claims"

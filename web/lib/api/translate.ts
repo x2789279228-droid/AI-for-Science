@@ -2,7 +2,7 @@
  *  译文缓存 / 划词翻译 / 术语表。DocIR.references 条目类型一并此文件。 */
 import { cachedJSON } from "@/lib/data-cache";
 
-import { API } from "./client";
+import { API, httpError } from "./client";
 
 export interface FidelityWarning {
   code: string; detail: string; severity: "high" | "medium" | string;
@@ -63,7 +63,7 @@ export async function streamTranslate(
     body: JSON.stringify(body),
     signal,
   });
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+  if (!resp.ok || !resp.body) throw await httpError(resp);
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
@@ -127,5 +127,6 @@ export async function addTerm(term: string, translation: string): Promise<TermEn
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ term, translation }),
   });
-  return r.ok ? (await r.json()).terms ?? [] : [];
+  if (!r.ok) throw await httpError(r);   // 失败必须 reject：否则 UI 把未入库显示成「已加入」
+  return (await r.json()).terms ?? [];
 }

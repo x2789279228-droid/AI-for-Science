@@ -121,6 +121,7 @@ def test_embed_texts_api_batches_and_orders(monkeypatch):
 
     monkeypatch.setattr(settings, "embedding_backend", "api")
     monkeypatch.setattr(settings, "embedding_api_key", "k")
+    monkeypatch.setattr(settings, "embed_batch_size", 8)
     monkeypatch.setattr(emb.httpx, "post", fake_post)
     monkeypatch.setattr(emb.time, "sleep", lambda *_: None)
     texts = [f"t{i}" for i in range(19)]          # 8+8+3 三批
@@ -148,6 +149,7 @@ def test_embed_texts_api_429_retries_then_succeeds(monkeypatch):
 
     monkeypatch.setattr(settings, "embedding_backend", "api")
     monkeypatch.setattr(settings, "embedding_api_key", "k")
+    monkeypatch.setattr(settings, "embed_batch_size", 8)
     monkeypatch.setattr(emb.httpx, "post", fake_post)
     sleeps: list[float] = []
     monkeypatch.setattr(emb.time, "sleep", sleeps.append)
@@ -167,6 +169,7 @@ def test_embed_texts_api_exhausted_returns_none(monkeypatch):
 
     monkeypatch.setattr(settings, "embedding_backend", "api")
     monkeypatch.setattr(settings, "embedding_api_key", "k")
+    monkeypatch.setattr(settings, "embed_batch_size", 8)
     monkeypatch.setattr(emb.httpx, "post", always_fail)
     monkeypatch.setattr(emb.time, "sleep", lambda *_: None)
     out = emb._embed_texts(["x"])
@@ -191,6 +194,7 @@ def test_embed_texts_partial_batch_failure_leaves_holes(monkeypatch):
 
     monkeypatch.setattr(settings, "embedding_backend", "api")
     monkeypatch.setattr(settings, "embedding_api_key", "k")
+    monkeypatch.setattr(settings, "embed_batch_size", 8)
     monkeypatch.setattr(emb.httpx, "post", flaky_first_batch)
     monkeypatch.setattr(emb.time, "sleep", lambda *_: None)
     texts = [f"t{i}" for i in range(10)]
