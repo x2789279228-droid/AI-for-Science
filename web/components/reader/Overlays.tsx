@@ -7,6 +7,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import type { PagePayload } from "@/features/reader/docir-types";
 import type { TranslationEntry } from "@/lib/api";
 import { fidelityTip, needsFidelityCheck } from "@/features/reader/fidelity";
+import { FormulaBlock, InlineMathText } from "@/components/reader/blocks";
 
 /** 沉浸态:左侧浮动目录按钮 + 抽屉(隐藏侧边栏后的导航补偿)。 */
 export function ImmersiveToc({ open, onToggle, children }: {
@@ -53,14 +54,16 @@ export function HoverPop({ hover, blocks, trans, translating, onTranslateOne, on
           onClick={onClose}><X size={14} /></button>
       </div>
       {!blk && <p className="kv">块不在当前页。</p>}
-      {blk?.type === "formula" && <p className="kv">公式块不翻译（LaTeX 原样保留）。</p>}
+      {blk?.type === "formula" && (blk.latex
+        ? <FormulaBlock latex={blk.latex} />
+        : <p className="kv">公式块不翻译（LaTeX 原样保留）。</p>)}
       {blk && blk.type !== "formula" && (
         <>
           {t ? (
             <>
               <p className={`rd-hover-tr${t.format_ok ? "" : " kv"}`}
                 title={t.format_ok ? undefined : "占位符校验未过 · 已回退原文"}>
-                {t.text}
+                <InlineMathText text={t.text} />
               </p>
               {needsFidelityCheck(t) && (
                 <span className="chip warn rd-tr-chip rd-fidelity-badge" data-testid="fidelity-check"

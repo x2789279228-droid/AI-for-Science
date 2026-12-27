@@ -146,3 +146,50 @@ test("isLowConfidence：低于 0.5 → true；0.5 及以上 / 未对齐的 0 →
   assert.equal(isLowConfidence(0.9), false);
   assert.equal(isLowConfidence(0), false);
 });
+
+test("防切断公式：旧 alignment 切在 $...$ 内部时合并切片，拼接逐字不变且不切碎公式", () => {
+  const text = "Let $x _ { t }$ be input. Next $y _ { i }$ is output.";
+  // 人为构造两个切在公式内部的 pair 区间（模拟旧分句在公式内断开）
+  const p1End = text.indexOf("x _ { t }$") + 2; // 切在 x _ 与 { t } 之间
+  const cut = p1End;
+  const align: TranslationAlignment = {
+    pairs: [
+      { src: text.slice(0, cut), dst: "d0", confidence: 0.9,
+        src_span: [0, cut], dst_span: [0, 2], n_src: 1, n_dst: 1 },
+      { src: text.slice(cut), dst: "d1", confidence: 0.8,
+        src_span: [cut, text.length], dst_span: [2, 4], n_src: 1, n_dst: 1 },
+    ],
+    unmatched_src: [], unmatched_dst: [],
+    unmatched_src_spans: [], unmatched_dst_spans: [],
+    n_src: 2, n_dst: 2, method: "dp",
+  };
+  const segs = buildSideSegments(text, align, "src");
+  assert.equal(segs.map((s) => s.text).join(""), text, "合并后拼接逐字等于原文");
+  for (let i = 1; i < segs.length; i++) assert.equal(segs[i].start, segs[i - 1].end, "连续无重叠");
+  // 任意两个 $ 之间不允许存在切片边界（即边界绝不在一对 $ 之间）
+  for (const s of segs) {
+    for (const boundary of [s.start, s.end]) {
+      const before = text.slice(0, boundary);
+      const openDollars = (before.match(/(?<!\\)\$/g) ?? []).length;
+      assert.equal(openDollars % 2, 0, `切片边界 ${boundary} 不得落在 $...$ 内`);
+    }
+  }
+});
+
+test("防切断公式：合并跨越公式的相邻切片时落成中性段（不高亮也不弱化），文本不变", () => {
+  const text = "Use $\\epsilon \\sim \\mathcal{N}(0, I)$ here.";
+  const cut = text.indexOf("mathcal") + 3;
+  const mk = (spans: Array<[number, number]>, pairsMeta: Array<[string, string]>): TranslationAlignment => ({
+    pairs: pairsMeta.map(([s, d], i) => ({
+      src: s, dst: d, confidence: 0.9,
+      src_span: spans[i], dst_span: [0, d.length], n_src: 1, n_dst: 1,
+    })),
+    unmatched_src: [], unmatched_dst: [], unmatched_src_spans: [], unmatched_dst_spans: [],
+    n_src: 2, n_dst: 2, method: "dp",
+  });
+  const segs = buildSideSegments(text, mk([[0, cut], [cut, text.length]], [["a", "b"], ["c", "d"]]), "src");
+  assert.equal(segs.length, 1);
+  assert.equal(segs[0].group, null);
+  assert.equal(segs[0].unmatched, false);
+  assert.equal(segs[0].text, text);
+});

@@ -4,9 +4,11 @@
  *  KaTeX 渲染 / 引用 chip（分组逐号）/ 公式块 / 手风琴卡 / 搜索片段高亮。 */
 import { Fragment, useMemo, useState } from "react";
 import katex from "katex";
+import "katex/dist/katex.min.css";
 import { copyText } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 import { Check, ChevronRight } from "@/components/icons";
+import { splitInlineMath } from "@/features/reader/inline-math";
 
 function katexHtml(tex: string, display: boolean): string {
   try {
@@ -16,21 +18,48 @@ function katexHtml(tex: string, display: boolean): string {
   }
 }
 
-/** [n] / [n, m] 引用标记 chip（正向跳 References，反向由 refsIndex 高亮）。 */
+/** 行内公式 + 普通文本（不渲染引用 chip）：供双语左栏 cite=false、译文、句级切片与浮窗共用。 */
+export function InlineMathText({ text }: { text: string }) {
+  const parts = useMemo(() => splitInlineMath(text), [text]);
+  return (
+    <>
+      {parts.map((p, i) => p.type === "math" ? (
+        <span key={i} className="rd-inline-math"
+          dangerouslySetInnerHTML={{ __html: katexHtml(p.value, false) }} />
+      ) : (
+        <Fragment key={i}>{p.value}</Fragment>
+      ))}
+    </>
+  );
+}
+
+/** [n] / [n, m] 引用标记 chip（正向跳 References，反向由 refsIndex 高亮）；$...$ 始终渲染为公式。 */
 export function CitationChips({ text, onCite, highlightRef }: {
   text: string; onCite?: (n: number) => void; highlightRef?: number | null;
 }) {
-  const parts = useMemo(
-    () => text.split(/(\$[^$\n]+\$|\[\d{1,3}(?:[,，]\s*\d{1,3})*\])/g), [text]);
+  const parts = useMemo(() => {
+    const out: Array<{ math: boolean; value: string }> = [];
+    for (const seg of splitInlineMath(text)) {
+      if (seg.type === "math") {
+        out.push({ math: true, value: seg.value });
+      } else {
+        for (const sub of seg.value.split(/(\[\d{1,3}(?:[,，]\s*\d{1,3})*\])/g)) {
+          if (sub) out.push({ math: false, value: sub });
+        }
+      }
+    }
+    return out;
+  }, [text]);
   return (
     <>
       {parts.map((p, i) => {
-        if (p.startsWith("$") && p.endsWith("$") && p.length > 2) {
-          return <span key={i} dangerouslySetInnerHTML={{ __html: katexHtml(p.slice(1, -1), false) }} />;
+        if (p.math) {
+          return <span key={i} className="rd-inline-math"
+            dangerouslySetInnerHTML={{ __html: katexHtml(p.value, false) }} />;
         }
         // 分组引用 [13, 14]：逐号渲染独立可点 chip（旧实现只取首个编号，14 既不可点、
         // 反向索引也查不到）；逗号保留为普通文本，单个 [n] 的样式/highlight 语义不变
-        const m = p.match(/^\[(\d{1,3}(?:[,，]\s*\d{1,3})*)\]$/);
+        const m = p.value.match(/^\[(\d{1,3}(?:[,，]\s*\d{1,3})*)\]$/);
         if (m && onCite) {
           const nums = m[1].split(/[,，]/).map((s) => Number(s.trim()))
             .filter((n) => Number.isFinite(n));
@@ -54,7 +83,7 @@ export function CitationChips({ text, onCite, highlightRef }: {
             </span>
           );
         }
-        return <span key={i}>{p}</span>;
+        return <span key={i}>{p.value}</span>;
       })}
     </>
   );
@@ -67,7 +96,7 @@ export function FormulaBlock({ latex, onLocate }: { latex: string; onLocate?: ()
   const html = useMemo(() => katexHtml(latex, true), [latex]);
   return (
     <div className="formula-block">
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="rd-formula-body" dangerouslySetInnerHTML={{ __html: html }} />
       <div className="rd-formula-acts">
         <button type="button" className="mini-btn"
           onClick={() => {

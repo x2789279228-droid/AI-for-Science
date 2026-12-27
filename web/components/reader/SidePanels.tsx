@@ -4,7 +4,8 @@
  *  批注与划线侧栏 / 图表索引侧栏 / 本页图与表 AccCard。 */
 import { API } from "@/lib/api";
 import { X } from "@/components/icons";
-import { AccCard } from "./blocks";
+import { AccCard, InlineMathText } from "./blocks";
+import { truncateInlineMathSafe } from "@/features/reader/inline-math";
 import type { Annotation } from "@/lib/annotations";
 import type { Figure, PagePayload } from "@/features/reader/docir-types";
 
@@ -63,7 +64,7 @@ export function FigureIndexPanel({ figures, page, setPage }: {
             title={f.caption || f.id}>
             <b className="kv rd-side-idx">[p{f.page + 1}]</b>
             <span className="rd-side-item-main">
-              {f.caption || f.id}
+              {f.caption ? <InlineMathText text={f.caption} /> : f.id}
             </span>
           </button>
         ))}
@@ -83,7 +84,7 @@ export function PageFiguresTables({ id, figures, tables, page }: {
     <>
       {figures.filter((f) => f.image_path).map((f) => (
         <AccCard key={f.id} defaultOpen
-          title={<span>图 {f.id}（第 {f.page + 1} 页）{f.caption ? `· ${f.caption.slice(0, 60)}` : ""}</span>}>
+          title={<span>图 {f.id}（第 {f.page + 1} 页）{f.caption ? <>· <InlineMathText text={truncateInlineMathSafe(f.caption, 60)} /></> : null}</span>}>
           <img src={`${API}/api/papers/${id}/figure/${f.id}`} alt={f.caption || f.id}
             className="rd-fig-img"
             onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />

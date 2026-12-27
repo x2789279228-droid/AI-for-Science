@@ -9,12 +9,13 @@
  *    onPageChange 不会在程序滚动时重复触发（reportedRef 去重）；
  *  - 只给当前页传 blocks 热点 / bbox 锚框（相邻页仅渲染 PDF 画布，避免旧页热点串响）。 */
 import {
-  forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState,
+  forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties,
 } from "react";
 import PdfAnchored from "@/components/PdfAnchored";
 import type { Annotation } from "@/lib/annotations";
 import { midlinePage, pageScrollTop, pageWindow, type PageRect } from "@/features/reader/pdf-scroller";
+import { useFitWidth } from "@/features/reader/useFitWidth";
 
 export interface PdfScrollerHandle {
   scrollToPage: (page: number, opts?: { bbox?: number[] | null; smooth?: boolean }) => void;
@@ -26,7 +27,7 @@ interface Props {
   page: number;              // 1 基当前页（受控）
   totalPages: number;
   onPageChange: (page: number) => void;
-  width: number;
+  width?: number;            // 页宽 CSS px；不传则按容器内容宽自适应
   annotations?: Annotation[];
   bbox?: number[];
   bboxPage?: number;
@@ -45,6 +46,8 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
 }: Props, ref) {
   const total = Math.max(1, Math.floor(totalPages || 1));
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const autoW = useFitWidth(rootRef, width == null, true);
+  const effWidth = width ?? autoW ?? 680;
   const pageElsRef = useRef<Map<number, HTMLDivElement>>(new Map());
   const reportedRef = useRef(page);
   const onPageChangeRef = useRef(onPageChange);
@@ -162,6 +165,35 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
     }
   }, [page, scrollToPage]);
 
+  // 自适应宽度变化（进出沉浸 / 切 50/60/70 比例 / 窗口缩放）会整体缩放各页占位高度，
+  // 若保留旧像素 scrollTop 落点会漂到别的页并被中线判定误报；同步重对齐到当前受控页并在 2 帧内屏蔽误报。
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  const prevEffWidthRef = useRef(effWidth);
+  useLayoutEffect(() => {
+    if (prevEffWidthRef.current === effWidth) return;
+    prevEffWidthRef.current = effWidth;
+    const target = pageRef.current;
+    reportedRef.current = target;
+    suppressRef.current = true;
+    scrollToPageRef.current(target);
+    let cancelled = false;
+    let id2 = 0;
+    const id = window.requestAnimationFrame(() => {
+      scrollToPageRef.current(target);
+      id2 = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        suppressRef.current = false;
+        reportedRef.current = target;
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(id);
+      if (id2) window.cancelAnimationFrame(id2);
+    };
+  }, [effWidth, scrollToPage]);
+
   const onSize = useCallback((w: number, h: number) => {
     if (aspectLockedRef.current || !w || !h) return;
     aspectLockedRef.current = true;
@@ -186,7 +218,7 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
     scrollToPage(target);
   }, [aspect, scrollToPage]);
 
-  const placeholderH = Math.round(width * aspect);
+  const placeholderH = Math.round(effWidth * aspect);
   const pages = Array.from({ length: total }, (_, i) => i + 1);
   const annos = annotations ?? [];
 
@@ -207,7 +239,7 @@ const PdfScroller = forwardRef<PdfScrollerHandle, Props>(function PdfScroller({
             }}
             style={{ minHeight: placeholderH }}>
             {isRendered ? (
-              <PdfAnchored paperId={paperId} page={pg} width={width}
+              <PdfAnchored paperId={paperId} page={pg} width={effWidth}
                 highlights={annos.filter((a) => a.page === pg)}
                 bbox={pgBbox}
                 blocks={pgBlocks}

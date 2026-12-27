@@ -198,9 +198,26 @@
 
 /* ============ 视图栅格与滚动栏 ============ */
 .rd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.page-inner.rd-page-inner { max-width: 1440px; }
+.app.immersive .page-inner.rd-page-inner { max-width: 1680px; }
+.rd-grid.rd-grid-pdf-bi.rd-pdf-ratio-50 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rd-grid.rd-grid-pdf-bi.rd-pdf-ratio-60 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.rd-grid.rd-grid-pdf-bi.rd-pdf-ratio-70 { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+.rd-bi-pdf-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.rd-bi-pdf-head .rd-bi-head-text { min-width: 0; }
+.rd-pdf-ratio { flex-wrap: nowrap; align-items: center; gap: var(--space-1); }
+.rd-ratio-btn[aria-pressed="true"] {
+  background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
 .rd-pane { overflow-y: auto; max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); min-height: 320px; }
 .rd-pane-head { margin-bottom: var(--space-2); }
-.rd-pane-sticky { position: sticky; top: 0; background: var(--surface); padding-bottom: var(--space-15); }
+.rd-pane-sticky {
+  position: sticky; top: calc(-1 * var(--space-5)); z-index: var(--z-sticky);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-2);
+  background: var(--surface);
+}
 
 /* P2-2：PDF 连续滚动（只替换 pdf / pdf-bilingual 左栏；右栏仍按当前页译文） */
 .rd-pane-pdf { overflow: hidden; padding: var(--space-2); }
@@ -377,13 +394,22 @@ button.anno-del { background: none; border: 0; cursor: pointer; }
 
 /* ============ 公式块（KaTeX 渲染 + LaTeX 复制） ============ */
 .formula-block {
-  margin: var(--space-15) 0; padding: var(--space-15) var(--space-25); overflow-x: auto;
+  margin: var(--space-15) 0; padding: var(--space-15) var(--space-25);
+  overflow: hidden; min-width: 0;
   background: var(--surface-2); border-radius: var(--radius-sm);
-  display: flex; align-items: center; gap: var(--space-25); justify-content: space-between;
+  display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2);
 }
-.formula-block > div:first-child { flex: 1; min-width: 0; }
+.formula-block .rd-formula-body {
+  width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden;
+}
 .formula-block .katex-display { margin: var(--space-1) 0; }
-.rd-formula-acts { display: flex; gap: var(--space-2); flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.formula-block .rd-formula-acts {
+  display: flex; gap: var(--space-2); flex: none; flex-wrap: wrap; justify-content: flex-end;
+  align-self: stretch;
+}
+.rd-inline-math { display: inline-block; max-width: 100%; vertical-align: baseline; }
+.rd-inline-math .katex { font-size: 1.05em; }
+.rd-inline-math .katex-display { margin: 0; }
 
 /* ============ 书架（/reader 索引页，.sh- 前缀） ============ */
 .sh-shelf {
@@ -438,7 +464,10 @@ a.sh-book { text-decoration: none; color: var(--ink); }
 }
 @media (max-width: 1024px) {
   .rd-layout, .rd-layout.with-side { grid-template-columns: minmax(0, 1fr); }
-  .rd-grid { grid-template-columns: minmax(0, 1fr); }
+  .rd-grid,
+  .rd-grid.rd-grid-pdf-bi.rd-pdf-ratio-50,
+  .rd-grid.rd-grid-pdf-bi.rd-pdf-ratio-60,
+  .rd-grid.rd-grid-pdf-bi.rd-pdf-ratio-70 { grid-template-columns: minmax(0, 1fr); }
   .rd-toc { position: static; max-height: 280px; }
   .rd-side { position: static; max-height: none; }
 }

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { addTerm, copyText, translateSelection } from "@/lib/api";
 import { useIsland } from "@/lib/island";
 import { Alert, Check, ChevronDown, ChevronRight, X } from "@/components/icons";
+import { InlineMathText } from "@/components/reader/blocks";
 import type { DocIRMeta } from "@/features/reader/docir-types";
 
 /** 解析报告面板：六指标 + 解析引擎 + 峰值内存（4.3）。普通文档不渲染参考文献解析率。 */
@@ -194,7 +195,7 @@ export function SelectionPopup({ sel, targetLang, onClose, onHighlight, highligh
       {loading && <p className="kv">翻译中…</p>}
       {!loading && result && (
         <>
-          <p className="rd-pop-tr">{result.translation || "（翻译不可用）"}</p>
+          <p className="rd-pop-tr"><InlineMathText text={result.translation || "（翻译不可用）"} /></p>
           {term && (
             <p className="kv rd-pop-term">
               术语表命中：{term.term} → {term.translation}

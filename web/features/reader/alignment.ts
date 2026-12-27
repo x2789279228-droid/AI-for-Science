@@ -11,6 +11,7 @@
  * 一律返回空索引——调用方据此回落到既有整块渲染，界面与现在完全一致。
  */
 import type { TranslationAlignment } from "@/lib/api";
+import { findInlineMathRanges } from "./inline-math";
 
 /** 对齐作用侧：src=原文文本 / dst=译文文本。 */
 export type AlignSide = "src" | "dst";
@@ -89,7 +90,30 @@ export function buildSideSegments(
     cursor = e;
   }
   if (cursor < t.length) push(cursor, t.length, null);
-  return segs;
+
+  const mathRanges = findInlineMathRanges(t);
+  if (!mathRanges.length || segs.length < 2) return segs;
+  const cutsMath = (b: number) => mathRanges.some(([ms, me]) => ms < b && b < me);
+
+  const out: AlignSeg[] = [];
+  let i = 0;
+  while (i < segs.length) {
+    let j = i + 1;
+    while (j < segs.length && cutsMath(segs[j].start)) j++;
+    const slice = segs.slice(i, j);
+    if (slice.length === 1) {
+      out.push(slice[0]);
+    } else {
+      const first = slice[0];
+      const end = slice[slice.length - 1].end;
+      out.push({
+        start: first.start, end, text: t.slice(first.start, end),
+        group: null, confidence: 0, unmatched: false,
+      });
+    }
+    i = j;
+  }
+  return out;
 }
 
 /** 由字符偏移查所属切片（半开口径：start <= offset < end）；索引为空/越界 → null。 */

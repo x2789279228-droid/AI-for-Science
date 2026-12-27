@@ -425,7 +425,7 @@ export default function HealthPage() {
                       </p>
                     )}
                     <p className="kv num" title="自检，不计分">
-                      自检 verifier 通过 {report.trace.verifier_pass} · 打回 {report.trace.verifier_fail}
+                      自检 verifier 通过 {report.trace.verifier_pass} · 证据不足 {report.trace.verifier_fail}
                       {selfCheck?.rate != null ? `（${pct(selfCheck.rate, 0)}）` : ""}
                       {" "}· 计划 {report.trace.plans} 轮（补检索 {report.trace.replans}）
                     </p>

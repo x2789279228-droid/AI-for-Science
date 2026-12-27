@@ -23,12 +23,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { API } from "@/lib/api";
+import { useFitWidth } from "@/features/reader/useFitWidth";
 
 interface Props {
   paperId: string;
   page: number;              // 1 基人读页码
   bbox?: number[];           // [x0, y0, x1, y1] 归一化坐标
-  width?: number;            // 画布 CSS 宽度 px
+  width?: number;            // 画布 CSS 宽度 px（不传则自适应父容器内容宽）
   onMouseUp?: () => void;    // 取词翻译挂点（选区由父组件经 window.getSelection 读取）
   /** Round4 反向联动：可点击的块热点（bbox 归一化），点击回调块 id（PDF→译文方向） */
   blocks?: { id: string; bbox: number[] }[];
@@ -70,8 +71,11 @@ async function getDoc(paperId: string): Promise<PDFDocumentProxy> {
   return p;
 }
 
-export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseUp,
+export default function PdfAnchored({ paperId, page, bbox, width, onMouseUp,
                                       blocks, onBlockClick, highlights, onSize }: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const autoW = useFitWidth(wrapRef, width == null, false);
+  const w = width ?? autoW ?? 620;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   const tokenRef = useRef(0);
@@ -96,7 +100,7 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
         if (cancelled || myToken !== tokenRef.current) return;
         const pdfPage = await doc.getPage(Math.max(1, page));
         const base = pdfPage.getViewport({ scale: 1 });
-        const scale = width / base.width;
+        const scale = w / base.width;
         const viewport = pdfPage.getViewport({ scale: scale * 2 });   // 2x 渲染抗锯齿
         const layerViewport = pdfPage.getViewport({ scale });         // TextLayer 用 CSS 像素视口（非 2x）
         setScaleFactor(layerViewport.scale);   // 同步 --scale-factor（CSS 像素/PDF 单位），否则取词框字号错位
@@ -144,13 +148,13 @@ export default function PdfAnchored({ paperId, page, bbox, width = 620, onMouseU
       taskRef.current?.cancel();   // 作废在飞的 render（RenderingCancelledException → 静默）
       textLayer?.cancel();         // 作废在飞的 TextLayer
     };
-  }, [paperId, page, width]);
+  }, [paperId, page, w]);
 
   const hasBbox = Array.isArray(bbox) && bbox.length === 4;
 
   return (
-    <div className="rd-pdf-wrap" style={{ maxWidth: width }} onMouseUp={onMouseUp}>
-      <canvas ref={canvasRef} className="rd-canvas" style={{ width }}
+    <div ref={wrapRef} className="rd-pdf-wrap" style={{ width: w, maxWidth: "100%" }} onMouseUp={onMouseUp}>
+      <canvas ref={canvasRef} className="rd-canvas" style={{ width: "100%" }}
         role="img" aria-label={`论文 PDF 第 ${page} 页`} />
       {/* 取词文本层：--scale-factor 必须由容器提供（pdf.js 4.x TextLayer 约定的 CSS 变量） */}
       <div ref={textLayerRef} className="textLayer" aria-hidden="true"

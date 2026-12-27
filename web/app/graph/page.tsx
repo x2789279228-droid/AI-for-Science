@@ -109,13 +109,27 @@ export default function GraphPage() {
 
   // 评审导览的「分析研究缝隙」落到 /graph#ideas：锚点卡片要分析完才存在，落地时什么都看不到。
   // 图谱就绪后自动开跑一次（只跑一次），结果出来再滚到卡片。
-  const ideasAutoRef = useRef({ ran: false, scrolled: false });
+  const ideasAutoRef = useRef({ noticed: false, ran: false, scrolled: false });
   const wantIdeas = typeof window !== "undefined" && window.location.hash === "#ideas";
+  // 落地即点亮动态岛：/api/graph 冷态可达 10s+，此前落地后到图谱就绪前是一段无反馈静默，
+  // 会被误读为「研究缝隙打不开」；先说明会自动开跑，随后同 key 原位 morph 成分析进度。
+  useEffect(() => {
+    if (!wantIdeas || ideasAutoRef.current.noticed) return;
+    ideasAutoRef.current.noticed = true;
+    island.emit({ key: "ideas", kind: "progress", title: "研究缝隙",
+      detail: "图谱数据就绪后自动开始分析…", indeterminate: true });
+  }, [wantIdeas, island]);
   useEffect(() => {
     if (!wantIdeas || !d.graph || ideasAutoRef.current.ran || ins.ideasBusy || ins.ideas) return;
     ideasAutoRef.current.ran = true;
     ins.runIdeas();
   }, [wantIdeas, d.graph, ins]);
+  // 图谱拉取失败 → 自动分析跑不了，把落地提示换成错误终态，避免进度态悬挂
+  useEffect(() => {
+    if (!wantIdeas || !d.err) return;
+    island.emit({ key: "ideas", kind: "error", title: "研究缝隙无法自动开始",
+      detail: `图谱数据加载失败：${d.err}` });
+  }, [wantIdeas, d.err, island]);
   useEffect(() => {
     if (!wantIdeas || !ins.ideas || ideasAutoRef.current.scrolled) return;
     ideasAutoRef.current.scrolled = true;

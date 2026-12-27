@@ -4,7 +4,7 @@
  *  text / bilingual。块渲染函数（renderBlockBody/renderTextBlocks）由编排层以
  *  prop 传入（闭包承载阅读顺序开关/引用 chip/批注层），本文件只承载布局与
  *  pdf-bilingual 双向联动 JSX。V9：双语视图另承载句级悬停/点击联动（alignment.ts）。 */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PdfAnchored from "@/components/PdfAnchored";
 import PdfScroller, { type PdfScrollerHandle } from "@/components/reader/PdfScroller";
 import type { Annotation } from "@/lib/annotations";
@@ -14,6 +14,7 @@ import { fidelityTip, needsFidelityCheck } from "@/features/reader/fidelity";
 import {
   buildSideSegments, hasAlignment, isLowConfidence, type AlignSide,
 } from "@/features/reader/alignment";
+import { FormulaBlock, InlineMathText } from "@/components/reader/blocks";
 
 /** V9 保真「待核对」小标（O2）：只在 fidelity_ok === false（high 级警告）时出现；
  *  悬浮提示列出具体警告；旧行 / 开关关（null）不显示。 */
@@ -39,14 +40,16 @@ function AlignSegSpans({ text, alignment, side, hover, onHover }: {
   hover: AlignHover | null; onHover: (h: AlignHover | null) => void;
 }) {
   const segs = useMemo(() => buildSideSegments(text, alignment, side), [text, alignment, side]);
-  // 兜底：区间全部畸形被丢弃时回落整段纯文本（宁可没有联动，不能丢正文）
-  if (!segs.length) return <>{text}</>;
+  // 兜底：区间全部畸形被丢弃时回落整段渲染（宁可没有联动，不能丢正文/裸公式）
+  if (!segs.length) return <InlineMathText text={text} />;
   return (
     <>
       {segs.map((s, i) => {
         const key = `${side}${i}`;
-        // 句间间隙（空白等）：无组号也未落单 → 纯文本，不挂联动
-        if (!s.unmatched && s.group == null) return <span key={key}>{s.text}</span>;
+        // 句间间隙（空白等）：无组号也未落单 → 不挂联动，但仍渲染行内公式
+        if (!s.unmatched && s.group == null) {
+          return <span key={key}><InlineMathText text={s.text} /></span>;
+        }
         const self = s.unmatched && hover?.selfKey === key;
         const inGroup = s.group != null && hover?.group === s.group;
         const cls = self ? "rd-align-unmatched"
@@ -60,7 +63,7 @@ function AlignSegSpans({ text, alignment, side, hover, onHover }: {
             onMouseEnter={() => onHover(mark)}
             onMouseLeave={() => onHover(null)}
             onClick={() => onHover(mark)}>
-            {s.text}
+            <InlineMathText text={s.text} />
           </span>
         );
       })}
@@ -102,13 +105,25 @@ export default function ReaderPanes(p: ReaderPanesProps) {
   const focus = resolved?.length === 4 ? resolved : undefined;
   // V9：双语视图句级联动状态（悬停/点选的组号；其它视图不读它）
   const [alignHover, setAlignHover] = useState<AlignHover | null>(null);
+  // PDF↔译文 左栏 PDF 宽度占比（默认 60%），持久化到 localStorage
+  const [pdfRatio, setPdfRatio] = useState<50 | 60 | 70>(60);
+  useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("rd-pdf-bi-ratio"));
+      if (saved === 50 || saved === 60 || saved === 70) setPdfRatio(saved);
+    } catch { /* 隐私模式等不可写场景忽略 */ }
+  }, []);
+  const choosePdfRatio = (r: 50 | 60 | 70) => {
+    setPdfRatio(r);
+    try { window.localStorage.setItem("rd-pdf-bi-ratio", String(r)); } catch { /* ignore */ }
+  };
   return (
     <>
       {p.view === "pdf" ? (
         <div className="card rd-pane rd-pane-pdf">
           <PdfScroller ref={p.pdfScrollerRef} paperId={p.id} page={p.page}
             totalPages={p.pageCount} onPageChange={p.onPageChange}
-            width={p.immersive ? 880 : 680} onMouseUp={p.onTextMouseUp}
+            onMouseUp={p.onTextMouseUp}
             annotations={p.annos} bbox={focus} bboxPage={p.page} />
         </div>
       ) : p.view === "compare" ? (
@@ -118,7 +133,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
             <PdfAnchored paperId={p.id} page={p.page}
               highlights={p.annos.filter((a) => a.page === p.page)}
               bbox={focus}
-              width={480} onMouseUp={p.onTextMouseUp} />
+              onMouseUp={p.onTextMouseUp} />
           </div>
           <div className="card rd-pane" ref={p.textPaneRef} onMouseUp={p.onTextMouseUp}
             onScroll={p.onScrollTrack}>
@@ -127,14 +142,23 @@ export default function ReaderPanes(p: ReaderPanesProps) {
           </div>
         </div>
       ) : p.view === "pdf-bilingual" ? (
-        <div className="grid rd-grid">
+        <div className={`grid rd-grid rd-grid-pdf-bi rd-pdf-ratio-${pdfRatio}`}>
           <div className="card rd-pane rd-pane-bi-pdf">
-            <h2 className="rd-pane-head">原版 PDF（p{p.page}）{p.focusBbox ? " · 已锚定滚动块" : " · 右栏滚动自动锚定"}</h2>
+            <h2 className="rd-pane-head rd-bi-pdf-head">
+              <span className="rd-bi-head-text">原版 PDF（p{p.page}）{p.focusBbox ? " · 已锚定滚动块" : " · 右栏滚动自动锚定"}</span>
+              <span className="rd-bi-nav rd-pdf-ratio" role="group" aria-label="PDF 宽度占比">
+                {([50, 60, 70] as const).map((r) => (
+                  <button key={r} type="button" className="mini-btn rd-ratio-btn"
+                    aria-pressed={pdfRatio === r} title={`PDF 占 ${r}% · 译文占 ${100 - r}%`}
+                    onClick={() => choosePdfRatio(r)}>{r}%</button>
+                ))}
+              </span>
+            </h2>
             <PdfScroller ref={p.pdfScrollerRef} paperId={p.id} page={p.page}
               totalPages={p.pageCount} onPageChange={p.onPageChange}
               bbox={p.focusBbox?.length === 4 ? p.focusBbox : undefined}
               bboxPage={p.page}
-              width={480} onMouseUp={p.onTextMouseUp}
+              onMouseUp={p.onTextMouseUp}
               annotations={p.annos}
               blocks={p.blocks.map((b) => ({ id: b.id, bbox: b.bbox ?? [] }))}
               onBlockClick={(bid) => {
@@ -161,7 +185,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
               const t = p.trans[b.id];
               return (
                 <div key={b.id} data-bid={b.id}
-                  className={`block-item rd-bi-block${p.flashBid === b.id ? " flash" : ""}${t ? "" : " rd-block-dim"}`}
+                  className={`block-item rd-bi-block${p.flashBid === b.id ? " flash" : ""}${t || b.type === "formula" ? "" : " rd-block-dim"}`}
                   role="button" tabIndex={0}
                   onClick={() => { if (b.bbox?.length === 4) p.setFocusBbox(b.bbox); p.flash(b.id); }}
                   onKeyDown={(e) => {
@@ -170,11 +194,13 @@ export default function ReaderPanes(p: ReaderPanesProps) {
                     if (b.bbox?.length === 4) p.setFocusBbox(b.bbox);
                     p.flash(b.id);
                   }}>
-                  {b.type === "formula" ? (
+                  {b.type === "formula" && b.latex ? (
+                    <FormulaBlock latex={b.latex} />
+                  ) : b.type === "formula" ? (
                     <p className="kv">（公式块不翻译 · 原样见左栏 PDF）</p>
                   ) : t ? (
                     <p className={t.format_ok ? undefined : "rd-tr-warn"}>
-                      {t.text}
+                      <InlineMathText text={t.text} />
                       {!t.format_ok && <span className="chip warn rd-tr-chip">占位符校验未过 · 已回退原文</span>}
                       <FidelityBadge entry={t} />
                     </p>
@@ -183,7 +209,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
                        右栏空壳使两侧块高结构悬殊（实测 22px vs 202px），块级
                        滚动同步的量化误差被放大；渲染原文后两侧逐块等高对齐 */
                     <p className="kv" title="未翻译（点上方「翻译本页」）——暂显原文">
-                      {b.text}
+                      <InlineMathText text={b.text} />
                     </p>
                   )}
                 </div>
@@ -228,8 +254,10 @@ export default function ReaderPanes(p: ReaderPanesProps) {
               const t = p.trans[b.id];
               return (
                 <div key={b.id} data-bid={b.id}
-                  className={`block-item${t ? "" : " rd-block-pending"}`}>
-                  {b.type === "formula" ? (
+                  className={`block-item${t || b.type === "formula" ? "" : " rd-block-pending"}`}>
+                  {b.type === "formula" && b.latex ? (
+                    <FormulaBlock latex={b.latex} />
+                  ) : b.type === "formula" ? (
                     <p className="kv">（公式块不翻译 · KaTeX 见左栏）</p>
                   ) : t ? (
                     <p className={t.format_ok ? undefined : "rd-tr-warn"}>
@@ -238,7 +266,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
                            「待核对」小标等既有小标跟在句段之后，不受影响 */
                         <AlignSegSpans side="dst" text={t.text} alignment={t.alignment}
                           hover={alignHover} onHover={setAlignHover} />
-                      ) : t.text}
+                      ) : <InlineMathText text={t.text} />}
                       {!t.format_ok && <span className="chip warn rd-tr-chip">占位符校验未过 · 已回退原文</span>}
                       <FidelityBadge entry={t} />
                     </p>
@@ -247,7 +275,7 @@ export default function ReaderPanes(p: ReaderPanesProps) {
                        右栏空壳使两侧块高结构悬殊（实测 22px vs 202px），块级
                        滚动同步的量化误差被放大；渲染原文后两侧逐块等高对齐 */
                     <p className="kv" title="未翻译（点上方「翻译本页」）——暂显原文">
-                      {b.text}
+                      <InlineMathText text={b.text} />
                     </p>
                   )}
                 </div>

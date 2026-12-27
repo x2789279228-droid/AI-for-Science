@@ -43,7 +43,7 @@ import { StatusStrip, TocTree, SearchPanel } from "@/components/reader/Panels";
 import { AnnoSidePanel, FigureIndexPanel, PageFiguresTables } from "@/components/reader/SidePanels";
 import { ConfirmHost, HoverPop, ImmersiveToc } from "@/components/reader/Overlays";
 import { QualityPanel, PaperMetaCard, SelectionPopup } from "@/components/reader/MetaCards";
-import { CitationChips, FormulaBlock } from "@/components/reader/blocks";
+import { CitationChips, FormulaBlock, InlineMathText } from "@/components/reader/blocks";
 import type { Block, TocEntry, ViewMode } from "@/features/reader/docir-types";
 import { computeDisplayBlocks, computeOrderOffMode } from "@/features/reader/order-restore";
 import { buildBilingualDoc, downloadName } from "@/features/reader/export-doc";
@@ -404,10 +404,10 @@ export default function ReaderView() {
         onLocate={view === "compare" && b.bbox?.length === 4
           ? () => setFocusBbox(b.bbox) : undefined} />
     ) : b.type === "heading" ? (
-      <b>{b.text}</b>
+      <b><InlineMathText text={b.text} /></b>
     ) : (
       <p>{cite ? <CitationChips text={b.text} onCite={isPaperDoc ? rn.gotoRef : undefined}
-        highlightRef={rn.highlightRef} /> : b.text}</p>
+        highlightRef={rn.highlightRef} /> : <InlineMathText text={b.text} />}</p>
     );
 
   const renderTextBlocks = (cite: boolean) => (
@@ -463,7 +463,7 @@ export default function ReaderView() {
   return (
     <>
       <div className="page">
-        <div className="page-inner">
+        <div className="page-inner rd-page-inner">
           {/* 顶部工具栏：返回 / 标题 / 视图切换 / 页码 / 操作 */}
           <ReaderToolbar
             title={meta.title || docir.paper?.title || "阅读器"}
