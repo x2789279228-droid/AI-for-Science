@@ -126,6 +126,16 @@ def test_2b_pdf_endpoint(client: TestClient):
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("application/pdf")
     assert r.content[:5] == b"%PDF-"
+    # 不可变缓存 + inline + Range：重复打开零下载，pdf.js 可按块只取所需字节
+    assert "immutable" in r.headers["cache-control"]
+    assert r.headers["content-disposition"].startswith("inline;")
+    assert r.headers["accept-ranges"] == "bytes"
+    etag = r.headers["etag"]
+    r304 = client.get(f"/api/papers/{paper_id}/pdf", headers={"If-None-Match": etag})
+    assert r304.status_code == 304 and r304.content == b""
+    r206 = client.get(f"/api/papers/{paper_id}/pdf", headers={"Range": "bytes=0-99"})
+    assert r206.status_code == 206 and len(r206.content) == 100
+    assert r206.content[:5] == b"%PDF-"
     assert client.get("/api/papers/p_nonexistent/pdf").status_code == 404
 
 

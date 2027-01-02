@@ -1,0 +1,64 @@
+{
+  "generated_at": "2027-01-02T20:25:28",
+  "git": {
+    "head": "e71d1c51",
+    "dirty_files": 18
+  },
+  "method": "进程内 TestClient；唯一变量为请求头（Accept-Encoding/If-None-Match/Range）；传输字节数为确定性计数，带宽换算（5 Mbps）仅为算术、非网络实测",
+  "targets": {
+    "docir_paper": "p_00771102f400",
+    "pdf_name": "p_1264458b503d.pdf"
+  },
+  "gzip": {
+    "graph": {
+      "plain_bytes": 49845,
+      "gzip_wire_bytes": 7661,
+      "content_encoding": "gzip",
+      "ratio": 6.51,
+      "plain_transfer_s_at_5mbps": 0.01,
+      "gzip_transfer_s_at_5mbps": 0.001
+    },
+    "docir_page1": {
+      "plain_bytes": 80213,
+      "gzip_wire_bytes": 18048,
+      "content_encoding": "gzip",
+      "ratio": 4.44,
+      "plain_transfer_s_at_5mbps": 0.015,
+      "gzip_transfer_s_at_5mbps": 0.003
+    }
+  },
+  "etag_304": {
+    "pdf_bytes": 22344992,
+    "etag": "\"154f520-18e6221f25686ec8\"",
+    "revalidate_status": 304,
+    "revalidate_bytes": 0,
+    "repeat_open_saving": "100%（304 空体；旧实现每次重开全量重下）",
+    "full_transfer_s_at_5mbps": 4.26
+  },
+  "range_first_screen": {
+    "pdf_bytes": 22344992,
+    "full_download_bytes": 22344992,
+    "simulated_first_screen_bytes": 393216,
+    "chunks": [
+      "bytes=0-131071",
+      "bytes=22213920-22344991",
+      "bytes=11172496-11303567"
+    ],
+    "note": "模拟口径：pdf.js 真实会话的分块数/偏移随文档结构变化（首屏通常 3–6 块）；服务端已支持 206（test_e2e 2b 断言），代理不支持 Range 时前端回退整份下载。",
+    "full_transfer_s_at_5mbps": 4.26,
+    "first_screen_transfer_s_at_5mbps": 0.075
+  },
+  "poll_adaptive": {
+    "old_interval_s": 6,
+    "new_interval_parse_s": 6,
+    "new_interval_idle_s": 20,
+    "assumption": "连续打开 1 小时，前 5 分钟有文献在解析，其余空闲；标签页隐藏时新实现暂停（旧实现照常）",
+    "old_req_per_hour": 600,
+    "new_req_per_hour": 215,
+    "reduction_front": "64%",
+    "hidden_tab_req_per_hour": {
+      "old": 600,
+      "new": 0
+    }
+  }
+}

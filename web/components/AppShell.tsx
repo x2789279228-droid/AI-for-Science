@@ -126,18 +126,38 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!modeReady) return;   // 等模式恢复：否则普通模式会先按专业模式拉一轮（文献 / 健康 / 会话各两次）
     let alive = true;
+    let parsing = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
       try {
         // 双模式：侧栏文献树只展示当前模式的文档（general ↔ doc_type=general）
         const [ps, h] = await Promise.all([
           listPapers(false, isGeneral ? "general" : "paper"), fetchHealth(),
         ]);
-        if (alive) { setPapers(ps); setHealth(h); }
+        if (!alive) return;
+        parsing = ps.some((p) => !p.parsed);
+        setPapers(ps); setHealth(h);
       } catch { /* 后端未起时侧边栏静默降级 */ }
     };
-    load();
-    const t = setInterval(load, 6000);
-    return () => { alive = false; clearInterval(t); };
+    // 自适应轮询：有文献解析中才 6s 跟进进度；全部解析完降到 20s，标签页隐藏时暂停请求。
+    const schedule = () => {
+      if (!alive) return;
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(async () => {
+        if (document.visibilityState !== "hidden") await load();
+        schedule();
+      }, parsing ? 6000 : 20000);
+    };
+    load().finally(schedule);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load().finally(schedule);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      alive = false;
+      if (timer !== undefined) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isGeneral, modeReady]);
 

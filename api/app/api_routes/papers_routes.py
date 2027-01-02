@@ -7,10 +7,11 @@ GET version-diff → pdf → figure → docir → search。
 """
 from __future__ import annotations
 
+from email.utils import formatdate, parsedate_to_datetime
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
@@ -177,16 +178,58 @@ def get_version_diff(paper_id: str, base_id: str):
     return svc.get_version_diff(paper_id, base_id)
 
 
+def _pdf_etag(st) -> str:
+    """PDF 强 ETag：paper_id 对应的原文文件一经上传不再改写（重解析不换 PDF）。"""
+    return f'"{st.st_size:x}-{st.st_mtime_ns:x}"'
+
+
+def _etag_matches(header: str, etag: str) -> bool:
+    """If-None-Match 容忍多值/空格/弱 ETag 前缀。"""
+    for raw in header.split(","):
+        token = raw.strip()
+        if token == "*" or token == etag or token == f"W/{etag}":
+            return True
+    return False
+
+
 @router.get("/papers/{paper_id}/pdf")
-def get_paper_pdf(paper_id: str):
-    """原文 PDF（前端 PdfAnchored 画布渲染 + bbox 高亮框的取件源）。"""
+def get_paper_pdf(paper_id: str, request: Request):
+    """原文 PDF（前端 PdfAnchored 画布渲染 + bbox 高亮框的取件源）。
+
+    缓存与流式读取：
+    - paper_id 对应一份不可变 PDF，响应带强 ETag + 一年 immutable 缓存，浏览器重复打开零下载；
+    - If-None-Match / If-Modified-Since 命中返回 304；
+    - 保留 FileResponse 的 Range（206）支持，pdf.js 可按块只取当前页所需字节。
+    """
     rows = db.query("SELECT id FROM papers WHERE id=?", (paper_id,))
     if not rows:
         raise HTTPException(404, "not found")
     path = svc.paper_pdf_path(paper_id)
     if path is None:
         raise HTTPException(404, "PDF 文件不存在")
-    return FileResponse(path, media_type="application/pdf", filename=path.name)
+    st = path.stat()
+    etag = _pdf_etag(st)
+    last_modified = formatdate(st.st_mtime, usegmt=True)
+    headers = {
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "ETag": etag,
+        "Last-Modified": last_modified,
+        "X-Content-Type-Options": "nosniff",
+    }
+    inm = request.headers.get("if-none-match")
+    if inm:
+        if _etag_matches(inm, etag):
+            return Response(status_code=304, headers=headers)
+    else:
+        ims = request.headers.get("if-modified-since")
+        if ims:
+            try:
+                if int(st.st_mtime) <= int(parsedate_to_datetime(ims).timestamp()):
+                    return Response(status_code=304, headers=headers)
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return FileResponse(path, media_type="application/pdf", filename=path.name,
+                        content_disposition_type="inline", headers=headers, stat_result=st)
 
 
 @router.get("/papers/{paper_id}/figure/{figure_id}")

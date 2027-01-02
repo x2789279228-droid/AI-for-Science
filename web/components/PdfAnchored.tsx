@@ -12,8 +12,10 @@
  * ③ 先渲染到**离屏 canvas**，完成后一次性 drawImage 上屏（原子，无中途清屏）。
  *
  * 模块三 B0 加固：
- * - doc 缓存（LRU 2 篇）：旧实现每次翻页/换视图都整份重取 PDF + getDocument；
+ * - doc 缓存（LRU 3 篇）：旧实现每次翻页/换视图都整份重取 PDF + getDocument；
  *   跨视图联动（块级定位/前后章跳转）会放大该开销，故缓存文档级句柄，翻页只 getPage。
+ * - 大文件按需 Range 加载（pdf.js 只取当前页所需字节，22MB 扫描件首屏不再等整份下载）；
+ *   服务端不可变缓存 + 浏览器 force-cache 回退，重复打开同一篇零下载。
  * - TextLayer（pdfjs 4.x TextLayer 类）：透明文本覆盖层，使 PDF 视图原生可选取词
  *   （划词翻译的数据基础）；viewport 用 CSS 像素（canvas 是 2x 超采样显示为 width）。
  *
@@ -41,7 +43,7 @@ interface Props {
 }
 
 // ---- 模块级 doc 缓存（跨组件实例共享；EvidenceModal/阅读器同篇复用） ----
-const DOC_CACHE_MAX = 2;
+const DOC_CACHE_MAX = 3;
 const docCache = new Map<string, Promise<PDFDocumentProxy>>();   // 插入序即 LRU 序
 
 async function getDoc(paperId: string): Promise<PDFDocumentProxy> {
@@ -54,10 +56,23 @@ async function getDoc(paperId: string): Promise<PDFDocumentProxy> {
   const p = (async () => {
     const pdfjs = await import("pdfjs-dist");
     pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-    const resp = await fetch(`${API}/api/papers/${paperId}/pdf`, { cache: "no-store" });
-    if (!resp.ok) throw new Error(`PDF HTTP ${resp.status}`);
-    const data = await resp.arrayBuffer();
-    return await pdfjs.getDocument({ data }).promise;
+    const url = `${API}/api/papers/${paperId}/pdf`;
+    try {
+      // 按需 Range：disableStream + disableAutoFetch 让 pdf.js 先拿文件头尾定位 xref，
+      // 只为当前页请求 128KB 分块（服务端必须暴露 Accept-Ranges 并支持 206）。
+      return await pdfjs.getDocument({
+        url,
+        rangeChunkSize: 128 * 1024,
+        disableStream: true,
+        disableAutoFetch: true,
+      }).promise;
+    } catch {
+      // 代理剥离 Range/CORS 头等兼容场景：退回整份下载；服务端 immutable 缓存让重复打开零下载。
+      const resp = await fetch(url, { cache: "force-cache" });
+      if (!resp.ok) throw new Error(`PDF HTTP ${resp.status}`);
+      const data = await resp.arrayBuffer();
+      return await pdfjs.getDocument({ data }).promise;
+    }
   })();
   docCache.set(paperId, p);
   p.catch(() => docCache.delete(paperId));      // 失败不缓存（下次重试）

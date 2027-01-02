@@ -472,11 +472,11 @@ describe("健康状态与沉浸", () => {
     const { container } = renderShell();
     await waitFor(() => expect(container.querySelector(".side-status-text")!.textContent)
       .toBe("LLM 就绪 · m1"));
-    await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20100); });
     await waitFor(() => expect(container.querySelector(".toast-title")!.textContent)
       .toBe("LLM 不可用 · 已降级为抽取式证据模式"));
     // 再过一个周期（状态未再变化）不重复提示
-    await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20100); });
     expect(container.querySelectorAll(".toast").length).toBeLessThanOrEqual(1);
     vi.useRealTimers();
   });

@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from . import db, httppool, jobs, threads_store
 from .agents import recovery
@@ -301,11 +302,22 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     """组装应用（中间件 + /api/metrics + 11 个路由，注册顺序与基线一致）。"""
     app = FastAPI(title="科研助手 Agent API", version="0.1.0", lifespan=lifespan)
+    # JSON 响应压缩（docir 单页 ~100KB、图谱 ~1MB；SSE 与 PDF 已排除）：
+    # 在 CORS 之前注册 → 实际位于 CORS 内层，压缩响应仍带跨域头。
+    app.add_middleware(
+        GZipMiddleware,
+        minimum_size=1024,
+        compresslevel=6,
+        exclude_content_types=(*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/pdf"),
+    )
+    # 跨域暴露：pdf.js 读取 Accept-Ranges / Content-Length 以启用 Range 按块加载。
+    _expose = ["Accept-Ranges", "Content-Range", "Content-Length", "Content-Disposition", "ETag"]
     if os.environ.get("CORS_ALLOW_ANY", "0") == "1":
-        app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+        app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"],
+                           allow_headers=["*"], expose_headers=_expose)
     else:
         app.add_middleware(_SameSiteCORSMiddleware, allow_origins=cors_extra_origins(),
-                           allow_methods=["*"], allow_headers=["*"])
+                           allow_methods=["*"], allow_headers=["*"], expose_headers=_expose)
 
     # ---------- 异常出口：JSON 错误体 + 请求编号 ----------
     # 此前端点里冒出来的未处理异常只有一行纯文本 Internal Server Error：前端只能报「HTTP 500」，
