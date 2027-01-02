@@ -26,6 +26,10 @@ demo:               ## 演示环境：恢复 data-real 快照（对比语料 v7/
 		exit 1; \
 	fi
 	@if [ ! -f data/.demo_loaded ]; then mkdir -p data && cp -r data-real/. data/ && touch data/.demo_loaded; echo '已恢复 data-real 演示快照'; fi
+	@if [ ! -f api/requirements-prod.txt ] || ! ls api/wheelhouse/*.whl >/dev/null 2>&1; then \
+		echo '→ 离线构建物料缺失，自动生成（requirements-prod.txt + wheelhouse/，需 uv 与网络，约 1–3 分钟）'; \
+		bash deploy/prepare-offline-wheels.sh || { echo '✗ 离线物料生成失败——生产构建为纯离线安装（构建期不访问网络），物料见 deploy/prepare-offline-wheels.sh'; exit 1; }; \
+	fi
 	docker compose up --build -d
 	@echo "→ http://localhost:3000  （API http://localhost:8100/api/health）"
 

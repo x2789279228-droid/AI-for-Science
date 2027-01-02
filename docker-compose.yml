@@ -7,9 +7,8 @@ services:
     restart: unless-stopped        # 云上 7×24：宿主机重启后自动拉起
     build:
       context: ./api
-      args:
-        # 构建期 PyPI 源：国内服务器在 .env 设 UV_DEFAULT_INDEX=<镜像站> 加速 uv sync
-        UV_DEFAULT_INDEX: ${UV_DEFAULT_INDEX:-https://pypi.org/simple}
+      # 纯离线构建：构建期禁用容器网络（配合 api/Dockerfile 的 --no-index 安装）
+      network: none
     # 固定镜像名：云上 web 镜像走"本地构建→save/load"通道，compose 需按名识别已有镜像
     image: scholar-agent-api
     ports:

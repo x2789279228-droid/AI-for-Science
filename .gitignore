@@ -109,3 +109,7 @@ api/tmp*/
 # 运行期探针（envcheck 在临时目录不可写时落到 cwd）与多 agent 并行的覆盖数据文件
 api/.meridian_probe_*.tmp
 api/.coverage_*
+
+# 离线构建产物（由 deploy/prepare-offline-wheels.sh 生成，不入库）
+api/wheelhouse/
+api/wheelhouse.sha256

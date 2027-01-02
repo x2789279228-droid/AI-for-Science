@@ -1,6 +1,10 @@
 node_modules/
 .next/
+.next-prod/
 out/
+test-results/
+playwright-report/
+tsconfig.tsbuildinfo
 npm-debug.log*
 Dockerfile
 .dockerignore

@@ -118,12 +118,29 @@ jobs:
         run: pnpm exec next build
 
   docker:
-    name: docker · api + web 镜像
+    name: docker · api + web 镜像（离线构建链路）
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: build api
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: install uv + packaging（备离线 wheelhouse 用）
+        run: python -m pip install --retries 5 --timeout 60 "uv>=0.13,<0.14" packaging
+      - name: cache wheelhouse（键 = uv.lock + 平台过滤脚本）
+        uses: actions/cache@v4
+        with:
+          path: api/wheelhouse
+          key: wheelhouse-${{ runner.os }}-${{ hashFiles('api/uv.lock', 'deploy/filter_linux_requirements.py') }}
+      - name: prepare offline wheels（缓存命中则跳过下载）
+        run: |
+          if compgen -G "api/wheelhouse/*.whl" > /dev/null; then
+            echo "wheelhouse 命中缓存（$(ls api/wheelhouse/*.whl | wc -l) 个 wheel），跳过下载"
+          else
+            bash deploy/prepare-offline-wheels.sh
+          fi
+      - name: build api（Dockerfile --no-index 纯离线：CI 验证的正是生产构建路径）
         run: docker build -t scholar-api:ci ./api
       - name: build web
         run: docker build -t scholar-web:ci --build-arg NEXT_PUBLIC_API_BASE=http://localhost:8100 ./web
